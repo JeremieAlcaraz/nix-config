@@ -3,20 +3,23 @@
 {
   imports = [ ./hardware-configuration.nix ];
 
+  # Boot
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Console série Proxmox
+  # Console série pour VM Proxmox
   boot.kernelParams = [ "console=ttyS0,115200n8" "console=tty1" ];
   console.earlySetup = true;
 
+  # Système
   time.timeZone = "Europe/Paris";
-  system.stateVersion = "25.05";
+  system.stateVersion = "24.05";
 
   # Réseau
-  networking.hostName = "proxmox";
+  networking.hostName = "mimosa";  # Serveur web
   networking.useDHCP = true;
-  networking.firewall.enable = false;
+  # Le firewall sera configuré automatiquement par le module j12z-webserver (ports 80, 443)
+  networking.firewall.enable = true;
 
   # SSH
   services.openssh.enable = true;
@@ -27,13 +30,12 @@
     PermitRootLogin = "no";
   };
 
-  # 👉 Choisis UNE des 2 options ci-dessous (A ou B). Laisse l’autre commentée.
-
-  ## === Option A: /etc/ssh/authorized_keys.d/jeremie (recommandée) ===
+  # Configuration SSH pour l'utilisateur jeremie
   services.openssh.authorizedKeysFiles = [
     "/etc/ssh/authorized_keys.d/%u"
     "~/.ssh/authorized_keys"
   ];
+
   environment.etc."ssh/authorized_keys.d/jeremie" = {
     text = ''
       ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmKLrSci3dXG3uHdfhGXCgOXj/ZP2wwQGi36mkbH/YM jeremie@mac
@@ -41,21 +43,7 @@
     mode = "0644";
   };
 
-  users.mutableUsers = false;
-
-  ## === Option B: ~/.ssh/authorized_keys (alternative classique) ===
-  # users.users.jeremie = {
-  #   isNormalUser = true;
-  #   createHome = true;
-  #   home = "/home/jeremie";
-  #   extraGroups = [ "wheel" ];
-  #   password = null;
-  #   openssh.authorizedKeys.keys = [
-  #     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKmKLrSci3dXG3uHdfhGXCgOXj/ZP2wwQGi36mkbH/YM jeremie@mac"
-  #   ];
-  # };
-
-  # Si tu utilises l'Option A, définis tout de même l'utilisateur :
+  # Utilisateur
   users.users.jeremie = {
     isNormalUser = true;
     createHome = true;
@@ -69,16 +57,16 @@
   # Root sans mot de passe (SSH root déjà interdit)
   users.users.root.password = null;
 
-  # Sudo - Permet au groupe wheel d'exécuter toutes les commandes sans mot de passe
+  # Sudo sans mot de passe pour le groupe wheel (sécurisé car SSH par clé uniquement)
   security.sudo.enable = true;
   security.sudo.wheelNeedsPassword = false;
 
-  # QEMU Guest Agent
+  # QEMU Guest Agent pour Proxmox
   services.qemuGuest.enable = true;
 
   # Configuration sops-nix pour la gestion des secrets
   sops = {
-    defaultSopsFile = ../../secrets/proxmox.yaml;
+    defaultSopsFile = ../../secrets/mimosa.yaml;
     age = {
       keyFile = "/var/lib/sops-nix/key.txt";
     };
@@ -87,15 +75,48 @@
       jeremie-password-hash = {
         neededForUsers = true;
       };
+      # Token Cloudflare Tunnel (optionnel, décommenter si utilisé)
+      # cloudflare-tunnel-token = {
+      #   owner = "cloudflared";
+      #   group = "cloudflared";
+      #   mode = "0400";
+      # };
     };
   };
 
-  # Configuration ZSH shell
-  programs.zsh = {
+  # Configuration du site j12zdotcom
+  # Le module sera importé via flake.nix
+ # services.j12z-webserver = {
+  #  enable = true;
+   # domain = "jeremiealcaraz.com";
+   # email = "you@example.com";
+    # Cloudflare Tunnel activé avec sops
+   # enableCloudflaredTunnel = false;
+   # cloudflaredTokenFile = config.sops.secrets.cloudflare-tunnel-token.path;
+#  };
+
+  # Configuration Git globale
+  programs.git = {
     enable = true;
-    enableCompletion = true;
-    autosuggestions.enable = true;
-    syntaxHighlighting.enable = true;
+    config = {
+      user = {
+        name = "JeremieAlcaraz";
+        email = "you@example.com";
+      };
+    };
+  };
+
+  # Tailscale
+  services.tailscale = {
+    enable = true;
+    useRoutingFeatures = "client";
+    # Port pour SSH via Tailscale (par défaut Tailscale gère SSH)
+    openFirewall = true;
+  };
+
+  # Configuration Fish shell
+  programs.fish = {
+    enable = true;
   };
 
   # Configuration Starship prompt
@@ -115,18 +136,23 @@
   };
 
   # Message de bienvenue personnalisé
-  programs.zsh.interactiveShellInit = ''
+  programs.fish.interactiveShellInit = ''
     echo ""
-    echo "🖥️  Serveur proxmox"
+    echo "🌼 Mimosa - Serveur web"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
   '';
 
   # Shell par défaut pour l'utilisateur jeremie
-  users.users.jeremie.shell = pkgs.zsh;
+  users.users.jeremie.shell = pkgs.fish;
 
   # Paquets utiles
-  environment.systemPackages = with pkgs; [ vim git curl wget htop tree ];
-
-  programs.tmux.enable = true;
+  environment.systemPackages = with pkgs; [
+    vim
+    git
+    curl
+    wget
+    htop
+    tree
+  ];
 }
