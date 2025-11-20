@@ -69,5 +69,8 @@
     enable = osConfig.networking.hostName == "mimosa";
     userName = "JeremieAlcaraz";
     userEmail = "you@example.com";
+    extraConfig = {
+      safe.directory = "/etc/nixos";
+    };
   };
 }
