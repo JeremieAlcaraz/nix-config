@@ -19,6 +19,10 @@
   # Réseau
   networking.hostName = "mimosa";  # Serveur web
   networking.useDHCP = true;
+  # DNS fallback pour les builds Nix (FOD)
+  # Tailscale MagicDNS (192.0.2.20) n'est pas accessible dans le sandbox
+  # Ajouter Google DNS comme fallback
+  networking.nameservers = [ "192.0.2.20" "8.8.8.8" "1.1.1.1" ];
 
   # Configuration sops-nix pour la gestion des secrets
   sops = {
