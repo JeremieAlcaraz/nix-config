@@ -66,10 +66,10 @@
     # Configuration du serveur
     settings = {
       server = {
-        DOMAIN = "dandelion";
+        DOMAIN = "192.0.2.20";
         HTTP_ADDR = "0.0.0.0";  # Écoute sur toutes les interfaces (accessible via Tailscale)
         HTTP_PORT = 3000;
-        ROOT_URL = "http://dandelion:3000/";
+        ROOT_URL = "http://192.0.2.20:3000/";
       };
 
       service = {
