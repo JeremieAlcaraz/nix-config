@@ -1,0 +1,56 @@
+{
+  # Configuration centralisée du projet
+  # Ce fichier contient toutes les variables globales qui peuvent être réutilisées
+  # dans les modules NixOS, les scripts, et les déploiements.
+
+  # Configuration Git forge (Gitea vs GitHub)
+  gitForge = {
+    # Type actuel : "gitea" ou "github"
+    # Changer cette valeur pour basculer entre Gitea et GitHub
+    type = "gitea";
+
+    gitea = {
+      # HTTP URL - Pour les VMs qui font seulement du pull (read-only)
+      url = "http://192.0.2.20:3000";
+      domain = "192.0.2.20:3000";
+      host = "192.0.2.20";
+      port = 3000;
+
+      # SSH URLs - Pour Magnolia et Mac qui peuvent push
+      # Format: gitea@dandelion:username/repo.git
+      sshUrl = "gitea@dandelion:jeremiealcaraz/nix-config.git";
+      sshHost = "gitea@dandelion";
+    };
+
+    github = {
+      url = "https://github.com";
+      domain = "github.com";
+      host = "github.com";
+      port = 443;
+    };
+  };
+
+  # URLs et domaines courants du projet
+  services = {
+    # n8n automation server
+    n8n = {
+      url = "https://n8n.jeremiealcaraz.com";
+    };
+
+    # Site web principal
+    website = {
+      url = "https://jeremiealcaraz.com";
+    };
+  };
+
+  # Configuration réseau Tailscale
+  tailscale = {
+    network = "192.0.2.20/16";
+    hosts = {
+      magnolia = "192.0.2.20";
+      dandelion = "192.0.2.20";
+      whitelily = "192.0.2.20";
+      mimosa = "192.0.2.20";
+    };
+  };
+}
