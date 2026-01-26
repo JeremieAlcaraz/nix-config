@@ -11,9 +11,10 @@
 
     gitea = {
       # HTTP URL - Pour les VMs qui font seulement du pull (read-only)
-      url = "http://192.0.2.20:3000";
-      domain = "192.0.2.20:3000";
-      host = "192.0.2.20";
+      # Utilise le hostname MagicDNS Tailscale (résolu automatiquement)
+      url = "http://dandelion:3000";
+      domain = "dandelion:3000";
+      host = "dandelion";
       port = 3000;
 
       # SSH URLs - Pour Magnolia et Mac qui peuvent push
