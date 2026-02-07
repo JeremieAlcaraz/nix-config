@@ -1,5 +1,6 @@
 # id	target	label	description	hidden	tailscale_ip
 dandelion	dandelion	Dandelion	Forge Git auto-hebergee avec Gitea, PostgreSQL et runners. Acces via Tailscale, sauvegardes quotidiennes, themes personnalises et creation automatique de l'admin depuis sops.	false	192.0.2.20
+hawthorn	hawthorn	Hawthorn	Gateway centralise pour tous les services web. Gere Caddy (reverse proxy) et Cloudflare Tunnel. Point d'entree unique pour jeremiealcaraz.com et futurs services.	false
 magnolia	magnolia	Magnolia	Hyperviseur Proxmox et noeud d'infra principal. Fournit Tailscale, DNS MagicDNS, cache Nix via nix-serve, cles de deploiement et d'automatisation CI.	false	192.0.2.20
 marigold	marigold	Marigold	Hote macOS gere par nix-darwin, Homebrew et preferences systeme. Sert de poste principal avec outils de dev, fonts, et automatisations locales.	false	192.0.2.20
 mimosa	mimosa	Mimosa	Serveur web principal pour jeremiealcaraz.com. Utilise Caddy et Cloudflare Tunnel, cache Nix local, et Tailscale. Mode bootstrap possible pour eviter la compilation initiale.	false	192.0.2.20
