@@ -52,7 +52,7 @@
       dandelion = "192.0.2.20";
       whitelily = "192.0.2.20";
       mimosa = "192.0.2.20";
-      # myosotis = "IP à renseigner après création VM et join Tailscale";
+      myosotis = "192.0.2.20";
     };
   };
 }
