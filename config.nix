@@ -52,6 +52,8 @@
       dandelion = "192.0.2.20";
       whitelily = "192.0.2.20";
       mimosa = "192.0.2.20";
+      hawthorn = "192.0.2.20";
+      rhizanthella = "192.0.2.20";
       myosotis = "192.0.2.20";
     };
   };
