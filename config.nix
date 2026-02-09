@@ -44,9 +44,83 @@
     };
   };
 
+  # Inventaire complet de l'infrastructure
+  # Single source of truth pour tous les hosts (NixOS + non-NixOS)
+  # Exploitable par Nix pour générer configs, scripts, diagrammes
+  infrastructure = {
+    # --- Proxmox nodes (Debian, pas gérés par NixOS) ---
+    muscari = {
+      role = "Proxmox node 1 - Hyperviseur principal";
+      os = "debian";
+      managed = false;
+      tailscaleIp = "192.0.2.20";
+      vms = [ "magnolia" "mimosa" "dandelion" "hawthorn" ];
+    };
+    crocus = {
+      role = "Proxmox node 2 - Hyperviseur secondaire";
+      os = "debian";
+      managed = false;
+      tailscaleIp = "192.0.2.20";
+      vms = [ "whitelily" "rhizanthella" "myosotis" ];
+    };
+
+    # --- VMs NixOS (gérées par flake.nix) ---
+    magnolia = {
+      role = "Builder / Deployer / Cache binaire (nix-serve :5000)";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "muscari";
+    };
+    hawthorn = {
+      role = "Gateway - Point d'entree web (Caddy + Cloudflare Tunnel)";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "muscari";
+    };
+    mimosa = {
+      role = "Web - Site jeremiealcaraz.com";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "muscari";
+    };
+    dandelion = {
+      role = "Gitea - Serveur Git auto-heberge";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "muscari";
+    };
+    whitelily = {
+      role = "n8n - Serveur d'automatisation";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "crocus";
+    };
+    rhizanthella = {
+      role = "bknd - Backend-as-a-Service";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "crocus";
+    };
+    myosotis = {
+      role = "Observabilite - Grafana, Loki, VictoriaMetrics";
+      os = "nixos";
+      managed = true;
+      tailscaleIp = "192.0.2.20";
+      host = "crocus";
+    };
+  };
+
   # Configuration réseau Tailscale
   tailscale = {
     network = "192.0.2.20/16";
+
+    # IPs Tailscale (fallback, préférer les hostnames MagicDNS)
     hosts = {
       magnolia = "192.0.2.20";
       dandelion = "192.0.2.20";
