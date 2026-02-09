@@ -56,5 +56,10 @@
       rhizanthella = "192.0.2.20";
       myosotis = "192.0.2.20";
     };
+
+    # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
+    # Ajouter un host ici = automatiquement scrapé par myosotis
+    # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
+    monitoredHosts = [ "hawthorn" "mimosa" "dandelion" "whitelily" "rhizanthella" ];
   };
 }
