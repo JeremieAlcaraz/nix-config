@@ -63,6 +63,13 @@
       tailscaleIp = "192.0.2.20";
       vms = [ "whitelily" "rhizanthella" "myosotis" ];
     };
+    poppy = {
+      role = "Proxmox Backup Server - Noeud backup dedie (PBS + sync Google Drive)";
+      os = "debian";
+      managed = false;
+      tailscaleIp = "192.0.2.20";
+      services = [ "proxmox-backup-server" "rclone-sync" ];
+    };
 
     # --- VMs NixOS (gérées par flake.nix) ---
     magnolia = {
@@ -129,6 +136,7 @@
       hawthorn = "192.0.2.20";
       rhizanthella = "192.0.2.20";
       myosotis = "192.0.2.20";
+      poppy = "192.0.2.20";
     };
 
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
