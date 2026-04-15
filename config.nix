@@ -63,6 +63,13 @@
       tailscaleIp = "192.0.2.20";
       vms = [ "whitelily" "rhizanthella" "myosotis" ];
     };
+    iris = {
+      role = "Proxmox node 3 - Hyperviseur secondaire";
+      os = "debian";
+      managed = false;
+      tailscaleIp = "192.0.2.20";
+      vms = [ ];
+    };
     poppy = {
       role = "Proxmox Backup Server - Noeud backup dedie (PBS + sync Google Drive)";
       os = "debian";
@@ -129,6 +136,9 @@
 
     # IPs Tailscale (fallback, préférer les hostnames MagicDNS)
     hosts = {
+      muscari = "192.0.2.20";
+      crocus = "192.0.2.20";
+      iris = "192.0.2.20";
       magnolia = "192.0.2.20";
       dandelion = "192.0.2.20";
       whitelily = "192.0.2.20";
@@ -142,6 +152,6 @@
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
-    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "rhizanthella" "muscari" "crocus" "poppy" ];
+    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "rhizanthella" "muscari" "crocus" "iris" "poppy" ];
   };
 }
