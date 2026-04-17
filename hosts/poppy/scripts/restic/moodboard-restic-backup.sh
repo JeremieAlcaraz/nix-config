@@ -5,7 +5,7 @@ set -euo pipefail
 export RESTIC_PASSWORD
 RESTIC_PASSWORD="$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d "'" | cut -d= -f2)"
 
-REPO="rclone:gdrive_capsule:moodboard-bak"
+REPO="rclone:gdrive_capsule:moodboard"
 SOURCE="/root/apps/moodboard"
 LOG="/var/log/moodboard-restic-backup.log"
 KEEP_DAYS=7
