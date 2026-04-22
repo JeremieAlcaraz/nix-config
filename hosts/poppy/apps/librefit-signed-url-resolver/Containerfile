@@ -1,0 +1,9 @@
+FROM oven/bun:1.2.21
+
+WORKDIR /app
+COPY package.json ./
+RUN bun install --production
+COPY src ./src
+
+EXPOSE 8787
+CMD ["bun", "run", "start"]
