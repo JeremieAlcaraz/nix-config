@@ -35,6 +35,12 @@
       "host": "poppy",
       "port": 3000,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "librefit-resolver",
+      "host": "poppy",
+      "port": 8787,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
