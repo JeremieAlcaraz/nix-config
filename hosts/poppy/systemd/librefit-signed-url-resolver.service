@@ -1,0 +1,18 @@
+[Unit]
+Description=LibreFit Signed URL Resolver (podman-compose)
+After=network.target garage.service
+Requires=garage.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/root/apps/librefit-signed-url-resolver
+ExecStartPre=-/usr/local/bin/podman-compose -f /root/apps/librefit-signed-url-resolver/compose.yml --env-file /root/apps/librefit-signed-url-resolver/.env down --remove-orphans
+ExecStart=/usr/local/bin/podman-compose -f /root/apps/librefit-signed-url-resolver/compose.yml --env-file /root/apps/librefit-signed-url-resolver/.env up -d --build
+ExecStop=/usr/local/bin/podman-compose -f /root/apps/librefit-signed-url-resolver/compose.yml --env-file /root/apps/librefit-signed-url-resolver/.env down
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

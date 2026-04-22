@@ -1,0 +1,15 @@
+services:
+  librefit-signed-url-resolver:
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: librefit-signed-url-resolver
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:${PORT:-8787}/health >/dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5

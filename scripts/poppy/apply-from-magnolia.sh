@@ -20,6 +20,11 @@ MOODBOARD_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/moodboard/Containerfile"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
 GARAGE_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
+LIBREFIT_RESOLVER_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/compose.yml"
+LIBREFIT_RESOLVER_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/Containerfile"
+LIBREFIT_RESOLVER_PACKAGE_JSON="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/package.json"
+LIBREFIT_RESOLVER_SRC="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/src/index.ts"
+LIBREFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/.env.template"
 
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
@@ -39,6 +44,7 @@ MEMOS_SVC="${REPO_ROOT}/hosts/poppy/systemd/memos.service"
 VIKUNJA_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja.service"
 MOODBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
+LIBREFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/librefit-signed-url-resolver.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -94,11 +100,12 @@ for f in \
   "${MEMOS_COMPOSE}" "${VIKUNJA_COMPOSE}" "${VIKUNJA_ENV_TPL}" \
   "${MOODBOARD_COMPOSE}" "${MOODBOARD_CONTAINERFILE}" "${MOODBOARD_ENV_TPL}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
+  "${LIBREFIT_RESOLVER_COMPOSE}" "${LIBREFIT_RESOLVER_CONTAINERFILE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON}" "${LIBREFIT_RESOLVER_SRC}" "${LIBREFIT_RESOLVER_ENV_TPL}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" "${MOODBOARD_BACKUP}" \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${GARAGE_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${GARAGE_SVC}" "${LIBREFIT_RESOLVER_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -121,6 +128,7 @@ CRON_LINE_FILE="${TMP_DIR}/cron-line.txt"
 VIKUNJA_ENV="${TMP_DIR}/vikunja.env"
 MOODBOARD_ENV="${TMP_DIR}/moodboard.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
+LIBREFIT_RESOLVER_ENV="${TMP_DIR}/librefit-signed-url-resolver.env"
 
 sops -d "${SECRETS_FILE}" > "${DECRYPTED}"
 
@@ -146,6 +154,9 @@ GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${DECRYPTED}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${DECRYPTED}")"
 MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${DECRYPTED}")"
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${DECRYPTED}")"
+LIBREFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.librefit.garage_access_key_id // .apps.memos.garage_access_key_id' "${DECRYPTED}")"
+LIBREFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.librefit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${DECRYPTED}")"
+LIBREFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.librefit.resolver_bearer_token // .apps.garage.admin_token' "${DECRYPTED}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${DECRYPTED}")"
@@ -158,7 +169,7 @@ TWENTY_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.twenty.storage_secret_access_ke
 
 RESTIC_PASSWORD="$(yq -r '.apps.restic.password' "${DECRYPTED}")"
 
-for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
+for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY LIBREFIT_GARAGE_ACCESS_KEY_ID LIBREFIT_GARAGE_SECRET_ACCESS_KEY LIBREFIT_RESOLVER_BEARER_TOKEN TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -261,6 +272,15 @@ result = result.replace("{{METRICS_TOKEN}}", metrics)
 print(result)
 PY4
 
+python3 - "${LIBREFIT_RESOLVER_ENV_TPL}" "${LIBREFIT_GARAGE_ACCESS_KEY_ID}" "${LIBREFIT_GARAGE_SECRET_ACCESS_KEY}" "${LIBREFIT_RESOLVER_BEARER_TOKEN}" > "${LIBREFIT_RESOLVER_ENV}" <<'PYLIB'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{LIBREFIT_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
+    .replace("{{LIBREFIT_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
+    .replace("{{LIBREFIT_RESOLVER_BEARER_TOKEN}}", sys.argv[4]))
+PYLIB
+
 REMOTE_STAGE="/var/lib/poppy-deploy"
 ssh "${SSH_HOST}" "mkdir -p '${REMOTE_STAGE}' && chmod 700 '${REMOTE_STAGE}'"
 
@@ -298,9 +318,15 @@ scp -q "${MOODBOARD_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"
 scp -q "${GARAGE_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-compose.yml"
 scp -q "${GARAGE_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/garage-prod.toml"
+scp -q "${LIBREFIT_RESOLVER_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-compose.yml"
+scp -q "${LIBREFIT_RESOLVER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-Containerfile"
+scp -q "${LIBREFIT_RESOLVER_PACKAGE_JSON}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-package.json"
+scp -q "${LIBREFIT_RESOLVER_SRC}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-index.ts"
+scp -q "${LIBREFIT_RESOLVER_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver.env"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
+scp -q "${LIBREFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"

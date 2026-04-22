@@ -37,6 +37,12 @@ GARAGE_COMPOSE_STAGE="${STAGE_DIR}/garage-compose.yml"
 GARAGE_CONFIG_STAGE="${STAGE_DIR}/garage-prod.toml"
 GARAGE_SERVICE_STAGE="${STAGE_DIR}/garage.service"
 GARAGE_BOOTSTRAP_STAGE="${STAGE_DIR}/garage-bootstrap.sh"
+LIBREFIT_RESOLVER_COMPOSE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-compose.yml"
+LIBREFIT_RESOLVER_CONTAINERFILE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-Containerfile"
+LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-package.json"
+LIBREFIT_RESOLVER_SRC_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-index.ts"
+LIBREFIT_RESOLVER_ENV_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.env"
+LIBREFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.service"
 MEMOS_S3_BACKUP_STAGE="${STAGE_DIR}/memos-backup-s3.sh"
 MEMOS_ENV_S3_STAGE="${STAGE_DIR}/memos.env.s3"
 MEMOS_STORAGE_INIT_STAGE="${STAGE_DIR}/memos-storage-init.sh"
@@ -154,6 +160,14 @@ TARGET_GARAGE_SVC="/etc/systemd/system/garage.service"
 TARGET_GARAGE_BOOTSTRAP="/root/apps/garage/garage-bootstrap.sh"
 TARGET_MEMOS_STORAGE_INIT="/root/apps/garage/memos-storage-init.sh"
 
+TARGET_LIBREFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
+TARGET_LIBREFIT_RESOLVER_COMPOSE="/root/apps/librefit-signed-url-resolver/compose.yml"
+TARGET_LIBREFIT_RESOLVER_CONTAINERFILE="/root/apps/librefit-signed-url-resolver/Containerfile"
+TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON="/root/apps/librefit-signed-url-resolver/package.json"
+TARGET_LIBREFIT_RESOLVER_SRC="/root/apps/librefit-signed-url-resolver/src/index.ts"
+TARGET_LIBREFIT_RESOLVER_ENV="/root/apps/librefit-signed-url-resolver/.env"
+TARGET_LIBREFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
+
 BAK_DIR="/root/.bak"
 
 NODE_EXPORTER_PKG="prometheus-node-exporter"
@@ -228,6 +242,7 @@ for f in \
   "${VIKUNJA_ENV_STAGE}" "${MOODBOARD_ENV_STAGE}" \
   "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
+  "${LIBREFIT_RESOLVER_COMPOSE_STAGE}" "${LIBREFIT_RESOLVER_CONTAINERFILE_STAGE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${LIBREFIT_RESOLVER_SRC_STAGE}" "${LIBREFIT_RESOLVER_ENV_STAGE}" "${LIBREFIT_RESOLVER_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
   "${TWENTY_COMPOSE_STAGE}" "${TWENTY_ENV_STAGE}" "${TWENTY_SVC_STAGE}" \
@@ -243,7 +258,7 @@ done
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
-run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic
+run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_LIBREFIT_RESOLVER_DIR}/src"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -269,7 +284,8 @@ for f in \
   "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
   "${TARGET_MOODBOARD_RESTIC_BACKUP_SVC}" "${TARGET_MOODBOARD_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" \
-  "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}"; do
+  "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
+  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}"; do
   unlock_file "${f}"
 done
 
@@ -290,6 +306,7 @@ for f in \
   "${TARGET_MOODBOARD_RESTIC_BACKUP_SVC}" "${TARGET_MOODBOARD_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
+  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}" \
   "${LEGACY_GARAGE_CONFIG}"; do
   backup_if_exists "${f}"
 done
@@ -361,6 +378,13 @@ run install -m 700 "${GARAGE_BOOTSTRAP_STAGE}" "${TARGET_GARAGE_DIR}/garage-boot
 run install -m 700 "${MEMOS_STORAGE_INIT_STAGE}" "${TARGET_GARAGE_DIR}/memos-storage-init.sh"
 run install -m 644 "${GARAGE_SERVICE_STAGE}" "${TARGET_GARAGE_SVC}"
 
+run install -m 644 "${LIBREFIT_RESOLVER_COMPOSE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_COMPOSE}"
+run install -m 644 "${LIBREFIT_RESOLVER_CONTAINERFILE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}"
+run install -m 644 "${LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}"
+run install -m 644 "${LIBREFIT_RESOLVER_SRC_STAGE}" "${TARGET_LIBREFIT_RESOLVER_SRC}"
+run install -m 600 "${LIBREFIT_RESOLVER_ENV_STAGE}" "${TARGET_LIBREFIT_RESOLVER_ENV}"
+run install -m 644 "${LIBREFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_SVC}"
+
 # S3 backup + migrate scripts
 run install -m 700 "${MEMOS_S3_BACKUP_STAGE}" "${TARGET_MEMOS_S3_BACKUP}"
 run install -m 700 "${MEMOS_STORAGE_MIGRATE_STAGE}" "${TARGET_MEMOS_STORAGE_MIGRATE}"
@@ -394,6 +418,12 @@ lock_file "${TARGET_VIKUNJA_SVC}" 444
 lock_file "${TARGET_MOODBOARD_SVC}" 444
 lock_file "${TARGET_GARAGE_COMPOSE}" 444
 lock_file "${TARGET_GARAGE_CONFIG}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_SRC}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_ENV}" 444
+lock_file "${TARGET_LIBREFIT_RESOLVER_SVC}" 444
 lock_file "${TARGET_MEMOS_ENV_S3}" 444
 lock_file "${TARGET_TWENTY_COMPOSE}" 444
 lock_file "${TARGET_TWENTY_ENV}" 444
@@ -457,6 +487,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now memos.service"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
+  echo "[DRY-RUN] would run: systemctl enable --now librefit-signed-url-resolver.service"
 else
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
@@ -477,6 +508,7 @@ else
   systemctl enable --now restic-prune.timer >/dev/null
   systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now moodboard.service >/dev/null || true
+  systemctl enable --now librefit-signed-url-resolver.service >/dev/null || true
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
