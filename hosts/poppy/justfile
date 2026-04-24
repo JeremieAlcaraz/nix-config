@@ -4,10 +4,10 @@
 
 SSH_HOST := "root@poppy"
 
-# Interactive restore via gum picker (app-only)
+# Interactive restore via gum picker (stack-aware, garage-first when needed)
 # NOTE: gum needs an allocated TTY, hence ssh -tt.
 restore:
-    @ssh -tt {{SSH_HOST}} 'bash /root/apps/restic/restic-restore.sh'
+    @ssh -tt {{SSH_HOST}} 'bash /root/apps/restic/restic-restore-stack.sh'
 
 # Stack-aware restore (garage-first for S3 dependent apps)
 # NOTE: gum needs an allocated TTY, hence ssh -tt.
@@ -20,7 +20,7 @@ backup app:
 
 # List snapshots for all repos
 snapshots:
-    @ssh {{SSH_HOST}} 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && for repo in garage memos vikunja moodboard twenty; do echo "=== $repo ==="; timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo"; echo ""; done'
+    @ssh {{SSH_HOST}} 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && for repo in garage memos vikunja moodboard twenty prompt-lib-img; do echo "=== $repo ==="; timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo"; echo ""; done'
 
 # Full smoke battery (backup+restore canary for all apps)
 smoke-all:

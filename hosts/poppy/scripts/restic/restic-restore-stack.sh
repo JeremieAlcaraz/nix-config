@@ -10,12 +10,12 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos moodboard twenty vikunja | gum choose --header 'Restore stack for which app?')"
+  APP="$(printf '%s\n' memos moodboard twenty vikunja prompt-lib-img | gum choose --header 'Restore stack for which app?')"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 
 case "${APP}" in
-  memos|moodboard|twenty) NEED_GARAGE=1 ;;
+  memos|moodboard|twenty|prompt-lib-img) NEED_GARAGE=1 ;;
   vikunja) NEED_GARAGE=0 ;;
   *) echo "Unsupported app: ${APP}" >&2; exit 1 ;;
 esac
@@ -82,5 +82,5 @@ if [[ "${NEED_GARAGE}" -eq 1 ]]; then
 fi
 
 log "Launching app restore flow for ${APP}"
-bash /root/apps/restic/restic-restore.sh
+bash /root/apps/restic/restic-restore.sh "${APP}"
 log "Done. Verify app health manually and check ${LOG}."

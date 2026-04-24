@@ -11,6 +11,7 @@ declare -A APPS=(
   [vikunja]="rclone:gdrive_capsule:vikunja|/root/apps/vikunja/data|/root/apps/vikunja"
   [moodboard]="rclone:gdrive_capsule:moodboard|/root/apps/moodboard|/root/apps/moodboard"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
+  [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
 )
 
 declare -A SERVICE=(
@@ -18,14 +19,22 @@ declare -A SERVICE=(
   [vikunja]="vikunja.service"
   [moodboard]="moodboard.service"
   [twenty]="twenty.service"
+  [prompt-lib-img]="prompt-lib-img.service"
 )
 
 LOG="/var/log/restic-restore.log"
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 
 # ── Step 1: pick app ──────────────────────────────────────
-APP="$(printf '%s\n' memos vikunja moodboard twenty | gum choose --header "Which app to restore?")"
+APP="${1:-}"
+if [[ -z "${APP}" ]]; then
+  APP="$(printf '%s\n' memos vikunja moodboard twenty prompt-lib-img | gum choose --header "Which app to restore?")"
+fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
+if [[ -z "${APPS[$APP]:-}" ]]; then
+  echo "Unsupported app: ${APP}" >&2
+  exit 1
+fi
 
 SVC="${SERVICE[$APP]}"
 REPO="${APPS[$APP]%%|*}"
