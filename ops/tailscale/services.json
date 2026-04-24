@@ -1,4 +1,12 @@
 {
+  "directGrants": [
+    {
+      "name": "librefit-lab-api-remote",
+      "src": ["autogroup:members"],
+      "dst": ["autogroup:members"],
+      "ip": ["18088"]
+    }
+  ],
   "services": [
     {
       "name": "grafana",

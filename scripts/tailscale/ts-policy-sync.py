@@ -114,7 +114,20 @@ def normalize_service_name(name: str) -> str:
     return name if name.startswith("svc:") else f"svc:{name}"
 
 
-def sync_policy(acl: dict, services: list[dict]) -> tuple[dict, list[str]]:
+def _same_list_values(a: list[str], b: list[str]) -> bool:
+    return sorted(a) == sorted(b)
+
+
+def _grant_matches(grant: dict, src: list[str], dst: list[str], ip: list[str]) -> bool:
+    return (
+        isinstance(grant, dict)
+        and _same_list_values(grant.get("src", []), src)
+        and _same_list_values(grant.get("dst", []), dst)
+        and _same_list_values(grant.get("ip", []), ip)
+    )
+
+
+def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict]) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
     auto = acl.setdefault("autoApprovers", {})
@@ -153,6 +166,17 @@ def sync_policy(acl: dict, services: list[dict]) -> tuple[dict, list[str]]:
             )
             changes.append(f"grants add autogroup:members -> {svc}:443")
 
+    for direct in direct_grants:
+        src = direct.get("src", [])
+        dst = direct.get("dst", [])
+        ip = direct.get("ip", [])
+        if not (isinstance(src, list) and isinstance(dst, list) and isinstance(ip, list) and src and dst and ip):
+            continue
+
+        if not any(_grant_matches(g, src, dst, ip) for g in grants):
+            grants.append({"src": src, "dst": dst, "ip": ip})
+            changes.append(f"grants add {src} -> {dst}:{ip}")
+
     return acl, changes
 
 
@@ -190,7 +214,10 @@ def main():
 
     cfg = json.loads(SERVICES_FILE.read_text())
     services = cfg.get("services", [])
+    direct_grants = cfg.get("directGrants", [])
     if args.service:
+        # Service-scoped runs should not alter direct grants.
+        direct_grants = []
         services = [s for s in services if s.get("name") == args.service]
         if not services:
             fail(f"service '{args.service}' not found in {SERVICES_FILE}")
@@ -199,7 +226,7 @@ def main():
     token = get_oauth_token(secrets["tailscale_oauth_client_id"], secrets["tailscale_oauth_client_secret"])
     _, acl = get_acl(secrets["tailscale_tailnet"], token)
 
-    next_acl, changes = sync_policy(acl, services)
+    next_acl, changes = sync_policy(acl, services, direct_grants)
 
     if not changes:
         print("No policy changes needed.")
