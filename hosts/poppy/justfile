@@ -5,12 +5,14 @@
 SSH_HOST := "root@poppy"
 
 # Interactive restore via gum picker (app-only)
+# NOTE: gum needs an allocated TTY, hence ssh -tt.
 restore:
-    @ssh {{SSH_HOST}} 'bash /root/apps/restic/restic-restore.sh'
+    @ssh -tt {{SSH_HOST}} 'bash /root/apps/restic/restic-restore.sh'
 
 # Stack-aware restore (garage-first for S3 dependent apps)
+# NOTE: gum needs an allocated TTY, hence ssh -tt.
 restore-stack app="":
-    @ssh {{SSH_HOST}} 'bash /root/apps/restic/restic-restore-stack.sh {{app}}'
+    @ssh -tt {{SSH_HOST}} 'bash /root/apps/restic/restic-restore-stack.sh {{app}}'
 
 # Run restic backup for a specific app (manual)
 backup app:
