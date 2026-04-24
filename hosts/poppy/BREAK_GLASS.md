@@ -17,6 +17,8 @@ Sur poppy:
 - fichier: `/root/.config/restic/env`
 - variable utilisée: `RESTIC_PASSWORD`
 
+Sur onepassword
+
 ## 3) Procédure d'urgence minimale
 
 1. Vérifier l'accès aux repos restic:

@@ -41,6 +41,12 @@
       "host": "poppy",
       "port": 8787,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "surreal-poc",
+      "host": "debian-base",
+      "port": 8000,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
