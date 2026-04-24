@@ -15,8 +15,8 @@ fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 
 case "${APP}" in
-  memos|moodboard|twenty|prompt-lib-img) NEED_GARAGE=1 ;;
-  vikunja) NEED_GARAGE=0 ;;
+  memos|moodboard|twenty) NEED_GARAGE=1 ;;
+  vikunja|prompt-lib-img) NEED_GARAGE=0 ;;
   *) echo "Unsupported app: ${APP}" >&2; exit 1 ;;
 esac
 
@@ -51,7 +51,9 @@ for s in json.load(sys.stdin):
   echo "${snapshots}"
   echo ""
 
-  selected="$(echo "${snapshots}" | gum table | awk '{print $1}')"
+  local selected_line
+  selected_line="$(printf '%s\n' "${snapshots}" | gum choose --header "Select ${label} snapshot")"
+  selected="${selected_line%% *}"
   [[ -z "${selected}" ]] && return 1
 
   local restore_dir

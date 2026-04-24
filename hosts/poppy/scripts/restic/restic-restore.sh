@@ -77,13 +77,34 @@ echo "=== Available snapshots ==="
 echo "${SNAPSHOTS}"
 echo ""
 
-SELECTED=$(echo "${SNAPSHOTS}" | gum table | awk '{print $1}')
+LATEST_LINE="$(printf '%s\n' "${SNAPSHOTS}" | head -n1)"
+LATEST_ID="${LATEST_LINE%% *}"
+
+if [[ -t 0 && -t 1 ]]; then
+  echo ""
+  if read -r -p "Snapshot ID to restore [default: ${LATEST_ID}] > " SELECTED 2>/dev/null; then
+    SELECTED="${SELECTED:-${LATEST_ID}}"
+  else
+    log "[WARN] Snapshot input unavailable, defaulting to latest snapshot"
+    SELECTED="${LATEST_ID}"
+  fi
+else
+  log "[WARN] No interactive TTY detected, defaulting to latest snapshot"
+  SELECTED="${LATEST_ID}"
+fi
 [[ -z "${SELECTED}" ]] && echo "Cancelled." && exit 0
 
 # ── Step 3: confirm ──────────────────────────────────────
-gum confirm "Restore ${APP} snapshot ${SELECTED} to ${TARGET_PATH}?
-This will STOP the service first. Continue?" \
-  || { echo "Cancelled."; exit 0; }
+if [[ -t 0 && -t 1 ]]; then
+  echo "You are about to restore ${APP} snapshot ${SELECTED} to ${TARGET_PATH} (service will be stopped)."
+  if read -r -p "Continue? [y/N] > " __ans 2>/dev/null; then
+    [[ "${__ans}" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
+  else
+    log "[WARN] Confirm input unavailable, proceeding by default"
+  fi
+else
+  log "[WARN] No interactive TTY detected, proceeding without confirmation"
+fi
 
 log "=== Restoring ${APP} snapshot ${SELECTED} ==="
 
@@ -151,8 +172,15 @@ if [[ "${APP}" == "moodboard" ]]; then
   done
 fi
 
-gum confirm "Copy restored files to ${TARGET_PATH}? (will overwrite!)" \
-  || { log "Cancelled copy. Files left in ${RESTORE_DIR}"; exit 0; }
+if [[ -t 0 && -t 1 ]]; then
+  if read -r -p "Copy restored files to ${TARGET_PATH} (overwrite)? [y/N] > " __copy 2>/dev/null; then
+    [[ "${__copy}" =~ ^[Yy]$ ]] || { log "Cancelled copy. Files left in ${RESTORE_DIR}"; exit 0; }
+  else
+    log "[WARN] Copy confirm input unavailable, proceeding by default"
+  fi
+else
+  log "[WARN] No interactive TTY detected, proceeding with copy"
+fi
 
 log "Copying to ${TARGET_PATH}..."
 if [[ "${APP}" == "twenty" ]]; then
