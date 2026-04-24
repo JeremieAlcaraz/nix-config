@@ -263,8 +263,15 @@ ssh poppy 'tailscale serve status --json'
 ### Garage (bucket/key)
 Le bootstrap Garage gère aussi `prompt-lib-img`:
 - bucket: `prompt-lib-img`
-- key: `prompt-lib-img-app`
+- key dédiée: `prompt-lib-img-app`
 - secrets SOPS: `apps.prompt_lib_img.garage_access_key_id` + `apps.prompt_lib_img.garage_secret_access_key`
+
+### Backup
+- Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
+- Métadonnées locales app (`/root/apps/prompt-lib-img/.local`):
+  - script: `/root/apps/restic/prompt-lib-img-restic-backup.sh`
+  - timer: `prompt-lib-img-restic-backup.timer`
+  - repo: `rclone:gdrive_capsule:prompt-lib-img`
 
 ## Migration restic-only (audit T01 — 2026-04-16)
 

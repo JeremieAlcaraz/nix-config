@@ -150,6 +150,8 @@ ssh "${SSH_HOST}" "systemctl is-enabled twenty-backup.timer >/dev/null && echo '
 ssh "${SSH_HOST}" "systemctl is-active twenty-backup.timer >/dev/null && echo '[OK] twenty-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && echo '[OK] prompt-lib-img.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && echo '[OK] prompt-lib-img podman running' || echo '[WARN] prompt-lib-img not in podman'"
+ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer enabled'"
+ssh "${SSH_HOST}" "systemctl is-active prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer active'"
 
 # Check memos S3 storage status
 MEMOS_STORAGE_TYPE=$(ssh "${SSH_HOST}" "sqlite3 /root/apps/memos/data/memos_prod.db 'SELECT json_extract(value,'\''$.storageType'\'''') FROM system_setting WHERE name = '\''STORAGE'\'';' 2>/dev/null || echo ''")
@@ -189,6 +191,9 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/Containerfile|/root/apps/prompt-lib-img/Containerfile"
   "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"
+  "${REPO_ROOT}/hosts/poppy/scripts/restic/prompt-lib-img-restic-backup.sh|/root/apps/restic/prompt-lib-img-restic-backup.sh"
+  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.service|/etc/systemd/system/prompt-lib-img-restic-backup.service"
+  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.timer|/etc/systemd/system/prompt-lib-img-restic-backup.timer"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do

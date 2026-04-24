@@ -1,0 +1,10 @@
+[Unit]
+Description=Prompt-lib-img backup via restic
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /root/apps/restic/prompt-lib-img-restic-backup.sh
+StandardOutput=journal
+StandardError=journal
