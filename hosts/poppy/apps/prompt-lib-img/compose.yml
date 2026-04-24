@@ -1,0 +1,20 @@
+services:
+  prompt-lib-img:
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: prompt-lib-img
+    restart: unless-stopped
+    ports:
+      - "3006:3006"
+    env_file:
+      - .env
+    volumes:
+      - ./.local:/app/.local
+    extra_hosts:
+      - "host.containers.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3006/api/health >/dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
