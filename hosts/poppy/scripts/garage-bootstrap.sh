@@ -81,12 +81,38 @@ else
   ${GARAGE_CLI} key info librefit-resolver 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── Prompt-lib-img bucket + key ─────────────────────────────
+echo "[INFO] Ensuring prompt-lib-img bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^prompt-lib-img$" || true)
+if [[ "${EXISTING}" -eq 0 ]]; then
+  ${GARAGE_CLI} bucket create prompt-lib-img || true
+  echo "[OK] bucket prompt-lib-img created (or already exists)"
+else
+  echo "[OK] bucket prompt-lib-img already exists"
+fi
+
+echo "[INFO] Ensuring prompt-lib-img-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "prompt-lib-img-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  ${GARAGE_CLI} key create prompt-lib-img-app 2>&1 | tee /dev/stderr
+  echo ""
+  echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  apps.prompt_lib_img.garage_access_key_id"
+  echo "                  apps.prompt_lib_img.garage_secret_access_key"
+  echo ""
+else
+  echo "[OK] key prompt-lib-img-app already exists"
+  ${GARAGE_CLI} key info prompt-lib-img-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Grant permissions ────────────────────────────────────────
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner moodboard-dev --key moodboard-dev-app 2>/dev/null || echo "[WARN] could not grant moodboard permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner librefit-media --key librefit-resolver 2>/dev/null || echo "[WARN] could not grant librefit permissions"
+${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
 
 echo "[INFO] Garage bootstrap complete"
 echo ""

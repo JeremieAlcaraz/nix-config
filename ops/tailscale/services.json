@@ -47,6 +47,12 @@
       "host": "debian-base",
       "port": 8000,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "prompt-lib-img",
+      "host": "poppy",
+      "port": 3006,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

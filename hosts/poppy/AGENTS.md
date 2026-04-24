@@ -11,12 +11,13 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 | memos | 5230 | `/root/apps/memos/data` |
 | vikunja | 3456 | `/root/apps/vikunja/data/files` |
 | moodboard | 3005 | `/root/apps/moodboard/` |
+| prompt-lib-img | 3006 | `/root/apps/prompt-lib-img/.local` |
 
 ### Infrastructure
 
 - Backup PBS : datastore `capsule` → sync quotidien vers Google Drive (`gdrive_capsule`)
 - Monitoring : `prometheus-node-exporter` (`:9100`) scraped depuis `myosotis`
-- Runtime : `podman` / `podman-compose` (memos, vikunja, moodboard)
+- Runtime : `podman` / `podman-compose` (memos, vikunja, moodboard, prompt-lib-img)
 
 ---
 
@@ -31,7 +32,8 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 ├── apps/                      # compose.yml, .env.template, Dockerfile
 │   ├── memos/
 │   ├── vikunja/
-│   └── moodboard/
+│   ├── moodboard/
+│   └── prompt-lib-img/
 ├── scripts/                  # scripts backup (backup, upload)
 │   ├── memos-backup.sh
 │   ├── memos-upload-backups.sh
@@ -138,3 +140,4 @@ chmod u+w /root/<file>
 - Memos : http://host.tailnet.example:5230
 - Vikunja : http://host.tailnet.example:3456
 - Moodboard : http://host.tailnet.example:3005
+- Prompt-lib-img : http://host.tailnet.example:3006

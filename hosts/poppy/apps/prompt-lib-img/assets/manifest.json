@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "updatedAt": "2026-03-21T13:12:17.260Z",
+  "items": [
+    {
+      "id": "abeae348-4107-4640-a6db-026d6b56427a",
+      "assetFamily": "stored_object",
+      "sourceType": "garage",
+      "storageKey": "images/abeae348-4107-4640-a6db-026d6b56427a/original.png",
+      "previewKey": "images/abeae348-4107-4640-a6db-026d6b56427a/preview.webp",
+      "thumbnailKey": "images/abeae348-4107-4640-a6db-026d6b56427a/thumbnail.webp",
+      "url": "/api/storage/images%2Fabeae348-4107-4640-a6db-026d6b56427a%2Fpreview.webp",
+      "thumbnailUrl": "/api/storage/images%2Fabeae348-4107-4640-a6db-026d6b56427a%2Fthumbnail.webp",
+      "format": "png",
+      "width": 2048,
+      "height": 2048,
+      "sizeBytes": 6162868,
+      "dominantColor": "#abd3d5",
+      "prompt": "J'aimerais que tu te bases sur ma mascotte pour générer todoux-pointing.svg\r\n\r\n\r\n\r\nDescription : Todoux debout, bras/patte tendu vers la droite (ou légèrement en diagonale vers le haut-droite). Regard\r\n\r\norienté vers la droite. C'est la posture principale — il pointe vers quelque chose en haut à droite. Corps entier visible, fond transparent.\r\n\r\nAttention pas de background si possible, ou un background d'une couleur qui n'apparait pas sur la mascotte (plain background!)",
+      "model": "gemini:nano-banana-2",
+      "refImages": [
+        {
+          "id": "027ec90c-dd75-4870-b454-00c6791e2f74",
+          "storageKey": "images/abeae348-4107-4640-a6db-026d6b56427a/refs/027ec90c-dd75-4870-b454-00c6791e2f74.webp",
+          "url": "/api/storage/images%2Fabeae348-4107-4640-a6db-026d6b56427a%2Frefs%2F027ec90c-dd75-4870-b454-00c6791e2f74.webp",
+          "thumbnailUrl": "/api/storage/images%2Fabeae348-4107-4640-a6db-026d6b56427a%2Frefs%2F027ec90c-dd75-4870-b454-00c6791e2f74_thumb.webp",
+          "originalName": "godzilla-todoux.png"
+        }
+      ],
+      "title": "godzilla-todoux-pointing",
+      "tags": [
+        "gemini"
+      ],
+      "createdAt": "2026-03-21T13:12:17.260Z"
+    }
+  ]
+}

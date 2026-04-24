@@ -1,0 +1,19 @@
+[Unit]
+Description=Prompt-lib-img (podman-compose)
+After=network.target garage.service
+Requires=garage.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/root/apps/prompt-lib-img
+ExecStartPre=-/usr/local/bin/podman-compose -f /root/apps/prompt-lib-img/compose.yml --env-file /root/apps/prompt-lib-img/.env down --remove-orphans
+ExecStartPre=-/usr/bin/podman image rm localhost/prompt-lib-img_prompt-lib-img:latest
+ExecStart=/usr/local/bin/podman-compose -f /root/apps/prompt-lib-img/compose.yml --env-file /root/apps/prompt-lib-img/.env up -d --build
+ExecStop=/usr/local/bin/podman-compose -f /root/apps/prompt-lib-img/compose.yml --env-file /root/apps/prompt-lib-img/.env down
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

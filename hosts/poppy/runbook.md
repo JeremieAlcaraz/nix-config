@@ -236,6 +236,35 @@ for repo in memos vikunja moodboard twenty; do
 done
 ```
 
+## Prompt-lib-img
+
+Déploiement déclaratif dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.
+L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
+
+### Port et accès
+- Local host: `http://poppy:3006`
+- Tailscale VIP (svc): `https://host.tailnet.example`
+
+### Commandes utiles
+```bash
+# Déployer
+just poppy-dry-run
+just poppy-apply
+
+# Ajouter/publier le service Tailscale (golden path)
+just ts-service-add prompt-lib-img poppy 3006
+
+# Vérifier le service
+ssh poppy 'systemctl status prompt-lib-img.service --no-pager'
+ssh poppy 'podman logs prompt-lib-img --tail=100'
+ssh poppy 'tailscale serve status --json'
+```
+
+### Garage (bucket/key)
+Le bootstrap Garage gère aussi `prompt-lib-img`:
+- bucket: `prompt-lib-img`
+- key: `prompt-lib-img-app`
+- secrets SOPS: `apps.prompt_lib_img.garage_access_key_id` + `apps.prompt_lib_img.garage_secret_access_key`
 
 ## Migration restic-only (audit T01 — 2026-04-16)
 

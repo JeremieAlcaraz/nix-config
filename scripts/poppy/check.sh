@@ -10,6 +10,7 @@ MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
+PROMPT_LIB_IMG_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
 command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
@@ -18,6 +19,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
 [[ -f "${VIKUNJA_ENV_TPL}" ]] || { echo "[ERROR] missing ${VIKUNJA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
+[[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
   local f="$1"
@@ -36,6 +38,7 @@ MOODBOARD_ENV_EXPECTED="${TMP_DIR}/moodboard.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
+PROMPT_LIB_IMG_ENV_EXPECTED="${TMP_DIR}/prompt-lib-img.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 sops -d "${SECRETS_FILE}" > "${TMP_DEC}"
@@ -55,6 +58,8 @@ GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
 MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
+PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.prompt_lib_img.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
+PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.prompt_lib_img.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${TMP_DEC}")"
@@ -105,6 +110,14 @@ print(template
     .replace("{{STORAGE_SECRET_ACCESS_KEY}}", sys.argv[8]))
 PYTW
 
+python3 - "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}" "${PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}" > "${PROMPT_LIB_IMG_ENV_EXPECTED}" <<'PYPLI'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
+    .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3]))
+PYPLI
+
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
@@ -135,6 +148,8 @@ ssh "${SSH_HOST}" "systemctl is-enabled twenty.service >/dev/null && echo '[OK] 
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' && echo '[OK] twenty podman running' || echo '[WARN] twenty not in podman'"
 ssh "${SSH_HOST}" "systemctl is-enabled twenty-backup.timer >/dev/null && echo '[OK] twenty-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active twenty-backup.timer >/dev/null && echo '[OK] twenty-backup.timer active'"
+ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && echo '[OK] prompt-lib-img.service enabled'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && echo '[OK] prompt-lib-img podman running' || echo '[WARN] prompt-lib-img not in podman'"
 
 # Check memos S3 storage status
 MEMOS_STORAGE_TYPE=$(ssh "${SSH_HOST}" "sqlite3 /root/apps/memos/data/memos_prod.db 'SELECT json_extract(value,'\''$.storageType'\'''') FROM system_setting WHERE name = '\''STORAGE'\'';' 2>/dev/null || echo ''")
@@ -170,6 +185,10 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/systemd/twenty.service|/etc/systemd/system/twenty.service"
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.service|/etc/systemd/system/twenty-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.timer|/etc/systemd/system/twenty-backup.timer"
+  "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/compose.yml|/root/apps/prompt-lib-img/compose.yml"
+  "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/Containerfile|/root/apps/prompt-lib-img/Containerfile"
+  "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
+  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do

@@ -25,6 +25,18 @@ LIBREFIT_RESOLVER_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-u
 LIBREFIT_RESOLVER_PACKAGE_JSON="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/package.json"
 LIBREFIT_RESOLVER_SRC="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/src/index.ts"
 LIBREFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/.env.template"
+PROMPT_LIB_IMG_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img"
+PROMPT_LIB_IMG_COMPOSE="${PROMPT_LIB_IMG_APP_DIR}/compose.yml"
+PROMPT_LIB_IMG_CONTAINERFILE="${PROMPT_LIB_IMG_APP_DIR}/Containerfile"
+PROMPT_LIB_IMG_ENV_TPL="${PROMPT_LIB_IMG_APP_DIR}/.env.template"
+PROMPT_LIB_IMG_PACKAGE_JSON="${PROMPT_LIB_IMG_APP_DIR}/package.json"
+PROMPT_LIB_IMG_BUN_LOCK="${PROMPT_LIB_IMG_APP_DIR}/bun.lock"
+PROMPT_LIB_IMG_INDEX_HTML="${PROMPT_LIB_IMG_APP_DIR}/index.html"
+PROMPT_LIB_IMG_TSCONFIG="${PROMPT_LIB_IMG_APP_DIR}/tsconfig.json"
+PROMPT_LIB_IMG_VITE_CONFIG="${PROMPT_LIB_IMG_APP_DIR}/vite.config.ts"
+PROMPT_LIB_IMG_SERVER_DIR="${PROMPT_LIB_IMG_APP_DIR}/server"
+PROMPT_LIB_IMG_SRC_DIR="${PROMPT_LIB_IMG_APP_DIR}/src"
+PROMPT_LIB_IMG_ASSETS_DIR="${PROMPT_LIB_IMG_APP_DIR}/assets"
 
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
@@ -45,6 +57,7 @@ VIKUNJA_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja.service"
 MOODBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 LIBREFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/librefit-signed-url-resolver.service"
+PROMPT_LIB_IMG_SVC="${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -101,11 +114,12 @@ for f in \
   "${MOODBOARD_COMPOSE}" "${MOODBOARD_CONTAINERFILE}" "${MOODBOARD_ENV_TPL}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${LIBREFIT_RESOLVER_COMPOSE}" "${LIBREFIT_RESOLVER_CONTAINERFILE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON}" "${LIBREFIT_RESOLVER_SRC}" "${LIBREFIT_RESOLVER_ENV_TPL}" \
+  "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_CONTAINERFILE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_PACKAGE_JSON}" "${PROMPT_LIB_IMG_BUN_LOCK}" "${PROMPT_LIB_IMG_INDEX_HTML}" "${PROMPT_LIB_IMG_TSCONFIG}" "${PROMPT_LIB_IMG_VITE_CONFIG}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" "${MOODBOARD_BACKUP}" \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${GARAGE_SVC}" "${LIBREFIT_RESOLVER_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${GARAGE_SVC}" "${LIBREFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -115,6 +129,10 @@ for f in \
   "${MOODBOARD_RESTIC_BACKUP_SVC}" "${MOODBOARD_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
   "${MEMOS_ENV_S3_TPL}" "${AGENTS_MD}"; do
   [[ -f "${f}" ]] || { echo "[ERROR] missing file ${f}" >&2; exit 1; }
+done
+
+for d in "${PROMPT_LIB_IMG_SERVER_DIR}" "${PROMPT_LIB_IMG_SRC_DIR}" "${PROMPT_LIB_IMG_ASSETS_DIR}"; do
+  [[ -d "${d}" ]] || { echo "[ERROR] missing directory ${d}" >&2; exit 1; }
 done
 
 umask 077
@@ -129,6 +147,7 @@ VIKUNJA_ENV="${TMP_DIR}/vikunja.env"
 MOODBOARD_ENV="${TMP_DIR}/moodboard.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 LIBREFIT_RESOLVER_ENV="${TMP_DIR}/librefit-signed-url-resolver.env"
+PROMPT_LIB_IMG_ENV="${TMP_DIR}/prompt-lib-img.env"
 
 sops -d "${SECRETS_FILE}" > "${DECRYPTED}"
 
@@ -157,6 +176,8 @@ MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "
 LIBREFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.librefit.garage_access_key_id // .apps.memos.garage_access_key_id' "${DECRYPTED}")"
 LIBREFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.librefit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${DECRYPTED}")"
 LIBREFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.librefit.resolver_bearer_token // .apps.garage.admin_token' "${DECRYPTED}")"
+PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.prompt_lib_img.garage_access_key_id // .apps.memos.garage_access_key_id' "${DECRYPTED}")"
+PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.prompt_lib_img.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${DECRYPTED}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${DECRYPTED}")"
@@ -169,7 +190,7 @@ TWENTY_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.twenty.storage_secret_access_ke
 
 RESTIC_PASSWORD="$(yq -r '.apps.restic.password' "${DECRYPTED}")"
 
-for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY LIBREFIT_GARAGE_ACCESS_KEY_ID LIBREFIT_GARAGE_SECRET_ACCESS_KEY LIBREFIT_RESOLVER_BEARER_TOKEN TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
+for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY LIBREFIT_GARAGE_ACCESS_KEY_ID LIBREFIT_GARAGE_SECRET_ACCESS_KEY LIBREFIT_RESOLVER_BEARER_TOKEN PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -281,8 +302,16 @@ print(template
     .replace("{{LIBREFIT_RESOLVER_BEARER_TOKEN}}", sys.argv[4]))
 PYLIB
 
+python3 - "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}" "${PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}" > "${PROMPT_LIB_IMG_ENV}" <<'PYPROMPT'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
+    .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3]))
+PYPROMPT
+
 REMOTE_STAGE="/var/lib/poppy-deploy"
-ssh "${SSH_HOST}" "mkdir -p '${REMOTE_STAGE}' && chmod 700 '${REMOTE_STAGE}'"
+ssh "${SSH_HOST}" "mkdir -p '${REMOTE_STAGE}' && chmod 700 '${REMOTE_STAGE}' && rm -rf '${REMOTE_STAGE}/prompt-lib-img-server' '${REMOTE_STAGE}/prompt-lib-img-src' '${REMOTE_STAGE}/prompt-lib-img-assets'"
 
 echo "[INFO] Copying files to ${SSH_HOST}:${REMOTE_STAGE}/"
 scp -q "${RCLONE_CONF}" "${SSH_HOST}:${REMOTE_STAGE}/rclone.conf"
@@ -323,10 +352,22 @@ scp -q "${LIBREFIT_RESOLVER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/librefi
 scp -q "${LIBREFIT_RESOLVER_PACKAGE_JSON}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-package.json"
 scp -q "${LIBREFIT_RESOLVER_SRC}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver-index.ts"
 scp -q "${LIBREFIT_RESOLVER_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver.env"
+scp -q "${PROMPT_LIB_IMG_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-compose.yml"
+scp -q "${PROMPT_LIB_IMG_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-Containerfile"
+scp -q "${PROMPT_LIB_IMG_PACKAGE_JSON}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-package.json"
+scp -q "${PROMPT_LIB_IMG_BUN_LOCK}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-bun.lock"
+scp -q "${PROMPT_LIB_IMG_INDEX_HTML}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-index.html"
+scp -q "${PROMPT_LIB_IMG_TSCONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-tsconfig.json"
+scp -q "${PROMPT_LIB_IMG_VITE_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-vite.config.ts"
+scp -q "${PROMPT_LIB_IMG_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img.env"
+scp -qr "${PROMPT_LIB_IMG_SERVER_DIR}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-server"
+scp -qr "${PROMPT_LIB_IMG_SRC_DIR}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-src"
+scp -qr "${PROMPT_LIB_IMG_ASSETS_DIR}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-assets"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
 scp -q "${LIBREFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/librefit-signed-url-resolver.service"
+scp -q "${PROMPT_LIB_IMG_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"

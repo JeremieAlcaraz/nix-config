@@ -43,6 +43,18 @@ LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-
 LIBREFIT_RESOLVER_SRC_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-index.ts"
 LIBREFIT_RESOLVER_ENV_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.env"
 LIBREFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.service"
+PROMPT_LIB_IMG_COMPOSE_STAGE="${STAGE_DIR}/prompt-lib-img-compose.yml"
+PROMPT_LIB_IMG_CONTAINERFILE_STAGE="${STAGE_DIR}/prompt-lib-img-Containerfile"
+PROMPT_LIB_IMG_PACKAGE_JSON_STAGE="${STAGE_DIR}/prompt-lib-img-package.json"
+PROMPT_LIB_IMG_BUN_LOCK_STAGE="${STAGE_DIR}/prompt-lib-img-bun.lock"
+PROMPT_LIB_IMG_INDEX_HTML_STAGE="${STAGE_DIR}/prompt-lib-img-index.html"
+PROMPT_LIB_IMG_TSCONFIG_STAGE="${STAGE_DIR}/prompt-lib-img-tsconfig.json"
+PROMPT_LIB_IMG_VITE_CONFIG_STAGE="${STAGE_DIR}/prompt-lib-img-vite.config.ts"
+PROMPT_LIB_IMG_ENV_STAGE="${STAGE_DIR}/prompt-lib-img.env"
+PROMPT_LIB_IMG_SERVICE_STAGE="${STAGE_DIR}/prompt-lib-img.service"
+PROMPT_LIB_IMG_SERVER_STAGE_DIR="${STAGE_DIR}/prompt-lib-img-server"
+PROMPT_LIB_IMG_SRC_STAGE_DIR="${STAGE_DIR}/prompt-lib-img-src"
+PROMPT_LIB_IMG_ASSETS_STAGE_DIR="${STAGE_DIR}/prompt-lib-img-assets"
 MEMOS_S3_BACKUP_STAGE="${STAGE_DIR}/memos-backup-s3.sh"
 MEMOS_ENV_S3_STAGE="${STAGE_DIR}/memos.env.s3"
 MEMOS_STORAGE_INIT_STAGE="${STAGE_DIR}/memos-storage-init.sh"
@@ -168,6 +180,17 @@ TARGET_LIBREFIT_RESOLVER_SRC="/root/apps/librefit-signed-url-resolver/src/index.
 TARGET_LIBREFIT_RESOLVER_ENV="/root/apps/librefit-signed-url-resolver/.env"
 TARGET_LIBREFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
 
+TARGET_PROMPT_LIB_IMG_DIR="/root/apps/prompt-lib-img"
+TARGET_PROMPT_LIB_IMG_COMPOSE="/root/apps/prompt-lib-img/compose.yml"
+TARGET_PROMPT_LIB_IMG_CONTAINERFILE="/root/apps/prompt-lib-img/Containerfile"
+TARGET_PROMPT_LIB_IMG_PACKAGE_JSON="/root/apps/prompt-lib-img/package.json"
+TARGET_PROMPT_LIB_IMG_BUN_LOCK="/root/apps/prompt-lib-img/bun.lock"
+TARGET_PROMPT_LIB_IMG_INDEX_HTML="/root/apps/prompt-lib-img/index.html"
+TARGET_PROMPT_LIB_IMG_TSCONFIG="/root/apps/prompt-lib-img/tsconfig.json"
+TARGET_PROMPT_LIB_IMG_VITE_CONFIG="/root/apps/prompt-lib-img/vite.config.ts"
+TARGET_PROMPT_LIB_IMG_ENV="/root/apps/prompt-lib-img/.env"
+TARGET_PROMPT_LIB_IMG_SVC="/etc/systemd/system/prompt-lib-img.service"
+
 BAK_DIR="/root/.bak"
 
 NODE_EXPORTER_PKG="prometheus-node-exporter"
@@ -188,6 +211,14 @@ require_file() {
     return 0
   fi
   [[ -f "${f}" ]] || { echo "[ERROR] missing file: ${f}"; exit 1; }
+}
+
+require_dir() {
+  local d="$1"
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    return 0
+  fi
+  [[ -d "${d}" ]] || { echo "[ERROR] missing directory: ${d}"; exit 1; }
 }
 
 unlock_file() {
@@ -243,6 +274,7 @@ for f in \
   "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
   "${LIBREFIT_RESOLVER_COMPOSE_STAGE}" "${LIBREFIT_RESOLVER_CONTAINERFILE_STAGE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${LIBREFIT_RESOLVER_SRC_STAGE}" "${LIBREFIT_RESOLVER_ENV_STAGE}" "${LIBREFIT_RESOLVER_SERVICE_STAGE}" \
+  "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_CONTAINERFILE_STAGE}" "${PROMPT_LIB_IMG_PACKAGE_JSON_STAGE}" "${PROMPT_LIB_IMG_BUN_LOCK_STAGE}" "${PROMPT_LIB_IMG_INDEX_HTML_STAGE}" "${PROMPT_LIB_IMG_TSCONFIG_STAGE}" "${PROMPT_LIB_IMG_VITE_CONFIG_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
   "${TWENTY_COMPOSE_STAGE}" "${TWENTY_ENV_STAGE}" "${TWENTY_SVC_STAGE}" \
@@ -255,10 +287,14 @@ for f in \
   require_file "${f}"
 done
 
+for d in "${PROMPT_LIB_IMG_SERVER_STAGE_DIR}" "${PROMPT_LIB_IMG_SRC_STAGE_DIR}" "${PROMPT_LIB_IMG_ASSETS_STAGE_DIR}"; do
+  require_dir "${d}"
+done
+
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
-run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_LIBREFIT_RESOLVER_DIR}/src"
+run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_LIBREFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/server" "${TARGET_PROMPT_LIB_IMG_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}/assets" "${TARGET_PROMPT_LIB_IMG_DIR}/.local"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -285,7 +321,8 @@ for f in \
   "${TARGET_MOODBOARD_RESTIC_BACKUP_SVC}" "${TARGET_MOODBOARD_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
-  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}"; do
+  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}" \
+  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_CONTAINERFILE}" "${TARGET_PROMPT_LIB_IMG_PACKAGE_JSON}" "${TARGET_PROMPT_LIB_IMG_BUN_LOCK}" "${TARGET_PROMPT_LIB_IMG_INDEX_HTML}" "${TARGET_PROMPT_LIB_IMG_TSCONFIG}" "${TARGET_PROMPT_LIB_IMG_VITE_CONFIG}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}"; do
   unlock_file "${f}"
 done
 
@@ -307,6 +344,7 @@ for f in \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
   "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}" \
+  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_CONTAINERFILE}" "${TARGET_PROMPT_LIB_IMG_PACKAGE_JSON}" "${TARGET_PROMPT_LIB_IMG_BUN_LOCK}" "${TARGET_PROMPT_LIB_IMG_INDEX_HTML}" "${TARGET_PROMPT_LIB_IMG_TSCONFIG}" "${TARGET_PROMPT_LIB_IMG_VITE_CONFIG}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" \
   "${LEGACY_GARAGE_CONFIG}"; do
   backup_if_exists "${f}"
 done
@@ -385,6 +423,20 @@ run install -m 644 "${LIBREFIT_RESOLVER_SRC_STAGE}" "${TARGET_LIBREFIT_RESOLVER_
 run install -m 600 "${LIBREFIT_RESOLVER_ENV_STAGE}" "${TARGET_LIBREFIT_RESOLVER_ENV}"
 run install -m 644 "${LIBREFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_SVC}"
 
+run install -m 644 "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${TARGET_PROMPT_LIB_IMG_COMPOSE}"
+run install -m 644 "${PROMPT_LIB_IMG_CONTAINERFILE_STAGE}" "${TARGET_PROMPT_LIB_IMG_CONTAINERFILE}"
+run install -m 644 "${PROMPT_LIB_IMG_PACKAGE_JSON_STAGE}" "${TARGET_PROMPT_LIB_IMG_PACKAGE_JSON}"
+run install -m 644 "${PROMPT_LIB_IMG_BUN_LOCK_STAGE}" "${TARGET_PROMPT_LIB_IMG_BUN_LOCK}"
+run install -m 644 "${PROMPT_LIB_IMG_INDEX_HTML_STAGE}" "${TARGET_PROMPT_LIB_IMG_INDEX_HTML}"
+run install -m 644 "${PROMPT_LIB_IMG_TSCONFIG_STAGE}" "${TARGET_PROMPT_LIB_IMG_TSCONFIG}"
+run install -m 644 "${PROMPT_LIB_IMG_VITE_CONFIG_STAGE}" "${TARGET_PROMPT_LIB_IMG_VITE_CONFIG}"
+run install -m 600 "${PROMPT_LIB_IMG_ENV_STAGE}" "${TARGET_PROMPT_LIB_IMG_ENV}"
+run install -m 644 "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${TARGET_PROMPT_LIB_IMG_SVC}"
+run rm -rf "${TARGET_PROMPT_LIB_IMG_DIR}/server" "${TARGET_PROMPT_LIB_IMG_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}/assets"
+run cp -a "${PROMPT_LIB_IMG_SERVER_STAGE_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/server"
+run cp -a "${PROMPT_LIB_IMG_SRC_STAGE_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/src"
+run cp -a "${PROMPT_LIB_IMG_ASSETS_STAGE_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/assets"
+
 # S3 backup + migrate scripts
 run install -m 700 "${MEMOS_S3_BACKUP_STAGE}" "${TARGET_MEMOS_S3_BACKUP}"
 run install -m 700 "${MEMOS_STORAGE_MIGRATE_STAGE}" "${TARGET_MEMOS_STORAGE_MIGRATE}"
@@ -424,6 +476,15 @@ lock_file "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" 444
 lock_file "${TARGET_LIBREFIT_RESOLVER_SRC}" 444
 lock_file "${TARGET_LIBREFIT_RESOLVER_ENV}" 444
 lock_file "${TARGET_LIBREFIT_RESOLVER_SVC}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_COMPOSE}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_CONTAINERFILE}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_PACKAGE_JSON}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_BUN_LOCK}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_INDEX_HTML}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_TSCONFIG}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_VITE_CONFIG}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_ENV}" 444
+lock_file "${TARGET_PROMPT_LIB_IMG_SVC}" 444
 lock_file "${TARGET_MEMOS_ENV_S3}" 444
 lock_file "${TARGET_TWENTY_COMPOSE}" 444
 lock_file "${TARGET_TWENTY_ENV}" 444
@@ -488,6 +549,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
   echo "[DRY-RUN] would run: systemctl enable --now librefit-signed-url-resolver.service"
+  echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
 else
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
@@ -509,6 +571,7 @@ else
   systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now moodboard.service >/dev/null || true
   systemctl enable --now librefit-signed-url-resolver.service >/dev/null || true
+  systemctl enable --now prompt-lib-img.service >/dev/null || true
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
