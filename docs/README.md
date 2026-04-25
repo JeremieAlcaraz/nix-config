@@ -10,6 +10,20 @@ Bienvenue dans la documentation complète de ce repository NixOS.
 
 ## 📖 Guides disponibles
 
+### [SOP-GITEA-UPGRADE.md](./SOP-GITEA-UPGRADE.md)
+**SOP de mise à jour Gitea (dandelion)**
+
+Procédure opérationnelle standard pour :
+- backup pré-upgrade
+- update de `nixpkgs-unstable`
+- build + déploiement
+- vérifications post-déploiement
+- rollback
+
+**Idéal pour** : Mise à jour Gitea fiable et répétable
+
+---
+
 ### [MARIGOLD-PACKAGES.md](./MARIGOLD-PACKAGES.md)
 **Ajouter un package sur Marigold (darwin)**
 
