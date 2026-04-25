@@ -1,0 +1,90 @@
+# Stratégie registry images immuables (Poppy)
+
+## Objectif
+Standardiser le déploiement des apps Poppy avec des images conteneur publiées sur **Gitea Container Registry**, puis consommées de façon **immuable** via `tag + digest`.
+
+## Principes
+
+1. **Séparation app / infra**
+   - Code applicatif: repo Gitea dédié (ex: `moodboard`).
+   - Infra d'exploitation: `nix-config` (`compose`, `systemd`, `env`, `backup`, `runbook`).
+
+2. **Build uniquement en CI**
+   - Interdit de builder en prod sur `poppy`.
+   - Le service systemd fait `pull` + `up` (sans `--build`).
+
+3. **Déploiement immuable**
+   - `compose.yml` référence l'image avec:
+     - un tag lisible (ex: `v1.4.2`)
+     - un digest immuable (ex: `@sha256:...`)
+   - Exemple:
+     - `host.tailnet.example/jeremiealcaraz/moodboard:v1.4.2@sha256:abcd...`
+
+4. **Rollback déterministe**
+   - Rollback = revenir au digest N-1 dans `compose.yml` + `just poppy-apply`.
+
+---
+
+## Convention de nommage
+
+- Registry host: `host.tailnet.example`
+- Namespace: owner Gitea (ex: `jeremiealcaraz`)
+- Image: nom du repo app (ex: `moodboard`)
+
+Format canonique:
+
+`<registry>/<owner>/<app>:<version>@<digest>`
+
+Exemple:
+
+`host.tailnet.example/jeremiealcaraz/moodboard:v1.4.2@sha256:...`
+
+## Convention de tag
+
+- Releases prod: `vMAJOR.MINOR.PATCH` (SemVer)
+- Optionnel non-prod: `rc-*`, `nightly-*` (jamais sur poppy prod)
+
+## Convention digest
+
+- Le digest est obligatoire pour la prod.
+- Un tag seul est interdit en production.
+- Le digest doit provenir du push CI (pas d'estimation locale).
+
+---
+
+## Flux release (golden path)
+
+1. Créer un tag sur le repo app (ex: `v1.4.2`).
+2. CI Gitea build + push l'image.
+3. Récupérer le digest publié.
+4. Ouvrir PR dans `nix-config`:
+   - update `hosts/poppy/apps/<app>/compose.yml` avec `tag + digest`.
+5. Déployer:
+   - `just poppy-dry-run`
+   - `just poppy-apply`
+   - `just poppy-check`
+6. Vérifier app + logs.
+
+## Flux rollback
+
+1. Identifier digest N-1 connu bon.
+2. Revenir au digest N-1 dans `compose.yml`.
+3. Redéployer via `just poppy-apply`.
+4. Vérifier service et endpoint.
+
+---
+
+## Sécurité et credentials registry
+
+- Credentials registry privée stockés dans `secrets/poppy.yaml` (SOPS).
+- Déploiement credentials via `poppy-apply` (pas de login manuel persistant non tracé).
+- Rotation token: mettre à jour SOPS puis `just poppy-apply`.
+
+## Critères de conformité
+
+Une app est conforme au standard si:
+
+- elle est publiée depuis CI Gitea,
+- `compose.yml` utilise `image: ...:<tag>@sha256:...`,
+- `systemd` ne build pas au runtime,
+- rollback digest documenté et testé.
