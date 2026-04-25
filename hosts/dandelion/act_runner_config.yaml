@@ -17,9 +17,9 @@ runner:
   job_timeout: 2h
 
 container:
-  # Network : utilise le réseau podman par défaut (dns_enabled=false)
-  # Les réseaux auto-créés par act_runner ignorent network_dns_servers
-  network: "podman"
+  # Network host: les jobs partagent le réseau de l'hôte runner.
+  # Permet au checkout d'atteindre Gitea localement (http://dandelion:3000).
+  network: "host"
 
   # Privilégié : false (pas besoin de Docker-in-Docker ici)
   privileged: false
