@@ -33,6 +33,8 @@ in
   networking.useDHCP = true;
   services.tailscale = {
     enable = true;
+    # Keep Tailscale recent enough for `tailscale serve --service` support.
+    package = unstablePkgs.tailscale;
     useRoutingFeatures = "none";
     openFirewall = false;
   };

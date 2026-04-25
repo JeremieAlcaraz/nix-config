@@ -2,9 +2,15 @@
   "directGrants": [
     {
       "name": "librefit-lab-api-remote",
-      "src": ["autogroup:members"],
-      "dst": ["autogroup:members"],
-      "ip": ["18088"]
+      "src": [
+        "autogroup:members"
+      ],
+      "dst": [
+        "autogroup:members"
+      ],
+      "ip": [
+        "18088"
+      ]
     }
   ],
   "services": [
@@ -60,6 +66,12 @@
       "name": "prompt-lib-img",
       "host": "poppy",
       "port": 3006,
+      "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "gitea",
+      "host": "dandelion",
+      "port": 3000,
       "autoApproveTag": "tag:newmachine"
     }
   ]
