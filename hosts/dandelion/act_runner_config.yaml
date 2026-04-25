@@ -25,9 +25,9 @@ container:
   privileged: false
 
   # CRITIQUE : Options passées à TOUS les conteneurs de jobs
-  # Force les DNS publics pour résoudre auth.docker.io, registry-1.docker.io, etc.
-  # IMPORTANT : Utiliser --dns (sans =) selon la doc act_runner
-  options: "--dns 1.1.1.1 --dns 8.8.8.8"
+  # - DNS publics pour les pulls externes
+  # - mapping explicite vers l'hôte runner pour les URLs internes Gitea
+  options: "--add-host dandelion:host-gateway --dns 1.1.1.1 --dns 8.8.8.8"
 
   # Docker host détecté automatiquement (/var/run/docker.sock via Podman)
   docker_host: ""
