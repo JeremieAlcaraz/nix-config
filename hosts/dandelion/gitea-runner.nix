@@ -32,6 +32,14 @@ in
     };
   };
 
+  # Registry Gitea local en HTTP (port 3000) pour les jobs Actions
+  virtualisation.containers.registries.insecure = [
+    "host.tailnet.example:3000"
+    "host.containers.internal:3000"
+    "127.0.0.1:3000"
+    "localhost:3000"
+  ];
+
   ########################################
   # Runtime files
   ########################################
