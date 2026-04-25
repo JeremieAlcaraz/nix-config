@@ -6,6 +6,9 @@ let
   runnerName = "dandelion-runner";
   runnerLabels = "ubuntu-latest:docker://ghcr.io/catthehacker/ubuntu:act-latest";
   giteaInstanceUrl = projectConfig.gitForge.gitea.url;
+  # URL interne utilisée par les conteneurs de jobs (checkout/actions API)
+  # host.containers.internal est joignable depuis les conteneurs Podman.
+  giteaRunnerInstanceUrl = "http://host.containers.internal:${toString projectConfig.gitForge.gitea.port}";
 in
 {
   ########################################
@@ -57,7 +60,7 @@ in
       TOKEN=$(${pkgs.coreutils}/bin/cat ${config.sops.secrets."gitea/runner_registration_token".path} | ${pkgs.coreutils}/bin/tr -d '\n"' | ${pkgs.findutils}/bin/xargs)
 
       cat > ${runnerRuntimeDir}/runner.env <<EOF
-GITEA_INSTANCE_URL=${giteaInstanceUrl}
+GITEA_INSTANCE_URL=${giteaRunnerInstanceUrl}
 GITEA_RUNNER_REGISTRATION_TOKEN=$TOKEN
 GITEA_RUNNER_NAME=${runnerName}
 GITEA_RUNNER_LABELS=${runnerLabels}
