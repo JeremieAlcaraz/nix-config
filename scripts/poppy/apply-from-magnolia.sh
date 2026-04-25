@@ -16,8 +16,8 @@ MEMOS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml"
 VIKUNJA_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/vikunja/compose.yml"
 VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 MOODBOARD_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/moodboard/compose.yml"
-MOODBOARD_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/moodboard/Containerfile"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
+MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
 GARAGE_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 LIBREFIT_RESOLVER_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/librefit-signed-url-resolver/compose.yml"
@@ -114,7 +114,7 @@ AGENTS_MD="${REPO_ROOT}/hosts/poppy/AGENTS.md"
 for f in \
   "${SECRETS_FILE}" "${REMOTE_APPLY}" \
   "${MEMOS_COMPOSE}" "${VIKUNJA_COMPOSE}" "${VIKUNJA_ENV_TPL}" \
-  "${MOODBOARD_COMPOSE}" "${MOODBOARD_CONTAINERFILE}" "${MOODBOARD_ENV_TPL}" \
+  "${MOODBOARD_COMPOSE}" "${MOODBOARD_ENV_TPL}" "${MOODBOARD_RELEASE_ENV}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${LIBREFIT_RESOLVER_COMPOSE}" "${LIBREFIT_RESOLVER_CONTAINERFILE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON}" "${LIBREFIT_RESOLVER_SRC}" "${LIBREFIT_RESOLVER_ENV_TPL}" \
   "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_CONTAINERFILE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_PACKAGE_JSON}" "${PROMPT_LIB_IMG_BUN_LOCK}" "${PROMPT_LIB_IMG_INDEX_HTML}" "${PROMPT_LIB_IMG_TSCONFIG}" "${PROMPT_LIB_IMG_VITE_CONFIG}" \
@@ -193,6 +193,11 @@ TWENTY_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.twenty.storage_secret_access_ke
 
 RESTIC_PASSWORD="$(yq -r '.apps.restic.password' "${DECRYPTED}")"
 
+# Non-secret immutable release ref (tag + digest)
+# shellcheck disable=SC1090
+source "${MOODBOARD_RELEASE_ENV}"
+: "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
+
 for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY LIBREFIT_GARAGE_ACCESS_KEY_ID LIBREFIT_GARAGE_SECRET_ACCESS_KEY LIBREFIT_RESOLVER_BEARER_TOKEN PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
@@ -242,14 +247,15 @@ result = result.replace("{{VIKUNJA_PUBLIC_URL}}", url)
 print(result)
 PY2
 
-python3 - "${MOODBOARD_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" > "${MOODBOARD_ENV}" <<'PY3'
+python3 - "${MOODBOARD_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${MOODBOARD_ENV}" <<'PY3'
 import sys
 template = open(sys.argv[1]).read()
-bucket, key_id, secret_key, gemini = sys.argv[2:]
+bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
 result = template.replace("{{GARAGE_BUCKET}}", bucket)
 result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
 result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
 result = result.replace("{{GEMINI_API_KEY}}", gemini)
+result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
 print(result)
 PY3
 
@@ -345,7 +351,6 @@ scp -q "${MEMOS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/memos-compose.yml"
 scp -q "${VIKUNJA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-compose.yml"
 scp -q "${VIKUNJA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja.env"
 scp -q "${MOODBOARD_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-compose.yml"
-scp -q "${MOODBOARD_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-Containerfile"
 scp -q "${MOODBOARD_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"
 scp -q "${GARAGE_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-compose.yml"

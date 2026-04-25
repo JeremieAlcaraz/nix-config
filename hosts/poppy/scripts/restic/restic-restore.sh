@@ -204,18 +204,11 @@ elif [[ "${APP}" == "moodboard" ]]; then
   if command -v rsync >/dev/null 2>&1; then
     rsync -a --delete \
       --exclude='compose.yml' \
-      --exclude='Containerfile' \
       --exclude='.env' \
       --exclude='.env.prod' \
       "${RESTORED_ROOT}/" "${TARGET_PATH}/"
   else
     cp -a "${RESTORED_ROOT}/." "${TARGET_PATH}/"
-  fi
-  # runtime hardening: build expects this file
-  if [[ ! -f "${TARGET_PATH}/infra/garage/garage.toml" && -f "/root/apps/garage/garage-prod.toml" ]]; then
-    mkdir -p "${TARGET_PATH}/infra/garage"
-    cp -f /root/apps/garage/garage-prod.toml "${TARGET_PATH}/infra/garage/garage.toml"
-    log "[OK] Injected ${TARGET_PATH}/infra/garage/garage.toml from garage-prod.toml"
   fi
 else
   if command -v rsync >/dev/null 2>&1; then

@@ -77,7 +77,6 @@ apps:
     moodboard:
       path: "/root/apps/moodboard"
       compose_file: "/root/apps/moodboard/compose.yml"
-      containerfile: "/root/apps/moodboard/Containerfile"
       env_file: "/root/apps/moodboard/.env.prod"
       exposed_ports:
         - "8080:8080"

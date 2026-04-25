@@ -7,6 +7,7 @@ VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 
 VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
+MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
@@ -19,6 +20,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
 [[ -f "${VIKUNJA_ENV_TPL}" ]] || { echo "[ERROR] missing ${VIKUNJA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
+[[ -f "${MOODBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MOODBOARD_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
@@ -53,6 +55,9 @@ GARAGE_BUCKET="$(yq -r '.apps.moodboard.garage_bucket' "${TMP_DEC}")"
 GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.moodboard.garage_access_key_id' "${TMP_DEC}")"
 GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.moodboard.garage_secret_access_key' "${TMP_DEC}")"
 GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${TMP_DEC}")"
+# shellcheck disable=SC1090
+source "${MOODBOARD_RELEASE_ENV}"
+: "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -76,14 +81,15 @@ template = open(sys.argv[1]).read()
 print(template.replace("{{VIKUNJA_JWT_SECRET}}", sys.argv[2]).replace("{{VIKUNJA_PUBLIC_URL}}", sys.argv[3]))
 PY
 
-python3 - "${MOODBOARD_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" > "${MOODBOARD_ENV_EXPECTED}" <<'PY'
+python3 - "${MOODBOARD_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${MOODBOARD_ENV_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
-bucket, key_id, secret_key, gemini = sys.argv[2:]
+bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
 result = template.replace("{{GARAGE_BUCKET}}", bucket)
 result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
 result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
 result = result.replace("{{GEMINI_API_KEY}}", gemini)
+result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
 print(result)
 PY
 
@@ -169,7 +175,6 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml|/root/apps/memos/compose.yml"
   "${REPO_ROOT}/hosts/poppy/apps/vikunja/compose.yml|/root/apps/vikunja/compose.yml"
   "${REPO_ROOT}/hosts/poppy/apps/moodboard/compose.yml|/root/apps/moodboard/compose.yml"
-  "${REPO_ROOT}/hosts/poppy/apps/moodboard/Containerfile|/root/apps/moodboard/Containerfile"
   "${VIKUNJA_ENV_EXPECTED}|/root/apps/vikunja/.env"
   "${MOODBOARD_ENV_EXPECTED}|/root/apps/moodboard/.env"
   "${MOODBOARD_ENV_EXPECTED}|/root/apps/moodboard/.env.prod"
