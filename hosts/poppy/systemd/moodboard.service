@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/root/apps/moodboard
-ExecStart=/usr/local/bin/podman-compose -f compose.yml up -d
+ExecStart=/usr/bin/bash -lc '/usr/local/bin/podman-compose -f compose.yml pull && /usr/local/bin/podman-compose -f compose.yml up -d --force-recreate'
 ExecStop=/usr/local/bin/podman-compose -f compose.yml down
 TimeoutStartSec=0
 
