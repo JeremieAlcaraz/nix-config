@@ -1,8 +1,6 @@
 services:
   prompt-lib-img:
-    build:
-      context: .
-      dockerfile: Containerfile
+    image: ${PROMPT_LIB_IMG_IMAGE:?Set PROMPT_LIB_IMG_IMAGE in .env}
     container_name: prompt-lib-img
     restart: unless-stopped
     ports:
