@@ -3,6 +3,8 @@
 ## Objectif
 Standardiser le déploiement des apps Poppy avec des images conteneur publiées sur **Gitea Container Registry**, puis consommées de façon **immuable** via `tag + digest`.
 
+Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-recipe-gitea-registry-app.md`](./golden-recipe-gitea-registry-app.md).
+
 ## Principes
 
 1. **Séparation app / infra**
@@ -58,18 +60,19 @@ Exemple:
 2. CI Gitea build + push l'image.
 3. Récupérer le digest publié.
 4. Ouvrir PR dans `nix-config`:
-   - update `hosts/poppy/apps/<app>/compose.yml` avec `tag + digest`.
-5. Déployer:
-   - `just poppy-dry-run`
-   - `just poppy-apply`
-   - `just poppy-check`
-6. Vérifier app + logs.
+   - update `hosts/poppy/apps/<app>/release.conf` avec `tag + digest`.
+5. Merger la PR.
+6. L'auto-deploy `nix-config` exécute:
+   - dry-run
+   - apply
+   - check
+7. Vérifier app + logs.
 
 ## Flux rollback
 
 1. Identifier digest N-1 connu bon.
-2. Revenir au digest N-1 dans `compose.yml`.
-3. Redéployer via `just poppy-apply`.
+2. Revenir au digest N-1 dans `release.conf`.
+3. Merger la PR de rollback pour déclencher l'auto-deploy, ou redéployer manuellement via `just poppy-apply` si urgence.
 4. Vérifier service et endpoint.
 
 ---
@@ -85,6 +88,6 @@ Exemple:
 Une app est conforme au standard si:
 
 - elle est publiée depuis CI Gitea,
-- `compose.yml` utilise `image: ...:<tag>@sha256:...`,
+- `release.conf` contient `...:<tag>@sha256:...` et `compose.yml` utilise la variable image correspondante,
 - `systemd` ne build pas au runtime,
 - rollback digest documenté et testé.
