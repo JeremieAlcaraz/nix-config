@@ -20,9 +20,20 @@ Le workflow `.gitea/workflows/poppy-auto-deploy-release.yml` déclenche automati
 
 ## Secrets requis (Gitea Actions)
 
-- `POPPY_SSH_KEY`: clé privée SSH autorisée sur `poppy`
+- `POPPY_SSH_KEY_B64` (recommandé): clé privée SSH autorisée sur `poppy`, encodée en base64
+- `POPPY_SSH_KEY` (fallback): clé privée SSH en texte brut
 - `SOPS_AGE_KEY`: clé age permettant de déchiffrer `secrets/poppy.yaml`
 - `POPPY_SSH_KNOWN_HOSTS` (optionnel): contenu known_hosts pour `poppy`
+
+Pour générer une clé CI dédiée:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/poppy-ci -C "gitea-actions-poppy" -N ""
+cat ~/.ssh/poppy-ci.pub | ssh root@poppy 'umask 077; mkdir -p ~/.ssh; cat >> ~/.ssh/authorized_keys'
+base64 -i ~/.ssh/poppy-ci | pbcopy
+```
+
+Coller le contenu du presse-papier dans le secret `POPPY_SSH_KEY_B64`.
 
 ## Rollback
 
