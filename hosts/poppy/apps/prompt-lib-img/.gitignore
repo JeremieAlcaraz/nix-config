@@ -1,8 +1,0 @@
-.local/
-assets/original/
-assets/preview/
-assets/thumbnail/
-dist/
-*.env
-.DS_Store
-node_modules/

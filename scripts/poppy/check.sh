@@ -12,6 +12,7 @@ GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.templat
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
 PROMPT_LIB_IMG_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/.env.template"
+PROMPT_LIB_IMG_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/release.conf"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
 command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
@@ -22,6 +23,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
 [[ -f "${MOODBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MOODBOARD_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
+[[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
 
 local_sha256() {
   local f="$1"
@@ -57,7 +59,10 @@ GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.moodboard.garage_secret_access_key' "${
 GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${TMP_DEC}")"
 # shellcheck disable=SC1090
 source "${MOODBOARD_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${PROMPT_LIB_IMG_RELEASE_ENV}"
 : "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
+: "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -116,12 +121,13 @@ print(template
     .replace("{{STORAGE_SECRET_ACCESS_KEY}}", sys.argv[8]))
 PYTW
 
-python3 - "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}" "${PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}" > "${PROMPT_LIB_IMG_ENV_EXPECTED}" <<'PYPLI'
+python3 - "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}" "${PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}" "${PROMPT_LIB_IMG_IMAGE}" > "${PROMPT_LIB_IMG_ENV_EXPECTED}" <<'PYPLI'
 import sys
 template = open(sys.argv[1]).read()
 print(template
     .replace("{{PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
-    .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3]))
+    .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
+    .replace("{{PROMPT_LIB_IMG_IMAGE}}", sys.argv[4]))
 PYPLI
 
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
@@ -193,7 +199,6 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.service|/etc/systemd/system/twenty-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.timer|/etc/systemd/system/twenty-backup.timer"
   "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/compose.yml|/root/apps/prompt-lib-img/compose.yml"
-  "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/Containerfile|/root/apps/prompt-lib-img/Containerfile"
   "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/prompt-lib-img-restic-backup.sh|/root/apps/restic/prompt-lib-img-restic-backup.sh"
