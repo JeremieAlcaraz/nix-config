@@ -414,6 +414,12 @@ run install -m 644 "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${TARGET_PROMPT_LIB_IMG_CO
 run install -m 600 "${PROMPT_LIB_IMG_ENV_STAGE}" "${TARGET_PROMPT_LIB_IMG_ENV}"
 run install -m 644 "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${TARGET_PROMPT_LIB_IMG_SVC}"
 # Cleanup legacy source/build artifacts now that prompt-lib-img deploys immutable images.
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/Containerfile"
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/package.json"
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/bun.lock"
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/index.html"
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/tsconfig.json"
+unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/vite.config.ts"
 run rm -rf "${TARGET_PROMPT_LIB_IMG_DIR}/server" "${TARGET_PROMPT_LIB_IMG_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}/assets"
 run rm -f "${TARGET_PROMPT_LIB_IMG_DIR}/Containerfile" "${TARGET_PROMPT_LIB_IMG_DIR}/package.json" "${TARGET_PROMPT_LIB_IMG_DIR}/bun.lock" "${TARGET_PROMPT_LIB_IMG_DIR}/index.html" "${TARGET_PROMPT_LIB_IMG_DIR}/tsconfig.json" "${TARGET_PROMPT_LIB_IMG_DIR}/vite.config.ts"
 
