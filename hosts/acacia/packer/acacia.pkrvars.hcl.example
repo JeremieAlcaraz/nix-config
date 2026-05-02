@@ -13,9 +13,7 @@ proxmox_api_token_secret = "CHANGE_ME"
 template_vmid = 9100
 template_name = "template-debian12-acacia-dev"
 template_hostname = "debian-acacia-template"
-
-iso_file = "local:iso/debian-13.4.0-amd64-netinst.iso"
-iso_checksum = "none"
+source_template = "template-debian12-cloud-base"
 
 storage_pool = "local-zfs"
 bridge = "vmbr0"

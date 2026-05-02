@@ -45,16 +45,10 @@ variable "template_hostname" {
   default     = "debian-acacia-template"
 }
 
-variable "iso_file" {
+variable "source_template" {
   type        = string
-  description = "ISO already uploaded to Proxmox storage"
-  default     = "local:iso/debian-13.4.0-amd64-netinst.iso"
-}
-
-variable "iso_checksum" {
-  type        = string
-  description = "ISO checksum. Use sha256:<hash> when pinned; none is accepted for local trusted ISO."
-  default     = "none"
+  description = "Base Proxmox template name used for clone builds"
+  default     = "template-debian12-cloud-base"
 }
 
 variable "storage_pool" {

@@ -3,8 +3,8 @@
 Objectif: générer une template Debian Proxmox reproductible pour la VM dev `acacia`, sans installation interactive ni commandes `qm` ad-hoc.
 
 - Builder: Packer + plugin Proxmox
-- OS: Debian netinst
-- Provisioning: preseed + shell Packer
+- OS: Debian cloud image template
+- Provisioning: clone cloud template + shell Packer
 - Inclus: DHCP, SSH, `qemu-guest-agent`, Tailscale tooling
 - Secrets: aucun secret versionné
 
@@ -17,7 +17,7 @@ hosts/acacia/packer/
 ├── acacia.pkr.hcl                 # définition Packer Proxmox
 ├── variables.pkr.hcl              # variables typées
 ├── acacia.pkrvars.hcl.example     # exemple local non-secret
-├── http/preseed.cfg               # installation Debian unattended
+├── http/preseed.cfg               # (legacy ISO path, non utilisé en mode clone)
 └── scripts/validate-acacia.sh     # checks post-clone
 ```
 
@@ -32,7 +32,7 @@ packer version
 
 Sur Proxmox `crocus`:
 
-- ISO Debian disponible: `local:iso/debian-13.4.0-amd64-netinst.iso`
+- template base cloud présente: `template-debian12-cloud-base` (VMID 9000)
 - storage: `local-zfs`
 - bridge: `vmbr0`
 - token API Proxmox dédié à Packer
