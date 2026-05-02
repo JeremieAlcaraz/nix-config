@@ -22,7 +22,7 @@ update-host-tsv:
 build-iso:
 	cd iso && ./build-iso.sh
 
-packer-acacia-render-vars secrets_file='secrets/marigold.yaml':
+packer-acacia-render-vars secrets_file='secrets/acacia.yaml':
 	./hosts/acacia/packer/scripts/render-pkrvars-from-sops.sh {{secrets_file}} hosts/acacia/packer/acacia.pkrvars.hcl
 
 packer-acacia-init:
@@ -34,7 +34,7 @@ packer-acacia-validate:
 packer-acacia-build:
 	cd hosts/acacia/packer && packer build -var-file=acacia.pkrvars.hcl .
 
-packer-acacia-build-from-sops secrets_file='secrets/marigold.yaml':
+packer-acacia-build-from-sops secrets_file='secrets/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	@just packer-acacia-init
 	@just packer-acacia-validate
