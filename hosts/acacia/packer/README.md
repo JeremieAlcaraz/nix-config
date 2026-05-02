@@ -1,0 +1,112 @@
+# Acacia — template Debian Proxmox déclarative
+
+Objectif: générer une template Debian Proxmox reproductible pour la VM dev `acacia`, sans installation interactive ni commandes `qm` ad-hoc.
+
+- Builder: Packer + plugin Proxmox
+- OS: Debian netinst
+- Provisioning: preseed + shell Packer
+- Inclus: DHCP, SSH, `qemu-guest-agent`, Tailscale tooling
+- Secrets: aucun secret versionné
+
+Issue: #143
+
+## Fichiers
+
+```text
+hosts/acacia/packer/
+├── acacia.pkr.hcl                 # définition Packer Proxmox
+├── variables.pkr.hcl              # variables typées
+├── acacia.pkrvars.hcl.example     # exemple local non-secret
+├── http/preseed.cfg               # installation Debian unattended
+└── scripts/validate-acacia.sh     # checks post-clone
+```
+
+## Pré-requis
+
+Sur le poste qui lance Packer:
+
+```bash
+nix-shell
+packer version
+```
+
+Sur Proxmox `crocus`:
+
+- ISO Debian disponible: `local:iso/debian-13.4.0-amd64-netinst.iso`
+- storage: `local-zfs`
+- bridge: `vmbr0`
+- token API Proxmox dédié à Packer
+
+## Configuration locale
+
+```bash
+cd hosts/acacia/packer
+cp acacia.pkrvars.hcl.example acacia.pkrvars.hcl
+$EDITOR acacia.pkrvars.hcl
+```
+
+Ne jamais commiter `acacia.pkrvars.hcl`.
+
+Alternative sans fichier secret:
+
+```bash
+export PKR_VAR_proxmox_api_token_id='root@pam!packer'
+export PKR_VAR_proxmox_api_token_secret='...'
+```
+
+## Build template
+
+```bash
+just packer-acacia-init
+just packer-acacia-build
+```
+
+Ou directement:
+
+```bash
+cd hosts/acacia/packer
+packer init .
+packer validate -var-file=acacia.pkrvars.hcl .
+packer build -var-file=acacia.pkrvars.hcl .
+```
+
+Résultat attendu: template Proxmox `template-debian12-acacia-dev`.
+
+## Cloner acacia
+
+Exemple depuis `crocus`:
+
+```bash
+qm clone 9100 120 --name acacia --full 1 --storage local-zfs
+qm set 120 --cores 4 --memory 8192 --balloon 2048 --cpu host --ipconfig0 ip=dhcp
+qm start 120
+```
+
+## Enrôler Tailscale
+
+Dans la VM clonée:
+
+```bash
+sudo tailscale up --ssh --hostname=acacia --advertise-tags=tag:newmachine
+```
+
+Avec auth key:
+
+```bash
+sudo tailscale up --auth-key "$TS_AUTHKEY" --ssh --hostname=acacia --advertise-tags=tag:newmachine
+```
+
+## Validation
+
+Depuis `crocus`:
+
+```bash
+hosts/acacia/packer/scripts/validate-acacia.sh 120
+```
+
+Checks attendus:
+
+- VM running
+- QEMU guest agent répond
+- interface réseau avec IPv4 DHCP
+- SSH accessible via IP LAN ou Tailscale

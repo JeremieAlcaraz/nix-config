@@ -1,0 +1,27 @@
+# Copy to acacia.pkrvars.hcl and fill local values.
+# Never commit acacia.pkrvars.hcl.
+
+proxmox_url = "https://crocus:8006/api2/json"
+proxmox_node = "crocus"
+proxmox_insecure_skip_tls_verify = true
+
+# Recommended: create a dedicated Proxmox API token with only the needed permissions.
+# Can also be exported as PKR_VAR_proxmox_api_token_id / PKR_VAR_proxmox_api_token_secret.
+proxmox_api_token_id = "root@pam!packer"
+proxmox_api_token_secret = "CHANGE_ME"
+
+template_vmid = 9100
+template_name = "template-debian12-acacia-dev"
+template_hostname = "debian-acacia-template"
+
+iso_file = "local:iso/debian-13.4.0-amd64-netinst.iso"
+iso_checksum = "none"
+
+storage_pool = "local-zfs"
+bridge = "vmbr0"
+disk_size = "40G"
+cores = 4
+memory = 8192
+
+ssh_username = "ops"
+ssh_password = "Acacia2026"
