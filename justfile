@@ -22,6 +22,15 @@ update-host-tsv:
 build-iso:
 	cd iso && ./build-iso.sh
 
+packer-acacia-init:
+	cd hosts/acacia/packer && packer init .
+
+packer-acacia-validate:
+	cd hosts/acacia/packer && packer validate -var-file=acacia.pkrvars.hcl .
+
+packer-acacia-build:
+	cd hosts/acacia/packer && packer build -var-file=acacia.pkrvars.hcl .
+
 poppy-verify-drive:
 	ssh root@poppy 'bash -s' < hosts/poppy/scripts/verify-drive-target.sh
 

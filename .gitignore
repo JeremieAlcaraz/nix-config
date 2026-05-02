@@ -4,6 +4,8 @@
 # 1. On ignore tous les fichiers sensibles par défaut
 *.yaml
 *.env
+*.pkrvars.hcl
+*.auto.pkrvars.hcl
 
 # 2. On autorise explicitement les fichiers chiffrés SOPS qu'on veut versionner
 !secrets/*.yaml
