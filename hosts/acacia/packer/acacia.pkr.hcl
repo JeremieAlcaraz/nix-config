@@ -23,14 +23,17 @@ source "proxmox-iso" "debian_acacia" {
   template_name        = var.template_name
   template_description = local.template_description
 
-  iso_file     = var.iso_file
-  iso_checksum = var.iso_checksum
-  unmount_iso  = true
+  boot_iso {
+    type         = "scsi"
+    iso_file     = var.iso_file
+    iso_checksum = var.iso_checksum
+    unmount      = true
+  }
 
-  os           = "l26"
-  machine      = "q35"
-  bios         = "seabios"
-  qemu_agent   = true
+  os              = "l26"
+  machine         = "q35"
+  bios            = "seabios"
+  qemu_agent      = true
   scsi_controller = "virtio-scsi-single"
 
   cores  = var.cores
