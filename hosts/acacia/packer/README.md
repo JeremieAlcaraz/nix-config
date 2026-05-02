@@ -66,7 +66,11 @@ $EDITOR acacia.pkrvars.hcl
 ## Build template
 
 ```bash
+# Build depuis marigold (local)
 just packer-acacia-build-from-sops
+
+# Build depuis crocus (recommandé, fail-fast)
+just packer-acacia-build-on-crocus
 ```
 
 Ou directement:
