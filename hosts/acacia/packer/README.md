@@ -37,7 +37,27 @@ Sur Proxmox `crocus`:
 - bridge: `vmbr0`
 - token API Proxmox dédié à Packer
 
-## Configuration locale
+## Configuration déclarative via SOPS (recommandé)
+
+1) Ajouter les clés `acacia.packer.*` dans un secret SOPS (recommandé: `secrets/marigold.yaml`).
+
+Structure attendue (exemple): `secrets/acacia.packer.yaml.example`.
+
+2) Générer le fichier local `acacia.pkrvars.hcl` depuis SOPS:
+
+```bash
+just packer-acacia-render-vars
+```
+
+Ou explicitement:
+
+```bash
+./hosts/acacia/packer/scripts/render-pkrvars-from-sops.sh secrets/marigold.yaml hosts/acacia/packer/acacia.pkrvars.hcl
+```
+
+Ne jamais commiter `acacia.pkrvars.hcl`.
+
+Alternative manuelle (fallback):
 
 ```bash
 cd hosts/acacia/packer
@@ -45,20 +65,10 @@ cp acacia.pkrvars.hcl.example acacia.pkrvars.hcl
 $EDITOR acacia.pkrvars.hcl
 ```
 
-Ne jamais commiter `acacia.pkrvars.hcl`.
-
-Alternative sans fichier secret:
-
-```bash
-export PKR_VAR_proxmox_api_token_id='root@pam!packer'
-export PKR_VAR_proxmox_api_token_secret='...'
-```
-
 ## Build template
 
 ```bash
-just packer-acacia-init
-just packer-acacia-build
+just packer-acacia-build-from-sops
 ```
 
 Ou directement:
