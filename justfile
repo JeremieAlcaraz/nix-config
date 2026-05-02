@@ -44,17 +44,17 @@ packer-acacia-build-from-sops secrets_file='secrets/acacia.yaml':
 packer-acacia-build-on-crocus secrets_file='secrets/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/nix-config/
-	ssh crocus 'set -euo pipefail; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
-	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
-	  export PATH="/root/.local/bin:$PATH"; cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl .'
+	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
+	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; rm -f packer.zip; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
+	  cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl .'
 
 # Build debug with detailed logs + immediate triage output (no blind waiting)
 packer-acacia-build-debug-on-crocus secrets_file='secrets/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/nix-config/
-	ssh crocus 'set -euo pipefail; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
-	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
-	  export PATH="/root/.local/bin:$PATH"; cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; \
+	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
+	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; rm -f packer.zip; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
+	  cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; \
 	  export PACKER_LOG=1 PACKER_LOG_PATH=/tmp/acacia-packer.log; \
 	  (timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl . || true); \
 	  echo "--- PACKER LOG TAIL ---"; tail -n 200 /tmp/acacia-packer.log || true; \
