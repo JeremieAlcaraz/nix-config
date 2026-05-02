@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Render a local acacia.pkrvars.hcl from an encrypted SOPS file.
-# Default secret source: secrets/marigold.yaml
+# Default secret source: secrets/acacia.yaml
 # Expected keys (YAML):
 # acacia:
 #   packer:
@@ -12,7 +12,7 @@ set -euo pipefail
 #     ssh_password: "..." # optional
 
 ROOT_DIR="$(cd "$(dirname "$0")/../../../.." && pwd)"
-SECRET_FILE="${1:-$ROOT_DIR/secrets/marigold.yaml}"
+SECRET_FILE="${1:-$ROOT_DIR/secrets/acacia.yaml}"
 OUT_FILE="${2:-$ROOT_DIR/hosts/acacia/packer/acacia.pkrvars.hcl}"
 
 if ! command -v sops >/dev/null 2>&1; then
