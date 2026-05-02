@@ -35,6 +35,7 @@ source "proxmox-iso" "debian_acacia" {
   bios            = "seabios"
   qemu_agent      = true
   scsi_controller = "virtio-scsi-single"
+  boot            = "order=scsi1;scsi0;net0"
 
   cores  = var.cores
   memory = var.memory
@@ -52,8 +53,9 @@ source "proxmox-iso" "debian_acacia" {
     bridge = var.bridge
   }
 
-  http_directory = "http"
-  boot_wait      = "8s"
+  http_directory          = "http"
+  boot_wait               = "5s"
+  pause_before_connecting = "20s"
   boot_command = [
     "<esc><wait>",
     "auto ",
@@ -61,14 +63,13 @@ source "proxmox-iso" "debian_acacia" {
     "debian-installer=en_US.UTF-8 locale=en_US.UTF-8 ",
     "keyboard-configuration/xkb-keymap=fr ",
     "netcfg/get_hostname=${var.template_hostname} netcfg/get_domain=local ",
-    "fb=false debconf/frontend=noninteractive ",
-    "console=ttyS0,115200n8 serial ",
+    "fb=false debconf/frontend=noninteractive priority=critical ",
     "<enter>"
   ]
 
   ssh_username = var.ssh_username
   ssh_password = var.ssh_password
-  ssh_timeout  = "45m"
+  ssh_timeout  = "8m"
 }
 
 build {
