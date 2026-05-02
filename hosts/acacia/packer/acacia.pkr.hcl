@@ -8,10 +8,10 @@ packer {
 }
 
 locals {
-  template_description = "Debian template for acacia dev VM. Built declaratively by Packer from nix-config. Includes DHCP, SSH, qemu-guest-agent and Tailscale tooling."
+  template_description = "Debian cloud template for acacia dev VM. Built declaratively by Packer from nix-config. Includes DHCP, SSH, qemu-guest-agent and Tailscale tooling."
 }
 
-source "proxmox-iso" "debian_acacia" {
+source "proxmox-clone" "debian_acacia" {
   proxmox_url              = var.proxmox_url
   username                 = var.proxmox_api_token_id
   token                    = var.proxmox_api_token_secret
@@ -23,19 +23,13 @@ source "proxmox-iso" "debian_acacia" {
   template_name        = var.template_name
   template_description = local.template_description
 
-  boot_iso {
-    type         = "scsi"
-    iso_file     = var.iso_file
-    iso_checksum = var.iso_checksum
-    unmount      = true
-  }
-
+  clone_vm        = var.source_template
+  full_clone      = true
   os              = "l26"
   machine         = "q35"
   bios            = "seabios"
   qemu_agent      = true
   scsi_controller = "virtio-scsi-single"
-  boot            = "order=scsi1;scsi0;net0"
 
   cores  = var.cores
   memory = var.memory
@@ -53,28 +47,18 @@ source "proxmox-iso" "debian_acacia" {
     bridge = var.bridge
   }
 
-  http_directory          = "http"
-  boot_wait               = "5s"
-  pause_before_connecting = "20s"
-  boot_command = [
-    "<esc><wait>",
-    "auto ",
-    "url=http://{{ .HTTPIP }}:{{ .HTTPPort }}/preseed.cfg ",
-    "debian-installer=en_US.UTF-8 locale=en_US.UTF-8 ",
-    "keyboard-configuration/xkb-keymap=fr ",
-    "netcfg/get_hostname=${var.template_hostname} netcfg/get_domain=local ",
-    "fb=false debconf/frontend=noninteractive priority=critical ",
-    "<enter>"
-  ]
+  cloud_init              = true
+  cloud_init_storage_pool = var.storage_pool
 
-  ssh_username = var.ssh_username
-  ssh_password = var.ssh_password
-  ssh_timeout  = "8m"
+  ssh_username            = var.ssh_username
+  ssh_password            = var.ssh_password
+  ssh_timeout             = "5m"
+  pause_before_connecting = "20s"
 }
 
 build {
   name    = "acacia-debian-template"
-  sources = ["source.proxmox-iso.debian_acacia"]
+  sources = ["source.proxmox-clone.debian_acacia"]
 
   provisioner "shell" {
     inline = [
