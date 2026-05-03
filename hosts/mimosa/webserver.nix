@@ -21,7 +21,7 @@ let
 
     src = pkgs.fetchurl {
       url = "https://github.com/surrealdb/surrealdb/releases/download/v3.0.5/surreal-v3.0.5.linux-amd64.tgz";
-      sha256 = "0f08a7xyy9sks46zbmbdlvpnrjzy4c7whb34pdh5az4q7fd89p75";
+      hash = "sha256-SNvrpIlnZfM+B6zCUiQHPwhQwZCHIFK5F+vaH3tDdcs=";
     };
 
     nativeBuildInputs = [ pkgs.autoPatchelfHook ];
