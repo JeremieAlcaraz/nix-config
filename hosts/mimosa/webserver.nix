@@ -135,7 +135,7 @@ EOF
         Group = "j12zdotcom";
         WorkingDirectory = appRoot;
         EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
-        ExecStart = "${pkgs.bun}/bin/bun ${corePackage}/bin/j12z-core.js";
+        ExecStart = "${pkgs.bun}/bin/bun --cwd ${corePackage}/apps/core src/index.ts";
         Restart = "always";
         RestartSec = "5s";
         NoNewPrivileges = true;
