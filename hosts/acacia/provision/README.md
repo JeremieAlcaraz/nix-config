@@ -39,6 +39,22 @@ just acacia-create 120 acacia
 just acacia-validate 120
 ```
 
+## Tailscale post-clone
+
+Après création d'une VM depuis le template Ubuntu Acacia sur `crocus` (`VMID 131` par défaut), enrôler la VM manuellement dans Tailscale:
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo systemctl enable --now tailscaled
+sudo tailscale up --ssh --hostname=<hostname> --advertise-tags=tag:newmachine
+```
+
+Pour Acacia:
+
+```bash
+sudo tailscale up --ssh --hostname=acacia --advertise-tags=tag:newmachine
+```
+
 ## Pourquoi `qemu-guest-agent` est explicite
 
 Les images Ubuntu cloud ne fournissent pas forcément `qemu-guest-agent` installé. `qm set --agent enabled=1` active seulement le device côté Proxmox; il faut aussi le binaire/service dans le guest.
