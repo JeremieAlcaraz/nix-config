@@ -1,38 +1,173 @@
-# Configuration du serveur web j12zdotcom
-# Ce fichier est importé uniquement dans la configuration "mimosa" complète
-# Pour éviter les erreurs, il n'est PAS importé dans "mimosa-bootstrap"
+# Configuration du runtime production j12zdotcom sur Mimosa.
+# Objectifs #446 : Web Astro + Core Hono/Bun + SurrealDB local, sans exposition publique directe.
 
 { config, lib, pkgs, j12zdotcom, ... }:
 
 let
   cfg = config.mimosa.webserver;
-  # Packages pré-buildés depuis la flake (téléchargés depuis le cache magnolia)
+
   sitePackage = j12zdotcom.packages.x86_64-linux.site;
+  corePackage = j12zdotcom.packages.x86_64-linux.core-runtime;
+
+  appRoot = "/var/lib/j12zdotcom";
+  runtimeEnvFile = "/run/j12zdotcom/prod.env";
+  # Fichier SOPS attendu à terme. Le préfixe '-' dans EnvironmentFile rend le
+  # service bootable tant que les secrets PROD complets ne sont pas encore posés.
+  secretEnvFile = "/run/secrets/j12zdotcom-prod.env";
+
+  surrealdb_3_0_5 = pkgs.stdenv.mkDerivation {
+    pname = "surrealdb";
+    version = "3.0.5";
+
+    src = pkgs.fetchurl {
+      url = "https://github.com/surrealdb/surrealdb/releases/download/v3.0.5/surreal-v3.0.5.linux-amd64.tgz";
+      sha256 = "0f08a7xyy9sks46zbmbdlvpnrjzy4c7whb34pdh5az4q7fd89p75";
+    };
+
+    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+    buildInputs = with pkgs; [ stdenv.cc.cc.lib ];
+
+    unpackPhase = ''
+      tar -xzf "$src"
+    '';
+
+    installPhase = ''
+      install -Dm0755 surreal "$out/bin/surreal"
+    '';
+  };
 in
 {
-  options.mimosa.webserver.enable = lib.mkEnableOption "the j12z webserver for mimosa";
+  options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
-    # Service Node.js pour Astro SSR/Hybrid (site vitrine)
-    systemd.services.j12zdotcom = {
-      description = "J12z Astro Site Server";
+    users.groups.j12zdotcom = { };
+    users.users.j12zdotcom = {
+      isSystemUser = true;
+      group = "j12zdotcom";
+      home = appRoot;
+      createHome = true;
+    };
+
+    systemd.tmpfiles.rules = [
+      "d /run/j12zdotcom 0750 j12zdotcom j12zdotcom -"
+      "d ${appRoot} 0750 j12zdotcom j12zdotcom -"
+      "d ${appRoot}/data 0750 j12zdotcom j12zdotcom -"
+      "d ${appRoot}/data/surrealdb 0750 j12zdotcom j12zdotcom -"
+      "d ${appRoot}/backups 0750 j12zdotcom j12zdotcom -"
+    ];
+
+    sops.secrets."j12zdotcom-prod-env" = {
+      sopsFile = ../../secrets/mimosa.yaml;
+      owner = "j12zdotcom";
+      group = "j12zdotcom";
+      mode = "0440";
+      restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+    };
+
+    # Environnement non secret. Les secrets réels surchargent DATABASE_PASSWORD,
+    # BETTER_AUTH_SECRET, Stripe, etc. via SOPS dans ${secretEnvFile}.
+    systemd.services.j12zdotcom-runtime-env = {
+      description = "Render j12zdotcom production runtime environment";
       wantedBy = [ "multi-user.target" ];
-      restartTriggers = [ sitePackage ];
+      before = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "root";
+      };
+      script = ''
+        install -d -m 0750 -o j12zdotcom -g j12zdotcom /run/j12zdotcom
+        cat > ${runtimeEnvFile} <<'EOF'
+NODE_ENV=production
+LOG_LEVEL=info
+PORT=3000
+HOST=127.0.0.1
+DATABASE_URL=ws://127.0.0.1:8000
+DATABASE_NAMESPACE=prod
+DATABASE_NAME=j12z
+DATABASE_USER=root
+DATABASE_PASSWORD=missing-prod-secret
+BETTER_AUTH_URL=https://jeremiealcaraz.com
+PUBLIC_SITE_ORIGIN=https://jeremiealcaraz.com
+APP_PUBLIC_URL=https://jeremiealcaraz.com
+BETTER_AUTH_TRUSTED_ORIGINS=https://jeremiealcaraz.com
+CORE_CORS_ALLOWED_ORIGINS=https://jeremiealcaraz.com
+CORE_INTERNAL_BASE_URL=http://127.0.0.1:3000
+CALENDAR_ENABLED=false
+NTFY_ENABLED=false
+CAPTCHA_ENABLED=false
+EVENT_REMINDERS_CRON_ENABLED=false
+EOF
+        chown j12zdotcom:j12zdotcom ${runtimeEnvFile}
+        chmod 0640 ${runtimeEnvFile}
+      '';
+    };
+
+    systemd.services.j12zdotcom-surrealdb = {
+      description = "J12z Production SurrealDB 3.0.5";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" "j12zdotcom-runtime-env.service" ];
+      requires = [ "j12zdotcom-runtime-env.service" ];
 
       serviceConfig = {
-        ExecStart = "${pkgs.nodejs_22}/bin/node ${sitePackage}/server/entry.mjs";
-        WorkingDirectory = "${sitePackage}";
-        Environment = [
-          "HOST=0.0.0.0"
-          "PORT=4321"
-          "NODE_ENV=production"
-        ];
-
-        DynamicUser = true;
+        User = "j12zdotcom";
+        Group = "j12zdotcom";
+        WorkingDirectory = appRoot;
+        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        ExecStart = "${pkgs.bash}/bin/bash -lc 'exec ${surrealdb_3_0_5}/bin/surreal start --no-banner --log info --user \"$DATABASE_USER\" --pass \"$DATABASE_PASSWORD\" --bind 127.0.0.1:8000 surrealkv:${appRoot}/data/surrealdb/j12z-prod.db'";
         Restart = "always";
         RestartSec = "5s";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ReadWritePaths = [ appRoot "/run/j12zdotcom" ];
       };
     };
 
+    systemd.services.j12zdotcom-core = {
+      description = "J12z Core API Server";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" "j12zdotcom-surrealdb.service" ];
+      requires = [ "j12zdotcom-runtime-env.service" "j12zdotcom-surrealdb.service" ];
+      restartTriggers = [ corePackage ];
+
+      serviceConfig = {
+        User = "j12zdotcom";
+        Group = "j12zdotcom";
+        WorkingDirectory = appRoot;
+        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        ExecStart = "${pkgs.bun}/bin/bun ${corePackage}/bin/j12z-core.js";
+        Restart = "always";
+        RestartSec = "5s";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ReadWritePaths = [ appRoot "/run/j12zdotcom" ];
+      };
+    };
+
+    systemd.services.j12zdotcom = {
+      description = "J12z Astro Site Server";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" "j12zdotcom-core.service" ];
+      requires = [ "j12zdotcom-runtime-env.service" ];
+      restartTriggers = [ sitePackage ];
+
+      serviceConfig = {
+        User = "j12zdotcom";
+        Group = "j12zdotcom";
+        ExecStart = "${pkgs.nodejs_22}/bin/node ${sitePackage}/server/entry.mjs";
+        WorkingDirectory = sitePackage;
+        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        Environment = [
+          "HOST=0.0.0.0"
+          "PORT=4321"
+        ];
+        Restart = "always";
+        RestartSec = "5s";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+      };
+    };
   };
 }
