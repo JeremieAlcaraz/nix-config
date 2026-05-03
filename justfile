@@ -61,6 +61,16 @@ packer-acacia-build-debug-on-crocus secrets_file='secrets/acacia.yaml':
 	  echo "--- VM 9100 STATUS ---"; qm status 9100 || true; qm config 9100 | sed -n "1,120p" || true; \
 	  echo "--- HTTP/PRESEED HINTS ---"; grep -Ei "preseed|http server|boot command|ssh|error|timeout" /tmp/acacia-packer.log | tail -n 120 || true'
 
+# Deterministic non-packer Acacia provisioning (Ubuntu cloud seed template)
+acacia-build-template vmid='131':
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/build-template-seed.sh {{vmid}}
+
+acacia-create vmid='120' name='acacia':
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/create-acacia.sh {{vmid}} {{name}}
+
+acacia-validate vmid='120':
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/validate-acacia.sh {{vmid}}
+
 poppy-verify-drive:
 	ssh root@poppy 'bash -s' < hosts/poppy/scripts/verify-drive-target.sh
 
