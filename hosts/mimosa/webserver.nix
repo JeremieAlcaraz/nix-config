@@ -11,8 +11,8 @@ let
 
   appRoot = "/var/lib/j12zdotcom";
   runtimeEnvFile = "/run/j12zdotcom/prod.env";
-  # Fichier SOPS attendu à terme. Le préfixe '-' dans EnvironmentFile rend le
-  # service bootable tant que les secrets PROD complets ne sont pas encore posés.
+  # Fichier SOPS obligatoire pour les secrets PROD. Les services doivent échouer
+  # plutôt qu'initialiser un runtime avec des secrets fallback dangereux.
   secretEnvFile = "/run/secrets/j12zdotcom-prod-env";
 
   surrealdb_3_0_5 = pkgs.stdenv.mkDerivation {
@@ -85,7 +85,6 @@ DATABASE_URL=ws://127.0.0.1:8000
 DATABASE_NAMESPACE=prod
 DATABASE_NAME=j12z
 DATABASE_USER=root
-DATABASE_PASSWORD=missing-prod-secret
 BETTER_AUTH_URL=https://jeremiealcaraz.com
 PUBLIC_SITE_ORIGIN=https://jeremiealcaraz.com
 APP_PUBLIC_URL=https://jeremiealcaraz.com
@@ -112,7 +111,8 @@ EOF
         User = "j12zdotcom";
         Group = "j12zdotcom";
         WorkingDirectory = appRoot;
-        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
+        ExecStartPre = "${pkgs.bash}/bin/bash -lc 'test -n \"$DATABASE_PASSWORD\" && test \"$DATABASE_PASSWORD\" != missing-prod-secret'";
         ExecStart = "${pkgs.bash}/bin/bash -lc 'exec ${surrealdb_3_0_5}/bin/surreal start --no-banner --log info --user \"$DATABASE_USER\" --pass \"$DATABASE_PASSWORD\" --bind 127.0.0.1:8000 surrealkv:${appRoot}/data/surrealdb/j12z-prod.db'";
         Restart = "always";
         RestartSec = "5s";
@@ -134,7 +134,8 @@ EOF
         User = "j12zdotcom";
         Group = "j12zdotcom";
         WorkingDirectory = appRoot;
-        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
+        ExecStartPre = "${pkgs.bash}/bin/bash -lc 'test -n \"$DATABASE_PASSWORD\" && test \"$DATABASE_PASSWORD\" != missing-prod-secret && test -n \"$BETTER_AUTH_SECRET\" && test -n \"$EMAIL_FROM\"'";
         ExecStart = "${pkgs.bun}/bin/bun --cwd ${corePackage}/apps/core src/index.ts";
         Restart = "always";
         RestartSec = "5s";
@@ -157,7 +158,7 @@ EOF
         Group = "j12zdotcom";
         ExecStart = "${pkgs.nodejs_22}/bin/node ${sitePackage}/server/entry.mjs";
         WorkingDirectory = sitePackage;
-        EnvironmentFile = [ runtimeEnvFile "-${secretEnvFile}" ];
+        EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
         Environment = [
           "HOST=0.0.0.0"
           "PORT=4321"
