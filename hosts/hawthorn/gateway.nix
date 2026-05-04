@@ -29,27 +29,37 @@ let
     }
   '';
 
-  # Routage public (mode maintenance) # FIXME: retirer quand le site est prêt
-  publicRouting = ''
-    # Matcher pour /wip (site public en construction)
-    @wip path /wip* /_astro/* /assets/* /favicon* /robots.txt /sitemap* /site.webmanifest
+  # Routage public final : Core owns /api/* and Stripe webhook; Astro owns UI/BFF.
+  appRouting = ''
+    # Gateway health check
+    handle /health {
+      respond "OK" 200
+    }
 
-    # /wip : accessible à tous
-    handle @wip {
+    # Stripe webhook — routed directly to Core
+    handle /stripe/webhook {
+      reverse_proxy mimosa:3000
+    }
+
+    # Astro BFF routes stay on the web server
+    handle /bff/* {
       reverse_proxy mimosa:4321
     }
 
-    # Tout le reste → redir vers /wip
+    # Core backend routes
+    handle /api/* {
+      reverse_proxy mimosa:3000
+    }
+
+    # Everything else → Astro web
     handle {
-      redir https://jeremiealcaraz.com/wip 302
+      reverse_proxy mimosa:4321
     }
   '';
 
   # Routage simplifié pour accès direct via Tailscale (pas de restriction IP)
   # Si on accède via le hostname Tailscale, on est déjà authentifié
-  tailscaleDirectRouting = ''
-    reverse_proxy mimosa:4321
-  '';
+  tailscaleDirectRouting = appRouting;
 in
 {
   # Configuration Caddy - Gateway reverse proxy
@@ -83,7 +93,7 @@ in
         ${mkLogConfig "/var/log/caddy/jeremiealcaraz.com.log"}
 
         # Routage public vers site principal
-        ${publicRouting}
+        ${appRouting}
       '';
     };
 
@@ -102,7 +112,7 @@ in
         ${mkLogConfig "/var/log/caddy/hawthorn-preview.log"}
 
         # Routage public vers site principal
-        ${publicRouting}
+        ${appRouting}
       '';
     };
 
