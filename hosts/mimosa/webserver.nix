@@ -13,7 +13,7 @@ let
   runtimeEnvFile = "/run/j12zdotcom/prod.env";
   # Fichier SOPS attendu à terme. Le préfixe '-' dans EnvironmentFile rend le
   # service bootable tant que les secrets PROD complets ne sont pas encore posés.
-  secretEnvFile = "/run/secrets/j12zdotcom-prod.env";
+  secretEnvFile = "/run/secrets/j12zdotcom-prod-env";
 
   surrealdb_3_0_5 = pkgs.stdenv.mkDerivation {
     pname = "surrealdb";
