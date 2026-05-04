@@ -79,8 +79,6 @@ in
         cat > ${runtimeEnvFile} <<'EOF'
 NODE_ENV=production
 LOG_LEVEL=info
-PORT=3000
-HOST=127.0.0.1
 DATABASE_URL=ws://127.0.0.1:8000
 DATABASE_NAMESPACE=prod
 DATABASE_NAME=j12z
@@ -135,6 +133,10 @@ EOF
         Group = "j12zdotcom";
         WorkingDirectory = appRoot;
         EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
+        Environment = [
+          "HOST=127.0.0.1"
+          "PORT=3000"
+        ];
         ExecStartPre = "${pkgs.bash}/bin/bash -lc 'test -n \"$DATABASE_PASSWORD\" && test \"$DATABASE_PASSWORD\" != missing-prod-secret && test -n \"$BETTER_AUTH_SECRET\" && test -n \"$EMAIL_FROM\"'";
         ExecStart = "${pkgs.bun}/bin/bun --cwd ${corePackage}/apps/core src/index.ts";
         Restart = "always";
