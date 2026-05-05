@@ -144,6 +144,39 @@ in
     };
   };
 
+  # Expose Gitea through the stable Tailscale service VIP.
+  # This makes both the web UI and git-over-SSH survive reboots / NixOS generations.
+  systemd.services."tailscale-serve-gitea" = {
+    description = "Expose Gitea via Tailscale service svc:gitea";
+    after = [ "tailscaled.service" "gitea.service" ];
+    wants = [ "tailscaled.service" "gitea.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      set -euo pipefail
+
+      for i in {1..30}; do
+        if ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:${toString projectConfig.gitForge.gitea.port}/ >/dev/null 2>&1; then
+          break
+        fi
+        echo "[tailscale-serve-gitea] waiting for Gitea backend... ($i/30)"
+        sleep 2
+      done
+
+      ${config.services.tailscale.package}/bin/tailscale serve drain svc:gitea >/dev/null 2>&1 || true
+      ${config.services.tailscale.package}/bin/tailscale serve advertise svc:gitea >/dev/null 2>&1 || true
+      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:${toString projectConfig.gitForge.gitea.port}
+      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --tcp=22 tcp://127.0.0.1:2222
+    '';
+    preStop = ''
+      ${config.services.tailscale.package}/bin/tailscale serve --service=svc:gitea --tcp=22 off || true
+      ${config.services.tailscale.package}/bin/tailscale serve --service=svc:gitea --https=443 off || true
+    '';
+  };
+
   # Catppuccin theme pour Gitea
   systemd.tmpfiles.rules = [
     "d ${config.services.gitea.stateDir}/custom/public 0755 gitea gitea -"
