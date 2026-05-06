@@ -73,6 +73,13 @@
       "host": "dandelion",
       "port": 3000,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "j12z-surrealdb",
+      "host": "mimosa",
+      "port": 8000,
+      "servePort": 8000,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

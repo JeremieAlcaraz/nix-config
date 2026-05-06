@@ -148,6 +148,41 @@ EOF
       };
     };
 
+    systemd.services."tailscale-serve-j12z-surrealdb" = {
+      description = "Expose j12zdotcom SurrealDB via Tailscale service svc:j12z-surrealdb";
+      after = [ "tailscaled.service" "tailscale.service" "j12zdotcom-surrealdb.service" ];
+      wants = [ "tailscaled.service" "tailscale.service" "j12zdotcom-surrealdb.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        set -euo pipefail
+
+        backend_ready=0
+        for i in {1..30}; do
+          if ${pkgs.coreutils}/bin/timeout 2 ${pkgs.bash}/bin/bash -lc '</dev/tcp/127.0.0.1/8000' >/dev/null 2>&1; then
+            backend_ready=1
+            break
+          fi
+          echo "[tailscale-serve-j12z-surrealdb] waiting for SurrealDB backend... ($i/30)"
+          sleep 2
+        done
+        if [ "$backend_ready" != 1 ]; then
+          echo "[tailscale-serve-j12z-surrealdb] SurrealDB backend not reachable on 127.0.0.1:8000" >&2
+          exit 1
+        fi
+
+        ${config.services.tailscale.package}/bin/tailscale serve drain svc:j12z-surrealdb >/dev/null 2>&1 || true
+        ${config.services.tailscale.package}/bin/tailscale serve advertise svc:j12z-surrealdb >/dev/null 2>&1 || true
+        ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:j12z-surrealdb --tcp=8000 tcp://127.0.0.1:8000
+      '';
+      preStop = ''
+        ${config.services.tailscale.package}/bin/tailscale serve --service=svc:j12z-surrealdb --tcp=8000 off || true
+      '';
+    };
+
     systemd.services.j12zdotcom = {
       description = "J12z Astro Site Server";
       wantedBy = [ "multi-user.target" ];

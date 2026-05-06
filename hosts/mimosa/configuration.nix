@@ -1,5 +1,10 @@
-{ config, pkgs, ... }:
+{ config, pkgs, nixpkgs-unstable, ... }:
 
+let
+  unstablePkgs = import nixpkgs-unstable {
+    system = "x86_64-linux";
+  };
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -64,6 +69,8 @@
   # Tailscale
   services.tailscale = {
     enable = true;
+    # Keep Tailscale recent enough for `tailscale serve --service` support.
+    package = unstablePkgs.tailscale;
     useRoutingFeatures = "none";
     # openFirewall géré par networking.firewall au-dessus
     openFirewall = false;

@@ -147,12 +147,15 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict]) -> t
             current_tags.append(tag)
             changes.append(f"autoApprovers.services[{svc}] add {tag}")
 
+        serve_port = str(service.get("servePort", 443))
+
         has_grant = False
         for grant in grants:
             if not isinstance(grant, dict):
                 continue
             dst = grant.get("dst", [])
-            if isinstance(dst, list) and svc in dst:
+            ip = grant.get("ip", [])
+            if isinstance(dst, list) and svc in dst and isinstance(ip, list) and serve_port in ip:
                 has_grant = True
                 break
 
@@ -161,10 +164,10 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict]) -> t
                 {
                     "src": ["autogroup:members"],
                     "dst": [svc],
-                    "ip": ["443"],
+                    "ip": [serve_port],
                 }
             )
-            changes.append(f"grants add autogroup:members -> {svc}:443")
+            changes.append(f"grants add autogroup:members -> {svc}:{serve_port}")
 
     for direct in direct_grants:
         src = direct.get("src", [])
