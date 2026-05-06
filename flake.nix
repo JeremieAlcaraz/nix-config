@@ -75,7 +75,7 @@
         # Une fois installé, basculez vers "mimosa" pour activer le webserver
         mimosa-bootstrap = nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit j12zdotcom projectConfig; };
+          specialArgs = { inherit j12zdotcom projectConfig nixpkgs-unstable; };
           modules = [
             ./modules/home-manager/base.nix
             ./modules/home-manager/ssh.nix
@@ -100,7 +100,7 @@
         #   sudo nixos-rebuild switch --flake .#mimosa
         mimosa = nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit j12zdotcom projectConfig; };
+          specialArgs = { inherit j12zdotcom projectConfig nixpkgs-unstable; };
           modules = [
             ./modules/home-manager/base.nix
             ./modules/home-manager/ssh.nix
