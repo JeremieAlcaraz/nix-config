@@ -55,6 +55,25 @@ Pour Acacia:
 sudo tailscale up --ssh --hostname=acacia --advertise-tags=tag:newmachine
 ```
 
+## Pré-requis Mutagen pour le runtime miroir j12z
+
+Le workflow de dev j12z validé est:
+
+```text
+Marigold -> Mutagen -> Acacia /srv/j12zdotcom/repo -> process-compose/HMR
+```
+
+Acacia doit rester un **miroir runtime**, pas un poste de travail Git.
+
+Pré-requis côté Acacia:
+
+- `/srv/j12zdotcom/repo` existe;
+- le user SSH utilisé depuis Marigold peut écrire dans ce dossier;
+- les services `j12z-dev-runtime`, Caddy et cloudflared restent gérés par les scripts/provisions Acacia;
+- les secrets/env runtime restent locaux à Acacia et ne sont pas synchronisés par Mutagen.
+
+La commande ergonomique `j12z-sync` vit dans `dotfiles`. Les pré-requis host sont résumés dans [`../../../docs/J12Z_ACACIA_MUTAGEN.md`](../../../docs/J12Z_ACACIA_MUTAGEN.md).
+
 ## Pourquoi `qemu-guest-agent` est explicite
 
 Les images Ubuntu cloud ne fournissent pas forcément `qemu-guest-agent` installé. `qm set --agent enabled=1` active seulement le device côté Proxmox; il faut aussi le binaire/service dans le guest.
