@@ -23,7 +23,9 @@ This repository only owns the host prerequisites.
 
 ## Marigold
 
-`home/marigold.nix` installs `pkgs.mutagen` so the `j12z-sync` dotfiles command has a reproducible Mutagen binary.
+Mutagen is installed from `dotfiles/Brewfile` because it is part of Jérémie's interactive Marigold developer toolchain, alongside tools such as `sesh`, `tmux`, `lazygit`, `pnpm`, and `bun`.
+
+This repository documents the host expectation, but does not install Mutagen in `home/marigold.nix` for now. The Homebrew version (`mutagen-io/mutagen/mutagen`) is the version validated by the `j12z-sync` workflow.
 
 Daemon startup policy:
 
