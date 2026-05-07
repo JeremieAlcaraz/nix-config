@@ -149,11 +149,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1778137347,
-        "narHash": "sha256-W5SWAHi1FdxczCEmRbhb8dHtZwwmfRP2od9XhEat7qo=",
+        "lastModified": 1778145232,
+        "narHash": "sha256-Ci84tF0/H8o4c9Ec36eDTGrq6wEpW3I/6NHN2Hz2G/8=",
         "ref": "refs/heads/main",
-        "rev": "0539639ac92c96206038086ffcdd54ca6aa685c8",
-        "revCount": 1566,
+        "rev": "da20eaa8202258030bc05c4fb42c07b75aa9e87f",
+        "revCount": 1569,
         "type": "git",
         "url": "http://dandelion:3000/jeremiealcaraz/j12zdotcom"
       },
