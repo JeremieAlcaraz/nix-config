@@ -128,6 +128,10 @@ in
     gh # GitHub CLI
     home-manager
 
+    # Remote dev sync: dotfiles `j12z-sync` uses Mutagen from Marigold to
+    # project local edits to Acacia's always-on j12zdotcom HMR runtime.
+    mutagen
+
     # Shell tools (atuin, carapace for completions)
     # zoxide: source de verite dans dotfiles/Brewfile
     atuin
