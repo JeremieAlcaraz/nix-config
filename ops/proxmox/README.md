@@ -42,3 +42,41 @@ Pour Acacia:
 ```bash
 sudo tailscale up --ssh --hostname=acacia --advertise-tags=tag:newmachine
 ```
+
+## Debian LXC template with Tailscale SSH
+
+On `crocus`, CT `106` is a Debian 13 LXC template prepared for clone-and-boot Tailscale access.
+
+| CTID | Name | Purpose |
+|---:|---|---|
+| 106 | `debian-ct-template-tailscale-ready` | Debian LXC template with SSH, Tailscale, `/dev/net/tun`, and first-boot Tailscale auto-join |
+
+Create a linked clone:
+
+```bash
+ssh crocus
+NEWID=$(pvesh get /cluster/nextid)
+pct clone 106 "$NEWID" --hostname my-new-ct --full 0
+pct start "$NEWID"
+```
+
+Wait for Tailscale to join:
+
+```bash
+pct exec "$NEWID" -- tailscale status
+pct exec "$NEWID" -- tailscale ip -4
+```
+
+Connect with Tailscale SSH:
+
+```bash
+tailscale ssh root@<tailscale-ip-or-magicdns-name>
+```
+
+Notes:
+
+- The template embeds a reusable Tailscale auth key for clone-and-boot convenience. Treat CT `106` as sensitive.
+- The clone runs `tailscale up --ssh --advertise-tags=tag:newmachine --hostname=$(hostname)` on first boot when it is not already authenticated.
+- The clone regenerates `/etc/machine-id` and SSH host keys at first boot.
+- If normal `ssh root@<tailscale-ip>` is rejected with `tailnet policy does not permit you`, use `tailscale ssh root@<tailscale-ip>`; Tailscale SSH policy is active for tagged nodes.
+- To rotate the embedded key, generate a new reusable tagged auth key, replace `/etc/tailscale-template/authkey` in CT `106`, then refresh the ZFS `@__base__` snapshot used by linked clones.
