@@ -14,6 +14,86 @@ let
   # Fichier SOPS obligatoire pour les secrets PROD. Les services doivent échouer
   # plutôt qu'initialiser un runtime avec des secrets fallback dangereux.
   secretEnvFile = "/run/secrets/j12zdotcom-prod-env";
+  astroAssetsRoot = "${appRoot}/astro-assets";
+  astroAssetsRetentionDays = 14;
+
+  astroAssetsServer = pkgs.writeText "j12z-astro-assets-server.mjs" ''
+    import { createReadStream, existsSync, statSync } from 'node:fs'
+    import { createServer } from 'node:http'
+    import { extname, normalize, resolve } from 'node:path'
+
+    const root = resolve(process.env.ASTRO_ASSETS_ROOT ?? '${astroAssetsRoot}')
+    const host = process.env.HOST ?? '0.0.0.0'
+    const port = Number.parseInt(process.env.PORT ?? '4322', 10)
+
+    const contentTypes = new Map([
+      ['.css', 'text/css; charset=utf-8'],
+      ['.js', 'text/javascript; charset=utf-8'],
+      ['.mjs', 'text/javascript; charset=utf-8'],
+      ['.json', 'application/json; charset=utf-8'],
+      ['.svg', 'image/svg+xml'],
+      ['.png', 'image/png'],
+      ['.jpg', 'image/jpeg'],
+      ['.jpeg', 'image/jpeg'],
+      ['.gif', 'image/gif'],
+      ['.webp', 'image/webp'],
+      ['.avif', 'image/avif'],
+      ['.woff', 'font/woff'],
+      ['.woff2', 'font/woff2'],
+    ])
+
+    const server = createServer((request, response) => {
+      const url = new URL(request.url ?? '/', `http://''${request.headers.host ?? 'localhost'}`)
+
+      if (!url.pathname.startsWith('/_astro/')) {
+        response.writeHead(404, {
+          'Cache-Control': 'no-store',
+          'Content-Type': 'text/plain; charset=utf-8',
+        })
+        response.end('Not Found')
+        return
+      }
+
+      let decodedPath
+      try {
+        decodedPath = decodeURIComponent(url.pathname)
+      } catch {
+        response.writeHead(400, {
+          'Cache-Control': 'no-store',
+          'Content-Type': 'text/plain; charset=utf-8',
+        })
+        response.end('Bad Request')
+        return
+      }
+
+      const candidate = resolve(root, normalize(decodedPath).replace(/^\/+/, ""))
+
+      if (!candidate.startsWith(root + '/') || !existsSync(candidate) || !statSync(candidate).isFile()) {
+        response.writeHead(404, {
+          'Cache-Control': 'no-store',
+          'Content-Type': 'text/plain; charset=utf-8',
+        })
+        response.end('Not Found')
+        return
+      }
+
+      response.writeHead(200, {
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Content-Type': contentTypes.get(extname(candidate)) ?? 'application/octet-stream',
+      })
+
+      if (request.method === 'HEAD') {
+        response.end()
+        return
+      }
+
+      createReadStream(candidate).pipe(response)
+    })
+
+    server.listen(port, host, () => {
+      console.log(`j12z Astro asset server listening on http://''${host}:''${port}, root=''${root}`)
+    })
+  '';
 
   surrealdb_3_0_5 = pkgs.stdenv.mkDerivation {
     pname = "surrealdb";
@@ -54,6 +134,8 @@ in
       "d ${appRoot}/data 0750 j12zdotcom j12zdotcom -"
       "d ${appRoot}/data/surrealdb 0750 j12zdotcom j12zdotcom -"
       "d ${appRoot}/backups 0750 j12zdotcom j12zdotcom -"
+      "d ${astroAssetsRoot} 0755 j12zdotcom j12zdotcom -"
+      "d ${astroAssetsRoot}/_astro 0755 j12zdotcom j12zdotcom -"
     ];
 
     sops.secrets."j12zdotcom-prod-env" = {
@@ -181,6 +263,39 @@ EOF
       preStop = ''
         ${config.services.tailscale.package}/bin/tailscale serve --service=svc:j12z-surrealdb --tcp=8000 off || true
       '';
+    };
+
+    networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 4322 ];
+
+    systemd.services.j12zdotcom-astro-assets = {
+      description = "J12z cumulative Astro asset server";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network.target" ];
+      restartTriggers = [ sitePackage astroAssetsServer ];
+
+      serviceConfig = {
+        User = "j12zdotcom";
+        Group = "j12zdotcom";
+        WorkingDirectory = astroAssetsRoot;
+        Environment = [
+          "HOST=0.0.0.0"
+          "PORT=4322"
+          "ASTRO_ASSETS_ROOT=${astroAssetsRoot}"
+        ];
+        ExecStartPre = [
+          "${pkgs.coreutils}/bin/mkdir -p ${astroAssetsRoot}/_astro"
+          "${pkgs.bash}/bin/bash -lc 'if [ -d ${sitePackage}/client/_astro ]; then ${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership,timestamps ${sitePackage}/client/_astro/. ${astroAssetsRoot}/_astro/; fi'"
+          "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -type f -mtime +${toString astroAssetsRetentionDays} -delete"
+          "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -mindepth 1 -type d -empty -delete"
+        ];
+        ExecStart = "${pkgs.nodejs_22}/bin/node ${astroAssetsServer}";
+        Restart = "always";
+        RestartSec = "5s";
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+        ReadWritePaths = [ astroAssetsRoot ];
+      };
     };
 
     systemd.services.j12zdotcom = {
