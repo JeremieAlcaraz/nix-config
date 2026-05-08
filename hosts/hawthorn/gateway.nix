@@ -40,9 +40,10 @@ let
       reverse_proxy mimosa:3000
     }
 
-    # Astro hashed assets: cache immutable files aggressively, but never cache missing assets.
+    # Astro hashed assets: served by Mimosa's cumulative asset service so older cached HTML
+    # can still resolve previous build hashes during the retention window.
     handle /_astro/* {
-      reverse_proxy mimosa:4321 {
+      reverse_proxy mimosa:4322 {
         @missing status 404
         handle_response @missing {
           header Cache-Control "no-store"

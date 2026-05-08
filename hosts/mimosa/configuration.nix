@@ -43,6 +43,14 @@ in
   # les téléchargements npm pendant l'installation initiale
   # Note: mimosa.webserver.enable est activé dans flake.nix pour la config "mimosa"
 
+  # Keep recent system generations and site store paths available long enough
+  # for visitors with older cached HTML to still resolve hashed Astro assets.
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
   # Nix build settings
   nix.settings = {
     sandbox = true;  # Garder la sandbox activée (sécurité)
