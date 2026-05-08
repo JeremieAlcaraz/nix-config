@@ -27,6 +27,7 @@ hosts/<host>/
 | Template Debian Proxmox d’un hôte | `hosts/<host>/packer/` | `hosts/acacia/packer/` |
 | Script spécifique à un hôte | `hosts/<host>/scripts/` | `hosts/poppy/scripts/` |
 | Outil partagé multi-hôtes | `scripts/` ou `ops/<domain>/` | `scripts/tailscale/` |
+| Règle déclarative transverse / policy | `policies/` | `policies/README.md` |
 | Documentation transverse | `docs/` | `docs/SECRETS.md` |
 | Planification/issue factory | `_factory/<epic>/` | `_factory/epic-acacia-debian-proxmox-packer-template/` |
 
