@@ -1,0 +1,449 @@
+# Audit de renommage `nix-config` → `infra`
+
+Date: 2026-05-08
+
+## Objectif
+
+Évaluer l'impact d'un renommage du dépôt historique `nix-config` vers `infra`, en tenant compte des références locales sous `~/c`, des remotes Git, des workflows Gitea/GitHub, des scripts d'installation et des chemins codés en dur.
+
+Recommandation nominale: renommer le dépôt en **`infra`**.
+
+## Méthode de scan
+
+Scan global depuis `~/c`, en incluant fichiers cachés et fichiers ignorés par Git, avec exclusions seulement pour les gros artefacts techniques:
+
+```bash
+cd ~/c
+rg --hidden --no-ignore -i 'nix-config' . \
+  --glob '!**/.git/objects/**' \
+  --glob '!**/.git/pack/**' \
+  --glob '!**/node_modules/**' \
+  --glob '!**/target/**' \
+  --glob '!**/.direnv/**' \
+  --glob '!**/.venv/**' \
+  --glob '!**/result/**' \
+  --glob '!**/result-*' \
+  --glob '!**/.next/**' \
+  --glob '!**/dist/**' \
+  --glob '!**/build/**'
+```
+
+Scan complémentaire des noms de fichiers/dossiers avec `fd`:
+
+```bash
+fd --hidden --no-ignore 'nix-config' . \
+  --exclude .git \
+  --exclude node_modules \
+  --exclude target \
+  --exclude .direnv \
+  --exclude .venv \
+  --exclude dist \
+  --exclude build \
+  --exclude .next
+```
+
+## Résultat global du second scan
+
+Occurrences de contenu trouvées: **4445**.
+
+Répartition par dossier top-level sous `~/c`:
+
+```text
+agents               3328
+pkm                   629
+nix-config            318
+j12zdotcom            119
+dotfiles               26
+moodboard              17
+backup-code-project     4
+prompt-lib-img          4
+```
+
+Différence avec le premier scan: le worktree `nix-config-poppy-mvp` a été supprimé après sauvegarde de sa branche, donc ses occurrences ne sont plus présentes.
+
+## Noms de fichiers/dossiers contenant `nix-config`
+
+```text
+./agents/harness/pi/sessions/--Users-jeremiealcaraz-c-nix-config--/
+./agents/harness/pi/sessions/--Users-jeremiealcaraz-c-nix-config-hosts-poppy--/
+./agents/harness/omp/sessions/-c-nix-config/
+./agents/harness/pi/sessions/-c-nix-config-hosts-poppy/
+./agents/harness/pi/sessions/-c-nix-config/
+./nix-config/
+./pkm/_archive/content-out/tasks-2026-05-05/check-nix-config-il-me-parle-tellement-gi.md
+./pkm/content/refactor-nix-config.md
+./pkm/content/1-thread-chatgpt-improve-nix-config-with-need-fo.md
+./pkm/content/nix-config.md
+./pkm/content/seed-nix-config.md
+```
+
+À traiter impérativement: `./nix-config/`.
+
+À ignorer ou traiter plus tard: sessions agents et notes PKM historiques.
+
+## État du dépôt courant
+
+Références dans le repo courant, hors `.git`: **302**.
+
+Zones principales:
+
+```text
+nix-config/docs        118
+nix-config/_factory    131
+nix-config/iso           9
+nix-config/scripts      11
+nix-config/modules       7
+nix-config/hosts         4
+nix-config/.gitea        2
+nix-config/.github       1
+```
+
+Fichiers du repo courant les plus touchés:
+
+```text
+22 docs/DEPLOYMENT_WORKFLOWS.md
+19 _factory/epic-poppy-gitea-registry-pinned-images/lot-issues.md
+17 docs/poppy/golden-recipe-gitea-registry-app.md
+15 _factory/epic-poppy-twenty-deploy/lot-issues.md
+15 _factory/epic-poppy-twenty-deploy/lot-issues.md.bak
+14 _factory/epic-poppy-restic-single-mode-stabilization/lot-issues.md
+11 docs/golden-path-home-manager.md
+9  _factory/epic-poppy-backup-restic/lot-issues.md
+9  _factory/epic-poppy-declarative-monitoring-and-rebuild/lot-issues.md
+8  justfile
+8  docs/DEPLOYMENT-ARCHITECTURE.md
+8  _factory/epic-home-manager-soc-after-dotfiles-extraction/lot-issues.md
+7  _factory/epic-poppy-lightweight-gitops-runtime/spec.md
+7  _factory/epic-poppy-lightweight-gitops-runtime/tasks-plan.md
+6  iso/flake.nix
+6  docs/DEPLOYMENT.md
+5  docs/MIMOSA_WEBSERVER_SETUP.md
+5  docs/SOP-GITEA-UPGRADE.md
+5  docs/CONFIGURATION.md
+4  scripts/test-n8n-update.sh
+3  modules/home-manager/git.nix
+3  shell.nix
+3  modules/home-manager/dev-mode.nix
+3  scripts/install-nixos.sh
+```
+
+## Impacts critiques
+
+### 1. Renommer le dépôt Gitea
+
+Actuel:
+
+```text
+jeremiealcaraz/nix-config
+```
+
+Cible:
+
+```text
+jeremiealcaraz/infra
+```
+
+Impact: toutes les URLs `http(s)://.../jeremiealcaraz/nix-config` et SSH `gitea@...:jeremiealcaraz/nix-config.git` devront être mises à jour pour les flux actifs.
+
+### 2. Mettre à jour les remotes Git locaux
+
+Remotes actuels observés:
+
+```text
+origin  gitea@host.tailnet.example:jeremiealcaraz/nix-config.git
+github  https://github.com/JeremieAlcaraz/nix-config.git
+```
+
+Remotes cibles:
+
+```text
+origin  gitea@host.tailnet.example:jeremiealcaraz/infra.git
+github  https://github.com/JeremieAlcaraz/infra.git
+```
+
+### 3. Workflow externe `prompt-lib-img`
+
+Fichier:
+
+```text
+~/code/prompt-lib-img/.gitea/workflows/release-image.yml
+```
+
+Références critiques:
+
+```bash
+NIX_CONFIG_REPO="jeremiealcaraz/nix-config"
+git clone ... nix-config
+cd nix-config
+```
+
+Impact: ce workflow ouvre des PR automatiques vers le repo infra. Il doit cibler `jeremiealcaraz/infra`. Le dossier de clone local peut rester `nix-config` pour compat technique, mais il serait plus cohérent de le renommer en `infra`.
+
+### 4. Workflows dans le repo courant
+
+Fichiers:
+
+```text
+.gitea/workflows/update-n8n.yaml
+.gitea/workflows/poppy-auto-deploy-release.yml
+.github/workflows/update-n8n-next.yml
+```
+
+Références actives:
+
+```yaml
+GITEA_REPOSITORY: jeremiealcaraz/nix-config
+```
+
+et fallback:
+
+```bash
+jeremiealcaraz/nix-config
+```
+
+À remplacer par `jeremiealcaraz/infra`.
+
+### 5. Scripts d'installation / ISO
+
+Fichiers:
+
+```text
+iso/flake.nix
+scripts/install-nixos.sh
+iso/custom-installer.nix
+```
+
+Références critiques:
+
+```bash
+git clone http://dandelion:3000/jeremiealcaraz/nix-config /tmp/nix-config
+cd /tmp/nix-config/scripts
+```
+
+```bash
+NIX_CONFIG_REPO_URL:-http://${GITEA_HOST}:3000/jeremiealcaraz/nix-config.git
+```
+
+À migrer vers `infra`. Pour limiter le risque, garder temporairement `/tmp/nix-config` est possible, mais `/tmp/infra` sera plus clair après migration.
+
+### 6. Config centrale
+
+Fichier:
+
+```text
+config.nix
+```
+
+Référence:
+
+```nix
+sshUrl = "gitea@dandelion:jeremiealcaraz/nix-config.git";
+```
+
+À remplacer par:
+
+```nix
+sshUrl = "gitea@dandelion:jeremiealcaraz/infra.git";
+```
+
+### 7. Chemins locaux codés en dur
+
+Exemples trouvés:
+
+```text
+~/code/nix-config
+~/code/nix-config
+/root/c/nix-config
+/home/jeremie/nix-config
+/root/nix-config
+```
+
+Fichiers notables:
+
+```text
+justfile
+modules/home-manager/dev-mode.nix
+modules/home-manager/git.nix
+hosts/poppy/inventory.yaml
+hosts/poppy/AGENTS.md
+docs/TAILSCALE-SERVICES.md
+docs/SOP-GITEA-UPGRADE.md
+_docs/how-to-update-gitea-on-dandelion.md
+scripts/test-whitelily-secrets.sh
+```
+
+Recommandation: remplacer les chemins actifs par `infra`, mais créer un symlink temporaire local pour amortir les scripts oubliés:
+
+```bash
+ln -s ~/infra ~/code/nix-config
+```
+
+### 8. Home Manager / dotfiles
+
+Fichiers:
+
+```text
+modules/home-manager/dev-mode.nix
+modules/home-manager/git.nix
+```
+
+Exemples:
+
+```nix
+repoRootDefault = "${config.home.homeDirectory}/c/nix-config";
+description = "Chemin absolu vers le repo nix-config.";
+```
+
+À renommer vers `infra` pour éviter que HM réinstalle ou référence l'ancien chemin.
+
+### 9. Justfile / opérations Proxmox
+
+Fichier:
+
+```text
+justfile
+```
+
+Références critiques:
+
+```bash
+git -C ~/code/nix-config/main ...
+rsync ... crocus:/root/c/nix-config/
+cd /root/c/nix-config/hosts/acacia/packer
+```
+
+À revoir attentivement. Certaines commandes semblent liées à une ancienne convention `~/code/nix-config/main` et méritent peut-être d'être supprimées ou modernisées plutôt que renommées mécaniquement.
+
+## Impact résolu: ancien worktree MVP
+
+Ancien worktree:
+
+```text
+~/code/nix-config-poppy-mvp
+```
+
+État: supprimé.
+
+Les changements utiles ont été commités et poussés sur:
+
+```text
+origin/feat/poppy-runtime-mvp
+```
+
+Commits conservés:
+
+```text
+52eb30c5 feat(poppy): preserve runtime MVP preflight work
+afc529c3 feat(poppy): add service contract schema + scaffold groundwork
+```
+
+Donc il n'y a plus de deuxième dossier local à gérer pendant le renommage.
+
+## Bruit / non prioritaire
+
+À ne pas traiter dans la phase opérationnelle:
+
+```text
+agents/harness/*/sessions/*
+pkm/content/*
+pkm/_archive/*
+_factory/*/lot-issues.md historiques
+docs anciennes purement historiques
+```
+
+Justification: ce sont des traces, archives, notes personnelles ou URLs d'issues historiques. Les modifier massivement ajouterait du bruit sans améliorer le fonctionnement.
+
+## Plan recommandé de migration
+
+### Phase 0 — Préparation
+
+- Vérifier que `main` est propre et poussé.
+- Vérifier que `feat/poppy-runtime-mvp` est poussé.
+- Prévenir qu'un rename repo Gitea/GitHub va casser les clones le temps de mettre à jour les remotes.
+
+### Phase 1 — Renommage forge
+
+1. Renommer le repo Gitea `nix-config` → `infra`.
+2. Renommer le mirror GitHub si encore utilisé.
+3. Vérifier si Gitea/GitHub fournissent une redirection automatique depuis l'ancien slug.
+
+### Phase 2 — Renommage local
+
+```bash
+cd ~/c
+mv nix-config infra
+ln -s ~/infra ~/code/nix-config
+```
+
+Le symlink est temporaire et sert de filet de sécurité.
+
+### Phase 3 — Remotes
+
+Dans `~/infra`:
+
+```bash
+git remote set-url origin gitea@host.tailnet.example:jeremiealcaraz/infra.git
+git remote set-url github https://github.com/JeremieAlcaraz/infra.git
+```
+
+### Phase 4 — Corrections critiques dans `infra`
+
+À traiter en priorité:
+
+```text
+config.nix
+.gitea/workflows/update-n8n.yaml
+.gitea/workflows/poppy-auto-deploy-release.yml
+.github/workflows/update-n8n-next.yml
+scripts/install-nixos.sh
+iso/flake.nix
+iso/custom-installer.nix
+justfile
+modules/home-manager/dev-mode.nix
+modules/home-manager/git.nix
+hosts/poppy/inventory.yaml
+hosts/poppy/AGENTS.md
+```
+
+### Phase 5 — Repos externes actifs
+
+À traiter ensuite:
+
+```text
+~/code/prompt-lib-img/.gitea/workflows/release-image.yml
+```
+
+Puis vérifier `j12zdotcom`, `moodboard`, `dotfiles` pour les références réellement actives.
+
+### Phase 6 — Validation
+
+Commandes de validation proposées:
+
+```bash
+rg --hidden --no-ignore -n 'jeremiealcaraz/nix-config|/c/nix-config|~/code/nix-config|nix-config.git' ~/infra \
+  --glob '!**/.git/**'
+
+git remote -v
+nix flake metadata
+```
+
+Optionnel selon temps:
+
+```bash
+nix flake check
+```
+
+### Phase 7 — Nettoyage progressif
+
+- Mettre à jour les docs courantes.
+- Laisser les archives historiques si elles sont clairement anciennes.
+- Supprimer le symlink `~/code/nix-config` après quelques jours/semaines sans incident.
+
+## Conclusion
+
+Le renommage vers `infra` est faisable. Les risques principaux sont opérationnels, pas conceptuels: workflows CI, scripts d'installation, remotes Git et chemins locaux codés en dur.
+
+Le coût est maîtrisable si le rename est fait en deux temps:
+
+1. rename forge + chemins critiques + symlink de compat;
+2. nettoyage documentaire progressif.
