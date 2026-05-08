@@ -127,6 +127,32 @@ Fichiers du repo courant les plus touchés:
 3  scripts/install-nixos.sh
 ```
 
+## Classification opérationnelle
+
+Cette section fige le tri utilisé pour la migration. Elle évite de traiter toutes les occurrences `nix-config` de la même manière.
+
+| Classe | Action | Exemples | Issue |
+| --- | --- | --- | --- |
+| Critique forge | Remplacer pendant la bascule Gitea/GitHub | `jeremiealcaraz/nix-config`, `nix-config.git`, remotes Git | #165, #168 |
+| Critique automation | Remplacer avant de relancer les workflows | `.gitea/workflows/*`, `.github/workflows/*`, `prompt-lib-img/.gitea/workflows/release-image.yml` | #168, #172 |
+| Critique bootstrap | Remplacer avant de dépendre d'un install/recovery | `scripts/install-nixos.sh`, `iso/flake.nix`, `iso/custom-installer.nix` | #169 |
+| Critique local/HM | Remplacer, mais protégé par symlink temporaire | `justfile`, `modules/home-manager/*`, `hosts/poppy/inventory.yaml` | #166, #170 |
+| Documentation courante | Nettoyer après validation fonctionnelle | `README.md`, `AGENTS.md`, docs runbook encore utilisées | #177 |
+| Historique/archives | Ne pas modifier dans la phase opérationnelle | `agents/harness/*/sessions`, `pkm`, anciens `_factory/lot-issues.md` | hors scope immédiat |
+
+Règle de décision: une référence est **critique** si elle peut être exécutée par un humain, un workflow, un script de bootstrap, Home Manager ou un service automatisé. Une référence est **historique** si elle ne sert qu'à relire une décision passée, une ancienne issue, un log ou une archive.
+
+## Exceptions assumées temporairement
+
+Pendant la migration, certaines références à `nix-config` peuvent rester volontairement présentes:
+
+- URLs d'issues Gitea historiques dans `_factory/*/lot-issues.md` tant que le repo Gitea n'est pas renommé.
+- Mention historique du type “ce dépôt s'appelait auparavant `nix-config`”.
+- Symlink local temporaire `~/code/nix-config -> ~/infra`.
+- Chemins temporaires internes à un script uniquement si le remote cloné cible déjà `infra` et que le nom local ne fuit pas dans la configuration durable.
+
+Ces exceptions doivent être revues à l'étape #175 puis nettoyées si elles ne sont plus nécessaires.
+
 ## Impacts critiques
 
 ### 1. Renommer le dépôt Gitea
@@ -438,6 +464,67 @@ nix flake check
 - Mettre à jour les docs courantes.
 - Laisser les archives historiques si elles sont clairement anciennes.
 - Supprimer le symlink `~/code/nix-config` après quelques jours/semaines sans incident.
+
+## Commandes de re-scan à utiliser pendant les tâches
+
+Scan large sous `~/c`:
+
+```bash
+cd ~/c
+rg --hidden --no-ignore --line-number --column -i 'nix-config' . \
+  --glob '!**/.git/objects/**' \
+  --glob '!**/.git/pack/**' \
+  --glob '!**/node_modules/**' \
+  --glob '!**/target/**' \
+  --glob '!**/.direnv/**' \
+  --glob '!**/.venv/**' \
+  --glob '!**/result/**' \
+  --glob '!**/result-*' \
+  --glob '!**/.next/**' \
+  --glob '!**/dist/**' \
+  --glob '!**/build/**'
+```
+
+Scan critique dans le repo après migration:
+
+```bash
+cd ~/infra
+rg --hidden --no-ignore --line-number \
+  'jeremiealcaraz/nix-config|nix-config\.git|/c/nix-config|~/code/nix-config|~/code/nix-config' \
+  . --glob '!**/.git/**'
+```
+
+Scan des noms de fichiers/dossiers:
+
+```bash
+cd ~/c
+fd --hidden --no-ignore 'nix-config' . \
+  --exclude .git \
+  --exclude node_modules \
+  --exclude target \
+  --exclude .direnv \
+  --exclude .venv \
+  --exclude dist \
+  --exclude build \
+  --exclude .next
+```
+
+## Statut de l'audit verrouillé
+
+Statut: **prêt pour exécution**.
+
+L'audit couvre désormais:
+
+- les références de contenu sous `~/c`;
+- les noms de fichiers/dossiers;
+- les références internes au repo hors `.git`;
+- les remotes Git;
+- le worktree MVP supprimé et sauvegardé sur branche;
+- les workflows internes et externes connus;
+- la classification critique vs historique;
+- les commandes de re-scan à utiliser pendant la migration.
+
+La tâche suivante doit donc porter sur le rollback et la fenêtre de migration (#163), pas sur un nouveau scan général sauf si un nouveau repo ou workflow actif est découvert.
 
 ## Conclusion
 
