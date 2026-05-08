@@ -12,7 +12,6 @@ let
     Referrer-Policy "strict-origin-when-cross-origin"
     Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; frame-src 'self' https:; connect-src 'self' https:; media-src 'self' https:;"
     Permissions-Policy "geolocation=(), microphone=(), camera=()"
-    Cache-Control "public, must-revalidate, max-age=0"
     -Server
   '';
 
@@ -41,19 +40,39 @@ let
       reverse_proxy mimosa:3000
     }
 
-    # Astro BFF routes stay on the web server
+    # Astro hashed assets: cache immutable files aggressively, but never cache missing assets.
+    handle /_astro/* {
+      reverse_proxy mimosa:4321 {
+        @missing status 404
+        handle_response @missing {
+          header Cache-Control "no-store"
+          header Content-Type "text/plain; charset=utf-8"
+          respond "Not Found" 404
+        }
+
+        header_down Cache-Control "public, max-age=31536000, immutable"
+      }
+    }
+
+    # Astro BFF routes stay on the web server and must not be cached by shared clients.
     handle /bff/* {
-      reverse_proxy mimosa:4321
+      reverse_proxy mimosa:4321 {
+        header_down Cache-Control "no-store"
+      }
     }
 
-    # Core backend routes
+    # Core backend routes must not inherit HTML/static caching semantics.
     handle /api/* {
-      reverse_proxy mimosa:3000
+      reverse_proxy mimosa:3000 {
+        header_down Cache-Control "no-store"
+      }
     }
 
-    # Everything else → Astro web
+    # Everything else → Astro web. Keep HTML/page responses revalidated.
     handle {
-      reverse_proxy mimosa:4321
+      reverse_proxy mimosa:4321 {
+        header_down Cache-Control "public, max-age=0, must-revalidate"
+      }
     }
   '';
 
