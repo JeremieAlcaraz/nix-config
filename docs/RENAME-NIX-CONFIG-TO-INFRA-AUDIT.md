@@ -683,6 +683,22 @@ L'audit couvre désormais:
 
 La tâche suivante doit donc porter sur le rollback et la fenêtre de migration (#163), pas sur un nouveau scan général sauf si un nouveau repo ou workflow actif est découvert.
 
+## Audit autres repos actifs sous `~/c` — 2026-05-09
+
+Repos scannés: 24 repos Git sous `~/c`.
+
+| Repo | Résultat | Action |
+|---|---:|---|
+| `agents` | 2 refs actives | corrigé dans skill Tailscale |
+| `backup-code-project` | 4 refs actives/docs | corrigé exemples restore/README |
+| `dotfiles` | 19 refs dont scripts actifs | corrigé `sesh`, `hm-switch`, `show-link-hm`, `starship`, README |
+| `j12zdotcom/main` | refs workflow/docs | corrigé libellés action deploy + README action |
+| `j12zdotcom/dev` | 2 refs docs | corrigé README actif |
+| `moodboard` | 5 refs `_factory` | laissé historique |
+| `pkm` | nombreuses refs contenu/archives | laissé contenu historique/knowledge base |
+
+Refs restantes connues: documentation/archives uniquement (`pkm`, `_factory`, docs historiques j12z/dotfiles). Aucune référence active bloquante identifiée après correction.
+
 ## Conclusion
 
 Le renommage vers `infra` est faisable. Les risques principaux sont opérationnels, pas conceptuels: workflows CI, scripts d'installation, remotes Git et chemins locaux codés en dur.
