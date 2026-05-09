@@ -379,6 +379,163 @@ docs anciennes purement historiques
 
 Justification: ce sont des traces, archives, notes personnelles ou URLs d'issues historiques. Les modifier massivement ajouterait du bruit sans améliorer le fonctionnement.
 
+## Plan de rollback et fenêtre de migration
+
+### Principe
+
+Le rename doit rester réversible jusqu'à validation complète. Le filet de sécurité principal est double:
+
+1. ne supprimer aucune donnée Git;
+2. garder temporairement un symlink local `~/code/nix-config -> ~/code/infra`.
+
+Chaque étape de migration doit avoir un point de contrôle avant de passer à la suivante.
+
+### Pré-checks obligatoires
+
+Avant toute opération de rename:
+
+```bash
+cd ~/code/nix-config
+git status --short
+git log --oneline --decorate -3
+git remote -v
+git fetch origin
+git branch -vv | sed -n '1,20p'
+```
+
+Conditions attendues:
+
+- `main` propre;
+- `main` poussé sur `origin/main`;
+- branche `feat/poppy-runtime-mvp` déjà poussée;
+- aucune opération de déploiement critique en cours;
+- accès Gitea fonctionnel;
+- token Gitea disponible dans `~/.config/tea/config.yml`.
+
+### Fenêtre de migration recommandée
+
+Durée estimée: 30 à 60 minutes.
+
+Pendant cette fenêtre:
+
+- éviter de lancer des workflows release d'apps qui ouvrent des PR infra;
+- éviter les déploiements NixOS/Poppy non urgents;
+- ne pas lancer les scripts d'installation ISO/bootstrap;
+- garder un terminal ouvert dans le repo avant rename et un terminal de secours dans `~/c`.
+
+### Points stop/go
+
+| Étape | Go si... | Stop si... |
+| --- | --- | --- |
+| Avant rename forge | `git status` propre et `origin/main` à jour | changements locaux non commités ou Gitea inaccessible |
+| Après rename forge | `git fetch` fonctionne avec le nouveau remote | nouveau slug inaccessible ou permissions cassées |
+| Après rename local | `git -C ~/code/infra status` fonctionne et symlink OK | dossier absent, symlink cassé, remote non fonctionnel |
+| Après corrections critiques | scans critiques ne montrent plus de références actives | workflows/scripts pointent encore vers l'ancien slug |
+| Avant suppression symlink | plusieurs jours sans incident | une commande active utilise encore `~/code/nix-config` |
+
+### Rollback par étape
+
+#### Rollback forge
+
+Si le rename Gitea `nix-config -> infra` casse les accès:
+
+1. Renommer le repo Gitea de `infra` vers `nix-config`.
+2. Restaurer les remotes locaux:
+
+```bash
+cd ~/infra  # ou ~/code/nix-config selon étape atteinte
+git remote set-url origin gitea@host.tailnet.example:jeremiealcaraz/nix-config.git
+git remote set-url github https://github.com/JeremieAlcaraz/nix-config.git
+```
+
+3. Vérifier:
+
+```bash
+git fetch origin
+git remote -v
+```
+
+#### Rollback dossier local
+
+Si le rename local casse l'environnement:
+
+```bash
+cd ~/c
+rm -f nix-config
+mv infra nix-config
+```
+
+Puis vérifier:
+
+```bash
+git -C ~/code/nix-config status
+```
+
+Si un symlink avait été créé mais que le dossier `infra` est correct, ne pas rollback immédiatement: corriger plutôt le script fautif ou garder le symlink jusqu'à la fin de la période de transition.
+
+#### Rollback remotes seulement
+
+Si seul le remote est faux:
+
+```bash
+cd ~/infra
+git remote set-url origin gitea@host.tailnet.example:jeremiealcaraz/nix-config.git
+git remote set-url github https://github.com/JeremieAlcaraz/nix-config.git
+git fetch origin
+```
+
+#### Rollback des commits de correction
+
+Les corrections de références doivent être en commits isolés. En cas de casse applicative:
+
+```bash
+git log --oneline --decorate -5
+git revert <commit>
+git push origin main
+```
+
+Ne pas faire de reset destructif sur `main` une fois poussé.
+
+#### Rollback workflows externes
+
+Pour `prompt-lib-img`, si les PR release ne s'ouvrent plus:
+
+1. Revenir temporairement au slug précédent dans `.gitea/workflows/release-image.yml` si le repo a été restauré côté Gitea.
+2. Sinon, corriger `NIX_CONFIG_REPO` vers le slug réellement disponible.
+3. Relancer un dry-run ou une release test non destructive si possible.
+
+#### Rollback bootstrap/install
+
+Si un script d'installation casse:
+
+- vérifier d'abord si l'ancien slug redirige vers le nouveau;
+- sinon restaurer temporairement la variable d'environnement documentée, par exemple `NIX_CONFIG_REPO_URL`, vers le repo accessible;
+- ne pas reconstruire une ISO avant d'avoir validé le clone Git manuellement.
+
+### Validation post-rollback
+
+Après tout rollback:
+
+```bash
+git remote -v
+git fetch origin
+git status --short
+rg --hidden --no-ignore -n 'jeremiealcaraz/infra|jeremiealcaraz/nix-config|nix-config.git|infra.git' . --glob '!**/.git/**'
+```
+
+Le but n'est pas d'avoir zéro occurrence, mais de vérifier que les références opérationnelles correspondent au nom réellement actif côté forge.
+
+### Sortie de fenêtre
+
+La fenêtre de migration peut être considérée terminée quand:
+
+- `git fetch origin` fonctionne;
+- `git push --dry-run origin main` fonctionne;
+- les workflows critiques ciblent le bon slug;
+- les scripts bootstrap cloneraient le bon repo;
+- le symlink de compatibilité existe;
+- les issues de migration réalisées sont mises à jour.
+
 ## Plan recommandé de migration
 
 ### Phase 0 — Préparation
