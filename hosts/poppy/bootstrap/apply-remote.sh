@@ -531,6 +531,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now memos.service"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
+  echo "[DRY-RUN] would run: systemctl restart moodboard.service"
   echo "[DRY-RUN] would run: systemctl enable --now librefit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
@@ -555,6 +556,7 @@ else
   systemctl enable --now restic-prune.timer >/dev/null
   systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now moodboard.service >/dev/null || true
+  systemctl restart moodboard.service >/dev/null || true
   systemctl enable --now librefit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true
