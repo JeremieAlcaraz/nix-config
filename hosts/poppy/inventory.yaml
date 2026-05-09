@@ -25,7 +25,7 @@ backup:
     destination: "gdrive_capsule:proxmox"
 deployment:
   source_of_truth_host: "marigold"
-  source_of_truth_path: "~/code/nix-config/hosts/poppy"
+  source_of_truth_path: "~/infra/hosts/poppy"
   remote_stage_dir: "/var/lib/poppy-deploy"
   legacy_backup_dir: "/root/.bak"
 apps:

@@ -5,10 +5,10 @@ promote:
     git add --all
     git diff-index --quiet HEAD -- || git commit -m "chore: promote playground → main"
     git push -u origin playground
-    git -C ~/code/nix-config/main fetch origin
-    git -C ~/code/nix-config/main merge playground --no-edit
-    git -C ~/code/nix-config/main push origin main
-    cd ~/code/nix-config/main && home-manager switch -b backup --flake .#jeremiealcaraz
+    git -C ~/code/infra/main fetch origin
+    git -C ~/code/infra/main merge playground --no-edit
+    git -C ~/code/infra/main push origin main
+    cd ~/code/infra/main && home-manager switch -b backup --flake .#jeremiealcaraz
 
 restore-n8n:
 	sudo nix-shell -p sops rclone fzf jq yq-go --run ./scripts/restore-n8n.sh
@@ -43,18 +43,18 @@ packer-acacia-build-from-sops secrets_file='secrets/acacia.yaml':
 # Build fail-fast from crocus so preseed HTTP server is always reachable by the VM
 packer-acacia-build-on-crocus secrets_file='secrets/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
-	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/nix-config/
+	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/infra/
 	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
 	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; rm -f packer.zip; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
-	  cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl .'
+	  cd /root/c/infra/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl .'
 
 # Build debug with detailed logs + immediate triage output (no blind waiting)
 packer-acacia-build-debug-on-crocus secrets_file='secrets/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
-	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/nix-config/
+	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/infra/
 	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
 	  command -v packer >/dev/null 2>&1 || { mkdir -p /root/.local/bin; cd /tmp; rm -f packer.zip; curl -fsSLo packer.zip https://releases.hashicorp.com/packer/1.15.1/packer_1.15.1_linux_amd64.zip; python3 -c "import zipfile; zipfile.ZipFile(\"/tmp/packer.zip\").extractall(\"/root/.local/bin\")"; chmod +x /root/.local/bin/packer; }; \
-	  cd /root/c/nix-config/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; \
+	  cd /root/c/infra/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; \
 	  export PACKER_LOG=1 PACKER_LOG_PATH=/tmp/acacia-packer.log; \
 	  (timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl . || true); \
 	  echo "--- PACKER LOG TAIL ---"; tail -n 200 /tmp/acacia-packer.log || true; \

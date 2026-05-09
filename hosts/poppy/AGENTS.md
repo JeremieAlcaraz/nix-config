@@ -28,7 +28,7 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 **Tous les fichiers applicatifs viennent de ici.** Pour modifier quelque chose sur poppy, tu modifies ici puis tu re-déploies.
 
 ```
-~/code/nix-config/hosts/poppy/
+~/infra/hosts/poppy/
 ├── apps/                      # compose.yml, .env.template, Dockerfile
 │   ├── memos/
 │   ├── vikunja/
