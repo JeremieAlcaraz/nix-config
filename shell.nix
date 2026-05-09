@@ -1,9 +1,9 @@
-# Shell development environment for nix-config management
+# Shell development environment for infra management
 # Usage: nix-shell
 { pkgs ? import <nixpkgs> { config.allowUnfree = true; } }:
 
 pkgs.mkShell {
-  name = "nix-config-dev";
+  name = "infra-dev";
 
   buildInputs = with pkgs; [
     # Secret management
@@ -23,7 +23,7 @@ pkgs.mkShell {
   ];
 
   shellHook = ''
-    echo "🔐 Environnement de gestion nix-config chargé"
+    echo "🔐 Environnement de gestion infra chargé"
     echo ""
     echo "Outils disponibles :"
     echo "  • sops      - Chiffrement des secrets"

@@ -71,7 +71,7 @@
     # Inconvénients :
     #   - Transparent = peut être confusant lors du debug
     #   - Nécessite la clé SSH (/run/secrets/private-ssh-key)
-    #   - Affecte TOUS les repos Gitea (pas juste nix-config)
+    #   - Affecte TOUS les repos Gitea (pas juste infra)
     #
     # Note : L'utilisateur SSH est "gitea" (pas "git")
     #        Le port SSH de Gitea est 2222 (pas 22)

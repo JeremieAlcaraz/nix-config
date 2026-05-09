@@ -37,7 +37,7 @@ error() {
 
 # Vérifier qu'on est dans le bon répertoire
 if [[ ! -f "$REPO_ROOT/flake.nix" ]]; then
-    error "Ce script doit être exécuté depuis le dépôt nix-config"
+    error "Ce script doit être exécuté depuis le dépôt infra"
     exit 1
 fi
 
