@@ -1,4 +1,4 @@
-# ISO NixOS personnalisée pour l'installation de nix-config
+# ISO NixOS personnalisée pour l'installation de l'infra
 # Build: nix build .#nixosConfigurations.installer.config.system.build.isoImage
 #
 # Cette ISO inclut :
@@ -73,7 +73,7 @@
 
     ╔════════════════════════════════════════════════════════════╗
     ║                                                            ║
-    ║   🌸 NixOS Installation ISO - nix-config                  ║
+    ║   🌸 NixOS Installation ISO - infra                       ║
     ║                                                            ║
     ║   Cette ISO contient tous les outils nécessaires pour     ║
     ║   installer votre configuration NixOS.                    ║
@@ -98,7 +98,7 @@
   isoImage.squashfsCompression = "zstd -Xcompression-level 6";
 
   # Nom de l'ISO
-  isoImage.isoName = lib.mkForce "nixos-nix-config-installer-${config.system.nixos.label}-${pkgs.stdenv.hostPlatform.system}.iso";
+  isoImage.isoName = lib.mkForce "nixos-infra-installer-${config.system.nixos.label}-${pkgs.stdenv.hostPlatform.system}.iso";
 
   # Version
   system.stateVersion = "24.11";

@@ -259,7 +259,7 @@ info "Host sélectionné : ${HOST}"
 # Configuration
 DISK="/dev/sda"
 GITEA_HOST="dandelion"  # Résolu via DNS (la VM n'a pas encore Tailscale)
-REPO_URL="${NIX_CONFIG_REPO_URL:-http://${GITEA_HOST}:3000/jeremiealcaraz/nix-config.git}"
+REPO_URL="${INFRA_REPO_URL:-${NIX_CONFIG_REPO_URL:-http://${GITEA_HOST}:3000/jeremiealcaraz/infra.git}}"
 
 echo ""
 echo -e "${CYAN}╔════════════════════════════════════════════════════╗${NC}"
@@ -416,7 +416,7 @@ if [[ "$push_to_gitea" == "oui" ]]; then
         cd /mnt/etc/nixos
 
         # Configuration git pour le commit
-        git config user.email "installer@nix-config.local"
+        git config user.email "installer@infra.local"
         git config user.name "NixOS Installer"
 
         # Ajouter et commiter le hardware-configuration.nix
@@ -430,7 +430,7 @@ if [[ "$push_to_gitea" == "oui" ]]; then
 Generated during NixOS installation on $(date '+%Y-%m-%d %H:%M')"
 
             # Push avec le token
-            GITEA_PUSH_URL="http://jeremiealcaraz:${GITEA_TOKEN}@${GITEA_HOST}:3000/jeremiealcaraz/nix-config.git"
+            GITEA_PUSH_URL="http://jeremiealcaraz:${GITEA_TOKEN}@${GITEA_HOST}:3000/jeremiealcaraz/infra.git"
 
             if git push "$GITEA_PUSH_URL" "${BRANCH}"; then
                 info "hardware-configuration.nix pushé vers Gitea avec succès"
