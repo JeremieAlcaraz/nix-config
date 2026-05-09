@@ -101,6 +101,16 @@ ts-service-ensure service port:
 ts-service-add service host port tag='tag:newmachine':
 	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}}
 
+# Proxmox crocus over Tailscale Serve (machine hostname, no svc:* VIP)
+crocus-proxmox-serve:
+	ssh crocus 'tailscale serve --yes --bg --https=443 https+insecure://127.0.0.1:8006'
+
+crocus-proxmox-serve-status:
+	ssh crocus 'tailscale serve status --json'
+
+crocus-proxmox-serve-off:
+	ssh crocus 'tailscale serve --https=443 off'
+
 # ── Restic ──────────────────────────────────────────────────────────
 poppy-restic-status:
 	ssh root@poppy 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && echo "=== Snapshots ===" && for repo in memos-bak vikunja-bak moodboard-bak twenty-bak; do echo "--- $repo ---" && timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo" 2>&1 | head -3; done && echo "" && echo "=== Timers ===" && systemctl list-timers --all | grep restic'
