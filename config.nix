@@ -19,7 +19,7 @@
 
       # SSH URLs - Pour Magnolia et Mac qui peuvent push
       # Format: gitea@dandelion:username/repo.git
-      sshUrl = "gitea@dandelion:jeremiealcaraz/nix-config.git";
+      sshUrl = "gitea@dandelion:jeremiealcaraz/infra.git";
       sshHost = "gitea@dandelion";
     };
 
