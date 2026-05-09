@@ -15,7 +15,7 @@ Ce système permet de déployer automatiquement le site web **jeremiealcaraz.com
 │                         GITHUB                                   │
 │                                                                   │
 │  ┌────────────────┐              ┌─────────────────┐            │
-│  │  j12zdotcom    │              │   nix-config    │            │
+│  │  j12zdotcom    │              │   infra    │            │
 │  │  (Website)     │              │   (NixOS)       │            │
 │  └────────┬───────┘              └────────┬────────┘            │
 │           │                               │                      │
@@ -168,7 +168,7 @@ GitHub Actions
 - GitHub Actions se connecte à Magnolia ET Mimosa
 - Même clé pour les deux serveurs (simplifié)
 
-**Configuration NixOS** : `/home/user/nix-config/modules/github-actions.nix`
+**Configuration NixOS** : `/home/user/infra/modules/github-actions.nix`
 
 ```nix
 users.users.jeremie.openssh.authorizedKeys.keys = [
@@ -182,9 +182,9 @@ users.users.jeremie.openssh.authorizedKeys.keys = [
 
 **Usage** :
 - Magnolia push flake.lock vers GitHub
-- Accès en écriture sur le repo nix-config
+- Accès en écriture sur le repo infra
 
-**Configuration NixOS** : `/home/user/nix-config/modules/github-deploy.nix`
+**Configuration NixOS** : `/home/user/infra/modules/github-deploy.nix`
 
 ```nix
 sops.secrets."github-deploy-key" = {
@@ -203,7 +203,7 @@ programs.ssh.extraConfig = ''
 
 **Serveur** : Magnolia (port 5000)
 
-**Configuration** : `/home/user/nix-config/modules/nix-serve.nix`
+**Configuration** : `/home/user/infra/modules/nix-serve.nix`
 
 ```nix
 services.nix-serve = {
@@ -223,7 +223,7 @@ nix-store --generate-binary-cache-key magnolia.cache \
 
 **Client** : Mimosa
 
-**Configuration** : `/home/user/nix-config/hosts/mimosa/configuration.nix`
+**Configuration** : `/home/user/infra/hosts/mimosa/configuration.nix`
 
 ```nix
 nix.settings = {
@@ -408,10 +408,10 @@ gh run watch
 
 ## 📚 Fichiers de Configuration
 
-### Fichiers modifiés dans nix-config
+### Fichiers modifiés dans infra
 
 ```
-nix-config/
+infra/
 ├── modules/
 │   ├── github-actions.nix    # SSH key pour GitHub Actions
 │   ├── github-deploy.nix     # Deploy key pour Magnolia→GitHub

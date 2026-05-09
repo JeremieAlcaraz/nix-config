@@ -89,7 +89,7 @@ cd /etc/nixos
 
 ### Depuis Magnolia (distant)
 ```bash
-cd ~/nix-config
+cd ~/infra
 ./scripts/deploy-j12zdotcom.sh
 ```
 

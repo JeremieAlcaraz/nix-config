@@ -306,13 +306,13 @@ C'est la méthode la plus simple : le script liste automatiquement les backups s
 #### Étape unique : Lancer le script
 
 ```bash
-# Depuis ton Mac (dans le dossier nix-config)
+# Depuis ton Mac (dans le dossier infra)
 ssh jeremie@dandelion
 
 # Cloner le repo si pas déjà fait
 cd /tmp
-git clone http://dandelion:3000/jeremiealcaraz/nix-config.git
-cd nix-config
+git clone http://dandelion:3000/jeremiealcaraz/infra.git
+cd infra
 
 # Lancer le script de restauration interactif
 sudo nix-shell -p sops rclone fzf jq yq-go --run ./scripts/restore-gitea.sh

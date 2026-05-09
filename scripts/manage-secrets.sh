@@ -9,7 +9,7 @@ set -euo pipefail
 # - Régénérer des secrets existants
 # - Chiffrer les secrets avec sops-nix
 #
-# NOTE: Ce script doit être exécuté depuis la racine du repo nix-config
+# NOTE: Ce script doit être exécuté depuis la racine du repo infra
 
 # Couleurs
 RED='\033[0;31m'
@@ -177,7 +177,7 @@ check_requirements() {
 
     # Vérifier qu'on est dans le bon répertoire
     if [[ ! -f ".sops.yaml" ]]; then
-        error "Fichier .sops.yaml non trouvé. Exécutez ce script depuis la racine du repo nix-config"
+        error "Fichier .sops.yaml non trouvé. Exécutez ce script depuis la racine du repo infra"
     fi
 
     # Vérifier que le répertoire secrets existe

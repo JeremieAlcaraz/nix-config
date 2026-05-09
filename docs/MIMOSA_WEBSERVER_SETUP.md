@@ -77,7 +77,7 @@ Le site Astro utilise `pnpm.fetchDeps` qui ne peut pas résoudre le DNS dans la 
 Sur ta **machine de développement** (magnolia), crée/vérifie les secrets:
 
 ```bash
-cd /home/jeremie/nix-config
+cd /home/jeremie/infra
 
 # Vérifier que le token Cloudflare est dans secrets/mimosa.yaml
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
@@ -196,7 +196,7 @@ Ensuite, déclenche le déploiement depuis le repo j12zdotcom:
 curl -X POST \
   -H "Authorization: token $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github.v3+json" \
-  https://api.github.com/repos/JeremieAlcaraz/nix-config/dispatches \
+  https://api.github.com/repos/JeremieAlcaraz/infra/dispatches \
   -d '{"event_type":"deploy-site"}'
 ```
 
@@ -227,7 +227,7 @@ j12zdotcom = stdenv.mkDerivation {
 
 1. **Vérifier les secrets:**
    ```bash
-   cd /home/jeremie/nix-config
+   cd /home/jeremie/infra
    export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
    sops secrets/mimosa.yaml  # Vérifier que cloudflare-tunnel-token existe
    ```
@@ -255,7 +255,7 @@ j12zdotcom = stdenv.mkDerivation {
    sudo mkdir -p /etc/nixos
    sudo chown jeremie:users /etc/nixos
    cd /etc/nixos
-   git clone https://github.com/JeremieAlcaraz/nix-config.git .
+   git clone https://github.com/JeremieAlcaraz/infra.git .
    git checkout claude/enable-mimosa-webserver-01CCtTLbKEwruEvaB7gVtRdj
    ```
 
@@ -320,7 +320,7 @@ j12zdotcom = stdenv.mkDerivation {
 
 ### Structure du projet
 ```
-nix-config/
+infra/
 ├── flake.nix                          # Définit mimosa avec webserver
 ├── hosts/mimosa/
 │   ├── configuration.nix              # Config de base (réseau, users, etc)

@@ -7,8 +7,8 @@ les dotfiles en live (sans relancer `home-manager switch` à chaque modif) tout
 en gardant une configuration de production stable.
 
 ```
-nix-config/          (branche main)       → profil PROD
-nix-config-playground/  (git worktree)    → profil DEV
+infra/          (branche main)       → profil PROD
+infra-playground/  (git worktree)    → profil DEV
 ```
 
 ---
@@ -17,7 +17,7 @@ nix-config-playground/  (git worktree)    → profil DEV
 
 | | `jeremiealcaraz` | `jeremiealcaraz-dev` |
 |---|---|---|
-| Répo | `nix-config` (main) | `nix-config-playground` (worktree) |
+| Répo | `infra` (main) | `infra-playground` (worktree) |
 | `devMode` | `false` | `true` |
 | Fichiers config | copiés dans le store Nix | **symlinkés** vers le worktree |
 | `--impure` | non requis | **requis** |
@@ -40,7 +40,7 @@ fichier réel dans le worktree :
 ~/.config/aerospace/organize-workspaces.sh
   → /nix/store/xxxx-home-manager-files/.config/aerospace/organize-workspaces.sh
     → /nix/store/xxxx-hm_organizeworkspaces.sh   (symlink store)
-      → ~/Development/.../nix-config-playground/modules/dotfiles/aerospace/organize-workspaces.sh
+      → ~/Development/.../infra-playground/modules/dotfiles/aerospace/organize-workspaces.sh
         (fichier réel — éditable en live ✅)
 ```
 
@@ -55,7 +55,7 @@ zsh, git hooks, tmux.
 
 ```bash
 hm-dev
-# = cd nix-config-playground && home-manager switch --flake .#jeremiealcaraz-dev --impure
+# = cd infra-playground && home-manager switch --flake .#jeremiealcaraz-dev --impure
 ```
 
 Ton prompt affiche **HM-CONFIG-DEV** en violet.
@@ -82,7 +82,7 @@ En revanche, si tu modifies un **fichier Nix** (`.nix`), il faut relancer `wcd`.
 
 # Méthode explicite : suivre la chaîne de symlinks
 readlink -f ~/.config/aerospace/organize-workspaces.sh
-# → .../nix-config-playground/...  = devMode ✅
+# → .../infra-playground/...  = devMode ✅
 # → /nix/store/...                 = prod
 ```
 
@@ -91,12 +91,12 @@ readlink -f ~/.config/aerospace/organize-workspaces.sh
 Une fois satisfait de tes modifications :
 
 ```bash
-cd ~/Development/_programmation/_production/_services/nix-config-playground
+cd ~/Development/_programmation/_production/_services/infra-playground
 git add .
 git commit -m "feat: ..."
 
 # Merger vers main
-cd ../nix-config
+cd ../infra
 git merge playground   # ou via PR sur Gitea
 ```
 
@@ -104,7 +104,7 @@ git merge playground   # ou via PR sur Gitea
 
 ```bash
 hm-prod
-# = cd nix-config && home-manager switch --flake .#jeremiealcaraz
+# = cd infra && home-manager switch --flake .#jeremiealcaraz
 ```
 
 Ton prompt affiche **HM-CONFIG-PROD** en rose.
@@ -113,8 +113,8 @@ Ton prompt affiche **HM-CONFIG-PROD** en rose.
 
 ## Règle d'or
 
-> **Tu modifies toujours dans `nix-config-playground/`.**
-> `nix-config/` (main) ne reçoit que des merges validés.
+> **Tu modifies toujours dans `infra-playground/`.**
+> `infra/` (main) ne reçoit que des merges validés.
 
 ---
 

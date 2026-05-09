@@ -7,7 +7,7 @@
 ## 0) Pré-requis
 
 - Repo à jour sur la machine d’admin (ex: `marigold`) :
-  - `cd ~/code/nix-config`
+  - `cd ~/code/infra`
   - `git pull --ff-only`
 - Accès SSH à `dandelion`
 - Services backup Gitea opérationnels (`gitea-backup.service`)
@@ -16,7 +16,7 @@
 
 ## 1) Vérifier la version actuelle
 
-Depuis le repo `nix-config` :
+Depuis le repo `infra` :
 
 ```bash
 nix eval --raw .#nixosConfigurations.dandelion.config.services.gitea.package.version
@@ -51,7 +51,7 @@ ssh jeremie@dandelion 'sudo journalctl -u gitea-backup -f'
 `dandelion` utilise `services.gitea.package = unstablePkgs.gitea;`, donc il faut mettre à jour `nixpkgs-unstable` :
 
 ```bash
-cd ~/code/nix-config
+cd ~/code/infra
 nix flake lock --update-input nixpkgs-unstable
 ```
 
@@ -93,7 +93,7 @@ sudo nixos-rebuild switch --flake .#dandelion
 ### Option B — depuis la machine d’admin (si ton setup le permet)
 
 ```bash
-cd ~/code/nix-config
+cd ~/code/infra
 sudo nixos-rebuild switch --flake .#dandelion --target-host jeremie@dandelion --use-remote-sudo
 ```
 
@@ -125,7 +125,7 @@ Vérifs fonctionnelles recommandées :
 ## 7) Commit de traçabilité
 
 ```bash
-cd ~/code/nix-config
+cd ~/code/infra
 git add flake.lock
 git commit -m "chore(dandelion): bump nixpkgs-unstable (gitea update)"
 git push

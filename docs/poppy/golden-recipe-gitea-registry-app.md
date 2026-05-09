@@ -10,7 +10,7 @@ Contrat final attendu:
 repo app Gitea
   -> tag release vX.Y.Z
   -> Gitea Actions build/push image
-  -> PR automatique dans nix-config sur hosts/poppy/apps/<app>/release.conf
+  -> PR automatique dans infra sur hosts/poppy/apps/<app>/release.conf
   -> merge humain
   -> auto-deploy Poppy post-merge
 ```
@@ -21,7 +21,7 @@ Règles absolues:
 - Ne pas déployer `latest`.
 - Ne pas faire de `git pull` applicatif sur `poppy`.
 - Toujours déployer une image immutable: `<registry>/<owner>/<app>:<tag>@sha256:<digest>`.
-- Code applicatif dans le repo app; infra/runtime dans `nix-config`.
+- Code applicatif dans le repo app; infra/runtime dans `infra`.
 - Utiliser `Containerfile`, pas `Dockerfile`, sauf contrainte explicite.
 
 ---
@@ -45,7 +45,7 @@ Secrets attendus pour les repos app:
 - `NIX_CONFIG_TOKEN`
 - `NIX_CONFIG_BASE_BRANCH` optionnel, défaut `main`
 
-Secrets attendus pour `nix-config` auto-deploy:
+Secrets attendus pour `infra` auto-deploy:
 
 - `POPPY_SSH_KEY_B64` recommandé
 - `SOPS_AGE_KEY`
@@ -61,7 +61,7 @@ Pour une app nommée `<app>`:
 
 - Repo app local: `~/code/<app>`
 - Repo Gitea: `https://host.tailnet.example/jeremiealcaraz/<app>`
-- Infra Poppy: `~/code/nix-config/hosts/poppy/apps/<app>`
+- Infra Poppy: `~/infra/hosts/poppy/apps/<app>`
 
 Le registry canonique est:
 
@@ -117,10 +117,10 @@ Le workflow doit faire exactement ces opérations:
 6. Extraire le digest depuis `build-metadata.json`.
 7. Construire la ref immutable:
    - `host.tailnet.example/<owner>/<app>:<tag>@sha256:<digest>`
-8. Cloner `nix-config`.
+8. Cloner `infra`.
 9. Mettre à jour uniquement:
    - `hosts/poppy/apps/<app>/release.conf`
-10. Ouvrir une PR Gitea vers `nix-config`.
+10. Ouvrir une PR Gitea vers `infra`.
 
 Points importants:
 
@@ -150,7 +150,7 @@ Pour créer un workflow, copier celui de référence et remplacer les occurrence
 
 ---
 
-## Étape 3 — Préparer l'infra dans nix-config
+## Étape 3 — Préparer l'infra dans infra
 
 Créer ou nettoyer:
 
@@ -209,7 +209,7 @@ image: latest
 
 ## Étape 4 — Intégrer les scripts Poppy
 
-Modifier dans `nix-config`:
+Modifier dans `infra`:
 
 ```text
 scripts/poppy/apply-from-magnolia.sh
@@ -271,7 +271,7 @@ podman-compose up --build
 Avant toute migration risquée:
 
 1. Faire un backup si données persistantes.
-2. Depuis `nix-config`:
+2. Depuis `infra`:
 
 ```bash
 just poppy-dry-run
@@ -306,10 +306,10 @@ just deploy
 Puis:
 
 1. Vérifier que le workflow `release-image` réussit.
-2. Vérifier qu'une PR est créée dans `nix-config`.
+2. Vérifier qu'une PR est créée dans `infra`.
 3. Relire la PR: elle doit modifier seulement `hosts/poppy/apps/<app>/release.conf`.
 4. Merger la PR.
-5. Le workflow `nix-config` se déclenche automatiquement:
+5. Le workflow `infra` se déclenche automatiquement:
 
 ```text
 .gitea/workflows/poppy-auto-deploy-release.yml
@@ -337,7 +337,7 @@ Rollback = revenir à une ancienne ref immutable dans `release.conf`.
 
 Méthode recommandée:
 
-1. Créer une PR dans `nix-config` qui remet l'ancienne ligne:
+1. Créer une PR dans `infra` qui remet l'ancienne ligne:
 
 ```env
 APP_IMAGE=host.tailnet.example/jeremiealcaraz/<app>:vN-1@sha256:<old_digest>
@@ -363,9 +363,9 @@ Ne jamais rollback en taguant `latest` ou en repoussant un tag existant.
 - [ ] Workflow utilise secrets user-level, sans les redéfinir repo par repo.
 - [ ] Workflow pousse vers `host.tailnet.example`.
 - [ ] Workflow extrait un digest depuis `build-metadata.json`.
-- [ ] Workflow ouvre une PR `nix-config` sur `release.conf` uniquement.
+- [ ] Workflow ouvre une PR `infra` sur `release.conf` uniquement.
 
-### nix-config
+### infra
 
 - [ ] `hosts/poppy/apps/<app>/release.conf` présent.
 - [ ] `release.conf` contient `<APP>_IMAGE=<tag>@sha256:<digest>`.
@@ -381,9 +381,9 @@ Ne jamais rollback en taguant `latest` ou en repoussant un tag existant.
 
 - [ ] `just deploy` dans repo app OK.
 - [ ] Workflow app OK.
-- [ ] PR `nix-config` créée automatiquement.
+- [ ] PR `infra` créée automatiquement.
 - [ ] PR mergée.
-- [ ] Workflow auto-deploy `nix-config` OK.
+- [ ] Workflow auto-deploy `infra` OK.
 - [ ] `systemctl is-active <app>.service` OK.
 - [ ] `podman inspect` montre le digest attendu.
 - [ ] endpoint health OK.
@@ -399,5 +399,5 @@ Apps déjà validées avec ce modèle:
 
 Run auto-deploy validé:
 
-- `prompt-lib-img` v0.1.1 via PR `nix-config` #137
+- `prompt-lib-img` v0.1.1 via PR `infra` #137
 - workflow `poppy-auto-deploy-release.yml` run `1381` terminé en succès

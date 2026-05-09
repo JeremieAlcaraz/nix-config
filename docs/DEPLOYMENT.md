@@ -48,7 +48,7 @@ Pour une sécurité maximale en production, voir [SECRETS.md](./SECRETS.md) pour
 ## 🏗️ Architecture du repository
 
 ```
-nix-config/
+infra/
 ├── flake.nix              # Point d'entrée Nix Flakes
 ├── hosts/                 # Configurations par host
 │   ├── magnolia/          # Infrastructure Proxmox
@@ -104,7 +104,7 @@ Le **hostname de la VM** doit correspondre au **nom dans flake.nix** :
 
 ```bash
 # 1. Depuis l'ISO NixOS, télécharger le script
-curl -L https://raw.githubusercontent.com/JeremieAlcaraz/nix-config/main/scripts/install-nixos.sh -o install.sh
+curl -L https://raw.githubusercontent.com/JeremieAlcaraz/infra/main/scripts/install-nixos.sh -o install.sh
 chmod +x install.sh
 
 # 2. Lancer l'installation (remplacer HOST par magnolia, mimosa, etc.)
@@ -273,7 +273,7 @@ Une fois la VM installée/clonée, voici comment déployer des modifications :
 
 ```bash
 # 1. Faire vos modifications dans le repo local
-cd ~/nix-config
+cd ~/infra
 vim hosts/mimosa/configuration.nix
 
 # 2. Commit et push
@@ -384,7 +384,7 @@ Guide complet pour déployer **whitelily**, une VM NixOS dédiée à n8n avec un
 **2. Dans la console VM** :
 ```bash
 # Télécharger et lancer le script all-in-one
-curl -L https://raw.githubusercontent.com/JeremieAlcaraz/nix-config/main/scripts/install-nixos.sh -o install.sh
+curl -L https://raw.githubusercontent.com/JeremieAlcaraz/infra/main/scripts/install-nixos.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh whitelily
 ```
@@ -698,8 +698,8 @@ L'ISO NixOS standard en mode graphique sous Proxmox/NoVNC :
 
 ```bash
 # 1. Cloner le repo
-git clone https://github.com/JeremieAlcaraz/nix-config.git
-cd nix-config/iso
+git clone https://github.com/JeremieAlcaraz/infra.git
+cd infra/iso
 
 # 2. Builder l'ISO (10-30 minutes)
 nix build .#nixosConfigurations.iso-installer-ttyS0.config.system.build.isoImage

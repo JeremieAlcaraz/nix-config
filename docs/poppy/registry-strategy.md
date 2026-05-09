@@ -9,7 +9,7 @@ Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-
 
 1. **Séparation app / infra**
    - Code applicatif: repo Gitea dédié (ex: `moodboard`).
-   - Infra d'exploitation: `nix-config` (`compose`, `systemd`, `env`, `backup`, `runbook`).
+   - Infra d'exploitation: `infra` (`compose`, `systemd`, `env`, `backup`, `runbook`).
 
 2. **Build uniquement en CI**
    - Interdit de builder en prod sur `poppy`.
@@ -59,10 +59,10 @@ Exemple:
 1. Créer un tag sur le repo app (ex: `v1.4.2`).
 2. CI Gitea build + push l'image.
 3. Récupérer le digest publié.
-4. Ouvrir PR dans `nix-config`:
+4. Ouvrir PR dans `infra`:
    - update `hosts/poppy/apps/<app>/release.conf` avec `tag + digest`.
 5. Merger la PR.
-6. L'auto-deploy `nix-config` exécute:
+6. L'auto-deploy `infra` exécute:
    - dry-run
    - apply
    - check

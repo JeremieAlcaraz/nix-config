@@ -63,8 +63,8 @@ La source de vérité des packages Homebrew a été déplacée dans `dotfiles/Br
 Pour AeroSpace, cela signifie:
 
 - l'installation passe désormais par `dotfiles/Brewfile`
-- `nix-config` ne pilote plus directement `homebrew.casks`
-- la configuration système et les permissions restent, elles, dans `nix-config`
+- `infra` ne pilote plus directement `homebrew.casks`
+- la configuration système et les permissions restent, elles, dans `infra`
 
 ## Procédure d'Application
 
@@ -85,14 +85,14 @@ sudo tccutil reset SystemPolicyAllFiles bobko.aerospace
 ### Étape 2 : Appliquer la nouvelle configuration
 
 ```bash
-cd ~/Development/_programmation/_production/_services/nix-config
+cd ~/Development/_programmation/_production/_services/infra
 
 # Installer/synchroniser les packages Brew
 cd ~/code/dotfiles
 just brew-install-packages
 
 # Puis appliquer la config système
-cd ~/code/nix-config
+cd ~/code/infra
 darwin-rebuild switch --flake .#marigold
 ```
 

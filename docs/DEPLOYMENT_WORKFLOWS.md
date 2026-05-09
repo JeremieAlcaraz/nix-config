@@ -4,7 +4,7 @@ Guide pour choisir la bonne architecture de déploiement pour j12zdotcom.
 
 ## TL;DR - Recommandation
 
-**✅ Mets le workflow dans le repo j12zdotcom** (pas dans nix-config)
+**✅ Mets le workflow dans le repo j12zdotcom** (pas dans infra)
 
 ```
 j12zdotcom/.github/workflows/deploy.yml  ← Le workflow ici!
@@ -21,7 +21,7 @@ j12zdotcom/
 ├── src/
 └── package.json
 
-nix-config/
+infra/
 ├── hosts/mimosa/
 │   └── webserver.nix       ← Config NixOS seulement
 └── scripts/
@@ -51,14 +51,14 @@ nix-config/
 
 ---
 
-### Approche 2: Workflow dans nix-config ⚠️ (Ce que j'ai fait par erreur)
+### Approche 2: Workflow dans infra ⚠️ (Ce que j'ai fait par erreur)
 
 ```
 j12zdotcom/
 ├── src/
 └── package.json
 
-nix-config/
+infra/
 ├── .github/workflows/
 │   └── deploy-j12zdotcom.yml  ← Workflow ici
 ├── hosts/mimosa/webserver.nix
@@ -67,7 +67,7 @@ nix-config/
 
 **Avantages:**
 - ✅ **Centralisation infra**: Toute l'infra (NixOS + déploiement) au même endroit
-- ✅ **Secrets déjà là**: Les secrets SSH sont dans nix-config
+- ✅ **Secrets déjà là**: Les secrets SSH sont dans infra
 - ✅ **Vision globale**: Facile de voir toute l'infra mimosa
 
 **Inconvénients:**
@@ -79,8 +79,8 @@ nix-config/
 **Flux (compliqué):**
 ```
 1. Push sur j12zdotcom/main
-2. Webhook GitHub déclenche nix-config workflow
-3. nix-config clone j12zdotcom
+2. Webhook GitHub déclenche infra workflow
+3. infra clone j12zdotcom
 4. Build le site
 5. Déploie
 ```
@@ -93,10 +93,10 @@ nix-config/
 j12zdotcom/
 ├── .github/workflows/
 │   ├── ci.yml              ← Tests, lint, build
-│   └── deploy.yml          ← Appelle le script de nix-config
+│   └── deploy.yml          ← Appelle le script de infra
 └── src/
 
-nix-config/
+infra/
 ├── scripts/
 │   └── deploy-j12zdotcom.sh  ← Logique de déploiement
 └── hosts/mimosa/webserver.nix
@@ -104,7 +104,7 @@ nix-config/
 
 **Avantages:**
 - ✅ CI dans j12zdotcom (tests, lint)
-- ✅ Logique de déploiement centralisée dans nix-config
+- ✅ Logique de déploiement centralisée dans infra
 - ✅ Réutilisation du script pour déploiement manuel
 
 **Inconvénients:**
@@ -122,7 +122,7 @@ cd ~/projects/j12zdotcom  # Ou où tu as cloné j12zdotcom
 
 # Copie le workflow
 mkdir -p .github/workflows
-cp ~/nix-config/docs/j12zdotcom-deploy-workflow.yml .github/workflows/deploy.yml
+cp ~/infra/docs/j12zdotcom-deploy-workflow.yml .github/workflows/deploy.yml
 ```
 
 ### Étape 2: Configure les secrets dans j12zdotcom
@@ -172,12 +172,12 @@ git push
 
 Vérifie sur: https://github.com/JeremieAlcaraz/j12zdotcom/actions
 
-### Étape 4: Nettoie nix-config (optionnel)
+### Étape 4: Nettoie infra (optionnel)
 
 ```bash
-cd ~/nix-config
+cd ~/infra
 
-# Supprime le workflow de nix-config (plus nécessaire)
+# Supprime le workflow de infra (plus nécessaire)
 git rm .github/workflows/deploy-j12zdotcom.yml
 
 # Garde le script manuel pour déploiements rapides
@@ -210,7 +210,7 @@ git push
 
 ```bash
 # Si besoin de déployer manuellement (sans attendre GitHub Actions)
-cd ~/nix-config
+cd ~/infra
 ./scripts/deploy-j12zdotcom.sh
 ```
 
@@ -233,7 +233,7 @@ sudo systemctl reload caddy
 
 ## Comparaison résumée
 
-| Critère | Workflow dans j12zdotcom | Workflow dans nix-config | Hybride |
+| Critère | Workflow dans j12zdotcom | Workflow dans infra | Hybride |
 |---------|-------------------------|--------------------------|---------|
 | **Intuitivité** | ⭐⭐⭐⭐⭐ Très intuitif | ⭐⭐ Contre-intuitif | ⭐⭐⭐ Moyen |
 | **Setup complexité** | ⭐⭐⭐⭐ Simple | ⭐⭐ Webhook nécessaire | ⭐⭐⭐ Moyen |
@@ -247,7 +247,7 @@ sudo systemctl reload caddy
 
 ## FAQ
 
-### Q: Pourquoi le workflow était dans nix-config au départ?
+### Q: Pourquoi le workflow était dans infra au départ?
 
 J'ai pensé à "centraliser toute l'infrastructure" mais c'est contre-intuitif. Le pattern standard est: **code + workflow ensemble**.
 
@@ -255,13 +255,13 @@ J'ai pensé à "centraliser toute l'infrastructure" mais c'est contre-intuitif. 
 
 Oui! Tu peux avoir:
 - Workflow dans j12zdotcom pour déploiement automatique
-- Script dans nix-config pour déploiement manuel
+- Script dans infra pour déploiement manuel
 
 ### Q: Et si je change la config NixOS?
 
 ```bash
 # Sur mimosa ou magnolia
-cd /etc/nixos  # ou ~/nix-config
+cd /etc/nixos  # ou ~/infra
 git pull
 sudo nixos-rebuild switch --flake .#mimosa --impure
 ```
@@ -280,7 +280,7 @@ Option 2: Branch de staging
 - Configure le workflow pour déployer `staging` vers un autre dossier
 - Teste, puis merge dans `main`
 
-### Q: Le script dans nix-config sert encore à quoi?
+### Q: Le script dans infra sert encore à quoi?
 
 Utile pour:
 - Déploiement manuel rapide
@@ -295,8 +295,8 @@ Utile pour:
 **✅ Recommandation finale:**
 
 1. **Mets le workflow dans j12zdotcom** (fichier: `docs/j12zdotcom-deploy-workflow.yml`)
-2. **Garde le script dans nix-config** pour déploiements manuels
-3. **Supprime le workflow de nix-config** (plus nécessaire)
+2. **Garde le script dans infra** pour déploiements manuels
+3. **Supprime le workflow de infra** (plus nécessaire)
 
 **Résultat:**
 - Push sur j12zdotcom → site déployé automatiquement 🎉

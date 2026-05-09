@@ -3,7 +3,7 @@
 Ce guide explique comment ajouter un nouveau package sur **Marigold** avec la séparation actuelle:
 
 - `dotfiles` pour les packages Homebrew
-- `nix-config` pour les packages Nix et l'orchestration système
+- `infra` pour les packages Nix et l'orchestration système
 
 ---
 

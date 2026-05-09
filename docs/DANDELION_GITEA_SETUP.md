@@ -114,7 +114,7 @@ Utilisateur (via Tailscale) → http://dandelion:3000 → Gitea → PostgreSQL
    sudo mkdir -p /etc/nixos
    sudo chown jeremie:users /etc/nixos
    cd /etc/nixos
-   git clone https://github.com/JeremieAlcaraz/nix-config.git .
+   git clone https://github.com/JeremieAlcaraz/infra.git .
    ```
 
 2. **Copier la clé age partagée**:
@@ -251,7 +251,7 @@ sudo nixos-rebuild switch --flake .#dandelion
 ### Structure du projet
 
 ```
-nix-config/
+infra/
 ├── flake.nix                          # Définit dandelion dans nixosConfigurations
 ├── hosts/dandelion/
 │   ├── configuration.nix              # Config principale + Gitea

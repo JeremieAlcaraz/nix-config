@@ -1,4 +1,4 @@
-# 📚 Documentation nix-config
+# 📚 Documentation infra
 
 Bienvenue dans la documentation complète de ce repository NixOS.
 
@@ -114,7 +114,7 @@ Gestion sécurisée des secrets (mots de passe, tokens, clés API) :
 ## 🏗️ Structure du repository
 
 ```
-nix-config/
+infra/
 ├── flake.nix              # Point d'entrée Nix Flakes
 ├── hosts/                 # Configurations par host
 │   ├── magnolia/          # Infrastructure Proxmox
@@ -131,7 +131,7 @@ nix-config/
 ### Déployer une nouvelle VM
 ```bash
 # Méthode rapide (recommandée)
-curl -L https://raw.githubusercontent.com/JeremieAlcaraz/nix-config/main/scripts/install-nixos.sh -o install.sh
+curl -L https://raw.githubusercontent.com/JeremieAlcaraz/infra/main/scripts/install-nixos.sh -o install.sh
 chmod +x install.sh
 sudo ./install.sh <hostname>
 ```

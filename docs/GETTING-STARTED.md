@@ -18,7 +18,7 @@ Guide express pour déployer votre première VM NixOS en **10 minutes**.
 Depuis la console de votre VM bootée sur l'ISO NixOS :
 
 ```bash
-curl -L https://raw.githubusercontent.com/JeremieAlcaraz/nix-config/main/scripts/install-nixos.sh -o install.sh
+curl -L https://raw.githubusercontent.com/JeremieAlcaraz/infra/main/scripts/install-nixos.sh -o install.sh
 chmod +x install.sh
 ```
 

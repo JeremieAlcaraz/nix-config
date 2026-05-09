@@ -1,6 +1,6 @@
 # Conventions internes du repo infra
 
-Ce dépôt s’appelle encore `nix-config`, mais il est la source de vérité de l’infra au sens large: NixOS, nix-darwin, hôtes Debian/Linux, Proxmox, services, runbooks et opérations.
+Ce dépôt s’appelle encore `infra`, mais il est la source de vérité de l’infra au sens large: NixOS, nix-darwin, hôtes Debian/Linux, Proxmox, services, runbooks et opérations.
 
 ## Principe de rangement
 

@@ -1,11 +1,11 @@
 # Tailscale Services automation
 
-Automatisation de la création et publication des services Tailscale (VIP + serve) depuis `nix-config`.
+Automatisation de la création et publication des services Tailscale (VIP + serve) depuis `infra`.
 
 ## Commande principale
 
 ```bash
-cd ~/code/nix-config
+cd ~/code/infra
 just ts-service-add <service> <host> <port>
 ```
 

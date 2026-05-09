@@ -251,8 +251,8 @@ Ajoutez dans votre `~/.zshrc` ou `~/.bashrc` sur votre Mac :
 alias sops-edit='SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt sops'
 
 # Éditer les secrets rapidement
-alias sops-mimosa='sops-edit ~/path/to/nix-config/secrets/mimosa.yaml'
-alias sops-magnolia='sops-edit ~/path/to/nix-config/secrets/magnolia.yaml'
+alias sops-mimosa='sops-edit ~/path/to/infra/secrets/mimosa.yaml'
+alias sops-magnolia='sops-edit ~/path/to/infra/secrets/magnolia.yaml'
 ```
 
 Utilisation :
@@ -701,7 +701,7 @@ ssh root@mimosa "nixos-rebuild switch --flake /etc/nixos#mimosa"
 
 ```bash
 # Sur votre Mac
-cd /path/to/nix-config
+cd /path/to/infra
 cp secrets/mimosa.yaml.example secrets/mimosa.yaml
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
 sops secrets/mimosa.yaml

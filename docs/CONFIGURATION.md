@@ -5,7 +5,7 @@ Ce document explique comment utiliser le fichier `config.nix` pour gérer les va
 ## Structure du projet
 
 ```
-nix-config/
+infra/
 ├── config.nix              # ← Configuration centralisée (Nix)
 ├── flake.nix               # Import et distribue projectConfig
 ├── .gitea/workflows/       # Workflows Gitea (utilise variables)
@@ -120,7 +120,7 @@ gitea = {
   url = "http://192.0.2.20:3000";
 
   # SSH - Pour machines qui peuvent push
-  sshUrl = "gitea@dandelion:jeremiealcaraz/nix-config.git";
+  sshUrl = "gitea@dandelion:jeremiealcaraz/infra.git";
   sshHost = "gitea@dandelion";
 };
 ```
@@ -145,7 +145,7 @@ Ils ont besoin de **variables repository** configurées dans l'interface web.
 
 ### Configuration dans Gitea
 
-1. Va sur ton dépôt Gitea : `http://192.0.2.20:3000/JeremieAlcaraz/nix-config`
+1. Va sur ton dépôt Gitea : `http://192.0.2.20:3000/JeremieAlcaraz/infra`
 2. Clique sur **Settings** (⚙️)
 3. Dans le menu latéral, clique sur **Secrets and Variables** → **Actions**
 4. Onglet **Variables**
@@ -160,7 +160,7 @@ Crée ces variables :
 
 ### Configuration dans GitHub
 
-1. Va sur ton dépôt GitHub : `https://github.com/JeremieAlcaraz/nix-config`
+1. Va sur ton dépôt GitHub : `https://github.com/JeremieAlcaraz/infra`
 2. Clique sur **Settings**
 3. Dans le menu latéral, clique sur **Secrets and variables** → **Actions**
 4. Onglet **Variables**
@@ -226,7 +226,7 @@ vim config.nix
 
 # Rebuild les machines
 ssh jeremie@dandelion
-cd /root/nix-config
+cd /root/infra
 sudo git pull
 sudo nixos-rebuild switch --flake .#dandelion
 ```

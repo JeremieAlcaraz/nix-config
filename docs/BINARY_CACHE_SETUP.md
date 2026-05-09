@@ -194,7 +194,7 @@ nix build ... --verbose 2>&1 | grep magnolia
 
 ```bash
 # Sur jasmine
-git clone https://github.com/JeremieAlcaraz/nix-config /etc/nixos
+git clone https://github.com/JeremieAlcaraz/infra /etc/nixos
 cd /etc/nixos
 
 # Générer hardware-configuration.nix

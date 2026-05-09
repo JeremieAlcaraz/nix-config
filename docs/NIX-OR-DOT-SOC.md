@@ -1,11 +1,11 @@
-# Separation of Concerns: `nix-config` vs `dotfiles`
+# Separation of Concerns: `infra` vs `dotfiles`
 
 ## Décision
 
 La machine utilise maintenant une séparation simple:
 
 - `dotfiles` = contenu utilisateur + packages Homebrew
-- `nix-config` = orchestration Nix/Home Manager/nix-darwin
+- `infra` = orchestration Nix/Home Manager/nix-darwin
 
 ## `dotfiles`
 
@@ -24,7 +24,7 @@ Exemples:
 - `Brewfile`
 - `scripts/bootstrap-brew.sh`
 
-## `nix-config`
+## `infra`
 
 Source de vérité pour:
 
@@ -64,7 +64,7 @@ Lancer `home-manager switch` seulement si tu changes la déclaration du lien, pa
 
 ### Modifier le système ou les liens
 
-Éditer dans `nix-config` si tu touches:
+Éditer dans `infra` si tu touches:
 
 - un `xdg.configFile`
 - un `home.file`

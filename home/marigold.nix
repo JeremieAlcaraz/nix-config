@@ -753,7 +753,7 @@ in
     # IMPORTANT: les fichiers racine HOME (~/.zshenv et ~/.zprofile) restent gérés
     # par HM dans home.file pour garder un bootstrap shell sûr.
 
-    # Raycast Script Commands (centralisés dans nix-config)
+    # Raycast Script Commands (centralisés dans infra)
     "raycast/scripts".source = dotfilesSource "raycast/scripts";
 
     # Starship prompt configuration

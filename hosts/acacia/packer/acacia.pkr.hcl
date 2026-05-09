@@ -8,7 +8,7 @@ packer {
 }
 
 locals {
-  template_description = "Debian cloud template for acacia dev VM. Built declaratively by Packer from nix-config. Includes DHCP, SSH, qemu-guest-agent and Tailscale tooling."
+  template_description = "Debian cloud template for acacia dev VM. Built declaratively by Packer from infra. Includes DHCP, SSH, qemu-guest-agent and Tailscale tooling."
 }
 
 source "proxmox-clone" "debian_acacia" {

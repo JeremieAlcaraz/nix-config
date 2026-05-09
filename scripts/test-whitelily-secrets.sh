@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-cd ~/Dev/_programmation/_production/_services/nix-config
+cd ~/Dev/_programmation/_production/_services/infra
 
 echo "🧪 Test des secrets whitelily depuis Marigold..."
 
