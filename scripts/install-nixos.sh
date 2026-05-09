@@ -259,7 +259,7 @@ info "Host sélectionné : ${HOST}"
 # Configuration
 DISK="/dev/sda"
 GITEA_HOST="dandelion"  # Résolu via DNS (la VM n'a pas encore Tailscale)
-REPO_URL="${INFRA_REPO_URL:-${NIX_CONFIG_REPO_URL:-http://${GITEA_HOST}:3000/jeremiealcaraz/infra.git}}"
+REPO_URL="${INFRA_REPO_URL:-http://${GITEA_HOST}:3000/jeremiealcaraz/infra.git}"
 
 echo ""
 echo -e "${CYAN}╔════════════════════════════════════════════════════╗${NC}"
