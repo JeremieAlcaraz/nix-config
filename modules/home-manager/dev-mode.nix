@@ -3,8 +3,8 @@
 let
   cfg = config.jeremie.dotfiles;
   # Source de vérité unique : ~/code/dotfiles
-  # nix-config ne contient plus de copie des dotfiles.
-  repoRootDefault = "${config.home.homeDirectory}/c/nix-config";
+  # infra ne contient plus de copie des dotfiles.
+  repoRootDefault = "${config.home.homeDirectory}/c/infra";
   externalRootDefault = "${config.home.homeDirectory}/c/dotfiles";
 in
 {
@@ -12,7 +12,7 @@ in
     repoRoot = lib.mkOption {
       type = lib.types.str;
       default = repoRootDefault;
-      description = "Chemin absolu vers le repo nix-config.";
+      description = "Chemin absolu vers le repo infra.";
     };
 
     externalRoot = lib.mkOption {

@@ -26,11 +26,11 @@ in
         type = lib.types.str;
         default = "/etc/nixos";
         description = ''
-          Chemin du dépôt nix-config à gérer.
+          Chemin du dépôt infra à gérer.
           Par défaut: /etc/nixos (emplacement standard NixOS)
           Utile uniquement si vous avez un setup non-standard.
         '';
-        example = "/home/jeremie/dev/nix-config";
+        example = "/home/jeremie/dev/infra";
       };
 
       repoOwner = lib.mkOption {
@@ -81,7 +81,7 @@ in
     # =========================================================================
 
     systemd.tmpfiles.rules = [
-      # Fixe les permissions du dépôt nix-config récursivement
+      # Fixe les permissions du dépôt infra récursivement
       "Z ${repoPath} 0755 ${repoOwner} users - -"
 
       # Assure que le répertoire .git a les bonnes permissions
