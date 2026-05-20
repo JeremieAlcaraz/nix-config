@@ -1,0 +1,9 @@
+[Unit]
+Description=Check admin.jeremiealcaraz.com TLS certificate expiry
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/j12z-admin/cert-alert.env
+ExecStart=/usr/local/bin/admin-cert-expiry-check.sh
