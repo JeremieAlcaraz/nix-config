@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily admin TLS certificate expiry check
+
+[Timer]
+OnCalendar=*-*-* 09:15:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=admin-cert-expiry-check.service
+
+[Install]
+WantedBy=timers.target
