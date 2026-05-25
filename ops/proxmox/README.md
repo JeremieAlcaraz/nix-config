@@ -6,6 +6,40 @@ Inventaires transverses :
 
 - [`crocus-lxc-inventory.md`](./crocus-lxc-inventory.md) — état observé des conteneurs LXC hébergés par `crocus`, mapping vers noms de fleurs et lifecycle.
 
+## Convention LXC — hosts first-class et noms de fleurs
+
+Les conteneurs LXC long-lived doivent être traités comme des hosts first-class du repo, même s'ils s'exécutent sous un hyperviseur Proxmox comme `crocus`.
+
+Convention cible :
+
+- le dossier déclaratif vit sous `hosts/<flower>/`, au même niveau que les autres hosts ;
+- `<flower>` est un nom de fleur en anglais, court et stable ;
+- le hostname OS, le nom Proxmox et le nom Tailscale doivent converger vers ce nom de fleur ;
+- le rôle métier ne doit pas être encodé dans le hostname (`reminderd`, `cliproxy-codex`, etc.) ;
+- les anciens noms restent tracés dans `legacy_names` pendant et après migration ;
+- le parent d'exécution Proxmox est déclaré dans `inventory.yaml`, pas dans l'arborescence du repo.
+
+Exemple minimal :
+
+```yaml
+host: calendula
+legacy_names:
+  - reminderd
+role: personal reminder daemon
+platform:
+  type: proxmox-lxc
+  proxmox_node: crocus
+  ctid: 110
+```
+
+Cette convention évite une arborescence spéciale du type `hosts/crocus/containers/<name>/` : `crocus` reste le parent d'exécution, tandis que chaque LXC ayant une identité réseau et un cycle de vie propre reste opérable comme un host autonome.
+
+Les exceptions doivent être explicites dans l'inventaire :
+
+- `template` : CT de base sensible, arrêté, utilisé pour cloner ;
+- `sandbox` : environnement de travail ou expérimentation, non-production ;
+- `poc` / `archive-candidate` : expérimentation à conserver, déclarativiser ou supprimer après décision.
+
 ## Acacia — clone depuis template Ubuntu
 
 Source de vérité détaillée: [`hosts/acacia/provision/README.md`](../../hosts/acacia/provision/README.md).
