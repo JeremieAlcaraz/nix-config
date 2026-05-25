@@ -1,6 +1,9 @@
 .claude/settings.local.json
 # macOS Finder metadata
 .DS_Store
+
+# Local issue-factory workspace (Gitea is the durable source for issues)
+_factory/
 # 1. On ignore tous les fichiers sensibles par défaut
 *.yaml
 *.env
