@@ -2,6 +2,10 @@
 
 Runbooks transverses pour les opérations Proxmox. Les définitions propres à un hôte restent dans `hosts/<host>/`.
 
+Inventaires transverses :
+
+- [`crocus-lxc-inventory.md`](./crocus-lxc-inventory.md) — état observé des conteneurs LXC hébergés par `crocus`, mapping vers noms de fleurs et lifecycle.
+
 ## Acacia — clone depuis template Ubuntu
 
 Source de vérité détaillée: [`hosts/acacia/provision/README.md`](../../hosts/acacia/provision/README.md).
