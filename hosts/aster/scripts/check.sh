@@ -37,4 +37,19 @@ check_tool "Node 22 runtime" "/opt/node-v22.19.0-linux-x64/bin/node --version"
 check_tool "pi CLI" "/opt/pi/pi --help"
 check_tool "pi coding-agent package" "test -d /opt/pi/node_modules/@earendil-works/pi-coding-agent"
 
+log "checking pi runtime sync"
+check_tool "runtime harness" "test -d /srv/pi-worker/runtime/agents/harness/pi"
+for dir in extensions mcp skills packages prompts subagents; do
+  check_tool "runtime ${dir}" "test -d /srv/pi-worker/runtime/agents/${dir}"
+done
+check_tool "runtime auth symlink" "test -L /srv/pi-worker/runtime/agents/harness/pi/auth.json"
+check_tool "runtime mcp-oauth symlink" "test -L /srv/pi-worker/runtime/agents/harness/pi/mcp-oauth"
+check_tool "worker auth file" "test -f /etc/pi-worker/pi-harness/auth.json"
+check_tool "worker auth dir permissions" "test \"\$(stat -c %a /etc/pi-worker/pi-harness)\" = 700"
+check_tool "worker auth file permissions" "test \"\$(stat -c %a /etc/pi-worker/pi-harness/auth.json)\" = 600"
+check_tool "worker auth ownership" "test \"\$(stat -c %U:%G /etc/pi-worker/pi-harness/auth.json)\" = root:root"
+check_tool "remote settings paths" "! grep -R '~/code/agents\|~/code/agents' /srv/pi-worker/runtime/agents/harness/pi/settings.json"
+check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name node_modules -o -name '*.env' -o -path '*/sessions/*' \\) | grep ."
+check_tool "pi loads synced harness" "PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=/tmp/aster-pi-check-sessions /opt/pi/pi --offline --list-models"
+
 log "OK"

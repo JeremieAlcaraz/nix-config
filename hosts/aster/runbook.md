@@ -59,6 +59,54 @@ The script:
 
 Why npm tarballs instead of the Bun binary: `marigold` and `aster` are different platforms, while the isolated npm install can run on `aster` with the Linux Node runtime.
 
+## Sync pi runtime from marigold
+
+Run from the infra repo on `marigold` whenever harness config, auth, MCP, extensions, packages, prompts, skills or subagents should be refreshed on `aster`:
+
+```bash
+hosts/aster/scripts/sync-pi-runtime.sh
+```
+
+Preview first when useful:
+
+```bash
+hosts/aster/scripts/sync-pi-runtime.sh --dry-run
+```
+
+The script copies only these curated `~/code/agents` subtrees:
+
+```txt
+harness/pi/
+extensions/
+mcp/
+skills/
+packages/
+prompts/
+subagents/
+```
+
+Runtime destination:
+
+```txt
+/srv/pi-worker/runtime/agents/
+```
+
+Auth/MCP OAuth destination:
+
+```txt
+/etc/pi-worker/pi-harness/auth.json
+/etc/pi-worker/pi-harness/mcp-oauth/
+```
+
+The remote harness exposes auth through symlinks:
+
+```txt
+/srv/pi-worker/runtime/agents/harness/pi/auth.json -> /etc/pi-worker/pi-harness/auth.json
+/srv/pi-worker/runtime/agents/harness/pi/mcp-oauth -> /etc/pi-worker/pi-harness/mcp-oauth
+```
+
+This keeps `aster` aligned with `marigold` logins without copying all of `~/code/agents` or mixing auth into the runtime tree.
+
 ## Task lifecycle model
 
 For long pi tasks launched from `marigold`:

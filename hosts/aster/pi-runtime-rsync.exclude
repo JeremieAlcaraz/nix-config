@@ -1,0 +1,61 @@
+# Exclusions for hosts/aster/scripts/sync-pi-runtime.sh
+# Runtime sync copies only curated ~/code/agents subtrees. Keep generated state,
+# dependency installs, logs, caches, and secrets out of /srv/pi-worker/runtime.
+
+.git/
+.git/**
+node_modules/
+node_modules/**
+.DS_Store
+*.bak
+*.tmp
+*.log
+*.env
+.env
+.secrets/
+.secrets/**
+logs/
+logs/**
+cache/
+cache/**
+caches/
+caches/**
+profile/
+profile/**
+profiles/
+profiles/**
+.tmp/
+.tmp/**
+tmp/
+tmp/**
+sessions/
+sessions/**
+
+# Pi harness runtime/sensitive state. auth.json and mcp-oauth are handled by
+# the explicit auth sync into /etc/pi-worker/pi-harness. Keep both basename
+# patterns and harness/pi-prefixed patterns because the sync script copies
+# curated subtrees individually.
+auth.json
+mcp-oauth/
+mcp-oauth/**
+sessions/
+sessions/**
+terminal-sessions/
+terminal-sessions/**
+runtime/
+runtime/**
+mcp-cache.json
+interview-sessions.json
+settings.json.bak
+harness/pi/auth.json
+harness/pi/mcp-oauth/
+harness/pi/mcp-oauth/**
+harness/pi/sessions/
+harness/pi/sessions/**
+harness/pi/terminal-sessions/
+harness/pi/terminal-sessions/**
+harness/pi/runtime/
+harness/pi/runtime/**
+harness/pi/mcp-cache.json
+harness/pi/interview-sessions.json
+harness/pi/settings.json.bak
