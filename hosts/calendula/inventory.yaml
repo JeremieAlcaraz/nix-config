@@ -29,9 +29,20 @@ runtime:
     - '*:8787'
   paths:
     app_dir: /opt/reminderd
+    binary: /opt/reminderd/reminderd
     env_file: /opt/reminderd/.env
     sqlite_db: /opt/reminderd/reminders.sqlite
   systemd_units:
     - reminderd.service
+  declared_files:
+    systemd_unit: hosts/calendula/systemd/reminderd.service
+    env_example: hosts/calendula/reminderd.env.example
+    check_script: hosts/calendula/scripts/check.sh
 checks:
   health_url: http://192.0.2.20:8787/health
+  expected_health_body:
+    ok: true
+backup:
+  sqlite:
+    path: /opt/reminderd/reminders.sqlite
+    preferred_method: sqlite .backup while service is running
