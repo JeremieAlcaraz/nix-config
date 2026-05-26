@@ -10,34 +10,26 @@ pct_sh() {
   ssh crocus "pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
 }
 
+check_tool() {
+  local label="$1"
+  local command="$2"
+  log "checking ${label}"
+  pct_sh "${command} >/dev/null"
+}
+
 log "checking Proxmox CT ${CTID} is running"
 ssh crocus "pct status ${CTID} | grep -q 'status: running'"
 
-log "checking Tailscale self identity"
-pct_sh "tailscale status --self >/dev/null"
+check_tool "Tailscale self identity" "tailscale status --self"
+check_tool "Chromium" "chromium --version"
+check_tool "Xvfb binary" "command -v Xvfb"
+check_tool "Neovim" "nvim --version | head -1"
+check_tool "tmux" "tmux -V"
+check_tool "Python" "python3 --version"
 
-log "checking Chromium"
-pct_sh "chromium --version >/dev/null"
-
-log "checking Xvfb binary"
-pct_sh "command -v Xvfb >/dev/null"
-
-log "checking Neovim"
-pct_sh "nvim --version | head -1 >/dev/null"
-
-log "checking tmux"
-pct_sh "tmux -V >/dev/null"
-
-log "checking Python"
-pct_sh "python3 --version >/dev/null"
-
-log "checking future pi prerequisites as warnings"
-for tool in node npm git rg rsync unzip; do
-  if pct_sh "command -v ${tool} >/dev/null" >/dev/null 2>&1; then
-    log "optional ${tool}: present"
-  else
-    log "optional ${tool}: missing (expected until pi prerequisite task)"
-  fi
+log "checking pi worker prerequisites"
+for tool in git rg node npm rsync curl tar unzip; do
+  check_tool "${tool}" "command -v ${tool}"
 done
 
 log "OK"
