@@ -12,7 +12,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | 109 | `surrealdb-poc` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
 | 110 | `reminderd` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `ai-lxc` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
-| 113 | `hermes-runner` | `iris` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
+| 113 | `hermes-runner` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
 | 114 | `camellia` | `camellia` | running | `production` | Backoffice privé j12z | Sert `admin.jeremiealcaraz.com` et proxy `/api/*` vers `mimosa`. Déjà aligné avec la convention fleurs. |
 | 115 | `cliproxy-codex` | `clover` | running | `production` | CLIProxyAPI / Codex proxy | Expose un proxy CLIProxyAPI via Tailscale Serve pour usages Codex. |
 
@@ -30,16 +30,19 @@ hosts/<flower>/
     check.sh
 ```
 
-Le parent d'exécution reste déclaré dans chaque inventaire :
+Le parent d'exécution et le provider de création restent déclarés dans chaque inventaire :
 
 ```yaml
 platform:
   type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
   proxmox_node: crocus
   ctid: <id>
+  template_id: 106
 ```
 
-Les noms actuels doivent rester dans `legacy_names` tant que la migration n'est pas terminée.
+Les noms actuels doivent rester dans `legacy_names` tant que la migration n'est pas terminée. Les CT observés sur `crocus` ont été provisionnés via le skill `/skill:pve-ct-provider` ; cette origine doit rester explicite dans les futurs `hosts/<flower>/inventory.yaml`.
 
 ## Détails par conteneur
 
@@ -121,7 +124,7 @@ Pourquoi il existe : environnement généraliste pour expérimentation AI/dev, a
 
 Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il ne faut pas le traiter comme production sans owner/runtime clair.
 
-### CT 113 — `hermes-runner` → `iris`
+### CT 113 — `hermes-runner` → `hyacinth`
 
 - État : `running`.
 - Lifecycle cible : `production` ou `lab`, à confirmer.
@@ -214,8 +217,8 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 ## Recommandations pour les issues suivantes
 
 1. Formaliser la convention dans `ops/proxmox/README.md` : hosts LXC first-class sous `hosts/<flower>/`, parent `crocus` dans `inventory.yaml`, anciens noms en `legacy_names`.
-2. Créer les scaffolds `hosts/seedling`, `hosts/foxglove`, `hosts/calendula`, `hosts/aster`, `hosts/iris`, `hosts/clover`.
-3. Déclarativiser d'abord les services actifs et utiles : `calendula`, `iris`, `clover`.
+2. Créer les scaffolds `hosts/seedling`, `hosts/foxglove`, `hosts/calendula`, `hosts/aster`, `hosts/hyacinth`, `hosts/clover`.
+3. Déclarativiser d'abord les services actifs et utiles : `calendula`, `hyacinth`, `clover`.
 4. Traiter `foxglove` séparément avant tout redémarrage : vérifier données, credentials, besoin réel.
 5. N'appliquer les renommages Proxmox/OS/Tailscale qu'après scripts dry-run et validation SSH/MagicDNS.
 
