@@ -1,7 +1,7 @@
 host: aster
 legacy_names:
   - ai-lxc
-role: AI and browser automation sandbox
+role: Long-lived Tailscale worker for AI agents, browser automation, and future remote pi tasks
 lifecycle: sandbox
 status: running
 platform:
@@ -25,13 +25,52 @@ network:
     magicdns: host.tailnet.example
 runtime:
   classification: sandbox
-  notable_packages:
+  worker_model:
+    machine_lifecycle: long-lived
+    task_lifecycle: ephemeral workspace per task
+    controller: marigold
+    artifact_collection: return explicit artifacts to marigold before cleanup
+    cleanup_required: true
+  required_baseline:
+    - tailscale
     - chromium
     - xvfb
     - neovim
     - tmux
     - python3
+  future_pi_baseline:
+    - git
+    - ripgrep
+    - nodejs
+    - npm
+    - rsync
+    - unzip
+    - pi release from marigold:~/code/pi-mono
+    - runtime sync from marigold:~/code/agents
   services:
-    - ssh
-    - tailscaled
-    - avahi-daemon
+    required:
+      - ssh
+      - tailscaled
+    observed_not_required:
+      - avahi-daemon
+  secrets_policy:
+    durable_worker_secrets: allowed if scoped revocable documented and never committed
+    temporary_task_secrets: allowed per workspace and cleaned after task completion
+    artifact_rule: never collect secrets as artifacts
+  declared_files:
+    check_script: hosts/aster/scripts/check.sh
+checks:
+  script: hosts/aster/scripts/check.sh
+  required_tools:
+    - chromium
+    - Xvfb
+    - nvim
+    - tmux
+    - python3
+  optional_until_pi_prereqs:
+    - node
+    - npm
+    - git
+    - rg
+    - rsync
+    - unzip
