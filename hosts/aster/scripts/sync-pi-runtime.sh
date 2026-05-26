@@ -125,6 +125,17 @@ log "deploying runtime to ${REMOTE_RUNTIME_DIR}"
 tar -C "${STAGE_DIR}" -czf - . | ssh "${CROCUS_HOST}" \
   "pct exec ${CTID} -- sh -lc 'set -e; rm -rf \"${REMOTE_RUNTIME_DIR}\"; mkdir -p \"${REMOTE_RUNTIME_DIR}\"; tar -xzf - -C \"${REMOTE_RUNTIME_DIR}\" 2>/dev/null; chown -R root:root \"${REMOTE_RUNTIME_DIR}\"'"
 
+log "installing runtime package dependencies"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
+  export PATH=/opt/node-v22.19.0-linux-x64/bin:\$PATH
+  for dir in \"${REMOTE_RUNTIME_DIR}\"/packages/* \"${REMOTE_RUNTIME_DIR}\"/extensions/*; do
+    test -f \"\$dir/package.json\" || continue
+    echo \"== npm deps: \$dir\"
+    cd \"\$dir\"
+    if test -f package-lock.json; then npm ci --omit=optional >/dev/null; else npm install --omit=optional >/dev/null; fi
+  done
+'"
+
 log "syncing auth material to ${REMOTE_AUTH_DIR}"
 ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e; mkdir -p \"${REMOTE_AUTH_DIR}\"; chmod 700 \"${REMOTE_AUTH_DIR}\"; rm -f \"${REMOTE_AUTH_DIR}/auth.json\"; rm -rf \"${REMOTE_AUTH_DIR}/mcp-oauth\"'"
 if [[ -f "${AGENTS_SRC}/harness/pi/auth.json" ]]; then

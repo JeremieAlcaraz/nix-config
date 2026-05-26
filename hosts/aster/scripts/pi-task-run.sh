@@ -159,6 +159,10 @@ source "${RUN_DIR}/.env"
 set +a
 
 export PATH="/opt/pi:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
+RUNTIME_NODE_PATH="$(find /srv/pi-worker/runtime/agents -mindepth 3 -maxdepth 3 -type d -name node_modules 2>/dev/null | paste -sd: -)"
+if [[ -n "${RUNTIME_NODE_PATH}" ]]; then
+  export NODE_PATH="${RUNTIME_NODE_PATH}${NODE_PATH:+:${NODE_PATH}}"
+fi
 export PI_CODING_AGENT_DIR="/srv/pi-worker/runtime/agents/harness/pi"
 export PI_CODING_AGENT_SESSION_DIR="${WORK_DIR}/.cache/star-enrichment/pi-sessions"
 
