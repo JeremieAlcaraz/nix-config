@@ -269,7 +269,11 @@ in
             type = "telegram";
             settings = {
               bottoken = "$__file{/run/secrets/telegram/bot_token}";
-              chatid = "$__file{/run/secrets/telegram/chat_id}";
+              # Grafana 11 valide `chatid` comme string avant envoi. Le provider
+              # `$__file{}` injecte le contenu brut du fichier et transforme un
+              # chat_id numérique en number YAML, donc on garde l'identifiant
+              # non sensible directement en string dans le provisioning.
+              chatid = "1424968037";
               message = ''{{ template "default.message" . }}'';
             };
           }];
