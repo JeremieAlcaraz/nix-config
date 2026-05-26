@@ -139,11 +139,13 @@ Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il
   - tailscaled : UDP `41641` et sockets locaux Tailscale.
 - Process métier : `/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace`.
 - Chemin source/runtime : `/root/c/agents/harness/hermes`.
-- Service systemd métier : non observé dans `/etc/systemd/system`.
+- Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
+- Source déclarative : `hosts/hyacinth/`.
+- Service systemd métier cible : `hermes-gateway.service`.
 
 Pourquoi il existe : faire tourner Hermes Agent en mode gateway pour usage distant via messagerie.
 
-Risque : le process métier semble lancé hors d'une unit systemd dédiée ; il faut le déclarativiser avant de considérer le runner robuste au reboot.
+Note : #203 déclare le service systemd `hermes-gateway.service` et les scripts `provision` / `sync-runtime` / `apply` / `check` pour rendre le runner reconstructible depuis `marigold` sans renommage Proxmox/Tailscale.
 
 ### CT 114 — `camellia`
 

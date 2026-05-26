@@ -1,0 +1,24 @@
+# Exclusions for syncing marigold ~/code/agents/harness/hermes to hyacinth.
+# Keep secrets/auth/config files in scope intentionally; do not commit their values.
+
+.DS_Store
+._*
+__pycache__/
+__pycache__/**
+*.pyc
+.restic-password
+.restic-password.age
+.git/
+.git/**
+logs/
+logs/**
+backups/
+backups/**
+cron/.tick.lock
+hermes-agent/venv/
+hermes-agent/venv/**
+hermes-agent/node_modules/
+hermes-agent/node_modules/**
+hermes-agent/.git/
+hermes-agent/.git/**
+hermes-agent/.DS_Store

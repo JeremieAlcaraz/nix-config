@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CTID="${HYACINTH_CTID:-113}"
+PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
+SERVICE_NAME="hermes-gateway.service"
+UNIT_SRC="hosts/hyacinth/systemd/${SERVICE_NAME}"
+UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/c/agents/harness/hermes}"
+AGENT_DIR="${HERMES_DIR}/hermes-agent"
+VENV_DIR="${AGENT_DIR}/venv"
+INSTALL_EXTRAS="${HYACINTH_INSTALL_EXTRAS:-all}"
+
+log() { printf '[hyacinth-apply] %s\n' "$*"; }
+
+pct_sh() {
+  local script="$1"
+  ssh "$PROXMOX_NODE" "pct exec ${CTID} -- sh -lc $(printf '%q' "$script")"
+}
+
+log "ensuring CT exists"
+hosts/hyacinth/scripts/provision.sh
+
+log "syncing Hermes runtime from marigold"
+hosts/hyacinth/scripts/sync-runtime.sh
+
+log "installing systemd unit"
+ssh "$PROXMOX_NODE" "pct exec ${CTID} -- mkdir -p /etc/systemd/system"
+tar -C "$(dirname "$UNIT_SRC")" -czf - "$(basename "$UNIT_SRC")" | ssh "$PROXMOX_NODE" \
+  "pct exec ${CTID} -- sh -lc 'set -e; tmp=\$(mktemp -d); tar -xzf - -C \"\$tmp\" 2>/dev/null; cp \"\$tmp/${SERVICE_NAME}\" \"${UNIT_DEST}\"; chmod 0644 \"${UNIT_DEST}\"; rm -rf \"\$tmp\"'"
+
+log "ensuring Python virtualenv exists"
+pct_sh "set -e
+  cd '$AGENT_DIR'
+  if [ ! -x '$VENV_DIR/bin/python' ]; then
+    python3 -m venv '$VENV_DIR'
+    '$VENV_DIR/bin/python' -m pip install --upgrade pip setuptools wheel
+    '$VENV_DIR/bin/python' -m pip install -e '.[${INSTALL_EXTRAS}]'
+  fi
+  '$VENV_DIR/bin/python' -c 'import hermes_cli.main; print(\"hermes import ok\")'
+"
+
+log "stopping unmanaged Hermes gateway process if present"
+pct_sh "pgrep -f '^/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace$' | while read -r pid; do systemctl show -p MainPID --value hermes-gateway 2>/dev/null | grep -qx \"\$pid\" || kill \"\$pid\"; done || true"
+
+log "enabling and starting ${SERVICE_NAME}"
+pct_sh "set -e
+  systemctl daemon-reload
+  systemctl enable ${SERVICE_NAME}
+  systemctl restart ${SERVICE_NAME}
+  sleep 3
+  systemctl is-active --quiet ${SERVICE_NAME}
+"
+
+log "OK"

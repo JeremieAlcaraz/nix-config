@@ -148,6 +148,22 @@ aster-task-collect run_id:
 aster-task-clean run_id:
 	./hosts/aster/scripts/pi-task-run.sh clean {{run_id}}
 
+# ── hyacinth: Hermes gateway runner CT ─────────────────────────────
+hyacinth-provision:
+	./hosts/hyacinth/scripts/provision.sh
+
+hyacinth-sync:
+	./hosts/hyacinth/scripts/sync-runtime.sh
+
+hyacinth-sync-dry-run:
+	./hosts/hyacinth/scripts/sync-runtime.sh --dry-run
+
+hyacinth-apply:
+	./hosts/hyacinth/scripts/apply.sh
+
+hyacinth-check:
+	./hosts/hyacinth/scripts/check.sh
+
 # ── camellia: private j12z admin CT ─────────────────────────────────
 camellia-provision:
 	./hosts/camellia/scripts/provision.sh

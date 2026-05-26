@@ -24,9 +24,48 @@ network:
     current_ip: 192.0.2.20
     magicdns: host.tailnet.example
 runtime:
+  classification: lab
   service: hermes-gateway
-  current_process: python -m hermes_cli.main gateway run --replace
-  source_dir: /root/c/agents/harness/hermes
-  systemd_units: []
-  risks:
-    - Gateway process observed without a dedicated systemd unit.
+  service_model: Hermes Agent gateway managed by systemd
+  source_of_truth: marigold:~/code/agents/harness/hermes
+  remote_dir: /root/c/agents/harness/hermes
+  agent_dir: /root/c/agents/harness/hermes/hermes-agent
+  venv: /root/c/agents/harness/hermes/hermes-agent/venv
+  command: /root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
+  systemd_units:
+    - hermes-gateway.service
+  paths:
+    config: /root/c/agents/harness/hermes/config.yaml
+    auth: /root/c/agents/harness/hermes/auth.json
+    env: /root/c/agents/harness/hermes/.env
+    cron_state: /root/c/agents/harness/hermes/cron
+  secrets_policy:
+    runtime_only:
+      - /root/c/agents/harness/hermes/.env
+      - /root/c/agents/harness/hermes/auth.json
+      - /root/c/agents/harness/hermes/config.yaml
+    source: copied explicitly from marigold Hermes harness by sync-runtime.sh
+    rule: do not commit secret values; sync them at apply time from marigold
+  reconstruction:
+    provision: hosts/hyacinth/scripts/provision.sh
+    sync_runtime: hosts/hyacinth/scripts/sync-runtime.sh
+    apply: hosts/hyacinth/scripts/apply.sh
+    check: hosts/hyacinth/scripts/check.sh
+    notes:
+      - CT creation uses pve-ct-provider if CT113 is absent.
+      - Runtime source/auth/config are copied from marigold at apply time.
+      - Python venv is rebuilt only if missing.
+  declared_files:
+    readme: hosts/hyacinth/README.md
+    runbook: hosts/hyacinth/runbook.md
+    inventory: hosts/hyacinth/inventory.yaml
+    systemd_unit: hosts/hyacinth/systemd/hermes-gateway.service
+    runtime_excludes: hosts/hyacinth/hermes-runtime.exclude
+    provision_script: hosts/hyacinth/scripts/provision.sh
+    sync_runtime_script: hosts/hyacinth/scripts/sync-runtime.sh
+    apply_script: hosts/hyacinth/scripts/apply.sh
+    check_script: hosts/hyacinth/scripts/check.sh
+checks:
+  script: hosts/hyacinth/scripts/check.sh
+  expected_service: hermes-gateway.service
+  expected_process: hermes_cli.main gateway run --replace
