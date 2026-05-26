@@ -562,6 +562,153 @@ in
               description = "Uptime : {{ $values.B }} secondes";
             };
           }
+          # 6. Service backup/prune en failed (critical → email + telegram)
+          {
+            uid = "backup-service-failed";
+            title = "Backup or prune service failed";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|prompt-lib-img-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service|moodboard-restic-backup.service|restic-prune.service",state="failed"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "1m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Service backup/prune failed sur {{ $labels.host }}";
+              description = "Unité en échec : {{ $labels.name }}";
+            };
+          }
+          # 7. Timer backup/prune inactif (critical → email + telegram)
+          {
+            uid = "backup-timer-inactive";
+            title = "Backup or prune timer inactive";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer",state="active"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "5m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Timer backup/prune inactif sur {{ $labels.host }}";
+              description = "Timer inactif : {{ $labels.name }}";
+            };
+          }
+          # 8. Backup/prune quotidien trop ancien (critical → email + telegram)
+          {
+            uid = "backup-timer-stale";
+            title = "Backup or prune timer stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 129600 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Backup/prune trop ancien sur {{ $labels.host }}";
+              description = "Timer {{ $labels.name }} non déclenché depuis {{ $values.B }} secondes (> 36h).";
+            };
+          }
         ];
       }];
     };

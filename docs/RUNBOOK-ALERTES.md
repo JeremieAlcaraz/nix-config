@@ -580,6 +580,74 @@ Investiguer avec les logs et envisager un remplacement.
 
 ---
 
+## Alertes backups : service failed, timer inactive, timer stale
+
+| | |
+|---|---|
+| **Severite** | critical (email + Telegram) |
+| **Hosts couverts** | `poppy`, `dandelion`, `whitelily` |
+| **Mécanisme** | métriques `node_systemd_*` via Node Exporter |
+| **Seuil stale** | dernier déclenchement timer > 36h |
+
+### Symptomes
+
+- Alerte : "Backup or prune service failed"
+- Alerte : "Backup or prune timer inactive"
+- Alerte : "Backup or prune timer stale"
+- Un backup quotidien ou un prune Restic n'est plus exécuté correctement.
+
+### Diagnostic rapide
+
+```bash
+# Voir l'état systemd du service/timer concerné
+ssh <host> 'systemctl status <unit> --no-pager'
+
+# Derniers logs du backup/prune
+ssh <host> 'journalctl -u <unit> -n 120 --no-pager'
+
+# Timers backup/restic attendus
+ssh <host> 'systemctl list-timers --all | grep -E "backup|restic"'
+```
+
+### Checks par host
+
+```bash
+# dandelion / Gitea
+ssh dandelion 'systemctl status gitea-backup.timer gitea-backup.service --no-pager'
+ssh dandelion 'journalctl -u gitea-backup.service -n 120 --no-pager'
+
+# whitelily / n8n
+ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
+ssh whitelily 'journalctl -u n8n-backup.service -n 120 --no-pager'
+ssh whitelily 'journalctl -u backup-n8n-data.service -n 120 --no-pager'
+
+# poppy / Restic apps
+ssh poppy 'systemctl status restic-prune.timer restic-prune.service --no-pager'
+ssh poppy 'journalctl -u restic-prune.service -n 120 --no-pager'
+ssh poppy 'systemctl list-units --failed --no-pager | grep -E "backup|restic" || true'
+```
+
+### Causes frequentes
+
+- Secret ou remote Drive/rclone indisponible.
+- Lock Restic stale.
+- Timer désactivé ou unité legacy cassée.
+- Host offline pendant la fenêtre quotidienne.
+- Quota/rate-limit Drive.
+
+### Resolution
+
+1. Lire les logs de l'unité en alerte.
+2. Corriger la cause racine.
+3. Relancer uniquement le service nécessaire si c'est sûr :
+   ```bash
+   ssh <host> 'sudo systemctl start <unit>.service'
+   ```
+4. Pour Poppy, garder le flux déclaré : modifier ce repo puis utiliser `just poppy-dry-run` / `just poppy-apply` si un fichier systemd/script doit changer.
+5. Vérifier que le timer redevient actif et que l'alerte se résout.
+
+---
+
 ## Operations courantes
 
 ### Silencer une alerte temporairement

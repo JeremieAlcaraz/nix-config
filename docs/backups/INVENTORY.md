@@ -26,7 +26,7 @@ Ce document est la source de vérité humaine pour les backups connus dans le re
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
 | `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
 | `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
-| `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Telegram (+ Slack fallback) | n/a | email + Telegram | Telegram provisionné | ajouter alertes santé backup |
+| `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Telegram (+ Slack fallback) | n/a | email + Telegram | alertes santé backup provisionnées | créer rapport hebdo |
 
 ## Détails par host
 
@@ -186,16 +186,18 @@ Configuration actuelle :
 - VictoriaMetrics scrape les hosts listés dans `config.nix > tailscale.monitoredHosts`, dont `poppy`.
 - Grafana provisionne les contact points : `email`, `telegram` et `slack`.
 - Policy actuelle : `critical` vers email + Telegram (+ Slack fallback), warning/info vers Slack.
-- Alerte disque existante : `Disk usage > 80%` sur `/`.
+- Alertes ressources : disque, RAM, CPU, host unreachable, reboot.
+- Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer quotidien trop ancien (>36h).
+- Les alertes backup s'appuient sur `node_systemd_unit_state` et `node_systemd_timer_last_trigger_seconds`.
 
 Risque :
 
-- Les alertes sont orientées ressources système, pas encore santé des backups.
+- Le nombre exact de snapshots Restic n'est pas encore exposé comme métrique dédiée ; les alertes couvrent l'échec du prune et les timers stale, qui sont les signaux opérationnels principaux.
 
 Actions recommandées :
 
-1. Ajouter des alertes de santé backup : service failed, backup trop ancien, prune failed, snapshots trop nombreux.
-2. Réutiliser le bot Telegram `j12z_infra_ops_bot` pour le rapport hebdomadaire backup.
+1. Créer le rapport hebdomadaire email + Telegram.
+2. Ajouter ultérieurement une métrique dédiée `restic_snapshots_count` si un suivi quantitatif fin des snapshots devient nécessaire.
 
 ## Checks manuels utiles
 

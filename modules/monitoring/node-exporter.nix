@@ -9,6 +9,12 @@
     port = 9100;
     # Écoute sur toutes les interfaces (filtré par firewall)
     listenAddress = "0.0.0.0";
+    # En plus des collecteurs système par défaut, exposer les unités systemd
+    # liées aux backups pour alerter sur failed/stale timers depuis myosotis.
+    enabledCollectors = [ "systemd" ];
+    extraFlags = [
+      "--collector.systemd.unit-include=(gitea-backup|n8n-backup|backup-n8n-data|.*restic.*|.*backup.*)\\.(service|timer)"
+    ];
     # Collecteurs activés par défaut : cpu, memory, disk, network, filesystem, etc.
   };
 
