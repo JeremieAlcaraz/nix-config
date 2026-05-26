@@ -48,14 +48,19 @@ A pi warm mode may be added later if documented in #222, but it must remain an e
 
 ## Secrets policy
 
-Secrets are allowed when they are scoped, revocable, documented and never committed.
+See `secrets-policy.md`.
 
-Distinguish:
+`aster` is a trusted worker: it may hold broad credentials when that is useful. The guardrails are operational rather than strict least-privilege:
 
-- durable worker secrets: credentials needed by the `aster` worker itself;
-- temporary task secrets: injected into a single task workspace and removed during cleanup.
+- real secrets live outside the repo, on `aster`;
+- durable worker secrets are listed by name/purpose/revocation path, never by value;
+- temporary task secrets live in one run workspace and are removed during cleanup;
+- artifact collection is allowlisted and scanned before being copied back to `marigold`.
 
-No secret should be collected as an artifact or stored in the repo.
+Repo examples:
+
+- `pi-worker.env.example` documents the expected durable worker environment;
+- `secrets-manifest.example.md` documents how to track revocation/rotation without storing values.
 
 ## Pi direction
 
