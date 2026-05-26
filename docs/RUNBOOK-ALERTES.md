@@ -25,7 +25,7 @@ muscari (proxmox)   ─┤── Node Exporter :9100 (binaire statique)
 crocus (proxmox)    ─┘
 ```
 
-**Notifications** : severity=critical → email + slack | severity=warning/info → slack uniquement
+**Notifications** : severity=critical → email + Telegram (+ Slack fallback) | severity=warning/info → Slack uniquement
 **Repeat interval** : rappel toutes les 24h tant que l'alerte est active
 
 ---
@@ -106,7 +106,7 @@ nix run .#deploy-proxmox
 
 | | |
 |---|---|
-| **Severite** | critical (email + slack) |
+| **Severite** | critical (email + Telegram) |
 | **Seuil** | > 80% pendant 5 minutes |
 | **PromQL** | `100 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100` |
 
@@ -384,7 +384,7 @@ htop
 
 | | |
 |---|---|
-| **Severite** | critical (email + slack) |
+| **Severite** | critical (email + Telegram) |
 | **Seuil** | aucune metrique recue pendant 2 minutes |
 | **PromQL** | `up{job="node"} < 1` |
 | **noDataState** | Alerting (pas de donnee = alerte) |
@@ -621,9 +621,9 @@ Chaque regle suit le pattern :
 3. **Threshold (C)** : compare au seuil
 
 Labels de severite :
-- `critical` → email + slack
-- `warning` → slack
-- `info` → slack
+- `critical` → email + Telegram (+ Slack fallback)
+- `warning` → Slack
+- `info` → Slack
 
 ### Explorer les metriques manuellement
 
@@ -685,7 +685,7 @@ pg_stat_database_numbackends
 |---|---|---|
 | Info (slack) | Lire, pas d'action immediate | Quand disponible |
 | Warning (slack) | Investiguer dans les heures qui suivent | < 4h |
-| Critical (email + slack) | Investiguer rapidement | < 1h |
+| Critical (email + Telegram) | Investiguer rapidement | < 1h |
 | Node Proxmox down | Intervention physique possible | ASAP |
 
 ---

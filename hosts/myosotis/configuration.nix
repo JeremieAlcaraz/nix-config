@@ -75,6 +75,12 @@ in
   sops.secrets."slack/webhook_url" = {
     owner = "grafana";
   };
+  sops.secrets."telegram/bot_token" = {
+    owner = "grafana";
+  };
+  sops.secrets."telegram/chat_id" = {
+    owner = "grafana";
+  };
 
   # ==========================================================================
   # VictoriaMetrics - TSDB métriques (compatible Prometheus)
@@ -256,10 +262,22 @@ in
             };
           }];
         }
+        {
+          name = "telegram";
+          receivers = [{
+            uid = "telegram";
+            type = "telegram";
+            settings = {
+              bottoken = "$__file{/run/secrets/telegram/bot_token}";
+              chatid = "$__file{/run/secrets/telegram/chat_id}";
+              message = ''{{ template "default.message" . }}'';
+            };
+          }];
+        }
       ];
     };
 
-    # Politique de notification : critical → email + slack, le reste → slack
+    # Politique de notification : critical → email + telegram (+ slack fallback), le reste → slack
     provision.alerting.policies.settings = {
       policies = [
         {
@@ -271,6 +289,11 @@ in
           routes = [
             {
               receiver = "email";
+              matchers = [ "severity=critical" ];
+              continue = true;
+            }
+            {
+              receiver = "telegram";
               matchers = [ "severity=critical" ];
               continue = true;
             }
@@ -290,7 +313,7 @@ in
         folder = "Infrastructure";
         interval = "1m";
         rules = [
-          # 1. Disque > 80% (critical → email + slack)
+          # 1. Disque > 80% (critical → email + telegram)
           {
             uid = "disk-usage-high";
             title = "Disk usage > 80%";
@@ -437,7 +460,7 @@ in
               description = "Usage actuel : {{ $values.B }}%";
             };
           }
-          # 4. Host injoignable depuis 2min (critical → email + slack)
+          # 4. Host injoignable depuis 2min (critical → email + telegram)
           {
             uid = "host-unreachable";
             title = "Host unreachable";
