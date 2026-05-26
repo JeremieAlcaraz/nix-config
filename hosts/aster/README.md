@@ -4,12 +4,62 @@
 
 ## Why it exists
 
-It is a general-purpose AI/dev sandbox, useful for agents, browser/headless automation and temporary experiments.
+`aster` is a long-lived Tailscale worker for AI agents, browser/headless automation, and the future remote pi runner.
 
-## Scope
+Long-lived means the CT itself stays provisioned, reachable and pre-warmed over Tailscale. It is not recreated for every job. Task state, however, must be ephemeral: each long pi task should run in its own workspace, return artifacts to `marigold`, then clean up.
 
-This host is classified as `sandbox`, not production. No business service was observed during inventory.
+```txt
+marigold
+  -> launches a long pi task
+aster
+  -> creates an isolated task workspace
+  -> receives only needed context
+  -> runs pi until completion
+  -> returns artifacts/logs/results
+  -> cleans the workspace
+```
 
-## Provisioning
+## Current state
 
-The CT is tracked as a `pve-ct-provider` LXC under `crocus`.
+Observed read-only on 2026-05-25:
+
+- CTID: `112`
+- Current hostname: `ai-lxc`
+- Target hostname: `aster`
+- LAN IPv4: `192.0.2.10`
+- Tailscale IPv4: `192.0.2.20`
+- MagicDNS: `host.tailnet.example`
+- Required baseline currently present: Chromium, Xvfb, Neovim, tmux, Python, Tailscale
+- Future pi prerequisites currently missing: Node.js, npm, git, ripgrep, rsync, unzip
+
+## Role boundaries
+
+`aster` is not a production service host. Allowed long-lived services are system-level services required for access and operation, such as SSH and Tailscale.
+
+A pi warm mode may be added later if documented in #222, but it must remain an execution optimization, not a production service boundary.
+
+## Secrets policy
+
+Secrets are allowed when they are scoped, revocable, documented and never committed.
+
+Distinguish:
+
+- durable worker secrets: credentials needed by the `aster` worker itself;
+- temporary task secrets: injected into a single task workspace and removed during cleanup.
+
+No secret should be collected as an artifact or stored in the repo.
+
+## Pi direction
+
+Future work is tracked in:
+
+- #218: prepare system prerequisites for pi coding agent;
+- #219: install pi on `aster` from releases produced by `marigold:~/code/pi-mono/`;
+- #220: sync runtime/config/skills/extensions from `marigold:~/code/agents/` during bootstrap/update, not every launch;
+- #221: define the secrets strategy for pi on `aster`;
+- #222: optionally add pi warm mode;
+- #223: orchestrate long pi tasks from `marigold` with artifact collection and cleanup.
+
+## Avahi/mDNS
+
+Avahi is currently observed on the CT, but it is not part of the required baseline. Tailscale/MagicDNS is the preferred access path. Avahi can be ignored or removed in a later cleanup task if it remains unused.
