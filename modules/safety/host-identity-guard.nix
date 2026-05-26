@@ -30,19 +30,18 @@ in
       runtime_host_short="''${runtime_host%%.*}"
 
       if [ -n "$runtime_host_short" ] && [ "$runtime_host_short" != "$expected_host" ]; then
-        cat >&2 <<EOF
-
-ERREUR: refus d'appliquer la configuration NixOS '$expected_host' sur le host runtime '$runtime_host_short'.
-
-Cette garde évite d'écrire localement une génération système destinée à un autre host.
-
-Pour reconstruire ce host :
-  sudo nixos-rebuild switch --flake .#$runtime_host_short
-
-Pour déployer '$expected_host', exécuter le switch sur le host cible :
-  ssh $expected_host 'cd /etc/nixos && sudo git fetch origin && sudo git reset --hard origin/main && sudo nixos-rebuild switch --flake .#$expected_host'
-
-EOF
+        printf '%s\n' \
+          "" \
+          "ERREUR: refus d'appliquer la configuration NixOS '$expected_host' sur le host runtime '$runtime_host_short'." \
+          "" \
+          "Cette garde évite d'écrire localement une génération système destinée à un autre host." \
+          "" \
+          "Pour reconstruire ce host :" \
+          "  sudo nixos-rebuild switch --flake .#$runtime_host_short" \
+          "" \
+          "Pour déployer '$expected_host', exécuter le switch sur le host cible :" \
+          "  ssh $expected_host 'cd /etc/nixos && sudo git fetch origin && sudo git reset --hard origin/main && sudo nixos-rebuild switch --flake .#$expected_host'" \
+          "" >&2
         exit 1
       fi
     '';
