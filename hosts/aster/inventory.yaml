@@ -66,13 +66,37 @@ runtime:
     observed_not_required:
       - avahi-daemon
   secrets_policy:
-    durable_worker_secrets: allowed if scoped revocable documented and never committed
-    temporary_task_secrets: allowed per workspace and cleaned after task completion
-    artifact_rule: never collect secrets as artifacts
+    posture: trusted worker; broad credentials are allowed when useful
+    durable_worker_secrets:
+      allowed: true
+      path_on_aster: /etc/pi-worker/worker.env
+      manifest_on_aster: /etc/pi-worker/secrets-manifest.md
+      requirement: document env name purpose revocation path and rotation procedure without values
+    temporary_task_secrets:
+      allowed: true
+      path_pattern: /srv/pi-worker/runs/<run-id>/.env
+      cleanup_required: true
+    artifact_rule:
+      default_collection: allowlist only
+      allowed_paths:
+        - artifacts/
+        - logs/safe-summary.*
+      deny_patterns:
+        - .env
+        - '*.env'
+        - '*.key'
+        - '*.pem'
+        - id_rsa*
+        - secrets*
+        - credentials*
+      scan_before_copy: true
   declared_files:
     bootstrap_prereqs: hosts/aster/scripts/bootstrap-prereqs.sh
     install_pi_release: hosts/aster/scripts/install-pi-release.sh
     check_script: hosts/aster/scripts/check.sh
+    secrets_policy: hosts/aster/secrets-policy.md
+    worker_env_example: hosts/aster/pi-worker.env.example
+    secrets_manifest_example: hosts/aster/secrets-manifest.example.md
 checks:
   script: hosts/aster/scripts/check.sh
   required_tools:

@@ -65,12 +65,48 @@ For long pi tasks launched from `marigold`:
 
 1. Create a unique task workspace on `aster`.
 2. Copy only the required task context.
-3. Inject scoped secrets if required.
+3. Inject durable worker secrets from `/etc/pi-worker/worker.env` and temporary task secrets from `/srv/pi-worker/runs/<run-id>/.env` if required.
 4. Run pi to completion.
-5. Collect artifacts/logs/results back to `marigold`.
+5. Collect only allowlisted artifacts/logs back to `marigold`.
 6. Remove the task workspace and temporary task secrets.
 
 `aster` remains long-lived; task workspaces do not.
+
+Recommended run layout for #223:
+
+```txt
+/srv/pi-worker/runs/<run-id>/
+  input/
+  work/
+  artifacts/
+  logs/
+  .env
+```
+
+Collect `artifacts/` and explicit safe summaries only, never the full run directory.
+
+## Secrets
+
+See `secrets-policy.md`.
+
+`aster` is allowed to be powerful. Broad worker credentials are acceptable when they make automation useful, provided they are stored outside the repo and documented by name, purpose and revocation path.
+
+Real files on `aster`:
+
+```txt
+/etc/pi-worker/worker.env
+/etc/pi-worker/secrets-manifest.md
+/srv/pi-worker/runs/<run-id>/.env
+```
+
+Repo examples:
+
+```txt
+hosts/aster/pi-worker.env.example
+hosts/aster/secrets-manifest.example.md
+```
+
+Before collecting artifacts, future #223 scripts should scan the selected artifact set for obvious tokens/API keys and stop on matches.
 
 ## Safety
 
