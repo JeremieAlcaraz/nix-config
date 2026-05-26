@@ -1,0 +1,237 @@
+# Inventaire des backups infra
+
+Dernier audit initial : 2026-05-23.
+
+Ce document est la source de vérité humaine pour les backups connus dans le repo `infra`. Il sert à préparer les changements de rétention, les alertes, et le futur rapport hebdomadaire.
+
+## Politique cible
+
+- Rétention par défaut Google Drive : **7 jours**.
+- Rétention locale par défaut : **7 backups** ou **7 jours** selon le mécanisme.
+- Pour garder plus d'historique, préférer `restic` avec déduplication et règles explicites plutôt que des archives full quotidiennes.
+- Toute exception doit être documentée dans ce fichier avec un motif clair.
+
+## Vue synthétique
+
+| Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
+|---|---|---|---|---|---|---|---|---|
+| `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 90 jours | Drive 7 jours | OK, dernier run 2026-05-23 | Drive volumineux : 62.8 GiB |
+| `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
+| `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | attendu 7 daily | 7 daily | backup OK, prune KO, 47 snapshots | corriger prune |
+| `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | prune dans script dédié | 7 daily centralisé | OK | ajouter au prune central ou documenter l'exception |
+| `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
+| `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | unité legacy cassée à nettoyer |
+| `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | ras |
+| `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | partiel : `twenty` KO | corriger avant clôture |
+| `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 30 jours | Drive 7 jours | OK, dernier run 2026-05-23 | réduire Drive, clarifier doublons |
+| `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
+| `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
+| `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Slack | n/a | email + Telegram | actif | Telegram absent |
+
+## Détails par host
+
+### `dandelion` — Gitea
+
+Sources déclaratives :
+
+- `hosts/dandelion/gitea-backup.nix`
+- `hosts/dandelion/configuration.nix`
+- `docs/GITEA-BACKUP-RESTORE.md`
+
+Configuration actuelle :
+
+- Service : `gitea-backup.service`
+- Timer : `gitea-backup.timer`
+- Planning : `*-*-* 02:00:00` avec `RandomizedDelaySec=5min`
+- Répertoire local : `/var/backups/gitea`
+- Log : `/var/log/gitea-backup.log`
+- Destination Drive : `gdrive:gitea`
+- Rétention locale : `retentionLocal = 7`
+- Rétention Drive : `retentionGdrive = 90`
+
+Mesures audit initial :
+
+- `gitea-backup.timer` actif et enabled.
+- Derniers runs journalctl observés OK les 2026-05-21, 2026-05-22 et 2026-05-23.
+- Taille Drive observée : **62.808 GiB**, **182 objets**.
+- Taille d'une archive récente : environ **2.0 à 2.1 GiB**.
+- `/var/backups/gitea` local : **4K** après nettoyage local.
+- Disque root `dandelion` : **80%** utilisé, 6.0G libres.
+
+Risque :
+
+- La rétention Drive 90 jours est coûteuse parce que chaque backup est une archive full.
+- Le disque root de `dandelion` est déjà au seuil d'alerte 80%, mais les backups locaux ne semblent pas être la cause principale.
+
+Action recommandée :
+
+1. Réduire `retentionGdrive` à **7 jours**.
+2. Garder `retentionLocal = 7`.
+3. En amélioration future, envisager une migration vers `restic` pour conserver plus d'historique avec déduplication.
+
+### `poppy` — Restic apps et PBS
+
+Sources déclaratives :
+
+- `hosts/poppy/BACKUP_MATRIX.md`
+- `hosts/poppy/scripts/restic/*.sh`
+- `hosts/poppy/systemd/*restic*`
+- `hosts/poppy/justfile`
+- `hosts/poppy/runbook.md`
+
+Configuration actuelle :
+
+| Repo | Service | Timer | Destination | Source déclarée |
+|---|---|---|---|---|
+| `garage` | `garage-restic-backup.service` | `01:20` | `rclone:gdrive_capsule:garage` | `/root/apps/garage/data` |
+| `twenty` | `twenty-restic-backup.service` | `01:40` | `rclone:gdrive_capsule:twenty` | volumes Twenty |
+| `prompt-lib-img` | `prompt-lib-img-restic-backup.service` | `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | `/root/apps/prompt-lib-img/.local` |
+| `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
+| `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
+| `moodboard` | `moodboard-restic-backup.service` | `02:40` | `rclone:gdrive_capsule:moodboard` | `/root/apps/moodboard` |
+
+Prune central :
+
+- Service : `restic-prune.service`
+- Timer : `restic-prune.timer`
+- Planning : `*-*-* 03:30:00`
+- Script : `hosts/poppy/scripts/restic/restic-prune.sh`
+- Règle : `--keep-daily 7 --prune`
+
+Mesures audit initial :
+
+- Disque root `poppy` : **43%** utilisé, 489G libres.
+- `garage` : 7 snapshots, dernier `2026-05-23T01:21:34+02:00`.
+- `memos` : 7 snapshots, dernier `2026-05-23T02:01:34+02:00`.
+- `vikunja` : 7 snapshots, dernier `2026-05-23T02:20:34+02:00`.
+- `twenty` : **47 snapshots**, dernier `2026-05-23T01:44:14+02:00`.
+- Journal prune : `twenty prune failed`.
+- Unité legacy cassée visible : `vikunja-backup.timer` `not-found failed`.
+
+Risque :
+
+- `twenty` accumule des snapshots malgré la cible 7 jours.
+- `prompt-lib-img` n'est pas listé dans le prune central, même s'il prune dans son script dédié.
+- L'unité legacy cassée pollue `systemctl --failed`.
+
+Actions recommandées :
+
+1. Diagnostiquer et corriger le prune `twenty`.
+2. Ajouter `prompt-lib-img` au prune central ou documenter explicitement l'exception.
+3. Nettoyer les unités legacy cassées.
+4. Vérifier que tous les repos reviennent à 7 snapshots attendus.
+
+### `whitelily` — n8n
+
+Sources déclaratives :
+
+- `hosts/whitelily/n8n-backup.nix`
+- `hosts/whitelily/configuration.nix`
+- `hosts/whitelily/n8n.nix`
+
+Backup principal `n8n-backup` :
+
+- Service : `n8n-backup.service`
+- Timer : `n8n-backup.timer`
+- Planning : `*-*-* 00:00:00`
+- Répertoire local : `/var/backups/n8n`
+- Log : `/var/log/n8n-backup.log`
+- Destination Drive : `gdrive:n8n`
+- Rétention locale : `retentionLocal = 7`
+- Rétention Drive : `retentionGdrive = 30`
+
+Autres backups déclarés :
+
+- `backup-n8n-data.timer` : archive locale quotidienne de `/var/lib/n8n`, garde les 7 derniers fichiers.
+- `services.postgresqlBackup` : dump quotidien de la DB `n8n` vers `/var/backup/postgresql`.
+
+Mesures audit initial :
+
+- Disque root `whitelily` : **70%** utilisé.
+- `n8n-backup.timer` actif.
+- `backup-n8n-data.timer` actif.
+- Backups locaux observés : 7 archives récentes, environ 41 MiB chacune, total local 274M.
+- Derniers runs `n8n-backup.service` observés OK les 2026-05-22 et 2026-05-23.
+
+Risque :
+
+- La rétention Drive 30 jours peut être ramenée à 7 jours pour suivre la politique cible.
+- Les trois mécanismes n8n doivent être clarifiés pour distinguer redondance volontaire et doublon inutile.
+
+Actions recommandées :
+
+1. Réduire `retentionGdrive` à **7 jours**.
+2. Documenter le rôle exact de `n8n-backup`, `backup-n8n-data` et `postgresqlBackup`.
+3. Supprimer ou conserver explicitement les doublons après validation restore.
+
+### `myosotis` — Monitoring et alerting
+
+Sources déclaratives :
+
+- `hosts/myosotis/configuration.nix`
+- `hosts/myosotis/dashboards/poppy-storage.json`
+- `docs/RUNBOOK-ALERTES.md`
+- `config.nix`
+
+Configuration actuelle :
+
+- VictoriaMetrics scrape les hosts listés dans `config.nix > tailscale.monitoredHosts`, dont `poppy`.
+- Grafana provisionne les contact points : `email` et `slack`.
+- Policy actuelle : `critical` vers email + Slack, warning/info vers Slack.
+- Alerte disque existante : `Disk usage > 80%` sur `/`.
+
+Risque :
+
+- Telegram n'est pas encore un canal provisionné.
+- Les alertes sont orientées ressources système, pas santé des backups.
+
+Actions recommandées :
+
+1. Ajouter contact point Telegram via secrets SOPS.
+2. Router `critical` vers email + Telegram.
+3. Ajouter des alertes de santé backup : service failed, backup trop ancien, prune failed, snapshots trop nombreux.
+
+## Checks manuels utiles
+
+### Gitea / dandelion
+
+```bash
+ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
+ssh dandelion 'sudo journalctl -u gitea-backup.service -n 80 --no-pager'
+ssh dandelion 'sudo du -sh /var/backups/gitea'
+ssh dandelion 'df -h / /var/backups/gitea'
+```
+
+### Poppy / restic
+
+```bash
+just --justfile hosts/poppy/justfile snapshots
+ssh poppy 'systemctl list-timers --all | grep restic'
+ssh poppy 'journalctl -u restic-prune.service -n 80 --no-pager'
+ssh poppy 'systemctl --failed --no-pager'
+```
+
+### n8n / whitelily
+
+```bash
+ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
+ssh whitelily 'sudo journalctl -u n8n-backup.service -n 80 --no-pager'
+ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
+```
+
+### Monitoring / myosotis
+
+```bash
+ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c .status'
+ssh myosotis 'curl -fsS "http://127.0.0.1:8428/api/v1/query?query=up{host=\"poppy\"}" | jq -c .data.result'
+```
+
+## Prochaines issues liées
+
+- `#211` : réduire les rétentions Google Drive à 7 jours par défaut.
+- `#212` : corriger le prune restic `twenty` sur `poppy`.
+- `#213` : aligner le prune central Poppy et nettoyer les unités legacy.
+- `#214` : ajouter Telegram aux alertes Grafana.
+- `#215` : ajouter les alertes de santé backup.
+- `#216` : créer le rapport hebdomadaire email + Telegram.
+- `#217` : documenter la stratégie finale et valider les restores critiques.
