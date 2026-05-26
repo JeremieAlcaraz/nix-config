@@ -1,0 +1,34 @@
+host: seedling
+legacy_names:
+  - debian-ct-template-tailscale-ready
+role: Debian LXC template with Tailscale SSH auto-join
+lifecycle: template
+status: stopped
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 106
+  template: true
+resources:
+  cores: 2
+  memory_mb: 2048
+  swap_mb: 2048
+  rootfs_gb: 100
+network:
+  bridge: vmbr0
+  ip: dhcp
+  tailscale:
+    expected_hostname: seedling
+    current_hostname: null
+    current_ip: null
+    ssh_enabled: true
+runtime:
+  sensitive_paths:
+    - /etc/tailscale-template/authkey
+  systemd_units:
+    - tailscale-template-autojoin.service
+    - ssh-hostkeys-firstboot.service
+  notes:
+    - Contains reusable Tailscale auto-join material; never commit or print auth key values.

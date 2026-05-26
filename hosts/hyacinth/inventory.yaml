@@ -1,0 +1,32 @@
+host: hyacinth
+legacy_names:
+  - hermes-runner
+role: Hermes Agent gateway runner
+lifecycle: lab
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 113
+  template_id: 106
+resources:
+  cores: 2
+  memory_mb: 2048
+  swap_mb: 2048
+  rootfs_gb: 100
+network:
+  lan_ipv4: 192.0.2.10
+  tailscale:
+    expected_hostname: hyacinth
+    current_hostname: hermes-runner
+    current_ip: 192.0.2.20
+    magicdns: host.tailnet.example
+runtime:
+  service: hermes-gateway
+  current_process: python -m hermes_cli.main gateway run --replace
+  source_dir: /root/c/agents/harness/hermes
+  systemd_units: []
+  risks:
+    - Gateway process observed without a dedicated systemd unit.

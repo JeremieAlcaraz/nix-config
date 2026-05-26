@@ -1,0 +1,37 @@
+host: aster
+legacy_names:
+  - ai-lxc
+role: AI and browser automation sandbox
+lifecycle: sandbox
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 112
+  template_id: 106
+resources:
+  cores: 2
+  memory_mb: 2048
+  swap_mb: 2048
+  rootfs_gb: 100
+network:
+  lan_ipv4: 192.0.2.10
+  tailscale:
+    expected_hostname: aster
+    current_hostname: ai-lxc
+    current_ip: 192.0.2.20
+    magicdns: host.tailnet.example
+runtime:
+  classification: sandbox
+  notable_packages:
+    - chromium
+    - xvfb
+    - neovim
+    - tmux
+    - python3
+  services:
+    - ssh
+    - tailscaled
+    - avahi-daemon

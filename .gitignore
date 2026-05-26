@@ -21,8 +21,14 @@ _factory/
 !.gitea/workflows/*.yml
 # 2.3. On autorise la config act_runner (nécessaire pour le fonctionnement)
 !hosts/dandelion/act_runner_config.yaml
-# 2.4. On autorise l'inventaire déclaratif non-secret de poppy
+# 2.4. On autorise les inventaires déclaratifs non-secrets des hosts
 !hosts/poppy/inventory.yaml
+!hosts/seedling/inventory.yaml
+!hosts/foxglove/inventory.yaml
+!hosts/calendula/inventory.yaml
+!hosts/aster/inventory.yaml
+!hosts/hyacinth/inventory.yaml
+!hosts/clover/inventory.yaml
 # 3. On autorise les fichiers d'exemple (documentation)
 !*.example
 .zcompdump*
