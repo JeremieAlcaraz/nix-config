@@ -26,12 +26,48 @@ network:
   tailscale_serve:
     current_url: https://host.tailnet.example
     upstream: http://127.0.0.1:9768
+    declarative_command: tailscale serve --yes --bg --https=443 http://127.0.0.1:9768
 runtime:
-  service: cliproxyapi
+  classification: production
+  service: cliproxyapi-codex
+  service_model: CLIProxyAPI managed by systemd and exposed through Tailscale Serve
+  binary: /usr/local/bin/cliproxyapi
+  command: /usr/local/bin/cliproxyapi -config /etc/cliproxyapi/config.yaml
   listen:
     - '*:9768'
   paths:
     config: /etc/cliproxyapi/config.yaml
     auth_dir: /var/lib/cliproxyapi/auth
+    logs_dir: /var/lib/cliproxyapi/auth/logs
   systemd_units:
     - cliproxyapi-codex.service
+  secrets_policy:
+    runtime_only:
+      - /etc/cliproxyapi/config.yaml
+      - /var/lib/cliproxyapi/auth
+    repo_examples:
+      - hosts/clover/cliproxyapi.config.example.yml
+    rule: do not commit real API keys, remote-management secrets, or auth state
+  reconstruction:
+    provision: hosts/clover/scripts/provision.sh
+    apply: hosts/clover/scripts/apply.sh
+    check: hosts/clover/scripts/check.sh
+    notes:
+      - CT creation uses pve-ct-provider if CT115 is absent.
+      - apply.sh expects existing real /etc/cliproxyapi/config.yaml and auth state unless secrets are restored separately.
+      - Tailscale Serve is declaratively re-applied by apply.sh.
+  declared_files:
+    readme: hosts/clover/README.md
+    runbook: hosts/clover/runbook.md
+    inventory: hosts/clover/inventory.yaml
+    systemd_unit: hosts/clover/systemd/cliproxyapi-codex.service
+    config_example: hosts/clover/cliproxyapi.config.example.yml
+    provision_script: hosts/clover/scripts/provision.sh
+    apply_script: hosts/clover/scripts/apply.sh
+    check_script: hosts/clover/scripts/check.sh
+checks:
+  script: hosts/clover/scripts/check.sh
+  public_tailnet_url: https://host.tailnet.example
+  expected_root_body: CLI Proxy API Server
+  expected_service: cliproxyapi-codex.service
+  expected_port: 9768

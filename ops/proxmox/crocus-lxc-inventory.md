@@ -197,6 +197,8 @@ Note : `camellia` est déjà conforme à la convention fleurs ; il sert de modè
   - Tailscale HTTPS Serve : `192.0.2.20:443`, IPv6 Tailscale `:443`
   - tailscaled : UDP `41641` et sockets locaux Tailscale.
 - Process métier : `/usr/local/bin/cliproxyapi -config /etc/cliproxyapi/config.yaml`.
+- Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
+- Source déclarative : `hosts/clover/`.
 - Unit métier : `/etc/systemd/system/cliproxyapi-codex.service`.
 - Chemins runtime :
   - `/etc/cliproxyapi/config.yaml` contient des valeurs sensibles, ne pas versionner tel quel ;

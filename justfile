@@ -148,6 +148,16 @@ aster-task-collect run_id:
 aster-task-clean run_id:
 	./hosts/aster/scripts/pi-task-run.sh clean {{run_id}}
 
+# ── clover: CLIProxyAPI Codex proxy CT ─────────────────────────────
+clover-provision:
+	./hosts/clover/scripts/provision.sh
+
+clover-apply:
+	./hosts/clover/scripts/apply.sh
+
+clover-check:
+	./hosts/clover/scripts/check.sh
+
 # ── hyacinth: Hermes gateway runner CT ─────────────────────────────
 hyacinth-provision:
 	./hosts/hyacinth/scripts/provision.sh
