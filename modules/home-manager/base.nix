@@ -9,6 +9,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ../safety/host-identity-guard.nix
     ./git.nix
   ];
 
