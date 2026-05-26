@@ -5,6 +5,8 @@ set -euo pipefail
 
 export RESTIC_PASSWORD
 RESTIC_PASSWORD="$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d "'" | cut -d= -f2)"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/root/.cache}"
+mkdir -p "${XDG_CACHE_HOME}"
 
 REPO="rclone:gdrive_capsule:twenty"
 LOG="/var/log/twenty-restic-backup.log"
@@ -43,6 +45,10 @@ else
   log "[ERROR] Backup failed"
   exit 1
 fi
+
+# Clear stale locks before pruning. Previous interrupted rclone/restic runs left
+# old locks that blocked `forget --prune` for days while backups still succeeded.
+restic unlock --repo "${REPO}" 2>&1 | tee -a "${LOG}" || log "[WARN] Unlock failed before prune"
 
 if restic forget \
   --repo "${REPO}" \

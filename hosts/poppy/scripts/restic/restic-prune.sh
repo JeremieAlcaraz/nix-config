@@ -4,6 +4,8 @@ set -euo pipefail
 
 export RESTIC_PASSWORD
 RESTIC_PASSWORD="$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d "'" | cut -d= -f2)"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-/root/.cache}"
+mkdir -p "${XDG_CACHE_HOME}"
 
 REPOS=(
   "rclone:gdrive_capsule:garage"
@@ -22,6 +24,10 @@ log "=== Restic prune started ==="
 for repo in "${REPOS[@]}"; do
   repo_name="${repo##*:}"
   log "Pruning ${repo_name}..."
+  # Clear stale locks before pruning. This is safe for old abandoned locks and
+  # prevents one stuck repo (notably twenty) from accumulating snapshots.
+  restic unlock --repo "${repo}" 2>&1 | tee -a "${LOG}" || log "[WARN] ${repo_name} unlock failed"
+
   if restic forget \
     --repo "${repo}" \
     --keep-daily "${KEEP_DAYS}" \
