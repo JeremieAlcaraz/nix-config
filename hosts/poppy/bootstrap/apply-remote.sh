@@ -520,6 +520,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl disable --now twenty-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now backup-moodboard.timer"
   echo "[DRY-RUN] would run: systemctl disable --now vikunja-backup.timer"
+  echo "[DRY-RUN] would run: systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer backup-moodboard.timer vikunja-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now twenty.service"
   echo "[DRY-RUN] would run: systemctl enable --now memos-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja-restic-backup.timer"
@@ -545,6 +546,7 @@ else
   systemctl disable --now twenty-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now backup-moodboard.timer >/dev/null 2>&1 || true
   systemctl disable --now vikunja-backup.timer >/dev/null 2>&1 || true
+  systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer backup-moodboard.timer vikunja-backup.timer >/dev/null 2>&1 || true
   systemctl enable --now memos.service >/dev/null || true
   systemctl enable --now twenty.service >/dev/null || true
   systemctl enable --now memos-restic-backup.timer >/dev/null

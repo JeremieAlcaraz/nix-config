@@ -9,6 +9,7 @@
 | vikunja | `vikunja-restic-backup.service` (`vikunja-restic-backup.timer`) | `OnCalendar=*-*-* 02:20:00` (+5m) | `rclone:gdrive_capsule:vikunja` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` |
 | moodboard | `moodboard-restic-backup.service` (`moodboard-restic-backup.timer`) | `OnCalendar=*-*-* 02:40:00` (+5m) | `rclone:gdrive_capsule:moodboard` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=moodboard` |
 | twenty | `twenty-restic-backup.service` (`twenty-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:twenty` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=twenty` |
+| prompt-lib-img | `prompt-lib-img-restic-backup.service` (`prompt-lib-img-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:prompt-lib-img` | `restic-prune.timer` `03:30` quotidien + forget local du script prompt-lib-img | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` |
 
 ## Notes
 - Dépendance S3/Garage : `memos`, `moodboard`, `twenty` => restore **garage-first** recommandé.

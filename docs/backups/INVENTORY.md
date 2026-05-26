@@ -18,9 +18,9 @@ Ce document est la source de vérité humaine pour les backups connus dans le re
 | `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
-| `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | prune dans script dédié | 7 daily centralisé | OK | ajouter au prune central ou documenter l'exception |
+| `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | 7 daily via script dédié + prune central | 7 daily centralisé | OK | couvert par `restic-prune.timer` |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
-| `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | unité legacy cassée à nettoyer |
+| `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | ras |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | partiel : `twenty` KO | corriger avant clôture |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
@@ -114,17 +114,19 @@ Correction `twenty` du 2026-05-26 :
 - Correctif : `restic unlock` avant `forget --prune` dans le script Twenty et le prune central, avec `XDG_CACHE_HOME=/root/.cache` pour éviter les runs sans cache.
 - Validation : `restic-prune.service` relancé, 43 anciens snapshots supprimés, `twenty` revenu à **7 snapshots**.
 
+Correction prune central / legacy du 2026-05-26 :
+
+- `prompt-lib-img` est ajouté au prune central `restic-prune.timer`, en complément du prune local déjà présent dans son script dédié.
+- Le déploiement Poppy exécute désormais un `systemctl reset-failed` idempotent sur les timers legacy désactivés (`memos-backup`, `memos-s3-backup`, `twenty-backup`, `backup-moodboard`, `vikunja-backup`).
+
 Risque restant :
 
-- `prompt-lib-img` n'est pas listé dans le prune central, même s'il prune dans son script dédié.
-- L'unité legacy cassée pollue `systemctl --failed`.
+- Surveiller le prochain run automatique `restic-prune.timer` pour confirmer que `prompt-lib-img` reste à 7 snapshots sans rate limit Drive.
 
 Actions recommandées :
 
-1. Surveiller le prochain run automatique `twenty-restic-backup.timer` + `restic-prune.timer`.
-2. Ajouter `prompt-lib-img` au prune central ou documenter explicitement l'exception.
-3. Nettoyer les unités legacy cassées.
-4. Vérifier que tous les repos restent à 7 snapshots attendus.
+1. Vérifier que tous les repos restent à 7 snapshots attendus.
+2. Ajouter les alertes de santé backup pour détecter automatiquement les futurs écarts.
 
 ### `whitelily` — n8n
 
