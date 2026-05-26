@@ -64,10 +64,13 @@ Repo examples:
 
 ## Pi direction
 
+Implemented:
+
+- #221: secrets strategy for pi on `aster`.
+
 Future work is tracked in:
 
 - #220: sync runtime/config/skills/extensions from `marigold:~/code/agents/` during bootstrap/update, not every launch;
-- #221: define the secrets strategy for pi on `aster`;
 - #222: optionally add pi warm mode;
 - #223: orchestrate long pi tasks from `marigold` with artifact collection and cleanup.
 
