@@ -107,6 +107,72 @@ The remote harness exposes auth through symlinks:
 
 This keeps `aster` aligned with `marigold` logins without copying all of `~/code/agents` or mixing auth into the runtime tree.
 
+## Run detached pi tasks
+
+The first supported long-running use case is GitHub starred repository enrichment from:
+
+```txt
+~/tries/2026-03-10-fetch-github-gold-stars
+```
+
+Start a smoke run from `marigold`:
+
+```bash
+just aster-github-stars-smoke
+```
+
+Start the long run:
+
+```bash
+just aster-github-stars-start
+```
+
+The command prints a run id, for example:
+
+```txt
+github-stars-20260526-155432
+```
+
+Use that id for operations:
+
+```bash
+just aster-task-status <run-id>
+just aster-task-logs <run-id>
+just aster-task-collect <run-id>
+just aster-task-clean <run-id>
+```
+
+Underlying script:
+
+```bash
+hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-github-gold-stars --name github-stars
+hosts/aster/scripts/pi-task-run.sh status <run-id>
+hosts/aster/scripts/pi-task-run.sh logs <run-id>
+hosts/aster/scripts/pi-task-run.sh collect <run-id>
+hosts/aster/scripts/pi-task-run.sh clean <run-id>
+```
+
+Each run uses:
+
+```txt
+/srv/pi-worker/runs/<run-id>/
+  input/
+  work/
+  artifacts/
+  logs/
+  .env
+```
+
+For the GitHub stars project, the script copies `.cache/star-enrichment/` with the project so progress is preserved. It excludes `.git/`, `node_modules/`, `.env`, and generated/transient local state. `GITHUB_CLASSIC_TOKEN` is read from `gh auth token` on `marigold` and written only to the run-local `.env` on `aster`; this file is never collected.
+
+Collection writes to:
+
+```txt
+/tmp/aster-runs/<run-id>/
+```
+
+Allowed collection paths are logs, artifacts, `work/.cache/star-enrichment/{state.json,results.jsonl,errors.jsonl}`, and `work/output/`. The collect command refuses symlinks and scans for obvious secret patterns before transfer.
+
 ## Task lifecycle model
 
 For long pi tasks launched from `marigold`:

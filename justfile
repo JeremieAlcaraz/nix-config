@@ -121,6 +121,24 @@ aster-sync-dry-run:
 aster-check:
 	./hosts/aster/scripts/check.sh
 
+aster-github-stars-start batch='10':
+	./hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-github-gold-stars --name github-stars --batch {{batch}}
+
+aster-github-stars-smoke:
+	./hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-github-gold-stars --name github-stars-smoke --batch 1 --max-batches 1 --mock --repo-delay-ms 0 --batch-delay-ms 0 --github-min-remaining 0
+
+aster-task-status run_id:
+	./hosts/aster/scripts/pi-task-run.sh status {{run_id}}
+
+aster-task-logs run_id lines='120':
+	./hosts/aster/scripts/pi-task-run.sh logs {{run_id}} --lines {{lines}}
+
+aster-task-collect run_id:
+	./hosts/aster/scripts/pi-task-run.sh collect {{run_id}}
+
+aster-task-clean run_id:
+	./hosts/aster/scripts/pi-task-run.sh clean {{run_id}}
+
 # ── camellia: private j12z admin CT ─────────────────────────────────
 camellia-provision:
 	./hosts/camellia/scripts/provision.sh

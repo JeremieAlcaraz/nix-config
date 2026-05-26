@@ -112,11 +112,48 @@ runtime:
         - secrets*
         - credentials*
       scan_before_copy: true
+  task_orchestration:
+    status: available
+    command: hosts/aster/scripts/pi-task-run.sh
+    runs_dir: /srv/pi-worker/runs
+    local_collect_root: /tmp/aster-runs
+    execution: detached tmux session per run
+    first_use_case:
+      name: github-stars
+      source_project: ~/tries/2026-03-10-fetch-github-gold-stars
+      required_progress_cache: .cache/star-enrichment
+      start_command: just aster-github-stars-start
+      smoke_command: just aster-github-stars-smoke
+      token_source: marigold gh auth token
+      temporary_secret: /srv/pi-worker/runs/<run-id>/.env
+    commands:
+      status: hosts/aster/scripts/pi-task-run.sh status <run-id>
+      logs: hosts/aster/scripts/pi-task-run.sh logs <run-id>
+      collect: hosts/aster/scripts/pi-task-run.sh collect <run-id>
+      clean: hosts/aster/scripts/pi-task-run.sh clean <run-id>
+    collect_policy:
+      destination: /tmp/aster-runs/<run-id>
+      allowed_paths:
+        - logs/
+        - artifacts/
+        - work/.cache/star-enrichment/state.json
+        - work/.cache/star-enrichment/results.jsonl
+        - work/.cache/star-enrichment/errors.jsonl
+        - work/output/
+      deny_patterns:
+        - .env
+        - '*.env'
+        - '*.key'
+        - '*.pem'
+      symlink_policy: refuse collect if selected paths contain symlinks
+      scan_before_copy: true
   declared_files:
     bootstrap_prereqs: hosts/aster/scripts/bootstrap-prereqs.sh
     install_pi_release: hosts/aster/scripts/install-pi-release.sh
     sync_pi_runtime: hosts/aster/scripts/sync-pi-runtime.sh
     sync_excludes: hosts/aster/pi-runtime-rsync.exclude
+    task_runner: hosts/aster/scripts/pi-task-run.sh
+    task_project_excludes: hosts/aster/pi-task-project.exclude
     check_script: hosts/aster/scripts/check.sh
     secrets_policy: hosts/aster/secrets-policy.md
     worker_env_example: hosts/aster/pi-worker.env.example
