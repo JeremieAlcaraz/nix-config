@@ -1,0 +1,14 @@
+[Unit]
+Description=CLIProxyAPI Codex proxy
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/lib/cliproxyapi
+ExecStart=/usr/local/bin/cliproxyapi -config /etc/cliproxyapi/config.yaml
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

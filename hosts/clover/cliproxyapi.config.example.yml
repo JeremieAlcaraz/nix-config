@@ -1,0 +1,19 @@
+# Example only. Do not put real tokens in this file.
+# Real config lives on clover at /etc/cliproxyapi/config.yaml.
+
+host: "0.0.0.0"
+port: 9768
+auth-dir: "/var/lib/cliproxyapi/auth"
+
+# Use a real API key only in /etc/cliproxyapi/config.yaml on clover.
+api-keys:
+  - "cpa_replace_me"
+
+remote-management:
+  allow-remote: false
+  secret-key: "replace-me"
+  disable-control-panel: true
+
+debug: false
+logging-to-file: true
+logs-max-total-size-mb: 50
