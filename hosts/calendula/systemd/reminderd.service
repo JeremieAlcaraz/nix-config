@@ -1,0 +1,15 @@
+[Unit]
+Description=Personal reminder daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/reminderd
+EnvironmentFile=/opt/reminderd/.env
+ExecStart=/opt/reminderd/reminderd
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
