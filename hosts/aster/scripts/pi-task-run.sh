@@ -30,6 +30,7 @@ Usage:
   hosts/aster/scripts/pi-task-run.sh status <run-id>
   hosts/aster/scripts/pi-task-run.sh logs <run-id> [--lines N]
   hosts/aster/scripts/pi-task-run.sh resume <run-id>
+  hosts/aster/scripts/pi-task-run.sh review <run-id>
   hosts/aster/scripts/pi-task-run.sh collect <run-id> [--dest DIR]
   hosts/aster/scripts/pi-task-run.sh clean <run-id> [--force]
 
@@ -281,6 +282,30 @@ command_resume() {
     echo 'resumed: ${run_id}'"
 }
 
+command_review() {
+  local run_id; run_id="$(require_run_id "${1:-}")"
+  local dest="${LOCAL_COLLECT_ROOT}/${run_id}"
+  printf 'Run id: %s\n' "${run_id}"
+  printf 'Expected local artifact path: %s\n' "${dest}"
+  if [[ -d "${dest}" ]]; then
+    printf 'Local artifact size: '
+    du -sh "${dest}" | awk '{print $1}'
+    printf 'Local artifact files: '
+    find "${dest}" -type f | wc -l | tr -d ' '
+    printf '\n'
+  else
+    printf 'Local artifact size: not collected yet\n'
+  fi
+  printf '\n== Remote status ==\n'
+  command_status "${run_id}" || true
+  printf '\n== Recent logs ==\n'
+  command_logs "${run_id}" --lines 60 || true
+  printf '\n== Review reminder ==\n'
+  printf '1. Run: just aster-task-collect %s\n' "${run_id}"
+  printf '2. Review: %s\n' "${dest}"
+  printf '3. Only after review, run: just aster-task-clean %s\n' "${run_id}"
+}
+
 command_collect() {
   local run_id; run_id="$(require_run_id "${1:-}")"; shift || true
   local dest="${LOCAL_COLLECT_ROOT}/${run_id}"
@@ -339,6 +364,7 @@ main() {
     status) shift; command_status "$@" ;;
     logs) shift; command_logs "$@" ;;
     resume) shift; command_resume "$@" ;;
+    review) shift; command_review "$@" ;;
     collect) shift; command_collect "$@" ;;
     clean) shift; command_clean "$@" ;;
     -h|--help|help) usage ;;
