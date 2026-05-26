@@ -136,6 +136,7 @@ github-stars-20260526-155432
 Use that id for operations:
 
 ```bash
+just aster-task-list
 just aster-task-status <run-id>
 just aster-task-logs <run-id>
 just aster-task-collect <run-id>
@@ -146,6 +147,7 @@ Underlying script:
 
 ```bash
 hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-github-gold-stars --name github-stars
+hosts/aster/scripts/pi-task-run.sh list
 hosts/aster/scripts/pi-task-run.sh status <run-id>
 hosts/aster/scripts/pi-task-run.sh logs <run-id>
 hosts/aster/scripts/pi-task-run.sh collect <run-id>

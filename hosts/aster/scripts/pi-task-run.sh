@@ -26,6 +26,7 @@ usage() {
   cat <<'EOF'
 Usage:
   hosts/aster/scripts/pi-task-run.sh start [options]
+  hosts/aster/scripts/pi-task-run.sh list
   hosts/aster/scripts/pi-task-run.sh status <run-id>
   hosts/aster/scripts/pi-task-run.sh logs <run-id> [--lines N]
   hosts/aster/scripts/pi-task-run.sh collect <run-id> [--dest DIR]
@@ -43,6 +44,7 @@ Start options:
 
 Examples:
   hosts/aster/scripts/pi-task-run.sh start --max-batches 1 --batch 1 --mock --github-min-remaining 0
+  hosts/aster/scripts/pi-task-run.sh list
   hosts/aster/scripts/pi-task-run.sh status github-stars-20260526-152000
   hosts/aster/scripts/pi-task-run.sh collect github-stars-20260526-152000
 EOF
@@ -224,6 +226,20 @@ PY
   printf '%s\n' "${run_id}"
 }
 
+command_list() {
+  pct_sh "set -e
+    printf '%-40s %-8s %s\\n' RUN_ID TMUX STARTED_AT
+    for dir in ${RUNS_DIR}/*; do
+      test -d \"\$dir\" || continue
+      run_id=\"\${dir##*/}\"
+      session=\"aster-\${run_id}\"
+      if tmux has-session -t \"\$session\" 2>/dev/null; then state=running; else state=stopped; fi
+      started_at='n/a'
+      test -f \"\$dir/metadata.env\" && started_at=\"\$(grep '^STARTED_AT=' \"\$dir/metadata.env\" | cut -d= -f2- || true)\"
+      printf '%-40s %-8s %s\\n' \"\$run_id\" \"\$state\" \"\${started_at:-n/a}\"
+    done"
+}
+
 command_status() {
   local run_id; run_id="$(require_run_id "${1:-}")"
   local run_dir="${RUNS_DIR}/${run_id}"
@@ -306,6 +322,7 @@ main() {
   local command="${1:-}"
   case "${command}" in
     start) shift; command_start "$@" ;;
+    list) shift; command_list "$@" ;;
     status) shift; command_status "$@" ;;
     logs) shift; command_logs "$@" ;;
     collect) shift; command_collect "$@" ;;

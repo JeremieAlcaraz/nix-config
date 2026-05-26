@@ -127,6 +127,7 @@ runtime:
       token_source: marigold gh auth token
       temporary_secret: /srv/pi-worker/runs/<run-id>/.env
     commands:
+      list: hosts/aster/scripts/pi-task-run.sh list
       status: hosts/aster/scripts/pi-task-run.sh status <run-id>
       logs: hosts/aster/scripts/pi-task-run.sh logs <run-id>
       collect: hosts/aster/scripts/pi-task-run.sh collect <run-id>
