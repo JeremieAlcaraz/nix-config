@@ -9,9 +9,9 @@ ssh crocus 'pct status 112; pct exec 112 -- tailscale status --self'
 hosts/aster/scripts/check.sh
 ```
 
-The check is read-only. It verifies the current baseline and reports missing future pi prerequisites as warnings.
+The check is read-only. It verifies the current worker baseline and pi-worker prerequisites.
 
-## Required baseline for this stage
+## Required baseline
 
 - CT is running.
 - Tailscale self identity is available.
@@ -20,22 +20,23 @@ The check is read-only. It verifies the current baseline and reports missing fut
 - Neovim is installed.
 - tmux is installed.
 - Python is installed.
+- git is installed.
+- ripgrep / `rg` is installed.
+- Node.js is installed.
+- npm is installed.
+- rsync is installed.
+- curl is installed.
+- tar/unzip are installed.
 
-## Future pi baseline
+## Bootstrap prerequisites
 
-Tracked by #218 and later issues:
+Run from the infra repo on `marigold`:
 
-- git
-- ripgrep / `rg`
-- Node.js
-- npm
-- rsync
-- curl
-- tar/unzip
-- pi installed from a release produced by `marigold:~/code/pi-mono/`
-- runtime/config/skills/extensions synchronized from `marigold:~/code/agents/`
+```bash
+hosts/aster/scripts/bootstrap-prereqs.sh
+```
 
-These are documented here but should not fail the #202 check yet.
+The script is idempotent. It only installs the baseline packages needed before pi itself is installed. It does not install pi, sync `~/code/agents`, configure secrets, rename the host, or add production services.
 
 ## Task lifecycle model
 
@@ -59,4 +60,4 @@ For long pi tasks launched from `marigold`:
 
 ## Avahi/mDNS
 
-Avahi is currently present but not required. If no workflow needs `.local` discovery, remove or disable it in a dedicated cleanup task rather than as part of #202.
+Avahi is currently present but not required. If no workflow needs `.local` discovery, remove or disable it in a dedicated cleanup task rather than as part of the pi prerequisite bootstrap.

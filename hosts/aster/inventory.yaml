@@ -38,15 +38,21 @@ runtime:
     - neovim
     - tmux
     - python3
-  future_pi_baseline:
     - git
     - ripgrep
     - nodejs
     - npm
     - rsync
+    - curl
+    - tar
     - unzip
-    - pi release from marigold:~/code/pi-mono
-    - runtime sync from marigold:~/code/agents
+  pi_installation:
+    status: pending
+    source: marigold:~/code/pi-mono releases
+  runtime_sync:
+    status: pending
+    source: marigold:~/code/agents
+    policy: explicit bootstrap/update sync, not every task launch
   services:
     required:
       - ssh
@@ -58,6 +64,7 @@ runtime:
     temporary_task_secrets: allowed per workspace and cleaned after task completion
     artifact_rule: never collect secrets as artifacts
   declared_files:
+    bootstrap_prereqs: hosts/aster/scripts/bootstrap-prereqs.sh
     check_script: hosts/aster/scripts/check.sh
 checks:
   script: hosts/aster/scripts/check.sh
@@ -67,10 +74,11 @@ checks:
     - nvim
     - tmux
     - python3
-  optional_until_pi_prereqs:
-    - node
-    - npm
     - git
     - rg
+    - node
+    - npm
     - rsync
+    - curl
+    - tar
     - unzip

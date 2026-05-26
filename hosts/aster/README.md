@@ -21,7 +21,7 @@ aster
 
 ## Current state
 
-Observed read-only on 2026-05-25:
+Observed on 2026-05-25:
 
 - CTID: `112`
 - Current hostname: `ai-lxc`
@@ -29,8 +29,13 @@ Observed read-only on 2026-05-25:
 - LAN IPv4: `192.0.2.10`
 - Tailscale IPv4: `192.0.2.20`
 - MagicDNS: `host.tailnet.example`
-- Required baseline currently present: Chromium, Xvfb, Neovim, tmux, Python, Tailscale
-- Future pi prerequisites currently missing: Node.js, npm, git, ripgrep, rsync, unzip
+- Required baseline present: Chromium, Xvfb, Neovim, tmux, Python, Tailscale
+- Pi-worker prerequisites present after #218: git, ripgrep, Node.js, npm, rsync, curl, tar, unzip
+
+## Declarative files
+
+- `scripts/bootstrap-prereqs.sh` installs the system packages needed before pi itself is installed.
+- `scripts/check.sh` verifies the current worker baseline and pi-worker prerequisites.
 
 ## Role boundaries
 
@@ -53,7 +58,6 @@ No secret should be collected as an artifact or stored in the repo.
 
 Future work is tracked in:
 
-- #218: prepare system prerequisites for pi coding agent;
 - #219: install pi on `aster` from releases produced by `marigold:~/code/pi-mono/`;
 - #220: sync runtime/config/skills/extensions from `marigold:~/code/agents/` during bootstrap/update, not every launch;
 - #221: define the secrets strategy for pi on `aster`;
