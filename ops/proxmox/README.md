@@ -17,7 +17,8 @@ Convention cible :
 - le hostname OS, le nom Proxmox et le nom Tailscale doivent converger vers ce nom de fleur ;
 - le rôle métier ne doit pas être encodé dans le hostname (`reminderd`, `cliproxy-codex`, etc.) ;
 - les anciens noms restent tracés dans `legacy_names` pendant et après migration ;
-- le parent d'exécution Proxmox est déclaré dans `inventory.yaml`, pas dans l'arborescence du repo.
+- le parent d'exécution Proxmox est déclaré dans `inventory.yaml`, pas dans l'arborescence du repo ;
+- le chemin de provisioning est déclaré : les CT créés via le skill `/skill:pve-ct-provider` doivent indiquer le provider et son repo local.
 
 Exemple minimal :
 
@@ -28,11 +29,16 @@ legacy_names:
 role: personal reminder daemon
 platform:
   type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
   proxmox_node: crocus
   ctid: 110
+  template_id: 106
 ```
 
 Cette convention évite une arborescence spéciale du type `hosts/crocus/containers/<name>/` : `crocus` reste le parent d'exécution, tandis que chaque LXC ayant une identité réseau et un cycle de vie propre reste opérable comme un host autonome.
+
+Note de nommage : ne pas réutiliser un nom déjà porté par un node Proxmox ou un autre host du tailnet, même si le namespace technique diffère. Par exemple, si un node Proxmox s'appelle déjà `iris`, un CT ne doit pas être renommé `iris`.
 
 Les exceptions doivent être explicites dans l'inventaire :
 
