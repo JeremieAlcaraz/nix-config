@@ -31,11 +31,14 @@ Observed on 2026-05-25:
 - MagicDNS: `host.tailnet.example`
 - Required baseline present: Chromium, Xvfb, Neovim, tmux, Python, Tailscale
 - Pi-worker prerequisites present after #218: git, ripgrep, Node.js, npm, rsync, curl, tar, unzip
+- pi installed after #219 under `/opt/pi` from local pi-mono release tarballs
+- Node runtime for pi installed under `/opt/node-v22.19.0-linux-x64`
 
 ## Declarative files
 
 - `scripts/bootstrap-prereqs.sh` installs the system packages needed before pi itself is installed.
-- `scripts/check.sh` verifies the current worker baseline and pi-worker prerequisites.
+- `scripts/install-pi-release.sh` builds local pi tarballs from `marigold:~/code/pi-mono` and installs them on `aster`.
+- `scripts/check.sh` verifies the current worker baseline, pi-worker prerequisites, and pi CLI install.
 
 ## Role boundaries
 
@@ -58,7 +61,6 @@ No secret should be collected as an artifact or stored in the repo.
 
 Future work is tracked in:
 
-- #219: install pi on `aster` from releases produced by `marigold:~/code/pi-mono/`;
 - #220: sync runtime/config/skills/extensions from `marigold:~/code/agents/` during bootstrap/update, not every launch;
 - #221: define the secrets strategy for pi on `aster`;
 - #222: optionally add pi warm mode;

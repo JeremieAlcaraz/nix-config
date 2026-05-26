@@ -1,0 +1,121 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CTID="${ASTER_CTID:-112}"
+PI_MONO_DIR="${PI_MONO_DIR:-${HOME}/c/pi-mono}"
+RELEASE_DIR="${PI_RELEASE_DIR:-/tmp/pi-local-release-aster}"
+INSTALL_DIR="${ASTER_PI_INSTALL_DIR:-/opt/pi}"
+REMOTE_RELEASE_DIR="${ASTER_PI_REMOTE_RELEASE_DIR:-/tmp/pi-release-aster}"
+CROCUS_STAGING_DIR="${ASTER_PI_CROCUS_STAGING_DIR:-/tmp/pi-release-aster-host}"
+NODE_VERSION="${ASTER_PI_NODE_VERSION:-22.19.0}"
+NODE_PLATFORM="linux-x64"
+NODE_ARCHIVE="node-v${NODE_VERSION}-${NODE_PLATFORM}.tar.xz"
+NODE_DIR="/opt/node-v${NODE_VERSION}-${NODE_PLATFORM}"
+NODE_BIN="${NODE_DIR}/bin"
+
+PACKAGES=(
+  "@earendil-works/pi-ai"
+  "@earendil-works/pi-tui"
+  "@earendil-works/pi-agent-core"
+  "@earendil-works/pi-coding-agent"
+)
+
+log() { printf '[aster-install-pi-release] %s\n' "$*"; }
+
+require_path() {
+  test -e "$1" || { echo "missing: $1" >&2; exit 1; }
+}
+
+json_packages() {
+  printf '%s\n' "${PACKAGES[@]}" | python3 -c 'import json,sys; print(json.dumps([x.strip() for x in sys.stdin if x.strip()]))'
+}
+
+create_install_package_json() {
+  local package_json="$1"
+  PACKAGES_JSON="$(json_packages)" REMOTE_TARBALL_DIR="${REMOTE_RELEASE_DIR}/tarballs" LOCAL_TARBALL_DIR="${TARBALL_DIR}" python3 - "$package_json" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+packages = json.loads(os.environ["PACKAGES_JSON"])
+remote_tarball_dir = os.environ["REMOTE_TARBALL_DIR"]
+local_tarball_dir = Path(os.environ["LOCAL_TARBALL_DIR"])
+files = sorted(p.name for p in local_tarball_dir.glob("*.tgz"))
+dependencies = {}
+overrides = {}
+for package in packages:
+    normalized = package.replace("@", "").replace("/", "-")
+    match = next((name for name in files if name.startswith(normalized + "-")), None)
+    if not match:
+        raise SystemExit(f"missing tarball for {package}; found: {', '.join(files) or '<none>'}")
+    spec = f"file:{remote_tarball_dir}/{match}"
+    dependencies[package] = spec
+    overrides[package] = spec
+out.write_text(json.dumps({"private": True, "dependencies": dependencies, "overrides": overrides}, indent=2) + "\n")
+PY
+}
+
+log "building local pi release tarballs from ${PI_MONO_DIR}"
+require_path "${PI_MONO_DIR}/package.json"
+(
+  cd "${PI_MONO_DIR}"
+  npm run release:local -- --out "${RELEASE_DIR}" --force --skip-check --skip-install --skip-bun-install
+)
+
+TARBALL_DIR="${RELEASE_DIR}/tarballs"
+require_path "${TARBALL_DIR}"
+
+PACKAGE_JSON="$(mktemp)"
+trap 'rm -f "${PACKAGE_JSON}"' EXIT
+create_install_package_json "${PACKAGE_JSON}"
+
+log "checking Proxmox CT ${CTID} is running"
+ssh crocus "pct status ${CTID} | grep -q 'status: running'"
+
+log "copying tarballs to crocus staging then CT ${CTID}:${REMOTE_RELEASE_DIR}"
+ssh crocus "rm -rf ${CROCUS_STAGING_DIR} && mkdir -p ${CROCUS_STAGING_DIR}/tarballs"
+scp "${TARBALL_DIR}"/*.tgz crocus:"${CROCUS_STAGING_DIR}/tarballs/"
+ssh crocus "pct exec ${CTID} -- rm -rf ${REMOTE_RELEASE_DIR} && pct exec ${CTID} -- mkdir -p ${REMOTE_RELEASE_DIR}/tarballs"
+for tarball in "${TARBALL_DIR}"/*.tgz; do
+  require_path "${tarball}"
+  ssh crocus "pct push ${CTID} ${CROCUS_STAGING_DIR}/tarballs/$(basename "${tarball}") ${REMOTE_RELEASE_DIR}/tarballs/$(basename "${tarball}")"
+done
+
+log "ensuring Node.js ${NODE_VERSION} runtime on CT ${CTID}"
+ssh crocus "pct exec ${CTID} -- sh -lc 'set -eu
+if [ ! -x ${NODE_BIN}/node ]; then
+  tmp=\$(mktemp -d)
+  cd \"\$tmp\"
+  curl -fsSLO https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ARCHIVE}
+  tar -xJf ${NODE_ARCHIVE} -C /opt
+  cd /
+  rm -rf \"\$tmp\"
+fi
+${NODE_BIN}/node --version
+PATH=${NODE_BIN}:\$PATH ${NODE_BIN}/npm --version
+'"
+
+log "creating isolated npm install in ${INSTALL_DIR}"
+ssh crocus "pct exec ${CTID} -- rm -rf ${INSTALL_DIR}.new && pct exec ${CTID} -- mkdir -p ${INSTALL_DIR}.new"
+scp "${PACKAGE_JSON}" crocus:"${CROCUS_STAGING_DIR}/package.json"
+ssh crocus "pct push ${CTID} ${CROCUS_STAGING_DIR}/package.json ${INSTALL_DIR}.new/package.json"
+ssh crocus "pct exec ${CTID} -- sh -lc 'set -eu
+cd ${INSTALL_DIR}.new
+PATH=${NODE_BIN}:\$PATH ${NODE_BIN}/npm install --omit=dev --ignore-scripts
+cat > pi <<\"SH\"
+#!/usr/bin/env sh
+exec ${NODE_BIN}/node ${INSTALL_DIR}/node_modules/.bin/pi \"\$@\"
+SH
+chmod +x pi
+${NODE_BIN}/node node_modules/.bin/pi --help >/dev/null 2>&1
+rm -rf ${INSTALL_DIR}.previous
+if [ -e ${INSTALL_DIR} ]; then mv ${INSTALL_DIR} ${INSTALL_DIR}.previous; fi
+mv ${INSTALL_DIR}.new ${INSTALL_DIR}
+'"
+
+log "validating installed pi"
+ssh crocus "pct exec ${CTID} -- sh -lc '${INSTALL_DIR}/pi --help >/dev/null 2>&1 && (${INSTALL_DIR}/pi --version >/dev/null 2>&1 || true)'"
+
+log "OK: pi installed in ${INSTALL_DIR} using Node ${NODE_VERSION}"
