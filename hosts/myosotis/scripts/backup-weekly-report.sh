@@ -50,10 +50,10 @@ human_age() {
   fi
 }
 
-status_icon() {
+ok_icon() {
   case "$1" in
-    0|0.*) printf '✅' ;;
-    1|1.*) printf '❌' ;;
+    1|1.*) printf '✅' ;;
+    0|0.*) printf '❌' ;;
     *) printf '❔' ;;
   esac
 }
@@ -119,7 +119,7 @@ timer_active_json="$(query_vm "${timer_active_query}")"
   jq -r '.data.result[]? | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${timer_active_json}" \
     | sort \
     | while IFS=$'\t' read -r host name value; do
-        printf -- '- %s %s / %s active=%s\n' "$(status_icon "${value}")" "${host}" "${name}" "${value}"
+        printf -- '- %s %s / %s active=%s\n' "$(ok_icon "${value}")" "${host}" "${name}" "${value}"
       done
   echo
 } >> "${REPORT_FILE}"
@@ -145,7 +145,7 @@ up_json="$(query_vm 'up{job="node",host=~"poppy|dandelion|whitelily"}')"
   jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${up_json}" \
     | sort \
     | while IFS=$'\t' read -r host value; do
-        printf -- '- %s %s node_exporter=%s\n' "$(status_icon "${value}")" "${host}" "${value}"
+        printf -- '- %s %s node_exporter=%s\n' "$(ok_icon "${value}")" "${host}" "${value}"
       done
   echo
 } >> "${REPORT_FILE}"
