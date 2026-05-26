@@ -648,6 +648,54 @@ ssh poppy 'systemctl list-units --failed --no-pager | grep -E "backup|restic" ||
 
 ---
 
+## Rapport hebdomadaire backup
+
+| | |
+|---|---|
+| **Service** | `backup-weekly-report.service` |
+| **Timer** | `backup-weekly-report.timer` |
+| **Fréquence** | dimanche 09:00, délai aléatoire 15 min |
+| **Canaux** | email + Telegram |
+| **Host** | `myosotis` |
+
+Le rapport est généré depuis les métriques VictoriaMetrics et l'API Grafana locales. Il résume :
+
+- alertes backup actives ;
+- services backup/prune en `failed` ;
+- timers backup/prune actifs ;
+- dernier déclenchement connu des timers ;
+- disponibilité Node Exporter des hosts backup ;
+- usage disque root des hosts backup.
+
+### Lancer un test sans envoyer
+
+```bash
+ssh myosotis 'backup-weekly-report --stdout'
+```
+
+### Envoyer manuellement le rapport
+
+```bash
+ssh myosotis 'sudo systemctl start backup-weekly-report.service'
+ssh myosotis 'sudo journalctl -u backup-weekly-report.service -n 80 --no-pager'
+```
+
+### Diagnostiquer un échec d'envoi
+
+```bash
+ssh myosotis 'systemctl status backup-weekly-report.service --no-pager'
+ssh myosotis 'sudo journalctl -u backup-weekly-report.service -n 120 --no-pager'
+ssh myosotis 'systemctl list-timers backup-weekly-report.timer --all --no-pager'
+```
+
+Vérifier ensuite les secrets SOPS côté `myosotis` si l'erreur concerne SMTP ou Telegram :
+
+```bash
+ssh myosotis 'sudo test -r /run/secrets/gmail/from && sudo test -r /run/secrets/telegram/bot_token && echo ok'
+```
+
+---
+
 ## Operations courantes
 
 ### Silencer une alerte temporairement

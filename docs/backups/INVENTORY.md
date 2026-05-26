@@ -188,7 +188,8 @@ Configuration actuelle :
 - Policy actuelle : `critical` vers email + Telegram (+ Slack fallback), warning/info vers Slack.
 - Alertes ressources : disque, RAM, CPU, host unreachable, reboot.
 - Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer quotidien trop ancien (>36h).
-- Les alertes backup s'appuient sur `node_systemd_unit_state` et `node_systemd_timer_last_trigger_seconds`.
+- Rapport hebdomadaire `backup-weekly-report.timer` : dimanche 09:00 vers email + Telegram.
+- Les alertes et le rapport backup s'appuient sur `node_systemd_unit_state`, `node_systemd_timer_last_trigger_seconds`, `up` et les métriques disque Node Exporter.
 
 Risque :
 
@@ -196,7 +197,7 @@ Risque :
 
 Actions recommandées :
 
-1. Créer le rapport hebdomadaire email + Telegram.
+1. Surveiller la première exécution automatique du rapport hebdomadaire.
 2. Ajouter ultérieurement une métrique dédiée `restic_snapshots_count` si un suivi quantitatif fin des snapshots devient nécessaire.
 
 ## Checks manuels utiles

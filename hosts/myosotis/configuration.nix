@@ -33,6 +33,12 @@ let
   remoteScrapeTargets = lib.concatMapStrings (host:
     "      - targets: [\"${host}:9100\"]\n        labels:\n          host: \"${host}\"\n"
   ) projectConfig.tailscale.monitoredHosts;
+
+  backupWeeklyReport = pkgs.writeShellApplication {
+    name = "backup-weekly-report";
+    runtimeInputs = with pkgs; [ coreutils curl jq gnused ];
+    text = builtins.readFile ./scripts/backup-weekly-report.sh;
+  };
 in
 {
   imports = [
@@ -715,8 +721,35 @@ in
   };
 
   # ==========================================================================
-  # Tailscale Serve - HTTPS avec certs Tailscale pour Grafana
+  # Rapport hebdomadaire backups (email + Telegram)
   # ==========================================================================
+  systemd.services.backup-weekly-report = {
+    description = "Weekly infra backup report";
+    after = [ "network-online.target" "victoriametrics.service" "grafana.service" ];
+    wants = [ "network-online.target" "victoriametrics.service" "grafana.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+      ExecStart = "${backupWeeklyReport}/bin/backup-weekly-report --send";
+    };
+  };
+
+  systemd.timers.backup-weekly-report = {
+    description = "Weekly infra backup report timer";
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Sun 09:00";
+      RandomizedDelaySec = "15m";
+      Persistent = true;
+      Unit = "backup-weekly-report.service";
+    };
+  };
+
+  environment.systemPackages = [ backupWeeklyReport ];
+
+  # ==========================================================================
+  # Tailscale Serve - HTTPS avec certs Tailscale pour Grafana
+  # ========================================================================== 
   # `tailscale serve` expose Grafana en HTTPS avec des vrais certificats
   # Accessible sur https://host.tailnet.example
   systemd.services.tailscale-serve-grafana = {
