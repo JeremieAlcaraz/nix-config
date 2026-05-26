@@ -17,7 +17,7 @@ Le système de backup Gitea est entièrement automatisé via un module NixOS qui
 **Configuration actuelle** :
 - 📅 **Schedule** : Tous les jours à **2h00 du matin**
 - 💾 **Rétention locale** : 7 backups sur dandelion (`/var/backups/gitea/`)
-- ☁️ **Rétention Google Drive** : 90 jours
+- ☁️ **Rétention Google Drive** : 7 jours
 - 📍 **Emplacement GDrive** : `backups/gitea/`
 
 ---
@@ -131,7 +131,7 @@ services.gitea-backup = {
   enable = true;
   schedule = "*-*-* 03:00:00";  # Changer à 3h du matin
   retentionLocal = 10;          # Garder 10 backups locaux
-  retentionGdrive = 120;        # Garder 120 jours sur GDrive
+  retentionGdrive = 7;          # Garder 7 jours sur GDrive
 };
 ```
 

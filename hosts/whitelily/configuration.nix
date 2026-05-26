@@ -82,8 +82,8 @@
     retentionLocal = 7;
     
     # Nombre de jours de backups à garder sur Google Drive
-    # 30 = supprime automatiquement les backups de plus de 30 jours
-    retentionGdrive = 30;
+    # 7 = supprime automatiquement les backups de plus de 7 jours
+    retentionGdrive = 7;
   };
 
   # Paquets système essentiels

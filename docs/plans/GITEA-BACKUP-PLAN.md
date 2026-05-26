@@ -184,7 +184,7 @@ in {
     
     retentionGdrive = mkOption {
       type = types.int;
-      default = 90;  # Plus long pour Gitea (plus critique)
+      default = 7;   # Politique backup Drive par défaut
     };
   };
   
@@ -232,7 +232,7 @@ imports = [
 services.gitea-backup = {
   enable = true;
   schedule = "*-*-* 02:00:00";  # Tous les jours à 2h
-  retentionGdrive = 90;  # 90 jours sur GDrive
+  retentionGdrive = 7;   # 7 jours sur GDrive
 };
 ```
 
@@ -286,7 +286,7 @@ sudo /var/backups/gitea/gitea_backup_XXXXXX/restore_script.sh
 ## 📝 Notes importantes
 
 - Le backup Gitea est **CRITIQUE** car il contient tous les repos Git
-- La rétention recommandée est **plus longue** que n8n (90 jours vs 30)
+- La rétention Drive recommandée suit désormais la politique par défaut : **7 jours**
 - Le downtime est **acceptable** car les backups sont à 2h du matin
 - Le script de restauration **doit être testé** avant production
 - Les clés SSH du serveur Gitea doivent être sauvegardées pour garder les fingerprints

@@ -15,7 +15,7 @@ Ce document est la source de vérité humaine pour les backups connus dans le re
 
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
-| `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 90 jours | Drive 7 jours | OK, dernier run 2026-05-23 | Drive volumineux : 62.8 GiB |
+| `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | attendu 7 daily | 7 daily | backup OK, prune KO, 47 snapshots | corriger prune |
 | `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | prune dans script dédié | 7 daily centralisé | OK | ajouter au prune central ou documenter l'exception |
@@ -23,7 +23,7 @@ Ce document est la source de vérité humaine pour les backups connus dans le re
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | unité legacy cassée à nettoyer |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | ras |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | partiel : `twenty` KO | corriger avant clôture |
-| `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 30 jours | Drive 7 jours | OK, dernier run 2026-05-23 | réduire Drive, clarifier doublons |
+| `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
 | `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
 | `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
 | `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Slack | n/a | email + Telegram | actif | Telegram absent |
@@ -47,7 +47,7 @@ Configuration actuelle :
 - Log : `/var/log/gitea-backup.log`
 - Destination Drive : `gdrive:gitea`
 - Rétention locale : `retentionLocal = 7`
-- Rétention Drive : `retentionGdrive = 90`
+- Rétention Drive : `retentionGdrive = 7`
 
 Mesures audit initial :
 
@@ -60,13 +60,13 @@ Mesures audit initial :
 
 Risque :
 
-- La rétention Drive 90 jours est coûteuse parce que chaque backup est une archive full.
 - Le disque root de `dandelion` est déjà au seuil d'alerte 80%, mais les backups locaux ne semblent pas être la cause principale.
+- Les anciennes archives Drive restent présentes jusqu'au prochain run déployé du backup, qui exécutera le prune `rclone delete --min-age 7d`.
 
 Action recommandée :
 
-1. Réduire `retentionGdrive` à **7 jours**.
-2. Garder `retentionLocal = 7`.
+1. Déployer la configuration sur `dandelion`.
+2. Vérifier après le prochain run que les objets Drive de plus de 7 jours sont supprimés.
 3. En amélioration future, envisager une migration vers `restic` pour conserver plus d'historique avec déduplication.
 
 ### `poppy` — Restic apps et PBS
@@ -138,7 +138,7 @@ Backup principal `n8n-backup` :
 - Log : `/var/log/n8n-backup.log`
 - Destination Drive : `gdrive:n8n`
 - Rétention locale : `retentionLocal = 7`
-- Rétention Drive : `retentionGdrive = 30`
+- Rétention Drive : `retentionGdrive = 7`
 
 Autres backups déclarés :
 
@@ -155,14 +155,15 @@ Mesures audit initial :
 
 Risque :
 
-- La rétention Drive 30 jours peut être ramenée à 7 jours pour suivre la politique cible.
 - Les trois mécanismes n8n doivent être clarifiés pour distinguer redondance volontaire et doublon inutile.
+- Les anciennes archives Drive restent présentes jusqu'au prochain run déployé du backup, qui exécutera le prune `rclone delete --min-age 7d`.
 
 Actions recommandées :
 
-1. Réduire `retentionGdrive` à **7 jours**.
-2. Documenter le rôle exact de `n8n-backup`, `backup-n8n-data` et `postgresqlBackup`.
-3. Supprimer ou conserver explicitement les doublons après validation restore.
+1. Déployer la configuration sur `whitelily`.
+2. Vérifier après le prochain run que les objets Drive de plus de 7 jours sont supprimés.
+3. Documenter le rôle exact de `n8n-backup`, `backup-n8n-data` et `postgresqlBackup`.
+4. Supprimer ou conserver explicitement les doublons après validation restore.
 
 ### `myosotis` — Monitoring et alerting
 

@@ -225,7 +225,7 @@ in
     enable = true;
     schedule = "*-*-* 02:00:00";  # Tous les jours à 2h du matin
     retentionLocal = 7;  # Garder 7 backups locaux
-    retentionGdrive = 90;  # Garder 90 jours sur Google Drive (plus critique que n8n)
+    retentionGdrive = 7;  # Garder 7 jours sur Google Drive (politique backup par défaut)
   };
 
   # Service systemd pour créer l'utilisateur admin Gitea avec mot de passe depuis sops

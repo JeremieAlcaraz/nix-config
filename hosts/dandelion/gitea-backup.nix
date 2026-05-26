@@ -761,7 +761,7 @@ in {
 
     retentionGdrive = mkOption {
       type = types.int;
-      default = 90;
+      default = 7;
       description = "Nombre de jours de backups à garder sur Google Drive";
     };
   };
