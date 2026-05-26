@@ -4,6 +4,8 @@
 
 Recréer ou réaligner le host admin sans étapes manuelles cachées.
 
+`camellia` est le modèle LXC production déjà aligné avec la convention fleurs : host first-class sous `hosts/camellia/`, parent Proxmox déclaré comme `platform.proxmox_node: crocus`, provider `pve-ct-provider`, et anciens noms conservés dans `legacy_names`.
+
 ## Appliquer l'état déclaré
 
 ```bash
@@ -41,6 +43,8 @@ Ce script est volontairement prudent :
 ```bash
 just camellia-check
 ```
+
+L'inventaire déclaratif est dans `hosts/camellia/inventory.yaml` et doit rester cohérent avec `ops/proxmox/crocus-lxc-inventory.md`.
 
 Résultats attendus :
 

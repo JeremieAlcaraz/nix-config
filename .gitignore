@@ -23,6 +23,7 @@ _factory/
 !hosts/dandelion/act_runner_config.yaml
 # 2.4. On autorise les inventaires déclaratifs non-secrets des hosts
 !hosts/poppy/inventory.yaml
+!hosts/camellia/inventory.yaml
 !hosts/seedling/inventory.yaml
 !hosts/foxglove/inventory.yaml
 !hosts/calendula/inventory.yaml

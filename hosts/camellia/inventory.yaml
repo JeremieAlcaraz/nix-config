@@ -1,0 +1,86 @@
+host: camellia
+legacy_names:
+  - admin-j12zdotcom
+role: j12zdotcom private admin static host
+lifecycle: production
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 114
+  template_id: 106
+  full_clone: true
+resources:
+  cores: 1
+  memory_mb: 1024
+  swap_mb: 2048
+  rootfs_gb: 100
+network:
+  lan_ipv4: 192.0.2.10
+  tailscale:
+    expected_hostname: camellia
+    current_hostname: camellia
+    current_ip: 192.0.2.20
+    magicdns: host.tailnet.example
+    tag: tag:newmachine
+    ssh_user: root
+  dns:
+    zone: jeremiealcaraz.com
+    record: admin
+    fqdn: admin.jeremiealcaraz.com
+    type: A
+upstreams:
+  core:
+    host: mimosa
+    tailscale_ip: 192.0.2.20
+    port: 3000
+runtime:
+  classification: production
+  service_model: static admin frontend with Caddy TLS termination and API proxy to mimosa
+  admin_root: /srv/j12z-admin
+  paths:
+    current_release: /srv/j12z-admin/current
+    releases_dir: /srv/j12z-admin/releases
+    shared_dir: /srv/j12z-admin/shared
+    caddyfile: /etc/caddy/Caddyfile
+    caddy_bin: /usr/local/bin/caddy-custom
+    env_dir: /etc/j12z-admin
+    cloudflare_env: /etc/j12z-admin/cloudflare.env
+    cert_alert_env: /etc/j12z-admin/cert-alert.env
+  listen:
+    - 192.0.2.20:80
+    - 192.0.2.20:443
+    - 127.0.0.1:2019
+  systemd_units:
+    - caddy.service
+    - admin-cert-expiry-check.service
+    - admin-cert-expiry-check.timer
+  secrets_policy:
+    runtime_only:
+      - /etc/j12z-admin/cloudflare.env
+      - /etc/j12z-admin/cert-alert.env
+    repo_examples: []
+    rule: do not commit decrypted runtime secrets
+  declared_files:
+    readme: hosts/camellia/README.md
+    runbook: hosts/camellia/runbook.md
+    caddyfile: hosts/camellia/Caddyfile
+    provision_script: hosts/camellia/scripts/provision.sh
+    apply_script: hosts/camellia/scripts/apply.sh
+    rename_tailscale_script: hosts/camellia/scripts/rename-tailscale.sh
+    check_script: hosts/camellia/scripts/check.sh
+checks:
+  script: hosts/camellia/scripts/check.sh
+  public_base_url: https://admin.jeremiealcaraz.com
+  health_path: /api/health
+  unauth_path: /api/me/wallet
+  expected_http:
+    /: 200
+    /api/health: 200
+    /api/me/wallet: 401
+backup:
+  static_releases:
+    path: /srv/j12z-admin/releases
+    source_of_truth: ~/code/j12zdotcom/dev build artifacts

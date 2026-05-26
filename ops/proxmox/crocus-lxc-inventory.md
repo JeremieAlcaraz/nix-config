@@ -171,6 +171,7 @@ Risque : le process métier semble lancé hors d'une unit systemd dédiée ; il 
   - `caddy.service`
   - `admin-cert-expiry-check.service`
   - `admin-cert-expiry-check.timer`
+- Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
 - Source déclarative existante : `hosts/camellia/`.
 
 Pourquoi il existe : host privé du backoffice `j12zdotcom`, servant le frontend admin et proxifiant `/api/*` vers `mimosa` (`192.0.2.20:3000`).
