@@ -2,7 +2,9 @@
 
 Dernier audit initial : 2026-05-23.
 
-Ce document est la source de vérité humaine pour les backups connus dans le repo `infra`. Il sert à préparer les changements de rétention, les alertes, et le futur rapport hebdomadaire.
+Ce document est la source de vérité humaine pour les backups connus dans le repo `infra`. Il sert à préparer les changements de rétention, les alertes, et le rapport hebdomadaire.
+
+Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie finale et les commandes de restore/smoke test.
 
 ## Politique cible
 
@@ -26,7 +28,7 @@ Ce document est la source de vérité humaine pour les backups connus dans le re
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
 | `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
 | `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
-| `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Telegram (+ Slack fallback) | n/a | email + Telegram | alertes santé backup provisionnées | créer rapport hebdo |
+| `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Telegram (+ Slack fallback) | n/a | email + Telegram | alertes + rapport hebdo provisionnés | surveiller premier run auto |
 
 ## Détails par host
 
@@ -198,7 +200,8 @@ Risque :
 Actions recommandées :
 
 1. Surveiller la première exécution automatique du rapport hebdomadaire.
-2. Ajouter ultérieurement une métrique dédiée `restic_snapshots_count` si un suivi quantitatif fin des snapshots devient nécessaire.
+2. Utiliser `docs/backups/RESTORE-STRATEGY.md` comme point d'entrée restore.
+3. Ajouter ultérieurement une métrique dédiée `restic_snapshots_count` si un suivi quantitatif fin des snapshots devient nécessaire.
 
 ## Checks manuels utiles
 
@@ -235,7 +238,7 @@ ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c .status'
 ssh myosotis 'curl -fsS "http://127.0.0.1:8428/api/v1/query?query=up{host=\"poppy\"}" | jq -c .data.result'
 ```
 
-## Prochaines issues liées
+## Issues liées
 
 - `#211` : réduire les rétentions Google Drive à 7 jours par défaut.
 - `#212` : corriger le prune restic `twenty` sur `poppy`.
@@ -244,3 +247,4 @@ ssh myosotis 'curl -fsS "http://127.0.0.1:8428/api/v1/query?query=up{host=\"popp
 - `#215` : ajouter les alertes de santé backup.
 - `#216` : créer le rapport hebdomadaire email + Telegram.
 - `#217` : documenter la stratégie finale et valider les restores critiques.
+- `#226` : ajouter timer missing + métrique `restic_snapshots_count`.

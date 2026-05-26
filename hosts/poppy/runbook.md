@@ -215,9 +215,21 @@ systemctl status twenty-backup.timer
 ```
 
 ### Restoration
-Voir `hosts/poppy/justfile`:
+Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
 - `just restore-stack app=<memos|moodboard|twenty|vikunja>` (recommande)
+- `just restore-latest-ai app=prompt-lib-img` (prompt-lib-img uniquement)
+
+Validation non destructive :
+```bash
+just --justfile hosts/poppy/justfile snapshots
+```
+
+Smoke complet avec restores réels et redémarrages de services :
+```bash
+just --justfile hosts/poppy/justfile smoke-all
+```
+À lancer uniquement avec accord explicite.
 
 Guide court incident: `hosts/poppy/URGENT_RESTORE.md`
 Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`

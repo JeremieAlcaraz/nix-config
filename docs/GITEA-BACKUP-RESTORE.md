@@ -19,6 +19,8 @@ Le système de backup Gitea est entièrement automatisé via un module NixOS qui
 - 💾 **Rétention locale** : 7 backups sur dandelion (`/var/backups/gitea/`)
 - ☁️ **Rétention Google Drive** : 7 jours
 - 📍 **Emplacement GDrive** : `backups/gitea/`
+- 🚨 **Alerting** : `gitea-backup.service` failed, `gitea-backup.timer` inactif/stale via Grafana (`myosotis`)
+- 📬 **Rapport hebdo** : inclus dans `backup-weekly-report.timer` sur `myosotis`
 
 ---
 
@@ -280,6 +282,27 @@ sudo cat /var/log/gitea-backup.log
 ---
 
 ## 🔄 Section 2 : Restauration Gitea
+
+### Validation non destructive régulière
+
+Avant toute restauration destructive, valider l'état courant :
+
+```bash
+ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
+ssh dandelion 'systemctl list-timers gitea-backup.timer --all --no-pager'
+ssh dandelion 'sudo journalctl -u gitea-backup.service -n 80 --no-pager'
+ssh dandelion 'sudo ls -lh /var/backups/gitea | tail -20'
+```
+
+Si une archive locale est présente, vérifier son hash :
+
+```bash
+ssh dandelion 'cd /var/backups/gitea && sudo sha256sum -c <archive>.tar.gz.sha256'
+```
+
+Le point d'entrée stratégie globale est `docs/backups/RESTORE-STRATEGY.md`.
+
+---
 
 ### Quand restaurer un backup ?
 

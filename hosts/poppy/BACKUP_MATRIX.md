@@ -14,5 +14,24 @@
 ## Notes
 - Dépendance S3/Garage : `memos`, `moodboard`, `twenty` => restore **garage-first** recommandé.
 - `vikunja` peut être restauré sans Garage.
-- Smoke test complet (canary) :
-  - `just --justfile hosts/poppy/justfile smoke-all`
+- Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
+
+## Validation non destructive
+
+Depuis la racine du repo `infra` :
+
+```bash
+just --justfile hosts/poppy/justfile snapshots
+```
+
+Cette commande lit les repos Restic distants et peut rencontrer un rate-limit temporaire Google Drive/rclone. En cas de rate-limit, attendre puis relancer plus tard.
+
+## Smoke restore complet
+
+Commande disponible :
+
+```bash
+just --justfile hosts/poppy/justfile smoke-all
+```
+
+Ne pas lancer sans accord explicite : ce smoke crée des canaries, déclenche des backups, restaure les dernières snapshots et redémarre plusieurs services applicatifs.
