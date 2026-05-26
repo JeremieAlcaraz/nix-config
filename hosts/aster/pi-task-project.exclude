@@ -1,0 +1,14 @@
+# Exclusions for copying project workspaces to aster runs.
+.git/
+.git/**
+node_modules/
+node_modules/**
+.env
+*.env
+.DS_Store
+tmp/
+tmp/**
+.vite/
+.vite/**
+dist/
+dist/**
