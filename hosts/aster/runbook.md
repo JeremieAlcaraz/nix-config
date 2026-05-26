@@ -140,6 +140,7 @@ just aster-task-list
 just aster-task-status <run-id>
 just aster-task-logs <run-id>
 just aster-task-resume <run-id>
+just aster-task-review <run-id>
 just aster-task-collect <run-id>
 just aster-task-clean <run-id>
 ```
@@ -152,6 +153,7 @@ hosts/aster/scripts/pi-task-run.sh list
 hosts/aster/scripts/pi-task-run.sh status <run-id>
 hosts/aster/scripts/pi-task-run.sh logs <run-id>
 hosts/aster/scripts/pi-task-run.sh resume <run-id>
+hosts/aster/scripts/pi-task-run.sh review <run-id>
 hosts/aster/scripts/pi-task-run.sh collect <run-id>
 hosts/aster/scripts/pi-task-run.sh clean <run-id>
 ```
@@ -189,8 +191,9 @@ Do not clean a long run automatically. Use this order:
 
 1. `just aster-task-status <run-id>`
 2. `just aster-task-collect <run-id>`
-3. review `/tmp/aster-runs/<run-id>/`
-4. only then `just aster-task-clean <run-id>`
+3. `just aster-task-review <run-id>`
+4. review `/tmp/aster-runs/<run-id>/`
+5. only then `just aster-task-clean <run-id>`
 
 ## Task lifecycle model
 
