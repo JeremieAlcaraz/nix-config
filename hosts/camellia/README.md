@@ -6,13 +6,15 @@ Il remplace progressivement l'ancien nom technique `admin-j12zdotcom` pour garde
 
 ## Rôle
 
-- CT Proxmox LXC sur `crocus`.
+- CT Proxmox LXC `114` sur `crocus`, provisionné via `pve-ct-provider` depuis le template `seedling` / CT `106`.
+- Lifecycle : `production`.
 - Sert l'application statique admin j12z depuis `/srv/j12z-admin/current`.
 - Termine TLS avec Caddy + DNS challenge Cloudflare.
 - Proxy `/api/*` vers Core sur Mimosa via Tailscale.
 
 ## Source de vérité
 
+- Inventaire host : `hosts/camellia/inventory.yaml`.
 - Host/provisioning/secrets/Caddy/DNS/Tailscale/cert alert : `~/code/infra/hosts/camellia/`.
 - Build et upload des releases statiques admin : `~/code/j12zdotcom/dev` via `just admin-deploy`.
 
