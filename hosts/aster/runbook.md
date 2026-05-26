@@ -139,6 +139,7 @@ Use that id for operations:
 just aster-task-list
 just aster-task-status <run-id>
 just aster-task-logs <run-id>
+just aster-task-resume <run-id>
 just aster-task-collect <run-id>
 just aster-task-clean <run-id>
 ```
@@ -150,6 +151,7 @@ hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-gith
 hosts/aster/scripts/pi-task-run.sh list
 hosts/aster/scripts/pi-task-run.sh status <run-id>
 hosts/aster/scripts/pi-task-run.sh logs <run-id>
+hosts/aster/scripts/pi-task-run.sh resume <run-id>
 hosts/aster/scripts/pi-task-run.sh collect <run-id>
 hosts/aster/scripts/pi-task-run.sh clean <run-id>
 ```
@@ -174,6 +176,21 @@ Collection writes to:
 ```
 
 Allowed collection paths are logs, artifacts, `work/.cache/star-enrichment/{state.json,results.jsonl,errors.jsonl}`, and `work/output/`. The collect command refuses symlinks and scans for obvious secret patterns before transfer.
+
+If a run stops because of quota, reboot, crash, or a transient API failure, resume the same workspace rather than starting from scratch:
+
+```bash
+just aster-task-resume <run-id>
+```
+
+The project worker runs with `--resume`, so entries left in `processing` are reset to `pending` on startup and `.cache/star-enrichment/` remains the durable checkpoint.
+
+Do not clean a long run automatically. Use this order:
+
+1. `just aster-task-status <run-id>`
+2. `just aster-task-collect <run-id>`
+3. review `/tmp/aster-runs/<run-id>/`
+4. only then `just aster-task-clean <run-id>`
 
 ## Task lifecycle model
 

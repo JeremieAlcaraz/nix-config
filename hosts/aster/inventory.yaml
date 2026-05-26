@@ -130,6 +130,7 @@ runtime:
       list: hosts/aster/scripts/pi-task-run.sh list
       status: hosts/aster/scripts/pi-task-run.sh status <run-id>
       logs: hosts/aster/scripts/pi-task-run.sh logs <run-id>
+      resume: hosts/aster/scripts/pi-task-run.sh resume <run-id>
       collect: hosts/aster/scripts/pi-task-run.sh collect <run-id>
       clean: hosts/aster/scripts/pi-task-run.sh clean <run-id>
     collect_policy:

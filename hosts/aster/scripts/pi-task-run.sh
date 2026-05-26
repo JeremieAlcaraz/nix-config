@@ -29,6 +29,7 @@ Usage:
   hosts/aster/scripts/pi-task-run.sh list
   hosts/aster/scripts/pi-task-run.sh status <run-id>
   hosts/aster/scripts/pi-task-run.sh logs <run-id> [--lines N]
+  hosts/aster/scripts/pi-task-run.sh resume <run-id>
   hosts/aster/scripts/pi-task-run.sh collect <run-id> [--dest DIR]
   hosts/aster/scripts/pi-task-run.sh clean <run-id> [--force]
 
@@ -268,6 +269,18 @@ command_logs() {
   pct_sh "set -e; test -f $(shell_quote "${run_dir}/logs/worker.log") && tail -n $(shell_quote "${lines}") $(shell_quote "${run_dir}/logs/worker.log") || echo 'no worker log yet'"
 }
 
+command_resume() {
+  local run_id; run_id="$(require_run_id "${1:-}")"
+  local run_dir="${RUNS_DIR}/${run_id}"
+  local session="aster-${run_id}"
+  pct_sh "set -e
+    test -d $(shell_quote "${run_dir}") || { echo 'run not found: ${run_id}' >&2; exit 2; }
+    test -x $(shell_quote "${run_dir}/run-worker.sh") || { echo 'missing run-worker.sh for ${run_id}' >&2; exit 2; }
+    if tmux has-session -t $(shell_quote "${session}") 2>/dev/null; then echo 'already running: ${run_id}'; exit 0; fi
+    tmux new-session -d -s $(shell_quote "${session}") $(shell_quote "bash ${run_dir}/run-worker.sh")
+    echo 'resumed: ${run_id}'"
+}
+
 command_collect() {
   local run_id; run_id="$(require_run_id "${1:-}")"; shift || true
   local dest="${LOCAL_COLLECT_ROOT}/${run_id}"
@@ -325,6 +338,7 @@ main() {
     list) shift; command_list "$@" ;;
     status) shift; command_status "$@" ;;
     logs) shift; command_logs "$@" ;;
+    resume) shift; command_resume "$@" ;;
     collect) shift; command_collect "$@" ;;
     clean) shift; command_clean "$@" ;;
     -h|--help|help) usage ;;
