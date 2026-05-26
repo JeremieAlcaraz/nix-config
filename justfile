@@ -111,6 +111,16 @@ crocus-proxmox-serve-status:
 crocus-proxmox-serve-off:
 	ssh crocus 'tailscale serve --https=443 off'
 
+# ── aster: remote pi worker ────────────────────────────────────────
+aster-sync:
+	./hosts/aster/scripts/sync-pi-runtime.sh
+
+aster-sync-dry-run:
+	./hosts/aster/scripts/sync-pi-runtime.sh --dry-run
+
+aster-check:
+	./hosts/aster/scripts/check.sh
+
 # ── camellia: private j12z admin CT ─────────────────────────────────
 camellia-provision:
 	./hosts/camellia/scripts/provision.sh
