@@ -9,7 +9,7 @@ ssh crocus 'pct status 112; pct exec 112 -- tailscale status --self'
 hosts/aster/scripts/check.sh
 ```
 
-The check is read-only. It verifies the current worker baseline and pi-worker prerequisites.
+The check is read-only. It verifies the current worker baseline, pi-worker prerequisites, and pi CLI install.
 
 ## Required baseline
 
@@ -27,6 +27,8 @@ The check is read-only. It verifies the current worker baseline and pi-worker pr
 - rsync is installed.
 - curl is installed.
 - tar/unzip are installed.
+- Node `22.19.0` runtime for pi is installed under `/opt/node-v22.19.0-linux-x64`.
+- pi CLI is installed under `/opt/pi` and `/opt/pi/pi --help` works.
 
 ## Bootstrap prerequisites
 
@@ -37,6 +39,25 @@ hosts/aster/scripts/bootstrap-prereqs.sh
 ```
 
 The script is idempotent. It only installs the baseline packages needed before pi itself is installed. It does not install pi, sync `~/code/agents`, configure secrets, rename the host, or add production services.
+
+## Install or update pi release
+
+Run from the infra repo on `marigold`:
+
+```bash
+hosts/aster/scripts/install-pi-release.sh
+```
+
+The script:
+
+1. runs `npm run release:local -- --skip-check --skip-install --skip-bun-install` in `~/code/pi-mono`;
+2. copies the generated package tarballs through `crocus` into CT `112`;
+3. ensures Node `22.19.0` Linux x64 exists under `/opt/node-v22.19.0-linux-x64`;
+4. creates a fresh isolated npm install under `/opt/pi.new`;
+5. validates the CLI;
+6. atomically moves the previous `/opt/pi` to `/opt/pi.previous` and promotes the new install to `/opt/pi`.
+
+Why npm tarballs instead of the Bun binary: `marigold` and `aster` are different platforms, while the isolated npm install can run on `aster` with the Linux Node runtime.
 
 ## Task lifecycle model
 

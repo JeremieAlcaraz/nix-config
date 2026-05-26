@@ -47,8 +47,14 @@ runtime:
     - tar
     - unzip
   pi_installation:
-    status: pending
-    source: marigold:~/code/pi-mono releases
+    status: installed
+    source: marigold:~/code/pi-mono local release tarballs
+    build_command: npm run release:local -- --skip-check --skip-install --skip-bun-install
+    install_dir: /opt/pi
+    executable: /opt/pi/pi
+    node_runtime: /opt/node-v22.19.0-linux-x64
+    previous_install_dir: /opt/pi.previous
+    remote_release_staging: /tmp/pi-release-aster
   runtime_sync:
     status: pending
     source: marigold:~/code/agents
@@ -65,6 +71,7 @@ runtime:
     artifact_rule: never collect secrets as artifacts
   declared_files:
     bootstrap_prereqs: hosts/aster/scripts/bootstrap-prereqs.sh
+    install_pi_release: hosts/aster/scripts/install-pi-release.sh
     check_script: hosts/aster/scripts/check.sh
 checks:
   script: hosts/aster/scripts/check.sh
@@ -82,3 +89,7 @@ checks:
     - curl
     - tar
     - unzip
+  pi:
+    - /opt/node-v22.19.0-linux-x64/bin/node --version
+    - /opt/pi/pi --help
+    - test -d /opt/pi/node_modules/@earendil-works/pi-coding-agent

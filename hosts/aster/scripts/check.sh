@@ -14,7 +14,7 @@ check_tool() {
   local label="$1"
   local command="$2"
   log "checking ${label}"
-  pct_sh "${command} >/dev/null"
+  pct_sh "${command} >/dev/null 2>&1"
 }
 
 log "checking Proxmox CT ${CTID} is running"
@@ -31,5 +31,10 @@ log "checking pi worker prerequisites"
 for tool in git rg node npm rsync curl tar unzip; do
   check_tool "${tool}" "command -v ${tool}"
 done
+
+log "checking pi release install"
+check_tool "Node 22 runtime" "/opt/node-v22.19.0-linux-x64/bin/node --version"
+check_tool "pi CLI" "/opt/pi/pi --help"
+check_tool "pi coding-agent package" "test -d /opt/pi/node_modules/@earendil-works/pi-coding-agent"
 
 log "OK"
