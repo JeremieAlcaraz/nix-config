@@ -11,11 +11,21 @@ platform:
   proxmox_node: crocus
   ctid: 106
   template: true
+  rootfs: local-zfs:basevol-106-disk-0
+  clone_policy:
+    linked_clone: allowed for disposable/test hosts
+    full_clone: preferred for durable service hosts
 resources:
   cores: 2
   memory_mb: 2048
   swap_mb: 2048
   rootfs_gb: 100
+lxc:
+  unprivileged: true
+  features:
+    nesting: true
+  devices:
+    - /dev/net/tun
 network:
   bridge: vmbr0
   ip: dhcp
@@ -27,8 +37,20 @@ network:
 runtime:
   sensitive_paths:
     - /etc/tailscale-template/authkey
+  identity_reset_expected:
+    - /etc/machine-id
+    - ssh host keys
+    - tailscale node identity
   systemd_units:
     - tailscale-template-autojoin.service
     - ssh-hostkeys-firstboot.service
   notes:
     - Contains reusable Tailscale auto-join material; never commit or print auth key values.
+    - Keep stopped and marked as Proxmox template outside explicit maintenance windows.
+checks:
+  read_only_status: ssh crocus 'pct status 106; pct config 106'
+  clone_validation:
+    - hostname is unique and matches the target flower name
+    - tailscale status --self reports the clone identity
+    - tailscale ssh root@<clone> works
+    - machine-id and SSH host keys are clone-specific
