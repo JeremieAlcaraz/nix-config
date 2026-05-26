@@ -21,6 +21,25 @@ Voir le guide complet: [`../docs/MIMOSA_WEBSERVER_SETUP.md`](../docs/MIMOSA_WEBS
 
 Ce script construit toutes les configurations (mimosa, whitelily, dandelion, rhizanthella) et les rend disponibles via le cache binaire de magnolia. Les déploiements ultérieurs seront beaucoup plus rapides !
 
+## Garde-fou d'identité host
+
+Les hosts NixOS gérés incluent un garde-fou d'activation : un `nixos-rebuild switch`, `test` ou `boot` local échoue si la configuration demandée ne correspond pas au hostname runtime.
+
+Exemple refusé sur `magnolia` :
+
+```bash
+sudo nixos-rebuild switch --flake .#myosotis
+```
+
+Pour déployer un autre host depuis `magnolia`, utiliser le workflow remote existant :
+
+```bash
+./scripts/deploy-all.sh
+# ou SSH sur le host cible puis : sudo nixos-rebuild switch --flake .#$(hostname)
+```
+
+Les builds non destructifs d'autres hosts restent autorisés, donc `rebuild-all.sh` / alias `ra` peut continuer à construire les configurations distantes avant de switcher uniquement `magnolia`.
+
 ### Déployer le site j12zdotcom
 
 ```bash
