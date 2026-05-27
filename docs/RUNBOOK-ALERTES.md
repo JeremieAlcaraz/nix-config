@@ -580,7 +580,7 @@ Investiguer avec les logs et envisager un remplacement.
 
 ---
 
-## Alertes backups : service failed, timer inactive, timer stale, timer missing, snapshots high, scrape failed
+## Alertes backups : service failed, timer inactive, timer stale, timer missing, snapshots high, scrape failed, collector stale
 
 | | |
 |---|---|
@@ -588,7 +588,7 @@ Investiguer avec les logs et envisager un remplacement.
 | **Hosts couverts** | `poppy`, `dandelion`, `whitelily` |
 | **Mécanisme** | métriques `node_systemd_*` + `restic_snapshots_count` via Node Exporter |
 | **Seuil stale** | dernier déclenchement timer > 36h |
-| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, ou collecte snapshots en échec |
+| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, collecte snapshots en échec, ou dernier run collecteur > 36h |
 
 ### Symptomes
 
@@ -598,6 +598,7 @@ Investiguer avec les logs et envisager un remplacement.
 - Alerte : "Expected backup timer missing from metrics"
 - Alerte : "Restic snapshots count too high"
 - Alerte : "Restic snapshots scrape failed"
+- Alerte : "Restic snapshots collector stale"
 - Un backup quotidien ou un prune Restic n'est plus exécuté correctement.
 
 ### Diagnostic rapide
@@ -651,9 +652,9 @@ ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count
    ssh <host> 'sudo systemctl start <unit>.service'
    ```
 4. Si l'alerte concerne `restic_snapshots_count`, vérifier le prune central puis le nombre de snapshots par repo.
-5. Si l'alerte concerne `restic_snapshots_scrape_success`, vérifier `restic-snapshots-metrics.service` et les erreurs rclone/restic dans `/var/log/restic-snapshots-metrics.log`.
+5. Si l'alerte concerne `restic_snapshots_scrape_success` ou `restic_snapshots_metrics_last_run_seconds`, vérifier `restic-snapshots-metrics.service` et les erreurs rclone/restic dans `/var/log/restic-snapshots-metrics.log`.
 6. Pour Poppy, garder le flux déclaré : modifier ce repo puis utiliser `just poppy-dry-run` / `just poppy-apply` si un fichier systemd/script doit changer.
-7. Vérifier que le timer redevient actif, que `restic_snapshots_count` est revenu sous le seuil, que `restic_snapshots_scrape_success` vaut `1`, et que l'alerte se résout.
+7. Vérifier que le timer redevient actif, que `restic_snapshots_count` est revenu sous le seuil, que `restic_snapshots_scrape_success` vaut `1`, que `restic_snapshots_metrics_last_run_seconds` est récent, et que l'alerte se résout.
 
 ---
 

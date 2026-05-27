@@ -678,7 +678,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -861,6 +861,55 @@ in
             annotations = {
               summary = "Collecte snapshots Restic échouée pour {{ $labels.repo }} sur Poppy";
               description = "Le collecteur Restic snapshots n'arrive plus à lire le repo {{ $labels.repo }}.";
+            };
+          }
+          # 12. Collecte snapshots Restic trop ancienne (critical → email + telegram)
+          {
+            uid = "restic-snapshots-collector-stale";
+            title = "Restic snapshots collector stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''time() - restic_snapshots_metrics_last_run_seconds{host="poppy"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 129600 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "Alerting";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Collecte snapshots Restic trop ancienne sur Poppy";
+              description = "Le collecteur Restic snapshots n'a pas tourné depuis {{ $values.B }} secondes (> 36h).";
             };
           }
         ];
