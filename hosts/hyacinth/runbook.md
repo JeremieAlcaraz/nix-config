@@ -50,6 +50,53 @@ Expected:
 - a `hermes_cli.main gateway run --replace` process is present;
 - journald logs are readable.
 
+## Back up live runtime state
+
+Run from `marigold` in the infra repo. The backup source is the live CT runtime under `/root/c/agents/harness/hermes`, not marigold's local Hermes checkout.
+
+```bash
+just hyacinth-backup-dry-run
+just hyacinth-backup
+just hyacinth-backup-check
+just hyacinth-restore-smoke
+```
+
+Default repository:
+
+```txt
+rclone:gdrive_backup:hermes-hyacinth-runtime
+```
+
+Default password file:
+
+```txt
+~/code/agents/harness/hermes/.restic-password
+```
+
+Override with:
+
+```bash
+export HYACINTH_RESTIC_REPOSITORY='rclone:gdrive_backup:hermes-hyacinth-runtime'
+export HYACINTH_RESTIC_PASSWORD_FILE='/path/to/restic-password'
+```
+
+Backed up runtime state:
+
+- `state.db` via a consistent SQLite snapshot created inside the CT;
+- `memories/`;
+- `sessions/`;
+- `cron/`;
+- `.env`, `auth.json`, `config.yaml`, `SOUL.md`;
+- gateway/channel/platform metadata when present.
+
+The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
+
+Retention is not applied by default. To apply the declared retention policy after a backup:
+
+```bash
+HYACINTH_RESTIC_FORGET=1 just hyacinth-backup
+```
+
 ## Logs
 
 ```bash

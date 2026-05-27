@@ -55,6 +55,18 @@ just hyacinth-sync-dry-run
 
 # Check CT, Tailscale, service and process
 just hyacinth-check
+
+# Preview live runtime backup sources without creating a Restic snapshot
+just hyacinth-backup-dry-run
+
+# Back up live Hermes runtime state from the CT to Restic
+just hyacinth-backup
+
+# List live runtime Restic snapshots
+just hyacinth-backup-check
+
+# Restore latest snapshot to a temporary directory and verify key files/state.db
+just hyacinth-restore-smoke
 ```
 
 ## Hermes runtime auth/model notes
@@ -69,6 +81,14 @@ so gateway auth/config comes from the synced Hermes harness, not `/root/.hermes`
 Keep auxiliary tasks on Codex while MiniMax is inactive by setting `auxiliary.*.provider` to `openai-codex` with an empty model in the runtime `config.yaml`; Hermes will use its Codex auxiliary default. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax`.
 
 Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` after migration from the previous `/root/.local/state/hermes-harness` runtime and is excluded from marigold syncs.
+
+Live runtime backups are created from the CT, not from marigold's local Hermes checkout. The default Restic repository is:
+
+```txt
+rclone:gdrive_backup:hermes-hyacinth-runtime
+```
+
+The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
 
 ## Safety
 

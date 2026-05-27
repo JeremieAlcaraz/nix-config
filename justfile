@@ -174,6 +174,18 @@ hyacinth-apply:
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 
+hyacinth-backup-dry-run:
+	./hosts/hyacinth/scripts/backup-state.sh --dry-run
+
+hyacinth-backup:
+	./hosts/hyacinth/scripts/backup-state.sh
+
+hyacinth-backup-check:
+	./hosts/hyacinth/scripts/check-backup.sh
+
+hyacinth-restore-smoke:
+	./hosts/hyacinth/scripts/restore-smoke.sh
+
 # ── camellia: private j12z admin CT ─────────────────────────────────
 camellia-provision:
 	./hosts/camellia/scripts/provision.sh
