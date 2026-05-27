@@ -199,15 +199,15 @@ Configuration actuelle :
 - Grafana provisionne les contact points : `email`, `telegram` et `slack`.
 - Policy actuelle : `critical` vers email + Telegram (+ Slack fallback), warning/info vers Slack.
 - Alertes ressources : disque, RAM, CPU, host unreachable, reboot.
-- Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer attendu absent des métriques, timer quotidien trop ancien (>36h), repo Restic avec plus de 8 snapshots.
+- Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer attendu absent des métriques, timer quotidien trop ancien (>36h), repo Restic avec plus de 8 snapshots, collecte snapshots Restic en échec.
 - Rapport hebdomadaire `backup-weekly-report.timer` : dimanche 09:00 vers email + Telegram.
-- Les alertes et le rapport backup s'appuient sur `node_systemd_unit_state`, `node_systemd_timer_last_trigger_seconds`, `restic_snapshots_count`, `up` et les métriques disque Node Exporter.
+- Les alertes et le rapport backup s'appuient sur `node_systemd_unit_state`, `node_systemd_timer_last_trigger_seconds`, `restic_snapshots_count`, `restic_snapshots_scrape_success`, `up` et les métriques disque Node Exporter.
 
 Actions recommandées :
 
 1. Surveiller la première exécution automatique du rapport hebdomadaire.
 2. Utiliser `docs/backups/RESTORE-STRATEGY.md` comme point d'entrée restore.
-3. Vérifier que `restic_snapshots_count` reste à 7 snapshots par repo après les runs quotidiens Poppy.
+3. Vérifier que `restic_snapshots_count` reste à 7 snapshots par repo et que `restic_snapshots_scrape_success` reste à `1` après les runs quotidiens Poppy.
 
 ## Checks manuels utiles
 
@@ -227,7 +227,7 @@ just --justfile hosts/poppy/justfile snapshots
 ssh poppy 'systemctl list-timers --all | grep restic'
 ssh poppy 'journalctl -u restic-prune.service -n 80 --no-pager'
 ssh poppy 'journalctl -u restic-snapshots-metrics.service -n 80 --no-pager'
-ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count || true'
+ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep -E "restic_snapshots_count|restic_snapshots_scrape_success" || true'
 ssh poppy 'systemctl --failed --no-pager'
 ```
 

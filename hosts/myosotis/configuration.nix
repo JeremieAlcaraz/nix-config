@@ -580,7 +580,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|prompt-lib-img-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service|moodboard-restic-backup.service|restic-prune.service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|prompt-lib-img-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service|moodboard-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -629,7 +629,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -678,7 +678,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -728,7 +728,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="prompt-lib-img-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="vikunja-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="moodboard-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"})'';
+                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="prompt-lib-img-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="vikunja-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="moodboard-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"})'';
                   instant = true;
                   refId = "A";
                 };
@@ -812,6 +812,55 @@ in
             annotations = {
               summary = "Trop de snapshots Restic pour {{ $labels.repo }} sur Poppy";
               description = "Le repo {{ $labels.repo }} expose {{ $values.B }} snapshots (> 8). Vérifier le prune Restic.";
+            };
+          }
+          # 11. Collecte snapshots Restic en échec (critical → email + telegram)
+          {
+            uid = "restic-snapshots-scrape-failed";
+            title = "Restic snapshots scrape failed";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "lt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Collecte snapshots Restic échouée pour {{ $labels.repo }} sur Poppy";
+              description = "Le collecteur Restic snapshots n'arrive plus à lire le repo {{ $labels.repo }}.";
             };
           }
         ];
