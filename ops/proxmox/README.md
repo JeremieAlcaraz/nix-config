@@ -6,6 +6,20 @@ Inventaires transverses :
 
 - [`crocus-lxc-inventory.md`](./crocus-lxc-inventory.md) — état observé des conteneurs LXC hébergés par `crocus`, mapping vers noms de fleurs et lifecycle.
 
+Validation globale read-only avant opérations risquées, notamment avant un rename CT/Tailscale :
+
+```bash
+just crocus-lxc-check
+```
+
+Validation profonde optionnelle, qui appelle aussi les checks propres à chaque host quand ils existent :
+
+```bash
+just crocus-lxc-check-deep
+```
+
+Le check global ne renomme rien et n'exécute aucune commande Tailscale de reset/re-auth. Les divergences attendues avant migration sont remontées comme notes `rename pending`.
+
 ## Convention LXC — hosts first-class et noms de fleurs
 
 Les conteneurs LXC long-lived doivent être traités comme des hosts first-class du repo, même s'ils s'exécutent sous un hyperviseur Proxmox comme `crocus`.

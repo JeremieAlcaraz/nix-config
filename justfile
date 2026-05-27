@@ -158,6 +158,13 @@ clover-apply:
 clover-check:
 	./hosts/clover/scripts/check.sh
 
+# ── crocus LXC fleet validation ────────────────────────────────────
+crocus-lxc-check:
+	./ops/proxmox/check-crocus-lxc.sh
+
+crocus-lxc-check-deep:
+	./ops/proxmox/check-crocus-lxc.sh --host-checks
+
 # ── hyacinth: Hermes gateway runner CT ─────────────────────────────
 hyacinth-provision:
 	./hosts/hyacinth/scripts/provision.sh
