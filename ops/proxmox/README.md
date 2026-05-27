@@ -20,6 +20,22 @@ just crocus-lxc-check-deep
 
 Le check global ne renomme rien et n'exécute aucune commande Tailscale de reset/re-auth. Les divergences attendues avant migration sont remontées comme notes `rename pending`.
 
+Flow de rename prudent pour #207 :
+
+```bash
+# Plan global, aucune mutation
+just crocus-lxc-rename-plan
+
+# Procédure détaillée pour un host, avec préchecks, snapshot, post-checks et rollback
+just crocus-lxc-rename-dry-run aster
+
+# Application ciblée Proxmox + hostname OS uniquement, jamais Tailscale
+# Requiert une confirmation exacte old->new et un seul host.
+just crocus-lxc-rename-apply aster 'ai-lxc->aster'
+```
+
+Le script `ops/proxmox/rename-crocus-lxc.sh` refuse les applications batch implicites. Il ne lance aucune commande Tailscale de mutation : le rename du node Tailscale reste une étape séparée et explicite via l'UI/API/admin workflow approuvé, après validation des services.
+
 ## Convention LXC — hosts first-class et noms de fleurs
 
 Les conteneurs LXC long-lived doivent être traités comme des hosts first-class du repo, même s'ils s'exécutent sous un hyperviseur Proxmox comme `crocus`.
