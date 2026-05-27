@@ -20,7 +20,7 @@ network:
   lan_ipv4: 192.0.2.10
   tailscale:
     expected_hostname: calendula
-    current_hostname: reminderd
+    current_hostname: calendula
     current_ip: 192.0.2.20
     magicdns: host.tailnet.example
 runtime:

@@ -9,8 +9,8 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | CTID | Nom actuel | Nom cible proposé | État | Lifecycle | Rôle | Pourquoi il existe |
 |---:|---|---|---|---|---|---|
 | 106 | `debian-ct-template-tailscale-ready` | `seedling` | stopped, template | `template` | Template Debian LXC Tailscale-ready | Base sensible pour créer rapidement des clones LXC avec SSH, Tailscale et `/dev/net/tun`. |
-| 109 | `surrealdb-poc` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
-| 110 | `reminderd` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
+| 109 | `foxglove` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
+| 110 | `calendula` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `ai-lxc` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
 | 113 | `hermes-runner` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
 | 114 | `camellia` | `camellia` | running | `production` | Backoffice privé j12z | Sert `admin.jeremiealcaraz.com` et proxy `/api/*` vers `mimosa`. Déjà aligné avec la convention fleurs. |
@@ -67,7 +67,7 @@ Notes :
 - Le CT contient un mécanisme d'auto-join Tailscale ; toute documentation ou sauvegarde doit éviter d'exposer l'auth key.
 - Les clones observés 112 et 113 utilisent un rootfs issu de `basevol-106-disk-0`.
 
-### CT 109 — `surrealdb-poc` → `foxglove`
+### CT 109 — `foxglove`
 
 - État : `stopped`.
 - Lifecycle cible : `poc` ou `archive-candidate`, à décider.
@@ -81,7 +81,7 @@ Notes :
 
 Pourquoi il existe : PoC SurrealDB créé pour expérimentation. Comme il est arrêté, son statut doit être clarifié : garder et déclarativiser, exporter puis supprimer, ou marquer comme archive explicite.
 
-### CT 110 — `reminderd` → `calendula`
+### CT 110 — `calendula`
 
 - État : `running`.
 - Lifecycle cible : `production`.
@@ -212,8 +212,8 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | CTID | Host actuel | LAN IPv4 | Tailscale IPv4 | MagicDNS actuel | Endpoint métier |
 |---:|---|---|---|---|---|
 | 106 | `debian-ct-template-tailscale-ready` | DHCP, arrêté | n/a | n/a | n/a |
-| 109 | `surrealdb-poc` | DHCP, arrêté | n/a | n/a | SurrealDB `:8000` si relancé |
-| 110 | `reminderd` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | HTTP `:8787` |
+| 109 | `foxglove` | DHCP, arrêté | n/a | n/a | SurrealDB `:8000` si relancé |
+| 110 | `calendula` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | HTTP `:8787` |
 | 112 | `ai-lxc` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | aucun service métier observé |
 | 113 | `hermes-runner` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
 | 114 | `camellia` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://admin.jeremiealcaraz.com` |
