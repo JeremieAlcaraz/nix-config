@@ -24,7 +24,8 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | ras |
-| `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | partiel : `twenty` KO | corriger avant clôture |
+| `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
+| `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 6 repos Poppy exposés | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
 | `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
 | `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
@@ -99,6 +100,15 @@ Prune central :
 - Planning : `*-*-* 03:30:00`
 - Script : `hosts/poppy/scripts/restic/restic-prune.sh`
 - Règle : `--keep-daily 7 --prune`
+
+Métrique snapshots :
+
+- Service : `restic-snapshots-metrics.service`
+- Timer : `restic-snapshots-metrics.timer`
+- Planning : `*-*-* 04:45:00` avec délai aléatoire 10 min, après la fenêtre de prune.
+- Script : `hosts/poppy/scripts/restic/restic-snapshots-metrics.sh`
+- Exposition : Node Exporter textfile collector, métrique `restic_snapshots_count{host="poppy",repo="..."}`.
+- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `memos`, `vikunja`, `moodboard`.
 
 Mesures audit initial :
 
@@ -189,19 +199,15 @@ Configuration actuelle :
 - Grafana provisionne les contact points : `email`, `telegram` et `slack`.
 - Policy actuelle : `critical` vers email + Telegram (+ Slack fallback), warning/info vers Slack.
 - Alertes ressources : disque, RAM, CPU, host unreachable, reboot.
-- Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer quotidien trop ancien (>36h).
+- Alertes santé backup provisionnées : service backup/prune `failed`, timer backup/prune inactif, timer attendu absent des métriques, timer quotidien trop ancien (>36h), repo Restic avec plus de 8 snapshots.
 - Rapport hebdomadaire `backup-weekly-report.timer` : dimanche 09:00 vers email + Telegram.
-- Les alertes et le rapport backup s'appuient sur `node_systemd_unit_state`, `node_systemd_timer_last_trigger_seconds`, `up` et les métriques disque Node Exporter.
-
-Risque :
-
-- Le nombre exact de snapshots Restic n'est pas encore exposé comme métrique dédiée ; les alertes couvrent l'échec du prune et les timers stale, qui sont les signaux opérationnels principaux.
+- Les alertes et le rapport backup s'appuient sur `node_systemd_unit_state`, `node_systemd_timer_last_trigger_seconds`, `restic_snapshots_count`, `up` et les métriques disque Node Exporter.
 
 Actions recommandées :
 
 1. Surveiller la première exécution automatique du rapport hebdomadaire.
 2. Utiliser `docs/backups/RESTORE-STRATEGY.md` comme point d'entrée restore.
-3. Ajouter ultérieurement une métrique dédiée `restic_snapshots_count` si un suivi quantitatif fin des snapshots devient nécessaire.
+3. Vérifier que `restic_snapshots_count` reste à 7 snapshots par repo après les runs quotidiens Poppy.
 
 ## Checks manuels utiles
 
@@ -220,6 +226,8 @@ ssh dandelion 'df -h / /var/backups/gitea'
 just --justfile hosts/poppy/justfile snapshots
 ssh poppy 'systemctl list-timers --all | grep restic'
 ssh poppy 'journalctl -u restic-prune.service -n 80 --no-pager'
+ssh poppy 'journalctl -u restic-snapshots-metrics.service -n 80 --no-pager'
+ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count || true'
 ssh poppy 'systemctl --failed --no-pager'
 ```
 
@@ -236,6 +244,7 @@ ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgres
 ```bash
 ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c .status'
 ssh myosotis 'curl -fsS "http://127.0.0.1:8428/api/v1/query?query=up{host=\"poppy\"}" | jq -c .data.result'
+ssh myosotis 'curl -G -fsS http://127.0.0.1:8428/api/v1/query --data-urlencode "query=restic_snapshots_count{host=\"poppy\"}" | jq -c .data.result'
 ```
 
 ## Issues liées

@@ -14,6 +14,7 @@
 ## Notes
 - Dépendance S3/Garage : `memos`, `moodboard`, `twenty` => restore **garage-first** recommandé.
 - `vikunja` peut être restauré sans Garage.
+- `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
 - Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
 
 ## Validation non destructive

@@ -580,20 +580,23 @@ Investiguer avec les logs et envisager un remplacement.
 
 ---
 
-## Alertes backups : service failed, timer inactive, timer stale
+## Alertes backups : service failed, timer inactive, timer stale, timer missing, snapshots high
 
 | | |
 |---|---|
 | **Severite** | critical (email + Telegram) |
 | **Hosts couverts** | `poppy`, `dandelion`, `whitelily` |
-| **Mécanisme** | métriques `node_systemd_*` via Node Exporter |
+| **Mécanisme** | métriques `node_systemd_*` + `restic_snapshots_count` via Node Exporter |
 | **Seuil stale** | dernier déclenchement timer > 36h |
+| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy |
 
 ### Symptomes
 
 - Alerte : "Backup or prune service failed"
 - Alerte : "Backup or prune timer inactive"
 - Alerte : "Backup or prune timer stale"
+- Alerte : "Expected backup timer missing from metrics"
+- Alerte : "Restic snapshots count too high"
 - Un backup quotidien ou un prune Restic n'est plus exécuté correctement.
 
 ### Diagnostic rapide
@@ -623,8 +626,11 @@ ssh whitelily 'journalctl -u backup-n8n-data.service -n 120 --no-pager'
 
 # poppy / Restic apps
 ssh poppy 'systemctl status restic-prune.timer restic-prune.service --no-pager'
+ssh poppy 'systemctl status restic-snapshots-metrics.timer restic-snapshots-metrics.service --no-pager'
 ssh poppy 'journalctl -u restic-prune.service -n 120 --no-pager'
+ssh poppy 'journalctl -u restic-snapshots-metrics.service -n 120 --no-pager'
 ssh poppy 'systemctl list-units --failed --no-pager | grep -E "backup|restic" || true'
+ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count || true'
 ```
 
 ### Causes frequentes
@@ -643,8 +649,9 @@ ssh poppy 'systemctl list-units --failed --no-pager | grep -E "backup|restic" ||
    ```bash
    ssh <host> 'sudo systemctl start <unit>.service'
    ```
-4. Pour Poppy, garder le flux déclaré : modifier ce repo puis utiliser `just poppy-dry-run` / `just poppy-apply` si un fichier systemd/script doit changer.
-5. Vérifier que le timer redevient actif et que l'alerte se résout.
+4. Si l'alerte concerne `restic_snapshots_count`, vérifier le prune central puis le nombre de snapshots par repo.
+5. Pour Poppy, garder le flux déclaré : modifier ce repo puis utiliser `just poppy-dry-run` / `just poppy-apply` si un fichier systemd/script doit changer.
+6. Vérifier que le timer redevient actif, que `restic_snapshots_count` est revenu sous le seuil, et que l'alerte se résout.
 
 ---
 

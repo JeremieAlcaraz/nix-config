@@ -1,0 +1,10 @@
+[Unit]
+Description=Export Restic snapshot counts for Node Exporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /root/apps/restic/restic-snapshots-metrics.sh
+StandardOutput=journal
+StandardError=journal

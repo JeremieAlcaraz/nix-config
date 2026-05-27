@@ -715,6 +715,105 @@ in
               description = "Timer {{ $labels.name }} non déclenché depuis {{ $values.B }} secondes (> 36h).";
             };
           }
+
+          # 9. Timer backup attendu absent des métriques (critical → email + telegram)
+          {
+            uid = "backup-timer-missing";
+            title = "Expected backup timer missing from metrics";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="prompt-lib-img-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="vikunja-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="moodboard-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"})'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "5m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Timer backup attendu absent des métriques sur {{ $labels.host }}";
+              description = "Le timer attendu {{ $labels.name }} n'est plus exposé par Node Exporter.";
+            };
+          }
+          # 10. Trop de snapshots Restic sur Poppy (critical → email + telegram)
+          {
+            uid = "restic-snapshots-count-high";
+            title = "Restic snapshots count too high";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 8 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "30m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Trop de snapshots Restic pour {{ $labels.repo }} sur Poppy";
+              description = "Le repo {{ $labels.repo }} expose {{ $values.B }} snapshots (> 8). Vérifier le prune Restic.";
+            };
+          }
         ];
       }];
     };

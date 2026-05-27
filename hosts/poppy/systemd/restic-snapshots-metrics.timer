@@ -1,0 +1,11 @@
+[Unit]
+Description=Export Restic snapshot counts daily after prune
+
+[Timer]
+OnCalendar=*-*-* 04:45:00
+Persistent=true
+RandomizedDelaySec=10m
+Unit=restic-snapshots-metrics.service
+
+[Install]
+WantedBy=timers.target
