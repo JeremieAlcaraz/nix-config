@@ -16,6 +16,7 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 ### Infrastructure
 
 - Backup PBS : datastore `capsule` → sync quotidien vers Google Drive (`gdrive_capsule`)
+- Stockage actuel : `/backup-disk` sur root `ext4`; aucun pool ZFS attendu
 - Monitoring : `prometheus-node-exporter` (`:9100`) scraped depuis `myosotis`
 - Runtime : `podman` / `podman-compose` (memos, vikunja, moodboard, prompt-lib-img)
 

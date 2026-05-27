@@ -161,6 +161,9 @@ ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && ech
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && echo '[OK] prompt-lib-img podman running' || echo '[WARN] prompt-lib-img not in podman'"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer active'"
+ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
+ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
+ssh "${SSH_HOST}" "if systemctl is-enabled zfs-import-cache.service >/dev/null 2>&1; then echo '[ERROR] zfs-import-cache.service still enabled'; exit 1; else echo '[OK] zfs-import-cache.service disabled or masked'; fi"
 
 # Check memos S3 storage status
 MEMOS_STORAGE_TYPE=$(ssh "${SSH_HOST}" "sqlite3 /root/apps/memos/data/memos_prod.db 'SELECT json_extract(value,'\''$.storageType'\'''') FROM system_setting WHERE name = '\''STORAGE'\'';' 2>/dev/null || echo ''")

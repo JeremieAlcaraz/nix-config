@@ -29,6 +29,23 @@
    - `systemctl is-active prometheus-node-exporter`
    - `curl -fsS http://127.0.0.1:9100/metrics | head`
 
+## Bruit systemd/ZFS
+
+Poppy n'utilise actuellement pas ZFS pour PBS : le datastore `capsule` pointe vers `/backup-disk`, monté sur le filesystem root `ext4`.
+
+Le flux `just poppy-apply` vérifie donc l'absence de pools ZFS et, si aucun pool n'existe, désactive les unités ZFS inutiles qui tiraient `systemd-udev-settle.service` en failed au boot. Le service `zfs-import-cache.service` est aussi masqué pour éviter que le bruit revienne.
+
+Validation :
+
+```bash
+ssh poppy 'zpool status || true'
+ssh poppy 'zfs list || true'
+ssh poppy 'df -hT / /backup-disk'
+ssh poppy 'systemctl --failed --no-pager'
+```
+
+Si un pool ZFS est ajouté un jour sur Poppy, il faudra d'abord retirer ce nettoyage du flux déclaratif puis démasquer/réactiver les unités ZFS nécessaires.
+
 ## Monitoring Node Exporter (poppy)
 
 Etat cible:

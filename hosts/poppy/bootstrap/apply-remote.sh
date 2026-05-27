@@ -262,6 +262,37 @@ ensure_pkg_installed() {
   DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkg}"
 }
 
+cleanup_unused_zfs_units() {
+  local units=(
+    zfs-import-cache.service
+    zfs-mount.service
+    zfs-share.service
+    zfs-volume-wait.service
+    zfs-zed.service
+    zfs-import.target
+    zfs-volumes.target
+    zfs.target
+  )
+
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    echo "[DRY-RUN] would check for ZFS pools and disable unused ZFS units if none exist"
+    echo "[DRY-RUN] would run when no pools: systemctl disable --now ${units[*]}"
+    echo "[DRY-RUN] would run when no pools: systemctl mask zfs-import-cache.service"
+    echo "[DRY-RUN] would run when no pools: systemctl reset-failed systemd-udev-settle.service zfs-import-cache.service"
+    return 0
+  fi
+
+  if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then
+    echo "[INFO] ZFS pools detected; leaving ZFS units enabled"
+    return 0
+  fi
+
+  echo "[INFO] No ZFS pool detected; disabling unused ZFS units"
+  systemctl disable --now "${units[@]}" >/dev/null 2>&1 || true
+  systemctl mask zfs-import-cache.service >/dev/null 2>&1 || true
+  systemctl reset-failed systemd-udev-settle.service zfs-import-cache.service >/dev/null 2>&1 || true
+}
+
 # Validate stage files
 for f in \
   "${RCLONE_CONF_STAGE}" "${SYNC_SCRIPT_STAGE}" "${CRON_LINE_STAGE}" \
@@ -538,6 +569,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl disable --now backup-moodboard.timer"
   echo "[DRY-RUN] would run: systemctl disable --now vikunja-backup.timer"
   echo "[DRY-RUN] would run: systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer backup-moodboard.timer vikunja-backup.timer"
+  cleanup_unused_zfs_units
   echo "[DRY-RUN] would run: systemctl enable --now twenty.service"
   echo "[DRY-RUN] would run: systemctl enable --now memos-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja-restic-backup.timer"
@@ -566,6 +598,7 @@ else
   systemctl disable --now backup-moodboard.timer >/dev/null 2>&1 || true
   systemctl disable --now vikunja-backup.timer >/dev/null 2>&1 || true
   systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer backup-moodboard.timer vikunja-backup.timer >/dev/null 2>&1 || true
+  cleanup_unused_zfs_units
   systemctl enable --now memos.service >/dev/null || true
   systemctl enable --now twenty.service >/dev/null || true
   systemctl enable --now memos-restic-backup.timer >/dev/null
