@@ -165,6 +165,15 @@ crocus-lxc-check:
 crocus-lxc-check-deep:
 	./ops/proxmox/check-crocus-lxc.sh --host-checks
 
+crocus-lxc-rename-plan:
+	./ops/proxmox/rename-crocus-lxc.sh --plan
+
+crocus-lxc-rename-dry-run host:
+	./ops/proxmox/rename-crocus-lxc.sh --host {{host}} --dry-run
+
+crocus-lxc-rename-apply host confirm:
+	./ops/proxmox/rename-crocus-lxc.sh --host {{host}} --apply --confirm '{{confirm}}'
+
 # ── hyacinth: Hermes gateway runner CT ─────────────────────────────
 hyacinth-provision:
 	./hosts/hyacinth/scripts/provision.sh
