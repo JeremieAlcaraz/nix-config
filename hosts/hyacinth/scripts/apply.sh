@@ -43,13 +43,28 @@ pct_sh "set -e
 log "stopping unmanaged Hermes gateway process if present"
 pct_sh "pgrep -f '^/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace$' | while read -r pid; do systemctl show -p MainPID --value hermes-gateway 2>/dev/null | grep -qx \"\$pid\" || kill \"\$pid\"; done || true"
 
-log "enabling and starting ${SERVICE_NAME}"
-pct_sh "set -e
-  systemctl daemon-reload
-  systemctl enable ${SERVICE_NAME}
-  systemctl restart ${SERVICE_NAME}
-  sleep 3
-  systemctl is-active --quiet ${SERVICE_NAME}
-"
+log "enabling ${SERVICE_NAME}"
+if [ "${HYACINTH_RESTART:-0}" = "1" ]; then
+  log "HYACINTH_RESTART=1 set; restarting ${SERVICE_NAME}"
+  pct_sh "set -e
+    systemctl daemon-reload
+    systemctl enable ${SERVICE_NAME}
+    systemctl restart ${SERVICE_NAME}
+    sleep 3
+    systemctl is-active --quiet ${SERVICE_NAME}
+  "
+else
+  pct_sh "set -e
+    systemctl daemon-reload
+    systemctl enable ${SERVICE_NAME}
+    if systemctl is-active --quiet ${SERVICE_NAME}; then
+      echo '${SERVICE_NAME} already active; not restarting without HYACINTH_RESTART=1'
+    else
+      systemctl start ${SERVICE_NAME}
+      sleep 3
+    fi
+    systemctl is-active --quiet ${SERVICE_NAME}
+  "
+fi
 
 log "OK"

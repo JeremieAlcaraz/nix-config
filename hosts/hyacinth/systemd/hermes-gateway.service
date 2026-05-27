@@ -8,6 +8,7 @@ Type=simple
 User=root
 WorkingDirectory=/root/c/agents/harness/hermes/hermes-agent
 Environment=HOME=/root
+Environment=HERMES_HOME=/root/c/agents/harness/hermes
 Environment=VIRTUAL_ENV=/root/c/agents/harness/hermes/hermes-agent/venv
 Environment=PATH=/root/c/agents/harness/hermes/hermes-agent/venv/bin:/root/c/agents/harness/hermes/hermes-agent/node_modules/.bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 EnvironmentFile=-/root/c/agents/harness/hermes/.env

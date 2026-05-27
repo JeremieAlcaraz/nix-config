@@ -14,6 +14,13 @@ logs/
 logs/**
 backups/
 backups/**
+# Runtime state is owned by hyacinth once migrated; do not overwrite it from marigold syncs.
+memories/
+memories/**
+sessions/
+sessions/**
+state.db
+state.db-*
 cron/.tick.lock
 hermes-agent/venv/
 hermes-agent/venv/**
