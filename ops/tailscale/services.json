@@ -84,7 +84,7 @@
     {
       "name": "inspiration",
       "host": "poppy",
-      "port": 3005,
+      "port": 3007,
       "autoApproveTag": "tag:newmachine"
     }
   ]
