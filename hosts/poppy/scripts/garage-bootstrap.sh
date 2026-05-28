@@ -81,6 +81,31 @@ else
   ${GARAGE_CLI} key info mimifit-resolver 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── Inspiration bucket + key ───────────────────────────────
+echo "[INFO] Ensuring inspiration bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^inspiration$" || true)
+if [[ "${EXISTING}" -eq 0 ]]; then
+  ${GARAGE_CLI} bucket create inspiration || true
+  echo "[OK] bucket inspiration created (or already exists)"
+else
+  echo "[OK] bucket inspiration already exists"
+fi
+
+echo "[INFO] Ensuring inspiration-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "inspiration-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  ${GARAGE_CLI} key create inspiration-app 2>&1 | tee /dev/stderr
+  echo ""
+  echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  apps.inspiration.garage_access_key_id"
+  echo "                  apps.inspiration.garage_secret_access_key"
+  echo ""
+else
+  echo "[OK] key inspiration-app already exists"
+  ${GARAGE_CLI} key info inspiration-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Prompt-lib-img bucket + key ─────────────────────────────
 echo "[INFO] Ensuring prompt-lib-img bucket..."
 EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^prompt-lib-img$" || true)
@@ -110,6 +135,7 @@ fi
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner moodboard-dev --key moodboard-dev-app 2>/dev/null || echo "[WARN] could not grant moodboard permissions"
+${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-app 2>/dev/null || echo "[WARN] could not grant inspiration permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner librefit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
