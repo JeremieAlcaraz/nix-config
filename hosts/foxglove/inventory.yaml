@@ -2,7 +2,7 @@ host: foxglove
 legacy_names:
   - surrealdb-poc
 role: SurrealDB proof of concept
-lifecycle: poc
+lifecycle: archived-poc
 status: stopped
 platform:
   type: proxmox-lxc
@@ -25,6 +25,8 @@ network:
     current_ip: null
 runtime:
   service: surrealdb
+  archive_status: retained_stopped
+  retention_decision: keep for future manual testing; do not run as a service now
   listen:
     - 0.0.0.0:8000
   data_paths:
@@ -33,3 +35,13 @@ runtime:
     - surrealdb.service
   risks:
     - Historical setup used weak root/root credentials; do not restart without hardening.
+    - Service is intentionally not declared or enabled from this repo while archived.
+  guardrails:
+    - Keep CT109 stopped outside an explicit future SurrealDB test task.
+    - Before any start, define temporary credentials, network exposure, backup/export plan, and teardown criteria.
+    - Do not expose SurrealDB on Tailscale or LAN until hardening is complete.
+checks:
+  archived_status: ssh crocus 'pct status 109; pct config 109 | grep -E "^(hostname|rootfs|parent|net0):"'
+  expected:
+    - status: stopped
+    - hostname: foxglove

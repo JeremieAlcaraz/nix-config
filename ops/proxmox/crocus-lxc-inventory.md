@@ -9,7 +9,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | CTID | Nom actuel | Nom cible proposé | État | Lifecycle | Rôle | Pourquoi il existe |
 |---:|---|---|---|---|---|---|
 | 106 | `seedling` | `seedling` | stopped, template | `template` | Template Debian LXC Tailscale-ready | Base sensible pour créer rapidement des clones LXC avec SSH, Tailscale et `/dev/net/tun`. |
-| 109 | `foxglove` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
+| 109 | `foxglove` | `foxglove` | stopped | `archived-poc` | PoC SurrealDB | Expérimentation SurrealDB arrêtée, conservée pour test futur explicite sans relance automatique. |
 | 110 | `calendula` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `aster` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
 | 113 | `hyacinth` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
@@ -70,7 +70,7 @@ Notes :
 ### CT 109 — `foxglove`
 
 - État : `stopped`.
-- Lifecycle cible : `poc` ou `archive-candidate`, à décider.
+- Lifecycle cible : `archived-poc`.
 - Ressources : 2 cores, 2048 MiB RAM, 2048 MiB swap, rootfs 100 GiB.
 - Réseau : DHCP sur `vmbr0`.
 - LXC : unprivileged, nesting activé, `/dev/net/tun` monté.
@@ -79,7 +79,7 @@ Notes :
 - Commande de service observée : SurrealDB bind `0.0.0.0:8000`, backend `surrealkv:///var/lib/surrealdb/data.db`.
 - Risque : l'historique indique une configuration initiale avec credentials faibles `root/root`; ne pas relancer tel quel sans durcissement.
 
-Pourquoi il existe : PoC SurrealDB créé pour expérimentation. Comme il est arrêté, son statut doit être clarifié : garder et déclarativiser, exporter puis supprimer, ou marquer comme archive explicite.
+Pourquoi il existe : PoC SurrealDB créé pour expérimentation. Décision actuelle : le garder comme archive stoppée pour test futur, sans démarrage ni exposition réseau avant une tâche dédiée de hardening/test.
 
 ### CT 110 — `calendula`
 
