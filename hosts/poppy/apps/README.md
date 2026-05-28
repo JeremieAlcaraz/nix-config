@@ -9,7 +9,7 @@ poppy (PBS Debian)
 ├── vikunja (podman-compose)        :3080
 ├── moodboard (podman-compose)      :8080
 ├── twenty (podman-compose)         :3000
-└── librefit-signed-url-resolver    :8787
+└── mimifit-signed-url-resolver     :8787
 ```
 
 ## Garage S3 (standalone)
@@ -37,7 +37,7 @@ poppy (PBS Debian)
 | vikunja | https://host.tailnet.example | 3080 | PostgreSQL | 04h30 |
 | moodboard | https://host.tailnet.example | 8080 | Garage S3 | 05h00 |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
-| librefit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
+| mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 
 ## Runtime
 

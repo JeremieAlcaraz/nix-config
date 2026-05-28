@@ -36,12 +36,12 @@ GARAGE_COMPOSE_STAGE="${STAGE_DIR}/garage-compose.yml"
 GARAGE_CONFIG_STAGE="${STAGE_DIR}/garage-prod.toml"
 GARAGE_SERVICE_STAGE="${STAGE_DIR}/garage.service"
 GARAGE_BOOTSTRAP_STAGE="${STAGE_DIR}/garage-bootstrap.sh"
-LIBREFIT_RESOLVER_COMPOSE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-compose.yml"
-LIBREFIT_RESOLVER_CONTAINERFILE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-Containerfile"
-LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-package.json"
-LIBREFIT_RESOLVER_SRC_STAGE="${STAGE_DIR}/librefit-signed-url-resolver-index.ts"
-LIBREFIT_RESOLVER_ENV_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.env"
-LIBREFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/librefit-signed-url-resolver.service"
+MIMIFIT_RESOLVER_COMPOSE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-compose.yml"
+MIMIFIT_RESOLVER_CONTAINERFILE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-Containerfile"
+MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-package.json"
+MIMIFIT_RESOLVER_SRC_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-index.ts"
+MIMIFIT_RESOLVER_ENV_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.env"
+MIMIFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.service"
 PROMPT_LIB_IMG_COMPOSE_STAGE="${STAGE_DIR}/prompt-lib-img-compose.yml"
 PROMPT_LIB_IMG_ENV_STAGE="${STAGE_DIR}/prompt-lib-img.env"
 PROMPT_LIB_IMG_SERVICE_STAGE="${STAGE_DIR}/prompt-lib-img.service"
@@ -178,13 +178,15 @@ TARGET_GARAGE_SVC="/etc/systemd/system/garage.service"
 TARGET_GARAGE_BOOTSTRAP="/root/apps/garage/garage-bootstrap.sh"
 TARGET_MEMOS_STORAGE_INIT="/root/apps/garage/memos-storage-init.sh"
 
-TARGET_LIBREFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
-TARGET_LIBREFIT_RESOLVER_COMPOSE="/root/apps/librefit-signed-url-resolver/compose.yml"
-TARGET_LIBREFIT_RESOLVER_CONTAINERFILE="/root/apps/librefit-signed-url-resolver/Containerfile"
-TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON="/root/apps/librefit-signed-url-resolver/package.json"
-TARGET_LIBREFIT_RESOLVER_SRC="/root/apps/librefit-signed-url-resolver/src/index.ts"
-TARGET_LIBREFIT_RESOLVER_ENV="/root/apps/librefit-signed-url-resolver/.env"
-TARGET_LIBREFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
+TARGET_MIMIFIT_RESOLVER_DIR="/root/apps/mimifit-signed-url-resolver"
+TARGET_MIMIFIT_RESOLVER_COMPOSE="/root/apps/mimifit-signed-url-resolver/compose.yml"
+TARGET_MIMIFIT_RESOLVER_CONTAINERFILE="/root/apps/mimifit-signed-url-resolver/Containerfile"
+TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON="/root/apps/mimifit-signed-url-resolver/package.json"
+TARGET_MIMIFIT_RESOLVER_SRC="/root/apps/mimifit-signed-url-resolver/src/index.ts"
+TARGET_MIMIFIT_RESOLVER_ENV="/root/apps/mimifit-signed-url-resolver/.env"
+TARGET_MIMIFIT_RESOLVER_SVC="/etc/systemd/system/mimifit-signed-url-resolver.service"
+LEGACY_LIBREFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
+LEGACY_LIBREFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
 
 TARGET_PROMPT_LIB_IMG_DIR="/root/apps/prompt-lib-img"
 TARGET_PROMPT_LIB_IMG_COMPOSE="/root/apps/prompt-lib-img/compose.yml"
@@ -264,6 +266,22 @@ ensure_pkg_installed() {
   DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkg}"
 }
 
+cleanup_legacy_librefit_resolver() {
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    echo "[DRY-RUN] would disable --now librefit-signed-url-resolver.service"
+    echo "[DRY-RUN] would remove ${LEGACY_LIBREFIT_RESOLVER_DIR} and ${LEGACY_LIBREFIT_RESOLVER_SVC}"
+    return 0
+  fi
+
+  systemctl disable --now librefit-signed-url-resolver.service >/dev/null 2>&1 || true
+  unlock_file "${LEGACY_LIBREFIT_RESOLVER_SVC}"
+  if [[ -d "${LEGACY_LIBREFIT_RESOLVER_DIR}" ]]; then
+    find "${LEGACY_LIBREFIT_RESOLVER_DIR}" -type f -exec chattr -i {} + 2>/dev/null || true
+    find "${LEGACY_LIBREFIT_RESOLVER_DIR}" -type f -exec chmod u+w {} + 2>/dev/null || true
+  fi
+  rm -rf "${LEGACY_LIBREFIT_RESOLVER_DIR}" "${LEGACY_LIBREFIT_RESOLVER_SVC}"
+}
+
 cleanup_unused_zfs_units() {
   local units=(
     zfs-import-cache.service
@@ -304,7 +322,7 @@ for f in \
   "${VIKUNJA_ENV_STAGE}" "${MOODBOARD_ENV_STAGE}" \
   "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
-  "${LIBREFIT_RESOLVER_COMPOSE_STAGE}" "${LIBREFIT_RESOLVER_CONTAINERFILE_STAGE}" "${LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${LIBREFIT_RESOLVER_SRC_STAGE}" "${LIBREFIT_RESOLVER_ENV_STAGE}" "${LIBREFIT_RESOLVER_SERVICE_STAGE}" \
+  "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
@@ -321,7 +339,7 @@ done
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
-run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_LIBREFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local"
+run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_MIMIFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -348,7 +366,7 @@ for f in \
   "${TARGET_MOODBOARD_RESTIC_BACKUP_SVC}" "${TARGET_MOODBOARD_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
-  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}" \
+  "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
   "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}"; do
   unlock_file "${f}"
 done
@@ -370,7 +388,7 @@ for f in \
   "${TARGET_MOODBOARD_RESTIC_BACKUP_SVC}" "${TARGET_MOODBOARD_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
-  "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_LIBREFIT_RESOLVER_SRC}" "${TARGET_LIBREFIT_RESOLVER_ENV}" "${TARGET_LIBREFIT_RESOLVER_SVC}" \
+  "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
   "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" \
   "${LEGACY_GARAGE_CONFIG}"; do
   backup_if_exists "${f}"
@@ -450,12 +468,12 @@ run install -m 700 "${GARAGE_BOOTSTRAP_STAGE}" "${TARGET_GARAGE_DIR}/garage-boot
 run install -m 700 "${MEMOS_STORAGE_INIT_STAGE}" "${TARGET_GARAGE_DIR}/memos-storage-init.sh"
 run install -m 644 "${GARAGE_SERVICE_STAGE}" "${TARGET_GARAGE_SVC}"
 
-run install -m 644 "${LIBREFIT_RESOLVER_COMPOSE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_COMPOSE}"
-run install -m 644 "${LIBREFIT_RESOLVER_CONTAINERFILE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}"
-run install -m 644 "${LIBREFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}"
-run install -m 644 "${LIBREFIT_RESOLVER_SRC_STAGE}" "${TARGET_LIBREFIT_RESOLVER_SRC}"
-run install -m 600 "${LIBREFIT_RESOLVER_ENV_STAGE}" "${TARGET_LIBREFIT_RESOLVER_ENV}"
-run install -m 644 "${LIBREFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_LIBREFIT_RESOLVER_SVC}"
+run install -m 644 "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${TARGET_MIMIFIT_RESOLVER_COMPOSE}"
+run install -m 644 "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}"
+run install -m 644 "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}"
+run install -m 644 "${MIMIFIT_RESOLVER_SRC_STAGE}" "${TARGET_MIMIFIT_RESOLVER_SRC}"
+run install -m 600 "${MIMIFIT_RESOLVER_ENV_STAGE}" "${TARGET_MIMIFIT_RESOLVER_ENV}"
+run install -m 644 "${MIMIFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_MIMIFIT_RESOLVER_SVC}"
 
 run install -m 644 "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${TARGET_PROMPT_LIB_IMG_COMPOSE}"
 run install -m 600 "${PROMPT_LIB_IMG_ENV_STAGE}" "${TARGET_PROMPT_LIB_IMG_ENV}"
@@ -502,12 +520,12 @@ lock_file "${TARGET_VIKUNJA_SVC}" 444
 lock_file "${TARGET_MOODBOARD_SVC}" 444
 lock_file "${TARGET_GARAGE_COMPOSE}" 444
 lock_file "${TARGET_GARAGE_CONFIG}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_COMPOSE}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_CONTAINERFILE}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_PACKAGE_JSON}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_SRC}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_ENV}" 444
-lock_file "${TARGET_LIBREFIT_RESOLVER_SVC}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_SRC}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_ENV}" 444
+lock_file "${TARGET_MIMIFIT_RESOLVER_SVC}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_COMPOSE}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_ENV}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_SVC}" 444
@@ -564,6 +582,7 @@ else
 fi
 
 # systemd
+cleanup_legacy_librefit_resolver
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl daemon-reload"
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
@@ -588,7 +607,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
   echo "[DRY-RUN] would run: systemctl restart moodboard.service"
-  echo "[DRY-RUN] would run: systemctl enable --now librefit-signed-url-resolver.service"
+  echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
 else
@@ -617,7 +636,7 @@ else
   systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now moodboard.service >/dev/null || true
   systemctl restart moodboard.service >/dev/null || true
-  systemctl enable --now librefit-signed-url-resolver.service >/dev/null || true
+  systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true
 fi

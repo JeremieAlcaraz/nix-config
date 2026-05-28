@@ -56,8 +56,8 @@ else
   ${GARAGE_CLI} key info twenty-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
-# ── LibreFit media bucket + key ───────────────────────────────
-echo "[INFO] Ensuring librefit-media bucket..."
+# ── MimiFit media bucket + key ───────────────────────────────
+echo "[INFO] Ensuring legacy librefit-media bucket for MimiFit..."
 EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^librefit-media$" || true)
 if [[ "${EXISTING}" -eq 0 ]]; then
   ${GARAGE_CLI} bucket create librefit-media || true
@@ -66,19 +66,19 @@ else
   echo "[OK] bucket librefit-media already exists"
 fi
 
-echo "[INFO] Ensuring librefit-resolver key..."
-KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "librefit-resolver" || true)
+echo "[INFO] Ensuring mimifit-resolver key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "mimifit-resolver" || true)
 if [[ "${KEY_EXISTS}" -eq 0 ]]; then
-  ${GARAGE_CLI} key create librefit-resolver 2>&1 | tee /dev/stderr
+  ${GARAGE_CLI} key create mimifit-resolver 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
   echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
-  echo "                  apps.librefit.garage_access_key_id"
-  echo "                  apps.librefit.garage_secret_access_key"
+  echo "                  apps.mimifit.garage_access_key_id"
+  echo "                  apps.mimifit.garage_secret_access_key"
   echo ""
 else
-  echo "[OK] key librefit-resolver already exists"
-  ${GARAGE_CLI} key info librefit-resolver 2>/dev/null | grep -E "^(Key|Secret)" || true
+  echo "[OK] key mimifit-resolver already exists"
+  ${GARAGE_CLI} key info mimifit-resolver 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
 # ── Prompt-lib-img bucket + key ─────────────────────────────
@@ -111,7 +111,7 @@ echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner moodboard-dev --key moodboard-dev-app 2>/dev/null || echo "[WARN] could not grant moodboard permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
-${GARAGE_CLI} bucket allow --read --write --owner librefit-media --key librefit-resolver 2>/dev/null || echo "[WARN] could not grant librefit permissions"
+${GARAGE_CLI} bucket allow --read --write --owner librefit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
 
 echo "[INFO] Garage bootstrap complete"

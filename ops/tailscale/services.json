@@ -51,7 +51,7 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
-      "name": "librefit-resolver",
+      "name": "mimifit-resolver",
       "host": "poppy",
       "port": 8787,
       "autoApproveTag": "tag:newmachine"
