@@ -1,9 +1,9 @@
 services:
-  librefit-signed-url-resolver:
+  mimifit-signed-url-resolver:
     build:
       context: .
       dockerfile: Containerfile
-    container_name: librefit-signed-url-resolver
+    container_name: mimifit-signed-url-resolver
     restart: unless-stopped
     network_mode: host
     env_file:

@@ -20,7 +20,7 @@ for (const key of requiredEnv) {
 const port = Number(process.env.PORT ?? '8787')
 const bearerToken = process.env.RESOLVER_BEARER_TOKEN!.trim()
 const s3Bucket = process.env.S3_BUCKET!.trim()
-const s3KeyPrefix = trimSlashes(process.env.S3_KEY_PREFIX ?? 'fit-android/debug')
+const s3KeyPrefix = trimSlashes(process.env.S3_KEY_PREFIX ?? 'mimifit/debug')
 const minExpires = Number(process.env.MIN_EXPIRES_SECONDS ?? '60')
 const maxExpires = Number(process.env.MAX_EXPIRES_SECONDS ?? '900')
 const defaultExpires = Number(process.env.DEFAULT_EXPIRES_SECONDS ?? '300')
