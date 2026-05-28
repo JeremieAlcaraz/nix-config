@@ -20,7 +20,7 @@ network:
   lan_ipv4: 192.0.2.10
   tailscale:
     expected_hostname: clover
-    current_hostname: cliproxy-codex
+    current_hostname: clover
     current_ip: 192.0.2.20
     magicdns: host.tailnet.example
   tailscale_serve:

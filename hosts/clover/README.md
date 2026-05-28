@@ -1,6 +1,6 @@
 # clover
 
-`clover` is the target flower name for CT `115`, currently named `cliproxy-codex` on `crocus`.
+`clover` is the flower name for CT `115` on `crocus`; its legacy name was `cliproxy-codex`.
 
 ## Why it exists
 
@@ -9,8 +9,8 @@ It runs CLIProxyAPI for Codex access and is exposed inside the tailnet through T
 ## Declarative model
 
 - CTID: `115`
-- Current runtime hostname: `cliproxy-codex`
-- Target flower hostname: `clover`
+- Current runtime hostname: `clover`
+- Legacy runtime hostname: `cliproxy-codex`
 - Provider: `pve-ct-provider`
 - Proxmox node: `crocus`
 - Lifecycle: `production`

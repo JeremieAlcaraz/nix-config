@@ -14,7 +14,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | 112 | `aster` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
 | 113 | `hermes-runner` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
 | 114 | `camellia` | `camellia` | running | `production` | Backoffice privé j12z | Sert `admin.jeremiealcaraz.com` et proxy `/api/*` vers `mimosa`. Déjà aligné avec la convention fleurs. |
-| 115 | `cliproxy-codex` | `clover` | running | `production` | CLIProxyAPI / Codex proxy | Expose un proxy CLIProxyAPI via Tailscale Serve pour usages Codex. |
+| 115 | `clover` | `clover` | running | `production` | CLIProxyAPI / Codex proxy | Expose un proxy CLIProxyAPI via Tailscale Serve pour usages Codex. |
 
 ## Convention cible
 
@@ -180,7 +180,7 @@ Pourquoi il existe : host privé du backoffice `j12zdotcom`, servant le frontend
 
 Note : `camellia` est déjà conforme à la convention fleurs ; il sert de modèle pour les autres CT.
 
-### CT 115 — `cliproxy-codex` → `clover`
+### CT 115 — `clover`
 
 - État : `running`.
 - Lifecycle cible : `production`.
@@ -217,7 +217,7 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | 112 | `aster` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | pi worker / tâches détachées |
 | 113 | `hermes-runner` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
 | 114 | `camellia` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://admin.jeremiealcaraz.com` |
-| 115 | `cliproxy-codex` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
+| 115 | `clover` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
 
 ## Recommandations pour les issues suivantes
 
