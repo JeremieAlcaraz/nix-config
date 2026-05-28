@@ -1,0 +1,15 @@
+[Unit]
+Description=Inspiration (podman-compose)
+After=network-online.target garage.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/root/apps/inspiration
+ExecStart=/usr/bin/bash -lc '/usr/local/bin/podman-compose -f compose.yml pull && /usr/local/bin/podman-compose -f compose.yml up -d --force-recreate'
+ExecStop=/usr/local/bin/podman-compose -f compose.yml down
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
