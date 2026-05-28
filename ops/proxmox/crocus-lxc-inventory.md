@@ -8,7 +8,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 
 | CTID | Nom actuel | Nom cible proposé | État | Lifecycle | Rôle | Pourquoi il existe |
 |---:|---|---|---|---|---|---|
-| 106 | `debian-ct-template-tailscale-ready` | `seedling` | stopped, template | `template` | Template Debian LXC Tailscale-ready | Base sensible pour créer rapidement des clones LXC avec SSH, Tailscale et `/dev/net/tun`. |
+| 106 | `seedling` | `seedling` | stopped, template | `template` | Template Debian LXC Tailscale-ready | Base sensible pour créer rapidement des clones LXC avec SSH, Tailscale et `/dev/net/tun`. |
 | 109 | `foxglove` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
 | 110 | `calendula` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `aster` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
@@ -46,7 +46,7 @@ Les noms actuels doivent rester dans `legacy_names` tant que la migration n'est 
 
 ## Détails par conteneur
 
-### CT 106 — `debian-ct-template-tailscale-ready` → `seedling`
+### CT 106 — `seedling`
 
 - État : `stopped`, marqué `template: 1`.
 - Lifecycle cible : `template`.
@@ -211,7 +211,7 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 
 | CTID | Host actuel | LAN IPv4 | Tailscale IPv4 | MagicDNS actuel | Endpoint métier |
 |---:|---|---|---|---|---|
-| 106 | `debian-ct-template-tailscale-ready` | DHCP, arrêté | n/a | n/a | n/a |
+| 106 | `seedling` | DHCP, arrêté | n/a | n/a | n/a |
 | 109 | `foxglove` | DHCP, arrêté | n/a | n/a | SurrealDB `:8000` si relancé |
 | 110 | `calendula` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | HTTP `:8787` |
 | 112 | `aster` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | pi worker / tâches détachées |

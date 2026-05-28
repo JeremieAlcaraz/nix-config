@@ -123,7 +123,7 @@ On `crocus`, CT `106` is a Debian 13 LXC template prepared for clone-and-boot Ta
 
 | CTID | Name | Purpose |
 |---:|---|---|
-| 106 | `debian-ct-template-tailscale-ready` | Debian LXC template with SSH, Tailscale, `/dev/net/tun`, and first-boot Tailscale auto-join |
+| 106 | `seedling` | Debian LXC template with SSH, Tailscale, `/dev/net/tun`, and first-boot Tailscale auto-join |
 
 Create a linked clone:
 

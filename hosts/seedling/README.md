@@ -1,6 +1,6 @@
 # seedling
 
-`seedling` is the target flower name for CT `106`, currently named `debian-ct-template-tailscale-ready` on `crocus`.
+`seedling` is the flower name for CT `106` on `crocus`; its legacy name was `debian-ct-template-tailscale-ready`.
 
 ## Why it exists
 

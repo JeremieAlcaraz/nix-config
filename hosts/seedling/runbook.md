@@ -14,7 +14,7 @@ Expected high-level output:
 
 - `status: stopped`
 - `template: 1`
-- `hostname: debian-ct-template-tailscale-ready` until the future rename task runs
+- `hostname: seedling`
 - `rootfs: local-zfs:basevol-106-disk-0,size=100G`
 - `/dev/net/tun` bind mount present
 - `features: nesting=1`
