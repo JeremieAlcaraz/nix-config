@@ -10,6 +10,9 @@ declare -A APPS=(
   [memos]="rclone:gdrive_capsule:memos|/root/apps/memos/data|/root/apps/memos"
   [vikunja]="rclone:gdrive_capsule:vikunja|/root/apps/vikunja/data|/root/apps/vikunja"
   [moodboard]="rclone:gdrive_capsule:moodboard|/root/apps/moodboard|/root/apps/moodboard"
+  # During the moodboard -> inspiration migration, the canonical runtime path is still /root/apps/moodboard.
+  # The inspiration repo is a verified copy prepared for backup-name cutover, not a runtime rename yet.
+  [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/moodboard|/root/apps/moodboard"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
   [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
 )
@@ -18,6 +21,7 @@ declare -A SERVICE=(
   [memos]="memos.service"
   [vikunja]="vikunja.service"
   [moodboard]="moodboard.service"
+  [inspiration]="moodboard.service"
   [twenty]="twenty.service"
   [prompt-lib-img]="prompt-lib-img.service"
 )
@@ -28,7 +32,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos vikunja moodboard twenty prompt-lib-img | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos vikunja moodboard inspiration twenty prompt-lib-img | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then
@@ -162,7 +166,7 @@ fi
 echo ""
 
 # Guardrail moodboard: reject obviously incomplete snapshot (e.g. config-only)
-if [[ "${APP}" == "moodboard" ]]; then
+if [[ "${APP}" == "moodboard" || "${APP}" == "inspiration" ]]; then
   for required in package.json bun.lock src server/prod.ts; do
     if [[ ! -e "${RESTORED_ROOT}/${required}" ]]; then
       log "[ERROR] Moodboard snapshot seems incomplete: missing ${required}"
@@ -199,7 +203,7 @@ if [[ "${APP}" == "twenty" ]]; then
     cp -a "${RESTORED_DB}/." "${DB_PATH}/"
     cp -a "${RESTORED_SERVER}/." "${SERVER_PATH}/"
   fi
-elif [[ "${APP}" == "moodboard" ]]; then
+elif [[ "${APP}" == "moodboard" || "${APP}" == "inspiration" ]]; then
   # keep immutable managed files in place; restore app payload only
   if command -v rsync >/dev/null 2>&1; then
     rsync -a --delete \
