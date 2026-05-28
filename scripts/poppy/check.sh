@@ -34,6 +34,22 @@ local_sha256() {
   fi
 }
 
+require_pinned_image_ref() {
+  local name="$1"
+  local ref="$2"
+  if [[ ! "${ref}" =~ ^[^[:space:]]+:[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]]; then
+    echo "[ERROR] ${name} must be pinned as <registry>/<image>:<tag>@sha256:<64-hex-digest>" >&2
+    echo "[ERROR] got: ${ref}" >&2
+    exit 1
+  fi
+  echo "[OK] ${name} image pinned by tag+digest"
+}
+
+image_digest() {
+  local ref="$1"
+  printf '%s\n' "${ref##*@sha256:}"
+}
+
 umask 077
 TMP_DIR="$(mktemp -d)"
 TMP_DEC="${TMP_DIR}/poppy.dec.yaml"
@@ -63,6 +79,10 @@ source "${MOODBOARD_RELEASE_ENV}"
 source "${PROMPT_LIB_IMG_RELEASE_ENV}"
 : "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
 : "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
+require_pinned_image_ref "MOODBOARD_IMAGE" "${MOODBOARD_IMAGE}"
+require_pinned_image_ref "PROMPT_LIB_IMG_IMAGE" "${PROMPT_LIB_IMG_IMAGE}"
+MOODBOARD_IMAGE_DIGEST="$(image_digest "${MOODBOARD_IMAGE}")"
+PROMPT_LIB_IMG_IMAGE_DIGEST="$(image_digest "${PROMPT_LIB_IMG_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -149,6 +169,7 @@ ssh "${SSH_HOST}" "systemctl is-enabled moodboard.service >/dev/null && echo '[O
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^vikunja$' && echo '[OK] vikunja podman running' || echo '[WARN] vikunja not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^memos$' && echo '[OK] memos podman running' || echo '[WARN] memos not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^moodboard-app$' && echo '[OK] moodboard podman running' || echo '[WARN] moodboard not in podman'"
+ssh "${SSH_HOST}" "podman inspect moodboard-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MOODBOARD_IMAGE_DIGEST}' && echo '[OK] moodboard running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:9100/metrics >/dev/null && echo '[OK] node exporter endpoint local'"
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-backup.timer still enabled (legacy)'; else echo '[OK] memos-backup.timer disabled (legacy)'; fi"
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-s3-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-s3-backup.timer still enabled (legacy)'; else echo '[OK] memos-s3-backup.timer disabled (legacy)'; fi"
@@ -159,6 +180,7 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' &
 ssh "${SSH_HOST}" "if systemctl is-enabled twenty-backup.timer >/dev/null 2>&1; then echo '[WARN] twenty-backup.timer still enabled (legacy)'; else echo '[OK] twenty-backup.timer disabled (legacy)'; fi"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && echo '[OK] prompt-lib-img.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && echo '[OK] prompt-lib-img podman running' || echo '[WARN] prompt-lib-img not in podman'"
+ssh "${SSH_HOST}" "podman inspect prompt-lib-img --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${PROMPT_LIB_IMG_IMAGE_DIGEST}' && echo '[OK] prompt-lib-img running image digest matches release.conf'"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active prompt-lib-img-restic-backup.timer >/dev/null && echo '[OK] prompt-lib-img-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
