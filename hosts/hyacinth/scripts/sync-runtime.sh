@@ -60,6 +60,6 @@ ssh "$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
 
 log "deploying staged harness to $DEST_DIR"
 tar -C "$STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
-  "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$DEST_DIR\"; tar -xzf - -C \"$DEST_DIR\" 2>/dev/null; chown -R root:root \"$DEST_DIR\"; chmod 700 \"$DEST_DIR\"; chmod 600 \"$DEST_DIR/auth.json\" \"$DEST_DIR/config.yaml\" \"$DEST_DIR/.env\" 2>/dev/null || true'"
+  "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$DEST_DIR\"; tar -xzf - -C \"$DEST_DIR\" 2>/dev/null; rm -rf \"$DEST_DIR/hermes-agent/.git\"; rm -f \"$DEST_DIR/.update_check\" \"/root/.hermes/.update_check\"; chmod 700 \"$DEST_DIR\"; chmod 600 \"$DEST_DIR/auth.json\" \"$DEST_DIR/config.yaml\" \"$DEST_DIR/.env\" 2>/dev/null || true'"
 
 log "OK"

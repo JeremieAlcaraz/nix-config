@@ -29,12 +29,18 @@ ssh "$PROXMOX_NODE" "pct exec ${CTID} -- mkdir -p /etc/systemd/system"
 tar -C "$(dirname "$UNIT_SRC")" -czf - "$(basename "$UNIT_SRC")" | ssh "$PROXMOX_NODE" \
   "pct exec ${CTID} -- sh -lc 'set -e; tmp=\$(mktemp -d); tar -xzf - -C \"\$tmp\" 2>/dev/null; cp \"\$tmp/${SERVICE_NAME}\" \"${UNIT_DEST}\"; chmod 0644 \"${UNIT_DEST}\"; rm -rf \"\$tmp\"'"
 
-log "ensuring Python virtualenv exists"
+log "ensuring Python virtualenv exists and Hermes package/dependencies are current"
 pct_sh "set -e
   cd '$AGENT_DIR'
   if [ ! -x '$VENV_DIR/bin/python' ]; then
     python3 -m venv '$VENV_DIR'
     '$VENV_DIR/bin/python' -m pip install --upgrade pip setuptools wheel
+  fi
+  export VIRTUAL_ENV='$VENV_DIR'
+  export PATH='/root/.local/bin:$VENV_DIR/bin:'\"\$PATH\"
+  if command -v uv >/dev/null 2>&1; then
+    uv pip install -e '.[${INSTALL_EXTRAS}]'
+  else
     '$VENV_DIR/bin/python' -m pip install -e '.[${INSTALL_EXTRAS}]'
   fi
   '$VENV_DIR/bin/python' -c 'import hermes_cli.main; print(\"hermes import ok\")'

@@ -16,7 +16,7 @@ ExecStart=/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_c
 Restart=always
 RestartSec=10
 KillSignal=SIGTERM
-TimeoutStopSec=30
+TimeoutStopSec=90
 
 [Install]
 WantedBy=multi-user.target
