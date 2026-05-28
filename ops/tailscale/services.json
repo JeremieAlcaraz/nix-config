@@ -80,6 +80,12 @@
       "port": 8000,
       "servePort": 8000,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "inspiration",
+      "host": "poppy",
+      "port": 3005,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
