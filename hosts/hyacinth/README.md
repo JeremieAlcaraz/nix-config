@@ -1,6 +1,6 @@
 # hyacinth
 
-`hyacinth` is the target flower name for CT `113`, currently named `hermes-runner` on `crocus`.
+`hyacinth` is the flower name for CT `113` on `crocus`; its legacy name was `hermes-runner`.
 
 ## Why it exists
 
@@ -15,8 +15,8 @@ It runs Hermes Agent in gateway mode for remote messaging access.
 `hyacinth` is a first-class LXC host under `hosts/hyacinth/`.
 
 - CTID: `113`
-- Current runtime hostname: `hermes-runner`
-- Target flower hostname: `hyacinth`
+- Current runtime hostname: `hyacinth`
+- Legacy runtime hostname: `hermes-runner`
 - Provider: `pve-ct-provider`
 - Proxmox node: `crocus`
 - Lifecycle: `lab`

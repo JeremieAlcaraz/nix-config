@@ -12,7 +12,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | 109 | `foxglove` | `foxglove` | stopped | `poc` / `archive-candidate` | PoC SurrealDB | Expérimentation SurrealDB arrêtée ; doit être conservée explicitement ou archivée. |
 | 110 | `calendula` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `aster` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
-| 113 | `hermes-runner` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
+| 113 | `hyacinth` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
 | 114 | `camellia` | `camellia` | running | `production` | Backoffice privé j12z | Sert `admin.jeremiealcaraz.com` et proxy `/api/*` vers `mimosa`. Déjà aligné avec la convention fleurs. |
 | 115 | `clover` | `clover` | running | `production` | CLIProxyAPI / Codex proxy | Expose un proxy CLIProxyAPI via Tailscale Serve pour usages Codex. |
 
@@ -124,7 +124,7 @@ Pourquoi il existe : environnement généraliste pour expérimentation AI/dev, a
 
 Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il ne faut pas le traiter comme production sans owner/runtime clair.
 
-### CT 113 — `hermes-runner` → `hyacinth`
+### CT 113 — `hyacinth`
 
 - État : `running`.
 - Lifecycle cible : `production` ou `lab`, à confirmer.
@@ -215,7 +215,7 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | 109 | `foxglove` | DHCP, arrêté | n/a | n/a | SurrealDB `:8000` si relancé |
 | 110 | `calendula` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | HTTP `:8787` |
 | 112 | `aster` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | pi worker / tâches détachées |
-| 113 | `hermes-runner` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
+| 113 | `hyacinth` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
 | 114 | `camellia` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://admin.jeremiealcaraz.com` |
 | 115 | `clover` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
 

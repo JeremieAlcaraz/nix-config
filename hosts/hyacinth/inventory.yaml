@@ -20,7 +20,7 @@ network:
   lan_ipv4: 192.0.2.10
   tailscale:
     expected_hostname: hyacinth
-    current_hostname: hermes-runner
+    current_hostname: hyacinth
     current_ip: 192.0.2.20
     magicdns: host.tailnet.example
 runtime:
