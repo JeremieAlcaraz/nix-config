@@ -7,6 +7,7 @@ VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 
 VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
+INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"
 MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
@@ -21,6 +22,8 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
 [[ -f "${VIKUNJA_ENV_TPL}" ]] || { echo "[ERROR] missing ${VIKUNJA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
+[[ -f "${MOODBOARD_ENV_TPL}" ]] || { echo "[ERROR] missing ${MOODBOARD_ENV_TPL}" >&2; exit 1; }
+[[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
 [[ -f "${MOODBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MOODBOARD_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
@@ -55,6 +58,7 @@ TMP_DIR="$(mktemp -d)"
 TMP_DEC="${TMP_DIR}/poppy.dec.yaml"
 VIKUNJA_ENV_EXPECTED="${TMP_DIR}/vikunja.env"
 MOODBOARD_ENV_EXPECTED="${TMP_DIR}/moodboard.env"
+INSPIRATION_ENV_EXPECTED="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
@@ -119,6 +123,18 @@ result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
 print(result)
 PY
 
+python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${INSPIRATION_ENV_EXPECTED}" <<'PY'
+import sys
+template = open(sys.argv[1]).read()
+bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
+result = template.replace("{{GARAGE_BUCKET}}", bucket)
+result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
+result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
+result = result.replace("{{GEMINI_API_KEY}}", gemini)
+result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
+print(result)
+PY
+
 python3 - "${MEMOS_ENV_S3_TPL}" "${MEMOS_GARAGE_ACCESS_KEY_ID}" "${MEMOS_GARAGE_SECRET_ACCESS_KEY}" > "${MEMOS_ENV_S3_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
@@ -167,10 +183,14 @@ ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo 
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
 ssh "${SSH_HOST}" "systemctl is-enabled vikunja.service >/dev/null && echo '[OK] vikunja.service enabled'"
 ssh "${SSH_HOST}" "systemctl is-enabled moodboard.service >/dev/null && echo '[OK] moodboard.service enabled'"
+ssh "${SSH_HOST}" "systemctl is-enabled inspiration.service >/dev/null && echo '[OK] inspiration.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^vikunja$' && echo '[OK] vikunja podman running' || echo '[WARN] vikunja not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^memos$' && echo '[OK] memos podman running' || echo '[WARN] memos not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^moodboard-app$' && echo '[OK] moodboard podman running' || echo '[WARN] moodboard not in podman'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^inspiration-app$' && echo '[OK] inspiration podman running' || echo '[WARN] inspiration not in podman'"
 ssh "${SSH_HOST}" "podman inspect moodboard-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MOODBOARD_IMAGE_DIGEST}' && echo '[OK] moodboard running image digest matches release.conf'"
+ssh "${SSH_HOST}" "podman inspect inspiration-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MOODBOARD_IMAGE_DIGEST}' && echo '[OK] inspiration running image digest matches release.conf'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3007/ >/dev/null && echo '[OK] inspiration local HTTP 3007'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:9100/metrics >/dev/null && echo '[OK] node exporter endpoint local'"
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-backup.timer still enabled (legacy)'; else echo '[OK] memos-backup.timer disabled (legacy)'; fi"
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-s3-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-s3-backup.timer still enabled (legacy)'; else echo '[OK] memos-s3-backup.timer disabled (legacy)'; fi"
@@ -204,14 +224,18 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml|/root/apps/memos/compose.yml"
   "${REPO_ROOT}/hosts/poppy/apps/vikunja/compose.yml|/root/apps/vikunja/compose.yml"
   "${REPO_ROOT}/hosts/poppy/apps/moodboard/compose.yml|/root/apps/moodboard/compose.yml"
+  "${REPO_ROOT}/hosts/poppy/apps/inspiration/compose.yml|/root/apps/inspiration/compose.yml"
   "${VIKUNJA_ENV_EXPECTED}|/root/apps/vikunja/.env"
   "${MOODBOARD_ENV_EXPECTED}|/root/apps/moodboard/.env"
   "${MOODBOARD_ENV_EXPECTED}|/root/apps/moodboard/.env.prod"
+  "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env"
+  "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env.prod"
   "${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml|/root/apps/garage/compose.yml"
   "${GARAGE_CONFIG_EXPECTED}|/root/apps/garage/garage-prod.toml"
   "${REPO_ROOT}/hosts/poppy/systemd/memos.service|/etc/systemd/system/memos.service"
   "${REPO_ROOT}/hosts/poppy/systemd/vikunja.service|/etc/systemd/system/vikunja.service"
   "${REPO_ROOT}/hosts/poppy/systemd/moodboard.service|/etc/systemd/system/moodboard.service"
+  "${REPO_ROOT}/hosts/poppy/systemd/inspiration.service|/etc/systemd/system/inspiration.service"
   "${REPO_ROOT}/hosts/poppy/systemd/garage.service|/etc/systemd/system/garage.service"
   "${REPO_ROOT}/hosts/poppy/systemd/memos-s3-backup.service|/etc/systemd/system/memos-s3-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/memos-s3-backup.timer|/etc/systemd/system/memos-s3-backup.timer"

@@ -25,12 +25,15 @@ MEMOS_BACKUP_TIMER_STAGE="${STAGE_DIR}/memos-backup.timer"
 MEMOS_COMPOSE_STAGE="${STAGE_DIR}/memos-compose.yml"
 VIKUNJA_COMPOSE_STAGE="${STAGE_DIR}/vikunja-compose.yml"
 MOODBOARD_COMPOSE_STAGE="${STAGE_DIR}/moodboard-compose.yml"
+INSPIRATION_COMPOSE_STAGE="${STAGE_DIR}/inspiration-compose.yml"
 VIKUNJA_ENV_STAGE="${STAGE_DIR}/vikunja.env"
 MOODBOARD_ENV_STAGE="${STAGE_DIR}/moodboard.env"
+INSPIRATION_ENV_STAGE="${STAGE_DIR}/inspiration.env"
 
 MEMOS_SERVICE_STAGE="${STAGE_DIR}/memos.service"
 VIKUNJA_SERVICE_STAGE="${STAGE_DIR}/vikunja.service"
 MOODBOARD_SERVICE_STAGE="${STAGE_DIR}/moodboard.service"
+INSPIRATION_SERVICE_STAGE="${STAGE_DIR}/inspiration.service"
 
 GARAGE_COMPOSE_STAGE="${STAGE_DIR}/garage-compose.yml"
 GARAGE_CONFIG_STAGE="${STAGE_DIR}/garage-prod.toml"
@@ -121,6 +124,10 @@ TARGET_MEMOS_S3_BACKUP_TIMER="/etc/systemd/system/memos-s3-backup.timer"
 TARGET_MEMOS_COMPOSE="/root/apps/memos/compose.yml"
 TARGET_VIKUNJA_COMPOSE="/root/apps/vikunja/compose.yml"
 TARGET_MOODBOARD_COMPOSE="/root/apps/moodboard/compose.yml"
+TARGET_INSPIRATION_DIR="/root/apps/inspiration"
+TARGET_INSPIRATION_COMPOSE="/root/apps/inspiration/compose.yml"
+TARGET_INSPIRATION_ENV="/root/apps/inspiration/.env"
+TARGET_INSPIRATION_ENV_PROD="/root/apps/inspiration/.env.prod"
 TARGET_VIKUNJA_ENV="/root/apps/vikunja/.env"
 TARGET_MOODBOARD_ENV="/root/apps/moodboard/.env"
 TARGET_MOODBOARD_ENV_PROD="/root/apps/moodboard/.env.prod"
@@ -169,6 +176,7 @@ TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR="/etc/systemd/system/prompt-lib-img-rest
 TARGET_MEMOS_SVC="/etc/systemd/system/memos.service"
 TARGET_VIKUNJA_SVC="/etc/systemd/system/vikunja.service"
 TARGET_MOODBOARD_SVC="/etc/systemd/system/moodboard.service"
+TARGET_INSPIRATION_SVC="/etc/systemd/system/inspiration.service"
 
 TARGET_GARAGE_DIR="/root/apps/garage"
 TARGET_GARAGE_COMPOSE="/root/apps/garage/compose.yml"
@@ -318,9 +326,9 @@ for f in \
   "${RCLONE_CONF_STAGE}" "${SYNC_SCRIPT_STAGE}" "${CRON_LINE_STAGE}" \
   "${MEMOS_BACKUP_STAGE}" "${MEMOS_UPLOAD_STAGE}" "${VIKUNJA_BACKUP_STAGE}" "${VIKUNJA_UPLOAD_STAGE}" "${MOODBOARD_BACKUP_STAGE}" \
   "${MEMOS_BACKUP_SERVICE_STAGE}" "${MEMOS_BACKUP_TIMER_STAGE}" \
-  "${MEMOS_COMPOSE_STAGE}" "${VIKUNJA_COMPOSE_STAGE}" "${MOODBOARD_COMPOSE_STAGE}" \
-  "${VIKUNJA_ENV_STAGE}" "${MOODBOARD_ENV_STAGE}" \
-  "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" \
+  "${MEMOS_COMPOSE_STAGE}" "${VIKUNJA_COMPOSE_STAGE}" "${MOODBOARD_COMPOSE_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
+  "${VIKUNJA_ENV_STAGE}" "${MOODBOARD_ENV_STAGE}" "${INSPIRATION_ENV_STAGE}" \
+  "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" \
@@ -339,7 +347,7 @@ done
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
-run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_MIMIFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local"
+run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts "${TARGET_INSPIRATION_DIR}" "${TARGET_INSPIRATION_DIR}/assets" "${TARGET_INSPIRATION_DIR}/.local" /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_MIMIFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -355,10 +363,10 @@ TS="$(date +%Y%m%d-%H%M%S)"
 
 # unlock managed immutable files before replacing
 for f in \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_MOODBOARD_COMPOSE}" \
-  "${TARGET_VIKUNJA_ENV}" "${TARGET_MOODBOARD_ENV}" "${TARGET_MOODBOARD_ENV_PROD}" "${TARGET_MEMOS_ENV_S3}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_MOODBOARD_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_VIKUNJA_ENV}" "${TARGET_MOODBOARD_ENV}" "${TARGET_MOODBOARD_ENV_PROD}" "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_MEMOS_ENV_S3}" \
   "${TARGET_TWENTY_COMPOSE}" "${TARGET_TWENTY_ENV}" "${TARGET_TWENTY_BACKUP}" \
-  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_MOODBOARD_SVC}" "${TARGET_TWENTY_SVC}" \
+  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_MOODBOARD_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" "${TARGET_RESTIC_ENV}" \
   "${TARGET_RESTIC_PRUNE}" "${TARGET_RESTIC_PRUNE_SERVICE}" "${TARGET_RESTIC_PRUNE_TIMER}" "${TARGET_RESTIC_RESTORE}" "${TARGET_RESTIC_RESTORE_STACK}" \
   "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_MOODBOARD_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
@@ -379,9 +387,9 @@ for f in \
   "${TARGET_MOODBOARD_BACKUP_A}" "${TARGET_MOODBOARD_BACKUP_B}" \
   "${TARGET_MEMOS_BACKUP_SERVICE}" "${TARGET_MEMOS_BACKUP_TIMER}" \
   "${TARGET_MEMOS_S3_BACKUP_SERVICE}" "${TARGET_MEMOS_S3_BACKUP_TIMER}" \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_MOODBOARD_COMPOSE}" \
-  "${TARGET_VIKUNJA_ENV}" "${TARGET_MOODBOARD_ENV}" "${TARGET_MOODBOARD_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
-  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_MOODBOARD_SVC}" "${TARGET_TWENTY_SVC}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_MOODBOARD_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_VIKUNJA_ENV}" "${TARGET_MOODBOARD_ENV}" "${TARGET_MOODBOARD_ENV_PROD}" "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
+  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_MOODBOARD_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" \
   "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_MOODBOARD_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
   "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
@@ -411,9 +419,12 @@ run install -m 644 "${MEMOS_BACKUP_TIMER_STAGE}" "${TARGET_MEMOS_BACKUP_TIMER}"
 run install -m 644 "${MEMOS_COMPOSE_STAGE}" "${TARGET_MEMOS_COMPOSE}"
 run install -m 644 "${VIKUNJA_COMPOSE_STAGE}" "${TARGET_VIKUNJA_COMPOSE}"
 run install -m 644 "${MOODBOARD_COMPOSE_STAGE}" "${TARGET_MOODBOARD_COMPOSE}"
+run install -m 644 "${INSPIRATION_COMPOSE_STAGE}" "${TARGET_INSPIRATION_COMPOSE}"
 run install -m 600 "${VIKUNJA_ENV_STAGE}" "${TARGET_VIKUNJA_ENV}"
 run install -m 600 "${MOODBOARD_ENV_STAGE}" "${TARGET_MOODBOARD_ENV}"
 run install -m 600 "${MOODBOARD_ENV_STAGE}" "${TARGET_MOODBOARD_ENV_PROD}"
+run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV}"
+run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV_PROD}"
 run install -m 600 "${MEMOS_ENV_S3_STAGE}" "${TARGET_MEMOS_ENV_S3}"
 
 run install -m 644 "${TWENTY_COMPOSE_STAGE}" "${TARGET_TWENTY_COMPOSE}"
@@ -421,7 +432,20 @@ run install -m 644 "${TWENTY_COMPOSE_STAGE}" "${TARGET_TWENTY_COMPOSE}"
 run install -m 644 "${MEMOS_SERVICE_STAGE}" "${TARGET_MEMOS_SVC}"
 run install -m 644 "${VIKUNJA_SERVICE_STAGE}" "${TARGET_VIKUNJA_SVC}"
 run install -m 644 "${MOODBOARD_SERVICE_STAGE}" "${TARGET_MOODBOARD_SVC}"
+run install -m 644 "${INSPIRATION_SERVICE_STAGE}" "${TARGET_INSPIRATION_SVC}"
 run install -m 644 "${TWENTY_SVC_STAGE}" "${TARGET_TWENTY_SVC}"
+
+# Seed Inspiration runtime-local state once, without overwriting future writes.
+if [[ "${DRY_RUN}" -eq 1 ]]; then
+  echo "[DRY-RUN] would seed ${TARGET_INSPIRATION_DIR}/assets and .local from /root/apps/moodboard when empty"
+else
+  if [[ -d /root/apps/moodboard/assets ]] && [[ -z "$(find "${TARGET_INSPIRATION_DIR}/assets" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1)" ]]; then
+    cp -a /root/apps/moodboard/assets/. "${TARGET_INSPIRATION_DIR}/assets/"
+  fi
+  if [[ -d /root/apps/moodboard/.local ]] && [[ -z "$(find "${TARGET_INSPIRATION_DIR}/.local" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1)" ]]; then
+    cp -a /root/apps/moodboard/.local/. "${TARGET_INSPIRATION_DIR}/.local/"
+  fi
+fi
 
 # Twenty backup
 run install -m 700 "${TWENTY_BACKUP_STAGE}" "${TARGET_TWENTY_BACKUP}"
@@ -512,12 +536,16 @@ fi
 lock_file "${TARGET_MEMOS_COMPOSE}" 444
 lock_file "${TARGET_VIKUNJA_COMPOSE}" 444
 lock_file "${TARGET_MOODBOARD_COMPOSE}" 444
+lock_file "${TARGET_INSPIRATION_COMPOSE}" 444
 lock_file "${TARGET_VIKUNJA_ENV}" 444
 lock_file "${TARGET_MOODBOARD_ENV}" 444
 lock_file "${TARGET_MOODBOARD_ENV_PROD}" 444
+lock_file "${TARGET_INSPIRATION_ENV}" 444
+lock_file "${TARGET_INSPIRATION_ENV_PROD}" 444
 lock_file "${TARGET_MEMOS_SVC}" 444
 lock_file "${TARGET_VIKUNJA_SVC}" 444
 lock_file "${TARGET_MOODBOARD_SVC}" 444
+lock_file "${TARGET_INSPIRATION_SVC}" 444
 lock_file "${TARGET_GARAGE_COMPOSE}" 444
 lock_file "${TARGET_GARAGE_CONFIG}" 444
 lock_file "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" 444
@@ -607,6 +635,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
   echo "[DRY-RUN] would run: systemctl restart moodboard.service"
+  echo "[DRY-RUN] would run: systemctl enable --now inspiration.service"
+  echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
@@ -636,6 +666,8 @@ else
   systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now moodboard.service >/dev/null || true
   systemctl restart moodboard.service >/dev/null || true
+  systemctl enable --now inspiration.service >/dev/null || true
+  systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true

@@ -18,6 +18,10 @@ VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 MOODBOARD_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/moodboard/compose.yml"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
 MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
+INSPIRATION_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/inspiration"
+INSPIRATION_COMPOSE="${INSPIRATION_APP_DIR}/compose.yml"
+INSPIRATION_ENV_TPL="${INSPIRATION_APP_DIR}/.env.template"
+INSPIRATION_RELEASE_ENV="${INSPIRATION_APP_DIR}/release.conf"
 GARAGE_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MIMIFIT_RESOLVER_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/compose.yml"
@@ -47,6 +51,7 @@ MEMOS_S3_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/memos-s3-backup.timer"
 MEMOS_SVC="${REPO_ROOT}/hosts/poppy/systemd/memos.service"
 VIKUNJA_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja.service"
 MOODBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard.service"
+INSPIRATION_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service"
 PROMPT_LIB_IMG_SVC="${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service"
@@ -112,6 +117,7 @@ for f in \
   "${SECRETS_FILE}" "${REMOTE_APPLY}" \
   "${MEMOS_COMPOSE}" "${VIKUNJA_COMPOSE}" "${VIKUNJA_ENV_TPL}" \
   "${MOODBOARD_COMPOSE}" "${MOODBOARD_ENV_TPL}" "${MOODBOARD_RELEASE_ENV}" \
+  "${INSPIRATION_COMPOSE}" "${INSPIRATION_ENV_TPL}" "${INSPIRATION_RELEASE_ENV}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_RELEASE_ENV}" \
@@ -119,7 +125,7 @@ for f in \
   "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" "${MOODBOARD_BACKUP}" \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -141,6 +147,7 @@ SYNC_SCRIPT="${TMP_DIR}/sync-capsule.sh"
 CRON_LINE_FILE="${TMP_DIR}/cron-line.txt"
 VIKUNJA_ENV="${TMP_DIR}/vikunja.env"
 MOODBOARD_ENV="${TMP_DIR}/moodboard.env"
+INSPIRATION_ENV="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 MIMIFIT_RESOLVER_ENV="${TMP_DIR}/mimifit-signed-url-resolver.env"
 PROMPT_LIB_IMG_ENV="${TMP_DIR}/prompt-lib-img.env"
@@ -257,6 +264,19 @@ result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
 print(result)
 PY3
 
+python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${INSPIRATION_ENV}" <<'PYINSP'
+import sys
+from pathlib import Path
+template = Path(sys.argv[1]).read_text()
+bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
+result = template.replace("{{GARAGE_BUCKET}}", bucket)
+result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
+result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
+result = result.replace("{{GEMINI_API_KEY}}", gemini)
+result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
+print(result)
+PYINSP
+
 # ── Génère .env.s3 pour memos ───────────────────────────
 python3 - "${MEMOS_ENV_S3_TPL}" "${MEMOS_GARAGE_ACCESS_KEY_ID}" "${MEMOS_GARAGE_SECRET_ACCESS_KEY}" > "${TMP_DIR}/memos.env.s3" <<'PY3B'
 import sys
@@ -351,6 +371,8 @@ scp -q "${VIKUNJA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-compose.yml"
 scp -q "${VIKUNJA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja.env"
 scp -q "${MOODBOARD_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-compose.yml"
 scp -q "${MOODBOARD_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.env"
+scp -q "${INSPIRATION_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-compose.yml"
+scp -q "${INSPIRATION_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"
 scp -q "${GARAGE_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-compose.yml"
 scp -q "${GARAGE_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/garage-prod.toml"
@@ -407,6 +429,7 @@ scp -q "${TWENTY_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-backup.timer"
 scp -q "${MEMOS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/memos.service"
 scp -q "${VIKUNJA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja.service"
 scp -q "${MOODBOARD_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.service"
+scp -q "${INSPIRATION_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.service"
 scp -q "${GARAGE_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/garage.service"
 
 # Garage bootstrap script
