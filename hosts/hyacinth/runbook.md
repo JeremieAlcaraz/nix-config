@@ -91,6 +91,14 @@ Backed up runtime state:
 
 The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
 
+Legacy marigold runtime backup status:
+
+- `com.jeremiealcaraz.hermes-restic-backup` is retired and must stay unloaded from launchd;
+- the old repository `rclone:gdrive_backup:hermes` is not the live gateway runtime backup source anymore;
+- the old active LaunchAgent plist was moved to `~/Library/LaunchAgents/disabled/`;
+- stale local marigold backup work/log files were moved under `~/Library/Application Support/hermes-retired-marigold-runtime/`;
+- do not re-enable the marigold job unless the live runtime ownership model changes again.
+
 Retention is not applied by default. To apply the declared retention policy after a backup:
 
 ```bash

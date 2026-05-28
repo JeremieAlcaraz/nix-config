@@ -88,6 +88,8 @@ Live runtime backups are created from the CT, not from marigold's local Hermes c
 rclone:gdrive_backup:hermes-hyacinth-runtime
 ```
 
+The previous marigold launchd backup `com.jeremiealcaraz.hermes-restic-backup` targeting `rclone:gdrive_backup:hermes` is retired. It must not be treated as the live Hermes runtime backup anymore.
+
 The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
 
 ## Safety
