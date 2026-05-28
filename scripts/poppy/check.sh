@@ -224,6 +224,7 @@ DRIFT_MAP=(
   "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/prompt-lib-img-restic-backup.sh|/root/apps/restic/prompt-lib-img-restic-backup.sh"
+  "${REPO_ROOT}/hosts/poppy/scripts/restic/inspiration-restic-backup.sh|/root/apps/restic/inspiration-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.service|/etc/systemd/system/prompt-lib-img-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.timer|/etc/systemd/system/prompt-lib-img-restic-backup.timer"
 )
