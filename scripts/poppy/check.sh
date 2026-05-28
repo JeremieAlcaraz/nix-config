@@ -69,9 +69,10 @@ EXPECTED_ROOT_FOLDER_ID="$(yq -r '.rclone.gdrive_capsule.root_folder_id' "${TMP_
 # Generate expected env files exactly like deploy script
 VIKUNJA_JWT_SECRET="$(yq -r '.apps.vikunja.jwt_secret' "${TMP_DEC}")"
 VIKUNJA_PUBLIC_URL="$(yq -r '.apps.vikunja.public_url' "${TMP_DEC}")"
-GARAGE_BUCKET="$(yq -r '.apps.moodboard.garage_bucket' "${TMP_DEC}")"
-GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.moodboard.garage_access_key_id' "${TMP_DEC}")"
-GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.moodboard.garage_secret_access_key' "${TMP_DEC}")"
+# Moodboard -> Inspiration canary: mirror deploy script selectors.
+GARAGE_BUCKET="$(yq -r '.apps.inspiration.garage_bucket // .apps.moodboard.garage_bucket' "${TMP_DEC}")"
+GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id // .apps.moodboard.garage_access_key_id' "${TMP_DEC}")"
+GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.inspiration.garage_secret_access_key // .apps.moodboard.garage_secret_access_key' "${TMP_DEC}")"
 GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${TMP_DEC}")"
 # shellcheck disable=SC1090
 source "${MOODBOARD_RELEASE_ENV}"

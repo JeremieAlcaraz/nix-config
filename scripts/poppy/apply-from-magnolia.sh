@@ -160,9 +160,11 @@ SCHEDULE_CRON="$(yq -r '.sync.schedule_cron' "${DECRYPTED}")"
 # ── Secrets apps ─────────────────────────────────────────
 VIKUNJA_JWT_SECRET="$(yq -r '.apps.vikunja.jwt_secret' "${DECRYPTED}")"
 VIKUNJA_PUBLIC_URL="$(yq -r '.apps.vikunja.public_url' "${DECRYPTED}")"
-GARAGE_BUCKET="$(yq -r '.apps.moodboard.garage_bucket' "${DECRYPTED}")"
-GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.moodboard.garage_access_key_id' "${DECRYPTED}")"
-GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.moodboard.garage_secret_access_key' "${DECRYPTED}")"
+# Moodboard -> Inspiration canary: keep the runtime/service name unchanged, but point S3 to the
+# copied Inspiration bucket. Rollback is reverting these selectors to apps.moodboard.* and re-applying.
+GARAGE_BUCKET="$(yq -r '.apps.inspiration.garage_bucket // .apps.moodboard.garage_bucket' "${DECRYPTED}")"
+GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id // .apps.moodboard.garage_access_key_id' "${DECRYPTED}")"
+GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.inspiration.garage_secret_access_key // .apps.moodboard.garage_secret_access_key' "${DECRYPTED}")"
 GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${DECRYPTED}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${DECRYPTED}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${DECRYPTED}")"
