@@ -265,6 +265,37 @@ for repo in memos vikunja moodboard twenty; do
 done
 ```
 
+## Moodboard -> Inspiration (alias Tailscale)
+
+Etat courant:
+- runtime canonique encore inchangé: `moodboard.service` sur `/root/apps/moodboard`, port local `3005`;
+- bucket Garage encore inchangé: `moodboard-dev`;
+- repo restic/GDrive encore inchangé: `rclone:gdrive_capsule:moodboard`;
+- alias Tailscale historique: `https://host.tailnet.example/`;
+- alias Tailscale cible, ajouté en premier pour migration prudente: `https://host.tailnet.example/`.
+
+Les deux services Tailscale `svc:moodboard` et `svc:inspiration` pointent vers le même backend `poppy:3005`. Ne pas renommer ou supprimer les données applicatives tant que les phases Garage/restic/runtime de l'epic ne sont pas validées.
+
+Validation non destructive:
+```bash
+jq '.services[] | select(.name=="moodboard" or .name=="inspiration")' ops/tailscale/services.json
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+```
+
+Rollback de l'alias `inspiration`:
+1. Verifier que `https://host.tailnet.example/` repond toujours.
+2. Retirer uniquement l'entree `inspiration` de `ops/tailscale/services.json`.
+3. Appliquer la policy Tailscale depuis `infra` si necessaire (`just ts-policy-sync --apply`).
+4. Couper uniquement le serve du service `svc:inspiration` si l'utilisateur confirme explicitement l'action runtime.
+
+Ne pas toucher dans ce rollback:
+- `moodboard.service`;
+- `/root/apps/moodboard`;
+- `moodboard-dev`;
+- `rclone:gdrive_capsule:moodboard`;
+- les timers restic `moodboard-*`.
+
 ## Prompt-lib-img
 
 Déploiement déclaratif dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.

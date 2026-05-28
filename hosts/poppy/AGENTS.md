@@ -141,4 +141,6 @@ chmod u+w /root/<file>
 - Memos : http://host.tailnet.example:5230
 - Vikunja : http://host.tailnet.example:3456
 - Moodboard : http://host.tailnet.example:3005
+- Moodboard Tailscale VIP historique : https://host.tailnet.example/
+- Inspiration Tailscale VIP alias : https://host.tailnet.example/ (pointe vers le meme backend `moodboard.service`/`poppy:3005`; ne pas toucher aux donnees pour rollback alias)
 - Prompt-lib-img : http://host.tailnet.example:3006
