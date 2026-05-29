@@ -270,7 +270,7 @@ done
 Etat courant:
 - runtime rollback: `moodboard.service` sur `/root/apps/moodboard`, port local `3005`, image historique `host.tailnet.example/jeremiealcaraz/moodboard:v0.4.11@sha256:f3cc2171571fdc2c1139d07faae9c434a702491d706a01765026986e6a05031e` via `MOODBOARD_IMAGE`;
 - runtime cible: `inspiration.service` sur `/root/apps/inspiration`, port local `3007`, image `host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2` via `INSPIRATION_IMAGE`;
-- `svc:moodboard` pointe vers `poppy:3005`;
+- `svc:moodboard` est retiré côté Tailscale (alias public historique décommissionné le 2026-05-29); le backend rollback local `moodboard.service` reste actif sur `poppy:3005`;
 - `svc:inspiration` pointe vers `poppy:3007`;
 - bucket Garage live canary: `inspiration`;
 - bucket Garage rollback conserve: `moodboard-dev`;
@@ -278,14 +278,14 @@ Etat courant:
 - repo restic/GDrive actif cible: `rclone:gdrive_capsule:inspiration`;
 - timer backup rollback: `moodboard-restic-backup.timer` actif;
 - timer backup cible: `inspiration-restic-backup.timer` actif en parallèle pendant la fenêtre de rollback;
-- URL historique: `https://host.tailnet.example/`;
-- URL cible: `https://host.tailnet.example/`.
+- URL historique retirée: `https://host.tailnet.example/` ne doit plus répondre sauf rollback explicite;
+- URL cible active: `https://host.tailnet.example/`.
 
 Observation ciblée validée le 2026-05-29:
 - backup forcé `inspiration-restic-backup.service` OK;
 - snapshot frais `140e4583` dans `rclone:gdrive_capsule:inspiration`;
 - restore latest vers `/tmp` contient `/root/apps/inspiration`, `assets` et `.local`;
-- `https://host.tailnet.example/` et `https://host.tailnet.example/` répondent HTTP 200;
+- `https://host.tailnet.example/` répond HTTP 200; `https://host.tailnet.example/` répondait encore HTTP 200 à ce stade pré-décommission;
 - `inspiration.service`, `moodboard.service`, `inspiration-restic-backup.timer` et `moodboard-restic-backup.timer` actifs;
 - `just poppy-check` OK.
 
@@ -293,18 +293,22 @@ Ne pas renommer ou supprimer les données applicatives tant que les phases repo/
 
 Validation non destructive:
 ```bash
-jq '.services[] | select(.name=="moodboard" or .name=="inspiration")' ops/tailscale/services.json
+jq '.services[] | select(.name=="inspiration")' ops/tailscale/services.json
+! jq -e '.services[] | select(.name=="moodboard")' ops/tailscale/services.json >/dev/null
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+! curl -m 12 -sS -I https://host.tailnet.example/ >/dev/null
 ```
 
-Rollback de la bascule Tailscale `inspiration`:
-1. Verifier que `https://host.tailnet.example/` repond toujours.
-2. Re-pointer uniquement `svc:inspiration` vers le backend rollback:
+Rollback Tailscale possible:
+1. Pour restaurer l'URL historique `moodboard`, republier explicitement le service vers le backend rollback:
+   ```bash
+   just ts-service-add moodboard poppy 3005 tag:newmachine
+   ```
+2. Pour re-pointer `inspiration` vers le backend rollback, utiliser seulement si `inspiration.service` pose problème:
    ```bash
    just ts-service-add inspiration poppy 3005 tag:newmachine
    ```
-3. Verifier que `ops/tailscale/services.json` contient `inspiration` avec `port: 3005`.
+3. Verifier que `ops/tailscale/services.json` contient le service restauré avec le bon port.
 4. Verifier HTTP:
    ```bash
    curl -m 12 -sS -I https://host.tailnet.example/ | head -10

@@ -27,12 +27,6 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
-      "name": "moodboard",
-      "host": "poppy",
-      "port": 3005,
-      "autoApproveTag": "tag:newmachine"
-    },
-    {
       "name": "memos",
       "host": "poppy",
       "port": 5230,
