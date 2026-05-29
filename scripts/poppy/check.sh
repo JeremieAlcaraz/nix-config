@@ -9,6 +9,7 @@ VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
 INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"
 MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
+INSPIRATION_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/inspiration/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
@@ -26,6 +27,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${MOODBOARD_ENV_TPL}" ]] || { echo "[ERROR] missing ${MOODBOARD_ENV_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
 [[ -f "${MOODBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MOODBOARD_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${INSPIRATION_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${INSPIRATION_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
@@ -84,12 +86,17 @@ GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${TMP_DEC}")"
 # shellcheck disable=SC1090
 source "${MOODBOARD_RELEASE_ENV}"
 # shellcheck disable=SC1090
+source "${INSPIRATION_RELEASE_ENV}"
+# shellcheck disable=SC1090
 source "${PROMPT_LIB_IMG_RELEASE_ENV}"
 : "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
+: "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
 require_pinned_image_ref "MOODBOARD_IMAGE" "${MOODBOARD_IMAGE}"
+require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "PROMPT_LIB_IMG_IMAGE" "${PROMPT_LIB_IMG_IMAGE}"
 MOODBOARD_IMAGE_DIGEST="$(image_digest "${MOODBOARD_IMAGE}")"
+INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 PROMPT_LIB_IMG_IMAGE_DIGEST="$(image_digest "${PROMPT_LIB_IMG_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
@@ -129,7 +136,7 @@ result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
 print(result)
 PY
 
-python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${INSPIRATION_ENV_EXPECTED}" <<'PY'
+python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${INSPIRATION_IMAGE}" > "${INSPIRATION_ENV_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
 bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
@@ -137,7 +144,7 @@ result = template.replace("{{GARAGE_BUCKET}}", bucket)
 result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
 result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
 result = result.replace("{{GEMINI_API_KEY}}", gemini)
-result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
+result = result.replace("{{INSPIRATION_IMAGE}}", image_ref)
 print(result)
 PY
 
@@ -204,7 +211,7 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^memos$' && echo '
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^moodboard-app$' && echo '[OK] moodboard podman running' || echo '[WARN] moodboard not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^inspiration-app$' && echo '[OK] inspiration podman running' || echo '[WARN] inspiration not in podman'"
 ssh "${SSH_HOST}" "podman inspect moodboard-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MOODBOARD_IMAGE_DIGEST}' && echo '[OK] moodboard running image digest matches release.conf'"
-ssh "${SSH_HOST}" "podman inspect inspiration-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MOODBOARD_IMAGE_DIGEST}' && echo '[OK] inspiration running image digest matches release.conf'"
+ssh "${SSH_HOST}" "podman inspect inspiration-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${INSPIRATION_IMAGE_DIGEST}' && echo '[OK] inspiration running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3007/ >/dev/null && echo '[OK] inspiration local HTTP 3007'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:9100/metrics >/dev/null && echo '[OK] node exporter endpoint local'"
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-backup.timer still enabled (legacy)'; else echo '[OK] memos-backup.timer disabled (legacy)'; fi"

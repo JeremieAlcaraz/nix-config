@@ -268,8 +268,8 @@ done
 ## Moodboard -> Inspiration (alias Tailscale)
 
 Etat courant:
-- runtime rollback: `moodboard.service` sur `/root/apps/moodboard`, port local `3005`;
-- runtime cible: `inspiration.service` sur `/root/apps/inspiration`, port local `3007`;
+- runtime rollback: `moodboard.service` sur `/root/apps/moodboard`, port local `3005`, image historique `host.tailnet.example/jeremiealcaraz/moodboard:v0.4.11@sha256:f3cc2171571fdc2c1139d07faae9c434a702491d706a01765026986e6a05031e` via `MOODBOARD_IMAGE`;
+- runtime cible: `inspiration.service` sur `/root/apps/inspiration`, port local `3007`, image `host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2` via `INSPIRATION_IMAGE`;
 - `svc:moodboard` pointe vers `poppy:3005`;
 - `svc:inspiration` pointe vers `poppy:3007`;
 - bucket Garage live canary: `inspiration`;
