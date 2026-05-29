@@ -22,7 +22,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Memos | `memos-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=memos` | snapshots Restic lisibles |
 | `poppy` | Vikunja | `vikunja-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` | snapshots Restic lisibles |
 | `poppy` | Moodboard rollback | `moodboard-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=moodboard` | snapshots Restic lisibles |
-| `poppy` | Inspiration runtime | script `inspiration-restic-backup.sh` préparé, service/timer non activés | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
+| `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Prompt-lib-img metadata | `prompt-lib-img-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles |
 
@@ -135,7 +135,7 @@ ssh whitelily 'sudo systemctl start n8n.service'
 - `dandelion` : `gitea-backup.timer` actif ; derniers runs `gitea-backup.service` terminés avec succès.
 - `whitelily` : `n8n-backup.timer` et `backup-n8n-data.timer` actifs ; derniers services terminés avec succès.
 - `poppy` : lecture Restic via `just snapshots` partiellement validée ; repos `garage`, `vikunja`, `moodboard`, `twenty`, `prompt-lib-img` observés à 7 snapshots. La lecture `memos` a été interrompue par un rate-limit Google Drive/rclone pendant ce contrôle, sans signal d'alerte runtime associé.
-- `poppy` / migration Inspiration : le repo `inspiration` est surveillé et restaurable vers `/root/apps/inspiration`; son timer reste désactivé jusqu'au cutover backup explicite.
+- `poppy` / migration Inspiration : le repo `inspiration` est surveillé et restaurable vers `/root/apps/inspiration`; son timer est actif en parallèle de `moodboard-restic-backup.timer` pendant la fenêtre de rollback.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 
 ## Suivi restant

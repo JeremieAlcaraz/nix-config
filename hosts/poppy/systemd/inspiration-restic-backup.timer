@@ -1,0 +1,11 @@
+[Unit]
+Description=Inspiration restic backup timer (daily 02:50)
+
+[Timer]
+OnCalendar=*-*-* 02:50:00
+Persistent=true
+RandomizedDelaySec=5m
+Unit=inspiration-restic-backup.service
+
+[Install]
+WantedBy=timers.target

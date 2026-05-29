@@ -92,6 +92,8 @@ VIKUNJA_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja-restic-backu
 VIKUNJA_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/vikunja-restic-backup.timer"
 MOODBOARD_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard-restic-backup.service"
 MOODBOARD_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/moodboard-restic-backup.timer"
+INSPIRATION_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service"
+INSPIRATION_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer"
 TWENTY_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/twenty-restic-backup.service"
 TWENTY_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/twenty-restic-backup.timer"
 GARAGE_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage-restic-backup.service"
@@ -132,7 +134,7 @@ for f in \
   "${RESTIC_PRUNE}" "${RESTIC_PRUNE_SVC}" "${RESTIC_PRUNE_TMR}" \
   "${RESTIC_RESTORE}" "${RESTIC_RESTORE_STACK}" "${RESTIC_MEMOS_BACKUP}" "${RESTIC_VIKUNJA_BACKUP}" "${RESTIC_MOODBOARD_BACKUP}" "${RESTIC_INSPIRATION_BACKUP}" "${RESTIC_TWENTY_BACKUP}" "${RESTIC_GARAGE_BACKUP}" "${RESTIC_PROMPT_LIB_IMG_BACKUP}" "${RESTIC_SMOKE_ALL}" "${RESTIC_SNAPSHOTS_METRICS}" "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${RESTIC_SNAPSHOTS_METRICS_TMR}" "${NODE_EXPORTER_DEFAULT}" \
   "${MEMOS_RESTIC_BACKUP_SVC}" "${MEMOS_RESTIC_BACKUP_TMR}" "${VIKUNJA_RESTIC_BACKUP_SVC}" "${VIKUNJA_RESTIC_BACKUP_TMR}" \
-  "${MOODBOARD_RESTIC_BACKUP_SVC}" "${MOODBOARD_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
+  "${MOODBOARD_RESTIC_BACKUP_SVC}" "${MOODBOARD_RESTIC_BACKUP_TMR}" "${INSPIRATION_RESTIC_BACKUP_SVC}" "${INSPIRATION_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
   "${MEMOS_ENV_S3_TPL}" "${AGENTS_MD}"; do
   [[ -f "${f}" ]] || { echo "[ERROR] missing file ${f}" >&2; exit 1; }
 done
@@ -415,6 +417,8 @@ scp -q "${VIKUNJA_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-resti
 scp -q "${VIKUNJA_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-restic-backup.timer"
 scp -q "${MOODBOARD_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-restic-backup.service"
 scp -q "${MOODBOARD_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-restic-backup.timer"
+scp -q "${INSPIRATION_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-restic-backup.service"
+scp -q "${INSPIRATION_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-restic-backup.timer"
 scp -q "${TWENTY_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-restic-backup.service"
 scp -q "${TWENTY_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-restic-backup.timer"
 scp -q "${GARAGE_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/garage-restic-backup.service"

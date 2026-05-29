@@ -252,14 +252,14 @@ Guide court incident: `hosts/poppy/URGENT_RESTORE.md`
 Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
-- apps S3-dependantes (`memos`, `moodboard`, `twenty`) => restaurer Garage d'abord.
+- apps S3-dependantes (`memos`, `moodboard`, `inspiration`, `twenty`) => restaurer Garage d'abord.
 - `vikunja` => restore app-only.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service moodboard.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard twenty; do
+for repo in memos vikunja moodboard inspiration twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
@@ -274,8 +274,10 @@ Etat courant:
 - `svc:inspiration` pointe vers `poppy:3007`;
 - bucket Garage live canary: `inspiration`;
 - bucket Garage rollback conserve: `moodboard-dev`;
-- repo restic/GDrive actif historique: `rclone:gdrive_capsule:moodboard`;
-- repo restic/GDrive futur/copie froide: `rclone:gdrive_capsule:inspiration`;
+- repo restic/GDrive rollback historique: `rclone:gdrive_capsule:moodboard`;
+- repo restic/GDrive actif cible: `rclone:gdrive_capsule:inspiration`;
+- timer backup rollback: `moodboard-restic-backup.timer` actif;
+- timer backup cible: `inspiration-restic-backup.timer` actif en parallèle pendant la fenêtre de rollback;
 - URL historique: `https://host.tailnet.example/`;
 - URL cible: `https://host.tailnet.example/`.
 
@@ -307,7 +309,7 @@ Ne pas toucher dans ce rollback:
 - `/root/apps/moodboard`;
 - `moodboard-dev`;
 - `rclone:gdrive_capsule:moodboard`;
-- les timers restic `moodboard-*`.
+- les timers restic `moodboard-*` sauf décision explicite de fin de rollback.
 
 ## Prompt-lib-img
 

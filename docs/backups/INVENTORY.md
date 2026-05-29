@@ -24,7 +24,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | rollback conservé pendant migration Inspiration |
-| `poppy` | Inspiration | `restic` | manuel/smoke, timer non activé | `rclone:gdrive_capsule:inspiration` | 7 snapshots observés | 7 daily après cutover backup | OK, repo copié/restaurable | activer le timer seulement après validation restore/cutover backup |
+| `poppy` | Inspiration | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif en parallèle | garder moodboard backup actif pendant rollback |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 6 repos Poppy exposés | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
@@ -93,7 +93,7 @@ Configuration actuelle :
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
 | `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
 | `moodboard` | `moodboard-restic-backup.service` | `02:40` | `rclone:gdrive_capsule:moodboard` | `/root/apps/moodboard` |
-| `inspiration` | script `inspiration-restic-backup.sh` | timer non activé | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
+| `inspiration` | `inspiration-restic-backup.service` | `02:50` | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
 
 Prune central :
 

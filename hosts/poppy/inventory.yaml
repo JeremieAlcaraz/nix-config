@@ -109,12 +109,12 @@ apps:
       backup_scripts:
         - "/root/apps/restic/inspiration-restic-backup.sh"
       backup_scheduler:
-        type: "manual-script"
-        timer_unit: null
-        service_unit: null
-        schedule: "prepared but intentionally not scheduled until backup cutover"
+        type: "systemd-timer"
+        timer_unit: "inspiration-restic-backup.timer"
+        service_unit: "inspiration-restic-backup.service"
+        schedule: "daily 02:50"
       backup_destination: "gdrive_capsule:inspiration"
-      backup_status: "prepared-manual"
+      backup_status: "active-parallel-with-moodboard"
     twenty:
       path: "/root/apps/twenty"
       compose_file: "/root/apps/twenty/compose.yml"
@@ -167,9 +167,9 @@ restic:
       snapshot_id: "b99588ab"
     - app: "inspiration"
       repo: "rclone:gdrive_capsule:inspiration"
-      latest_snapshot: "2026-05-29"
-      snapshot_id: "see restic snapshots"
-      status: "prepared/manual; timer disabled until backup cutover"
+      latest_snapshot: "2026-05-29 08:33:58"
+      snapshot_id: "a30837f7"
+      status: "active in parallel with moodboard during rollback window"
     - app: "twenty"
       repo: "rclone:gdrive_capsule:twenty"
       latest_snapshot: "2026-04-16 21:02:22"
@@ -185,8 +185,8 @@ restic:
       timer_unit: "moodboard-restic-backup.timer"
       schedule: "daily 02:40"
     - app: "inspiration"
-      timer_unit: null
-      schedule: "manual script only until backup cutover"
+      timer_unit: "inspiration-restic-backup.timer"
+      schedule: "daily 02:50"
     - app: "twenty"
       timer_unit: "twenty-restic-backup.timer"
       schedule: "daily 01:40"

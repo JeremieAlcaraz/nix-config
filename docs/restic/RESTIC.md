@@ -41,7 +41,7 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 ## Exploitation cible (restic-only)
 
 - Repos canoniques: `memos`, `vikunja`, `moodboard`, `inspiration`, `twenty`
-- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`, sauf `inspiration-restic-backup.timer` qui reste désactivé jusqu'au cutover backup explicite
+- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`; pendant la migration, `moodboard-restic-backup.timer` et `inspiration-restic-backup.timer` restent actifs en parallèle
 - Timers legacy: désactivés
 - Restore recommandé:
   - apps S3 dépendantes (`memos`, `moodboard`, `inspiration`, `twenty`) => restore stack-aware (Garage first)

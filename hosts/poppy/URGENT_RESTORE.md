@@ -79,8 +79,8 @@ Validation fonctionnelle minimale:
 
 ## 5) État actuel important (à date)
 
-- Backups restic actifs pour `memos|vikunja|moodboard|twenty`.
-- Backup restic `inspiration` préparé et restaurable, mais timer non activé tant que le cutover backup n'est pas explicitement validé.
+- Backups restic actifs pour `memos|vikunja|moodboard|inspiration|twenty`.
+- Pendant la fenêtre de rollback, `moodboard-restic-backup.timer` et `inspiration-restic-backup.timer` restent actifs en parallèle.
 - Flux `restore-stack` disponible.
 - ✅ Backup restic **Garage** dédié activé (`garage-restic-backup.timer`).
 
