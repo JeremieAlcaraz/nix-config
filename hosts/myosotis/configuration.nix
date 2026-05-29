@@ -777,7 +777,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard"}'';
+                  expr = ''restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard|inspiration"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -826,7 +826,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard"}'';
+                  expr = ''restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard|inspiration"}'';
                   instant = true;
                   refId = "A";
                 };
