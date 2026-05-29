@@ -1,7 +1,7 @@
 {
   "directGrants": [
     {
-      "name": "librefit-lab-api-remote",
+      "name": "mimifit-lab-api-remote",
       "src": [
         "autogroup:members"
       ],

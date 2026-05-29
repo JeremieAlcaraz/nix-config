@@ -14,6 +14,7 @@ MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
 PROMPT_LIB_IMG_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/.env.template"
 PROMPT_LIB_IMG_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/release.conf"
+MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
 command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
@@ -27,6 +28,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${MOODBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MOODBOARD_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
   local f="$1"
@@ -63,6 +65,7 @@ GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 PROMPT_LIB_IMG_ENV_EXPECTED="${TMP_DIR}/prompt-lib-img.env"
+MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 sops -d "${SECRETS_FILE}" > "${TMP_DEC}"
@@ -95,6 +98,9 @@ MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DE
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.prompt_lib_img.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.prompt_lib_img.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
+MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
+MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
+MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${TMP_DEC}")"
@@ -177,6 +183,15 @@ result = result.replace("{{METRICS_TOKEN}}", metrics)
 print(result)
 PY
 
+python3 - "${MIMIFIT_RESOLVER_ENV_TPL}" "${MIMIFIT_GARAGE_ACCESS_KEY_ID}" "${MIMIFIT_GARAGE_SECRET_ACCESS_KEY}" "${MIMIFIT_RESOLVER_BEARER_TOKEN}" > "${MIMIFIT_RESOLVER_ENV_EXPECTED}" <<'PYMIMI'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{MIMIFIT_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
+    .replace("{{MIMIFIT_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
+    .replace("{{MIMIFIT_RESOLVER_BEARER_TOKEN}}", sys.argv[4]))
+PYMIMI
+
 echo "[INFO] Remote checks on ${SSH_HOST}"
 ssh "${SSH_HOST}" "proxmox-backup-manager datastore list >/dev/null && echo '[OK] datastore list'"
 ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo '[OK] cron line present'"
@@ -199,6 +214,12 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage$' && echo 
 ssh "${SSH_HOST}" "systemctl is-enabled twenty.service >/dev/null && echo '[OK] twenty.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' && echo '[OK] twenty podman running' || echo '[WARN] twenty not in podman'"
 ssh "${SSH_HOST}" "if systemctl is-enabled twenty-backup.timer >/dev/null 2>&1; then echo '[WARN] twenty-backup.timer still enabled (legacy)'; else echo '[OK] twenty-backup.timer disabled (legacy)'; fi"
+ssh "${SSH_HOST}" "systemctl is-enabled mimifit-signed-url-resolver.service >/dev/null && echo '[OK] mimifit-signed-url-resolver.service enabled'"
+ssh "${SSH_HOST}" "systemctl is-active mimifit-signed-url-resolver.service >/dev/null && echo '[OK] mimifit-signed-url-resolver.service active'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^mimifit-signed-url-resolver$' && echo '[OK] mimifit resolver podman running' || { echo '[ERROR] mimifit resolver not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8787/health >/dev/null && echo '[OK] mimifit resolver health local'"
+ssh "${SSH_HOST}" "grep -q '^S3_BUCKET=mimifit-media$' /root/apps/mimifit-signed-url-resolver/.env && echo '[OK] mimifit resolver bucket mimifit-media'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q 'mimifit-media' && echo '[OK] mimifit-media bucket exists'"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && echo '[OK] prompt-lib-img.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && echo '[OK] prompt-lib-img podman running' || echo '[WARN] prompt-lib-img not in podman'"
 ssh "${SSH_HOST}" "podman inspect prompt-lib-img --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${PROMPT_LIB_IMG_IMAGE_DIGEST}' && echo '[OK] prompt-lib-img running image digest matches release.conf'"
@@ -245,6 +266,12 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/systemd/twenty.service|/etc/systemd/system/twenty.service"
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.service|/etc/systemd/system/twenty-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/twenty-backup.timer|/etc/systemd/system/twenty-backup.timer"
+  "${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/compose.yml|/root/apps/mimifit-signed-url-resolver/compose.yml"
+  "${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/Containerfile|/root/apps/mimifit-signed-url-resolver/Containerfile"
+  "${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/package.json|/root/apps/mimifit-signed-url-resolver/package.json"
+  "${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/src/index.ts|/root/apps/mimifit-signed-url-resolver/src/index.ts"
+  "${MIMIFIT_RESOLVER_ENV_EXPECTED}|/root/apps/mimifit-signed-url-resolver/.env"
+  "${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service|/etc/systemd/system/mimifit-signed-url-resolver.service"
   "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/compose.yml|/root/apps/prompt-lib-img/compose.yml"
   "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
   "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"

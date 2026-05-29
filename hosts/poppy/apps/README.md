@@ -20,7 +20,7 @@ poppy (PBS Debian)
 - Ports: `3900` (S3 API), `3903` (admin)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
-- Buckets: `memos` (attachments memos), `moodboard-dev` (assets moodboard), `twenty` (storage Twenty)
+- Buckets: `memos` (attachments memos), `moodboard-dev` (assets moodboard), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `prompt-lib-img`
 - Secrets Garage: dans `secrets/poppy.yaml` (SOPS, section `apps.garage`)
 - Scripts:
   - `garage-bootstrap.sh` (creation buckets + cles, idempotent)

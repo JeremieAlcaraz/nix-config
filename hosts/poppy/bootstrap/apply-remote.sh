@@ -193,8 +193,8 @@ TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON="/root/apps/mimifit-signed-url-resolver/pac
 TARGET_MIMIFIT_RESOLVER_SRC="/root/apps/mimifit-signed-url-resolver/src/index.ts"
 TARGET_MIMIFIT_RESOLVER_ENV="/root/apps/mimifit-signed-url-resolver/.env"
 TARGET_MIMIFIT_RESOLVER_SVC="/etc/systemd/system/mimifit-signed-url-resolver.service"
-LEGACY_LIBREFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
-LEGACY_LIBREFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
+LEGACY_PRE_MIMIFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
+LEGACY_PRE_MIMIFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
 
 TARGET_PROMPT_LIB_IMG_DIR="/root/apps/prompt-lib-img"
 TARGET_PROMPT_LIB_IMG_COMPOSE="/root/apps/prompt-lib-img/compose.yml"
@@ -274,20 +274,20 @@ ensure_pkg_installed() {
   DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkg}"
 }
 
-cleanup_legacy_librefit_resolver() {
+cleanup_legacy_pre_mimifit_resolver() {
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     echo "[DRY-RUN] would disable --now librefit-signed-url-resolver.service"
-    echo "[DRY-RUN] would remove ${LEGACY_LIBREFIT_RESOLVER_DIR} and ${LEGACY_LIBREFIT_RESOLVER_SVC}"
+    echo "[DRY-RUN] would remove ${LEGACY_PRE_MIMIFIT_RESOLVER_DIR} and ${LEGACY_PRE_MIMIFIT_RESOLVER_SVC}"
     return 0
   fi
 
   systemctl disable --now librefit-signed-url-resolver.service >/dev/null 2>&1 || true
-  unlock_file "${LEGACY_LIBREFIT_RESOLVER_SVC}"
-  if [[ -d "${LEGACY_LIBREFIT_RESOLVER_DIR}" ]]; then
-    find "${LEGACY_LIBREFIT_RESOLVER_DIR}" -type f -exec chattr -i {} + 2>/dev/null || true
-    find "${LEGACY_LIBREFIT_RESOLVER_DIR}" -type f -exec chmod u+w {} + 2>/dev/null || true
+  unlock_file "${LEGACY_PRE_MIMIFIT_RESOLVER_SVC}"
+  if [[ -d "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" ]]; then
+    find "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" -type f -exec chattr -i {} + 2>/dev/null || true
+    find "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" -type f -exec chmod u+w {} + 2>/dev/null || true
   fi
-  rm -rf "${LEGACY_LIBREFIT_RESOLVER_DIR}" "${LEGACY_LIBREFIT_RESOLVER_SVC}"
+  rm -rf "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" "${LEGACY_PRE_MIMIFIT_RESOLVER_SVC}"
 }
 
 cleanup_unused_zfs_units() {
@@ -610,10 +610,11 @@ else
 fi
 
 # systemd
-cleanup_legacy_librefit_resolver
+cleanup_legacy_pre_mimifit_resolver
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl daemon-reload"
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
+  echo "[DRY-RUN] would run: bash /root/apps/garage/garage-bootstrap.sh"
   echo "[DRY-RUN] would run: systemctl disable --now memos-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now memos-s3-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now twenty-backup.timer"
@@ -638,6 +639,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now inspiration.service"
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
+  echo "[DRY-RUN] would run: systemctl restart mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
 else
@@ -645,6 +647,7 @@ else
   systemctl enable --now garage.service >/dev/null || true
   echo "[INFO] Waiting for Garage to be ready..."
   sleep 3
+  bash /root/apps/garage/garage-bootstrap.sh
   systemctl disable --now memos-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now memos-s3-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now twenty-backup.timer >/dev/null 2>&1 || true
@@ -669,6 +672,7 @@ else
   systemctl enable --now inspiration.service >/dev/null || true
   systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
+  systemctl restart mimifit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true
 fi

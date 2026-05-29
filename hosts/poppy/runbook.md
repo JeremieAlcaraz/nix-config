@@ -346,6 +346,53 @@ Le bootstrap Garage gère aussi `prompt-lib-img`:
   - timer: `prompt-lib-img-restic-backup.timer`
   - repo: `rclone:gdrive_capsule:prompt-lib-img`
 
+## MimiFit signed-url resolver
+
+Service privé qui génère des URLs S3 signées courtes pour les médias MimiFit, sans exposer de credentials Garage côté client.
+
+### Runtime
+- Service systemd: `mimifit-signed-url-resolver.service`
+- Chemin: `/root/apps/mimifit-signed-url-resolver`
+- Port local: `8787`
+- Tailscale service: `https://host.tailnet.example`
+- Bucket Garage canonique: `mimifit-media`
+- Préfixe objet: `mimifit/debug`
+- Secrets SOPS: `apps.mimifit.garage_access_key_id`, `apps.mimifit.garage_secret_access_key`, `apps.mimifit.resolver_bearer_token`
+
+### Contrat API
+```http
+GET /signed-url?objectKey=images/<sha256>.<ext>&operation=get|put&expiresIn=300
+Authorization: Bearer <token>
+```
+
+Contraintes appliquées par le service:
+- bearer obligatoire;
+- `operation` limité à `get|put`;
+- `objectKey` limité au format `images/<sha256>.<ext>`;
+- `expiresIn` clampé entre 60 et 900 secondes;
+- logs sans secret ni URL signée complète.
+
+### Tests opérateur
+```bash
+# Santé locale
+ssh poppy 'curl -fsS http://127.0.0.1:8787/health'
+
+# Santé via Tailscale service
+curl -fsS https://host.tailnet.example/health
+
+# Auth obligatoire: attendu 401
+ssh poppy 'curl -sS -o /tmp/mimifit-noauth.json -w "%{http_code}\n" "http://127.0.0.1:8787/signed-url?objectKey=images/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg&operation=get"; cat /tmp/mimifit-noauth.json'
+
+# Générer une URL PUT sans afficher le token
+ssh poppy '''TOKEN=$(grep ^RESOLVER_BEARER_TOKEN= /root/apps/mimifit-signed-url-resolver/.env | cut -d= -f2-); curl -fsS -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:8787/signed-url?objectKey=images/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg&operation=put&expiresIn=300"'''
+```
+
+### Rotation secrets / convergence
+1. Mettre à jour `secrets/poppy.yaml` via `sops` sous `apps.mimifit.*`.
+2. Appliquer depuis ce dépôt: `just poppy-apply`.
+3. Vérifier: `just poppy-check`.
+4. Si le service Tailscale doit être recréé: `just ts-service-add mimifit-resolver poppy 8787`.
+
 ## Migration restic-only (audit T01 — 2026-04-16)
 
 Constat audite:

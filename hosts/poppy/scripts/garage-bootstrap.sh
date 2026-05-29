@@ -57,13 +57,13 @@ else
 fi
 
 # ── MimiFit media bucket + key ───────────────────────────────
-echo "[INFO] Ensuring legacy librefit-media bucket for MimiFit..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^librefit-media$" || true)
+echo "[INFO] Ensuring mimifit-media bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^mimifit-media$" || true)
 if [[ "${EXISTING}" -eq 0 ]]; then
-  ${GARAGE_CLI} bucket create librefit-media || true
-  echo "[OK] bucket librefit-media created (or already exists)"
+  ${GARAGE_CLI} bucket create mimifit-media || true
+  echo "[OK] bucket mimifit-media created (or already exists)"
 else
-  echo "[OK] bucket librefit-media already exists"
+  echo "[OK] bucket mimifit-media already exists"
 fi
 
 echo "[INFO] Ensuring mimifit-resolver key..."
@@ -137,7 +137,7 @@ ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/n
 ${GARAGE_CLI} bucket allow --read --write --owner moodboard-dev --key moodboard-dev-app 2>/dev/null || echo "[WARN] could not grant moodboard permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-app 2>/dev/null || echo "[WARN] could not grant inspiration permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
-${GARAGE_CLI} bucket allow --read --write --owner librefit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
+${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
 
 echo "[INFO] Garage bootstrap complete"
