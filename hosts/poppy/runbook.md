@@ -281,7 +281,15 @@ Etat courant:
 - URL historique: `https://host.tailnet.example/`;
 - URL cible: `https://host.tailnet.example/`.
 
-Ne pas renommer ou supprimer les données applicatives tant que les phases monitoring/restic/runtime de l'epic ne sont pas validées.
+Observation ciblée validée le 2026-05-29:
+- backup forcé `inspiration-restic-backup.service` OK;
+- snapshot frais `140e4583` dans `rclone:gdrive_capsule:inspiration`;
+- restore latest vers `/tmp` contient `/root/apps/inspiration`, `assets` et `.local`;
+- `https://host.tailnet.example/` et `https://host.tailnet.example/` répondent HTTP 200;
+- `inspiration.service`, `moodboard.service`, `inspiration-restic-backup.timer` et `moodboard-restic-backup.timer` actifs;
+- `just poppy-check` OK.
+
+Ne pas renommer ou supprimer les données applicatives tant que les phases repo/image puis cleanup de l'epic ne sont pas validées.
 
 Validation non destructive:
 ```bash
