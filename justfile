@@ -136,6 +136,9 @@ aster-task-status run_id:
 aster-task-logs run_id lines='120':
 	./hosts/aster/scripts/pi-task-run.sh logs {{run_id}} --lines {{lines}}
 
+aster-task-refresh run_id:
+	./hosts/aster/scripts/pi-task-run.sh refresh {{run_id}}
+
 aster-task-resume run_id:
 	./hosts/aster/scripts/pi-task-run.sh resume {{run_id}}
 

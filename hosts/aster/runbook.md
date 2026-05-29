@@ -139,6 +139,7 @@ Use that id for operations:
 just aster-task-list
 just aster-task-status <run-id>
 just aster-task-logs <run-id>
+just aster-task-refresh <run-id>
 just aster-task-resume <run-id>
 just aster-task-review <run-id>
 just aster-task-collect <run-id>
@@ -152,6 +153,7 @@ hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-gith
 hosts/aster/scripts/pi-task-run.sh list
 hosts/aster/scripts/pi-task-run.sh status <run-id>
 hosts/aster/scripts/pi-task-run.sh logs <run-id>
+hosts/aster/scripts/pi-task-run.sh refresh <run-id>
 hosts/aster/scripts/pi-task-run.sh resume <run-id>
 hosts/aster/scripts/pi-task-run.sh review <run-id>
 hosts/aster/scripts/pi-task-run.sh collect <run-id>
@@ -186,6 +188,15 @@ just aster-task-resume <run-id>
 ```
 
 The project worker runs with `--resume`, so entries left in `processing` are reset to `pending` on startup and `.cache/star-enrichment/` remains the durable checkpoint.
+
+If the run is already complete and you starred new GitHub repositories later, refresh the existing workspace first, then resume:
+
+```bash
+just aster-task-refresh <run-id>
+just aster-task-resume <run-id>
+```
+
+The refresh command runs `enrich:init -- --incremental` inside the run workspace and adds only newly starred repositories to the queue.
 
 Do not clean a long run automatically. Use this order:
 
