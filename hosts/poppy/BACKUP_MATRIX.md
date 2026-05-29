@@ -8,12 +8,14 @@
 | memos | `memos-restic-backup.service` (`memos-restic-backup.timer`) | `OnCalendar=*-*-* 02:00:00` (+5m) | `rclone:gdrive_capsule:memos` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=memos` |
 | vikunja | `vikunja-restic-backup.service` (`vikunja-restic-backup.timer`) | `OnCalendar=*-*-* 02:20:00` (+5m) | `rclone:gdrive_capsule:vikunja` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` |
 | moodboard | `moodboard-restic-backup.service` (`moodboard-restic-backup.timer`) | `OnCalendar=*-*-* 02:40:00` (+5m) | `rclone:gdrive_capsule:moodboard` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=moodboard` |
+| inspiration | script `/root/apps/restic/inspiration-restic-backup.sh` (pas de service/timer actif) | manuel/smoke jusqu'au cutover backup | `rclone:gdrive_capsule:inspiration` | hors prune central jusqu'au cutover backup | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` |
 | twenty | `twenty-restic-backup.service` (`twenty-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:twenty` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=twenty` |
 | prompt-lib-img | `prompt-lib-img-restic-backup.service` (`prompt-lib-img-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:prompt-lib-img` | `restic-prune.timer` `03:30` quotidien + forget local du script prompt-lib-img | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` |
 
 ## Notes
-- Dépendance S3/Garage : `memos`, `moodboard`, `twenty` => restore **garage-first** recommandé.
+- Dépendance S3/Garage : `memos`, `moodboard`, `inspiration`, `twenty` => restore **garage-first** recommandé.
 - `vikunja` peut être restauré sans Garage.
+- `inspiration` est le runtime cible (`/root/apps/inspiration`, `inspiration.service`), mais son timer backup reste volontairement désactivé jusqu'au cutover backup explicite.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
 - Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
 

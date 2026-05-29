@@ -15,11 +15,12 @@
 # Installer
 apt-get install restic  # ou binaire unique
 
-# 4 repositories (un par app)
-restic --repo rclone:gdrive_capsule:memos/      backup /root/apps/memos/data
-restic --repo rclone:gdrive_capsule:vikunja/    backup /root/apps/vikunja/data
-restic --repo rclone:gdrive_capsule:moodboard/  backup /root/apps/moodboard/data
-restic --repo rclone:gdrive_capsule:twenty/     backup /root/apps/twenty/data
+# repositories principaux (un par app)
+restic --repo rclone:gdrive_capsule:memos/       backup /root/apps/memos/data
+restic --repo rclone:gdrive_capsule:vikunja/     backup /root/apps/vikunja/data
+restic --repo rclone:gdrive_capsule:moodboard/   backup /root/apps/moodboard
+restic --repo rclone:gdrive_capsule:inspiration/ backup /root/apps/inspiration
+restic --repo rclone:gdrive_capsule:twenty/      backup /root/apps/twenty/data
 
 # Voir l'historique
 restic --repo rclone:gdrive_capsule:twenty/ snapshots
@@ -39,11 +40,11 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 
 ## Exploitation cible (restic-only)
 
-- Repos canoniques: `memos`, `vikunja`, `moodboard`, `twenty`
-- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`
+- Repos canoniques: `memos`, `vikunja`, `moodboard`, `inspiration`, `twenty`
+- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`, sauf `inspiration-restic-backup.timer` qui reste désactivé jusqu'au cutover backup explicite
 - Timers legacy: désactivés
 - Restore recommandé:
-  - apps S3 dépendantes (`memos`, `moodboard`, `twenty`) => restore stack-aware (Garage first)
+  - apps S3 dépendantes (`memos`, `moodboard`, `inspiration`, `twenty`) => restore stack-aware (Garage first)
   - `vikunja` => restore app-only
 
 ## Les points d'attention

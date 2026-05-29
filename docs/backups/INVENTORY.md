@@ -23,7 +23,8 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | 7 daily via script dédié + prune central | 7 daily centralisé | OK | couvert par `restic-prune.timer` |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
-| `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | ras |
+| `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | rollback conservé pendant migration Inspiration |
+| `poppy` | Inspiration | `restic` | manuel/smoke, timer non activé | `rclone:gdrive_capsule:inspiration` | 7 snapshots observés | 7 daily après cutover backup | OK, repo copié/restaurable | activer le timer seulement après validation restore/cutover backup |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 6 repos Poppy exposés | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
@@ -92,6 +93,7 @@ Configuration actuelle :
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
 | `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
 | `moodboard` | `moodboard-restic-backup.service` | `02:40` | `rclone:gdrive_capsule:moodboard` | `/root/apps/moodboard` |
+| `inspiration` | script `inspiration-restic-backup.sh` | timer non activé | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
 
 Prune central :
 
@@ -108,7 +110,7 @@ Métrique snapshots :
 - Planning : `*-*-* 04:45:00` avec délai aléatoire 10 min, après la fenêtre de prune.
 - Script : `hosts/poppy/scripts/restic/restic-snapshots-metrics.sh`
 - Exposition : Node Exporter textfile collector, métrique `restic_snapshots_count{host="poppy",repo="..."}`.
-- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `memos`, `vikunja`, `moodboard`.
+- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `memos`, `vikunja`, `moodboard`, `inspiration`.
 
 Mesures audit initial :
 

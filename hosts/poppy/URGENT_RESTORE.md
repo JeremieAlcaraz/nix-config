@@ -7,12 +7,13 @@ Ce guide est volontairement court pour une situation incident.
 Services dépendants de Garage (objets S3):
 - `memos`
 - `moodboard`
+- `inspiration`
 - `twenty`
 
 Service sans dépendance Garage:
 - `vikunja`
 
-👉 Pour `memos`, `moodboard`, `twenty`: **restaurer Garage d'abord**.
+👉 Pour `memos`, `moodboard`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
 
 ---
 
@@ -20,9 +21,9 @@ Service sans dépendance Garage:
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service moodboard.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard twenty; do
+for repo in memos vikunja moodboard inspiration twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -36,10 +37,10 @@ Depuis la machine opérateur (repo local):
 
 ```bash
 just --justfile hosts/poppy/justfile restore-stack app=memos
-# ou moodboard / twenty / vikunja
+# ou moodboard / inspiration / twenty / vikunja
 ```
 
-- Pour `memos|moodboard|twenty`, le flux propose un restore `garage-first`.
+- Pour `memos|moodboard|inspiration|twenty`, le flux propose un restore `garage-first`.
 - Pour `vikunja`, le flux fait un restore app-only.
 
 ---
@@ -58,10 +59,10 @@ just --justfile hosts/poppy/justfile restore
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service moodboard.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
 
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard twenty; do
+for repo in memos vikunja moodboard inspiration twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -69,7 +70,8 @@ done
 
 Validation fonctionnelle minimale:
 - memos: ouvrir notes + pièce jointe
-- moodboard: ouvrir un board avec assets
+- moodboard: ouvrir un board avec assets rollback
+- inspiration: ouvrir un board avec assets sur `https://host.tailnet.example/`
 - twenty: ouvrir app + vérifier fichiers
 - vikunja: vérifier tâches/fichiers
 
@@ -78,6 +80,7 @@ Validation fonctionnelle minimale:
 ## 5) État actuel important (à date)
 
 - Backups restic actifs pour `memos|vikunja|moodboard|twenty`.
+- Backup restic `inspiration` préparé et restaurable, mais timer non activé tant que le cutover backup n'est pas explicitement validé.
 - Flux `restore-stack` disponible.
 - ✅ Backup restic **Garage** dédié activé (`garage-restic-backup.timer`).
 

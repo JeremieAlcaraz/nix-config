@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restic-smoke-restore-all.sh — full smoke battery for poppy backups/restores
-# Runs backup+restore canary checks for: garage, memos, vikunja, moodboard(assets), twenty(volumes)
+# Runs backup+restore canary checks for: garage, memos, vikunja, moodboard(assets), inspiration(assets), twenty(volumes)
 set -euo pipefail
 
 export RESTIC_PASSWORD
@@ -27,6 +27,7 @@ SNAP_GARAGE=""
 SNAP_MEMOS=""
 SNAP_VIKUNJA=""
 SNAP_MOODBOARD=""
+SNAP_INSPIRATION=""
 SNAP_TWENTY=""
 
 log "=== START smoke battery ==="
@@ -100,7 +101,28 @@ systemctl is-active moodboard.service >/dev/null || fail "moodboard not active a
 pass "moodboard assets restore OK (snapshot ${SNAP_MOODBOARD})"
 rm -rf "${MB_TMP}"
 
-# 5) Twenty (DB + server volumes)
+# 5) Inspiration (assets-only to avoid immutable managed files)
+ensure_active inspiration.service
+bash /root/apps/restic/inspiration-restic-backup.sh >/tmp/smoke-inspiration-backup.log 2>&1 || fail "inspiration backup failed"
+SNAP_INSPIRATION="$(latest_snap rclone:gdrive_capsule:inspiration)"; [[ -n "${SNAP_INSPIRATION}" ]] || fail "inspiration snapshot missing"
+INSP_CANARY="/root/apps/inspiration/assets/.restore-canary-inspiration-assets-$(date +%s).txt"
+echo "canary-inspiration-assets" > "${INSP_CANARY}"
+INSP_TMP="/tmp/smoke-restore-inspiration-$(date +%s)"; mkdir -p "${INSP_TMP}"
+restic restore "${SNAP_INSPIRATION}" --repo rclone:gdrive_capsule:inspiration --target "${INSP_TMP}" >/tmp/smoke-inspiration-restore.log 2>&1 || fail "inspiration restore command failed"
+INSP_SRC="$(find "${INSP_TMP}" -type d -path '*/root/apps/inspiration/assets' | head -n1 || true)"
+if [[ -z "${INSP_SRC}" ]]; then
+  # Compatibility with the cold-copy inspiration repo created from moodboard before
+  # the dedicated /root/apps/inspiration runtime existed.
+  INSP_SRC="$(find "${INSP_TMP}" -type d -path '*/root/apps/moodboard/assets' | head -n1 || true)"
+fi
+[[ -n "${INSP_SRC}" ]] || fail "inspiration assets restore path not found"
+rsync -a --delete "${INSP_SRC}/" /root/apps/inspiration/assets/
+[[ ! -f "${INSP_CANARY}" ]] || fail "inspiration assets canary still present"
+systemctl is-active inspiration.service >/dev/null || fail "inspiration not active after restore"
+pass "inspiration assets restore OK (snapshot ${SNAP_INSPIRATION})"
+rm -rf "${INSP_TMP}"
+
+# 6) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -134,7 +156,7 @@ systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos vikunja moodboard twenty; do
+for s in garage memos vikunja moodboard inspiration twenty; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 
@@ -151,10 +173,11 @@ Date: $(date -Iseconds)
 - memos: ${SNAP_MEMOS}
 - vikunja: ${SNAP_VIKUNJA}
 - moodboard: ${SNAP_MOODBOARD}
+- inspiration: ${SNAP_INSPIRATION}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos vikunja moodboard twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos vikunja moodboard inspiration twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 EOF
 
 log "[PASS] All smoke tests passed"

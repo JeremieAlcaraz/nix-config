@@ -91,6 +91,30 @@ apps:
         service_unit: "backup-moodboard.service"
         schedule: "daily 03:00"
       backup_destination: "gdrive_capsule:moodboard"
+      notes:
+        - "Rollback runtime during moodboard -> inspiration migration."
+    inspiration:
+      path: "/root/apps/inspiration"
+      compose_file: "/root/apps/inspiration/compose.yml"
+      env_file: "/root/apps/inspiration/.env.prod"
+      service_unit: "inspiration.service"
+      exposed_ports:
+        - "3007:3005"
+      data_paths:
+        - "/root/apps/inspiration/assets"
+        - "/root/apps/inspiration/.local"
+      storage_backend: "garage-s3"
+      storage_bucket: "inspiration"
+      storage_endpoint: "http://host.containers.internal:3900"
+      backup_scripts:
+        - "/root/apps/restic/inspiration-restic-backup.sh"
+      backup_scheduler:
+        type: "manual-script"
+        timer_unit: null
+        service_unit: null
+        schedule: "prepared but intentionally not scheduled until backup cutover"
+      backup_destination: "gdrive_capsule:inspiration"
+      backup_status: "prepared-manual"
     twenty:
       path: "/root/apps/twenty"
       compose_file: "/root/apps/twenty/compose.yml"
@@ -141,6 +165,11 @@ restic:
       repo: "rclone:gdrive_capsule:moodboard"
       latest_snapshot: "2026-04-16 21:04:42"
       snapshot_id: "b99588ab"
+    - app: "inspiration"
+      repo: "rclone:gdrive_capsule:inspiration"
+      latest_snapshot: "2026-05-29"
+      snapshot_id: "see restic snapshots"
+      status: "prepared/manual; timer disabled until backup cutover"
     - app: "twenty"
       repo: "rclone:gdrive_capsule:twenty"
       latest_snapshot: "2026-04-16 21:02:22"
@@ -155,6 +184,9 @@ restic:
     - app: "moodboard"
       timer_unit: "moodboard-restic-backup.timer"
       schedule: "daily 02:40"
+    - app: "inspiration"
+      timer_unit: null
+      schedule: "manual script only until backup cutover"
     - app: "twenty"
       timer_unit: "twenty-restic-backup.timer"
       schedule: "daily 01:40"
@@ -172,7 +204,7 @@ legacy_backup_timers:
     - "vikunja-backup.timer"
 
 drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|vikunja|moodboard|twenty), restic-only"
+  canonical_goal: "gdrive_capsule:<app> (memos|vikunja|moodboard|inspiration|twenty), restic-only"
   observed_duplicates:
     - "memos + memos-bak"
     - "vikunja + vikunja-bak"

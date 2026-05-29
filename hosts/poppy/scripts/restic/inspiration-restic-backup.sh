@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# inspiration-restic-backup.sh — backup current moodboard runtime into the future inspiration repo
+# inspiration-restic-backup.sh — backup inspiration via restic
 #
-# Migration note: during the moodboard -> inspiration transition, the live runtime
-# still lives in /root/apps/moodboard. This script intentionally writes to the
-# already copied/validated repo rclone:gdrive_capsule:inspiration, but is not
-# wired to a timer until the backup cutover is explicitly approved.
+# Migration note: the dedicated Inspiration runtime now lives in
+# /root/apps/inspiration and writes to rclone:gdrive_capsule:inspiration.
+# This script is installed for manual/smoke validation but is not wired to a
+# timer until the backup cutover is explicitly approved.
 set -euo pipefail
 
 export RESTIC_PASSWORD
 RESTIC_PASSWORD="$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d "'" | cut -d= -f2)"
 
 REPO="rclone:gdrive_capsule:inspiration"
-SOURCE="${INSPIRATION_SOURCE:-/root/apps/moodboard}"
+SOURCE="${INSPIRATION_SOURCE:-/root/apps/inspiration}"
 LOG="/var/log/inspiration-restic-backup.log"
 KEEP_DAYS=7
 

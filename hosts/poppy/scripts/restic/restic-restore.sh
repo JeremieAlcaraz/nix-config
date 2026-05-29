@@ -10,9 +10,9 @@ declare -A APPS=(
   [memos]="rclone:gdrive_capsule:memos|/root/apps/memos/data|/root/apps/memos"
   [vikunja]="rclone:gdrive_capsule:vikunja|/root/apps/vikunja/data|/root/apps/vikunja"
   [moodboard]="rclone:gdrive_capsule:moodboard|/root/apps/moodboard|/root/apps/moodboard"
-  # During the moodboard -> inspiration migration, the canonical runtime path is still /root/apps/moodboard.
-  # The inspiration repo is a verified copy prepared for backup-name cutover, not a runtime rename yet.
-  [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/moodboard|/root/apps/moodboard"
+  # Inspiration now has a dedicated runtime path. Restore supports old copied
+  # snapshots that still contain /root/apps/moodboard via a fallback below.
+  [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/inspiration|/root/apps/inspiration"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
   [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
 )
@@ -21,7 +21,7 @@ declare -A SERVICE=(
   [memos]="memos.service"
   [vikunja]="vikunja.service"
   [moodboard]="moodboard.service"
-  [inspiration]="moodboard.service"
+  [inspiration]="inspiration.service"
   [twenty]="twenty.service"
   [prompt-lib-img]="prompt-lib-img.service"
 )
@@ -149,6 +149,17 @@ else
   else
     RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${SOURCE_PATH}" | head -n1 || true)"
   fi
+  if [[ -z "${RESTORED_ROOT}" && "${APP}" == "inspiration" ]]; then
+    # Compatibility with the pre-cutover cold-copy repo, whose snapshots were
+    # copied from moodboard and therefore contain /root/apps/moodboard paths.
+    LEGACY_SOURCE_PATH="/root/apps/moodboard"
+    if [[ -d "${RESTORE_DIR}${LEGACY_SOURCE_PATH}" ]]; then
+      RESTORED_ROOT="${RESTORE_DIR}${LEGACY_SOURCE_PATH}"
+    else
+      RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${LEGACY_SOURCE_PATH}" | head -n1 || true)"
+    fi
+    [[ -n "${RESTORED_ROOT}" ]] && log "[INFO] Using legacy moodboard path from copied inspiration snapshot: ${RESTORED_ROOT}"
+  fi
   if [[ -z "${RESTORED_ROOT}" ]]; then
     log "[ERROR] Could not resolve restored path for ${APP} (${SOURCE_PATH})"
     exit 1
@@ -169,7 +180,7 @@ echo ""
 if [[ "${APP}" == "moodboard" || "${APP}" == "inspiration" ]]; then
   for required in package.json bun.lock src server/prod.ts; do
     if [[ ! -e "${RESTORED_ROOT}/${required}" ]]; then
-      log "[ERROR] Moodboard snapshot seems incomplete: missing ${required}"
+      log "[ERROR] ${APP} snapshot seems incomplete: missing ${required}"
       log "[HINT] Choose an older snapshot from before config-only capture"
       exit 1
     fi
