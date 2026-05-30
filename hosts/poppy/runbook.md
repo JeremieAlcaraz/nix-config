@@ -330,7 +330,15 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 
 ### Port et accès
 - Local host: `http://poppy:3006`
-- Tailscale VIP (svc): `https://host.tailnet.example`
+- Tailscale VIP historique (svc): `https://host.tailnet.example`
+- Tailscale VIP cible Imagia (alias temporaire): `https://host.tailnet.example`
+
+État migration Imagia actuel:
+- `svc:prompt-lib-img` et `svc:imagia` pointent tous deux vers `poppy:3006` / `http://127.0.0.1:3006`.
+- Le runtime reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`.
+- Le bucket Garage reste `prompt-lib-img`.
+- Le repo restic reste `rclone:gdrive_capsule:prompt-lib-img`.
+- L'image reste `PROMPT_LIB_IMG_IMAGE` / registry `prompt-lib-img`.
 
 ### Commandes utiles
 ```bash
@@ -338,13 +346,57 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 just poppy-dry-run
 just poppy-apply
 
-# Ajouter/publier le service Tailscale (golden path)
+# Ajouter/publier le service Tailscale historique (golden path)
 just ts-service-add prompt-lib-img poppy 3006
+
+# Ajouter/restaurer l'alias Imagia (golden path)
+just ts-service-add imagia poppy 3006 tag:newmachine
 
 # Vérifier le service
 ssh poppy 'systemctl status prompt-lib-img.service --no-pager'
 ssh poppy 'podman logs prompt-lib-img --tail=100'
 ssh poppy 'tailscale serve status --json'
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+```
+
+### Rollback de l'alias Tailscale Imagia uniquement
+
+Objectif: retirer ou restaurer seulement `svc:imagia`, sans toucher au service historique `prompt-lib-img`.
+
+Retirer l'alias `imagia`:
+1. Supprimer l'entrée `imagia` de `ops/tailscale/services.json`.
+2. Synchroniser la policy ACL:
+   ```bash
+   python3 scripts/tailscale/ts-policy-sync.py --apply
+   ```
+3. Nettoyer le serve local sur `poppy` pour cet alias uniquement:
+   ```bash
+   ssh poppy 'tailscale serve clear svc:imagia || true'
+   ```
+4. Si nécessaire, supprimer le VIP service object `svc:imagia` via l'API Tailscale, en gardant `svc:prompt-lib-img` intact.
+5. Vérifier:
+   ```bash
+   curl -m 8 -sS -I https://host.tailnet.example/ | head -5
+   curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+   ssh poppy 'tailscale serve status --json'
+   ```
+   Attendu: `imagia` ne répond plus ou n'apparaît plus, `prompt-lib-img` répond toujours HTTP 200.
+
+Restaurer l'alias `imagia`:
+```bash
+just ts-service-add imagia poppy 3006 tag:newmachine
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+```
+
+Ne pas toucher pour ce rollback d'alias:
+- `prompt-lib-img.service`;
+- `/root/apps/prompt-lib-img`;
+- bucket Garage `prompt-lib-img`;
+- repo restic `rclone:gdrive_capsule:prompt-lib-img`;
+- `prompt-lib-img-restic-backup.timer`;
+- image registry `prompt-lib-img` / `PROMPT_LIB_IMG_IMAGE`.
 ```
 
 ### Garage (bucket/key)
