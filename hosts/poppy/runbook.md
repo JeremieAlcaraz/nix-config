@@ -401,9 +401,15 @@ Ne pas toucher pour ce rollback d'alias:
 
 ### Garage (bucket/key)
 Le bootstrap Garage gère aussi `prompt-lib-img`:
-- bucket: `prompt-lib-img`
-- key dédiée: `prompt-lib-img-app`
+- bucket legacy actif: `prompt-lib-img`
+- key dédiée legacy: `prompt-lib-img-app`
 - secrets SOPS: `apps.prompt_lib_img.garage_access_key_id` + `apps.prompt_lib_img.garage_secret_access_key`
+
+Décision migration Imagia (pré-provisioning):
+- bucket canonique cible: `imagia`
+- key dédiée cible future: `imagia-app`
+- état observé le 2026-05-30 via `podman exec garage /garage bucket list`: `imagia` est libre; buckets existants `moodboard-dev`, `memos`, `twenty`, `mimifit-media`, `prompt-lib-img`, `inspiration`.
+- garde-fou: ne pas créer/supprimer de bucket ou key dans cette étape de décision; la création est suivie par l'issue dédiée #286.
 
 ### Backup
 - Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
