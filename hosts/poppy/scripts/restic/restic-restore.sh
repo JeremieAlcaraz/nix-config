@@ -15,6 +15,9 @@ declare -A APPS=(
   [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/inspiration|/root/apps/inspiration"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
   [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
+  # Pre-cutover Imagia snapshots are copied/backed up from prompt-lib-img's
+  # current local data path, but restore targets the future canonical runtime.
+  [imagia]="rclone:gdrive_capsule:imagia|/root/apps/imagia/.local|/root/apps/imagia/.local"
 )
 
 declare -A SERVICE=(
@@ -24,6 +27,7 @@ declare -A SERVICE=(
   [inspiration]="inspiration.service"
   [twenty]="twenty.service"
   [prompt-lib-img]="prompt-lib-img.service"
+  [imagia]="imagia.service"
 )
 
 LOG="/var/log/restic-restore.log"
@@ -32,7 +36,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos vikunja moodboard inspiration twenty prompt-lib-img | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos vikunja moodboard inspiration twenty prompt-lib-img imagia | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then
@@ -159,6 +163,17 @@ else
       RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${LEGACY_SOURCE_PATH}" | head -n1 || true)"
     fi
     [[ -n "${RESTORED_ROOT}" ]] && log "[INFO] Using legacy moodboard path from copied inspiration snapshot: ${RESTORED_ROOT}"
+  fi
+  if [[ -z "${RESTORED_ROOT}" && "${APP}" == "imagia" ]]; then
+    # Compatibility with the pre-cutover Imagia repo, whose snapshots are copied
+    # from prompt-lib-img and therefore contain /root/apps/prompt-lib-img/.local.
+    LEGACY_SOURCE_PATH="/root/apps/prompt-lib-img/.local"
+    if [[ -d "${RESTORE_DIR}${LEGACY_SOURCE_PATH}" ]]; then
+      RESTORED_ROOT="${RESTORE_DIR}${LEGACY_SOURCE_PATH}"
+    else
+      RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${LEGACY_SOURCE_PATH}" | head -n1 || true)"
+    fi
+    [[ -n "${RESTORED_ROOT}" ]] && log "[INFO] Using legacy prompt-lib-img path from copied imagia snapshot: ${RESTORED_ROOT}"
   fi
   if [[ -z "${RESTORED_ROOT}" ]]; then
     log "[ERROR] Could not resolve restored path for ${APP} (${SOURCE_PATH})"
