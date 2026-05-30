@@ -80,6 +80,12 @@
       "host": "poppy",
       "port": 3007,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "imagia",
+      "host": "poppy",
+      "port": 3006,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
