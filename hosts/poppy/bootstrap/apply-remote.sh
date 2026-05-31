@@ -48,7 +48,9 @@ MIMIFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.service
 PROMPT_LIB_IMG_COMPOSE_STAGE="${STAGE_DIR}/prompt-lib-img-compose.yml"
 PROMPT_LIB_IMG_ENV_STAGE="${STAGE_DIR}/prompt-lib-img.env"
 PROMPT_LIB_IMG_SERVICE_STAGE="${STAGE_DIR}/prompt-lib-img.service"
+IMAGIA_COMPOSE_STAGE="${STAGE_DIR}/imagia-compose.yml"
 IMAGIA_ENV_STAGE="${STAGE_DIR}/imagia.env"
+IMAGIA_SERVICE_STAGE="${STAGE_DIR}/imagia.service"
 MEMOS_S3_BACKUP_STAGE="${STAGE_DIR}/memos-backup-s3.sh"
 MEMOS_ENV_S3_STAGE="${STAGE_DIR}/memos.env.s3"
 MEMOS_STORAGE_INIT_STAGE="${STAGE_DIR}/memos-storage-init.sh"
@@ -208,7 +210,9 @@ TARGET_PROMPT_LIB_IMG_COMPOSE="/root/apps/prompt-lib-img/compose.yml"
 TARGET_PROMPT_LIB_IMG_ENV="/root/apps/prompt-lib-img/.env"
 TARGET_PROMPT_LIB_IMG_SVC="/etc/systemd/system/prompt-lib-img.service"
 TARGET_IMAGIA_DIR="/root/apps/imagia"
+TARGET_IMAGIA_COMPOSE="/root/apps/imagia/compose.yml"
 TARGET_IMAGIA_ENV="/root/apps/imagia/.env"
+TARGET_IMAGIA_SVC="/etc/systemd/system/imagia.service"
 
 BAK_DIR="/root/.bak"
 
@@ -340,7 +344,7 @@ for f in \
   "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${MOODBOARD_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
-  "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${IMAGIA_ENV_STAGE}" \
+  "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
   "${TWENTY_COMPOSE_STAGE}" "${TWENTY_ENV_STAGE}" "${TWENTY_SVC_STAGE}" \
@@ -356,7 +360,7 @@ done
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
-run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts "${TARGET_INSPIRATION_DIR}" "${TARGET_INSPIRATION_DIR}/assets" "${TARGET_INSPIRATION_DIR}/.local" /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_MIMIFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local" "${TARGET_IMAGIA_DIR}"
+run mkdir -p "${BAK_DIR}" /root/apps/memos/scripts /root/apps/vikunja/scripts /root/apps/moodboard/scripts "${TARGET_INSPIRATION_DIR}" "${TARGET_INSPIRATION_DIR}/assets" "${TARGET_INSPIRATION_DIR}/.local" /root/apps/garage/data /root/apps/twenty /root/apps/twenty/scripts /root/apps/restic "${TARGET_NODE_EXPORTER_TEXTFILE_DIR}" "${TARGET_MIMIFIT_RESOLVER_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}" "${TARGET_PROMPT_LIB_IMG_DIR}/.local" "${TARGET_IMAGIA_DIR}" "${TARGET_IMAGIA_DIR}/.local"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -384,7 +388,7 @@ for f in \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_ENV}"; do
+  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
   unlock_file "${f}"
 done
 
@@ -406,7 +410,7 @@ for f in \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_ENV}" \
+  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}" \
   "${LEGACY_GARAGE_CONFIG}"; do
   backup_if_exists "${f}"
 done
@@ -513,8 +517,20 @@ run install -m 644 "${MIMIFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_MIMIFIT_RESOLVE
 
 run install -m 644 "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${TARGET_PROMPT_LIB_IMG_COMPOSE}"
 run install -m 600 "${PROMPT_LIB_IMG_ENV_STAGE}" "${TARGET_PROMPT_LIB_IMG_ENV}"
+run install -m 644 "${IMAGIA_COMPOSE_STAGE}" "${TARGET_IMAGIA_COMPOSE}"
 run install -m 600 "${IMAGIA_ENV_STAGE}" "${TARGET_IMAGIA_ENV}"
 run install -m 644 "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${TARGET_PROMPT_LIB_IMG_SVC}"
+run install -m 644 "${IMAGIA_SERVICE_STAGE}" "${TARGET_IMAGIA_SVC}"
+
+# Seed Imagia runtime-local state once, without overwriting future writes.
+if [[ "${DRY_RUN}" -eq 1 ]]; then
+  echo "[DRY-RUN] would seed ${TARGET_IMAGIA_DIR}/.local from ${TARGET_PROMPT_LIB_IMG_DIR}/.local when empty"
+else
+  if [[ -d "${TARGET_PROMPT_LIB_IMG_DIR}/.local" ]] && [[ -z "$(find "${TARGET_IMAGIA_DIR}/.local" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1)" ]]; then
+    cp -a "${TARGET_PROMPT_LIB_IMG_DIR}/.local/." "${TARGET_IMAGIA_DIR}/.local/"
+  fi
+fi
+
 # Cleanup legacy source/build artifacts now that prompt-lib-img deploys immutable images.
 unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/Containerfile"
 unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/package.json"
@@ -569,8 +585,10 @@ lock_file "${TARGET_MIMIFIT_RESOLVER_ENV}" 444
 lock_file "${TARGET_MIMIFIT_RESOLVER_SVC}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_COMPOSE}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_ENV}" 444
+lock_file "${TARGET_IMAGIA_COMPOSE}" 444
 lock_file "${TARGET_IMAGIA_ENV}" 444
 lock_file "${TARGET_PROMPT_LIB_IMG_SVC}" 444
+lock_file "${TARGET_IMAGIA_SVC}" 444
 lock_file "${TARGET_MEMOS_ENV_S3}" 444
 lock_file "${TARGET_TWENTY_COMPOSE}" 444
 lock_file "${TARGET_TWENTY_ENV}" 444
@@ -660,6 +678,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
+  echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
 else
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
@@ -694,6 +713,7 @@ else
   systemctl restart mimifit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true
+  systemctl enable --now imagia.service >/dev/null || true
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then

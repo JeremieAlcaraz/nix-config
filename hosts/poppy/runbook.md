@@ -335,10 +335,11 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 
 État migration Imagia actuel:
 - `svc:prompt-lib-img` et `svc:imagia` pointent tous deux vers `poppy:3006` / `http://127.0.0.1:3006`.
-- Le runtime reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`.
-- Le bucket Garage reste `prompt-lib-img`.
-- Le repo restic reste `rclone:gdrive_capsule:prompt-lib-img`.
-- L'image reste `PROMPT_LIB_IMG_IMAGE` / registry `prompt-lib-img`.
+- Le runtime legacy reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`.
+- Le runtime cible `imagia.service` existe en parallèle dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
+- Le bucket legacy reste `prompt-lib-img`; le runtime cible utilise `GARAGE_BUCKET=imagia`.
+- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img`; le repo cible existe sous `rclone:gdrive_capsule:imagia` sans timer activé.
+- L'image cible `IMAGIA_IMAGE` réutilise temporairement l'image pinée `prompt-lib-img` jusqu'au rename registry.
 
 Stratégie dual-run Imagia décidée le 2026-05-31:
 - port legacy réservé: `3006` pour `prompt-lib-img.service`;
@@ -362,9 +363,12 @@ just ts-service-add prompt-lib-img poppy 3006
 # Ajouter/restaurer l'alias Imagia (golden path)
 just ts-service-add imagia poppy 3006 tag:newmachine
 
-# Vérifier le service
+# Vérifier le service legacy et le runtime cible local
 ssh poppy 'systemctl status prompt-lib-img.service --no-pager'
+ssh poppy 'systemctl status imagia.service --no-pager'
 ssh poppy 'podman logs prompt-lib-img --tail=100'
+ssh poppy 'podman logs imagia --tail=100'
+ssh poppy 'curl -fsS http://127.0.0.1:3008/api/health'
 ssh poppy 'tailscale serve status --json'
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10

@@ -34,6 +34,7 @@ PROMPT_LIB_IMG_COMPOSE="${PROMPT_LIB_IMG_APP_DIR}/compose.yml"
 PROMPT_LIB_IMG_ENV_TPL="${PROMPT_LIB_IMG_APP_DIR}/.env.template"
 PROMPT_LIB_IMG_RELEASE_ENV="${PROMPT_LIB_IMG_APP_DIR}/release.conf"
 IMAGIA_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/imagia"
+IMAGIA_COMPOSE="${IMAGIA_APP_DIR}/compose.yml"
 IMAGIA_ENV_TPL="${IMAGIA_APP_DIR}/.env.template"
 IMAGIA_RELEASE_ENV="${IMAGIA_APP_DIR}/release.conf"
 
@@ -58,6 +59,7 @@ INSPIRATION_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service"
 PROMPT_LIB_IMG_SVC="${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service"
+IMAGIA_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -126,12 +128,12 @@ for f in \
   "${INSPIRATION_COMPOSE}" "${INSPIRATION_ENV_TPL}" "${INSPIRATION_RELEASE_ENV}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
-  "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_RELEASE_ENV}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
+  "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_RELEASE_ENV}" "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" "${MOODBOARD_BACKUP}" \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${IMAGIA_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -407,12 +409,14 @@ scp -q "${MIMIFIT_RESOLVER_SRC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url
 scp -q "${MIMIFIT_RESOLVER_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver.env"
 scp -q "${PROMPT_LIB_IMG_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img-compose.yml"
 scp -q "${PROMPT_LIB_IMG_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img.env"
+scp -q "${IMAGIA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-compose.yml"
 scp -q "${IMAGIA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.env"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
 scp -q "${MIMIFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver.service"
 scp -q "${PROMPT_LIB_IMG_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/prompt-lib-img.service"
+scp -q "${IMAGIA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"
