@@ -138,9 +138,9 @@ timer_last_json="$(query_vm "${timer_last_query}")"
   echo
 } >> "${REPORT_FILE}"
 
-# Santé des repos Restic Poppy, y compris inspiration pendant la migration moodboard -> inspiration.
-restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard|inspiration"}')"
-restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|memos|vikunja|moodboard|inspiration"}')"
+# Santé des repos Restic Poppy, y compris les repos de migration inspiration et imagia.
+restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|moodboard|inspiration"}')"
+restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|moodboard|inspiration"}')"
 {
   echo "Snapshots Restic Poppy"
   jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_count_json}" \

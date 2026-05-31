@@ -21,12 +21,13 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
 | `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | 7 daily via script dédié + prune central | 7 daily centralisé | OK | couvert par `restic-prune.timer` |
+| `poppy` | Imagia | `restic` | manuel pré-timer | `rclone:gdrive_capsule:imagia` | snapshots copiés + snapshot manuel | 7 daily après activation timer dédiée | OK, repo exposé métriques/rapport | ne pas activer timer avant la tâche dédiée |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | rollback conservé pendant migration Inspiration |
 | `poppy` | Inspiration | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif en parallèle | garder moodboard backup actif pendant rollback |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
-| `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 6 repos Poppy exposés | ajouté | alerte si >8 snapshots |
+| `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 8 repos Poppy exposés | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
 | `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
 | `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
@@ -110,7 +111,7 @@ Métrique snapshots :
 - Planning : `*-*-* 04:45:00` avec délai aléatoire 10 min, après la fenêtre de prune.
 - Script : `hosts/poppy/scripts/restic/restic-snapshots-metrics.sh`
 - Exposition : Node Exporter textfile collector, métrique `restic_snapshots_count{host="poppy",repo="..."}`.
-- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `memos`, `vikunja`, `moodboard`, `inspiration`.
+- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `imagia`, `memos`, `vikunja`, `moodboard`, `inspiration`.
 
 Mesures audit initial :
 

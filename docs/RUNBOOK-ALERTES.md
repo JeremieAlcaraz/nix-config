@@ -589,6 +589,7 @@ Investiguer avec les logs et envisager un remplacement.
 | **Mécanisme** | métriques `node_systemd_*` + `restic_snapshots_count` via Node Exporter |
 | **Seuil stale** | dernier déclenchement timer > 36h |
 | **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, collecte snapshots en échec, ou dernier run collecteur > 36h |
+| **Repos Poppy surveillés** | `garage`, `twenty`, `prompt-lib-img`, `imagia`, `memos`, `vikunja`, `moodboard`, `inspiration` |
 
 ### Symptomes
 
