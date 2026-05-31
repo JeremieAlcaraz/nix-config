@@ -323,10 +323,12 @@ Ne pas toucher dans ce rollback:
 - `rclone:gdrive_capsule:moodboard`;
 - les timers restic `moodboard-*` sauf décision explicite de fin de rollback.
 
-## Prompt-lib-img
+## Prompt-lib-img legacy / rollback-only
 
-Déploiement déclaratif dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.
-L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
+`prompt-lib-img` n'est plus le service public canonique. Il est conservé volontairement comme runtime **legacy / rollback-only** pour la migration vers Imagia. Ne pas l'arrêter, supprimer, désactiver ni nettoyer sans issue dédiée et confirmation explicite.
+
+Déploiement déclaratif legacy dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.
+L’app utilise encore Garage S3 via le bucket legacy `prompt-lib-img`.
 
 ### Port et accès
 - Local host: `http://poppy:3006`
@@ -345,7 +347,7 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 Stratégie dual-run Imagia décidée le 2026-05-31:
 - port legacy réservé: `3006` pour `prompt-lib-img.service`;
 - port Inspiration réservé: `3007` pour `inspiration.service`;
-- port Imagia dédié: `3008` pour le futur `imagia.service`;
+- port Imagia dédié: `3008` pour `imagia.service`;
 - observation avant décision: `ss -ltnp` montre `3006` et `3007` en écoute, pas `3008`;
 - T12 a créé `imagia.service` en parallèle sur `3008`, sans arrêter ni modifier `prompt-lib-img.service`;
 - T14/#291 a basculé `svc:imagia` vers `3008`;
@@ -379,7 +381,7 @@ curl -m 8 -sS -I https://host.tailnet.example/ | head -10  # attendu: timeout/er
 
 ### Rollback de l'alias Tailscale Imagia uniquement
 
-Objectif: retirer ou restaurer seulement `svc:imagia`, sans toucher au service historique `prompt-lib-img`.
+Objectif: retirer ou restaurer seulement `svc:imagia`, sans toucher au service historique `prompt-lib-img`. Depuis le retrait de l'alias public legacy, restaurer `svc:prompt-lib-img` est une action de rollback séparée et explicite.
 
 Retirer l'alias `imagia`:
 1. Supprimer l'entrée `imagia` de `ops/tailscale/services.json`.
@@ -391,20 +393,25 @@ Retirer l'alias `imagia`:
    ```bash
    ssh poppy 'tailscale serve clear svc:imagia || true'
    ```
-4. Si nécessaire, supprimer le VIP service object `svc:imagia` via l'API Tailscale, en gardant `svc:prompt-lib-img` intact.
+4. Si nécessaire, supprimer le VIP service object `svc:imagia` via l'API Tailscale. Ne pas recréer `svc:prompt-lib-img` sauf rollback public explicite.
 5. Vérifier:
    ```bash
    curl -m 8 -sS -I https://host.tailnet.example/ | head -5
-   curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+   curl -m 8 -sS -I https://host.tailnet.example/ | head -10
    ssh poppy 'tailscale serve status --json'
    ```
-   Attendu: `imagia` ne répond plus ou n'apparaît plus, `prompt-lib-img` répond toujours HTTP 200.
+   Attendu: `imagia` ne répond plus ou n'apparaît plus; `prompt-lib-img` reste retiré publiquement et doit time out sauf si l'alias legacy a été restauré explicitement.
 
-Restaurer l'alias `imagia`:
+Restaurer l'alias `imagia` vers le runtime legacy:
 ```bash
 just ts-service-add imagia poppy 3006 tag:newmachine
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+curl -m 8 -sS -I https://host.tailnet.example/ | head -10  # attendu: timeout sauf rollback public legacy
+```
+
+Restaurer aussi l'URL publique historique `prompt-lib-img` seulement si rollback explicite:
+```bash
+just ts-service-add prompt-lib-img poppy 3006 tag:newmachine
 ```
 
 Ne pas toucher pour ce rollback d'alias:
@@ -414,7 +421,6 @@ Ne pas toucher pour ce rollback d'alias:
 - repo restic `rclone:gdrive_capsule:prompt-lib-img`;
 - `prompt-lib-img-restic-backup.timer`;
 - image registry `prompt-lib-img` / `PROMPT_LIB_IMG_IMAGE`.
-```
 
 ### Garage (bucket/key)
 Le bootstrap Garage gère aussi `prompt-lib-img`:

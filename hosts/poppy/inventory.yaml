@@ -1,5 +1,5 @@
 host: poppy
-updated_at: "2026-04-16"
+updated_at: "2026-05-31"
 role: "Proxmox Backup Server"
 os:
   distro: "Debian GNU/Linux 13 (trixie)"
@@ -145,6 +145,55 @@ apps:
         - "pg_dump via podman exec twenty-db"
         - "S3 sync via rclone garage_backup remote"
         - "Latest dump overwrites dump-twenty.sql.gz on Drive (single file)"
+    prompt-lib-img:
+      status: "legacy-rollback-only"
+      path: "/root/apps/prompt-lib-img"
+      compose_file: "/root/apps/prompt-lib-img/compose.yml"
+      env_file: "/root/apps/prompt-lib-img/.env"
+      service_unit: "prompt-lib-img.service"
+      exposed_ports:
+        - "3006:3006"
+      public_tailscale_service: "retired"
+      rollback_tailscale_command: "just ts-service-add prompt-lib-img poppy 3006 tag:newmachine"
+      data_paths:
+        - "/root/apps/prompt-lib-img/.local"
+      storage_backend: "garage-s3"
+      storage_bucket: "prompt-lib-img"
+      storage_endpoint: "http://host.containers.internal:3900"
+      backup_scripts:
+        - "/root/apps/restic/prompt-lib-img-restic-backup.sh"
+      backup_scheduler:
+        type: "systemd-timer"
+        timer_unit: "prompt-lib-img-restic-backup.timer"
+        service_unit: "prompt-lib-img-restic-backup.service"
+        schedule: "daily 01:40"
+      backup_destination: "gdrive_capsule:prompt-lib-img"
+      notes:
+        - "Legacy runtime kept only for rollback after migration to Imagia. Do not stop, delete data, delete bucket, or disable backup without explicit cleanup issue."
+    imagia:
+      status: "canonical"
+      path: "/root/apps/imagia"
+      compose_file: "/root/apps/imagia/compose.yml"
+      env_file: "/root/apps/imagia/.env"
+      service_unit: "imagia.service"
+      exposed_ports:
+        - "3008:3006"
+      public_tailscale_service: "svc:imagia"
+      data_paths:
+        - "/root/apps/imagia/.local"
+      storage_backend: "garage-s3"
+      storage_bucket: "imagia"
+      storage_endpoint: "http://host.containers.internal:3900"
+      backup_scripts:
+        - "/root/apps/restic/imagia-restic-backup.sh"
+      backup_scheduler:
+        type: "systemd-timer"
+        timer_unit: "imagia-restic-backup.timer"
+        service_unit: "imagia-restic-backup.service"
+        schedule: "daily 03:05"
+      backup_destination: "gdrive_capsule:imagia"
+      notes:
+        - "Canonical runtime for the former prompt-lib-img app."
         - "S3 objects synced to twenty/s3-objects/"
 restic:
   env_file: "/root/.config/restic/env"
@@ -170,6 +219,16 @@ restic:
       latest_snapshot: "2026-05-29 08:33:58"
       snapshot_id: "a30837f7"
       status: "active in parallel with moodboard during rollback window"
+    - app: "prompt-lib-img"
+      repo: "rclone:gdrive_capsule:prompt-lib-img"
+      latest_snapshot: "2026-05-31 01:42:54"
+      snapshot_id: "04b4fcc1"
+      status: "legacy-rollback-only"
+    - app: "imagia"
+      repo: "rclone:gdrive_capsule:imagia"
+      latest_snapshot: "2026-05-31 17:02:56"
+      snapshot_id: "68a8f7e8"
+      status: "canonical"
     - app: "twenty"
       repo: "rclone:gdrive_capsule:twenty"
       latest_snapshot: "2026-04-16 21:02:22"
@@ -190,6 +249,14 @@ restic:
     - app: "twenty"
       timer_unit: "twenty-restic-backup.timer"
       schedule: "daily 01:40"
+    - app: "prompt-lib-img"
+      timer_unit: "prompt-lib-img-restic-backup.timer"
+      schedule: "daily 01:40"
+      status: "legacy-rollback-only"
+    - app: "imagia"
+      timer_unit: "imagia-restic-backup.timer"
+      schedule: "daily 03:05"
+      status: "canonical"
   notes:
     - "Canonical repositories initialized and seeded on 2026-04-16."
     - "Per-app restic timers deployed and active as of 2026-04-16."
