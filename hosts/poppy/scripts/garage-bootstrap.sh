@@ -131,6 +131,31 @@ else
   ${GARAGE_CLI} key info prompt-lib-img-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── Imagia bucket + key ─────────────────────────────────────
+echo "[INFO] Ensuring imagia bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^imagia$" || true)
+if [[ "${EXISTING}" -eq 0 ]]; then
+  ${GARAGE_CLI} bucket create imagia || true
+  echo "[OK] bucket imagia created (or already exists)"
+else
+  echo "[OK] bucket imagia already exists"
+fi
+
+echo "[INFO] Ensuring imagia-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "imagia-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  ${GARAGE_CLI} key create imagia-app 2>&1 | tee /dev/stderr
+  echo ""
+  echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  apps.imagia.garage_access_key_id"
+  echo "                  apps.imagia.garage_secret_access_key"
+  echo ""
+else
+  echo "[OK] key imagia-app already exists"
+  ${GARAGE_CLI} key info imagia-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Grant permissions ────────────────────────────────────────
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
@@ -139,6 +164,7 @@ ${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
+${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
 
 echo "[INFO] Garage bootstrap complete"
 echo ""
