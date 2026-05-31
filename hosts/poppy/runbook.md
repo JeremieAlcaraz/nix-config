@@ -409,8 +409,9 @@ Migration Imagia:
 - bucket canonique cible: `imagia`
 - key dédiée cible: `imagia-app`
 - secrets SOPS: `apps.imagia.garage_bucket`, `apps.imagia.garage_access_key_id`, `apps.imagia.garage_secret_access_key`
-- provisioning effectué le 2026-05-31 via Garage: bucket `imagia` créé vide (`0` objet / `0 B`) et key `imagia-app` créée avec permissions `RWO` sur `imagia`.
-- garde-fou: `prompt-lib-img` / `prompt-lib-img-app` restent les credentials legacy actifs tant que les objets ne sont pas copiés et que le runtime/env n'est pas basculé.
+- provisioning effectué le 2026-05-31 via Garage: bucket `imagia` créé et key `imagia-app` créée avec permissions `RWO` sur `imagia`.
+- copie objets effectuée le 2026-05-31 en copy-only depuis `prompt-lib-img`: `imagia` contient `223` objets / `109.832 MiB` (`115167466 Byte`), avec `rclone check --one-way --size-only` OK.
+- garde-fou: `prompt-lib-img` / `prompt-lib-img-app` restent les credentials legacy actifs tant que le runtime/env n'est pas basculé.
 
 ### Backup
 - Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
