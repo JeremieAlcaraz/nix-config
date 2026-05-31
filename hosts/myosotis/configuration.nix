@@ -34,6 +34,11 @@ let
     "      - targets: [\"${host}:9100\"]\n        labels:\n          host: \"${host}\"\n"
   ) projectConfig.tailscale.monitoredHosts;
 
+  # Limite l'alerte d'indisponibilité aux hosts encore déclarés comme monitorés.
+  # Sans ce filtre, une ancienne série `up=0` peut continuer à ressortir pendant le
+  # lookback VictoriaMetrics après le retrait d'une target.
+  monitoredHostsRegex = lib.concatStringsSep "|" ([ "myosotis" ] ++ projectConfig.tailscale.monitoredHosts);
+
   backupWeeklyReport = pkgs.writeShellApplication {
     name = "backup-weekly-report";
     runtimeInputs = with pkgs; [ coreutils curl jq gnused ];
@@ -482,7 +487,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''up{job="node"}'';
+                  expr = ''up{job="node",host=~"${monitoredHostsRegex}"}'';
                   instant = true;
                   refId = "A";
                 };

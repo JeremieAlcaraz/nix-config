@@ -61,7 +61,7 @@
       os = "debian";
       managed = false;
       tailscaleIp = "192.0.2.20";
-      vms = [ "whitelily" "rhizanthella" "myosotis" ];
+      vms = [ "whitelily" "myosotis" ];
     };
     iris = {
       role = "Proxmox node 3 - Hyperviseur secondaire";
@@ -114,13 +114,6 @@
       tailscaleIp = "192.0.2.20";
       host = "crocus";
     };
-    rhizanthella = {
-      role = "bknd - Backend-as-a-Service";
-      os = "nixos";
-      managed = true;
-      tailscaleIp = "192.0.2.20";
-      host = "crocus";
-    };
     myosotis = {
       role = "Observabilite - Grafana, Loki, VictoriaMetrics";
       os = "nixos";
@@ -144,7 +137,6 @@
       whitelily = "192.0.2.20";
       mimosa = "192.0.2.20";
       hawthorn = "192.0.2.20";
-      rhizanthella = "192.0.2.20";
       myosotis = "192.0.2.20";
       poppy = "192.0.2.20";
     };
@@ -152,6 +144,6 @@
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
-    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "rhizanthella" "muscari" "crocus" "iris" "poppy" ];
+    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "poppy" ];
   };
 }

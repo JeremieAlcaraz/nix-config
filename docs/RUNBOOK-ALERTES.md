@@ -20,7 +20,6 @@ hawthorn (gateway)  ─┤
 mimosa (web)        ─┤── Node Exporter :9100 ──► VictoriaMetrics (myosotis:8428)
 dandelion (gitea)   ─┤── Promtail ──────────────► Loki (myosotis:3100)
 whitelily (n8n)     ─┤
-rhizanthella (bknd) ─┤
 muscari (proxmox)   ─┤── Node Exporter :9100 (binaire statique)
 crocus (proxmox)    ─┘
 ```
@@ -41,9 +40,6 @@ ssh magnolia / hawthorn / mimosa / dandelion / whitelily / myosotis
 # Proxmox nodes (SSH en root)
 ssh root@muscari
 ssh root@crocus
-
-# rhizanthella (souvent offline)
-ssh rhizanthella
 ```
 
 ### Verification rapide d'un host
@@ -423,7 +419,7 @@ qm list            # La VM est-elle running ?
 ```bash
 # 1. Se connecter au node Proxmox hebergeant la VM
 ssh root@muscari   # magnolia, mimosa, dandelion, hawthorn
-ssh root@crocus    # whitelily, rhizanthella, myosotis
+ssh root@crocus    # whitelily, myosotis
 
 # 2. Lister les VMs et leur statut
 qm list
@@ -478,7 +474,7 @@ ssh root@muscari 'systemctl restart node-exporter'
 
 ```
 muscari heberge : magnolia, mimosa, dandelion, hawthorn
-crocus heberge  : whitelily, rhizanthella, myosotis
+crocus heberge  : whitelily, myosotis
 ```
 
 ```bash
@@ -492,15 +488,6 @@ ssh root@muscari
 # - Acceder a la console IPMI/iDRAC si disponible
 # - En dernier recours : redemarrer physiquement le serveur
 ```
-
-#### rhizanthella (cas particulier)
-
-rhizanthella est souvent offline volontairement.
-L'alerte "Host unreachable" pour rhizanthella est **attendue** tant que la VM n'est pas demarree.
-
-**Pour silencer** : Grafana > Alerting > Silences > New silence
-- Matcher : `host = rhizanthella`
-- Duree : choisir selon les besoins
 
 ---
 
@@ -713,7 +700,7 @@ ssh myosotis 'sudo test -r /run/secrets/gmail/from && sudo test -r /run/secrets/
 
 1. Grafana > Alerting > Silences
 2. Click "New silence"
-3. Ajouter un matcher (ex: `host = rhizanthella` ou `alertname = Host unreachable`)
+3. Ajouter un matcher (ex: `host = <nom-du-host>` ou `alertname = Host unreachable`)
 4. Choisir la duree
 5. Ajouter un commentaire expliquant pourquoi
 6. "Submit"
