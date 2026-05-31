@@ -411,7 +411,8 @@ Migration Imagia:
 - secrets SOPS: `apps.imagia.garage_bucket`, `apps.imagia.garage_access_key_id`, `apps.imagia.garage_secret_access_key`
 - provisioning effectué le 2026-05-31 via Garage: bucket `imagia` créé et key `imagia-app` créée avec permissions `RWO` sur `imagia`.
 - copie objets effectuée le 2026-05-31 en copy-only depuis `prompt-lib-img`: `imagia` contient `223` objets / `109.832 MiB` (`115167466 Byte`), avec `rclone check --one-way --size-only` OK.
-- garde-fou: `prompt-lib-img` / `prompt-lib-img-app` restent les credentials legacy actifs tant que le runtime/env n'est pas basculé.
+- env cible préparé dans `hosts/poppy/apps/imagia/.env.template`: `GARAGE_BUCKET=imagia`, credentials `apps.imagia.*`, `IMAGIA_IMAGE` temporairement pointée vers l'image legacy pinée jusqu'au rename registry.
+- garde-fou: `prompt-lib-img` / `prompt-lib-img-app` restent les credentials legacy actifs tant que le runtime/env n'est pas basculé. `API_PORT` Imagia n'est pas fixé ici; le port dual-run est décidé séparément avant création de `imagia.service`.
 
 ### Backup
 - Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).

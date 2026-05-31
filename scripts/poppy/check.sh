@@ -15,6 +15,8 @@ MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
 PROMPT_LIB_IMG_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/.env.template"
 PROMPT_LIB_IMG_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/release.conf"
+IMAGIA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/imagia/.env.template"
+IMAGIA_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/imagia/release.conf"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
@@ -30,6 +32,8 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${INSPIRATION_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${INSPIRATION_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
 [[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${IMAGIA_ENV_TPL}" ]] || { echo "[ERROR] missing ${IMAGIA_ENV_TPL}" >&2; exit 1; }
+[[ -f "${IMAGIA_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${IMAGIA_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
@@ -67,6 +71,7 @@ GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 PROMPT_LIB_IMG_ENV_EXPECTED="${TMP_DIR}/prompt-lib-img.env"
+IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
@@ -89,12 +94,16 @@ source "${MOODBOARD_RELEASE_ENV}"
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${PROMPT_LIB_IMG_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${IMAGIA_RELEASE_ENV}"
 : "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
+: "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 require_pinned_image_ref "MOODBOARD_IMAGE" "${MOODBOARD_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "PROMPT_LIB_IMG_IMAGE" "${PROMPT_LIB_IMG_IMAGE}"
+require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
 MOODBOARD_IMAGE_DIGEST="$(image_digest "${MOODBOARD_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 PROMPT_LIB_IMG_IMAGE_DIGEST="$(image_digest "${PROMPT_LIB_IMG_IMAGE}")"
@@ -105,6 +114,8 @@ MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DE
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.prompt_lib_img.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.prompt_lib_img.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
+IMAGIA_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.imagia.garage_access_key_id' "${TMP_DEC}")"
+IMAGIA_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.imagia.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
@@ -179,6 +190,15 @@ print(template
     .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
     .replace("{{PROMPT_LIB_IMG_IMAGE}}", sys.argv[4]))
 PYPLI
+
+python3 - "${IMAGIA_ENV_TPL}" "${IMAGIA_GARAGE_ACCESS_KEY_ID}" "${IMAGIA_GARAGE_SECRET_ACCESS_KEY}" "${IMAGIA_IMAGE}" > "${IMAGIA_ENV_EXPECTED}" <<'PYIMAGIACHECK'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{IMAGIA_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
+    .replace("{{IMAGIA_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
+    .replace("{{IMAGIA_IMAGE}}", sys.argv[4]))
+PYIMAGIACHECK
 
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
@@ -321,6 +341,24 @@ for pair in "${DRIFT_MAP[@]}"; do
     DRIFT=1
   fi
 done
+
+# Imagia env is staged before the dedicated runtime exists. If it has not been
+# applied yet, keep check non-blocking; once present, enforce exact drift.
+IMAGIA_REMOTE_ENV="/root/apps/imagia/.env"
+IMAGIA_REMOTE_HASH="$(ssh "${SSH_HOST}" "if [ -f '${IMAGIA_REMOTE_ENV}' ]; then sha256sum '${IMAGIA_REMOTE_ENV}' | cut -d' ' -f1; else echo MISSING; fi")"
+if [[ "${IMAGIA_REMOTE_HASH}" == "MISSING" ]]; then
+  echo "[OK] optional drift ${IMAGIA_REMOTE_ENV} not deployed yet"
+else
+  IMAGIA_EXPECTED_HASH="$(local_sha256 "${IMAGIA_ENV_EXPECTED}")"
+  if [[ "${IMAGIA_REMOTE_HASH}" == "${IMAGIA_EXPECTED_HASH}" ]]; then
+    echo "[OK] drift ${IMAGIA_REMOTE_ENV}"
+  else
+    echo "[DRIFT] ${IMAGIA_REMOTE_ENV}"
+    echo "        expected=${IMAGIA_EXPECTED_HASH}"
+    echo "        remote  =${IMAGIA_REMOTE_HASH}"
+    DRIFT=1
+  fi
+fi
 
 if [[ "${DRIFT}" -ne 0 ]]; then
   echo "[ERROR] Drift detected. Re-apply with: just poppy-apply"
