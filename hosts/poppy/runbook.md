@@ -334,7 +334,8 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 - Tailscale VIP cible Imagia (alias temporaire): `https://host.tailnet.example`
 
 État migration Imagia actuel:
-- `svc:prompt-lib-img` et `svc:imagia` pointent tous deux vers `poppy:3006` / `http://127.0.0.1:3006`.
+- `svc:prompt-lib-img` pointe vers `poppy:3006` / `http://127.0.0.1:3006`.
+- `svc:imagia` pointe vers le runtime dédié `poppy:3008` / `http://127.0.0.1:3008`.
 - Le runtime legacy reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`.
 - Le runtime cible `imagia.service` existe en parallèle dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
 - Le bucket legacy reste `prompt-lib-img`; le runtime cible utilise `GARAGE_BUCKET=imagia`.
@@ -346,9 +347,8 @@ Stratégie dual-run Imagia décidée le 2026-05-31:
 - port Inspiration réservé: `3007` pour `inspiration.service`;
 - port Imagia dédié: `3008` pour le futur `imagia.service`;
 - observation avant décision: `ss -ltnp` montre `3006` et `3007` en écoute, pas `3008`;
-- T12 créera `imagia.service` en parallèle sur `3008`, sans arrêter ni modifier `prompt-lib-img.service`;
-- `svc:imagia` restera pointé vers `3006` jusqu'à la tâche dédiée de cutover Tailscale (#291);
-- rollback avant cutover: arrêter/retirer `imagia.service` et garder `svc:imagia` sur `3006`;
+- T12 a créé `imagia.service` en parallèle sur `3008`, sans arrêter ni modifier `prompt-lib-img.service`;
+- T14/#291 a basculé `svc:imagia` vers `3008`;
 - rollback après cutover: repointer `svc:imagia` vers `poppy:3006` avec `just ts-service-add imagia poppy 3006 tag:newmachine`.
 
 ### Commandes utiles
@@ -360,8 +360,11 @@ just poppy-apply
 # Ajouter/publier le service Tailscale historique (golden path)
 just ts-service-add prompt-lib-img poppy 3006
 
-# Ajouter/restaurer l'alias Imagia (golden path)
+# Restaurer l'alias Imagia vers le legacy si rollback (golden path)
 just ts-service-add imagia poppy 3006 tag:newmachine
+
+# Rebasculer l'alias Imagia vers le runtime dédié (golden path)
+just ts-service-add imagia poppy 3008 tag:newmachine
 
 # Vérifier le service legacy et le runtime cible local
 ssh poppy 'systemctl status prompt-lib-img.service --no-pager'
