@@ -33,6 +33,7 @@ in
     ./sketchybar.nix
     ./wezterm.nix
     ./yazi.nix
+    ./marigold-rclone-gdrive.nix
   ];
 
   # === GIT CONFIGURATION ===
@@ -172,7 +173,7 @@ in
   ];
 
   # === ZSH CONFIGURATION ===
-  # ZSH est géré PAR DOTBOT (via ~/code/dotfiles/zsh/.zshrc.marigold)
+  # ZSH est géré PAR DOTBOT (via ~/code/dotfiles/zsh/.zshrc)
   # .zshrc à la racine et ~/.config/zsh/*** sont tous gérés par Dotbot
   # Les plugins zsh (zsh-autocomplete, etc.) sont dans home.packages
   # et activés via ~/.config/zsh/modules/99-syntax-highlighting.zsh
@@ -940,8 +941,8 @@ in
     HOME_ZSHENV="${config.home.homeDirectory}/.zshenv"
     HOME_ZSHRC="${config.home.homeDirectory}/.zshrc"
     HOME_ZPROFILE="${config.home.homeDirectory}/.zprofile"
-    SOURCE_ZSHENV="${dotfilesPath "zsh"}/.zshenv.marigold"
-    SOURCE_ZSHRC="${dotfilesPath "zsh"}/.zshrc.marigold"
+    SOURCE_ZSHENV="${dotfilesPath "zsh"}/.zshenv"
+    SOURCE_ZSHRC="${dotfilesPath "zsh"}/.zshrc"
     SOURCE_ZPROFILE="${dotfilesPath "zsh"}/.zprofile.marigold"
 
     link_dotbot() {
