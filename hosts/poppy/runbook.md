@@ -234,8 +234,8 @@ systemctl status twenty-backup.timer
 ### Restoration
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
-- `just restore-stack app=<memos|moodboard|twenty|vikunja>` (recommande)
-- `just restore-latest-ai app=prompt-lib-img` (prompt-lib-img uniquement)
+- `just restore-stack app=<memos|moodboard|inspiration|twenty|vikunja|imagia>` (recommande)
+- `just restore-latest-ai app=<prompt-lib-img|imagia>` (metadata/local state uniquement)
 
 Validation non destructive :
 ```bash
@@ -253,13 +253,13 @@ Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
 - apps S3-dependantes (`memos`, `moodboard`, `inspiration`, `twenty`) => restaurer Garage d'abord.
-- `vikunja` => restore app-only.
+- `vikunja`, `prompt-lib-img`, `imagia` => restore app-only metadata/local state.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service moodboard.service inspiration.service imagia.service twenty.service vikunja.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard inspiration twenty; do
+for repo in memos vikunja moodboard inspiration imagia twenty prompt-lib-img; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done

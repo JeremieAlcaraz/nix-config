@@ -1,6 +1,6 @@
 # Stratégie finale backup, alerting et restore
 
-Dernière mise à jour : 2026-05-26.
+Dernière mise à jour : 2026-05-31.
 
 Ce document clôture la stratégie de l'epic #209 : réduire la rétention Google Drive à 7 jours, fiabiliser les prunes Restic, alerter automatiquement, puis rendre les restores critiques vérifiables.
 
@@ -25,6 +25,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Prompt-lib-img metadata | `prompt-lib-img-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles |
+| `poppy` | Imagia metadata | manuel pré-timer (`rclone:gdrive_capsule:imagia`) | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
 
 ## Commandes de contrôle non destructives
 
@@ -92,12 +93,16 @@ just --justfile hosts/poppy/justfile restore-stack app=moodboard
 just --justfile hosts/poppy/justfile restore-stack app=inspiration
 just --justfile hosts/poppy/justfile restore-stack app=twenty
 just --justfile hosts/poppy/justfile restore-stack app=vikunja
+just --justfile hosts/poppy/justfile restore-stack app=imagia
 just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img
+just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
 Règle d'or : restaurer Garage avant `memos`, `moodboard`, `inspiration` ou `twenty` si les objets S3 sont concernés.
 
 Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`. Les snapshots froids initiaux du repo `inspiration` peuvent encore contenir des chemins `/root/apps/moodboard`; les scripts de restore gèrent ce fallback sans écrire dans `/root/apps/moodboard`.
+
+Note migration : `imagia` restaure vers `/root/apps/imagia/.local` et redémarre `imagia.service`. Les snapshots initiaux du repo `imagia` peuvent contenir des chemins `/root/apps/prompt-lib-img/.local`; les scripts de restore gèrent ce fallback sans écrire dans `/root/apps/prompt-lib-img`.
 
 Smoke complet disponible mais avec downtime/restores réels sur les apps :
 

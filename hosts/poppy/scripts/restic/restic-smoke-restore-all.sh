@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restic-smoke-restore-all.sh — full smoke battery for poppy backups/restores
-# Runs backup+restore canary checks for: garage, memos, vikunja, moodboard(assets), inspiration(assets), twenty(volumes)
+# Runs backup+restore canary checks for: garage, memos, vikunja, moodboard(assets), inspiration(assets), imagia(.local), twenty(volumes)
 set -euo pipefail
 
 export RESTIC_PASSWORD
@@ -28,6 +28,7 @@ SNAP_MEMOS=""
 SNAP_VIKUNJA=""
 SNAP_MOODBOARD=""
 SNAP_INSPIRATION=""
+SNAP_IMAGIA=""
 SNAP_TWENTY=""
 
 log "=== START smoke battery ==="
@@ -122,7 +123,30 @@ systemctl is-active inspiration.service >/dev/null || fail "inspiration not acti
 pass "inspiration assets restore OK (snapshot ${SNAP_INSPIRATION})"
 rm -rf "${INSP_TMP}"
 
-# 6) Twenty (DB + server volumes)
+# 6) Imagia (.local metadata only; force canonical source for manual smoke)
+ensure_active imagia.service
+IMAGIA_SOURCE=/root/apps/imagia/.local bash /root/apps/restic/imagia-restic-backup.sh >/tmp/smoke-imagia-backup.log 2>&1 || fail "imagia backup failed"
+SNAP_IMAGIA="$(latest_snap rclone:gdrive_capsule:imagia)"; [[ -n "${SNAP_IMAGIA}" ]] || fail "imagia snapshot missing"
+IMAGIA_CANARY="/root/apps/imagia/.local/.restore-canary-imagia-$(date +%s).txt"
+echo "canary-imagia" > "${IMAGIA_CANARY}"
+IMAGIA_TMP="/tmp/smoke-restore-imagia-$(date +%s)"; mkdir -p "${IMAGIA_TMP}"
+restic restore "${SNAP_IMAGIA}" --repo rclone:gdrive_capsule:imagia --target "${IMAGIA_TMP}" >/tmp/smoke-imagia-restore.log 2>&1 || fail "imagia restore command failed"
+IMAGIA_SRC="$(find "${IMAGIA_TMP}" -type d -path '*/root/apps/imagia/.local' | head -n1 || true)"
+if [[ -z "${IMAGIA_SRC}" ]]; then
+  # Compatibility with copied pre-cutover snapshots whose source path was prompt-lib-img.
+  IMAGIA_SRC="$(find "${IMAGIA_TMP}" -type d -path '*/root/apps/prompt-lib-img/.local' | head -n1 || true)"
+fi
+[[ -n "${IMAGIA_SRC}" ]] || fail "imagia .local restore path not found"
+systemctl stop imagia.service
+if command -v rsync >/dev/null 2>&1; then rsync -a --delete "${IMAGIA_SRC}/" /root/apps/imagia/.local/; else find /root/apps/imagia/.local -mindepth 1 -delete; cp -a "${IMAGIA_SRC}/." /root/apps/imagia/.local/; fi
+systemctl start imagia.service
+sleep 4
+systemctl is-active imagia.service >/dev/null || fail "imagia failed to restart"
+[[ ! -f "${IMAGIA_CANARY}" ]] || fail "imagia canary still present"
+rm -rf "${IMAGIA_TMP}"
+pass "imagia .local restore OK (snapshot ${SNAP_IMAGIA})"
+
+# 7) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -156,7 +180,7 @@ systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos vikunja moodboard inspiration twenty; do
+for s in garage memos vikunja moodboard inspiration imagia twenty; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 
@@ -174,10 +198,11 @@ Date: $(date -Iseconds)
 - vikunja: ${SNAP_VIKUNJA}
 - moodboard: ${SNAP_MOODBOARD}
 - inspiration: ${SNAP_INSPIRATION}
+- imagia: ${SNAP_IMAGIA}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos vikunja moodboard inspiration twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos vikunja moodboard inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 EOF
 
 log "[PASS] All smoke tests passed"
