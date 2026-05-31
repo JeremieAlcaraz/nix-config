@@ -1,0 +1,11 @@
+[Unit]
+Description=Imagia restic backup timer (daily 03:05)
+
+[Timer]
+OnCalendar=*-*-* 03:05:00
+Persistent=true
+RandomizedDelaySec=5m
+Unit=imagia-restic-backup.service
+
+[Install]
+WantedBy=timers.target

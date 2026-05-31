@@ -11,13 +11,13 @@
 | inspiration | `inspiration-restic-backup.service` (`inspiration-restic-backup.timer`) | `OnCalendar=*-*-* 02:50:00` (+5m) | `rclone:gdrive_capsule:inspiration` | `restic-prune.timer` `03:30` quotidien + forget local du script inspiration | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` |
 | twenty | `twenty-restic-backup.service` (`twenty-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:twenty` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=twenty` |
 | prompt-lib-img | `prompt-lib-img-restic-backup.service` (`prompt-lib-img-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:prompt-lib-img` | `restic-prune.timer` `03:30` quotidien + forget local du script prompt-lib-img | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` |
-| imagia | pas encore de timer activé | manuel pré-timer | `rclone:gdrive_capsule:imagia` | prune désactivé par défaut (`IMAGIA_RUN_PRUNE=1` requis plus tard) | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` |
+| imagia | `imagia-restic-backup.service` (`imagia-restic-backup.timer`) | `OnCalendar=*-*-* 03:05:00` (+5m) | `rclone:gdrive_capsule:imagia` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` |
 
 ## Notes
 - Dépendance S3/Garage : `memos`, `moodboard`, `inspiration`, `twenty` => restore **garage-first** recommandé.
 - `vikunja` peut être restauré sans Garage.
 - `inspiration` est le runtime cible (`/root/apps/inspiration`, `inspiration.service`) et son timer backup est actif en parallèle de `moodboard-restic-backup.timer` pendant la fenêtre de rollback.
-- `imagia` est le runtime cible (`/root/apps/imagia`, `imagia.service`). Son repo Restic existe et est restaurable, mais son timer backup reste volontairement non activé jusqu'à la tâche dédiée.
+- `imagia` est le runtime cible (`/root/apps/imagia`, `imagia.service`). Son timer backup est actif en parallèle de `prompt-lib-img-restic-backup.timer` pendant la fenêtre de rollback.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
 - Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
 

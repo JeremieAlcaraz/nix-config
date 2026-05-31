@@ -21,7 +21,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
 | `poppy` | Prompt-lib-img | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | 7 daily via script dédié + prune central | 7 daily centralisé | OK | couvert par `restic-prune.timer` |
-| `poppy` | Imagia | `restic` | manuel pré-timer | `rclone:gdrive_capsule:imagia` | snapshots copiés + snapshot manuel | 7 daily après activation timer dédiée | OK, repo exposé métriques/rapport | ne pas activer timer avant la tâche dédiée |
+| `poppy` | Imagia | `restic` | quotidien `03:05` | `rclone:gdrive_capsule:imagia` | 7 daily via prune central | 7 daily centralisé | OK, timer actif en parallèle | garder prompt-lib-img backup actif pendant rollback |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Moodboard | `restic` | quotidien `02:40` | `rclone:gdrive_capsule:moodboard` | 7 daily | 7 daily | OK | rollback conservé pendant migration Inspiration |

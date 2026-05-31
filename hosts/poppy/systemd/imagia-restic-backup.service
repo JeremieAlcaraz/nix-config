@@ -1,0 +1,10 @@
+[Unit]
+Description=Imagia backup via restic
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /root/apps/restic/imagia-restic-backup.sh
+StandardOutput=journal
+StandardError=journal

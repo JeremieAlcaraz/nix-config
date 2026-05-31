@@ -433,10 +433,15 @@ Migration Imagia:
 
 ### Backup
 - Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
-- Métadonnées locales app (`/root/apps/prompt-lib-img/.local`):
+- Métadonnées locales legacy (`/root/apps/prompt-lib-img/.local`):
   - script: `/root/apps/restic/prompt-lib-img-restic-backup.sh`
   - timer: `prompt-lib-img-restic-backup.timer`
   - repo: `rclone:gdrive_capsule:prompt-lib-img`
+- Métadonnées locales Imagia (`/root/apps/imagia/.local`):
+  - script: `/root/apps/restic/imagia-restic-backup.sh`
+  - timer: `imagia-restic-backup.timer`
+  - repo: `rclone:gdrive_capsule:imagia`
+  - prune: `restic-prune.timer` inclut `imagia` dans la fenêtre quotidienne.
 
 ## MimiFit signed-url resolver
 

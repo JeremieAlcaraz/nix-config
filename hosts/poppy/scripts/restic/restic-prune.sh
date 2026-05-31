@@ -15,6 +15,7 @@ REPOS=(
   "rclone:gdrive_capsule:moodboard"
   "rclone:gdrive_capsule:inspiration"
   "rclone:gdrive_capsule:prompt-lib-img"
+  "rclone:gdrive_capsule:imagia"
 )
 KEEP_DAYS=7
 LOG="/var/log/restic-prune.log"
