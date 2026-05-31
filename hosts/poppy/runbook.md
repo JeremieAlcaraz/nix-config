@@ -330,17 +330,17 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 
 ### Port et accès
 - Local host: `http://poppy:3006`
-- Tailscale VIP historique (svc): `https://host.tailnet.example`
-- Tailscale VIP cible Imagia (alias temporaire): `https://host.tailnet.example`
+- Tailscale VIP historique retiré: `https://host.tailnet.example` ne doit plus répondre sauf rollback explicite.
+- Tailscale VIP canonique Imagia: `https://host.tailnet.example`
 
 État migration Imagia actuel:
-- `svc:prompt-lib-img` pointe vers `poppy:3006` / `http://127.0.0.1:3006`.
+- `svc:prompt-lib-img` est retiré de Tailscale; rollback public possible avec `just ts-service-add prompt-lib-img poppy 3006 tag:newmachine`.
 - `svc:imagia` pointe vers le runtime dédié `poppy:3008` / `http://127.0.0.1:3008`.
-- Le runtime legacy reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`.
-- Le runtime cible `imagia.service` existe en parallèle dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
-- Le bucket legacy reste `prompt-lib-img`; le runtime cible utilise `GARAGE_BUCKET=imagia`.
-- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img`; le repo cible existe sous `rclone:gdrive_capsule:imagia` sans timer activé.
-- L'image cible `IMAGIA_IMAGE` réutilise temporairement l'image pinée `prompt-lib-img` jusqu'au rename registry.
+- Le runtime legacy reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`, sur le port local `3006`, comme rollback technique.
+- Le runtime canonique `imagia.service` tourne dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
+- Le bucket legacy reste `prompt-lib-img`; le runtime canonique utilise `GARAGE_BUCKET=imagia`.
+- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img`; le repo cible `rclone:gdrive_capsule:imagia` est actif avec `imagia-restic-backup.timer`.
+- L'image cible `IMAGIA_IMAGE` pointe vers l'image canonique `host.tailnet.example/jeremiealcaraz/imagia`.
 
 Stratégie dual-run Imagia décidée le 2026-05-31:
 - port legacy réservé: `3006` pour `prompt-lib-img.service`;
@@ -357,8 +357,8 @@ Stratégie dual-run Imagia décidée le 2026-05-31:
 just poppy-dry-run
 just poppy-apply
 
-# Ajouter/publier le service Tailscale historique (golden path)
-just ts-service-add prompt-lib-img poppy 3006
+# Restaurer le service Tailscale historique si rollback public (golden path)
+just ts-service-add prompt-lib-img poppy 3006 tag:newmachine
 
 # Restaurer l'alias Imagia vers le legacy si rollback (golden path)
 just ts-service-add imagia poppy 3006 tag:newmachine
@@ -374,7 +374,7 @@ ssh poppy 'podman logs imagia --tail=100'
 ssh poppy 'curl -fsS http://127.0.0.1:3008/api/health'
 ssh poppy 'tailscale serve status --json'
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-curl -m 12 -sS -I https://host.tailnet.example/ | head -10
+curl -m 8 -sS -I https://host.tailnet.example/ | head -10  # attendu: timeout/erreur tant que l'alias public legacy est retiré
 ```
 
 ### Rollback de l'alias Tailscale Imagia uniquement

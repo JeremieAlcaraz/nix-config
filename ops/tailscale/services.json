@@ -57,12 +57,6 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
-      "name": "prompt-lib-img",
-      "host": "poppy",
-      "port": 3006,
-      "autoApproveTag": "tag:newmachine"
-    },
-    {
       "name": "gitea",
       "host": "dandelion",
       "port": 3000,
