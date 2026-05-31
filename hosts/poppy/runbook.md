@@ -340,6 +340,16 @@ L’app utilise Garage S3 via un bucket dédié `prompt-lib-img`.
 - Le repo restic reste `rclone:gdrive_capsule:prompt-lib-img`.
 - L'image reste `PROMPT_LIB_IMG_IMAGE` / registry `prompt-lib-img`.
 
+Stratégie dual-run Imagia décidée le 2026-05-31:
+- port legacy réservé: `3006` pour `prompt-lib-img.service`;
+- port Inspiration réservé: `3007` pour `inspiration.service`;
+- port Imagia dédié: `3008` pour le futur `imagia.service`;
+- observation avant décision: `ss -ltnp` montre `3006` et `3007` en écoute, pas `3008`;
+- T12 créera `imagia.service` en parallèle sur `3008`, sans arrêter ni modifier `prompt-lib-img.service`;
+- `svc:imagia` restera pointé vers `3006` jusqu'à la tâche dédiée de cutover Tailscale (#291);
+- rollback avant cutover: arrêter/retirer `imagia.service` et garder `svc:imagia` sur `3006`;
+- rollback après cutover: repointer `svc:imagia` vers `poppy:3006` avec `just ts-service-add imagia poppy 3006 tag:newmachine`.
+
 ### Commandes utiles
 ```bash
 # Déployer
