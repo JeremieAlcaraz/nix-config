@@ -245,10 +245,7 @@ legacy_backup_timers:
 
 drive_layout_audit_2026_04_16:
   canonical_goal: "gdrive_capsule:<app> (memos|vikunja|inspiration|twenty), restic-only"
-  observed_duplicates:
-    - "memos + memos-bak"
-    - "vikunja + vikunja-bak"
-    - "twenty + twenty-bak"
+  status: "canonical repos active; legacy duplicate repos removed from operational checks"
 
 backup_scripts_detected:
   - "/root/sync-capsule.sh"

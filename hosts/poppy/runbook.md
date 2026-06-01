@@ -456,48 +456,17 @@ ssh poppy '''TOKEN=$(grep ^RESOLVER_BEARER_TOKEN= /root/apps/mimifit-signed-url-
 
 ## Migration restic-only (audit T01 — 2026-04-16)
 
-Constat audite:
-- timers legacy actifs: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
-- timer casse: `vikunja-backup.timer` (`unit not found`).
-- restic: repos `*-bak` existants et lisibles, mais pas de timers backup restic par app.
-- Drive: coexistence `app` + `app-bak` pour les 4 apps.
+Etat courant:
+- Repos canoniques actifs: `gdrive_capsule:garage`, `gdrive_capsule:memos`, `gdrive_capsule:vikunja`, `gdrive_capsule:inspiration`, `gdrive_capsule:imagia`, `gdrive_capsule:twenty`, `gdrive_capsule:prompt-lib-img`.
+- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `prompt-lib-img-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`.
+- Timers legacy désactivés: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
+- `vikunja-backup.timer` legacy: absent/cassé (`not-found`).
+- Restore E2E validé sur les apps critiques et stratégie `garage-first` documentée pour les apps S3.
 
-Strategie validee (ordre):
-1. Reconfigurer restic vers les repos canoniques `gdrive_capsule:memos|vikunja|inspiration|twenty`.
-2. Activer des timers backup restic par app (et garder `restic-prune.timer`).
-3. Desactiver les timers/services legacy applicatifs.
-4. Valider par tests E2E restore: Twenty puis Vikunja.
-
-Etat courant (2026-04-17):
-- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`.
-- Timers legacy desactives: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
-- `vikunja-backup.timer` legacy: absent/casse (not-found).
-- Tests restore E2E valides: Twenty + Vikunja.
-
-Plan cleanup legacy Drive (.bak) — apres validation finale:
+Vérification rapide:
 ```bash
-# 1) Inventaire (read-only)
-for p in memos memos-bak vikunja vikunja-bak inspiration twenty twenty-bak; do
-  echo "=== $p ==="
-  rclone lsf "gdrive_capsule:${p}" --max-depth 1 | head -n 20
-done
-
-# 2) Safety tag avant suppression (copie manifeste)
-TS=$(date +%Y%m%d-%H%M%S)
-mkdir -p /root/cleanup-manifests
-for p in memos-bak vikunja-bak twenty-bak; do
-  rclone lsf -R "gdrive_capsule:${p}" > "/root/cleanup-manifests/${p}-${TS}.txt"
-done
-
-# 3) Suppression controlee (uniquement legacy, jamais canonical)
-# rclone purge "gdrive_capsule:memos-bak"
-# rclone purge "gdrive_capsule:vikunja-bak"
-# rclone purge "gdrive_capsule:twenty-bak"
-
-# 4) Verification post-cleanup
-for p in memos vikunja inspiration twenty; do
-  restic snapshots --repo "rclone:gdrive_capsule:${p}" --compact | tail -n 4
-done
+just poppy-restic-status
+ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep -E "restic_snapshots_count|restic_snapshots_scrape_success"'
 ```
 
 ## Rollback bootstrap

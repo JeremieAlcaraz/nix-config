@@ -57,12 +57,9 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 | Restore sans arrêter le service | `systemctl stop <app>.service` avant restore |
 | Pas de fichier "latest" lisible | Les snapshots sont dans le repo, pas en fichier plain |
 
-## Nettoyage legacy (.bak) — règle
+## Nettoyage legacy
 
-Ne supprimer `*-bak` qu'après:
-1. snapshots canoniques vérifiés,
-2. restore E2E validé,
-3. manifeste de purge conservé.
+Les checks opérationnels doivent cibler les repos canoniques `gdrive_capsule:<app>`. Les anciens repos de transition ne doivent pas être réintroduits dans les scripts, timers ou commandes de statut.
 
 ## Ce que je te recommande
 
