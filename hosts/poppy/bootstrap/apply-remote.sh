@@ -668,7 +668,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now twenty.service"
   echo "[DRY-RUN] would run: systemctl enable --now memos-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja-restic-backup.timer"
-  echo "[DRY-RUN] would run: systemctl enable --now moodboard-restic-backup.timer"
+  echo "[DRY-RUN] would run: systemctl disable --now moodboard-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now inspiration-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now twenty-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now garage-restic-backup.timer"
@@ -679,8 +679,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart prometheus-node-exporter"
   echo "[DRY-RUN] would run: systemctl enable --now memos.service"
   echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
-  echo "[DRY-RUN] would run: systemctl enable --now moodboard.service"
-  echo "[DRY-RUN] would run: systemctl restart moodboard.service"
+  echo "[DRY-RUN] would run: systemctl disable --now moodboard.service"
   echo "[DRY-RUN] would run: systemctl enable --now inspiration.service"
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
@@ -705,7 +704,7 @@ else
   systemctl enable --now twenty.service >/dev/null || true
   systemctl enable --now memos-restic-backup.timer >/dev/null
   systemctl enable --now vikunja-restic-backup.timer >/dev/null
-  systemctl enable --now moodboard-restic-backup.timer >/dev/null
+  systemctl disable --now moodboard-restic-backup.timer >/dev/null 2>&1 || true
   systemctl enable --now inspiration-restic-backup.timer >/dev/null
   systemctl enable --now twenty-restic-backup.timer >/dev/null
   systemctl enable --now garage-restic-backup.timer >/dev/null
@@ -715,8 +714,7 @@ else
   systemctl enable --now restic-snapshots-metrics.timer >/dev/null
   systemctl restart "${NODE_EXPORTER_SERVICE}" >/dev/null
   systemctl enable --now vikunja.service >/dev/null || true
-  systemctl enable --now moodboard.service >/dev/null || true
-  systemctl restart moodboard.service >/dev/null || true
+  systemctl disable --now moodboard.service >/dev/null 2>&1 || true
   systemctl enable --now inspiration.service >/dev/null || true
   systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true

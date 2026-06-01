@@ -268,16 +268,16 @@ done
 ## Moodboard -> Inspiration (alias Tailscale)
 
 Etat courant:
-- runtime rollback: `moodboard.service` sur `/root/apps/moodboard`, port local `3005`, image historique `host.tailnet.example/jeremiealcaraz/moodboard:v0.4.11@sha256:f3cc2171571fdc2c1139d07faae9c434a702491d706a01765026986e6a05031e` via `MOODBOARD_IMAGE`;
+- runtime legacy retiré du live: `moodboard.service` est disabled/inactive depuis le 2026-06-01 après snapshot final `46537052`; les fichiers restent conservés dans `/root/apps/moodboard` pour archive/rollback exceptionnel;
 - runtime cible: `inspiration.service` sur `/root/apps/inspiration`, port local `3007`, image `host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2` via `INSPIRATION_IMAGE`;
-- `svc:moodboard` est retiré côté Tailscale (alias public historique décommissionné le 2026-05-29); le backend rollback local `moodboard.service` reste actif sur `poppy:3005`;
+- `svc:moodboard` est retiré côté Tailscale (alias public historique décommissionné le 2026-05-29);
 - `svc:inspiration` pointe vers `poppy:3007`;
-- bucket Garage live canary: `inspiration`;
-- bucket Garage rollback conserve: `moodboard-dev`;
-- repo restic/GDrive rollback historique: `rclone:gdrive_capsule:moodboard`;
+- bucket Garage actif: `inspiration`;
+- bucket Garage legacy conservé sans suppression: `moodboard-dev`;
+- repo restic/GDrive legacy conservé sans suppression: `rclone:gdrive_capsule:moodboard`;
 - repo restic/GDrive actif cible: `rclone:gdrive_capsule:inspiration`;
-- timer backup rollback: `moodboard-restic-backup.timer` actif;
-- timer backup cible: `inspiration-restic-backup.timer` actif en parallèle pendant la fenêtre de rollback;
+- timer backup legacy: `moodboard-restic-backup.timer` disabled/inactive depuis le 2026-06-01;
+- timer backup cible: `inspiration-restic-backup.timer` actif;
 - URL historique retirée: `https://host.tailnet.example/` ne doit plus répondre sauf rollback explicite;
 - URL cible active: `https://host.tailnet.example/`.
 
@@ -289,7 +289,7 @@ Observation ciblée validée le 2026-05-29:
 - `inspiration.service`, `moodboard.service`, `inspiration-restic-backup.timer` et `moodboard-restic-backup.timer` actifs;
 - `just poppy-check` OK.
 
-Ne pas renommer ou supprimer les données applicatives tant que les phases repo/image puis cleanup de l'epic ne sont pas validées.
+Cleanup partiel validé le 2026-06-01: runtime et timer backup legacy Moodboard désactivés après snapshot final. Les suppressions destructives restent différées: ne pas supprimer `/root/apps/moodboard`, bucket `moodboard-dev`, repo `rclone:gdrive_capsule:moodboard` ou image registry Moodboard sans confirmation explicite séparée.
 
 Validation non destructive:
 ```bash
@@ -300,28 +300,32 @@ curl -m 12 -sS -I https://host.tailnet.example/ | head -10
 ```
 
 Rollback Tailscale possible:
-1. Pour restaurer l'URL historique `moodboard`, republier explicitement le service vers le backend rollback:
+1. Redémarrer le backend legacy local seulement si rollback exceptionnel:
+   ```bash
+   ssh poppy 'systemctl enable --now moodboard.service'
+   ```
+2. Pour restaurer l'URL historique `moodboard`, republier explicitement le service vers le backend rollback:
    ```bash
    just ts-service-add moodboard poppy 3005 tag:newmachine
    ```
-2. Pour re-pointer `inspiration` vers le backend rollback, utiliser seulement si `inspiration.service` pose problème:
+3. Pour re-pointer `inspiration` vers le backend rollback, utiliser seulement si `inspiration.service` pose problème:
    ```bash
    just ts-service-add inspiration poppy 3005 tag:newmachine
    ```
-3. Verifier que `ops/tailscale/services.json` contient le service restauré avec le bon port.
-4. Verifier HTTP:
+4. Verifier que `ops/tailscale/services.json` contient le service restauré avec le bon port.
+5. Verifier HTTP:
    ```bash
    curl -m 12 -sS -I https://host.tailnet.example/ | head -10
    curl -m 12 -sS -I https://host.tailnet.example/ | head -10
    ```
-5. Ne couper `inspiration.service` que si l'utilisateur confirme explicitement l'action runtime.
+6. Ne couper `inspiration.service` que si l'utilisateur confirme explicitement l'action runtime.
 
 Ne pas toucher dans ce rollback:
-- `moodboard.service`;
 - `/root/apps/moodboard`;
 - `moodboard-dev`;
 - `rclone:gdrive_capsule:moodboard`;
-- les timers restic `moodboard-*` sauf décision explicite de fin de rollback.
+- image registry Moodboard;
+- `inspiration.service` et données `inspiration`.
 
 ## Prompt-lib-img legacy / rollback-only
 
