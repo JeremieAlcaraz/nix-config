@@ -15,9 +15,6 @@ REMOTE_APPLY="${REPO_ROOT}/hosts/poppy/bootstrap/apply-remote.sh"
 MEMOS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml"
 VIKUNJA_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/vikunja/compose.yml"
 VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
-MOODBOARD_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/moodboard/compose.yml"
-MOODBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/moodboard/.env.template"
-MOODBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/moodboard/release.conf"
 INSPIRATION_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/inspiration"
 INSPIRATION_COMPOSE="${INSPIRATION_APP_DIR}/compose.yml"
 INSPIRATION_ENV_TPL="${INSPIRATION_APP_DIR}/.env.template"
@@ -43,7 +40,6 @@ MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
 MEMOS_UPLOAD="${REPO_ROOT}/hosts/poppy/scripts/memos-upload-backups.sh"
 VIKUNJA_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/vikunja-backup.sh"
 VIKUNJA_UPLOAD="${REPO_ROOT}/hosts/poppy/scripts/vikunja-upload-backups.sh"
-MOODBOARD_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/moodboard-backup.sh"
 
 # ── Systemd backup ─────────────────────────────────────────
 MEMOS_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/memos-backup.service"
@@ -54,7 +50,6 @@ MEMOS_S3_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/memos-s3-backup.timer"
 # ── Systemd app units ──────────────────────────────────────
 MEMOS_SVC="${REPO_ROOT}/hosts/poppy/systemd/memos.service"
 VIKUNJA_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja.service"
-MOODBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard.service"
 INSPIRATION_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service"
@@ -81,7 +76,6 @@ RESTIC_RESTORE="${REPO_ROOT}/hosts/poppy/scripts/restic/restic-restore.sh"
 RESTIC_RESTORE_STACK="${REPO_ROOT}/hosts/poppy/scripts/restic/restic-restore-stack.sh"
 RESTIC_MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/memos-restic-backup.sh"
 RESTIC_VIKUNJA_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/vikunja-restic-backup.sh"
-RESTIC_MOODBOARD_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/moodboard-restic-backup.sh"
 RESTIC_INSPIRATION_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/inspiration-restic-backup.sh"
 RESTIC_TWENTY_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/twenty-restic-backup.sh"
 RESTIC_GARAGE_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/garage-restic-backup.sh"
@@ -96,8 +90,6 @@ MEMOS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/memos-restic-backup.se
 MEMOS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/memos-restic-backup.timer"
 VIKUNJA_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/vikunja-restic-backup.service"
 VIKUNJA_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/vikunja-restic-backup.timer"
-MOODBOARD_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/moodboard-restic-backup.service"
-MOODBOARD_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/moodboard-restic-backup.timer"
 INSPIRATION_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service"
 INSPIRATION_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer"
 TWENTY_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/twenty-restic-backup.service"
@@ -126,23 +118,23 @@ AGENTS_MD="${REPO_ROOT}/hosts/poppy/AGENTS.md"
 for f in \
   "${SECRETS_FILE}" "${REMOTE_APPLY}" \
   "${MEMOS_COMPOSE}" "${VIKUNJA_COMPOSE}" "${VIKUNJA_ENV_TPL}" \
-  "${MOODBOARD_COMPOSE}" "${MOODBOARD_ENV_TPL}" "${MOODBOARD_RELEASE_ENV}" \
+  \
   "${INSPIRATION_COMPOSE}" "${INSPIRATION_ENV_TPL}" "${INSPIRATION_RELEASE_ENV}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${PROMPT_LIB_IMG_COMPOSE}" "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_RELEASE_ENV}" "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
-  "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" "${MOODBOARD_BACKUP}" \
+  "${VIKUNJA_BACKUP}" "${VIKUNJA_UPLOAD}" \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${MOODBOARD_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${IMAGIA_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${VIKUNJA_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${PROMPT_LIB_IMG_SVC}" "${IMAGIA_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
   "${RESTIC_PRUNE}" "${RESTIC_PRUNE_SVC}" "${RESTIC_PRUNE_TMR}" \
-  "${RESTIC_RESTORE}" "${RESTIC_RESTORE_STACK}" "${RESTIC_MEMOS_BACKUP}" "${RESTIC_VIKUNJA_BACKUP}" "${RESTIC_MOODBOARD_BACKUP}" "${RESTIC_INSPIRATION_BACKUP}" "${RESTIC_TWENTY_BACKUP}" "${RESTIC_GARAGE_BACKUP}" "${RESTIC_PROMPT_LIB_IMG_BACKUP}" "${RESTIC_IMAGIA_BACKUP}" "${RESTIC_SMOKE_ALL}" "${RESTIC_SNAPSHOTS_METRICS}" "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${RESTIC_SNAPSHOTS_METRICS_TMR}" "${NODE_EXPORTER_DEFAULT}" \
+  "${RESTIC_RESTORE}" "${RESTIC_RESTORE_STACK}" "${RESTIC_MEMOS_BACKUP}" "${RESTIC_VIKUNJA_BACKUP}" "${RESTIC_INSPIRATION_BACKUP}" "${RESTIC_TWENTY_BACKUP}" "${RESTIC_GARAGE_BACKUP}" "${RESTIC_PROMPT_LIB_IMG_BACKUP}" "${RESTIC_IMAGIA_BACKUP}" "${RESTIC_SMOKE_ALL}" "${RESTIC_SNAPSHOTS_METRICS}" "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${RESTIC_SNAPSHOTS_METRICS_TMR}" "${NODE_EXPORTER_DEFAULT}" \
   "${MEMOS_RESTIC_BACKUP_SVC}" "${MEMOS_RESTIC_BACKUP_TMR}" "${VIKUNJA_RESTIC_BACKUP_SVC}" "${VIKUNJA_RESTIC_BACKUP_TMR}" \
-  "${MOODBOARD_RESTIC_BACKUP_SVC}" "${MOODBOARD_RESTIC_BACKUP_TMR}" "${INSPIRATION_RESTIC_BACKUP_SVC}" "${INSPIRATION_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${IMAGIA_RESTIC_BACKUP_SVC}" "${IMAGIA_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
+  "${INSPIRATION_RESTIC_BACKUP_SVC}" "${INSPIRATION_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${IMAGIA_RESTIC_BACKUP_SVC}" "${IMAGIA_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
   "${MEMOS_ENV_S3_TPL}" "${AGENTS_MD}"; do
   [[ -f "${f}" ]] || { echo "[ERROR] missing file ${f}" >&2; exit 1; }
 done
@@ -156,7 +148,6 @@ RCLONE_CONF="${TMP_DIR}/rclone.conf"
 SYNC_SCRIPT="${TMP_DIR}/sync-capsule.sh"
 CRON_LINE_FILE="${TMP_DIR}/cron-line.txt"
 VIKUNJA_ENV="${TMP_DIR}/vikunja.env"
-MOODBOARD_ENV="${TMP_DIR}/moodboard.env"
 INSPIRATION_ENV="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 MIMIFIT_RESOLVER_ENV="${TMP_DIR}/mimifit-signed-url-resolver.env"
@@ -178,12 +169,11 @@ SCHEDULE_CRON="$(yq -r '.sync.schedule_cron' "${DECRYPTED}")"
 # ── Secrets apps ─────────────────────────────────────────
 VIKUNJA_JWT_SECRET="$(yq -r '.apps.vikunja.jwt_secret' "${DECRYPTED}")"
 VIKUNJA_PUBLIC_URL="$(yq -r '.apps.vikunja.public_url' "${DECRYPTED}")"
-# Moodboard -> Inspiration canary: keep the runtime/service name unchanged, but point S3 to the
-# copied Inspiration bucket. Rollback is reverting these selectors to apps.moodboard.* and re-applying.
-GARAGE_BUCKET="$(yq -r '.apps.inspiration.garage_bucket // .apps.moodboard.garage_bucket' "${DECRYPTED}")"
-GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id // .apps.moodboard.garage_access_key_id' "${DECRYPTED}")"
-GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.inspiration.garage_secret_access_key // .apps.moodboard.garage_secret_access_key' "${DECRYPTED}")"
-GEMINI_API_KEY="$(yq -r '.apps.moodboard.gemini_api_key' "${DECRYPTED}")"
+# Inspiration app secrets
+GARAGE_BUCKET="$(yq -r '.apps.inspiration.garage_bucket' "${DECRYPTED}")"
+GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id' "${DECRYPTED}")"
+GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.inspiration.garage_secret_access_key' "${DECRYPTED}")"
+GEMINI_API_KEY="$(yq -r '.apps.inspiration.gemini_api_key // ""' "${DECRYPTED}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${DECRYPTED}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${DECRYPTED}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${DECRYPTED}")"
@@ -210,14 +200,11 @@ RESTIC_PASSWORD="$(yq -r '.apps.restic.password' "${DECRYPTED}")"
 
 # Non-secret immutable release refs (tag + digest)
 # shellcheck disable=SC1090
-source "${MOODBOARD_RELEASE_ENV}"
-# shellcheck disable=SC1090
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${PROMPT_LIB_IMG_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
-: "${MOODBOARD_IMAGE:?Missing MOODBOARD_IMAGE in ${MOODBOARD_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
@@ -270,18 +257,6 @@ result = template.replace("{{VIKUNJA_JWT_SECRET}}", jwt)
 result = result.replace("{{VIKUNJA_PUBLIC_URL}}", url)
 print(result)
 PY2
-
-python3 - "${MOODBOARD_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${MOODBOARD_IMAGE}" > "${MOODBOARD_ENV}" <<'PY3'
-import sys
-template = open(sys.argv[1]).read()
-bucket, key_id, secret_key, gemini, image_ref = sys.argv[2:]
-result = template.replace("{{GARAGE_BUCKET}}", bucket)
-result = result.replace("{{GARAGE_ACCESS_KEY_ID}}", key_id)
-result = result.replace("{{GARAGE_SECRET_ACCESS_KEY}}", secret_key)
-result = result.replace("{{GEMINI_API_KEY}}", gemini)
-result = result.replace("{{MOODBOARD_IMAGE}}", image_ref)
-print(result)
-PY3
 
 python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${INSPIRATION_IMAGE}" > "${INSPIRATION_ENV}" <<'PYINSP'
 import sys
@@ -383,7 +358,6 @@ scp -q "${MEMOS_STORAGE_INIT}" "${SSH_HOST}:${REMOTE_STAGE}/memos-storage-init.s
 scp -q "${MEMOS_STORAGE_MIGRATE}" "${SSH_HOST}:${REMOTE_STAGE}/memos-storage-migrate.sh"
 scp -q "${VIKUNJA_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-backup.sh"
 scp -q "${VIKUNJA_UPLOAD}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-upload-backups.sh"
-scp -q "${MOODBOARD_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-backup.sh"
 
 # Systemd backup units
 scp -q "${MEMOS_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/memos-backup.service"
@@ -397,8 +371,6 @@ scp -q "${TMP_DIR}/twenty.env" "${SSH_HOST}:${REMOTE_STAGE}/twenty.env"
 scp -q "${MEMOS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/memos-compose.yml"
 scp -q "${VIKUNJA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-compose.yml"
 scp -q "${VIKUNJA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja.env"
-scp -q "${MOODBOARD_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-compose.yml"
-scp -q "${MOODBOARD_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.env"
 scp -q "${INSPIRATION_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-compose.yml"
 scp -q "${INSPIRATION_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"
@@ -430,7 +402,6 @@ scp -q "${RESTIC_RESTORE}" "${SSH_HOST}:${REMOTE_STAGE}/restic-restore.sh"
 scp -q "${RESTIC_RESTORE_STACK}" "${SSH_HOST}:${REMOTE_STAGE}/restic-restore-stack.sh"
 scp -q "${RESTIC_MEMOS_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/memos-restic-backup.sh"
 scp -q "${RESTIC_VIKUNJA_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-restic-backup.sh"
-scp -q "${RESTIC_MOODBOARD_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-restic-backup.sh"
 scp -q "${RESTIC_INSPIRATION_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-restic-backup.sh"
 scp -q "${RESTIC_TWENTY_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-restic-backup.sh"
 scp -q "${RESTIC_GARAGE_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/garage-restic-backup.sh"
@@ -445,8 +416,6 @@ scp -q "${MEMOS_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/memos-restic-ba
 scp -q "${MEMOS_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/memos-restic-backup.timer"
 scp -q "${VIKUNJA_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-restic-backup.service"
 scp -q "${VIKUNJA_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja-restic-backup.timer"
-scp -q "${MOODBOARD_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-restic-backup.service"
-scp -q "${MOODBOARD_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard-restic-backup.timer"
 scp -q "${INSPIRATION_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-restic-backup.service"
 scp -q "${INSPIRATION_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-restic-backup.timer"
 scp -q "${TWENTY_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-restic-backup.service"
@@ -464,7 +433,6 @@ scp -q "${TWENTY_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-backup.service
 scp -q "${TWENTY_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-backup.timer"
 scp -q "${MEMOS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/memos.service"
 scp -q "${VIKUNJA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/vikunja.service"
-scp -q "${MOODBOARD_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/moodboard.service"
 scp -q "${INSPIRATION_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.service"
 scp -q "${GARAGE_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/garage.service"
 

@@ -25,7 +25,7 @@ if restic backup "${SOURCE}" \
   --repo "${REPO}" \
   --host poppy \
   --tag inspiration \
-  --tag moodboard-rename \
+  --tag inspiration-rename \
   --exclude="*/node_modules" \
   --exclude="*/.cache" \
   --exclude="*.log" \

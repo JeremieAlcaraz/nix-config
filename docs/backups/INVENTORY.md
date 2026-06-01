@@ -24,7 +24,6 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Imagia canonique | `restic` | quotidien `03:05` | `rclone:gdrive_capsule:imagia` | 7 daily via prune central | 7 daily centralisé | OK, timer actif | service canonique; garder prompt-lib-img backup actif pendant rollback |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
-| `poppy` | Moodboard legacy | `restic` | arrêté le 2026-06-01 | supprimé (`rclone:gdrive_capsule:moodboard`) | n/a | n/a | supprimé après snapshot final `46537052` | cleanup destructif terminé |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 8 repos Poppy exposés | ajouté | alerte si >8 snapshots |
@@ -111,7 +110,7 @@ Métrique snapshots :
 - Planning : `*-*-* 04:45:00` avec délai aléatoire 10 min, après la fenêtre de prune.
 - Script : `hosts/poppy/scripts/restic/restic-snapshots-metrics.sh`
 - Exposition : Node Exporter textfile collector, métrique `restic_snapshots_count{host="poppy",repo="..."}`.
-- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `imagia`, `memos`, `vikunja`, `moodboard`, `inspiration`.
+- Repos exposés : `garage`, `twenty`, `prompt-lib-img`, `imagia`, `memos`, `vikunja`, `inspiration`.
 
 Mesures audit initial :
 
@@ -132,7 +131,7 @@ Correction `twenty` du 2026-05-26 :
 Correction prune central / legacy du 2026-05-26 :
 
 - `prompt-lib-img` est ajouté au prune central `restic-prune.timer`, en complément du prune local déjà présent dans son script dédié. Depuis la migration Imagia, ce repo est legacy / rollback-only et ne doit pas être supprimé sans issue cleanup explicite.
-- Le déploiement Poppy exécute désormais un `systemctl reset-failed` idempotent sur les timers legacy désactivés (`memos-backup`, `memos-s3-backup`, `twenty-backup`, `backup-moodboard`, `vikunja-backup`).
+- Le déploiement Poppy exécute désormais un `systemctl reset-failed` idempotent sur les timers legacy désactivés (`memos-backup`, `memos-s3-backup`, `twenty-backup`, `vikunja-backup`).
 
 Risque restant :
 

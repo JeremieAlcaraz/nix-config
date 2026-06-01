@@ -6,14 +6,15 @@ Ce guide est volontairement court pour une situation incident.
 
 Services dépendants de Garage (objets S3):
 - `memos`
-- `moodboard`
 - `inspiration`
 - `twenty`
 
-Service sans dépendance Garage:
+Services sans dépendance Garage:
 - `vikunja`
+- `imagia`
+- `prompt-lib-img`
 
-👉 Pour `memos`, `moodboard`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
+👉 Pour `memos`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
 
 ---
 
@@ -21,9 +22,9 @@ Service sans dépendance Garage:
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service inspiration.service twenty.service vikunja.service imagia.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard inspiration twenty; do
+for repo in memos vikunja inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -37,11 +38,11 @@ Depuis la machine opérateur (repo local):
 
 ```bash
 just --justfile hosts/poppy/justfile restore-stack app=memos
-# ou moodboard / inspiration / twenty / vikunja
+# ou inspiration / imagia / twenty / vikunja
 ```
 
-- Pour `memos|moodboard|inspiration|twenty`, le flux propose un restore `garage-first`.
-- Pour `vikunja`, le flux fait un restore app-only.
+- Pour `memos|inspiration|twenty`, le flux propose un restore `garage-first`.
+- Pour `vikunja|imagia|prompt-lib-img`, le flux fait un restore app-only.
 
 ---
 
@@ -59,10 +60,10 @@ just --justfile hosts/poppy/justfile restore
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
 
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard inspiration twenty; do
+for repo in memos vikunja inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -70,8 +71,8 @@ done
 
 Validation fonctionnelle minimale:
 - memos: ouvrir notes + pièce jointe
-- moodboard: ouvrir un board avec assets rollback
 - inspiration: ouvrir un board avec assets sur `https://host.tailnet.example/`
+- imagia: vérifier l’état de santé local et public
 - twenty: ouvrir app + vérifier fichiers
 - vikunja: vérifier tâches/fichiers
 
@@ -79,8 +80,7 @@ Validation fonctionnelle minimale:
 
 ## 5) État actuel important (à date)
 
-- Backups restic actifs pour `memos|vikunja|moodboard|inspiration|twenty`.
-- Pendant la fenêtre de rollback, `moodboard-restic-backup.timer` et `inspiration-restic-backup.timer` restent actifs en parallèle.
+- Backups restic actifs pour `memos|vikunja|inspiration|imagia|twenty|prompt-lib-img`.
 - Flux `restore-stack` disponible.
 - ✅ Backup restic **Garage** dédié activé (`garage-restic-backup.timer`).
 

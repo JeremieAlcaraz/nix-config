@@ -74,12 +74,6 @@ apps:
         schedule: "BROKEN (unit not found as of 2026-04-16)"
       backup_destination: "gdrive_capsule:vikunja"
       backup_status: "degraded"
-    moodboard:
-      status: "deleted-after-migration"
-      deleted_at: "2026-06-01"
-      final_snapshot: "46537052"
-      notes:
-        - "Replaced by Inspiration. Removed runtime, local data, Garage bucket/key, Restic repo, systemd units and registry packages after explicit cleanup confirmation."
     inspiration:
       path: "/root/apps/inspiration"
       compose_file: "/root/apps/inspiration/compose.yml"
@@ -201,7 +195,7 @@ restic:
       repo: "rclone:gdrive_capsule:inspiration"
       latest_snapshot: "2026-05-29 08:33:58"
       snapshot_id: "a30837f7"
-      status: "active in parallel with moodboard during rollback window"
+      status: "canonical-active"
     - app: "prompt-lib-img"
       repo: "rclone:gdrive_capsule:prompt-lib-img"
       latest_snapshot: "2026-05-31 01:42:54"
@@ -245,17 +239,15 @@ legacy_backup_timers:
   disabled:
     - "memos-backup.timer"
     - "memos-s3-backup.timer"
-    - "backup-moodboard.timer"
     - "twenty-backup.timer"
   absent_or_broken:
     - "vikunja-backup.timer"
 
 drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|vikunja|moodboard|inspiration|twenty), restic-only"
+  canonical_goal: "gdrive_capsule:<app> (memos|vikunja|inspiration|twenty), restic-only"
   observed_duplicates:
     - "memos + memos-bak"
     - "vikunja + vikunja-bak"
-    - "moodboard + moodboard-bak"
     - "twenty + twenty-bak"
 
 backup_scripts_detected:
@@ -265,9 +257,8 @@ backup_scripts_detected:
   - "/root/apps/memos/scripts/backup-s3.sh"
   - "/root/apps/vikunja/scripts/backup.sh"
   - "/root/apps/vikunja/scripts/upload-backups.sh"
-  - "/root/apps/moodboard/scripts/backup-moodboard.sh"
   - "/root/apps/twenty/scripts/backup.sh"
   - "/root/apps/restic/memos-restic-backup.sh"
   - "/root/apps/restic/vikunja-restic-backup.sh"
-  - "/root/apps/restic/moodboard-restic-backup.sh"
+  - "/root/apps/restic/inspiration-restic-backup.sh"
   - "/root/apps/restic/twenty-restic-backup.sh"

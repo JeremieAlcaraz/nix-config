@@ -585,7 +585,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|prompt-lib-img-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service|moodboard-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|prompt-lib-img-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -634,7 +634,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -683,7 +683,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|moodboard-restic-backup.timer|restic-prune.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|prompt-lib-img-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer-restic-backup.timer|restic-prune.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -733,7 +733,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="prompt-lib-img-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="vikunja-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="moodboard-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"})'';
+                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="prompt-lib-img-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="vikunja-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"})'';
                   instant = true;
                   refId = "A";
                 };
@@ -782,7 +782,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|moodboard|inspiration"}'';
+                  expr = ''restic_snapshots_count{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|inspiration"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -831,7 +831,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|moodboard|inspiration"}'';
+                  expr = ''restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|prompt-lib-img|imagia|memos|vikunja|inspiration"}'';
                   instant = true;
                   refId = "A";
                 };

@@ -4,7 +4,7 @@
 
 | App | Service backup | Fréquence backup | Repo Drive (restic) | Prune | Commande restore recommandée |
 |---|---|---|---|---|---|
-| garage (S3) | `garage-restic-backup.service` (`garage-restic-backup.timer`) | `OnCalendar=*-*-* 01:20:00` (+ `RandomizedDelaySec=5m`) | `rclone:gdrive_capsule:garage` | via `restic-prune.timer` `03:30` quotidien + forget local du script garage | `just --justfile hosts/poppy/justfile restore-stack app=memos` (ou moodboard/twenty, garage-first) |
+| garage (S3) | `garage-restic-backup.service` (`garage-restic-backup.timer`) | `OnCalendar=*-*-* 01:20:00` (+ `RandomizedDelaySec=5m`) | `rclone:gdrive_capsule:garage` | via `restic-prune.timer` `03:30` quotidien + forget local du script garage | `just --justfile hosts/poppy/justfile restore-stack app=memos` (ou inspiration/twenty, garage-first) |
 | memos | `memos-restic-backup.service` (`memos-restic-backup.timer`) | `OnCalendar=*-*-* 02:00:00` (+5m) | `rclone:gdrive_capsule:memos` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=memos` |
 | vikunja | `vikunja-restic-backup.service` (`vikunja-restic-backup.timer`) | `OnCalendar=*-*-* 02:20:00` (+5m) | `rclone:gdrive_capsule:vikunja` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` |
 | inspiration (canonique) | `inspiration-restic-backup.service` (`inspiration-restic-backup.timer`) | `OnCalendar=*-*-* 02:50:00` (+5m) | `rclone:gdrive_capsule:inspiration` | `restic-prune.timer` `03:30` quotidien + forget local du script inspiration | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` |
@@ -15,7 +15,7 @@
 ## Notes
 - Dépendance S3/Garage : `memos`, `inspiration`, `twenty` => restore **garage-first** recommandé.
 - `vikunja` peut être restauré sans Garage.
-- `inspiration` est le runtime canonique (`/root/apps/inspiration`, `inspiration.service`) et son timer backup est actif. Les ressources live legacy Moodboard ont été supprimées le 2026-06-01 après snapshot final `46537052`.
+- `inspiration` est le runtime canonique (`/root/apps/inspiration`, `inspiration.service`) et son timer backup est actif. Les ressources legacy de l’ancien service ont été supprimées le 2026-06-01 après snapshot final `46537052`.
 - `imagia` est le runtime canonique (`/root/apps/imagia`, `imagia.service`). Son timer backup est actif.
 - `prompt-lib-img` est conservé volontairement comme legacy / rollback-only (`/root/apps/prompt-lib-img`, `prompt-lib-img.service`, bucket et repo restic legacy). Son alias public Tailscale est retiré; ne pas désactiver son timer ni supprimer ses données sans issue dédiée.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.

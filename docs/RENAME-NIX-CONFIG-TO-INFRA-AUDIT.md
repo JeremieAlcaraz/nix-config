@@ -54,7 +54,7 @@ pkm                   629
 nix-config            318
 j12zdotcom            119
 dotfiles               26
-moodboard              17
+inspiration              17
 backup-code-project     4
 prompt-lib-img          4
 ```
@@ -596,7 +596,7 @@ hosts/poppy/AGENTS.md
 ~/code/prompt-lib-img/.gitea/workflows/release-image.yml
 ```
 
-Puis vérifier `j12zdotcom`, `moodboard`, `dotfiles` pour les références réellement actives.
+Puis vérifier `j12zdotcom`, `inspiration`, `dotfiles` pour les références réellement actives.
 
 ### Phase 6 — Validation
 
@@ -694,7 +694,7 @@ Repos scannés: 24 repos Git sous `~/c`.
 | `dotfiles` | 19 refs dont scripts actifs | corrigé `sesh`, `hm-switch`, `show-link-hm`, `starship`, README |
 | `j12zdotcom/main` | refs workflow/docs | corrigé libellés action deploy + README action |
 | `j12zdotcom/dev` | 2 refs docs | corrigé README actif |
-| `moodboard` | 5 refs `_factory` | laissé historique |
+| `inspiration` | 5 refs `_factory` | laissé historique |
 | `pkm` | nombreuses refs contenu/archives | laissé contenu historique/knowledge base |
 
 Refs restantes connues: documentation/archives uniquement (`pkm`, `_factory`, docs historiques j12z/dotfiles). Aucune référence active bloquante identifiée après correction.

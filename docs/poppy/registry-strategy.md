@@ -8,7 +8,7 @@ Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-
 ## Principes
 
 1. **Séparation app / infra**
-   - Code applicatif: repo Gitea dédié (ex: `moodboard`).
+   - Code applicatif: repo Gitea dédié (ex: `inspiration`).
    - Infra d'exploitation: `infra` (`compose`, `systemd`, `env`, `backup`, `runbook`).
 
 2. **Build uniquement en CI**
@@ -20,7 +20,7 @@ Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-
      - un tag lisible (ex: `v1.4.2`)
      - un digest immuable (ex: `@sha256:...`)
    - Exemple:
-     - `host.tailnet.example/jeremiealcaraz/moodboard:v1.4.2@sha256:abcd...`
+     - `host.tailnet.example/jeremiealcaraz/inspiration:v1.4.2@sha256:abcd...`
 
 4. **Rollback déterministe**
    - Rollback = revenir au digest N-1 dans `compose.yml` + `just poppy-apply`.
@@ -31,7 +31,7 @@ Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-
 
 - Registry host: `host.tailnet.example`
 - Namespace: owner Gitea (ex: `jeremiealcaraz`)
-- Image: nom du repo app (ex: `moodboard`)
+- Image: nom du repo app (ex: `inspiration`)
 
 Format canonique:
 
@@ -39,7 +39,7 @@ Format canonique:
 
 Exemple:
 
-`host.tailnet.example/jeremiealcaraz/moodboard:v1.4.2@sha256:...`
+`host.tailnet.example/jeremiealcaraz/inspiration:v1.4.2@sha256:...`
 
 ## Convention de tag
 

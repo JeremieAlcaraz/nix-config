@@ -95,11 +95,6 @@ echo "canary-inspiration-assets" > "${INSP_CANARY}"
 INSP_TMP="/tmp/smoke-restore-inspiration-$(date +%s)"; mkdir -p "${INSP_TMP}"
 restic restore "${SNAP_INSPIRATION}" --repo rclone:gdrive_capsule:inspiration --target "${INSP_TMP}" >/tmp/smoke-inspiration-restore.log 2>&1 || fail "inspiration restore command failed"
 INSP_SRC="$(find "${INSP_TMP}" -type d -path '*/root/apps/inspiration/assets' | head -n1 || true)"
-if [[ -z "${INSP_SRC}" ]]; then
-  # Compatibility with the cold-copy inspiration repo created from moodboard before
-  # the dedicated /root/apps/inspiration runtime existed.
-  INSP_SRC="$(find "${INSP_TMP}" -type d -path '*/root/apps/moodboard/assets' | head -n1 || true)"
-fi
 [[ -n "${INSP_SRC}" ]] || fail "inspiration assets restore path not found"
 rsync -a --delete "${INSP_SRC}/" /root/apps/inspiration/assets/
 [[ ! -f "${INSP_CANARY}" ]] || fail "inspiration assets canary still present"

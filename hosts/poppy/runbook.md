@@ -111,7 +111,6 @@ Scripts versionnes dans ce depot (et deployes via `just poppy-apply`):
 - `hosts/poppy/systemd/memos-backup.timer` -> `/etc/systemd/system/memos-backup.timer`
 - `hosts/poppy/scripts/vikunja-backup.sh` -> `/root/apps/vikunja/scripts/backup.sh`
 - `hosts/poppy/scripts/vikunja-upload-backups.sh` -> `/root/apps/vikunja/scripts/upload-backups.sh`
-- `hosts/poppy/scripts/moodboard-backup.sh` -> `/root/apps/moodboard/{backup-moodboard.sh,scripts/backup-moodboard.sh}`
 - `hosts/poppy/scripts/garage-bootstrap.sh` -> `/root/apps/garage/garage-bootstrap.sh`
 - `hosts/poppy/scripts/memos-storage-init.sh` -> `/root/apps/garage/memos-storage-init.sh` (S3 config API)
 - `hosts/poppy/scripts/memos-storage-migrate.sh` -> `/root/apps/memos/scripts/migrate-to-s3.sh` (migration DB->S3)
@@ -234,7 +233,7 @@ systemctl status twenty-backup.timer
 ### Restoration
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
-- `just restore-stack app=<memos|moodboard|inspiration|twenty|vikunja|imagia>` (recommande)
+- `just restore-stack app=<memos|inspiration|twenty|vikunja|imagia>` (recommande)
 - `just restore-latest-ai app=<prompt-lib-img|imagia>` (metadata/local state uniquement)
 
 Validation non destructive :
@@ -252,80 +251,35 @@ Guide court incident: `hosts/poppy/URGENT_RESTORE.md`
 Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
-- apps S3-dependantes (`memos`, `moodboard`, `inspiration`, `twenty`) => restaurer Garage d'abord.
+- apps S3-dependantes (`memos`, `inspiration`, `twenty`) => restaurer Garage d'abord.
 - `vikunja`, `prompt-lib-img`, `imagia` => restore app-only metadata/local state.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service moodboard.service inspiration.service imagia.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja moodboard inspiration imagia twenty prompt-lib-img; do
+for repo in memos vikunja inspiration imagia twenty prompt-lib-img; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
 ```
 
-## Moodboard -> Inspiration (alias Tailscale)
+## Inspiration
 
-Etat courant:
-- runtime legacy retiré du live: `moodboard.service` est disabled/inactive depuis le 2026-06-01 après snapshot final `46537052`; les fichiers restent conservés dans `/root/apps/moodboard` pour archive/rollback exceptionnel;
-- runtime cible: `inspiration.service` sur `/root/apps/inspiration`, port local `3007`, image `host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2` via `INSPIRATION_IMAGE`;
-- `svc:moodboard` est retiré côté Tailscale (alias public historique décommissionné le 2026-05-29);
-- `svc:inspiration` pointe vers `poppy:3007`;
-- bucket Garage actif: `inspiration`;
-- bucket Garage legacy conservé sans suppression: `moodboard-dev`;
-- repo restic/GDrive legacy conservé sans suppression: `rclone:gdrive_capsule:moodboard`;
-- repo restic/GDrive actif cible: `rclone:gdrive_capsule:inspiration`;
-- timer backup legacy: `moodboard-restic-backup.timer` disabled/inactive depuis le 2026-06-01;
-- timer backup cible: `inspiration-restic-backup.timer` actif;
-- URL historique retirée: `https://host.tailnet.example/` ne doit plus répondre sauf rollback explicite;
-- URL cible active: `https://host.tailnet.example/`.
+`inspiration` est le service public canonique, exposé via `svc:inspiration` sur `poppy:3007`.
 
-Observation ciblée validée le 2026-05-29:
-- backup forcé `inspiration-restic-backup.service` OK;
-- snapshot frais `140e4583` dans `rclone:gdrive_capsule:inspiration`;
-- restore latest vers `/tmp` contient `/root/apps/inspiration`, `assets` et `.local`;
-- `https://host.tailnet.example/` répond HTTP 200; `https://host.tailnet.example/` répondait encore HTTP 200 à ce stade pré-décommission;
-- `inspiration.service`, `moodboard.service`, `inspiration-restic-backup.timer` et `moodboard-restic-backup.timer` actifs;
-- `just poppy-check` OK.
+Ressources actives:
+- runtime: `/root/apps/inspiration`, `inspiration.service`;
+- URL: `https://host.tailnet.example/`;
+- Garage: bucket `inspiration`, clé `inspiration-app`;
+- Restic: `rclone:gdrive_capsule:inspiration`, `inspiration-restic-backup.timer`.
 
-Cleanup partiel validé le 2026-06-01: runtime et timer backup legacy Moodboard désactivés après snapshot final. Les suppressions destructives restent différées: ne pas supprimer `/root/apps/moodboard`, bucket `moodboard-dev`, repo `rclone:gdrive_capsule:moodboard` ou image registry Moodboard sans confirmation explicite séparée.
-
-Validation non destructive:
+Validation:
 ```bash
 jq '.services[] | select(.name=="inspiration")' ops/tailscale/services.json
-! jq -e '.services[] | select(.name=="moodboard")' ops/tailscale/services.json >/dev/null
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-! curl -m 12 -sS -I https://host.tailnet.example/ >/dev/null
+systemctl is-active inspiration.service inspiration-restic-backup.timer
 ```
-
-Rollback Tailscale possible:
-1. Redémarrer le backend legacy local seulement si rollback exceptionnel:
-   ```bash
-   ssh poppy 'systemctl enable --now moodboard.service'
-   ```
-2. Pour restaurer l'URL historique `moodboard`, republier explicitement le service vers le backend rollback:
-   ```bash
-   just ts-service-add moodboard poppy 3005 tag:newmachine
-   ```
-3. Pour re-pointer `inspiration` vers le backend rollback, utiliser seulement si `inspiration.service` pose problème:
-   ```bash
-   just ts-service-add inspiration poppy 3005 tag:newmachine
-   ```
-4. Verifier que `ops/tailscale/services.json` contient le service restauré avec le bon port.
-5. Verifier HTTP:
-   ```bash
-   curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-   curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-   ```
-6. Ne couper `inspiration.service` que si l'utilisateur confirme explicitement l'action runtime.
-
-Ne pas toucher dans ce rollback:
-- `/root/apps/moodboard`;
-- `moodboard-dev`;
-- `rclone:gdrive_capsule:moodboard`;
-- image registry Moodboard;
-- `inspiration.service` et données `inspiration`.
 
 ## Prompt-lib-img legacy / rollback-only
 
@@ -503,27 +457,27 @@ ssh poppy '''TOKEN=$(grep ^RESOLVER_BEARER_TOKEN= /root/apps/mimifit-signed-url-
 ## Migration restic-only (audit T01 — 2026-04-16)
 
 Constat audite:
-- timers legacy actifs: `memos-backup.timer`, `memos-s3-backup.timer`, `backup-moodboard.timer`, `twenty-backup.timer`.
+- timers legacy actifs: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
 - timer casse: `vikunja-backup.timer` (`unit not found`).
 - restic: repos `*-bak` existants et lisibles, mais pas de timers backup restic par app.
 - Drive: coexistence `app` + `app-bak` pour les 4 apps.
 
 Strategie validee (ordre):
-1. Reconfigurer restic vers les repos canoniques `gdrive_capsule:memos|vikunja|moodboard|twenty`.
+1. Reconfigurer restic vers les repos canoniques `gdrive_capsule:memos|vikunja|inspiration|twenty`.
 2. Activer des timers backup restic par app (et garder `restic-prune.timer`).
 3. Desactiver les timers/services legacy applicatifs.
 4. Valider par tests E2E restore: Twenty puis Vikunja.
 
 Etat courant (2026-04-17):
-- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `moodboard-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`.
-- Timers legacy desactives: `memos-backup.timer`, `memos-s3-backup.timer`, `backup-moodboard.timer`, `twenty-backup.timer`.
+- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`.
+- Timers legacy desactives: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
 - `vikunja-backup.timer` legacy: absent/casse (not-found).
 - Tests restore E2E valides: Twenty + Vikunja.
 
 Plan cleanup legacy Drive (.bak) — apres validation finale:
 ```bash
 # 1) Inventaire (read-only)
-for p in memos memos-bak vikunja vikunja-bak moodboard moodboard-bak twenty twenty-bak; do
+for p in memos memos-bak vikunja vikunja-bak inspiration twenty twenty-bak; do
   echo "=== $p ==="
   rclone lsf "gdrive_capsule:${p}" --max-depth 1 | head -n 20
 done
@@ -531,18 +485,17 @@ done
 # 2) Safety tag avant suppression (copie manifeste)
 TS=$(date +%Y%m%d-%H%M%S)
 mkdir -p /root/cleanup-manifests
-for p in memos-bak vikunja-bak moodboard-bak twenty-bak; do
+for p in memos-bak vikunja-bak twenty-bak; do
   rclone lsf -R "gdrive_capsule:${p}" > "/root/cleanup-manifests/${p}-${TS}.txt"
 done
 
 # 3) Suppression controlee (uniquement legacy, jamais canonical)
 # rclone purge "gdrive_capsule:memos-bak"
 # rclone purge "gdrive_capsule:vikunja-bak"
-# rclone purge "gdrive_capsule:moodboard-bak"
 # rclone purge "gdrive_capsule:twenty-bak"
 
 # 4) Verification post-cleanup
-for p in memos vikunja moodboard twenty; do
+for p in memos vikunja inspiration twenty; do
   restic snapshots --repo "rclone:gdrive_capsule:${p}" --compact | tail -n 4
 done
 ```

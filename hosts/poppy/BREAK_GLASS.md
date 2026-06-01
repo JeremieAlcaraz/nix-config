@@ -24,18 +24,18 @@ Sur onepassword
 1. Vérifier l'accès aux repos restic:
    ```bash
    export RESTIC_PASSWORD='***'
-   for r in garage memos vikunja moodboard inspiration twenty; do
+   for r in garage memos vikunja inspiration imagia twenty prompt-lib-img; do
      restic snapshots --repo "rclone:gdrive_capsule:$r" --compact | tail -n 5
    done
    ```
 2. Restaurer stack-aware (garage-first pour apps S3):
    ```bash
    just --justfile hosts/poppy/justfile restore-stack app=memos
-   # ou moodboard / inspiration / twenty / vikunja
+   # ou inspiration / imagia / twenty / vikunja
    ```
 3. Vérifier services:
    ```bash
-   systemctl is-active garage.service memos.service moodboard.service inspiration.service twenty.service vikunja.service
+   systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
    ```
 
 ## 4) Politique recommandée de conservation de la clé

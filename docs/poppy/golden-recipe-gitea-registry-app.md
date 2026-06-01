@@ -145,7 +145,7 @@ Pour créer un workflow, copier celui de référence et remplacer les occurrence
 - éventuels fichiers de preflight (`server/prod.ts` par exemple),
 - `BRANCH_NAME`,
 - `TARGET_FILE`,
-- variable image (`PROMPT_LIB_IMG_IMAGE`, `MOODBOARD_IMAGE`, etc.),
+- variable image (`PROMPT_LIB_IMG_IMAGE`, `APP_IMAGE`, etc.),
 - titre/body de PR.
 
 ---
@@ -173,7 +173,7 @@ APP_IMAGE=host.tailnet.example/jeremiealcaraz/<app>:v0.1.0@sha256:<digest>
 
 La variable doit être spécifique et lisible:
 
-- Moodboard: `MOODBOARD_IMAGE`
+- Inspiration: `APP_IMAGE`
 - Prompt-lib-img: `PROMPT_LIB_IMG_IMAGE`
 - Nouvelle app: `<APP_UPPER_SNAKE>_IMAGE`
 
@@ -394,7 +394,7 @@ Ne jamais rollback en taguant `latest` ou en repoussant un tag existant.
 
 Apps déjà validées avec ce modèle:
 
-- `moodboard`
+- `inspiration`
 - `prompt-lib-img`
 
 Run auto-deploy validé:

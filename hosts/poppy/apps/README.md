@@ -7,7 +7,7 @@ poppy (PBS Debian)
 ├── garage (podman S3 service)     :3900
 ├── memos (podman-compose)          :5230
 ├── vikunja (podman-compose)        :3080
-├── moodboard (podman-compose)      :8080
+├── inspiration (podman-compose)      :3007
 ├── twenty (podman-compose)         :3000
 └── mimifit-signed-url-resolver     :8787
 ```
@@ -20,13 +20,13 @@ poppy (PBS Debian)
 - Ports: `3900` (S3 API), `3903` (admin)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
-- Buckets: `memos` (attachments memos), `moodboard-dev` (assets moodboard), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `prompt-lib-img`
+- Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `prompt-lib-img`, `imagia`
 - Secrets Garage: dans `secrets/poppy.yaml` (SOPS, section `apps.garage`)
 - Scripts:
   - `garage-bootstrap.sh` (creation buckets + cles, idempotent)
   - `memos-storage-init.sh` (config S3 memos via API + migration DB->S3)
 - S3 memos: storage_type = S3 (bucket `memos`), credentials dans la DB memos
-- S3 moodboard: bucket `moodboard-dev`, credentials dans env vars
+- S3 inspiration: bucket `inspiration`, credentials dans env vars
 - S3 Twenty: bucket `twenty`, credentials dans `.env` (STORAGE_S3_* vars)
 
 ## Apps deployees
@@ -35,7 +35,7 @@ poppy (PBS Debian)
 |-----|-----------|------------|---------|--------------|
 | memos | https://host.tailnet.example | 5230 | Garage S3 | 05h30 |
 | vikunja | https://host.tailnet.example | 3080 | PostgreSQL | 04h30 |
-| moodboard | https://host.tailnet.example | 8080 | Garage S3 | 05h00 |
+| inspiration | https://host.tailnet.example | 3007 | Garage S3 | 02h50 |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 
@@ -43,7 +43,7 @@ poppy (PBS Debian)
 
 - Toutes les apps tournent via `podman` / `podman-compose`.
 - Garage est un service standalone accessible via host port `3900`.
-- Memos, moodboard et Twenty se connectent a Garage via `host.containers.internal:3900`.
+- Memos, inspiration et Twenty se connectent a Garage via `host.containers.internal:3900`.
 - Aucun conteneur applicatif ne doit rester sous `nerdctl`.
 
 ## Vérifications minimales

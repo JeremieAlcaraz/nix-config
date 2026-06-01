@@ -10,15 +10,16 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 |---|---|---|
 | memos | 5230 | `/root/apps/memos/data` |
 | vikunja | 3456 | `/root/apps/vikunja/data/files` |
-| moodboard | 3005 | `/root/apps/moodboard/` |
+| inspiration | 3007 | `/root/apps/inspiration/` |
 | prompt-lib-img | 3006 | `/root/apps/prompt-lib-img/.local` |
+| imagia | 3008 | `/root/apps/imagia/.local` |
 
 ### Infrastructure
 
 - Backup PBS : datastore `capsule` → sync quotidien vers Google Drive (`gdrive_capsule`)
 - Stockage actuel : `/backup-disk` sur root `ext4`; aucun pool ZFS attendu
 - Monitoring : `prometheus-node-exporter` (`:9100`) scraped depuis `myosotis`
-- Runtime : `podman` / `podman-compose` (memos, vikunja, moodboard, prompt-lib-img)
+- Runtime : `podman` / `podman-compose` (memos, vikunja, inspiration, prompt-lib-img, imagia)
 
 ---
 
@@ -33,14 +34,14 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 ├── apps/                      # compose.yml, .env.template, Dockerfile
 │   ├── memos/
 │   ├── vikunja/
-│   ├── moodboard/
-│   └── prompt-lib-img/
+│   ├── inspiration/
+│   ├── prompt-lib-img/
+│   └── imagia/
 ├── scripts/                  # scripts backup (backup, upload)
 │   ├── memos-backup.sh
 │   ├── memos-upload-backups.sh
 │   ├── vikunja-backup.sh
-│   ├── vikunja-upload-backups.sh
-│   └── moodboard-backup.sh
+│   └── vikunja-upload-backups.sh
 ├── systemd/                   # units systemd (app + backup timers)
 │   ├── memos.service
 │   ├── vikunja.service
@@ -109,7 +110,7 @@ just poppy-check      # vérifier l'état
 # Logs backup
 journalctl -u memos-backup.service -n 20 --no-pager
 journalctl -u vikunja-backup.service -n 20 --no-pager
-journalctl -u backup-moodboard.service -n 20 --no-pager
+journalctl -u inspiration-restic-backup.service -n 20 --no-pager
 
 # Logs app
 podman logs memos
@@ -121,7 +122,7 @@ systemctl status memos.service vikunja.service memos-backup.timer
 # Drive backup
 rclone lsf gdrive_capsule:memos
 rclone lsf gdrive_capsule:vikunja
-rclone lsf gdrive_capsule:moodboard/daily
+restic snapshots --repo rclone:gdrive_capsule:inspiration
 
 # Deploy staging
 ls /var/lib/poppy-deploy/
@@ -140,7 +141,7 @@ chmod u+w /root/<file>
 - PBS UI : https://host.tailnet.example:8007
 - Memos : http://host.tailnet.example:5230
 - Vikunja : http://host.tailnet.example:3456
-- Moodboard : http://host.tailnet.example:3005
-- Moodboard Tailscale VIP historique : https://host.tailnet.example/
-- Inspiration Tailscale VIP alias : https://host.tailnet.example/ (pointe vers le meme backend `moodboard.service`/`poppy:3005`; ne pas toucher aux donnees pour rollback alias)
-- Prompt-lib-img : http://host.tailnet.example:3006
+- Inspiration : http://host.tailnet.example:3007
+- Inspiration Tailscale VIP : https://host.tailnet.example/
+- Prompt-lib-img (legacy rollback-only) : http://host.tailnet.example:3006
+- Imagia : http://host.tailnet.example:3008

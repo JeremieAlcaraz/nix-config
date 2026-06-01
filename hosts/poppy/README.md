@@ -47,7 +47,7 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 ## Audit technique (2026-04-13)
 
 - Arborescence applicative détectée: `/root/apps` (et non `/apps`)
-- Apps détectées: `memos`, `moodboard`, `vikunja`
+- Apps gérées: `memos`, `vikunja`, `inspiration`, `twenty`, `prompt-lib-img`, `imagia`
 - Script de sync PBS actif: `/root/sync-capsule.sh`
 - Scheduling sync PBS: cron root `0 4 * * *`
 - Scheduling backup memos: systemd `memos-backup.timer` (05:30)

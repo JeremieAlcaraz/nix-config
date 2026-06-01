@@ -10,7 +10,7 @@ declare -A APPS=(
   [memos]="rclone:gdrive_capsule:memos|/root/apps/memos/data|/root/apps/memos"
   [vikunja]="rclone:gdrive_capsule:vikunja|/root/apps/vikunja/data|/root/apps/vikunja"
   # Inspiration now has a dedicated runtime path. Restore supports old copied
-  # snapshots that still contain /root/apps/moodboard via a fallback below.
+  # snapshots that still contain /root/apps/inspiration via a fallback below.
   [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/inspiration|/root/apps/inspiration"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
   [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
@@ -150,17 +150,6 @@ else
     RESTORED_ROOT="${RESTORE_DIR}${SOURCE_PATH}"
   else
     RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${SOURCE_PATH}" | head -n1 || true)"
-  fi
-  if [[ -z "${RESTORED_ROOT}" && "${APP}" == "inspiration" ]]; then
-    # Compatibility with the pre-cutover cold-copy repo, whose snapshots were
-    # copied from moodboard and therefore contain /root/apps/moodboard paths.
-    LEGACY_SOURCE_PATH="/root/apps/moodboard"
-    if [[ -d "${RESTORE_DIR}${LEGACY_SOURCE_PATH}" ]]; then
-      RESTORED_ROOT="${RESTORE_DIR}${LEGACY_SOURCE_PATH}"
-    else
-      RESTORED_ROOT="$(find "${RESTORE_DIR}" -type d -path "*${LEGACY_SOURCE_PATH}" | head -n1 || true)"
-    fi
-    [[ -n "${RESTORED_ROOT}" ]] && log "[INFO] Using legacy moodboard path from copied inspiration snapshot: ${RESTORED_ROOT}"
   fi
   if [[ -z "${RESTORED_ROOT}" && "${APP}" == "imagia" ]]; then
     # Compatibility with the pre-cutover Imagia repo, whose snapshots are copied

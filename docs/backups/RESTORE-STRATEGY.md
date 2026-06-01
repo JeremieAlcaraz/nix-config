@@ -21,7 +21,6 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Garage S3 | `garage-restic-backup.timer` | restore Garage en premier pour apps S3-dépendantes | snapshots Restic lisibles |
 | `poppy` | Memos | `memos-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=memos` | snapshots Restic lisibles |
 | `poppy` | Vikunja | `vikunja-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` | snapshots Restic lisibles |
-| `poppy` | Moodboard rollback | `moodboard-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=moodboard` | snapshots Restic lisibles |
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Prompt-lib-img metadata | `prompt-lib-img-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles |
@@ -89,7 +88,6 @@ Restores recommandés :
 
 ```bash
 just --justfile hosts/poppy/justfile restore-stack app=memos
-just --justfile hosts/poppy/justfile restore-stack app=moodboard
 just --justfile hosts/poppy/justfile restore-stack app=inspiration
 just --justfile hosts/poppy/justfile restore-stack app=twenty
 just --justfile hosts/poppy/justfile restore-stack app=vikunja
@@ -98,9 +96,9 @@ just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
-Règle d'or : restaurer Garage avant `memos`, `moodboard`, `inspiration` ou `twenty` si les objets S3 sont concernés.
+Règle d'or : restaurer Garage avant `memos`, `inspiration` ou `twenty` si les objets S3 sont concernés.
 
-Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`. Les snapshots froids initiaux du repo `inspiration` peuvent encore contenir des chemins `/root/apps/moodboard`; les scripts de restore gèrent ce fallback sans écrire dans `/root/apps/moodboard`.
+Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`.
 
 Note migration : `imagia` restaure vers `/root/apps/imagia/.local` et redémarre `imagia.service`. Les snapshots initiaux du repo `imagia` peuvent contenir des chemins `/root/apps/prompt-lib-img/.local`; les scripts de restore gèrent ce fallback sans écrire dans `/root/apps/prompt-lib-img`.
 
@@ -139,8 +137,7 @@ ssh whitelily 'sudo systemctl start n8n.service'
 
 - `dandelion` : `gitea-backup.timer` actif ; derniers runs `gitea-backup.service` terminés avec succès.
 - `whitelily` : `n8n-backup.timer` et `backup-n8n-data.timer` actifs ; derniers services terminés avec succès.
-- `poppy` : lecture Restic via `just snapshots` partiellement validée ; repos `garage`, `vikunja`, `moodboard`, `twenty`, `prompt-lib-img` observés à 7 snapshots. La lecture `memos` a été interrompue par un rate-limit Google Drive/rclone pendant ce contrôle, sans signal d'alerte runtime associé.
-- `poppy` / migration Inspiration : le repo `inspiration` est surveillé et restaurable vers `/root/apps/inspiration`; son timer est actif en parallèle de `moodboard-restic-backup.timer` pendant la fenêtre de rollback.
+- `poppy` : lecture Restic via `just snapshots` partiellement validée ; repos `garage`, `vikunja`, `twenty`, `prompt-lib-img` observés à 7 snapshots. La lecture `memos` a été interrompue par un rate-limit Google Drive/rclone pendant ce contrôle, sans signal d'alerte runtime associé.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 
 ## Suivi restant
