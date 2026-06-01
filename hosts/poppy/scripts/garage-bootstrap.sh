@@ -159,7 +159,6 @@ fi
 # ── Grant permissions ────────────────────────────────────────
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
-${GARAGE_CLI} bucket allow --read --write --owner moodboard-dev --key moodboard-dev-app 2>/dev/null || echo "[WARN] could not grant moodboard permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-app 2>/dev/null || echo "[WARN] could not grant inspiration permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"

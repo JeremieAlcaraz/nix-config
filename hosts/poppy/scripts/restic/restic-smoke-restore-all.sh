@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # restic-smoke-restore-all.sh — full smoke battery for poppy backups/restores
-# Runs backup+restore canary checks for: garage, memos, vikunja, moodboard(assets), inspiration(assets), imagia(.local), twenty(volumes)
+# Runs backup+restore canary checks for: garage, memos, vikunja, inspiration(assets), imagia(.local), twenty(volumes)
 set -euo pipefail
 
 export RESTIC_PASSWORD
@@ -26,7 +26,6 @@ ensure_active() {
 SNAP_GARAGE=""
 SNAP_MEMOS=""
 SNAP_VIKUNJA=""
-SNAP_MOODBOARD=""
 SNAP_INSPIRATION=""
 SNAP_IMAGIA=""
 SNAP_TWENTY=""
@@ -87,22 +86,7 @@ systemctl is-active vikunja.service >/dev/null || fail "vikunja failed to restar
 rm -rf "${V_TMP}"
 pass "vikunja restore OK (snapshot ${SNAP_VIKUNJA})"
 
-# 4) Moodboard (assets-only to avoid immutable managed files)
-ensure_active moodboard.service
-bash /root/apps/restic/moodboard-restic-backup.sh >/tmp/smoke-moodboard-backup.log 2>&1 || fail "moodboard backup failed"
-SNAP_MOODBOARD="$(latest_snap rclone:gdrive_capsule:moodboard)"; [[ -n "${SNAP_MOODBOARD}" ]] || fail "moodboard snapshot missing"
-MB_CANARY="/root/apps/moodboard/assets/.restore-canary-moodboard-assets-$(date +%s).txt"
-echo "canary-moodboard-assets" > "${MB_CANARY}"
-MB_TMP="/tmp/smoke-restore-moodboard-$(date +%s)"; mkdir -p "${MB_TMP}"
-restic restore "${SNAP_MOODBOARD}" --repo rclone:gdrive_capsule:moodboard --target "${MB_TMP}" >/tmp/smoke-moodboard-restore.log 2>&1 || fail "moodboard restore command failed"
-MB_SRC="$(find "${MB_TMP}" -type d -path '*/root/apps/moodboard/assets' | head -n1 || true)"; [[ -n "${MB_SRC}" ]] || fail "moodboard assets restore path not found"
-rsync -a --delete "${MB_SRC}/" /root/apps/moodboard/assets/
-[[ ! -f "${MB_CANARY}" ]] || fail "moodboard assets canary still present"
-systemctl is-active moodboard.service >/dev/null || fail "moodboard not active after restore"
-pass "moodboard assets restore OK (snapshot ${SNAP_MOODBOARD})"
-rm -rf "${MB_TMP}"
-
-# 5) Inspiration (assets-only to avoid immutable managed files)
+# 4) Inspiration (assets-only to avoid immutable managed files)
 ensure_active inspiration.service
 bash /root/apps/restic/inspiration-restic-backup.sh >/tmp/smoke-inspiration-backup.log 2>&1 || fail "inspiration backup failed"
 SNAP_INSPIRATION="$(latest_snap rclone:gdrive_capsule:inspiration)"; [[ -n "${SNAP_INSPIRATION}" ]] || fail "inspiration snapshot missing"
@@ -123,7 +107,7 @@ systemctl is-active inspiration.service >/dev/null || fail "inspiration not acti
 pass "inspiration assets restore OK (snapshot ${SNAP_INSPIRATION})"
 rm -rf "${INSP_TMP}"
 
-# 6) Imagia (.local metadata only; force canonical source for manual smoke)
+# 5) Imagia (.local metadata only; force canonical source for manual smoke)
 ensure_active imagia.service
 IMAGIA_SOURCE=/root/apps/imagia/.local bash /root/apps/restic/imagia-restic-backup.sh >/tmp/smoke-imagia-backup.log 2>&1 || fail "imagia backup failed"
 SNAP_IMAGIA="$(latest_snap rclone:gdrive_capsule:imagia)"; [[ -n "${SNAP_IMAGIA}" ]] || fail "imagia snapshot missing"
@@ -146,7 +130,7 @@ systemctl is-active imagia.service >/dev/null || fail "imagia failed to restart"
 rm -rf "${IMAGIA_TMP}"
 pass "imagia .local restore OK (snapshot ${SNAP_IMAGIA})"
 
-# 7) Twenty (DB + server volumes)
+# 6) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -180,7 +164,7 @@ systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos vikunja moodboard inspiration imagia twenty; do
+for s in garage memos vikunja inspiration imagia twenty; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 
@@ -196,13 +180,12 @@ Date: $(date -Iseconds)
 - garage: ${SNAP_GARAGE}
 - memos: ${SNAP_MEMOS}
 - vikunja: ${SNAP_VIKUNJA}
-- moodboard: ${SNAP_MOODBOARD}
 - inspiration: ${SNAP_INSPIRATION}
 - imagia: ${SNAP_IMAGIA}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos vikunja moodboard inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos vikunja inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 EOF
 
 log "[PASS] All smoke tests passed"

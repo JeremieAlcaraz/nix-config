@@ -24,8 +24,8 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Imagia canonique | `restic` | quotidien `03:05` | `rclone:gdrive_capsule:imagia` | 7 daily via prune central | 7 daily centralisé | OK, timer actif | service canonique; garder prompt-lib-img backup actif pendant rollback |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
-| `poppy` | Moodboard legacy retired | `restic` | arrêté le 2026-06-01 | `rclone:gdrive_capsule:moodboard` | 7 daily | conserver repo jusqu'à cleanup destructif explicite | OK, snapshot final `46537052`; timer disabled | données/bucket/repo conservés, pas de suppression sans confirmation |
-| `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique; moodboard backup arrêté après snapshot final |
+| `poppy` | Moodboard legacy | `restic` | arrêté le 2026-06-01 | supprimé (`rclone:gdrive_capsule:moodboard`) | n/a | n/a | supprimé après snapshot final `46537052` | cleanup destructif terminé |
+| `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 8 repos Poppy exposés | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
@@ -94,7 +94,6 @@ Configuration actuelle :
 | `imagia` canonique | `imagia-restic-backup.service` | `03:05` | `rclone:gdrive_capsule:imagia` | `/root/apps/imagia/.local` |
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
 | `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
-| `moodboard` legacy retired | `moodboard-restic-backup.service` | arrêté le 2026-06-01 | `rclone:gdrive_capsule:moodboard` | `/root/apps/moodboard` |
 | `inspiration` canonique | `inspiration-restic-backup.service` | `02:50` | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
 
 Prune central :

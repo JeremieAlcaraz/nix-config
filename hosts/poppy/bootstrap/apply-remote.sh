@@ -687,6 +687,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
+  echo "[DRY-RUN] would delete retired Moodboard local files, restic script, and systemd units"
 else
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
@@ -722,6 +723,13 @@ else
   systemctl enable --now prompt-lib-img.service >/dev/null || true
   systemctl restart prompt-lib-img.service >/dev/null || true
   systemctl enable --now imagia.service >/dev/null || true
+  systemctl disable --now moodboard.service moodboard-restic-backup.timer >/dev/null 2>&1 || true
+  podman rm -f moodboard-app >/dev/null 2>&1 || true
+  for p in /root/apps/moodboard/Containerfile /root/apps/moodboard/compose.yml /root/apps/moodboard/.env /root/apps/moodboard/.env.prod /root/apps/restic/moodboard-restic-backup.sh /etc/systemd/system/moodboard.service /etc/systemd/system/moodboard-restic-backup.service /etc/systemd/system/moodboard-restic-backup.timer; do
+    [[ -e "${p}" ]] && chattr -i "${p}" 2>/dev/null || true
+  done
+  rm -rf /root/apps/moodboard /root/apps/restic/moodboard-restic-backup.sh /etc/systemd/system/moodboard.service /etc/systemd/system/moodboard-restic-backup.service /etc/systemd/system/moodboard-restic-backup.timer
+  systemctl daemon-reload
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then

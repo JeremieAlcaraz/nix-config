@@ -10,7 +10,7 @@ TEXTFILE_DIR="${TEXTFILE_DIR:-/var/lib/prometheus/node-exporter}"
 METRICS_FILE="${TEXTFILE_DIR}/restic_snapshots.prom"
 TMP_FILE="${METRICS_FILE}.$$"
 LOG="/var/log/restic-snapshots-metrics.log"
-REPOS=(garage twenty prompt-lib-img imagia memos vikunja moodboard inspiration)
+REPOS=(garage twenty prompt-lib-img imagia memos vikunja inspiration)
 
 mkdir -p "${TEXTFILE_DIR}" "$(dirname "${LOG}")"
 
