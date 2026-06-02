@@ -73,6 +73,14 @@ Lancer `home-manager switch` seulement si tu changes la déclaration du lien, pa
 - un service `launchd`
 - un réglage macOS
 
+Avant de réintroduire un lien Home Manager vers un dotfile utilisateur, vérifier que ce chemin n'est pas déjà possédé par Dotbot. Le garde-fou statique doit rester vert:
+
+```bash
+just check-hm-scope
+```
+
+Si le check échoue, garder le fichier côté Dotbot sauf justification explicite et mise à jour de l'allowlist dans `scripts/check-hm-scope.sh`.
+
 ## Ce qu'on évite
 
 On évite désormais de piloter Homebrew depuis `nix-darwin`.

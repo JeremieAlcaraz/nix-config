@@ -19,6 +19,9 @@ restore-gitea:
 update-host-tsv:
 	./scripts/update-install-hosts.py --tailscale
 
+check-hm-scope:
+	./scripts/check-hm-scope.sh
+
 build-iso:
 	cd iso && ./build-iso.sh
 
