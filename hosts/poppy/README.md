@@ -107,7 +107,7 @@ Depuis Marigold, apres installation PBS/Debian minimale et acces SSH root foncti
 
 ```bash
 cd ~/infra
-sudo git pull --ff-only
+git pull --ff-only
 just poppy-dry-run
 just poppy-apply
 ./scripts/poppy/check.sh

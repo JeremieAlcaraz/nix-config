@@ -31,7 +31,7 @@
 
 ## Validation finale rebuild-ready
 
-Cette recette sert de Definition of Done apres un rebuild, un `just poppy-apply`, ou une restauration importante. Elle est volontairement read-only sauf mention explicite.
+Cette recette sert de Definition of Done apres un rebuild, un `just poppy-apply`, ou une restauration importante. Les etapes de verification sont read-only; l'etape de convergence `just poppy-apply` est explicitement mutative.
 
 ### 1. Convergence depuis le depot
 
@@ -39,8 +39,9 @@ Depuis Marigold:
 
 ```bash
 cd ~/infra
-sudo git pull --ff-only
+git pull --ff-only
 just poppy-dry-run
+# Etape mutative: applique la source de verite repo sur poppy.
 just poppy-apply
 ./scripts/poppy/check.sh
 ```
@@ -89,7 +90,7 @@ for svc in memos vikunja twenty inspiration imagia; do
   curl -m 12 -fsS -I "https://${svc}host.tailnet.example/" | head -1
 done
 curl -m 12 -fsS https://host.tailnet.example/health
-curl -m 12 -fsS -I https://host.tailnet.example/ | head -5 || true
+curl -m 12 -sS -I https://host.tailnet.example/ | head -5
 ```
 
 Criteres OK:
