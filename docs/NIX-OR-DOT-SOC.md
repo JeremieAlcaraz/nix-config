@@ -2,6 +2,10 @@
 
 ## Décision
 
+Décision détaillée: [ADR — Scope Home Manager après extraction des dotfiles vers Dotbot](adr/ADR-hm-scope-after-dotbot.md).
+
+Inventaire courant: [Inventaire du scope Home Manager après extraction Dotbot](hm-scope-inventory.md).
+
 La machine utilise maintenant une séparation simple:
 
 - `dotfiles` = contenu utilisateur + packages Homebrew
