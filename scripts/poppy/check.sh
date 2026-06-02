@@ -228,6 +228,7 @@ ssh "${SSH_HOST}" "systemctl is-enabled mimifit-signed-url-resolver.service >/de
 ssh "${SSH_HOST}" "systemctl is-active mimifit-signed-url-resolver.service >/dev/null && echo '[OK] mimifit-signed-url-resolver.service active'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^mimifit-signed-url-resolver$' && echo '[OK] mimifit resolver podman running' || { echo '[ERROR] mimifit resolver not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8787/health >/dev/null && echo '[OK] mimifit resolver health local'"
+ssh "${SSH_HOST}" "grep -q '^S3_ENDPOINT=https://host.tailnet.example$' /root/apps/mimifit-signed-url-resolver/.env && echo '[OK] mimifit resolver S3 endpoint canonical'"
 ssh "${SSH_HOST}" "grep -q '^S3_BUCKET=mimifit-media$' /root/apps/mimifit-signed-url-resolver/.env && echo '[OK] mimifit resolver bucket mimifit-media'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q 'mimifit-media' && echo '[OK] mimifit-media bucket exists'"
 ssh "${SSH_HOST}" "systemctl is-enabled prompt-lib-img.service >/dev/null && echo '[OK] prompt-lib-img.service enabled'"

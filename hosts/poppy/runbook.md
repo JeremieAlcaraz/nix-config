@@ -421,6 +421,7 @@ Service privé qui génère des URLs S3 signées courtes pour les médias MimiFi
 - Port local: `8787`
 - Tailscale service: `https://host.tailnet.example`
 - Bucket Garage canonique: `mimifit-media`
+- Endpoint S3 public canonique pour URLs signées: `https://host.tailnet.example`
 - Préfixe objet: `mimifit/debug`
 - Secrets SOPS: `apps.mimifit.garage_access_key_id`, `apps.mimifit.garage_secret_access_key`, `apps.mimifit.resolver_bearer_token`
 
