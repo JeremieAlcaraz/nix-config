@@ -7,9 +7,12 @@
 #
 { pkgs, projectConfig }:
 let
-  # Trouve les nodes Proxmox depuis config.nix (os == "debian")
+  # Trouve les nodes Proxmox depuis config.nix.
+  # Ne pas cibler tous les hosts Debian: poppy est un PBS sensible et ne doit
+  # pas être modifié par ce script de déploiement Proxmox.
   proxmoxNodes = builtins.filter (name:
-    projectConfig.infrastructure.${name}.os == "debian"
+    let host = projectConfig.infrastructure.${name};
+    in host.os == "debian" && builtins.match ".*Proxmox node.*" host.role != null
   ) (builtins.attrNames projectConfig.infrastructure);
 
   # Binaire statique Node Exporter (CGO désactivé = pure Go = zéro dépendance)

@@ -449,23 +449,50 @@ sudo systemctl restart tailscaled
 tailscale status
 ```
 
-#### Node Exporter arrete
+#### Node Exporter arrete ou absent
 
 ```bash
 # Le host repond en SSH mais VictoriaMetrics ne recoit pas de metriques
 
-# 1. Verifier le service
+# 1. Verifier le service sur une VM/NixOS
 ssh <host> 'systemctl status prometheus-node-exporter'
 
-# 2. Tester l'endpoint
+# 2. Tester l'endpoint depuis le poste ou depuis myosotis
 curl http://<host>:9100/metrics
+ssh myosotis 'curl -fsS http://<host>:9100/metrics | head'
 
-# 3. Redemarrer si necessaire
+# 3. Redemarrer si necessaire sur une VM/NixOS
 ssh <host> 'sudo systemctl restart prometheus-node-exporter'
+```
 
-# Pour les nodes Proxmox, le service s'appelle node-exporter
-ssh root@muscari 'systemctl status node-exporter'
-ssh root@muscari 'systemctl restart node-exporter'
+Pour les nodes Proxmox Debian (`muscari`, `crocus`, `iris`), le flux reproductible
+est le script declare dans le repo :
+
+```bash
+# Depuis magnolia, source of truth infra
+ssh magnolia 'cd /etc/nixos && nix run .#deploy-proxmox'
+```
+
+Ce script installe/actualise le binaire `node_exporter`, pose l'unite systemd
+`node-exporter.service`, active le service au boot et le demarre. Il cible
+uniquement les hosts Debian dont le role est `Proxmox node`, pour eviter de
+toucher `poppy`.
+
+Si une reparation ciblee est necessaire sur un node Proxmox, les commandes
+equivalentes appliquees pour `iris` sont :
+
+```bash
+ssh root@iris 'apt-get update && apt-get install -y prometheus-node-exporter'
+ssh root@iris 'systemctl enable --now prometheus-node-exporter'
+ssh root@iris 'systemctl is-active prometheus-node-exporter'
+curl http://iris:9100/metrics
+```
+
+Validation cote VictoriaMetrics :
+
+```bash
+ssh myosotis 'curl -fsG --data-urlencode "query=up{host=\"iris\",job=\"node\"}" http://127.0.0.1:8428/api/v1/query | jq -c .data.result'
+ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c '\'' .data.activeTargets[] | select(.labels.host=="iris") | {scrapeUrl,health,lastError} '\'''
 ```
 
 #### Node Proxmox injoignable
