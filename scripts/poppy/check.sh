@@ -220,6 +220,7 @@ ssh "${SSH_HOST}" "if systemctl is-enabled memos-backup.timer >/dev/null 2>&1; t
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-s3-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-s3-backup.timer still enabled (legacy)'; else echo '[OK] memos-s3-backup.timer disabled (legacy)'; fi"
 ssh "${SSH_HOST}" "systemctl is-enabled garage.service >/dev/null && echo '[OK] garage.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage$' && echo '[OK] garage podman running' || echo '[WARN] garage not in podman'"
+ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:s3\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3900\"' >/dev/null && echo '[OK] svc:s3 -> 127.0.0.1:3900'"
 ssh "${SSH_HOST}" "systemctl is-enabled twenty.service >/dev/null && echo '[OK] twenty.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' && echo '[OK] twenty podman running' || echo '[WARN] twenty not in podman'"
 ssh "${SSH_HOST}" "if systemctl is-enabled twenty-backup.timer >/dev/null 2>&1; then echo '[WARN] twenty-backup.timer still enabled (legacy)'; else echo '[OK] twenty-backup.timer disabled (legacy)'; fi"
@@ -251,6 +252,12 @@ if [[ "${MEMOS_STORAGE_TYPE}" == "S3" ]]; then
   echo "[OK] memos storage type: S3"
 else
   echo "[WARN] memos storage type: ${MEMOS_STORAGE_TYPE:-unknown}"
+fi
+MEMOS_STORAGE_ENDPOINT=$(ssh "${SSH_HOST}" "sqlite3 /root/apps/memos/data/memos_prod.db 'SELECT json_extract(value,'\''$.s3Config.endpoint'\'') FROM system_setting WHERE name = '\''STORAGE'\'';' 2>/dev/null || echo ''")
+if [[ "${MEMOS_STORAGE_ENDPOINT}" == "https://host.tailnet.example" ]]; then
+  echo "[OK] memos S3 endpoint: https://host.tailnet.example"
+else
+  echo "[WARN] memos S3 endpoint: ${MEMOS_STORAGE_ENDPOINT:-unknown}"
 fi
 ssh "${SSH_HOST}" "EXPECTED_ROOT_FOLDER_ID='${EXPECTED_ROOT_FOLDER_ID}' bash -s" < "${VERIFY_SCRIPT}"
 

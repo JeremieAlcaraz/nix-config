@@ -18,6 +18,7 @@ poppy (PBS Debian)
 - Compose: `/root/apps/garage/compose.yml` (service `garage`)
 - Config: `/root/apps/garage/garage-prod.toml` (depuis template + SOPS)
 - Ports: `3900` (S3 API), `3903` (admin)
+- URL publique Tailscale Service: `https://host.tailnet.example` (`svc:s3` -> `poppy:3900`)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
 - Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `prompt-lib-img`, `imagia`
@@ -43,7 +44,8 @@ poppy (PBS Debian)
 
 - Toutes les apps tournent via `podman` / `podman-compose`.
 - Garage est un service standalone accessible via host port `3900`.
-- Memos, inspiration et Twenty se connectent a Garage via `host.containers.internal:3900`.
+- L'endpoint public canonique pour presigned URLs est `https://host.tailnet.example`.
+- Memos, inspiration et Twenty se connectent a Garage via `host.containers.internal:3900` quand un endpoint interne est necessaire.
 - Aucun conteneur applicatif ne doit rester sous `nerdctl`.
 
 ## Vérifications minimales

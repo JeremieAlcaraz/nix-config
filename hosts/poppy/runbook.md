@@ -66,6 +66,7 @@ Validation depuis myosotis:
 ## Garage S3 — memos storage backend
 
 Garage S3 tourne en service standalone (`garage.service`).
+L'endpoint public canonique est `https://host.tailnet.example` via Tailscale Service `svc:s3` (`poppy:3900`).
 Memos utilise Garage comme storage backend pour les attachments (bucket `memos`).
 Les credentials S3 sont stockes dans la DB memos, pas dans les env vars.
 
@@ -86,7 +87,10 @@ bash /root/apps/garage/memos-storage-init.sh --password "<PASS>"
 ```
 
 Le script `memos-storage-init.sh` est deploye par `just poppy-apply`.
-Il est idempotent (verification du storage type avant action).
+Il est idempotent (verification du storage type avant action) et utilise par defaut `https://host.tailnet.example`.
+
+Rollback Tailscale cible si besoin: `ssh poppy 'tailscale serve --service=svc:s3 --https=443 off'`.
+Ne pas utiliser `tailscale serve clear svc:s3`: cette commande peut supprimer toute la configuration serve de l'hote.
 
 ### Backup S3 memos (historique)
 

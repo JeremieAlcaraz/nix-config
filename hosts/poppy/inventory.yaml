@@ -10,6 +10,11 @@ pbs:
 network:
   tailscale_ip: "192.0.2.20"
   tailscale_dns: "host.tailnet.example"
+  services:
+    s3:
+      public_url: "https://host.tailnet.example"
+      tailscale_service: "svc:s3"
+      local_endpoint: "http://127.0.0.1:3900"
 monitoring:
   node_exporter:
     installed: true

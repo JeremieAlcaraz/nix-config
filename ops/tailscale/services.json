@@ -80,6 +80,12 @@
       "host": "poppy",
       "port": 3008,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "s3",
+      "host": "poppy",
+      "port": 3900,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
