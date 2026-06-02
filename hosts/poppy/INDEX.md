@@ -2,7 +2,7 @@
 
 ## Fichiers principaux
 
-- `hosts/poppy/README.md`: contexte hote, statut non-NixOS, flux PBS -> Drive.
+- `hosts/poppy/README.md`: contexte hote, statut non-NixOS, flux PBS -> Drive, mode rebuild-ready.
 - `hosts/poppy/runbook.md`: exploitation, verifications, incidents, rollback.
 - `hosts/poppy/BACKLOG-V2.md`: suite du chantier (hardening et evolution ops).
 - `hosts/poppy/inventory.yaml`: metadonnees d'inventaire local.
@@ -17,6 +17,7 @@
 - `hosts/poppy/bootstrap/apply-remote.sh`: application idempotente cote `poppy`.
 - `scripts/poppy/apply-from-magnolia.sh`: orchestrateur push (SOPS -> SSH).
 - `scripts/poppy/check.sh`: checks post-apply + drift detection depuis `magnolia`.
+- Depuis la racine du repo: `just poppy-dry-run`, `just poppy-apply`, `just poppy-check`.
 
 ## Config templates
 

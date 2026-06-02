@@ -78,6 +78,73 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 6. Logs:
    - sortie job/script: `/var/log/rclone-sync.log`
 
+## Mode rebuild-ready
+
+`poppy` n'est pas reconstructible par `nixos-rebuild`, mais ce depot doit permettre un rebuild operationnel sans connaissance implicite.
+
+### Ce qui est source de verite ici
+
+- Identite et role de l'hote: ce README + `hosts/poppy/inventory.yaml`.
+- Inventaire applicatif: `hosts/poppy/apps/README.md` et `hosts/poppy/inventory.yaml`.
+- Scripts et units deployes: `hosts/poppy/scripts/`, `hosts/poppy/systemd/`, `hosts/poppy/bootstrap/apply-remote.sh`.
+- Orchestration depuis Marigold: `scripts/poppy/apply-from-magnolia.sh` via `just poppy-apply`.
+- Runbooks incident/restore: `hosts/poppy/runbook.md`, `hosts/poppy/BREAK_GLASS.md`, `hosts/poppy/URGENT_RESTORE.md`.
+- Secrets: `secrets/poppy.yaml` via SOPS (jamais en clair dans git).
+
+### Prerequis avant reinstall
+
+1. Confirmer le media PBS exact. Etat actuel connu: PBS `4.1.x` sur Debian 13, ISO precise encore a renseigner.
+2. Avoir acces SSH/Tailscale a la nouvelle machine sous le nom `poppy`.
+3. Avoir acces SOPS/age pour dechiffrer `secrets/poppy.yaml` et `secrets/common.yaml`.
+4. Avoir les donnees restaurables:
+   - PBS datastore `capsule` / `/backup-disk` depuis Drive si necessaire;
+   - repos Restic applicatifs (`garage`, `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`, `prompt-lib-img` tant que legacy conserve);
+   - config rclone `gdrive_capsule` issue des secrets/templates.
+
+### Procedure cold-start rapide
+
+Depuis Marigold, apres installation PBS/Debian minimale et acces SSH root fonctionnel:
+
+```bash
+cd ~/infra
+sudo git pull --ff-only
+just poppy-dry-run
+just poppy-apply
+./scripts/poppy/check.sh
+```
+
+Ce flux:
+- deploie les scripts et units systemd versionnes;
+- regenere les fichiers `.env` depuis SOPS;
+- converge Garage, apps Podman, timers Restic, node exporter et checks de drift;
+- garde des backups locaux sous `/root/.bak/` avant remplacement de fichiers.
+
+### Verification minimale apres rebuild
+
+```bash
+ssh poppy 'proxmox-backup-manager datastore list'
+ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service'
+ssh poppy 'systemctl is-active prometheus-node-exporter'
+./scripts/poppy/check.sh
+```
+
+Puis verifier les URLs publiques critiques:
+
+```bash
+curl -I https://host.tailnet.example/
+curl -I https://host.tailnet.example/
+curl -I https://host.tailnet.example/
+curl -I https://host.tailnet.example/
+curl -I https://host.tailnet.example/
+curl -I https://host.tailnet.example/  # HTTP 403 Garage attendu sans credentials
+```
+
+### Limites connues
+
+- L'ISO PBS exacte reste a confirmer et doit etre ajoutee des qu'elle est identifiee.
+- Le runtime applicatif est encore sous `/root/apps`; la migration hors `/root` est suivie par l'issue #65.
+- La recette end-to-end finale monitoring + backup + reinstall est suivie separement par l'issue #55.
+
 ## Fichiers de reference versionnes ici
 
 - Script sync: `hosts/poppy/scripts/sync-capsule.sh`
