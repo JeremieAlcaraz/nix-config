@@ -773,7 +773,7 @@ in
     };
 
     # Bat themes (Tokyo Night)
-    "bat/themes".source = dotfilesSource "bat/themes";
+    # Migré vers Dotbot pour lien direct repo -> ~/.config/bat/themes.
 
     # Neovim configuration
     # Migré vers Dotbot (priorisation nvim) pour lien direct repo -> ~/.config.
@@ -808,7 +808,7 @@ in
     # Migré vers Dotbot (dotfiles spike/dotbot-dx) pour lien direct repo -> ~/.config.
 
     # fd ignore file (XDG)
-    "fd/ignore".source = dotfilesSource "fd/ignore";
+    # Migré vers Dotbot pour lien direct repo -> ~/.config/fd/ignore.
 
     # Git templates (hooks) - la config est gérée par programs.git
     "git/templates/hooks/pre-commit" = dotfiles.mkScript "git/templates/hooks/pre-commit";
