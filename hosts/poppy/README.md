@@ -113,6 +113,8 @@ just poppy-apply
 ./scripts/poppy/check.sh
 ```
 
+La recette complete de validation finale est dans `hosts/poppy/runbook.md`, section `Validation finale rebuild-ready`.
+
 Ce flux:
 - deploie les scripts et units systemd versionnes;
 - regenere les fichiers `.env` depuis SOPS;
@@ -143,7 +145,7 @@ curl -I https://host.tailnet.example/  # HTTP 403 Garage attendu sans credential
 
 - L'ISO PBS exacte reste a confirmer et doit etre ajoutee des qu'elle est identifiee.
 - Le runtime applicatif est encore sous `/root/apps`; la migration hors `/root` est suivie par l'issue #65.
-- La recette end-to-end finale monitoring + backup + reinstall est suivie separement par l'issue #55.
+- La recette end-to-end finale monitoring + backup + reinstall est documentee dans `hosts/poppy/runbook.md`.
 
 ## Fichiers de reference versionnes ici
 

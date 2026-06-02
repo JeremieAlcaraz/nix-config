@@ -29,6 +29,104 @@
    - `systemctl is-active prometheus-node-exporter`
    - `curl -fsS http://127.0.0.1:9100/metrics | head`
 
+## Validation finale rebuild-ready
+
+Cette recette sert de Definition of Done apres un rebuild, un `just poppy-apply`, ou une restauration importante. Elle est volontairement read-only sauf mention explicite.
+
+### 1. Convergence depuis le depot
+
+Depuis Marigold:
+
+```bash
+cd ~/infra
+sudo git pull --ff-only
+just poppy-dry-run
+just poppy-apply
+./scripts/poppy/check.sh
+```
+
+Criteres OK:
+- `just poppy-dry-run` termine sans erreur;
+- `just poppy-apply` termine sans erreur;
+- `./scripts/poppy/check.sh` termine par `[INFO] check completed` et ne signale aucun drift bloquant.
+
+### 2. PBS et sync Drive
+
+```bash
+ssh poppy 'proxmox-backup-manager datastore list'
+ssh poppy 'findmnt -T /backup-disk -o TARGET,SOURCE,FSTYPE,OPTIONS'
+ssh poppy 'crontab -l | grep /root/sync-capsule.sh'
+ssh poppy 'tail -n 80 /var/log/rclone-sync.log'
+./hosts/poppy/scripts/verify-drive-target.sh
+```
+
+Criteres OK:
+- datastore `capsule` visible;
+- `/backup-disk` resolu par `findmnt`;
+- cron quotidien `sync-capsule.sh` present;
+- cible Drive `gdrive_capsule:proxmox` validee par le script read-only.
+
+### 3. Monitoring
+
+```bash
+ssh poppy 'systemctl is-active prometheus-node-exporter'
+ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | head'
+ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c '\'' .data.activeTargets[] | select(.labels.instance=="poppy:9100") | {health,lastError}'\'''
+ssh myosotis 'curl -fsS "http://127.0.0.1:8428/api/v1/query?query=up{instance=\"poppy:9100\",job=\"node\"}" | jq -c .data.result'
+```
+
+Criteres OK:
+- exporter actif;
+- endpoint local repond;
+- target VictoriaMetrics `poppy:9100` en `up`.
+
+### 4. Services applicatifs et Tailscale
+
+```bash
+ssh poppy 'systemctl is-active garage.service memos.service vikunja.service inspiration.service imagia.service twenty.service mimifit-signed-url-resolver.service'
+ssh poppy 'tailscale serve status --json | jq -r '\'' .Services | keys[]'\'''
+for svc in memos vikunja twenty inspiration imagia; do
+  curl -m 12 -fsS -I "https://${svc}host.tailnet.example/" | head -1
+done
+curl -m 12 -fsS https://host.tailnet.example/health
+curl -m 12 -fsS -I https://host.tailnet.example/ | head -5 || true
+```
+
+Criteres OK:
+- units actives;
+- services Tailscale presents (`svc:memos`, `svc:vikunja`, `svc:twenty`, `svc:inspiration`, `svc:imagia`, `svc:mimifit-resolver`, `svc:s3`);
+- URLs applicatives en HTTP 200/30x;
+- health MimiFit resolver retourne `{"ok":true}`;
+- `https://host.tailnet.example/` retourne HTTP 403 Garage attendu sans credentials.
+
+### 5. Backups Restic et restore readiness
+
+```bash
+ssh poppy 'systemctl list-timers "*restic*" --no-pager'
+just poppy-restic-status
+ssh poppy 'ls -l /root/apps/restic/restic-restore-stack.sh /root/apps/restic/restic-smoke-restore-all.sh'
+```
+
+Criteres OK:
+- timers Restic actifs pour les repos canoniques;
+- `poppy-restic-status` liste des snapshots recents;
+- scripts restore stack-aware presents.
+
+Le test `restic-smoke-restore-all.sh` est plus lourd: le lancer seulement en fenetre de maintenance ou lors d'un exercice explicite.
+
+### 6. Reinstall/cold-start documente
+
+Verifier que les documents suivants restent coherents:
+
+```bash
+rg -n "Mode rebuild-ready|Validation finale rebuild-ready|poppy-dry-run|poppy-apply|poppy-check" hosts/poppy/README.md hosts/poppy/runbook.md hosts/poppy/INDEX.md
+```
+
+Criteres OK:
+- README contient la procedure cold-start;
+- ce runbook contient la recette de validation finale;
+- l'index pointe vers les deux.
+
 ## Bruit systemd/ZFS
 
 Poppy n'utilise actuellement pas ZFS pour PBS : le datastore `capsule` pointe vers `/backup-disk`, monté sur le filesystem root `ext4`.
