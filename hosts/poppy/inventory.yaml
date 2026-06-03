@@ -132,7 +132,7 @@ apps:
         - "S3 sync via rclone garage_backup remote"
         - "Latest dump overwrites dump-twenty.sql.gz on Drive (single file)"
     prompt-lib-img:
-      status: "legacy-rollback-only"
+      status: "legacy-cleaned-disabled"
       path: "/root/apps/prompt-lib-img"
       compose_file: "/root/apps/prompt-lib-img/compose.yml"
       env_file: "/root/apps/prompt-lib-img/.env"
@@ -152,10 +152,11 @@ apps:
         type: "systemd-timer"
         timer_unit: "prompt-lib-img-restic-backup.timer"
         service_unit: "prompt-lib-img-restic-backup.service"
-        schedule: "daily 01:40"
+        schedule: "disabled after Imagia cleanup"
+        status: "disabled"
       backup_destination: "gdrive_capsule:prompt-lib-img"
       notes:
-        - "Legacy runtime kept only for rollback after migration to Imagia. Do not stop, delete data, delete bucket, or disable backup without explicit cleanup issue."
+        - "Legacy runtime and backup timer disabled after migration to Imagia. Files, local data, bucket and restic repo are retained for manual rollback/restore unless a later purge is explicitly approved."
     imagia:
       status: "canonical"
       path: "/root/apps/imagia"
@@ -230,8 +231,8 @@ restic:
       schedule: "daily 01:40"
     - app: "prompt-lib-img"
       timer_unit: "prompt-lib-img-restic-backup.timer"
-      schedule: "daily 01:40"
-      status: "legacy-rollback-only"
+      schedule: "disabled"
+      status: "legacy-cleaned-disabled"
     - app: "imagia"
       timer_unit: "imagia-restic-backup.timer"
       schedule: "daily 03:05"
@@ -242,6 +243,7 @@ restic:
 
 legacy_backup_timers:
   disabled:
+    - "prompt-lib-img-restic-backup.timer"
     - "memos-backup.timer"
     - "memos-s3-backup.timer"
     - "twenty-backup.timer"

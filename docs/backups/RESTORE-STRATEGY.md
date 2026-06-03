@@ -23,7 +23,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Vikunja | `vikunja-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` | snapshots Restic lisibles |
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
-| `poppy` | Prompt-lib-img metadata | `prompt-lib-img-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles |
+| `poppy` | Prompt-lib-img metadata legacy | timer désactivé | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles, repo conservé |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
 
 ## Commandes de contrôle non destructives

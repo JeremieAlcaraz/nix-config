@@ -41,7 +41,7 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 ## Exploitation cible (restic-only)
 
 - Repos canoniques: `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`
-- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`; pendant les migrations, `prompt-lib-img-restic-backup.timer` / `imagia-restic-backup.timer` restent actifs en parallèle
+- Timers actifs: `*-restic-backup.timer` + `restic-prune.timer`; après cleanup Imagia, `imagia-restic-backup.timer` est actif et `prompt-lib-img-restic-backup.timer` est désactivé
 - Timers legacy: désactivés progressivement après fenêtre de rollback
 - Restore recommandé:
   - apps S3 dépendantes (`memos`, `inspiration`, `twenty`) => restore stack-aware (Garage first)

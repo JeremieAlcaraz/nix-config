@@ -20,8 +20,8 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
-| `poppy` | Prompt-lib-img legacy / rollback-only | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | 7 daily via script dédié + prune central | 7 daily centralisé | OK, alias public retiré | conserver sans suppression jusqu'à issue cleanup explicite |
-| `poppy` | Imagia canonique | `restic` | quotidien `03:05` | `rclone:gdrive_capsule:imagia` | 7 daily via prune central | 7 daily centralisé | OK, timer actif | service canonique; garder prompt-lib-img backup actif pendant rollback |
+| `poppy` | Prompt-lib-img legacy nettoyé | `restic` | timer désactivé | `rclone:gdrive_capsule:prompt-lib-img` | repo conservé sans nouveau backup automatique | repo conservé | OK, alias public et runtime retirés | conserver repo/bucket/données sauf purge explicite ultérieure |
+| `poppy` | Imagia canonique | `restic` | quotidien `03:05` | `rclone:gdrive_capsule:imagia` | 7 daily via prune central | 7 daily centralisé | OK, timer actif | service canonique; prompt-lib-img legacy est désactivé mais conservé pour rollback manuel |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
@@ -89,7 +89,7 @@ Configuration actuelle :
 |---|---|---|---|---|
 | `garage` | `garage-restic-backup.service` | `01:20` | `rclone:gdrive_capsule:garage` | `/root/apps/garage/data` |
 | `twenty` | `twenty-restic-backup.service` | `01:40` | `rclone:gdrive_capsule:twenty` | volumes Twenty |
-| `prompt-lib-img` legacy / rollback-only | `prompt-lib-img-restic-backup.service` | `01:40` | `rclone:gdrive_capsule:prompt-lib-img` | `/root/apps/prompt-lib-img/.local` |
+| `prompt-lib-img` legacy nettoyé | `prompt-lib-img-restic-backup.service` | timer désactivé | `rclone:gdrive_capsule:prompt-lib-img` | `/root/apps/prompt-lib-img/.local` |
 | `imagia` canonique | `imagia-restic-backup.service` | `03:05` | `rclone:gdrive_capsule:imagia` | `/root/apps/imagia/.local` |
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
 | `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
@@ -130,12 +130,12 @@ Correction `twenty` du 2026-05-26 :
 
 Correction prune central / legacy du 2026-05-26 :
 
-- `prompt-lib-img` est ajouté au prune central `restic-prune.timer`, en complément du prune local déjà présent dans son script dédié. Depuis la migration Imagia, ce repo est legacy / rollback-only et ne doit pas être supprimé sans issue cleanup explicite.
+- `prompt-lib-img` reste listé dans les métriques/prune comme repo legacy conservé, mais son timer applicatif est désactivé depuis le cleanup final Imagia.
 - Le déploiement Poppy exécute désormais un `systemctl reset-failed` idempotent sur les timers legacy désactivés (`memos-backup`, `memos-s3-backup`, `twenty-backup`, `vikunja-backup`).
 
 Risque restant :
 
-- Surveiller le prochain run automatique `restic-prune.timer` pour confirmer que `prompt-lib-img` legacy et `imagia` canonique restent à la rétention attendue sans rate limit Drive.
+- Surveiller le prochain run automatique `restic-prune.timer` pour confirmer que `imagia` canonique reste à la rétention attendue sans rate limit Drive; `prompt-lib-img` est uniquement conservé comme repo legacy.
 
 Actions recommandées :
 

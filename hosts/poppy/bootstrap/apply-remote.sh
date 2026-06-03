@@ -612,7 +612,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now inspiration-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now twenty-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now garage-restic-backup.timer"
-  echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img-restic-backup.timer"
+  echo "[DRY-RUN] would run: systemctl disable --now prompt-lib-img-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now imagia-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now restic-prune.timer"
   echo "[DRY-RUN] would run: systemctl enable --now restic-snapshots-metrics.timer"
@@ -623,8 +623,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl restart mimifit-signed-url-resolver.service"
-  echo "[DRY-RUN] would run: systemctl enable --now prompt-lib-img.service"
-  echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
+  echo "[DRY-RUN] would run: systemctl disable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
 else
   podman network create --ignore memos_default >/dev/null
@@ -649,7 +648,7 @@ else
   systemctl enable --now inspiration-restic-backup.timer >/dev/null
   systemctl enable --now twenty-restic-backup.timer >/dev/null
   systemctl enable --now garage-restic-backup.timer >/dev/null
-  systemctl enable --now prompt-lib-img-restic-backup.timer >/dev/null
+  systemctl disable --now prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
   systemctl enable --now imagia-restic-backup.timer >/dev/null
   systemctl enable --now restic-prune.timer >/dev/null
   systemctl enable --now restic-snapshots-metrics.timer >/dev/null
@@ -659,8 +658,7 @@ else
   systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
   systemctl restart mimifit-signed-url-resolver.service >/dev/null || true
-  systemctl enable --now prompt-lib-img.service >/dev/null || true
-  systemctl restart prompt-lib-img.service >/dev/null || true
+  systemctl disable --now prompt-lib-img.service >/dev/null 2>&1 || true
   systemctl enable --now imagia.service >/dev/null || true
 fi
 

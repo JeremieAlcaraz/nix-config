@@ -386,7 +386,7 @@ systemctl is-active inspiration.service inspiration-restic-backup.timer
 
 ## Prompt-lib-img legacy / rollback-only
 
-`prompt-lib-img` n'est plus le service public canonique. Il est conservé volontairement comme runtime **legacy / rollback-only** pour la migration vers Imagia. Ne pas l'arrêter, supprimer, désactiver ni nettoyer sans issue dédiée et confirmation explicite.
+`prompt-lib-img` n'est plus le service public canonique. Le cleanup final Imagia a désactivé le runtime et le timer backup legacy; les fichiers déclaratifs, données locales, bucket Garage et repo Restic restent conservés pour rollback/restauration manuelle.
 
 Déploiement déclaratif legacy dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.
 L’app utilise encore Garage S3 via le bucket legacy `prompt-lib-img`.
@@ -399,18 +399,18 @@ L’app utilise encore Garage S3 via le bucket legacy `prompt-lib-img`.
 État migration Imagia actuel:
 - `svc:prompt-lib-img` est retiré de Tailscale; rollback public possible avec `just ts-service-add prompt-lib-img poppy 3006 tag:newmachine`.
 - `svc:imagia` pointe vers le runtime dédié `poppy:3008` / `http://127.0.0.1:3008`.
-- Le runtime legacy reste `prompt-lib-img.service` dans `/root/apps/prompt-lib-img`, sur le port local `3006`, comme rollback technique.
+- Le runtime legacy `prompt-lib-img.service` reste présent mais désactivé/inactif dans `/root/apps/prompt-lib-img`; il peut être redémarré manuellement seulement pour rollback technique.
 - Le runtime canonique `imagia.service` tourne dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
 - Le bucket legacy reste `prompt-lib-img`; le runtime canonique utilise `GARAGE_BUCKET=imagia`.
-- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img`; le repo cible `rclone:gdrive_capsule:imagia` est actif avec `imagia-restic-backup.timer`.
+- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img` sans timer actif; le repo cible `rclone:gdrive_capsule:imagia` est actif avec `imagia-restic-backup.timer`.
 - L'image cible `IMAGIA_IMAGE` pointe vers l'image canonique `host.tailnet.example/jeremiealcaraz/imagia`.
 
 Stratégie dual-run Imagia décidée le 2026-05-31:
-- port legacy réservé: `3006` pour `prompt-lib-img.service`;
+- port legacy `3006` libéré en fonctionnement normal; réservé seulement si rollback manuel de `prompt-lib-img.service`;
 - port Inspiration réservé: `3007` pour `inspiration.service`;
 - port Imagia dédié: `3008` pour `imagia.service`;
 - observation avant décision: `ss -ltnp` montre `3006` et `3007` en écoute, pas `3008`;
-- T12 a créé `imagia.service` en parallèle sur `3008`, sans arrêter ni modifier `prompt-lib-img.service`;
+- T12 a créé `imagia.service` en parallèle sur `3008`; T24 a ensuite arrêté/désactivé `prompt-lib-img.service` après observation;
 - T14/#291 a basculé `svc:imagia` vers `3008`;
 - rollback après cutover: repointer `svc:imagia` vers `poppy:3006` avec `just ts-service-add imagia poppy 3006 tag:newmachine`.
 
@@ -430,9 +430,9 @@ just ts-service-add imagia poppy 3006 tag:newmachine
 just ts-service-add imagia poppy 3008 tag:newmachine
 
 # Vérifier le service legacy et le runtime cible local
-ssh poppy 'systemctl status prompt-lib-img.service --no-pager'
+ssh poppy 'systemctl is-enabled prompt-lib-img.service; systemctl is-active prompt-lib-img.service'  # attendu: disabled/inactive
 ssh poppy 'systemctl status imagia.service --no-pager'
-ssh poppy 'podman logs prompt-lib-img --tail=100'
+ssh poppy 'podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && podman logs prompt-lib-img --tail=100 || true'
 ssh poppy 'podman logs imagia --tail=100'
 ssh poppy 'curl -fsS http://127.0.0.1:3008/api/health'
 ssh poppy 'tailscale serve status --json'
@@ -476,11 +476,10 @@ just ts-service-add prompt-lib-img poppy 3006 tag:newmachine
 ```
 
 Ne pas toucher pour ce rollback d'alias:
-- `prompt-lib-img.service`;
-- `/root/apps/prompt-lib-img`;
+- fichiers rollback `prompt-lib-img.service` et `/root/apps/prompt-lib-img`;
 - bucket Garage `prompt-lib-img`;
 - repo restic `rclone:gdrive_capsule:prompt-lib-img`;
-- `prompt-lib-img-restic-backup.timer`;
+- unit/timer `prompt-lib-img-restic-backup.*` présents mais désactivés;
 - image registry `prompt-lib-img` / `PROMPT_LIB_IMG_IMAGE`.
 
 ### Garage (bucket/key)
@@ -502,7 +501,7 @@ Migration Imagia:
 - Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
 - Métadonnées locales legacy (`/root/apps/prompt-lib-img/.local`):
   - script: `/root/apps/restic/prompt-lib-img-restic-backup.sh`
-  - timer: `prompt-lib-img-restic-backup.timer`
+  - timer: `prompt-lib-img-restic-backup.timer` désactivé après cleanup Imagia
   - repo: `rclone:gdrive_capsule:prompt-lib-img`
 - Métadonnées locales Imagia (`/root/apps/imagia/.local`):
   - script: `/root/apps/restic/imagia-restic-backup.sh`
@@ -584,7 +583,7 @@ done
 
 Etat courant:
 - Repos canoniques actifs: `gdrive_capsule:garage`, `gdrive_capsule:memos`, `gdrive_capsule:vikunja`, `gdrive_capsule:inspiration`, `gdrive_capsule:imagia`, `gdrive_capsule:twenty`, `gdrive_capsule:prompt-lib-img`.
-- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `prompt-lib-img-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`.
+- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`. `prompt-lib-img-restic-backup.timer` est désactivé depuis le cleanup Imagia.
 - Timers legacy désactivés: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
 - `vikunja-backup.timer` legacy: absent/cassé (`not-found`).
 - Restore E2E validé sur les apps critiques et stratégie `garage-first` documentée pour les apps S3.
