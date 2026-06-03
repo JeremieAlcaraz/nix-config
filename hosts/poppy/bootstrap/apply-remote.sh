@@ -596,9 +596,9 @@ fi
 cleanup_legacy_pre_mimifit_resolver
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: podman network create --ignore memos_default"
-  echo "[DRY-RUN] would run: podman network create --ignore garage_default"
   echo "[DRY-RUN] would run: systemctl daemon-reload"
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
+  echo "[DRY-RUN] would run: podman network exists garage_default || podman network create --ignore garage_default"
   echo "[DRY-RUN] would run: bash /root/apps/garage/garage-bootstrap.sh"
   echo "[DRY-RUN] would run: systemctl disable --now memos-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now memos-s3-backup.timer"
@@ -628,9 +628,11 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
 else
   podman network create --ignore memos_default >/dev/null
-  podman network create --ignore garage_default >/dev/null
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
+  if ! podman network exists garage_default; then
+    podman network create --ignore garage_default >/dev/null
+  fi
   echo "[INFO] Waiting for Garage to be ready..."
   sleep 3
   bash /root/apps/garage/garage-bootstrap.sh
