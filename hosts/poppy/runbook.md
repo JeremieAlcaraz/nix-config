@@ -558,6 +558,28 @@ ssh poppy '''TOKEN=$(grep ^RESOLVER_BEARER_TOKEN= /root/apps/mimifit-signed-url-
 3. Vérifier: `just poppy-check`.
 4. Si le service Tailscale doit être recréé: `just ts-service-add mimifit-resolver poppy 8787`.
 
+## Déploiement apps par image Gitea Registry immutable
+
+La procédure standard release/rollback pour les apps Poppy est documentée dans:
+
+- `docs/poppy/golden-recipe-gitea-registry-app.md` — recette complète pour agents;
+- `docs/poppy/registry-strategy.md` — convention tag + digest et critères de conformité;
+- `docs/poppy/auto-deploy-release-conf.md` — workflow auto-deploy quand `release.conf` change.
+
+Rappels opératoires:
+- ne jamais builder en production sur `poppy`;
+- ne jamais déployer `latest`;
+- `release.conf` doit contenir une image immutable `<tag>@sha256:<digest>`;
+- rollback applicatif = revenir à un digest connu bon dans `release.conf`, puis appliquer/merger.
+
+Validation rapide pour les apps déjà gérées par image immuable:
+```bash
+rg -n "@sha256:" hosts/poppy/apps/*/release.conf
+for app in inspiration imagia prompt-lib-img; do
+  rg -n "build:" "hosts/poppy/apps/${app}/compose.yml" && echo "[WARN] ${app} still has build" || true
+done
+```
+
 ## Migration restic-only (audit T01 — 2026-04-16)
 
 Etat courant:

@@ -49,6 +49,20 @@ poppy (PBS Debian)
 - Les réseaux Podman externes `memos_default` et `garage_default` sont créés idempotemment par `just poppy-apply` avant le démarrage de `memos.service`.
 - Aucun conteneur applicatif ne doit rester sous `nerdctl`.
 
+## Déploiement image immuable
+
+Les apps Poppy qui sont gérées via Gitea Container Registry doivent suivre la recette standard:
+
+- recette opératoire agent: `docs/poppy/golden-recipe-gitea-registry-app.md`;
+- stratégie tag + digest: `docs/poppy/registry-strategy.md`;
+- auto-déploiement sur `release.conf`: `docs/poppy/auto-deploy-release-conf.md`.
+
+Contrat attendu:
+- image pinée en `<registry>/<owner>/<app>:<tag>@sha256:<digest>`;
+- `hosts/poppy/apps/<app>/release.conf` contient la référence immutable non secrète;
+- `compose.yml` utilise `image:`, pas `build:`;
+- rollback = remettre l'ancien digest dans `release.conf`, puis `just poppy-apply` ou merge PR auto-déployée.
+
 ## Vérifications minimales
 
 Depuis ce repo:
