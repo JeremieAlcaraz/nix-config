@@ -11,8 +11,6 @@ INSPIRATION_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/inspiration/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
-PROMPT_LIB_IMG_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/.env.template"
-PROMPT_LIB_IMG_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/release.conf"
 IMAGIA_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/imagia/compose.yml"
 IMAGIA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/imagia/.env.template"
 IMAGIA_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/imagia/release.conf"
@@ -28,8 +26,6 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${INSPIRATION_RELEASE_ENV}" >&2; exit 1; }
-[[ -f "${PROMPT_LIB_IMG_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_ENV_TPL}" >&2; exit 1; }
-[[ -f "${PROMPT_LIB_IMG_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROMPT_LIB_IMG_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${IMAGIA_COMPOSE}" ]] || { echo "[ERROR] missing ${IMAGIA_COMPOSE}" >&2; exit 1; }
 [[ -f "${IMAGIA_ENV_TPL}" ]] || { echo "[ERROR] missing ${IMAGIA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${IMAGIA_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${IMAGIA_RELEASE_ENV}" >&2; exit 1; }
@@ -69,7 +65,6 @@ INSPIRATION_ENV_EXPECTED="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
-PROMPT_LIB_IMG_ENV_EXPECTED="${TMP_DIR}/prompt-lib-img.env"
 IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
@@ -91,25 +86,19 @@ GEMINI_API_KEY="$(yq -r '.apps.inspiration.gemini_api_key // ""' "${TMP_DEC}")"
 # shellcheck disable=SC1090
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
-source "${PROMPT_LIB_IMG_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
-: "${PROMPT_LIB_IMG_IMAGE:?Missing PROMPT_LIB_IMG_IMAGE in ${PROMPT_LIB_IMG_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
-require_pinned_image_ref "PROMPT_LIB_IMG_IMAGE" "${PROMPT_LIB_IMG_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
-PROMPT_LIB_IMG_IMAGE_DIGEST="$(image_digest "${PROMPT_LIB_IMG_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
 MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
-PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.prompt_lib_img.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
-PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.prompt_lib_img.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 IMAGIA_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.imagia.garage_access_key_id' "${TMP_DEC}")"
 IMAGIA_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.imagia.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
@@ -166,15 +155,6 @@ print(template
     .replace("{{STORAGE_ACCESS_KEY_ID}}", sys.argv[7])
     .replace("{{STORAGE_SECRET_ACCESS_KEY}}", sys.argv[8]))
 PYTW
-
-python3 - "${PROMPT_LIB_IMG_ENV_TPL}" "${PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}" "${PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}" "${PROMPT_LIB_IMG_IMAGE}" > "${PROMPT_LIB_IMG_ENV_EXPECTED}" <<'PYPLI'
-import sys
-template = open(sys.argv[1]).read()
-print(template
-    .replace("{{PROMPT_LIB_IMG_GARAGE_ACCESS_KEY_ID}}", sys.argv[2])
-    .replace("{{PROMPT_LIB_IMG_GARAGE_SECRET_ACCESS_KEY}}", sys.argv[3])
-    .replace("{{PROMPT_LIB_IMG_IMAGE}}", sys.argv[4]))
-PYPLI
 
 python3 - "${IMAGIA_ENV_TPL}" "${IMAGIA_GARAGE_ACCESS_KEY_ID}" "${IMAGIA_GARAGE_SECRET_ACCESS_KEY}" "${IMAGIA_IMAGE}" > "${IMAGIA_ENV_EXPECTED}" <<'PYIMAGIACHECK'
 import sys
@@ -233,16 +213,16 @@ ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8787/health >/dev/null && echo '[O
 ssh "${SSH_HOST}" "grep -q '^S3_ENDPOINT=https://host.tailnet.example$' /root/apps/mimifit-signed-url-resolver/.env && echo '[OK] mimifit resolver S3 endpoint canonical'"
 ssh "${SSH_HOST}" "grep -q '^S3_BUCKET=mimifit-media$' /root/apps/mimifit-signed-url-resolver/.env && echo '[OK] mimifit resolver bucket mimifit-media'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q 'mimifit-media' && echo '[OK] mimifit-media bucket exists'"
-ssh "${SSH_HOST}" "if systemctl is-enabled prompt-lib-img.service >/dev/null 2>&1; then echo '[ERROR] prompt-lib-img.service still enabled after Imagia cleanup'; exit 1; else echo '[OK] prompt-lib-img.service disabled (legacy cleanup)'; fi"
-ssh "${SSH_HOST}" "if systemctl is-active prompt-lib-img.service >/dev/null 2>&1; then echo '[ERROR] prompt-lib-img.service still active after Imagia cleanup'; exit 1; else echo '[OK] prompt-lib-img.service inactive (legacy cleanup)'; fi"
-ssh "${SSH_HOST}" "if podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$'; then echo '[ERROR] prompt-lib-img podman still running after Imagia cleanup'; exit 1; else echo '[OK] prompt-lib-img podman stopped (legacy cleanup)'; fi"
+ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img.service --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img.service still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img.service purged'; fi"
+ssh "${SSH_HOST}" "if podman ps -a --format '{{.Names}}' | grep -q '^prompt-lib-img$'; then echo '[ERROR] prompt-lib-img podman container still exists after legacy purge'; exit 1; else echo '[OK] prompt-lib-img podman container purged'; fi"
+ssh "${SSH_HOST}" "if [ -e /root/apps/prompt-lib-img ]; then echo '[ERROR] /root/apps/prompt-lib-img still exists after legacy purge'; exit 1; else echo '[OK] /root/apps/prompt-lib-img purged'; fi"
 ssh "${SSH_HOST}" "systemctl is-enabled imagia.service >/dev/null && echo '[OK] imagia.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^imagia$' && echo '[OK] imagia podman running' || { echo '[ERROR] imagia not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "podman inspect imagia --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${IMAGIA_IMAGE_DIGEST}' && echo '[OK] imagia running image digest matches release.conf'"
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
-ssh "${SSH_HOST}" "if systemctl is-enabled prompt-lib-img-restic-backup.timer >/dev/null 2>&1; then echo '[ERROR] prompt-lib-img-restic-backup.timer still enabled after Imagia cleanup'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer disabled (legacy cleanup)'; fi"
-ssh "${SSH_HOST}" "if systemctl is-active prompt-lib-img-restic-backup.timer >/dev/null 2>&1; then echo '[ERROR] prompt-lib-img-restic-backup.timer still active after Imagia cleanup'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer inactive (legacy cleanup)'; fi"
+ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"
+ssh "${SSH_HOST}" "if [ -e /root/apps/restic/prompt-lib-img-restic-backup.sh ]; then echo '[ERROR] prompt-lib-img restic script still exists after legacy purge'; exit 1; else echo '[OK] prompt-lib-img restic script purged'; fi"
 ssh "${SSH_HOST}" "systemctl is-enabled imagia-restic-backup.timer >/dev/null && echo '[OK] imagia-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active imagia-restic-backup.timer >/dev/null && echo '[OK] imagia-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
@@ -294,21 +274,15 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/src/index.ts|/root/apps/mimifit-signed-url-resolver/src/index.ts"
   "${MIMIFIT_RESOLVER_ENV_EXPECTED}|/root/apps/mimifit-signed-url-resolver/.env"
   "${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service|/etc/systemd/system/mimifit-signed-url-resolver.service"
-  "${REPO_ROOT}/hosts/poppy/apps/prompt-lib-img/compose.yml|/root/apps/prompt-lib-img/compose.yml"
-  "${PROMPT_LIB_IMG_ENV_EXPECTED}|/root/apps/prompt-lib-img/.env"
-  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img.service|/etc/systemd/system/prompt-lib-img.service"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/restic-restore.sh|/root/apps/restic/restic-restore.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/restic-restore-stack.sh|/root/apps/restic/restic-restore-stack.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/restic-smoke-restore-all.sh|/root/apps/restic/restic-smoke-restore-all.sh"
-  "${REPO_ROOT}/hosts/poppy/scripts/restic/prompt-lib-img-restic-backup.sh|/root/apps/restic/prompt-lib-img-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/imagia-restic-backup.sh|/root/apps/restic/imagia-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/inspiration-restic-backup.sh|/root/apps/restic/inspiration-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.service|/etc/systemd/system/imagia-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.timer|/etc/systemd/system/imagia-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service|/etc/systemd/system/inspiration-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer|/etc/systemd/system/inspiration-restic-backup.timer"
-  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.service|/etc/systemd/system/prompt-lib-img-restic-backup.service"
-  "${REPO_ROOT}/hosts/poppy/systemd/prompt-lib-img-restic-backup.timer|/etc/systemd/system/prompt-lib-img-restic-backup.timer"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do

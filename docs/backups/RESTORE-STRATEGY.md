@@ -23,7 +23,6 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Vikunja | `vikunja-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` | snapshots Restic lisibles |
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
-| `poppy` | Prompt-lib-img metadata legacy | timer désactivé | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` | snapshots Restic lisibles, repo conservé |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
 
 ## Commandes de contrôle non destructives
@@ -92,7 +91,6 @@ just --justfile hosts/poppy/justfile restore-stack app=inspiration
 just --justfile hosts/poppy/justfile restore-stack app=twenty
 just --justfile hosts/poppy/justfile restore-stack app=vikunja
 just --justfile hosts/poppy/justfile restore-stack app=imagia
-just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
@@ -100,7 +98,6 @@ Règle d'or : restaurer Garage avant `memos`, `inspiration` ou `twenty` si les o
 
 Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`.
 
-Note migration : `imagia` restaure vers `/root/apps/imagia/.local` et redémarre `imagia.service`. Les snapshots initiaux du repo `imagia` peuvent contenir des chemins `/root/apps/prompt-lib-img/.local`; les scripts de restore gèrent ce fallback sans écrire dans `/root/apps/prompt-lib-img`.
 
 Smoke complet disponible mais avec downtime/restores réels sur les apps :
 
@@ -137,7 +134,6 @@ ssh whitelily 'sudo systemctl start n8n.service'
 
 - `dandelion` : `gitea-backup.timer` actif ; derniers runs `gitea-backup.service` terminés avec succès.
 - `whitelily` : `n8n-backup.timer` et `backup-n8n-data.timer` actifs ; derniers services terminés avec succès.
-- `poppy` : lecture Restic via `just snapshots` partiellement validée ; repos `garage`, `vikunja`, `twenty`, `prompt-lib-img` observés à 7 snapshots. La lecture `memos` a été interrompue par un rate-limit Google Drive/rclone pendant ce contrôle, sans signal d'alerte runtime associé.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 
 ## Suivi restant

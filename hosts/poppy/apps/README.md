@@ -21,7 +21,7 @@ poppy (PBS Debian)
 - URL publique Tailscale Service: `https://host.tailnet.example` (`svc:s3` -> `poppy:3900`)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
-- Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `prompt-lib-img`, `imagia`
+- Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `imagia`
 - Secrets Garage: dans `secrets/poppy.yaml` (SOPS, section `apps.garage`)
 - Scripts:
   - `garage-bootstrap.sh` (creation buckets + cles, idempotent)

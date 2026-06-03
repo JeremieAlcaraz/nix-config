@@ -13,7 +13,6 @@ declare -A APPS=(
   # snapshots that still contain /root/apps/inspiration via a fallback below.
   [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/inspiration|/root/apps/inspiration"
   [twenty]="rclone:gdrive_capsule:twenty|/var/lib/containers/storage/volumes|/root/apps/twenty"
-  [prompt-lib-img]="rclone:gdrive_capsule:prompt-lib-img|/root/apps/prompt-lib-img/.local|/root/apps/prompt-lib-img/.local"
   # Pre-cutover Imagia snapshots are copied/backed up from prompt-lib-img's
   # current local data path, but restore targets the future canonical runtime.
   [imagia]="rclone:gdrive_capsule:imagia|/root/apps/imagia/.local|/root/apps/imagia/.local"
@@ -24,7 +23,6 @@ declare -A SERVICE=(
   [vikunja]="vikunja.service"
   [inspiration]="inspiration.service"
   [twenty]="twenty.service"
-  [prompt-lib-img]="prompt-lib-img.service"
   [imagia]="imagia.service"
 )
 
@@ -34,7 +32,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos vikunja inspiration twenty prompt-lib-img imagia | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos vikunja inspiration twenty imagia | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then

@@ -12,7 +12,6 @@ Services dépendants de Garage (objets S3):
 Services sans dépendance Garage:
 - `vikunja`
 - `imagia`
-- `prompt-lib-img`
 
 👉 Pour `memos`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
 
@@ -42,7 +41,6 @@ just --justfile hosts/poppy/justfile restore-stack app=memos
 ```
 
 - Pour `memos|inspiration|twenty`, le flux propose un restore `garage-first`.
-- Pour `vikunja|imagia|prompt-lib-img`, le flux fait un restore app-only.
 
 ---
 
@@ -80,7 +78,6 @@ Validation fonctionnelle minimale:
 
 ## 5) État actuel important (à date)
 
-- Backups restic actifs pour `memos|vikunja|inspiration|imagia|twenty`; `prompt-lib-img` est un repo legacy conservé sans timer actif.
 - Flux `restore-stack` disponible.
 - ✅ Backup restic **Garage** dédié activé (`garage-restic-backup.timer`).
 

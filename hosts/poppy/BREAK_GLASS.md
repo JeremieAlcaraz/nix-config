@@ -24,7 +24,6 @@ Sur onepassword
 1. Vérifier l'accès aux repos restic:
    ```bash
    export RESTIC_PASSWORD='***'
-   for r in garage memos vikunja inspiration imagia twenty prompt-lib-img; do
      restic snapshots --repo "rclone:gdrive_capsule:$r" --compact | tail -n 5
    done
    ```

@@ -47,7 +47,7 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 ## Audit technique (2026-04-13)
 
 - Arborescence applicative détectée: `/root/apps` (et non `/apps`)
-- Apps gérées: `memos`, `vikunja`, `inspiration`, `twenty`, `imagia` (`prompt-lib-img` conservé désactivé pour rollback manuel)
+- Apps gérées: `memos`, `vikunja`, `inspiration`, `twenty`, `imagia`
 - Script de sync PBS actif: `/root/sync-capsule.sh`
 - Scheduling sync PBS: cron root `0 4 * * *`
 - Scheduling backup memos: systemd `memos-backup.timer` (05:30)
@@ -98,7 +98,7 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 3. Avoir acces SOPS/age pour dechiffrer `secrets/poppy.yaml` et `secrets/common.yaml`.
 4. Avoir les donnees restaurables:
    - PBS datastore `capsule` / `/backup-disk` depuis Drive si necessaire;
-   - repos Restic applicatifs (`garage`, `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`; `prompt-lib-img` conservé en legacy sans timer actif);
+   - repos Restic applicatifs (`garage`, `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`);
    - config rclone `gdrive_capsule` issue des secrets/templates.
 
 ### Procedure cold-start rapide

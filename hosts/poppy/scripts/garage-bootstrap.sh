@@ -106,31 +106,6 @@ else
   ${GARAGE_CLI} key info inspiration-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
-# ── Prompt-lib-img bucket + key ─────────────────────────────
-echo "[INFO] Ensuring prompt-lib-img bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^prompt-lib-img$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
-  ${GARAGE_CLI} bucket create prompt-lib-img || true
-  echo "[OK] bucket prompt-lib-img created (or already exists)"
-else
-  echo "[OK] bucket prompt-lib-img already exists"
-fi
-
-echo "[INFO] Ensuring prompt-lib-img-app key..."
-KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "prompt-lib-img-app" || true)
-if [[ "${KEY_EXISTS}" -eq 0 ]]; then
-  ${GARAGE_CLI} key create prompt-lib-img-app 2>&1 | tee /dev/stderr
-  echo ""
-  echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
-  echo "                  apps.prompt_lib_img.garage_access_key_id"
-  echo "                  apps.prompt_lib_img.garage_secret_access_key"
-  echo ""
-else
-  echo "[OK] key prompt-lib-img-app already exists"
-  ${GARAGE_CLI} key info prompt-lib-img-app 2>/dev/null | grep -E "^(Key|Secret)" || true
-fi
-
 # ── Imagia bucket + key ─────────────────────────────────────
 echo "[INFO] Ensuring imagia bucket..."
 EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^imagia$" || true)
@@ -162,7 +137,6 @@ ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/n
 ${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-app 2>/dev/null || echo "[WARN] could not grant inspiration permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
-${GARAGE_CLI} bucket allow --read --write --owner prompt-lib-img --key prompt-lib-img-app 2>/dev/null || echo "[WARN] could not grant prompt-lib-img permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
 
 echo "[INFO] Garage bootstrap complete"

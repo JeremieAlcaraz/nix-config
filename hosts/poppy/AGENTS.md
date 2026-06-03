@@ -11,7 +11,6 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 | memos | 5230 | `/root/apps/memos/data` |
 | vikunja | 3456 | `/root/apps/vikunja/data/files` |
 | inspiration | 3007 | `/root/apps/inspiration/` |
-| prompt-lib-img | 3006 | `/root/apps/prompt-lib-img/.local` |
 | imagia | 3008 | `/root/apps/imagia/.local` |
 
 ### Infrastructure
@@ -19,7 +18,7 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 - Backup PBS : datastore `capsule` → sync quotidien vers Google Drive (`gdrive_capsule`)
 - Stockage actuel : `/backup-disk` sur root `ext4`; aucun pool ZFS attendu
 - Monitoring : `prometheus-node-exporter` (`:9100`) scraped depuis `myosotis`
-- Runtime : `podman` / `podman-compose` (memos, vikunja, inspiration, prompt-lib-img, imagia)
+- Runtime : `podman` / `podman-compose` (memos, vikunja, inspiration, imagia)
 
 ---
 
@@ -35,7 +34,6 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 │   ├── memos/
 │   ├── vikunja/
 │   ├── inspiration/
-│   ├── prompt-lib-img/
 │   └── imagia/
 ├── scripts/                  # scripts backup (backup, upload)
 │   ├── memos-backup.sh

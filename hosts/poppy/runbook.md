@@ -337,7 +337,7 @@ systemctl status twenty-backup.timer
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
 - `just restore-stack app=<memos|inspiration|twenty|vikunja|imagia>` (recommande)
-- `just restore-latest-ai app=<prompt-lib-img|imagia>` (metadata/local state uniquement)
+- `just restore-latest-ai app=imagia` (metadata/local state uniquement)
 
 Validation non destructive :
 ```bash
@@ -355,13 +355,13 @@ Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
 - apps S3-dependantes (`memos`, `inspiration`, `twenty`) => restaurer Garage d'abord.
-- `vikunja`, `prompt-lib-img`, `imagia` => restore app-only metadata/local state.
+- `vikunja`, `imagia` => restore app-only metadata/local state.
 
 Checklist post-restore:
 ```bash
 systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja inspiration imagia twenty prompt-lib-img; do
+for repo in memos vikunja inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
@@ -384,130 +384,45 @@ curl -m 12 -sS -I https://host.tailnet.example/ | head -10
 systemctl is-active inspiration.service inspiration-restic-backup.timer
 ```
 
-## Prompt-lib-img legacy / rollback-only
+## Imagia
 
-`prompt-lib-img` n'est plus le service public canonique. Le cleanup final Imagia a désactivé le runtime et le timer backup legacy; les fichiers déclaratifs, données locales, bucket Garage et repo Restic restent conservés pour rollback/restauration manuelle.
+`imagia` est le service public canonique issu de la migration `prompt-lib-img -> imagia`.
+Le legacy `prompt-lib-img` a été purgé après validation explicite via l'issue #311.
 
-Déploiement déclaratif legacy dans `hosts/poppy/apps/prompt-lib-img` avec service systemd `prompt-lib-img.service`.
-L’app utilise encore Garage S3 via le bucket legacy `prompt-lib-img`.
+Ressources actives:
+- runtime: `/root/apps/imagia`, `imagia.service`;
+- URL: `https://host.tailnet.example/`;
+- Tailscale: `svc:imagia -> poppy:3008`;
+- Garage: bucket `imagia`, clé `imagia-app`;
+- Restic: `rclone:gdrive_capsule:imagia`, `imagia-restic-backup.timer`.
 
-### Port et accès
-- Local host: `http://poppy:3006`
-- Tailscale VIP historique retiré: `https://host.tailnet.example` ne doit plus répondre sauf rollback explicite.
-- Tailscale VIP canonique Imagia: `https://host.tailnet.example`
+Ressources legacy supprimées:
+- `/root/apps/prompt-lib-img`;
+- `prompt-lib-img.service`;
+- `prompt-lib-img-restic-backup.service` / `.timer`;
+- script `/root/apps/restic/prompt-lib-img-restic-backup.sh`;
+- bucket Garage `prompt-lib-img` et key `prompt-lib-img-app`;
+- repo GDrive/Restic `gdrive_capsule:prompt-lib-img`;
+- fichiers déclaratifs `hosts/poppy/apps/prompt-lib-img/` et units associées.
 
-État migration Imagia actuel:
-- `svc:prompt-lib-img` est retiré de Tailscale; rollback public possible avec `just ts-service-add prompt-lib-img poppy 3006 tag:newmachine`.
-- `svc:imagia` pointe vers le runtime dédié `poppy:3008` / `http://127.0.0.1:3008`.
-- Le runtime legacy `prompt-lib-img.service` reste présent mais désactivé/inactif dans `/root/apps/prompt-lib-img`; il peut être redémarré manuellement seulement pour rollback technique.
-- Le runtime canonique `imagia.service` tourne dans `/root/apps/imagia`, sur le port local `3008` (`3008:3006` côté container).
-- Le bucket legacy reste `prompt-lib-img`; le runtime canonique utilise `GARAGE_BUCKET=imagia`.
-- Le repo restic legacy reste `rclone:gdrive_capsule:prompt-lib-img` sans timer actif; le repo cible `rclone:gdrive_capsule:imagia` est actif avec `imagia-restic-backup.timer`.
-- L'image cible `IMAGIA_IMAGE` pointe vers l'image canonique `host.tailnet.example/jeremiealcaraz/imagia`.
-
-Stratégie dual-run Imagia décidée le 2026-05-31:
-- port legacy `3006` libéré en fonctionnement normal; réservé seulement si rollback manuel de `prompt-lib-img.service`;
-- port Inspiration réservé: `3007` pour `inspiration.service`;
-- port Imagia dédié: `3008` pour `imagia.service`;
-- observation avant décision: `ss -ltnp` montre `3006` et `3007` en écoute, pas `3008`;
-- T12 a créé `imagia.service` en parallèle sur `3008`; T24 a ensuite arrêté/désactivé `prompt-lib-img.service` après observation;
-- T14/#291 a basculé `svc:imagia` vers `3008`;
-- rollback après cutover: repointer `svc:imagia` vers `poppy:3006` avec `just ts-service-add imagia poppy 3006 tag:newmachine`.
-
-### Commandes utiles
+Validation:
 ```bash
-# Déployer
-just poppy-dry-run
-just poppy-apply
-
-# Restaurer le service Tailscale historique si rollback public (golden path)
-just ts-service-add prompt-lib-img poppy 3006 tag:newmachine
-
-# Restaurer l'alias Imagia vers le legacy si rollback (golden path)
-just ts-service-add imagia poppy 3006 tag:newmachine
-
-# Rebasculer l'alias Imagia vers le runtime dédié (golden path)
-just ts-service-add imagia poppy 3008 tag:newmachine
-
-# Vérifier le service legacy et le runtime cible local
-ssh poppy 'systemctl is-enabled prompt-lib-img.service; systemctl is-active prompt-lib-img.service'  # attendu: disabled/inactive
-ssh poppy 'systemctl status imagia.service --no-pager'
-ssh poppy 'podman ps --format '{{.Names}}' | grep -q '^prompt-lib-img$' && podman logs prompt-lib-img --tail=100 || true'
-ssh poppy 'podman logs imagia --tail=100'
-ssh poppy 'curl -fsS http://127.0.0.1:3008/api/health'
-ssh poppy 'tailscale serve status --json'
+jq '.services[] | select(.name=="imagia")' ops/tailscale/services.json
 curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-curl -m 8 -sS -I https://host.tailnet.example/ | head -10  # attendu: timeout/erreur tant que l'alias public legacy est retiré
+ssh poppy 'systemctl is-active imagia.service imagia-restic-backup.timer'
+ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^imagia$"'
+ssh poppy 'podman exec garage /garage bucket list | grep -q "^imagia$"'
+ssh poppy '! podman exec garage /garage bucket list | grep -q "^prompt-lib-img$"'
+ssh poppy '! rclone lsd gdrive_capsule: | grep -q " prompt-lib-img$"'
 ```
 
-### Rollback de l'alias Tailscale Imagia uniquement
-
-Objectif: retirer ou restaurer seulement `svc:imagia`, sans toucher au service historique `prompt-lib-img`. Depuis le retrait de l'alias public legacy, restaurer `svc:prompt-lib-img` est une action de rollback séparée et explicite.
-
-Retirer l'alias `imagia`:
-1. Supprimer l'entrée `imagia` de `ops/tailscale/services.json`.
-2. Synchroniser la policy ACL:
-   ```bash
-   python3 scripts/tailscale/ts-policy-sync.py --apply
-   ```
-3. Nettoyer le serve local sur `poppy` pour cet alias uniquement:
-   ```bash
-   ssh poppy 'tailscale serve clear svc:imagia || true'
-   ```
-4. Si nécessaire, supprimer le VIP service object `svc:imagia` via l'API Tailscale. Ne pas recréer `svc:prompt-lib-img` sauf rollback public explicite.
-5. Vérifier:
-   ```bash
-   curl -m 8 -sS -I https://host.tailnet.example/ | head -5
-   curl -m 8 -sS -I https://host.tailnet.example/ | head -10
-   ssh poppy 'tailscale serve status --json'
-   ```
-   Attendu: `imagia` ne répond plus ou n'apparaît plus; `prompt-lib-img` reste retiré publiquement et doit time out sauf si l'alias legacy a été restauré explicitement.
-
-Restaurer l'alias `imagia` vers le runtime legacy:
+Restore:
 ```bash
-just ts-service-add imagia poppy 3006 tag:newmachine
-curl -m 12 -sS -I https://host.tailnet.example/ | head -10
-curl -m 8 -sS -I https://host.tailnet.example/ | head -10  # attendu: timeout sauf rollback public legacy
+just --justfile hosts/poppy/justfile restore-stack app=imagia
+just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
-Restaurer aussi l'URL publique historique `prompt-lib-img` seulement si rollback explicite:
-```bash
-just ts-service-add prompt-lib-img poppy 3006 tag:newmachine
-```
-
-Ne pas toucher pour ce rollback d'alias:
-- fichiers rollback `prompt-lib-img.service` et `/root/apps/prompt-lib-img`;
-- bucket Garage `prompt-lib-img`;
-- repo restic `rclone:gdrive_capsule:prompt-lib-img`;
-- unit/timer `prompt-lib-img-restic-backup.*` présents mais désactivés;
-- image registry `prompt-lib-img` / `PROMPT_LIB_IMG_IMAGE`.
-
-### Garage (bucket/key)
-Le bootstrap Garage gère aussi `prompt-lib-img`:
-- bucket legacy actif: `prompt-lib-img`
-- key dédiée legacy: `prompt-lib-img-app`
-- secrets SOPS: `apps.prompt_lib_img.garage_access_key_id` + `apps.prompt_lib_img.garage_secret_access_key`
-
-Migration Imagia:
-- bucket canonique cible: `imagia`
-- key dédiée cible: `imagia-app`
-- secrets SOPS: `apps.imagia.garage_bucket`, `apps.imagia.garage_access_key_id`, `apps.imagia.garage_secret_access_key`
-- provisioning effectué le 2026-05-31 via Garage: bucket `imagia` créé et key `imagia-app` créée avec permissions `RWO` sur `imagia`.
-- copie objets effectuée le 2026-05-31 en copy-only depuis `prompt-lib-img`: `imagia` contient `223` objets / `109.832 MiB` (`115167466 Byte`), avec `rclone check --one-way --size-only` OK.
-- env cible préparé dans `hosts/poppy/apps/imagia/.env.template`: `GARAGE_BUCKET=imagia`, credentials `apps.imagia.*`, `IMAGIA_IMAGE` temporairement pointée vers l'image legacy pinée jusqu'au rename registry.
-- garde-fou: `prompt-lib-img` / `prompt-lib-img-app` restent les credentials legacy actifs tant que le runtime/env n'est pas basculé. `API_PORT` Imagia n'est pas fixé ici; le port dual-run est décidé séparément avant création de `imagia.service`.
-
-### Backup
-- Objets S3 Garage: couverts par `garage-restic-backup.timer` (repo `rclone:gdrive_capsule:garage`).
-- Métadonnées locales legacy (`/root/apps/prompt-lib-img/.local`):
-  - script: `/root/apps/restic/prompt-lib-img-restic-backup.sh`
-  - timer: `prompt-lib-img-restic-backup.timer` désactivé après cleanup Imagia
-  - repo: `rclone:gdrive_capsule:prompt-lib-img`
-- Métadonnées locales Imagia (`/root/apps/imagia/.local`):
-  - script: `/root/apps/restic/imagia-restic-backup.sh`
-  - timer: `imagia-restic-backup.timer`
-  - repo: `rclone:gdrive_capsule:imagia`
-  - prune: `restic-prune.timer` inclut `imagia` dans la fenêtre quotidienne.
+Note: certains snapshots initiaux du repo `imagia` ont été copiés pendant la migration et peuvent contenir l'ancien chemin `/root/apps/prompt-lib-img/.local`; les scripts de restore gèrent ce fallback vers `/root/apps/imagia/.local`.
 
 ## MimiFit signed-url resolver
 
@@ -574,7 +489,7 @@ Rappels opératoires:
 Validation rapide pour les apps déjà gérées par image immuable:
 ```bash
 rg -n "@sha256:" hosts/poppy/apps/*/release.conf
-for app in inspiration imagia prompt-lib-img; do
+for app in inspiration imagia; do
   rg -n "build:" "hosts/poppy/apps/${app}/compose.yml" && echo "[WARN] ${app} still has build" || true
 done
 ```
@@ -582,8 +497,8 @@ done
 ## Migration restic-only (audit T01 — 2026-04-16)
 
 Etat courant:
-- Repos canoniques actifs: `gdrive_capsule:garage`, `gdrive_capsule:memos`, `gdrive_capsule:vikunja`, `gdrive_capsule:inspiration`, `gdrive_capsule:imagia`, `gdrive_capsule:twenty`, `gdrive_capsule:prompt-lib-img`.
-- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`. `prompt-lib-img-restic-backup.timer` est désactivé depuis le cleanup Imagia.
+- Repos canoniques actifs: `gdrive_capsule:garage`, `gdrive_capsule:memos`, `gdrive_capsule:vikunja`, `gdrive_capsule:inspiration`, `gdrive_capsule:imagia`, `gdrive_capsule:twenty`.
+- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`.
 - Timers legacy désactivés: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
 - `vikunja-backup.timer` legacy: absent/cassé (`not-found`).
 - Restore E2E validé sur les apps critiques et stratégie `garage-first` documentée pour les apps S3.

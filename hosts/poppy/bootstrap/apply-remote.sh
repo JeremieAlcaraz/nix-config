@@ -41,9 +41,6 @@ MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-pa
 MIMIFIT_RESOLVER_SRC_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-index.ts"
 MIMIFIT_RESOLVER_ENV_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.env"
 MIMIFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.service"
-PROMPT_LIB_IMG_COMPOSE_STAGE="${STAGE_DIR}/prompt-lib-img-compose.yml"
-PROMPT_LIB_IMG_ENV_STAGE="${STAGE_DIR}/prompt-lib-img.env"
-PROMPT_LIB_IMG_SERVICE_STAGE="${STAGE_DIR}/prompt-lib-img.service"
 IMAGIA_COMPOSE_STAGE="${STAGE_DIR}/imagia-compose.yml"
 IMAGIA_ENV_STAGE="${STAGE_DIR}/imagia.env"
 IMAGIA_SERVICE_STAGE="${STAGE_DIR}/imagia.service"
@@ -77,7 +74,6 @@ RESTIC_VIKUNJA_BACKUP_STAGE="${STAGE_DIR}/vikunja-restic-backup.sh"
 RESTIC_INSPIRATION_BACKUP_STAGE="${STAGE_DIR}/inspiration-restic-backup.sh"
 RESTIC_TWENTY_BACKUP_STAGE="${STAGE_DIR}/twenty-restic-backup.sh"
 RESTIC_GARAGE_BACKUP_STAGE="${STAGE_DIR}/garage-restic-backup.sh"
-RESTIC_PROMPT_LIB_IMG_BACKUP_STAGE="${STAGE_DIR}/prompt-lib-img-restic-backup.sh"
 RESTIC_IMAGIA_BACKUP_STAGE="${STAGE_DIR}/imagia-restic-backup.sh"
 RESTIC_SMOKE_ALL_STAGE="${STAGE_DIR}/restic-smoke-restore-all.sh"
 RESTIC_SNAPSHOTS_METRICS_STAGE="${STAGE_DIR}/restic-snapshots-metrics.sh"
@@ -94,8 +90,6 @@ TWENTY_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/twenty-restic-backup.service"
 TWENTY_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/twenty-restic-backup.timer"
 GARAGE_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/garage-restic-backup.service"
 GARAGE_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/garage-restic-backup.timer"
-PROMPT_LIB_IMG_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/prompt-lib-img-restic-backup.service"
-PROMPT_LIB_IMG_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/prompt-lib-img-restic-backup.timer"
 IMAGIA_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/imagia-restic-backup.service"
 IMAGIA_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/imagia-restic-backup.timer"
 
@@ -146,7 +140,6 @@ TARGET_RESTIC_VIKUNJA_BACKUP="/root/apps/restic/vikunja-restic-backup.sh"
 TARGET_RESTIC_INSPIRATION_BACKUP="/root/apps/restic/inspiration-restic-backup.sh"
 TARGET_RESTIC_TWENTY_BACKUP="/root/apps/restic/twenty-restic-backup.sh"
 TARGET_RESTIC_GARAGE_BACKUP="/root/apps/restic/garage-restic-backup.sh"
-TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP="/root/apps/restic/prompt-lib-img-restic-backup.sh"
 TARGET_RESTIC_IMAGIA_BACKUP="/root/apps/restic/imagia-restic-backup.sh"
 TARGET_RESTIC_SMOKE_ALL="/root/apps/restic/restic-smoke-restore-all.sh"
 TARGET_RESTIC_SNAPSHOTS_METRICS="/root/apps/restic/restic-snapshots-metrics.sh"
@@ -164,8 +157,6 @@ TARGET_TWENTY_RESTIC_BACKUP_SVC="/etc/systemd/system/twenty-restic-backup.servic
 TARGET_TWENTY_RESTIC_BACKUP_TMR="/etc/systemd/system/twenty-restic-backup.timer"
 TARGET_GARAGE_RESTIC_BACKUP_SVC="/etc/systemd/system/garage-restic-backup.service"
 TARGET_GARAGE_RESTIC_BACKUP_TMR="/etc/systemd/system/garage-restic-backup.timer"
-TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC="/etc/systemd/system/prompt-lib-img-restic-backup.service"
-TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR="/etc/systemd/system/prompt-lib-img-restic-backup.timer"
 TARGET_IMAGIA_RESTIC_BACKUP_SVC="/etc/systemd/system/imagia-restic-backup.service"
 TARGET_IMAGIA_RESTIC_BACKUP_TMR="/etc/systemd/system/imagia-restic-backup.timer"
 
@@ -191,10 +182,6 @@ TARGET_MIMIFIT_RESOLVER_SVC="/etc/systemd/system/mimifit-signed-url-resolver.ser
 LEGACY_PRE_MIMIFIT_RESOLVER_DIR="/root/apps/librefit-signed-url-resolver"
 LEGACY_PRE_MIMIFIT_RESOLVER_SVC="/etc/systemd/system/librefit-signed-url-resolver.service"
 
-TARGET_PROMPT_LIB_IMG_DIR="/root/apps/prompt-lib-img"
-TARGET_PROMPT_LIB_IMG_COMPOSE="/root/apps/prompt-lib-img/compose.yml"
-TARGET_PROMPT_LIB_IMG_ENV="/root/apps/prompt-lib-img/.env"
-TARGET_PROMPT_LIB_IMG_SVC="/etc/systemd/system/prompt-lib-img.service"
 TARGET_IMAGIA_DIR="/root/apps/imagia"
 TARGET_IMAGIA_COMPOSE="/root/apps/imagia/compose.yml"
 TARGET_IMAGIA_ENV="/root/apps/imagia/.env"
@@ -289,6 +276,59 @@ cleanup_legacy_pre_mimifit_resolver() {
   rm -rf "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" "${LEGACY_PRE_MIMIFIT_RESOLVER_SVC}"
 }
 
+cleanup_prompt_lib_img_legacy() {
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    echo "[DRY-RUN] would purge prompt-lib-img legacy runtime, systemd units, Garage bucket/key and GDrive Restic repo"
+    return 0
+  fi
+
+  echo "[INFO] Purging prompt-lib-img legacy artifacts"
+  systemctl disable --now prompt-lib-img.service >/dev/null 2>&1 || true
+  systemctl disable --now prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
+  podman rm -f prompt-lib-img >/dev/null 2>&1 || true
+
+  # Delete Garage objects/bucket using the legacy env before removing local files.
+  if [[ -f /root/apps/prompt-lib-img/.env ]]; then
+    # shellcheck disable=SC1091
+    set -a; source /root/apps/prompt-lib-img/.env; set +a
+    tmp_rclone="$(mktemp)"
+    cat > "${tmp_rclone}" <<EOF
+[prompt_legacy]
+type = s3
+provider = Other
+access_key_id = ${GARAGE_ACCESS_KEY_ID:-}
+secret_access_key = ${GARAGE_SECRET_ACCESS_KEY:-}
+endpoint = http://127.0.0.1:3900
+acl = private
+EOF
+    if [[ -n "${GARAGE_ACCESS_KEY_ID:-}" && -n "${GARAGE_SECRET_ACCESS_KEY:-}" ]]; then
+      rclone purge --config "${tmp_rclone}" --s3-no-check-bucket prompt_legacy:prompt-lib-img >/dev/null 2>&1 || true
+    fi
+    rm -f "${tmp_rclone}"
+  fi
+
+  podman exec garage /garage bucket delete --yes prompt-lib-img >/dev/null 2>&1 || true
+  podman exec garage /garage key delete --yes prompt-lib-img-app >/dev/null 2>&1 || true
+  rclone purge --drive-use-trash=false gdrive_capsule:prompt-lib-img >/dev/null 2>&1 || true
+
+  for f in \
+    /etc/systemd/system/prompt-lib-img.service \
+    /etc/systemd/system/prompt-lib-img-restic-backup.service \
+    /etc/systemd/system/prompt-lib-img-restic-backup.timer \
+    /root/apps/restic/prompt-lib-img-restic-backup.sh; do
+    unlock_file "${f}"
+    rm -f "${f}"
+  done
+
+  if [[ -d /root/apps/prompt-lib-img ]]; then
+    find /root/apps/prompt-lib-img -type f -exec chattr -i {} + 2>/dev/null || true
+    find /root/apps/prompt-lib-img -type f -exec chmod u+w {} + 2>/dev/null || true
+  fi
+  rm -rf /root/apps/prompt-lib-img
+  systemctl daemon-reload
+  systemctl reset-failed prompt-lib-img.service prompt-lib-img-restic-backup.service prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
+}
+
 cleanup_unused_zfs_units() {
   local units=(
     zfs-import-cache.service
@@ -330,16 +370,16 @@ for f in \
   "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
-  "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${PROMPT_LIB_IMG_ENV_STAGE}" "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
+  "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
   "${TWENTY_COMPOSE_STAGE}" "${TWENTY_ENV_STAGE}" "${TWENTY_SVC_STAGE}" \
   "${TWENTY_BACKUP_STAGE}" "${TWENTY_BACKUP_SVC_STAGE}" "${TWENTY_BACKUP_TMR_STAGE}" \
   "${RESTIC_ENV_STAGE}" "${RESTIC_INIT_STAGE}" \
   "${RESTIC_PRUNE_STAGE}" "${RESTIC_PRUNE_SVC_STAGE}" "${RESTIC_PRUNE_TMR_STAGE}" \
-  "${RESTIC_RESTORE_STAGE}" "${RESTIC_RESTORE_STACK_STAGE}" "${RESTIC_MEMOS_BACKUP_STAGE}" "${RESTIC_VIKUNJA_BACKUP_STAGE}" "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${RESTIC_TWENTY_BACKUP_STAGE}" "${RESTIC_GARAGE_BACKUP_STAGE}" "${RESTIC_PROMPT_LIB_IMG_BACKUP_STAGE}" "${RESTIC_IMAGIA_BACKUP_STAGE}" "${RESTIC_SMOKE_ALL_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_SVC_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_TMR_STAGE}" "${NODE_EXPORTER_DEFAULT_STAGE}" \
+  "${RESTIC_RESTORE_STAGE}" "${RESTIC_RESTORE_STACK_STAGE}" "${RESTIC_MEMOS_BACKUP_STAGE}" "${RESTIC_VIKUNJA_BACKUP_STAGE}" "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${RESTIC_TWENTY_BACKUP_STAGE}" "${RESTIC_GARAGE_BACKUP_STAGE}" "${RESTIC_IMAGIA_BACKUP_STAGE}" "${RESTIC_SMOKE_ALL_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_SVC_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_TMR_STAGE}" "${NODE_EXPORTER_DEFAULT_STAGE}" \
   "${MEMOS_RESTIC_BACKUP_SVC_STAGE}" "${MEMOS_RESTIC_BACKUP_TMR_STAGE}" "${VIKUNJA_RESTIC_BACKUP_SVC_STAGE}" "${VIKUNJA_RESTIC_BACKUP_TMR_STAGE}" \
-  "${INSPIRATION_RESTIC_BACKUP_SVC_STAGE}" "${INSPIRATION_RESTIC_BACKUP_TMR_STAGE}" "${TWENTY_RESTIC_BACKUP_SVC_STAGE}" "${TWENTY_RESTIC_BACKUP_TMR_STAGE}" "${GARAGE_RESTIC_BACKUP_SVC_STAGE}" "${GARAGE_RESTIC_BACKUP_TMR_STAGE}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC_STAGE}" "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR_STAGE}" "${IMAGIA_RESTIC_BACKUP_SVC_STAGE}" "${IMAGIA_RESTIC_BACKUP_TMR_STAGE}" ; do
+  "${INSPIRATION_RESTIC_BACKUP_SVC_STAGE}" "${INSPIRATION_RESTIC_BACKUP_TMR_STAGE}" "${TWENTY_RESTIC_BACKUP_SVC_STAGE}" "${TWENTY_RESTIC_BACKUP_TMR_STAGE}" "${GARAGE_RESTIC_BACKUP_SVC_STAGE}" "${GARAGE_RESTIC_BACKUP_TMR_STAGE}" "${IMAGIA_RESTIC_BACKUP_SVC_STAGE}" "${IMAGIA_RESTIC_BACKUP_TMR_STAGE}" ; do
   require_file "${f}"
 done
 
@@ -367,13 +407,13 @@ for f in \
   "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" "${TARGET_RESTIC_ENV}" \
   "${TARGET_RESTIC_PRUNE}" "${TARGET_RESTIC_PRUNE_SERVICE}" "${TARGET_RESTIC_PRUNE_TIMER}" "${TARGET_RESTIC_RESTORE}" "${TARGET_RESTIC_RESTORE_STACK}" \
-  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
+  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
   "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
   "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}" "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
-  "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
+  "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
+  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
   unlock_file "${f}"
 done
 
@@ -389,13 +429,13 @@ for f in \
   "${TARGET_VIKUNJA_ENV}" "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
   "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" \
-  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
+  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
   "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
   "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}" "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
-  "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
+  "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_PROMPT_LIB_IMG_COMPOSE}" "${TARGET_PROMPT_LIB_IMG_ENV}" "${TARGET_PROMPT_LIB_IMG_SVC}" "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
+  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
   backup_if_exists "${f}"
 done
 
@@ -444,7 +484,6 @@ run install -m 700 "${RESTIC_VIKUNJA_BACKUP_STAGE}" "${TARGET_RESTIC_VIKUNJA_BAC
 run install -m 700 "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${TARGET_RESTIC_INSPIRATION_BACKUP}"
 run install -m 700 "${RESTIC_TWENTY_BACKUP_STAGE}" "${TARGET_RESTIC_TWENTY_BACKUP}"
 run install -m 700 "${RESTIC_GARAGE_BACKUP_STAGE}" "${TARGET_RESTIC_GARAGE_BACKUP}"
-run install -m 700 "${RESTIC_PROMPT_LIB_IMG_BACKUP_STAGE}" "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}"
 run install -m 700 "${RESTIC_IMAGIA_BACKUP_STAGE}" "${TARGET_RESTIC_IMAGIA_BACKUP}"
 run install -m 700 "${RESTIC_SMOKE_ALL_STAGE}" "${TARGET_RESTIC_SMOKE_ALL}"
 run install -m 700 "${RESTIC_SNAPSHOTS_METRICS_STAGE}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}"
@@ -461,8 +500,6 @@ run install -m 644 "${TWENTY_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_TWENTY_RESTIC_B
 run install -m 644 "${TWENTY_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}"
 run install -m 644 "${GARAGE_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_GARAGE_RESTIC_BACKUP_SVC}"
 run install -m 644 "${GARAGE_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}"
-run install -m 644 "${PROMPT_LIB_IMG_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}"
-run install -m 644 "${PROMPT_LIB_IMG_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}"
 run install -m 644 "${IMAGIA_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}"
 run install -m 644 "${IMAGIA_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}"
 
@@ -480,31 +517,9 @@ run install -m 644 "${MIMIFIT_RESOLVER_SRC_STAGE}" "${TARGET_MIMIFIT_RESOLVER_SR
 run install -m 600 "${MIMIFIT_RESOLVER_ENV_STAGE}" "${TARGET_MIMIFIT_RESOLVER_ENV}"
 run install -m 644 "${MIMIFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_MIMIFIT_RESOLVER_SVC}"
 
-run install -m 644 "${PROMPT_LIB_IMG_COMPOSE_STAGE}" "${TARGET_PROMPT_LIB_IMG_COMPOSE}"
-run install -m 600 "${PROMPT_LIB_IMG_ENV_STAGE}" "${TARGET_PROMPT_LIB_IMG_ENV}"
 run install -m 644 "${IMAGIA_COMPOSE_STAGE}" "${TARGET_IMAGIA_COMPOSE}"
 run install -m 600 "${IMAGIA_ENV_STAGE}" "${TARGET_IMAGIA_ENV}"
-run install -m 644 "${PROMPT_LIB_IMG_SERVICE_STAGE}" "${TARGET_PROMPT_LIB_IMG_SVC}"
 run install -m 644 "${IMAGIA_SERVICE_STAGE}" "${TARGET_IMAGIA_SVC}"
-
-# Seed Imagia runtime-local state once, without overwriting future writes.
-if [[ "${DRY_RUN}" -eq 1 ]]; then
-  echo "[DRY-RUN] would seed ${TARGET_IMAGIA_DIR}/.local from ${TARGET_PROMPT_LIB_IMG_DIR}/.local when empty"
-else
-  if [[ -d "${TARGET_PROMPT_LIB_IMG_DIR}/.local" ]] && [[ -z "$(find "${TARGET_IMAGIA_DIR}/.local" -mindepth 1 -maxdepth 1 2>/dev/null | head -n 1)" ]]; then
-    cp -a "${TARGET_PROMPT_LIB_IMG_DIR}/.local/." "${TARGET_IMAGIA_DIR}/.local/"
-  fi
-fi
-
-# Cleanup legacy source/build artifacts now that prompt-lib-img deploys immutable images.
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/Containerfile"
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/package.json"
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/bun.lock"
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/index.html"
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/tsconfig.json"
-unlock_file "${TARGET_PROMPT_LIB_IMG_DIR}/vite.config.ts"
-run rm -rf "${TARGET_PROMPT_LIB_IMG_DIR}/server" "${TARGET_PROMPT_LIB_IMG_DIR}/src" "${TARGET_PROMPT_LIB_IMG_DIR}/assets"
-run rm -f "${TARGET_PROMPT_LIB_IMG_DIR}/Containerfile" "${TARGET_PROMPT_LIB_IMG_DIR}/package.json" "${TARGET_PROMPT_LIB_IMG_DIR}/bun.lock" "${TARGET_PROMPT_LIB_IMG_DIR}/index.html" "${TARGET_PROMPT_LIB_IMG_DIR}/tsconfig.json" "${TARGET_PROMPT_LIB_IMG_DIR}/vite.config.ts"
 
 # S3 backup + migrate scripts
 run install -m 700 "${MEMOS_S3_BACKUP_STAGE}" "${TARGET_MEMOS_S3_BACKUP}"
@@ -532,11 +547,8 @@ lock_file "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" 444
 lock_file "${TARGET_MIMIFIT_RESOLVER_SRC}" 444
 lock_file "${TARGET_MIMIFIT_RESOLVER_ENV}" 444
 lock_file "${TARGET_MIMIFIT_RESOLVER_SVC}" 444
-lock_file "${TARGET_PROMPT_LIB_IMG_COMPOSE}" 444
-lock_file "${TARGET_PROMPT_LIB_IMG_ENV}" 444
 lock_file "${TARGET_IMAGIA_COMPOSE}" 444
 lock_file "${TARGET_IMAGIA_ENV}" 444
-lock_file "${TARGET_PROMPT_LIB_IMG_SVC}" 444
 lock_file "${TARGET_IMAGIA_SVC}" 444
 lock_file "${TARGET_MEMOS_ENV_S3}" 444
 lock_file "${TARGET_TWENTY_COMPOSE}" 444
@@ -554,7 +566,6 @@ lock_file "${TARGET_RESTIC_VIKUNJA_BACKUP}" 444
 lock_file "${TARGET_RESTIC_INSPIRATION_BACKUP}" 444
 lock_file "${TARGET_RESTIC_TWENTY_BACKUP}" 444
 lock_file "${TARGET_RESTIC_GARAGE_BACKUP}" 444
-lock_file "${TARGET_RESTIC_PROMPT_LIB_IMG_BACKUP}" 444
 lock_file "${TARGET_RESTIC_IMAGIA_BACKUP}" 444
 lock_file "${TARGET_RESTIC_SMOKE_ALL}" 444
 lock_file "${TARGET_RESTIC_SNAPSHOTS_METRICS}" 444
@@ -571,8 +582,6 @@ lock_file "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" 444
 lock_file "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" 444
 lock_file "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" 444
 lock_file "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" 444
-lock_file "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_SVC}" 444
-lock_file "${TARGET_PROMPT_LIB_IMG_RESTIC_BACKUP_TMR}" 444
 lock_file "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" 444
 lock_file "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" 444
 
@@ -600,6 +609,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
   echo "[DRY-RUN] would run: podman network exists garage_default || podman network create --ignore garage_default"
   echo "[DRY-RUN] would run: bash /root/apps/garage/garage-bootstrap.sh"
+  cleanup_prompt_lib_img_legacy
   echo "[DRY-RUN] would run: systemctl disable --now memos-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now memos-s3-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now twenty-backup.timer"
@@ -612,7 +622,6 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now inspiration-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now twenty-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now garage-restic-backup.timer"
-  echo "[DRY-RUN] would run: systemctl disable --now prompt-lib-img-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now imagia-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now restic-prune.timer"
   echo "[DRY-RUN] would run: systemctl enable --now restic-snapshots-metrics.timer"
@@ -623,7 +632,6 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl restart mimifit-signed-url-resolver.service"
-  echo "[DRY-RUN] would run: systemctl disable --now prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
 else
   podman network create --ignore memos_default >/dev/null
@@ -635,6 +643,7 @@ else
   echo "[INFO] Waiting for Garage to be ready..."
   sleep 3
   bash /root/apps/garage/garage-bootstrap.sh
+  cleanup_prompt_lib_img_legacy
   systemctl disable --now memos-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now memos-s3-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now twenty-backup.timer >/dev/null 2>&1 || true
@@ -648,7 +657,6 @@ else
   systemctl enable --now inspiration-restic-backup.timer >/dev/null
   systemctl enable --now twenty-restic-backup.timer >/dev/null
   systemctl enable --now garage-restic-backup.timer >/dev/null
-  systemctl disable --now prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
   systemctl enable --now imagia-restic-backup.timer >/dev/null
   systemctl enable --now restic-prune.timer >/dev/null
   systemctl enable --now restic-snapshots-metrics.timer >/dev/null
@@ -658,7 +666,6 @@ else
   systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
   systemctl restart mimifit-signed-url-resolver.service >/dev/null || true
-  systemctl disable --now prompt-lib-img.service >/dev/null 2>&1 || true
   systemctl enable --now imagia.service >/dev/null || true
 fi
 

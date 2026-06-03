@@ -9,7 +9,6 @@
 | vikunja | `vikunja-restic-backup.service` (`vikunja-restic-backup.timer`) | `OnCalendar=*-*-* 02:20:00` (+5m) | `rclone:gdrive_capsule:vikunja` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` |
 | inspiration (canonique) | `inspiration-restic-backup.service` (`inspiration-restic-backup.timer`) | `OnCalendar=*-*-* 02:50:00` (+5m) | `rclone:gdrive_capsule:inspiration` | `restic-prune.timer` `03:30` quotidien + forget local du script inspiration | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` |
 | twenty | `twenty-restic-backup.service` (`twenty-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:twenty` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=twenty` |
-| prompt-lib-img (legacy cleanup terminé) | `prompt-lib-img-restic-backup.service` (`prompt-lib-img-restic-backup.timer`) | timer désactivé après migration Imagia | `rclone:gdrive_capsule:prompt-lib-img` | repo conservé, plus de backup automatique | `just --justfile hosts/poppy/justfile restore-latest-ai app=prompt-lib-img` |
 | imagia (canonique) | `imagia-restic-backup.service` (`imagia-restic-backup.timer`) | `OnCalendar=*-*-* 03:05:00` (+5m) | `rclone:gdrive_capsule:imagia` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` |
 
 ## Notes
@@ -17,7 +16,6 @@
 - `vikunja` peut être restauré sans Garage.
 - `inspiration` est le runtime canonique (`/root/apps/inspiration`, `inspiration.service`) et son timer backup est actif. Les ressources legacy de l’ancien service ont été supprimées le 2026-06-01 après snapshot final `46537052`.
 - `imagia` est le runtime canonique (`/root/apps/imagia`, `imagia.service`). Son timer backup est actif.
-- `prompt-lib-img` est désormais décommissionné côté runtime: `prompt-lib-img.service` et `prompt-lib-img-restic-backup.timer` sont désactivés. Les fichiers déclaratifs, `/root/apps/prompt-lib-img`, le bucket Garage et le repo restic legacy restent conservés pour rollback/restauration manuelle.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
 - Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
 

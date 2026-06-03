@@ -131,32 +131,6 @@ apps:
         - "pg_dump via podman exec twenty-db"
         - "S3 sync via rclone garage_backup remote"
         - "Latest dump overwrites dump-twenty.sql.gz on Drive (single file)"
-    prompt-lib-img:
-      status: "legacy-cleaned-disabled"
-      path: "/root/apps/prompt-lib-img"
-      compose_file: "/root/apps/prompt-lib-img/compose.yml"
-      env_file: "/root/apps/prompt-lib-img/.env"
-      service_unit: "prompt-lib-img.service"
-      exposed_ports:
-        - "3006:3006"
-      public_tailscale_service: "retired"
-      rollback_tailscale_command: "just ts-service-add prompt-lib-img poppy 3006 tag:newmachine"
-      data_paths:
-        - "/root/apps/prompt-lib-img/.local"
-      storage_backend: "garage-s3"
-      storage_bucket: "prompt-lib-img"
-      storage_endpoint: "http://host.containers.internal:3900"
-      backup_scripts:
-        - "/root/apps/restic/prompt-lib-img-restic-backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "prompt-lib-img-restic-backup.timer"
-        service_unit: "prompt-lib-img-restic-backup.service"
-        schedule: "disabled after Imagia cleanup"
-        status: "disabled"
-      backup_destination: "gdrive_capsule:prompt-lib-img"
-      notes:
-        - "Legacy runtime and backup timer disabled after migration to Imagia. Files, local data, bucket and restic repo are retained for manual rollback/restore unless a later purge is explicitly approved."
     imagia:
       status: "canonical"
       path: "/root/apps/imagia"
@@ -202,11 +176,6 @@ restic:
       latest_snapshot: "2026-05-29 08:33:58"
       snapshot_id: "a30837f7"
       status: "canonical-active"
-    - app: "prompt-lib-img"
-      repo: "rclone:gdrive_capsule:prompt-lib-img"
-      latest_snapshot: "2026-05-31 01:42:54"
-      snapshot_id: "04b4fcc1"
-      status: "legacy-rollback-only"
     - app: "imagia"
       repo: "rclone:gdrive_capsule:imagia"
       latest_snapshot: "2026-05-31 17:02:56"
@@ -229,10 +198,6 @@ restic:
     - app: "twenty"
       timer_unit: "twenty-restic-backup.timer"
       schedule: "daily 01:40"
-    - app: "prompt-lib-img"
-      timer_unit: "prompt-lib-img-restic-backup.timer"
-      schedule: "disabled"
-      status: "legacy-cleaned-disabled"
     - app: "imagia"
       timer_unit: "imagia-restic-backup.timer"
       schedule: "daily 03:05"
@@ -243,7 +208,6 @@ restic:
 
 legacy_backup_timers:
   disabled:
-    - "prompt-lib-img-restic-backup.timer"
     - "memos-backup.timer"
     - "memos-s3-backup.timer"
     - "twenty-backup.timer"
