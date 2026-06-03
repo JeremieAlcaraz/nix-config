@@ -595,6 +595,8 @@ fi
 # systemd
 cleanup_legacy_pre_mimifit_resolver
 if [[ "${DRY_RUN}" -eq 1 ]]; then
+  echo "[DRY-RUN] would run: podman network create --ignore memos_default"
+  echo "[DRY-RUN] would run: podman network create --ignore garage_default"
   echo "[DRY-RUN] would run: systemctl daemon-reload"
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
   echo "[DRY-RUN] would run: bash /root/apps/garage/garage-bootstrap.sh"
@@ -625,6 +627,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart prompt-lib-img.service"
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
 else
+  podman network create --ignore memos_default >/dev/null
+  podman network create --ignore garage_default >/dev/null
   systemctl daemon-reload
   systemctl enable --now garage.service >/dev/null || true
   echo "[INFO] Waiting for Garage to be ready..."

@@ -46,6 +46,7 @@ poppy (PBS Debian)
 - Garage est un service standalone accessible via host port `3900`.
 - L'endpoint public canonique pour presigned URLs est `https://host.tailnet.example`.
 - Memos, inspiration et Twenty se connectent a Garage via `host.containers.internal:3900` quand un endpoint interne est necessaire.
+- Les réseaux Podman externes `memos_default` et `garage_default` sont créés idempotemment par `just poppy-apply` avant le démarrage de `memos.service`.
 - Aucun conteneur applicatif ne doit rester sous `nerdctl`.
 
 ## Vérifications minimales
