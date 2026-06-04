@@ -276,59 +276,6 @@ cleanup_legacy_pre_mimifit_resolver() {
   rm -rf "${LEGACY_PRE_MIMIFIT_RESOLVER_DIR}" "${LEGACY_PRE_MIMIFIT_RESOLVER_SVC}"
 }
 
-cleanup_prompt_lib_img_legacy() {
-  if [[ "${DRY_RUN}" -eq 1 ]]; then
-    echo "[DRY-RUN] would purge prompt-lib-img legacy runtime, systemd units, Garage bucket/key and GDrive Restic repo"
-    return 0
-  fi
-
-  echo "[INFO] Purging prompt-lib-img legacy artifacts"
-  systemctl disable --now prompt-lib-img.service >/dev/null 2>&1 || true
-  systemctl disable --now prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
-  podman rm -f prompt-lib-img >/dev/null 2>&1 || true
-
-  # Delete Garage objects/bucket using the legacy env before removing local files.
-  if [[ -f /root/apps/prompt-lib-img/.env ]]; then
-    # shellcheck disable=SC1091
-    set -a; source /root/apps/prompt-lib-img/.env; set +a
-    tmp_rclone="$(mktemp)"
-    cat > "${tmp_rclone}" <<EOF
-[prompt_legacy]
-type = s3
-provider = Other
-access_key_id = ${GARAGE_ACCESS_KEY_ID:-}
-secret_access_key = ${GARAGE_SECRET_ACCESS_KEY:-}
-endpoint = http://127.0.0.1:3900
-acl = private
-EOF
-    if [[ -n "${GARAGE_ACCESS_KEY_ID:-}" && -n "${GARAGE_SECRET_ACCESS_KEY:-}" ]]; then
-      rclone purge --config "${tmp_rclone}" --s3-no-check-bucket prompt_legacy:prompt-lib-img >/dev/null 2>&1 || true
-    fi
-    rm -f "${tmp_rclone}"
-  fi
-
-  podman exec garage /garage bucket delete --yes prompt-lib-img >/dev/null 2>&1 || true
-  podman exec garage /garage key delete --yes prompt-lib-img-app >/dev/null 2>&1 || true
-  rclone purge --drive-use-trash=false gdrive_capsule:prompt-lib-img >/dev/null 2>&1 || true
-
-  for f in \
-    /etc/systemd/system/prompt-lib-img.service \
-    /etc/systemd/system/prompt-lib-img-restic-backup.service \
-    /etc/systemd/system/prompt-lib-img-restic-backup.timer \
-    /root/apps/restic/prompt-lib-img-restic-backup.sh; do
-    unlock_file "${f}"
-    rm -f "${f}"
-  done
-
-  if [[ -d /root/apps/prompt-lib-img ]]; then
-    find /root/apps/prompt-lib-img -type f -exec chattr -i {} + 2>/dev/null || true
-    find /root/apps/prompt-lib-img -type f -exec chmod u+w {} + 2>/dev/null || true
-  fi
-  rm -rf /root/apps/prompt-lib-img
-  systemctl daemon-reload
-  systemctl reset-failed prompt-lib-img.service prompt-lib-img-restic-backup.service prompt-lib-img-restic-backup.timer >/dev/null 2>&1 || true
-}
-
 cleanup_unused_zfs_units() {
   local units=(
     zfs-import-cache.service
@@ -609,7 +556,6 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now garage.service"
   echo "[DRY-RUN] would run: podman network exists garage_default || podman network create --ignore garage_default"
   echo "[DRY-RUN] would run: bash /root/apps/garage/garage-bootstrap.sh"
-  cleanup_prompt_lib_img_legacy
   echo "[DRY-RUN] would run: systemctl disable --now memos-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now memos-s3-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now twenty-backup.timer"
@@ -643,7 +589,6 @@ else
   echo "[INFO] Waiting for Garage to be ready..."
   sleep 3
   bash /root/apps/garage/garage-bootstrap.sh
-  cleanup_prompt_lib_img_legacy
   systemctl disable --now memos-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now memos-s3-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now twenty-backup.timer >/dev/null 2>&1 || true
