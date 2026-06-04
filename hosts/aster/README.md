@@ -76,6 +76,17 @@ Future work is tracked in:
 
 - #222: optionally add pi warm mode.
 
+## OSS Observatory weekly refresh
+
+The GitHub stars enrichment run used by OSS Observatory is refreshed weekly on `aster` with a systemd timer installed from this repo:
+
+```bash
+just aster-github-stars-weekly-install
+just aster-github-stars-weekly-status
+```
+
+This timer only refreshes and resumes the existing run workspace on `aster`. The local OSS Observatory app performs its own delayed sync/import later.
+
 ## Avahi/mDNS
 
 Avahi is currently observed on the CT, but it is not part of the required baseline. Tailscale/MagicDNS is the preferred access path. Avahi can be ignored or removed in a later cleanup task if it remains unused.

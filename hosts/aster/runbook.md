@@ -198,6 +198,52 @@ just aster-task-resume <run-id>
 
 The refresh command runs `enrich:init -- --incremental` inside the run workspace and adds only newly starred repositories to the queue.
 
+## Weekly OSS Observatory refresh
+
+The long enrichment refresh is scheduled on `aster`, not on the local OSS Observatory app machine. This keeps the expensive worker local to `aster`; the local app syncs the completed artifact later.
+
+Dry-run the systemd timer install from `marigold`:
+
+```bash
+just aster-github-stars-weekly-install --dry-run
+```
+
+Install or update the weekly timer:
+
+```bash
+just aster-github-stars-weekly-install
+```
+
+Inspect timer and recent logs:
+
+```bash
+just aster-github-stars-weekly-status
+```
+
+Uninstall if needed:
+
+```bash
+just aster-github-stars-weekly-uninstall
+```
+
+Default cadence:
+
+```txt
+Sun *-*-* 02:00:00 UTC
+```
+
+Default run id:
+
+```txt
+github-stars-20260526-160627
+```
+
+The installed runner uses a lock, skips if the tmux session is already running, refreshes the existing queue incrementally, then resumes the existing run in tmux. Logs live on `aster` at:
+
+```txt
+/var/log/oss-observatory/github-stars-weekly.log
+```
+
 Do not clean a long run automatically. Use this order:
 
 1. `just aster-task-status <run-id>`

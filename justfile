@@ -130,6 +130,15 @@ aster-github-stars-start batch='10':
 aster-github-stars-smoke:
 	./hosts/aster/scripts/pi-task-run.sh start --project ~/tries/2026-03-10-fetch-github-gold-stars --name github-stars-smoke --batch 1 --max-batches 1 --mock --repo-delay-ms 0 --batch-delay-ms 0 --github-min-remaining 0
 
+aster-github-stars-weekly-install *args='':
+	./hosts/aster/scripts/install-github-stars-weekly.sh {{args}}
+
+aster-github-stars-weekly-status:
+	./hosts/aster/scripts/install-github-stars-weekly.sh --status
+
+aster-github-stars-weekly-uninstall *args='':
+	./hosts/aster/scripts/install-github-stars-weekly.sh --uninstall {{args}}
+
 aster-task-list:
 	./hosts/aster/scripts/pi-task-run.sh list
 
