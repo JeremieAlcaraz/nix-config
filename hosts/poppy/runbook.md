@@ -407,7 +407,7 @@ Ressources legacy supprimées:
 
 Registry Gitea:
 - image canonique active: `host.tailnet.example/jeremiealcaraz/imagia:v0.1.9@sha256:553884e29cd9d41f927566a38dc0f5ce59e3d0c96963c4fb2cdff40e9b76750b`;
-- les anciennes images registry `jeremiealcaraz/prompt-lib-img` (`v0.1.0` à `v0.1.6` et `main`) sont conservées comme historique de migration. Elles ne sont plus référencées par le runtime Poppy ni par la configuration déclarative Imagia.
+- les anciennes images registry `jeremiealcaraz/prompt-lib-img` (`v0.1.0` à `v0.1.6` et `main`) ont été purgées après validation de la migration. Elles ne sont plus référencées par le runtime Poppy ni par la configuration déclarative Imagia.
 
 Validation:
 ```bash
