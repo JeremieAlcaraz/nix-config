@@ -43,17 +43,28 @@ in
   # les téléchargements npm pendant l'installation initiale
   # Note: mimosa.webserver.enable est activé dans flake.nix pour la config "mimosa"
 
-  # Keep recent system generations and site store paths available long enough
-  # for visitors with older cached HTML to still resolve hashed Astro assets.
+  # Keep a short rollback window while staying below the 80% root disk alert
+  # on the small 31G volume. Hashed Astro assets are copied to /var/lib with
+  # their own retention in webserver.nix, so Nix generations can be tighter.
   nix.gc = {
     automatic = true;
     dates = "weekly";
-    options = "--delete-older-than 14d";
+    options = "--delete-older-than 7d";
+  };
+
+  # Deduplicate identical files in /nix/store and ask Nix to garbage collect
+  # during builds when free space gets too low. This keeps normal deploys from
+  # pushing the root filesystem back over the alert threshold.
+  nix.optimise = {
+    automatic = true;
+    dates = [ "weekly" ];
   };
 
   # Nix build settings
   nix.settings = {
     sandbox = true;  # Garder la sandbox activée (sécurité)
+    min-free = 1073741824; # 1 GiB: trigger GC before builds exhaust root
+    max-free = 3221225472; # 3 GiB: target after automatic low-space GC
     # Certificats SSL pour toutes les Fixed Output Derivations (FOD)
     # Permet à pnpm.fetchDeps et autres FOD de valider les connexions HTTPS
     ssl-cert-file = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
