@@ -5,7 +5,6 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SECRETS_FILE="${REPO_ROOT}/secrets/poppy.yaml"
 VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 
-VIKUNJA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/vikunja/.env.template"
 INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"
 INSPIRATION_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/inspiration/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
@@ -22,7 +21,6 @@ command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
 command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit 1; }
 [[ -f "${SECRETS_FILE}" ]] || { echo "[ERROR] missing ${SECRETS_FILE}" >&2; exit 1; }
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
-[[ -f "${VIKUNJA_ENV_TPL}" ]] || { echo "[ERROR] missing ${VIKUNJA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${INSPIRATION_RELEASE_ENV}" >&2; exit 1; }
@@ -60,7 +58,6 @@ image_digest() {
 umask 077
 TMP_DIR="$(mktemp -d)"
 TMP_DEC="${TMP_DIR}/poppy.dec.yaml"
-VIKUNJA_ENV_EXPECTED="${TMP_DIR}/vikunja.env"
 INSPIRATION_ENV_EXPECTED="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
@@ -75,8 +72,6 @@ SSH_HOST="$(yq -r '.poppy.ssh_host' "${TMP_DEC}")"
 EXPECTED_ROOT_FOLDER_ID="$(yq -r '.rclone.gdrive_capsule.root_folder_id' "${TMP_DEC}")"
 
 # Generate expected env files exactly like deploy script
-VIKUNJA_JWT_SECRET="$(yq -r '.apps.vikunja.jwt_secret' "${TMP_DEC}")"
-VIKUNJA_PUBLIC_URL="$(yq -r '.apps.vikunja.public_url' "${TMP_DEC}")"
 # Inspiration app selectors.
 GARAGE_BUCKET="$(yq -r '.apps.inspiration.garage_bucket' "${TMP_DEC}")"
 GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id' "${TMP_DEC}")"
@@ -113,13 +108,6 @@ TWENTY_GOOGLE_CLIENT_SECRET="$(yq -r '.apps.twenty.google_client_secret' "${TMP_
 TWENTY_SERVER_URL="$(yq -r '.apps.twenty.server_url' "${TMP_DEC}")"
 TWENTY_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.twenty.storage_access_key_id' "${TMP_DEC}")"
 TWENTY_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.twenty.storage_secret_access_key' "${TMP_DEC}")"
-
-python3 - "${VIKUNJA_ENV_TPL}" "${VIKUNJA_JWT_SECRET}" "${VIKUNJA_PUBLIC_URL}" > "${VIKUNJA_ENV_EXPECTED}" <<'PY'
-import sys
-template = open(sys.argv[1]).read()
-print(template.replace("{{VIKUNJA_JWT_SECRET}}", sys.argv[2]).replace("{{VIKUNJA_PUBLIC_URL}}", sys.argv[3]))
-PY
-
 
 python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${INSPIRATION_IMAGE}" > "${INSPIRATION_ENV_EXPECTED}" <<'PY'
 import sys
@@ -190,9 +178,11 @@ ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo 
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
 ssh "${SSH_HOST}" "podman network exists memos_default && echo '[OK] podman network memos_default exists'"
 ssh "${SSH_HOST}" "podman network exists garage_default && echo '[OK] podman network garage_default exists'"
-ssh "${SSH_HOST}" "systemctl is-enabled vikunja.service >/dev/null && echo '[OK] vikunja.service enabled'"
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration.service >/dev/null && echo '[OK] inspiration.service enabled'"
-ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^vikunja$' && echo '[OK] vikunja podman running' || echo '[WARN] vikunja not in podman'"
+ssh "${SSH_HOST}" "if systemctl list-unit-files vikunja.service vikunja-restic-backup.timer vikunja-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] Vikunja units still installed'; exit 1; else echo '[OK] Vikunja units purged'; fi"
+ssh "${SSH_HOST}" "if podman ps -a --format '{{.Names}}' | grep -q '^vikunja$'; then echo '[ERROR] Vikunja container still exists'; exit 1; else echo '[OK] Vikunja container purged'; fi"
+ssh "${SSH_HOST}" "if [ -e /root/apps/vikunja ]; then echo '[ERROR] /root/apps/vikunja still exists'; exit 1; else echo '[OK] /root/apps/vikunja purged'; fi"
+ssh "${SSH_HOST}" "if rclone lsd gdrive_capsule: | awk '{print \$NF}' | grep -qx vikunja; then echo '[ERROR] gdrive_capsule:vikunja still exists'; exit 1; else echo '[OK] gdrive_capsule:vikunja purged'; fi"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^memos$' && echo '[OK] memos podman running' || echo '[WARN] memos not in podman'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^inspiration-app$' && echo '[OK] inspiration podman running' || echo '[WARN] inspiration not in podman'"
 ssh "${SSH_HOST}" "podman inspect inspiration-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${INSPIRATION_IMAGE_DIGEST}' && echo '[OK] inspiration running image digest matches release.conf'"
@@ -252,15 +242,12 @@ DRIFT=0
 
 DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml|/root/apps/memos/compose.yml"
-  "${REPO_ROOT}/hosts/poppy/apps/vikunja/compose.yml|/root/apps/vikunja/compose.yml"
   "${REPO_ROOT}/hosts/poppy/apps/inspiration/compose.yml|/root/apps/inspiration/compose.yml"
-  "${VIKUNJA_ENV_EXPECTED}|/root/apps/vikunja/.env"
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env"
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env.prod"
   "${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml|/root/apps/garage/compose.yml"
   "${GARAGE_CONFIG_EXPECTED}|/root/apps/garage/garage-prod.toml"
   "${REPO_ROOT}/hosts/poppy/systemd/memos.service|/etc/systemd/system/memos.service"
-  "${REPO_ROOT}/hosts/poppy/systemd/vikunja.service|/etc/systemd/system/vikunja.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration.service|/etc/systemd/system/inspiration.service"
   "${REPO_ROOT}/hosts/poppy/systemd/garage.service|/etc/systemd/system/garage.service"
   "${REPO_ROOT}/hosts/poppy/systemd/memos-s3-backup.service|/etc/systemd/system/memos-s3-backup.service"

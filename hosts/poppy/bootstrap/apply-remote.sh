@@ -15,20 +15,15 @@ CRON_LINE_STAGE="${STAGE_DIR}/cron-line.txt"
 
 MEMOS_BACKUP_STAGE="${STAGE_DIR}/memos-backup.sh"
 MEMOS_UPLOAD_STAGE="${STAGE_DIR}/memos-upload-backups.sh"
-VIKUNJA_BACKUP_STAGE="${STAGE_DIR}/vikunja-backup.sh"
-VIKUNJA_UPLOAD_STAGE="${STAGE_DIR}/vikunja-upload-backups.sh"
 
 MEMOS_BACKUP_SERVICE_STAGE="${STAGE_DIR}/memos-backup.service"
 MEMOS_BACKUP_TIMER_STAGE="${STAGE_DIR}/memos-backup.timer"
 
 MEMOS_COMPOSE_STAGE="${STAGE_DIR}/memos-compose.yml"
-VIKUNJA_COMPOSE_STAGE="${STAGE_DIR}/vikunja-compose.yml"
 INSPIRATION_COMPOSE_STAGE="${STAGE_DIR}/inspiration-compose.yml"
-VIKUNJA_ENV_STAGE="${STAGE_DIR}/vikunja.env"
 INSPIRATION_ENV_STAGE="${STAGE_DIR}/inspiration.env"
 
 MEMOS_SERVICE_STAGE="${STAGE_DIR}/memos.service"
-VIKUNJA_SERVICE_STAGE="${STAGE_DIR}/vikunja.service"
 INSPIRATION_SERVICE_STAGE="${STAGE_DIR}/inspiration.service"
 
 GARAGE_COMPOSE_STAGE="${STAGE_DIR}/garage-compose.yml"
@@ -70,7 +65,6 @@ RESTIC_PRUNE_TMR_STAGE="${STAGE_DIR}/restic-prune.timer"
 RESTIC_RESTORE_STAGE="${STAGE_DIR}/restic-restore.sh"
 RESTIC_RESTORE_STACK_STAGE="${STAGE_DIR}/restic-restore-stack.sh"
 RESTIC_MEMOS_BACKUP_STAGE="${STAGE_DIR}/memos-restic-backup.sh"
-RESTIC_VIKUNJA_BACKUP_STAGE="${STAGE_DIR}/vikunja-restic-backup.sh"
 RESTIC_INSPIRATION_BACKUP_STAGE="${STAGE_DIR}/inspiration-restic-backup.sh"
 RESTIC_TWENTY_BACKUP_STAGE="${STAGE_DIR}/twenty-restic-backup.sh"
 RESTIC_GARAGE_BACKUP_STAGE="${STAGE_DIR}/garage-restic-backup.sh"
@@ -82,8 +76,6 @@ RESTIC_SNAPSHOTS_METRICS_TMR_STAGE="${STAGE_DIR}/restic-snapshots-metrics.timer"
 NODE_EXPORTER_DEFAULT_STAGE="${STAGE_DIR}/prometheus-node-exporter.default"
 MEMOS_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/memos-restic-backup.service"
 MEMOS_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/memos-restic-backup.timer"
-VIKUNJA_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/vikunja-restic-backup.service"
-VIKUNJA_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/vikunja-restic-backup.timer"
 INSPIRATION_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/inspiration-restic-backup.service"
 INSPIRATION_RESTIC_BACKUP_TMR_STAGE="${STAGE_DIR}/inspiration-restic-backup.timer"
 TWENTY_RESTIC_BACKUP_SVC_STAGE="${STAGE_DIR}/twenty-restic-backup.service"
@@ -104,8 +96,6 @@ TARGET_MEMOS_UPLOAD="/root/apps/memos/scripts/upload-backups.sh"
 TARGET_MEMOS_S3_BACKUP="/root/apps/memos/scripts/backup-s3.sh"
 TARGET_MEMOS_ENV_S3="/root/apps/memos/.env.s3"
 TARGET_MEMOS_STORAGE_MIGRATE="/root/apps/memos/scripts/migrate-to-s3.sh"
-TARGET_VIKUNJA_BACKUP="/root/apps/vikunja/scripts/backup.sh"
-TARGET_VIKUNJA_UPLOAD="/root/apps/vikunja/scripts/upload-backups.sh"
 
 TARGET_MEMOS_BACKUP_SERVICE="/etc/systemd/system/memos-backup.service"
 TARGET_MEMOS_BACKUP_TIMER="/etc/systemd/system/memos-backup.timer"
@@ -113,12 +103,10 @@ TARGET_MEMOS_S3_BACKUP_SERVICE="/etc/systemd/system/memos-s3-backup.service"
 TARGET_MEMOS_S3_BACKUP_TIMER="/etc/systemd/system/memos-s3-backup.timer"
 
 TARGET_MEMOS_COMPOSE="/root/apps/memos/compose.yml"
-TARGET_VIKUNJA_COMPOSE="/root/apps/vikunja/compose.yml"
 TARGET_INSPIRATION_DIR="/root/apps/inspiration"
 TARGET_INSPIRATION_COMPOSE="/root/apps/inspiration/compose.yml"
 TARGET_INSPIRATION_ENV="/root/apps/inspiration/.env"
 TARGET_INSPIRATION_ENV_PROD="/root/apps/inspiration/.env.prod"
-TARGET_VIKUNJA_ENV="/root/apps/vikunja/.env"
 
 TARGET_TWENTY_COMPOSE="/root/apps/twenty/compose.yml"
 TARGET_TWENTY_ENV="/root/apps/twenty/.env"
@@ -136,7 +124,6 @@ TARGET_RESTIC_PRUNE_TIMER="/etc/systemd/system/restic-prune.timer"
 TARGET_RESTIC_RESTORE="/root/apps/restic/restic-restore.sh"
 TARGET_RESTIC_RESTORE_STACK="/root/apps/restic/restic-restore-stack.sh"
 TARGET_RESTIC_MEMOS_BACKUP="/root/apps/restic/memos-restic-backup.sh"
-TARGET_RESTIC_VIKUNJA_BACKUP="/root/apps/restic/vikunja-restic-backup.sh"
 TARGET_RESTIC_INSPIRATION_BACKUP="/root/apps/restic/inspiration-restic-backup.sh"
 TARGET_RESTIC_TWENTY_BACKUP="/root/apps/restic/twenty-restic-backup.sh"
 TARGET_RESTIC_GARAGE_BACKUP="/root/apps/restic/garage-restic-backup.sh"
@@ -149,8 +136,6 @@ TARGET_NODE_EXPORTER_DEFAULT="/etc/default/prometheus-node-exporter"
 TARGET_NODE_EXPORTER_TEXTFILE_DIR="/var/lib/prometheus/node-exporter"
 TARGET_MEMOS_RESTIC_BACKUP_SVC="/etc/systemd/system/memos-restic-backup.service"
 TARGET_MEMOS_RESTIC_BACKUP_TMR="/etc/systemd/system/memos-restic-backup.timer"
-TARGET_VIKUNJA_RESTIC_BACKUP_SVC="/etc/systemd/system/vikunja-restic-backup.service"
-TARGET_VIKUNJA_RESTIC_BACKUP_TMR="/etc/systemd/system/vikunja-restic-backup.timer"
 TARGET_INSPIRATION_RESTIC_BACKUP_SVC="/etc/systemd/system/inspiration-restic-backup.service"
 TARGET_INSPIRATION_RESTIC_BACKUP_TMR="/etc/systemd/system/inspiration-restic-backup.timer"
 TARGET_TWENTY_RESTIC_BACKUP_SVC="/etc/systemd/system/twenty-restic-backup.service"
@@ -161,7 +146,6 @@ TARGET_IMAGIA_RESTIC_BACKUP_SVC="/etc/systemd/system/imagia-restic-backup.servic
 TARGET_IMAGIA_RESTIC_BACKUP_TMR="/etc/systemd/system/imagia-restic-backup.timer"
 
 TARGET_MEMOS_SVC="/etc/systemd/system/memos.service"
-TARGET_VIKUNJA_SVC="/etc/systemd/system/vikunja.service"
 TARGET_INSPIRATION_SVC="/etc/systemd/system/inspiration.service"
 
 TARGET_GARAGE_DIR="/root/apps/garage"
@@ -307,14 +291,50 @@ cleanup_unused_zfs_units() {
   systemctl reset-failed systemd-udev-settle.service zfs-import-cache.service >/dev/null 2>&1 || true
 }
 
+cleanup_vikunja() {
+  local paths=(
+    /root/apps/vikunja
+    /root/apps/restic/vikunja-restic-backup.sh
+    /etc/systemd/system/vikunja.service
+    /etc/systemd/system/vikunja-backup.service
+    /etc/systemd/system/vikunja-backup.timer
+    /etc/systemd/system/vikunja-restic-backup.service
+    /etc/systemd/system/vikunja-restic-backup.timer
+    /var/log/vikunja-restic-backup.log
+  )
+
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    echo "[DRY-RUN] would disable --now vikunja.service vikunja-backup.timer vikunja-restic-backup.timer"
+    echo "[DRY-RUN] would remove podman container vikunja"
+    echo "[DRY-RUN] would remove ${paths[*]}"
+    return 0
+  fi
+
+  systemctl disable --now vikunja.service vikunja-backup.timer vikunja-restic-backup.timer >/dev/null 2>&1 || true
+  systemctl reset-failed vikunja.service vikunja-backup.timer vikunja-restic-backup.timer vikunja-backup.service vikunja-restic-backup.service >/dev/null 2>&1 || true
+  podman rm -f vikunja >/dev/null 2>&1 || true
+  for p in "${paths[@]}"; do
+    if [[ -e "${p}" ]]; then
+      if [[ -d "${p}" ]]; then
+        find "${p}" -exec chattr -i {} + 2>/dev/null || true
+        find "${p}" -exec chmod u+w {} + 2>/dev/null || true
+      else
+        chattr -i "${p}" 2>/dev/null || true
+        chmod u+w "${p}" 2>/dev/null || true
+      fi
+      rm -rf "${p}"
+    fi
+  done
+}
+
 # Validate stage files
 for f in \
   "${RCLONE_CONF_STAGE}" "${SYNC_SCRIPT_STAGE}" "${CRON_LINE_STAGE}" \
-  "${MEMOS_BACKUP_STAGE}" "${MEMOS_UPLOAD_STAGE}" "${VIKUNJA_BACKUP_STAGE}" "${VIKUNJA_UPLOAD_STAGE}" \
+  "${MEMOS_BACKUP_STAGE}" "${MEMOS_UPLOAD_STAGE}" \
   "${MEMOS_BACKUP_SERVICE_STAGE}" "${MEMOS_BACKUP_TIMER_STAGE}" \
-  "${MEMOS_COMPOSE_STAGE}" "${VIKUNJA_COMPOSE_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
-  "${VIKUNJA_ENV_STAGE}" "${INSPIRATION_ENV_STAGE}" \
-  "${MEMOS_SERVICE_STAGE}" "${VIKUNJA_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
+  "${MEMOS_COMPOSE_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
+  "${INSPIRATION_ENV_STAGE}" \
+  "${MEMOS_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
@@ -324,8 +344,8 @@ for f in \
   "${TWENTY_BACKUP_STAGE}" "${TWENTY_BACKUP_SVC_STAGE}" "${TWENTY_BACKUP_TMR_STAGE}" \
   "${RESTIC_ENV_STAGE}" "${RESTIC_INIT_STAGE}" \
   "${RESTIC_PRUNE_STAGE}" "${RESTIC_PRUNE_SVC_STAGE}" "${RESTIC_PRUNE_TMR_STAGE}" \
-  "${RESTIC_RESTORE_STAGE}" "${RESTIC_RESTORE_STACK_STAGE}" "${RESTIC_MEMOS_BACKUP_STAGE}" "${RESTIC_VIKUNJA_BACKUP_STAGE}" "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${RESTIC_TWENTY_BACKUP_STAGE}" "${RESTIC_GARAGE_BACKUP_STAGE}" "${RESTIC_IMAGIA_BACKUP_STAGE}" "${RESTIC_SMOKE_ALL_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_SVC_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_TMR_STAGE}" "${NODE_EXPORTER_DEFAULT_STAGE}" \
-  "${MEMOS_RESTIC_BACKUP_SVC_STAGE}" "${MEMOS_RESTIC_BACKUP_TMR_STAGE}" "${VIKUNJA_RESTIC_BACKUP_SVC_STAGE}" "${VIKUNJA_RESTIC_BACKUP_TMR_STAGE}" \
+  "${RESTIC_RESTORE_STAGE}" "${RESTIC_RESTORE_STACK_STAGE}" "${RESTIC_MEMOS_BACKUP_STAGE}" "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${RESTIC_TWENTY_BACKUP_STAGE}" "${RESTIC_GARAGE_BACKUP_STAGE}" "${RESTIC_IMAGIA_BACKUP_STAGE}" "${RESTIC_SMOKE_ALL_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_SVC_STAGE}" "${RESTIC_SNAPSHOTS_METRICS_TMR_STAGE}" "${NODE_EXPORTER_DEFAULT_STAGE}" \
+  "${MEMOS_RESTIC_BACKUP_SVC_STAGE}" "${MEMOS_RESTIC_BACKUP_TMR_STAGE}" \
   "${INSPIRATION_RESTIC_BACKUP_SVC_STAGE}" "${INSPIRATION_RESTIC_BACKUP_TMR_STAGE}" "${TWENTY_RESTIC_BACKUP_SVC_STAGE}" "${TWENTY_RESTIC_BACKUP_TMR_STAGE}" "${GARAGE_RESTIC_BACKUP_SVC_STAGE}" "${GARAGE_RESTIC_BACKUP_TMR_STAGE}" "${IMAGIA_RESTIC_BACKUP_SVC_STAGE}" "${IMAGIA_RESTIC_BACKUP_TMR_STAGE}" ; do
   require_file "${f}"
 done
@@ -348,14 +368,14 @@ TS="$(date +%Y%m%d-%H%M%S)"
 
 # unlock managed immutable files before replacing
 for f in \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
-  "${TARGET_VIKUNJA_ENV}" "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_MEMOS_ENV_S3}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_MEMOS_ENV_S3}" \
   "${TARGET_TWENTY_COMPOSE}" "${TARGET_TWENTY_ENV}" "${TARGET_TWENTY_BACKUP}" \
-  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
+  "${TARGET_MEMOS_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" "${TARGET_RESTIC_ENV}" \
   "${TARGET_RESTIC_PRUNE}" "${TARGET_RESTIC_PRUNE_SERVICE}" "${TARGET_RESTIC_PRUNE_TIMER}" "${TARGET_RESTIC_RESTORE}" "${TARGET_RESTIC_RESTORE_STACK}" \
-  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
-  "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
+  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
+  "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" \
   "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}" "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
@@ -368,16 +388,16 @@ done
 for f in \
   "${TARGET_RCLONE_CONF}" "${TARGET_SYNC_SCRIPT}" \
   "${TARGET_MEMOS_BACKUP}" "${TARGET_MEMOS_UPLOAD}" "${TARGET_MEMOS_S3_BACKUP}" "${TARGET_MEMOS_ENV_S3}" "${TARGET_MEMOS_STORAGE_MIGRATE}" \
-  "${TARGET_VIKUNJA_BACKUP}" "${TARGET_VIKUNJA_UPLOAD}" \
+  \
   \
   "${TARGET_MEMOS_BACKUP_SERVICE}" "${TARGET_MEMOS_BACKUP_TIMER}" \
   "${TARGET_MEMOS_S3_BACKUP_SERVICE}" "${TARGET_MEMOS_S3_BACKUP_TIMER}" \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_VIKUNJA_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
-  "${TARGET_VIKUNJA_ENV}" "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
-  "${TARGET_MEMOS_SVC}" "${TARGET_VIKUNJA_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
+  "${TARGET_MEMOS_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" \
-  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_VIKUNJA_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
-  "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" \
+  "${TARGET_RESTIC_MEMOS_BACKUP}" "${TARGET_RESTIC_INSPIRATION_BACKUP}" "${TARGET_RESTIC_TWENTY_BACKUP}" "${TARGET_RESTIC_GARAGE_BACKUP}" "${TARGET_RESTIC_IMAGIA_BACKUP}" "${TARGET_RESTIC_SMOKE_ALL}" "${TARGET_RESTIC_SNAPSHOTS_METRICS}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_SVC}" "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" "${TARGET_NODE_EXPORTER_DEFAULT}" \
+  "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" \
   "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}" "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" "${TARGET_TWENTY_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
@@ -392,16 +412,12 @@ run install -m 700 "${SYNC_SCRIPT_STAGE}" "${TARGET_SYNC_SCRIPT}"
 
 run install -m 700 "${MEMOS_BACKUP_STAGE}" "${TARGET_MEMOS_BACKUP}"
 run install -m 700 "${MEMOS_UPLOAD_STAGE}" "${TARGET_MEMOS_UPLOAD}"
-run install -m 700 "${VIKUNJA_BACKUP_STAGE}" "${TARGET_VIKUNJA_BACKUP}"
-run install -m 700 "${VIKUNJA_UPLOAD_STAGE}" "${TARGET_VIKUNJA_UPLOAD}"
 
 run install -m 644 "${MEMOS_BACKUP_SERVICE_STAGE}" "${TARGET_MEMOS_BACKUP_SERVICE}"
 run install -m 644 "${MEMOS_BACKUP_TIMER_STAGE}" "${TARGET_MEMOS_BACKUP_TIMER}"
 
 run install -m 644 "${MEMOS_COMPOSE_STAGE}" "${TARGET_MEMOS_COMPOSE}"
-run install -m 644 "${VIKUNJA_COMPOSE_STAGE}" "${TARGET_VIKUNJA_COMPOSE}"
 run install -m 644 "${INSPIRATION_COMPOSE_STAGE}" "${TARGET_INSPIRATION_COMPOSE}"
-run install -m 600 "${VIKUNJA_ENV_STAGE}" "${TARGET_VIKUNJA_ENV}"
 run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV}"
 run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV_PROD}"
 run install -m 600 "${MEMOS_ENV_S3_STAGE}" "${TARGET_MEMOS_ENV_S3}"
@@ -409,7 +425,6 @@ run install -m 600 "${MEMOS_ENV_S3_STAGE}" "${TARGET_MEMOS_ENV_S3}"
 run install -m 644 "${TWENTY_COMPOSE_STAGE}" "${TARGET_TWENTY_COMPOSE}"
 
 run install -m 644 "${MEMOS_SERVICE_STAGE}" "${TARGET_MEMOS_SVC}"
-run install -m 644 "${VIKUNJA_SERVICE_STAGE}" "${TARGET_VIKUNJA_SVC}"
 run install -m 644 "${INSPIRATION_SERVICE_STAGE}" "${TARGET_INSPIRATION_SVC}"
 run install -m 644 "${TWENTY_SVC_STAGE}" "${TARGET_TWENTY_SVC}"
 
@@ -427,7 +442,6 @@ run install -m 644 "${RESTIC_PRUNE_TMR_STAGE}" "${TARGET_RESTIC_PRUNE_TIMER}"
 run install -m 700 "${RESTIC_RESTORE_STAGE}" "${TARGET_RESTIC_RESTORE}"
 run install -m 700 "${RESTIC_RESTORE_STACK_STAGE}" "${TARGET_RESTIC_RESTORE_STACK}"
 run install -m 700 "${RESTIC_MEMOS_BACKUP_STAGE}" "${TARGET_RESTIC_MEMOS_BACKUP}"
-run install -m 700 "${RESTIC_VIKUNJA_BACKUP_STAGE}" "${TARGET_RESTIC_VIKUNJA_BACKUP}"
 run install -m 700 "${RESTIC_INSPIRATION_BACKUP_STAGE}" "${TARGET_RESTIC_INSPIRATION_BACKUP}"
 run install -m 700 "${RESTIC_TWENTY_BACKUP_STAGE}" "${TARGET_RESTIC_TWENTY_BACKUP}"
 run install -m 700 "${RESTIC_GARAGE_BACKUP_STAGE}" "${TARGET_RESTIC_GARAGE_BACKUP}"
@@ -439,8 +453,6 @@ run install -m 644 "${RESTIC_SNAPSHOTS_METRICS_TMR_STAGE}" "${TARGET_RESTIC_SNAP
 run install -m 644 "${NODE_EXPORTER_DEFAULT_STAGE}" "${TARGET_NODE_EXPORTER_DEFAULT}"
 run install -m 644 "${MEMOS_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_MEMOS_RESTIC_BACKUP_SVC}"
 run install -m 644 "${MEMOS_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_MEMOS_RESTIC_BACKUP_TMR}"
-run install -m 644 "${VIKUNJA_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}"
-run install -m 644 "${VIKUNJA_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}"
 run install -m 644 "${INSPIRATION_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}"
 run install -m 644 "${INSPIRATION_RESTIC_BACKUP_TMR_STAGE}" "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}"
 run install -m 644 "${TWENTY_RESTIC_BACKUP_SVC_STAGE}" "${TARGET_TWENTY_RESTIC_BACKUP_SVC}"
@@ -478,13 +490,10 @@ run install -m 644 "${MEMOS_S3_BACKUP_TMR_STAGE}" "${TARGET_MEMOS_S3_BACKUP_TIME
 
 # lock critical files
 lock_file "${TARGET_MEMOS_COMPOSE}" 444
-lock_file "${TARGET_VIKUNJA_COMPOSE}" 444
 lock_file "${TARGET_INSPIRATION_COMPOSE}" 444
-lock_file "${TARGET_VIKUNJA_ENV}" 444
 lock_file "${TARGET_INSPIRATION_ENV}" 444
 lock_file "${TARGET_INSPIRATION_ENV_PROD}" 444
 lock_file "${TARGET_MEMOS_SVC}" 444
-lock_file "${TARGET_VIKUNJA_SVC}" 444
 lock_file "${TARGET_INSPIRATION_SVC}" 444
 lock_file "${TARGET_GARAGE_COMPOSE}" 444
 lock_file "${TARGET_GARAGE_CONFIG}" 444
@@ -509,7 +518,6 @@ lock_file "${TARGET_RESTIC_PRUNE_TIMER}" 444
 lock_file "${TARGET_RESTIC_RESTORE}" 444
 lock_file "${TARGET_RESTIC_RESTORE_STACK}" 444
 lock_file "${TARGET_RESTIC_MEMOS_BACKUP}" 444
-lock_file "${TARGET_RESTIC_VIKUNJA_BACKUP}" 444
 lock_file "${TARGET_RESTIC_INSPIRATION_BACKUP}" 444
 lock_file "${TARGET_RESTIC_TWENTY_BACKUP}" 444
 lock_file "${TARGET_RESTIC_GARAGE_BACKUP}" 444
@@ -521,8 +529,6 @@ lock_file "${TARGET_RESTIC_SNAPSHOTS_METRICS_TMR}" 444
 lock_file "${TARGET_NODE_EXPORTER_DEFAULT}" 444
 lock_file "${TARGET_MEMOS_RESTIC_BACKUP_SVC}" 444
 lock_file "${TARGET_MEMOS_RESTIC_BACKUP_TMR}" 444
-lock_file "${TARGET_VIKUNJA_RESTIC_BACKUP_SVC}" 444
-lock_file "${TARGET_VIKUNJA_RESTIC_BACKUP_TMR}" 444
 lock_file "${TARGET_INSPIRATION_RESTIC_BACKUP_SVC}" 444
 lock_file "${TARGET_INSPIRATION_RESTIC_BACKUP_TMR}" 444
 lock_file "${TARGET_TWENTY_RESTIC_BACKUP_SVC}" 444
@@ -550,6 +556,7 @@ fi
 
 # systemd
 cleanup_legacy_pre_mimifit_resolver
+cleanup_vikunja
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: podman network create --ignore memos_default"
   echo "[DRY-RUN] would run: systemctl daemon-reload"
@@ -559,12 +566,10 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl disable --now memos-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now memos-s3-backup.timer"
   echo "[DRY-RUN] would run: systemctl disable --now twenty-backup.timer"
-  echo "[DRY-RUN] would run: systemctl disable --now vikunja-backup.timer"
-  echo "[DRY-RUN] would run: systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer vikunja-backup.timer"
+  echo "[DRY-RUN] would run: systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer"
   cleanup_unused_zfs_units
   echo "[DRY-RUN] would run: systemctl enable --now twenty.service"
   echo "[DRY-RUN] would run: systemctl enable --now memos-restic-backup.timer"
-  echo "[DRY-RUN] would run: systemctl enable --now vikunja-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now inspiration-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now twenty-restic-backup.timer"
   echo "[DRY-RUN] would run: systemctl enable --now garage-restic-backup.timer"
@@ -573,7 +578,6 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now restic-snapshots-metrics.timer"
   echo "[DRY-RUN] would run: systemctl restart prometheus-node-exporter"
   echo "[DRY-RUN] would run: systemctl enable --now memos.service"
-  echo "[DRY-RUN] would run: systemctl enable --now vikunja.service"
   echo "[DRY-RUN] would run: systemctl enable --now inspiration.service"
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
@@ -592,13 +596,11 @@ else
   systemctl disable --now memos-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now memos-s3-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now twenty-backup.timer >/dev/null 2>&1 || true
-  systemctl disable --now vikunja-backup.timer >/dev/null 2>&1 || true
-  systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer vikunja-backup.timer >/dev/null 2>&1 || true
+  systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer >/dev/null 2>&1 || true
   cleanup_unused_zfs_units
   systemctl enable --now memos.service >/dev/null || true
   systemctl enable --now twenty.service >/dev/null || true
   systemctl enable --now memos-restic-backup.timer >/dev/null
-  systemctl enable --now vikunja-restic-backup.timer >/dev/null
   systemctl enable --now inspiration-restic-backup.timer >/dev/null
   systemctl enable --now twenty-restic-backup.timer >/dev/null
   systemctl enable --now garage-restic-backup.timer >/dev/null
@@ -606,7 +608,6 @@ else
   systemctl enable --now restic-prune.timer >/dev/null
   systemctl enable --now restic-snapshots-metrics.timer >/dev/null
   systemctl restart "${NODE_EXPORTER_SERVICE}" >/dev/null
-  systemctl enable --now vikunja.service >/dev/null || true
   systemctl enable --now inspiration.service >/dev/null || true
   systemctl restart inspiration.service >/dev/null || true
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true

@@ -96,7 +96,7 @@ if (( backup_alerts_count > 0 )); then
 fi
 
 # Services backup/prune failed.
-failed_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|imagia-restic-backup.service|memos-restic-backup.service|vikunja-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'
+failed_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|imagia-restic-backup.service|memos-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'
 failed_json="$(query_vm "${failed_query}")"
 failed_count="$(jq '[.data.result[]? | select(.value[1] | tonumber > 0.5)] | length' <<<"${failed_json}")"
 
@@ -111,7 +111,7 @@ failed_count="$(jq '[.data.result[]? | select(.value[1] | tonumber > 0.5)] | len
 } >> "${REPORT_FILE}"
 
 # Timers actifs.
-timer_active_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'
+timer_active_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|memos-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'
 timer_active_json="$(query_vm "${timer_active_query}")"
 
 {
@@ -125,7 +125,7 @@ timer_active_json="$(query_vm "${timer_active_query}")"
 } >> "${REPORT_FILE}"
 
 # Dernier déclenchement des timers.
-timer_last_query='time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|memos-restic-backup.timer|vikunja-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer"}'
+timer_last_query='time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|memos-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer"}'
 timer_last_json="$(query_vm "${timer_last_query}")"
 
 {
@@ -139,8 +139,8 @@ timer_last_json="$(query_vm "${timer_last_query}")"
 } >> "${REPORT_FILE}"
 
 # Santé des repos Restic Poppy, y compris les repos de migration inspiration et imagia.
-restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|imagia|memos|vikunja|inspiration"}')"
-restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|imagia|memos|vikunja|inspiration"}')"
+restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|imagia|memos|inspiration"}')"
+restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|imagia|memos|inspiration"}')"
 {
   echo "Snapshots Restic Poppy"
   jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_count_json}" \

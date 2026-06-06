@@ -21,7 +21,6 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
-| `poppy` | Vikunja | `restic` | quotidien `02:20` | `rclone:gdrive_capsule:vikunja` | 7 daily | 7 daily | OK, 7 snapshots | legacy reset-failed via apply |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | 8 repos Poppy exposés | ajouté | alerte si >8 snapshots |
@@ -89,7 +88,6 @@ Configuration actuelle :
 | `twenty` | `twenty-restic-backup.service` | `01:40` | `rclone:gdrive_capsule:twenty` | volumes Twenty |
 | `imagia` canonique | `imagia-restic-backup.service` | `03:05` | `rclone:gdrive_capsule:imagia` | `/root/apps/imagia/.local` |
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
-| `vikunja` | `vikunja-restic-backup.service` | `02:20` | `rclone:gdrive_capsule:vikunja` | `/root/apps/vikunja/data` |
 | `inspiration` canonique | `inspiration-restic-backup.service` | `02:50` | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
 
 Prune central :
@@ -113,10 +111,8 @@ Mesures audit initial :
 - Disque root `poppy` : **43%** utilisé, 489G libres.
 - `garage` : 7 snapshots, dernier `2026-05-23T01:21:34+02:00`.
 - `memos` : 7 snapshots, dernier `2026-05-23T02:01:34+02:00`.
-- `vikunja` : 7 snapshots, dernier `2026-05-23T02:20:34+02:00`.
 - `twenty` : **47 snapshots**, dernier `2026-05-23T01:44:14+02:00`.
 - Journal prune : `twenty prune failed`.
-- Unité legacy cassée visible : `vikunja-backup.timer` `not-found failed`.
 
 Correction `twenty` du 2026-05-26 :
 
@@ -126,7 +122,6 @@ Correction `twenty` du 2026-05-26 :
 
 Correction prune central / legacy du 2026-05-26 :
 
-- Le déploiement Poppy exécute désormais un `systemctl reset-failed` idempotent sur les timers legacy désactivés (`memos-backup`, `memos-s3-backup`, `twenty-backup`, `vikunja-backup`).
 
 Risque restant :
 

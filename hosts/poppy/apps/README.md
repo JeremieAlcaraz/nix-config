@@ -6,7 +6,6 @@
 poppy (PBS Debian)
 ├── garage (podman S3 service)     :3900
 ├── memos (podman-compose)          :5230
-├── vikunja (podman-compose)        :3080
 ├── inspiration (podman-compose)      :3007
 ├── twenty (podman-compose)         :3000
 └── mimifit-signed-url-resolver     :8787
@@ -35,7 +34,6 @@ poppy (PBS Debian)
 | App | Url HTTPS | Local port | Storage | Backup timer |
 |-----|-----------|------------|---------|--------------|
 | memos | https://host.tailnet.example | 5230 | Garage S3 | 05h30 |
-| vikunja | https://host.tailnet.example | 3080 | PostgreSQL | 04h30 |
 | inspiration | https://host.tailnet.example | 3007 | Garage S3 | 02h50 |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |

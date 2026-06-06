@@ -9,7 +9,6 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 | App | Port | Volume données |
 |---|---|---|
 | memos | 5230 | `/root/apps/memos/data` |
-| vikunja | 3456 | `/root/apps/vikunja/data/files` |
 | inspiration | 3007 | `/root/apps/inspiration/` |
 | imagia | 3008 | `/root/apps/imagia/.local` |
 
@@ -18,7 +17,6 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 - Backup PBS : datastore `capsule` → sync quotidien vers Google Drive (`gdrive_capsule`)
 - Stockage actuel : `/backup-disk` sur root `ext4`; aucun pool ZFS attendu
 - Monitoring : `prometheus-node-exporter` (`:9100`) scraped depuis `myosotis`
-- Runtime : `podman` / `podman-compose` (memos, vikunja, inspiration, imagia)
 
 ---
 
@@ -32,17 +30,14 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 ~/infra/hosts/poppy/
 ├── apps/                      # compose.yml, .env.template, Dockerfile
 │   ├── memos/
-│   ├── vikunja/
 │   ├── inspiration/
 │   └── imagia/
 ├── scripts/                  # scripts backup (backup, upload)
 │   ├── memos-backup.sh
 │   ├── memos-upload-backups.sh
-│   ├── vikunja-backup.sh
-│   └── vikunja-upload-backups.sh
 ├── systemd/                   # units systemd (app + backup timers)
 │   ├── memos.service
-│   ├── vikunja.service
+│   ├──
 │   ├── memos-backup.service
 │   └── memos-backup.timer
 ├── bootstrap/
@@ -107,19 +102,16 @@ just poppy-check      # vérifier l'état
 ```bash
 # Logs backup
 journalctl -u memos-backup.service -n 20 --no-pager
-journalctl -u vikunja-backup.service -n 20 --no-pager
 journalctl -u inspiration-restic-backup.service -n 20 --no-pager
 
 # Logs app
 podman logs memos
-podman logs vikunja
 
 # Status services
-systemctl status memos.service vikunja.service memos-backup.timer
+systemctl status memos.service memos-backup.timer
 
 # Drive backup
 rclone lsf gdrive_capsule:memos
-rclone lsf gdrive_capsule:vikunja
 restic snapshots --repo rclone:gdrive_capsule:inspiration
 
 # Deploy staging
@@ -138,7 +130,6 @@ chmod u+w /root/<file>
 - Tailscale DNS : `host.tailnet.example`
 - PBS UI : https://host.tailnet.example:8007
 - Memos : http://host.tailnet.example:5230
-- Vikunja : http://host.tailnet.example:3456
 - Inspiration : http://host.tailnet.example:3007
 - Inspiration Tailscale VIP : https://host.tailnet.example/
 - Prompt-lib-img (legacy rollback-only) : http://host.tailnet.example:3006

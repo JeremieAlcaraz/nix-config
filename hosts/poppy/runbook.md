@@ -84,9 +84,9 @@ Criteres OK:
 ### 4. Services applicatifs et Tailscale
 
 ```bash
-ssh poppy 'systemctl is-active garage.service memos.service vikunja.service inspiration.service imagia.service twenty.service mimifit-signed-url-resolver.service'
+ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service mimifit-signed-url-resolver.service'
 ssh poppy 'tailscale serve status --json | jq -r '\'' .Services | keys[]'\'''
-for svc in memos vikunja twenty inspiration imagia; do
+for svc in memos twenty inspiration imagia; do
   curl -m 12 -fsS -I "https://${svc}host.tailnet.example/" | head -1
 done
 curl -m 12 -fsS https://host.tailnet.example/health
@@ -95,7 +95,7 @@ curl -m 12 -sS -I https://host.tailnet.example/ | head -5
 
 Criteres OK:
 - units actives;
-- services Tailscale presents (`svc:memos`, `svc:vikunja`, `svc:twenty`, `svc:inspiration`, `svc:imagia`, `svc:mimifit-resolver`, `svc:s3`);
+- services Tailscale presents (`svc:memos`, `svc:twenty`, `svc:inspiration`, `svc:imagia`, `svc:mimifit-resolver`, `svc:s3`);
 - URLs applicatives en HTTP 200/30x;
 - health MimiFit resolver retourne `{"ok":true}`;
 - `https://host.tailnet.example/` retourne HTTP 403 Garage attendu sans credentials.
@@ -212,8 +212,6 @@ Scripts versionnes dans ce depot (et deployes via `just poppy-apply`):
 - `hosts/poppy/scripts/memos-backup-s3.sh` -> `/root/apps/memos/scripts/backup-s3.sh`
 - `hosts/poppy/systemd/memos-backup.service` -> `/etc/systemd/system/memos-backup.service`
 - `hosts/poppy/systemd/memos-backup.timer` -> `/etc/systemd/system/memos-backup.timer`
-- `hosts/poppy/scripts/vikunja-backup.sh` -> `/root/apps/vikunja/scripts/backup.sh`
-- `hosts/poppy/scripts/vikunja-upload-backups.sh` -> `/root/apps/vikunja/scripts/upload-backups.sh`
 - `hosts/poppy/scripts/garage-bootstrap.sh` -> `/root/apps/garage/garage-bootstrap.sh`
 - `hosts/poppy/scripts/memos-storage-init.sh` -> `/root/apps/garage/memos-storage-init.sh` (S3 config API)
 - `hosts/poppy/scripts/memos-storage-migrate.sh` -> `/root/apps/memos/scripts/migrate-to-s3.sh` (migration DB->S3)
@@ -336,7 +334,7 @@ systemctl status twenty-backup.timer
 ### Restoration
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
-- `just restore-stack app=<memos|inspiration|twenty|vikunja|imagia>` (recommande)
+- `just restore-stack app=<memos|inspiration|twenty|imagia>` (recommande)
 - `just restore-latest-ai app=imagia` (metadata/local state uniquement)
 
 Validation non destructive :
@@ -355,13 +353,12 @@ Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
 - apps S3-dependantes (`memos`, `inspiration`, `twenty`) => restaurer Garage d'abord.
-- `vikunja`, `imagia` => restore app-only metadata/local state.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja inspiration imagia twenty; do
+for repo in memos inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
@@ -501,10 +498,7 @@ done
 ## Migration restic-only (audit T01 — 2026-04-16)
 
 Etat courant:
-- Repos canoniques actifs: `gdrive_capsule:garage`, `gdrive_capsule:memos`, `gdrive_capsule:vikunja`, `gdrive_capsule:inspiration`, `gdrive_capsule:imagia`, `gdrive_capsule:twenty`.
-- Timers restic actifs: `garage-restic-backup.timer`, `memos-restic-backup.timer`, `vikunja-restic-backup.timer`, `inspiration-restic-backup.timer`, `imagia-restic-backup.timer`, `twenty-restic-backup.timer`, `restic-prune.timer`, `restic-snapshots-metrics.timer`.
 - Timers legacy désactivés: `memos-backup.timer`, `memos-s3-backup.timer`, `twenty-backup.timer`.
-- `vikunja-backup.timer` legacy: absent/cassé (`not-found`).
 - Restore E2E validé sur les apps critiques et stratégie `garage-first` documentée pour les apps S3.
 
 Vérification rapide:

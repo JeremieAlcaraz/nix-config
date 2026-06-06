@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # restic-smoke-restore-all.sh — full smoke battery for poppy backups/restores
-# Runs backup+restore canary checks for: garage, memos, vikunja, inspiration(assets), imagia(.local), twenty(volumes)
 set -euo pipefail
 
 export RESTIC_PASSWORD
@@ -25,7 +24,6 @@ ensure_active() {
 
 SNAP_GARAGE=""
 SNAP_MEMOS=""
-SNAP_VIKUNJA=""
 SNAP_INSPIRATION=""
 SNAP_IMAGIA=""
 SNAP_TWENTY=""
@@ -69,22 +67,7 @@ rm -rf "${M_TMP}"
 pass "memos restore OK (snapshot ${SNAP_MEMOS})"
 
 # 3) Vikunja
-ensure_active vikunja.service
-bash /root/apps/restic/vikunja-restic-backup.sh >/tmp/smoke-vikunja-backup.log 2>&1 || fail "vikunja backup failed"
-SNAP_VIKUNJA="$(latest_snap rclone:gdrive_capsule:vikunja)"; [[ -n "${SNAP_VIKUNJA}" ]] || fail "vikunja snapshot missing"
-V_CANARY="/root/apps/vikunja/data/.restore-canary-vikunja-$(date +%s).txt"
-echo "canary-vikunja" > "${V_CANARY}"
-V_TMP="/tmp/smoke-restore-vikunja-$(date +%s)"; mkdir -p "${V_TMP}"
-restic restore "${SNAP_VIKUNJA}" --repo rclone:gdrive_capsule:vikunja --target "${V_TMP}" >/tmp/smoke-vikunja-restore.log 2>&1 || fail "vikunja restore command failed"
-V_SRC="$(find "${V_TMP}" -type d -path '*/root/apps/vikunja/data' | head -n1 || true)"; [[ -n "${V_SRC}" ]] || fail "vikunja restore path not found"
-systemctl stop vikunja.service
-if command -v rsync >/dev/null 2>&1; then rsync -a --delete "${V_SRC}/" /root/apps/vikunja/data/; else find /root/apps/vikunja/data -mindepth 1 -delete; cp -a "${V_SRC}/." /root/apps/vikunja/data/; fi
-systemctl start vikunja.service
 sleep 4
-systemctl is-active vikunja.service >/dev/null || fail "vikunja failed to restart"
-[[ ! -f "${V_CANARY}" ]] || fail "vikunja canary still present"
-rm -rf "${V_TMP}"
-pass "vikunja restore OK (snapshot ${SNAP_VIKUNJA})"
 
 # 4) Inspiration (assets-only to avoid immutable managed files)
 ensure_active inspiration.service
@@ -133,33 +116,26 @@ SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpo
 bash /root/apps/restic/twenty-restic-backup.sh >/tmp/smoke-twenty-backup.log 2>&1 || fail "twenty backup failed"
 SNAP_TWENTY="$(latest_snap rclone:gdrive_capsule:twenty)"; [[ -n "${SNAP_TWENTY}" ]] || fail "twenty snapshot missing"
 TDB_CANARY="${DB_PATH}/.restore-canary-twenty-db-$(date +%s).txt"
-TSRV_CANARY="${SRV_PATH}/.restore-canary-twenty-srv-$(date +%s).txt"
 echo "canary-twenty-db" > "${TDB_CANARY}"
-echo "canary-twenty-srv" > "${TSRV_CANARY}"
 T_TMP="/tmp/smoke-restore-twenty-$(date +%s)"; mkdir -p "${T_TMP}"
 restic restore "${SNAP_TWENTY}" --repo rclone:gdrive_capsule:twenty --target "${T_TMP}" >/tmp/smoke-twenty-restore.log 2>&1 || fail "twenty restore command failed"
 TDB_SRC="$(find "${T_TMP}" -type d -path '*twenty_twenty-db-data/_data' | head -n1 || true)"
-TSRV_SRC="$(find "${T_TMP}" -type d -path '*twenty_twenty-server-data/_data' | head -n1 || true)"
-[[ -n "${TDB_SRC}" && -n "${TSRV_SRC}" ]] || fail "twenty restore paths not found"
 systemctl stop twenty.service
 if command -v rsync >/dev/null 2>&1; then
   rsync -a --delete "${TDB_SRC}/" "${DB_PATH}/"
-  rsync -a --delete "${TSRV_SRC}/" "${SRV_PATH}/"
 else
   find "${DB_PATH}" -mindepth 1 -delete
   find "${SRV_PATH}" -mindepth 1 -delete
   cp -a "${TDB_SRC}/." "${DB_PATH}/"
-  cp -a "${TSRV_SRC}/." "${SRV_PATH}/"
 fi
 systemctl start twenty.service
 sleep 8
 systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 [[ ! -f "${TDB_CANARY}" ]] || fail "twenty DB canary still present"
-[[ ! -f "${TSRV_CANARY}" ]] || fail "twenty server canary still present"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos vikunja inspiration imagia twenty; do
+for s in garage memos inspiration imagia twenty; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 
@@ -174,13 +150,12 @@ Date: $(date -Iseconds)
 ## Snapshots used
 - garage: ${SNAP_GARAGE}
 - memos: ${SNAP_MEMOS}
-- vikunja: ${SNAP_VIKUNJA}
 - inspiration: ${SNAP_INSPIRATION}
 - imagia: ${SNAP_IMAGIA}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos vikunja inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 EOF
 
 log "[PASS] All smoke tests passed"

@@ -58,27 +58,6 @@ apps:
         service_unit: "memos-backup.service"
         schedule: "daily 05:30"
       backup_destination: "gdrive_capsule:memos"
-    vikunja:
-      path: "/root/apps/vikunja"
-      compose_file: "/root/apps/vikunja/compose.yml"
-      env_file: "/root/apps/vikunja/.env"
-      exposed_ports:
-        - "3456:3456"
-      data_paths:
-        - "/root/apps/vikunja/config"
-        - "/root/apps/vikunja/data/files"
-      backup_paths:
-        - "/root/apps/vikunja/backups"
-      backup_scripts:
-        - "/root/apps/vikunja/scripts/backup.sh"
-        - "/root/apps/vikunja/scripts/upload-backups.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "vikunja-backup.timer"
-        service_unit: "vikunja-backup.service"
-        schedule: "BROKEN (unit not found as of 2026-04-16)"
-      backup_destination: "gdrive_capsule:vikunja"
-      backup_status: "degraded"
     inspiration:
       path: "/root/apps/inspiration"
       compose_file: "/root/apps/inspiration/compose.yml"
@@ -167,10 +146,6 @@ restic:
       repo: "rclone:gdrive_capsule:memos"
       latest_snapshot: "2026-04-16 21:03:01"
       snapshot_id: "44db99c5"
-    - app: "vikunja"
-      repo: "rclone:gdrive_capsule:vikunja"
-      latest_snapshot: "2026-04-16 21:03:50"
-      snapshot_id: "ed600a1d"
     - app: "inspiration"
       repo: "rclone:gdrive_capsule:inspiration"
       latest_snapshot: "2026-05-29 08:33:58"
@@ -189,9 +164,6 @@ restic:
     - app: "memos"
       timer_unit: "memos-restic-backup.timer"
       schedule: "daily 02:00"
-    - app: "vikunja"
-      timer_unit: "vikunja-restic-backup.timer"
-      schedule: "daily 02:20"
     - app: "inspiration"
       timer_unit: "inspiration-restic-backup.timer"
       schedule: "daily 02:50"
@@ -211,11 +183,9 @@ legacy_backup_timers:
     - "memos-backup.timer"
     - "memos-s3-backup.timer"
     - "twenty-backup.timer"
-  absent_or_broken:
-    - "vikunja-backup.timer"
 
 drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|vikunja|inspiration|twenty), restic-only"
+  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia), restic-only"
   status: "canonical repos active; legacy duplicate repos removed from operational checks"
 
 backup_scripts_detected:
@@ -223,10 +193,7 @@ backup_scripts_detected:
   - "/root/apps/memos/scripts/backup.sh"
   - "/root/apps/memos/scripts/upload-backups.sh"
   - "/root/apps/memos/scripts/backup-s3.sh"
-  - "/root/apps/vikunja/scripts/backup.sh"
-  - "/root/apps/vikunja/scripts/upload-backups.sh"
   - "/root/apps/twenty/scripts/backup.sh"
   - "/root/apps/restic/memos-restic-backup.sh"
-  - "/root/apps/restic/vikunja-restic-backup.sh"
   - "/root/apps/restic/inspiration-restic-backup.sh"
   - "/root/apps/restic/twenty-restic-backup.sh"

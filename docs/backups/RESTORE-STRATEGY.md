@@ -20,7 +20,6 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `whitelily` | n8n DB + données locales | `n8n-backup.timer`, `backup-n8n-data.timer`, `services.postgresqlBackup` | restore manuel DB + données selon rôle du mécanisme | timers actifs, logs OK, archives locales présentes |
 | `poppy` | Garage S3 | `garage-restic-backup.timer` | restore Garage en premier pour apps S3-dépendantes | snapshots Restic lisibles |
 | `poppy` | Memos | `memos-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=memos` | snapshots Restic lisibles |
-| `poppy` | Vikunja | `vikunja-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=vikunja` | snapshots Restic lisibles |
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
@@ -89,7 +88,6 @@ Restores recommandés :
 just --justfile hosts/poppy/justfile restore-stack app=memos
 just --justfile hosts/poppy/justfile restore-stack app=inspiration
 just --justfile hosts/poppy/justfile restore-stack app=twenty
-just --justfile hosts/poppy/justfile restore-stack app=vikunja
 just --justfile hosts/poppy/justfile restore-stack app=imagia
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```

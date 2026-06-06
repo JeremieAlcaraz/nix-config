@@ -30,11 +30,10 @@ Sur onepassword
 2. Restaurer stack-aware (garage-first pour apps S3):
    ```bash
    just --justfile hosts/poppy/justfile restore-stack app=memos
-   # ou inspiration / imagia / twenty / vikunja
    ```
 3. Vérifier services:
    ```bash
-   systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
+   systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
    ```
 
 ## 4) Politique recommandée de conservation de la clé

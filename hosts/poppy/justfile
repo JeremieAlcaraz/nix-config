@@ -20,7 +20,7 @@ backup app:
 
 # List snapshots for all repos
 snapshots:
-    @ssh {{SSH_HOST}} 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && for repo in garage memos vikunja inspiration twenty imagia; do echo "=== $repo ==="; timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo"; echo ""; done'
+    @ssh {{SSH_HOST}} 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && for repo in garage memos inspiration twenty imagia; do echo "=== $repo ==="; timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo"; echo ""; done'
 
 # Full smoke battery (backup+restore canary for all apps)
 smoke-all:

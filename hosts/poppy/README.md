@@ -47,7 +47,7 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 ## Audit technique (2026-04-13)
 
 - Arborescence applicative détectée: `/root/apps` (et non `/apps`)
-- Apps gérées: `memos`, `vikunja`, `inspiration`, `twenty`, `imagia`
+- Apps gérées: `memos`, `inspiration`, `twenty`, `imagia`
 - Script de sync PBS actif: `/root/sync-capsule.sh`
 - Scheduling sync PBS: cron root `0 4 * * *`
 - Scheduling backup memos: systemd `memos-backup.timer` (05:30)
@@ -98,7 +98,7 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 3. Avoir acces SOPS/age pour dechiffrer `secrets/poppy.yaml` et `secrets/common.yaml`.
 4. Avoir les donnees restaurables:
    - PBS datastore `capsule` / `/backup-disk` depuis Drive si necessaire;
-   - repos Restic applicatifs (`garage`, `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`);
+   - repos Restic applicatifs (`garage`, `memos`, `inspiration`, `imagia`, `twenty`);
    - config rclone `gdrive_capsule` issue des secrets/templates.
 
 ### Procedure cold-start rapide
@@ -125,7 +125,7 @@ Ce flux:
 
 ```bash
 ssh poppy 'proxmox-backup-manager datastore list'
-ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service'
+ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service'
 ssh poppy 'systemctl is-active prometheus-node-exporter'
 ./scripts/poppy/check.sh
 ```
@@ -133,7 +133,6 @@ ssh poppy 'systemctl is-active prometheus-node-exporter'
 Puis verifier les URLs publiques critiques:
 
 ```bash
-curl -I https://host.tailnet.example/
 curl -I https://host.tailnet.example/
 curl -I https://host.tailnet.example/
 curl -I https://host.tailnet.example/

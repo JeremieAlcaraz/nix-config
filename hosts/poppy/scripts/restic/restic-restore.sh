@@ -8,7 +8,6 @@ RESTIC_PASSWORD="$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d "'"
 
 declare -A APPS=(
   [memos]="rclone:gdrive_capsule:memos|/root/apps/memos/data|/root/apps/memos"
-  [vikunja]="rclone:gdrive_capsule:vikunja|/root/apps/vikunja/data|/root/apps/vikunja"
   # Inspiration now has a dedicated runtime path. Restore supports old copied
   # snapshots that still contain /root/apps/inspiration via a fallback below.
   [inspiration]="rclone:gdrive_capsule:inspiration|/root/apps/inspiration|/root/apps/inspiration"
@@ -20,7 +19,6 @@ declare -A APPS=(
 
 declare -A SERVICE=(
   [memos]="memos.service"
-  [vikunja]="vikunja.service"
   [inspiration]="inspiration.service"
   [twenty]="twenty.service"
   [imagia]="imagia.service"
@@ -32,7 +30,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos vikunja inspiration twenty imagia | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos inspiration twenty imagia | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then

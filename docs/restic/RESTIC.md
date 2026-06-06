@@ -17,7 +17,6 @@ apt-get install restic  # ou binaire unique
 
 # repositories principaux (un par app)
 restic --repo rclone:gdrive_capsule:memos/       backup /root/apps/memos/data
-restic --repo rclone:gdrive_capsule:vikunja/     backup /root/apps/vikunja/data
 restic --repo rclone:gdrive_capsule:inspiration/ backup /root/apps/inspiration
 restic --repo rclone:gdrive_capsule:imagia/      backup /root/apps/imagia/.local
 restic --repo rclone:gdrive_capsule:twenty/      backup /root/apps/twenty/data
@@ -40,7 +39,7 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 
 ## Exploitation cible (restic-only)
 
-- Repos canoniques: `memos`, `vikunja`, `inspiration`, `imagia`, `twenty`
+- Repos canoniques: `memos`, `inspiration`, `imagia`, `twenty`
 - Timers legacy: désactivés progressivement après fenêtre de rollback
 - Restore recommandé:
   - apps S3 dépendantes (`memos`, `inspiration`, `twenty`) => restore stack-aware (Garage first)

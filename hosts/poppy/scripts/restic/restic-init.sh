@@ -10,7 +10,6 @@ REPOS=(
   "rclone:gdrive_capsule:garage"
   "rclone:gdrive_capsule:twenty"
   "rclone:gdrive_capsule:memos"
-  "rclone:gdrive_capsule:vikunja"
   "rclone:gdrive_capsule:inspiration"
 )
 

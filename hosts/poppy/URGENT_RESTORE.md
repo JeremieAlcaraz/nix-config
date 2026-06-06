@@ -10,7 +10,6 @@ Services dépendants de Garage (objets S3):
 - `twenty`
 
 Services sans dépendance Garage:
-- `vikunja`
 - `imagia`
 
 👉 Pour `memos`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
@@ -21,9 +20,9 @@ Services sans dépendance Garage:
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service inspiration.service twenty.service vikunja.service imagia.service
+systemctl is-active garage.service memos.service inspiration.service twenty.service imagia.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja inspiration imagia twenty; do
+for repo in memos inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -37,7 +36,6 @@ Depuis la machine opérateur (repo local):
 
 ```bash
 just --justfile hosts/poppy/justfile restore-stack app=memos
-# ou inspiration / imagia / twenty / vikunja
 ```
 
 - Pour `memos|inspiration|twenty`, le flux propose un restore `garage-first`.
@@ -58,10 +56,10 @@ just --justfile hosts/poppy/justfile restore
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service vikunja.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
 
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos vikunja inspiration imagia twenty; do
+for repo in memos inspiration imagia twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -72,7 +70,6 @@ Validation fonctionnelle minimale:
 - inspiration: ouvrir un board avec assets sur `https://host.tailnet.example/`
 - imagia: vérifier l’état de santé local et public
 - twenty: ouvrir app + vérifier fichiers
-- vikunja: vérifier tâches/fichiers
 
 ---
 
