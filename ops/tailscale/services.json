@@ -1,4 +1,7 @@
 {
+  "removedServices": [
+    "vikunja"
+  ],
   "directGrants": [
     {
       "name": "mimifit-lab-api-remote",

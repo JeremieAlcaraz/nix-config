@@ -8,6 +8,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[2]
 SECRETS_FILE = ROOT / "secrets/common.yaml"
@@ -127,13 +128,47 @@ def _grant_matches(grant: dict, src: list[str], dst: list[str], ip: list[str]) -
     )
 
 
-def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict]) -> tuple[dict, list[str]]:
+def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
     auto = acl.setdefault("autoApprovers", {})
     auto_services = auto.setdefault("services", {})
 
     grants = acl.setdefault("grants", [])
+
+    removed = {normalize_service_name(s) for s in (removed_services or [])}
+    for svc in sorted(removed):
+        if svc in auto_services:
+            del auto_services[svc]
+            changes.append(f"autoApprovers.services remove {svc}")
+
+    if removed:
+        next_grants = []
+        for grant in grants:
+            if not isinstance(grant, dict):
+                next_grants.append(grant)
+                continue
+
+            dst = grant.get("dst", [])
+            if not isinstance(dst, list):
+                next_grants.append(grant)
+                continue
+
+            stale_dst = [d for d in dst if d in removed]
+            if not stale_dst:
+                next_grants.append(grant)
+                continue
+
+            kept_dst = [d for d in dst if d not in removed]
+            if kept_dst:
+                grant = dict(grant)
+                grant["dst"] = kept_dst
+                next_grants.append(grant)
+                changes.append(f"grants remove {stale_dst} from dst")
+            else:
+                changes.append(f"grants remove entry for {stale_dst}")
+
+        acl["grants"] = grants = next_grants
 
     for service in services:
         svc = normalize_service_name(service["name"])
@@ -218,9 +253,11 @@ def main():
     cfg = json.loads(SERVICES_FILE.read_text())
     services = cfg.get("services", [])
     direct_grants = cfg.get("directGrants", [])
+    removed_services = cfg.get("removedServices", [])
     if args.service:
-        # Service-scoped runs should not alter direct grants.
+        # Service-scoped runs should not alter direct grants or removed service tombstones.
         direct_grants = []
+        removed_services = []
         services = [s for s in services if s.get("name") == args.service]
         if not services:
             fail(f"service '{args.service}' not found in {SERVICES_FILE}")
@@ -229,7 +266,7 @@ def main():
     token = get_oauth_token(secrets["tailscale_oauth_client_id"], secrets["tailscale_oauth_client_secret"])
     _, acl = get_acl(secrets["tailscale_tailnet"], token)
 
-    next_acl, changes = sync_policy(acl, services, direct_grants)
+    next_acl, changes = sync_policy(acl, services, direct_grants, removed_services)
 
     if not changes:
         print("No policy changes needed.")

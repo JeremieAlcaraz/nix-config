@@ -305,6 +305,7 @@ cleanup_vikunja() {
 
   if [[ "${DRY_RUN}" -eq 1 ]]; then
     echo "[DRY-RUN] would disable --now vikunja.service vikunja-backup.timer vikunja-restic-backup.timer"
+    echo "[DRY-RUN] would purge Debian package vikunja if installed"
     echo "[DRY-RUN] would remove podman container vikunja"
     echo "[DRY-RUN] would remove ${paths[*]}"
     return 0
@@ -312,6 +313,10 @@ cleanup_vikunja() {
 
   systemctl disable --now vikunja.service vikunja-backup.timer vikunja-restic-backup.timer >/dev/null 2>&1 || true
   systemctl reset-failed vikunja.service vikunja-backup.timer vikunja-restic-backup.timer vikunja-backup.service vikunja-restic-backup.service >/dev/null 2>&1 || true
+  if dpkg -s vikunja >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get purge -y vikunja >/dev/null
+    DEBIAN_FRONTEND=noninteractive apt-get autoremove -y >/dev/null
+  fi
   podman rm -f vikunja >/dev/null 2>&1 || true
   for p in "${paths[@]}"; do
     if [[ -e "${p}" ]]; then
@@ -325,6 +330,7 @@ cleanup_vikunja() {
       rm -rf "${p}"
     fi
   done
+  systemctl daemon-reload
 }
 
 # Validate stage files

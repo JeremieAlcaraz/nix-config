@@ -37,7 +37,6 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 │   ├── memos-upload-backups.sh
 ├── systemd/                   # units systemd (app + backup timers)
 │   ├── memos.service
-│   ├──
 │   ├── memos-backup.service
 │   └── memos-backup.timer
 ├── bootstrap/
