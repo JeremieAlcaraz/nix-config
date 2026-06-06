@@ -155,6 +155,21 @@ nix.gc = {
 };
 ```
 
+Note pour `mimosa` : la partition racine est petite (~31G). Les assets Astro
+hashes sont copies et servis depuis `/var/lib/j12zdotcom/astro-assets` avec une
+retention dediee dans `hosts/mimosa/webserver.nix`; les generations Nix peuvent
+donc avoir une retention plus courte que le defaut general :
+
+```nix
+nix.gc.options = "--delete-older-than 7d";
+nix.optimise.automatic = true;
+nix.settings.min-free = 1073741824; # 1 GiB
+nix.settings.max-free = 3221225472; # 3 GiB
+```
+
+Apres correction, verifier que `/` repasse sous 75% et que le site repond
+toujours avant de considerer l'alerte resolue.
+
 #### Logs trop volumineux
 
 ```bash
