@@ -53,8 +53,9 @@ in
   };
 
   # Deduplicate identical files in /nix/store and ask Nix to garbage collect
-  # during builds when free space gets too low. This keeps normal deploys from
-  # pushing the root filesystem back over the alert threshold.
+  # during builds before root reaches the Grafana 80% disk alert threshold.
+  # On the 31G root volume, 6 GiB free is roughly the alert boundary; after GC,
+  # target 8 GiB free to leave a useful safety margin.
   nix.optimise = {
     automatic = true;
     dates = [ "weekly" ];
@@ -63,8 +64,8 @@ in
   # Nix build settings
   nix.settings = {
     sandbox = true;  # Garder la sandbox activée (sécurité)
-    min-free = 1073741824; # 1 GiB: trigger GC before builds exhaust root
-    max-free = 3221225472; # 3 GiB: target after automatic low-space GC
+    min-free = 6442450944; # 6 GiB: trigger GC near the 80% alert boundary
+    max-free = 8589934592; # 8 GiB: target after automatic low-space GC
     # Certificats SSL pour toutes les Fixed Output Derivations (FOD)
     # Permet à pnpm.fetchDeps et autres FOD de valider les connexions HTTPS
     ssl-cert-file = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";

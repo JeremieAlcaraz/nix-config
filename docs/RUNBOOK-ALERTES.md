@@ -163,8 +163,8 @@ donc avoir une retention plus courte que le defaut general :
 ```nix
 nix.gc.options = "--delete-older-than 7d";
 nix.optimise.automatic = true;
-nix.settings.min-free = 1073741824; # 1 GiB
-nix.settings.max-free = 3221225472; # 3 GiB
+nix.settings.min-free = 6442450944; # 6 GiB, proche du seuil d'alerte 80%
+nix.settings.max-free = 8589934592; # 8 GiB, marge apres GC automatique
 ```
 
 Apres correction, verifier que `/` repasse sous 75% et que le site repond
