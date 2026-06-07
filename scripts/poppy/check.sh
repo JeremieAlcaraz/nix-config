@@ -8,6 +8,8 @@ VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"
 INSPIRATION_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/inspiration/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
+MEMOS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template"
+MEMOS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/memos/release.conf"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
 TWENTY_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/twenty/.env.template"
 IMAGIA_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/imagia/compose.yml"
@@ -23,6 +25,8 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
 [[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
+[[ -f "${MEMOS_ENV_TPL}" ]] || { echo "[ERROR] missing ${MEMOS_ENV_TPL}" >&2; exit 1; }
+[[ -f "${MEMOS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MEMOS_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${INSPIRATION_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${INSPIRATION_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${IMAGIA_COMPOSE}" ]] || { echo "[ERROR] missing ${IMAGIA_COMPOSE}" >&2; exit 1; }
 [[ -f "${IMAGIA_ENV_TPL}" ]] || { echo "[ERROR] missing ${IMAGIA_ENV_TPL}" >&2; exit 1; }
@@ -58,6 +62,7 @@ image_digest() {
 umask 077
 TMP_DIR="$(mktemp -d)"
 TMP_DEC="${TMP_DIR}/poppy.dec.yaml"
+MEMOS_ENV_EXPECTED="${TMP_DIR}/memos.env"
 INSPIRATION_ENV_EXPECTED="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
@@ -78,15 +83,20 @@ GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.inspiration.garage_access_key_id' "${TMP_DE
 GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.inspiration.garage_secret_access_key' "${TMP_DEC}")"
 GEMINI_API_KEY="$(yq -r '.apps.inspiration.gemini_api_key // ""' "${TMP_DEC}")"
 # shellcheck disable=SC1090
+source "${MEMOS_RELEASE_ENV}"
+# shellcheck disable=SC1090
 # shellcheck disable=SC1090
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
+: "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
+require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
+MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
@@ -108,6 +118,12 @@ TWENTY_GOOGLE_CLIENT_SECRET="$(yq -r '.apps.twenty.google_client_secret' "${TMP_
 TWENTY_SERVER_URL="$(yq -r '.apps.twenty.server_url' "${TMP_DEC}")"
 TWENTY_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.twenty.storage_access_key_id' "${TMP_DEC}")"
 TWENTY_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.twenty.storage_secret_access_key' "${TMP_DEC}")"
+
+python3 - "${MEMOS_ENV_TPL}" "${MEMOS_IMAGE}" > "${MEMOS_ENV_EXPECTED}" <<'PYMEMOSCHECK'
+import sys
+template = open(sys.argv[1]).read()
+print(template.replace("{{MEMOS_IMAGE}}", sys.argv[2]))
+PYMEMOSCHECK
 
 python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${INSPIRATION_IMAGE}" > "${INSPIRATION_ENV_EXPECTED}" <<'PY'
 import sys
@@ -184,6 +200,7 @@ ssh "${SSH_HOST}" "if podman ps -a --format '{{.Names}}' | grep -q '^vikunja$'; 
 ssh "${SSH_HOST}" "if [ -e /root/apps/vikunja ]; then echo '[ERROR] /root/apps/vikunja still exists'; exit 1; else echo '[OK] /root/apps/vikunja purged'; fi"
 ssh "${SSH_HOST}" "if rclone lsd gdrive_capsule: | awk '{print \$NF}' | grep -qx vikunja; then echo '[ERROR] gdrive_capsule:vikunja still exists'; exit 1; else echo '[OK] gdrive_capsule:vikunja purged'; fi"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^memos$' && echo '[OK] memos podman running' || echo '[WARN] memos not in podman'"
+ssh "${SSH_HOST}" "podman inspect memos --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${MEMOS_IMAGE_DIGEST}' && echo '[OK] memos running image digest matches release.conf'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^inspiration-app$' && echo '[OK] inspiration podman running' || echo '[WARN] inspiration not in podman'"
 ssh "${SSH_HOST}" "podman inspect inspiration-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${INSPIRATION_IMAGE_DIGEST}' && echo '[OK] inspiration running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3007/ >/dev/null && echo '[OK] inspiration local HTTP 3007'"
@@ -242,6 +259,7 @@ DRIFT=0
 
 DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml|/root/apps/memos/compose.yml"
+  "${MEMOS_ENV_EXPECTED}|/root/apps/memos/.env"
   "${REPO_ROOT}/hosts/poppy/apps/inspiration/compose.yml|/root/apps/inspiration/compose.yml"
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env"
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env.prod"

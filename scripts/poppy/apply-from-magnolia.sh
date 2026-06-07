@@ -12,7 +12,10 @@ SECRETS_FILE="${REPO_ROOT}/secrets/poppy.yaml"
 REMOTE_APPLY="${REPO_ROOT}/hosts/poppy/bootstrap/apply-remote.sh"
 
 # ── App sources ─────────────────────────────────────────────
-MEMOS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/memos/compose.yml"
+MEMOS_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/memos"
+MEMOS_COMPOSE="${MEMOS_APP_DIR}/compose.yml"
+MEMOS_ENV_TPL="${MEMOS_APP_DIR}/.env.template"
+MEMOS_RELEASE_ENV="${MEMOS_APP_DIR}/release.conf"
 INSPIRATION_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/inspiration"
 INSPIRATION_COMPOSE="${INSPIRATION_APP_DIR}/compose.yml"
 INSPIRATION_ENV_TPL="${INSPIRATION_APP_DIR}/.env.template"
@@ -101,7 +104,7 @@ AGENTS_MD="${REPO_ROOT}/hosts/poppy/AGENTS.md"
 
 for f in \
   "${SECRETS_FILE}" "${REMOTE_APPLY}" \
-  "${MEMOS_COMPOSE}" \
+  "${MEMOS_COMPOSE}" "${MEMOS_ENV_TPL}" "${MEMOS_RELEASE_ENV}" \
   \
   "${INSPIRATION_COMPOSE}" "${INSPIRATION_ENV_TPL}" "${INSPIRATION_RELEASE_ENV}" \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
@@ -135,6 +138,7 @@ INSPIRATION_ENV="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 MIMIFIT_RESOLVER_ENV="${TMP_DIR}/mimifit-signed-url-resolver.env"
 IMAGIA_ENV="${TMP_DIR}/imagia.env"
+MEMOS_ENV="${TMP_DIR}/memos.env"
 
 sops -d "${SECRETS_FILE}" > "${DECRYPTED}"
 
@@ -178,9 +182,12 @@ RESTIC_PASSWORD="$(yq -r '.apps.restic.password' "${DECRYPTED}")"
 
 # Non-secret immutable release refs (tag + digest)
 # shellcheck disable=SC1090
+source "${MEMOS_RELEASE_ENV}"
+# shellcheck disable=SC1090
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
+: "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 
@@ -223,6 +230,12 @@ chmod 700 "${SYNC_SCRIPT}"
 printf "%s /root/sync-capsule.sh > /var/log/rclone-sync.log 2>&1\n" "${SCHEDULE_CRON}" > "${CRON_LINE_FILE}"
 
 # ── Génère .env depuis templates ──────────────────────────
+python3 - "${MEMOS_ENV_TPL}" "${MEMOS_IMAGE}" > "${MEMOS_ENV}" <<'PYMEMOSENV'
+import sys
+template = open(sys.argv[1]).read()
+print(template.replace("{{MEMOS_IMAGE}}", sys.argv[2]))
+PYMEMOSENV
+
 python3 - "${INSPIRATION_ENV_TPL}" "${GARAGE_BUCKET}" "${GARAGE_ACCESS_KEY_ID}" "${GARAGE_SECRET_ACCESS_KEY}" "${GEMINI_API_KEY}" "${INSPIRATION_IMAGE}" > "${INSPIRATION_ENV}" <<'PYINSP'
 import sys
 from pathlib import Path
@@ -323,6 +336,7 @@ scp -q "${MEMOS_S3_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/memos-s3-backup.tim
 scp -q "${TWENTY_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-compose.yml"
 scp -q "${TMP_DIR}/twenty.env" "${SSH_HOST}:${REMOTE_STAGE}/twenty.env"
 scp -q "${MEMOS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/memos-compose.yml"
+scp -q "${MEMOS_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/memos.env"
 scp -q "${INSPIRATION_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration-compose.yml"
 scp -q "${INSPIRATION_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"

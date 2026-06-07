@@ -20,6 +20,7 @@ MEMOS_BACKUP_SERVICE_STAGE="${STAGE_DIR}/memos-backup.service"
 MEMOS_BACKUP_TIMER_STAGE="${STAGE_DIR}/memos-backup.timer"
 
 MEMOS_COMPOSE_STAGE="${STAGE_DIR}/memos-compose.yml"
+MEMOS_ENV_STAGE="${STAGE_DIR}/memos.env"
 INSPIRATION_COMPOSE_STAGE="${STAGE_DIR}/inspiration-compose.yml"
 INSPIRATION_ENV_STAGE="${STAGE_DIR}/inspiration.env"
 
@@ -103,6 +104,7 @@ TARGET_MEMOS_S3_BACKUP_SERVICE="/etc/systemd/system/memos-s3-backup.service"
 TARGET_MEMOS_S3_BACKUP_TIMER="/etc/systemd/system/memos-s3-backup.timer"
 
 TARGET_MEMOS_COMPOSE="/root/apps/memos/compose.yml"
+TARGET_MEMOS_ENV="/root/apps/memos/.env"
 TARGET_INSPIRATION_DIR="/root/apps/inspiration"
 TARGET_INSPIRATION_COMPOSE="/root/apps/inspiration/compose.yml"
 TARGET_INSPIRATION_ENV="/root/apps/inspiration/.env"
@@ -338,7 +340,7 @@ for f in \
   "${RCLONE_CONF_STAGE}" "${SYNC_SCRIPT_STAGE}" "${CRON_LINE_STAGE}" \
   "${MEMOS_BACKUP_STAGE}" "${MEMOS_UPLOAD_STAGE}" \
   "${MEMOS_BACKUP_SERVICE_STAGE}" "${MEMOS_BACKUP_TIMER_STAGE}" \
-  "${MEMOS_COMPOSE_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
+  "${MEMOS_COMPOSE_STAGE}" "${MEMOS_ENV_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
   "${INSPIRATION_ENV_STAGE}" \
   "${MEMOS_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
@@ -374,7 +376,7 @@ TS="$(date +%Y%m%d-%H%M%S)"
 
 # unlock managed immutable files before replacing
 for f in \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_MEMOS_ENV}" "${TARGET_INSPIRATION_COMPOSE}" \
   "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_MEMOS_ENV_S3}" \
   "${TARGET_TWENTY_COMPOSE}" "${TARGET_TWENTY_ENV}" "${TARGET_TWENTY_BACKUP}" \
   "${TARGET_MEMOS_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
@@ -398,7 +400,7 @@ for f in \
   \
   "${TARGET_MEMOS_BACKUP_SERVICE}" "${TARGET_MEMOS_BACKUP_TIMER}" \
   "${TARGET_MEMOS_S3_BACKUP_SERVICE}" "${TARGET_MEMOS_S3_BACKUP_TIMER}" \
-  "${TARGET_MEMOS_COMPOSE}" "${TARGET_INSPIRATION_COMPOSE}" \
+  "${TARGET_MEMOS_COMPOSE}" "${TARGET_MEMOS_ENV}" "${TARGET_INSPIRATION_COMPOSE}" \
   "${TARGET_INSPIRATION_ENV}" "${TARGET_INSPIRATION_ENV_PROD}" "${TARGET_TWENTY_ENV}" \
   "${TARGET_MEMOS_SVC}" "${TARGET_INSPIRATION_SVC}" "${TARGET_TWENTY_SVC}" \
   "${TARGET_TWENTY_BACKUP_SVC}" "${TARGET_TWENTY_BACKUP_TMR}" \
@@ -423,6 +425,7 @@ run install -m 644 "${MEMOS_BACKUP_SERVICE_STAGE}" "${TARGET_MEMOS_BACKUP_SERVIC
 run install -m 644 "${MEMOS_BACKUP_TIMER_STAGE}" "${TARGET_MEMOS_BACKUP_TIMER}"
 
 run install -m 644 "${MEMOS_COMPOSE_STAGE}" "${TARGET_MEMOS_COMPOSE}"
+run install -m 600 "${MEMOS_ENV_STAGE}" "${TARGET_MEMOS_ENV}"
 run install -m 644 "${INSPIRATION_COMPOSE_STAGE}" "${TARGET_INSPIRATION_COMPOSE}"
 run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV}"
 run install -m 600 "${INSPIRATION_ENV_STAGE}" "${TARGET_INSPIRATION_ENV_PROD}"
@@ -496,6 +499,7 @@ run install -m 644 "${MEMOS_S3_BACKUP_TMR_STAGE}" "${TARGET_MEMOS_S3_BACKUP_TIME
 
 # lock critical files
 lock_file "${TARGET_MEMOS_COMPOSE}" 444
+lock_file "${TARGET_MEMOS_ENV}" 444
 lock_file "${TARGET_INSPIRATION_COMPOSE}" 444
 lock_file "${TARGET_INSPIRATION_ENV}" 444
 lock_file "${TARGET_INSPIRATION_ENV_PROD}" 444
@@ -584,6 +588,7 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now restic-snapshots-metrics.timer"
   echo "[DRY-RUN] would run: systemctl restart prometheus-node-exporter"
   echo "[DRY-RUN] would run: systemctl enable --now memos.service"
+  echo "[DRY-RUN] would run: systemctl restart memos.service"
   echo "[DRY-RUN] would run: systemctl enable --now inspiration.service"
   echo "[DRY-RUN] would run: systemctl restart inspiration.service"
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
@@ -605,6 +610,7 @@ else
   systemctl reset-failed memos-backup.timer memos-s3-backup.timer twenty-backup.timer >/dev/null 2>&1 || true
   cleanup_unused_zfs_units
   systemctl enable --now memos.service >/dev/null || true
+  systemctl restart memos.service >/dev/null || true
   systemctl enable --now twenty.service >/dev/null || true
   systemctl enable --now memos-restic-backup.timer >/dev/null
   systemctl enable --now inspiration-restic-backup.timer >/dev/null
