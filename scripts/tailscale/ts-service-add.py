@@ -28,9 +28,25 @@ def save_services(payload: dict):
     SERVICES_FILE.write_text(json.dumps(payload, indent=2) + "\n")
 
 
+def clear_removed_service_tombstone(payload: dict, name: str) -> bool:
+    removed = payload.get("removedServices", [])
+    if not isinstance(removed, list):
+        return False
+
+    next_removed = [s for s in removed if str(s).replace("svc:", "") != name]
+    if next_removed == removed:
+        return False
+
+    if next_removed:
+        payload["removedServices"] = next_removed
+    else:
+        payload.pop("removedServices", None)
+    return True
+
+
 def upsert_service(payload: dict, name: str, host: str, port: int, tag: str) -> bool:
     services = payload.setdefault("services", [])
-    changed = False
+    changed = clear_removed_service_tombstone(payload, name)
     for svc in services:
         if svc.get("name") == name:
             desired = {

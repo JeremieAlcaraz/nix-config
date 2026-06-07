@@ -254,6 +254,13 @@ def main():
     services = cfg.get("services", [])
     direct_grants = cfg.get("directGrants", [])
     removed_services = cfg.get("removedServices", [])
+
+    service_names = {normalize_service_name(s.get("name", "")) for s in services if isinstance(s, dict)}
+    removed_names = {normalize_service_name(str(s)) for s in removed_services if s}
+    conflicts = sorted(service_names & removed_names)
+    if conflicts:
+        fail(f"service(s) present in both services and removedServices: {', '.join(conflicts)}")
+
     if args.service:
         # Service-scoped runs should not alter direct grants or removed service tombstones.
         direct_grants = []
