@@ -7,8 +7,8 @@ Wants=network-online.target
 Type=oneshot
 RemainAfterExit=yes
 WorkingDirectory=/root/apps/memos
-ExecStart=/usr/local/bin/podman-compose -f compose.yml up -d
-ExecStop=/usr/local/bin/podman-compose -f compose.yml down
+ExecStart=/usr/bin/bash -lc '/usr/local/bin/podman-compose -f /root/apps/memos/compose.yml --env-file /root/apps/memos/.env pull && /usr/local/bin/podman-compose -f /root/apps/memos/compose.yml --env-file /root/apps/memos/.env up -d --force-recreate'
+ExecStop=/usr/local/bin/podman-compose -f /root/apps/memos/compose.yml --env-file /root/apps/memos/.env down
 TimeoutStartSec=0
 
 [Install]

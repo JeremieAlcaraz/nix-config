@@ -1,6 +1,6 @@
 services:
   memos:
-    image: neosmemo/memos:stable
+    image: ${MEMOS_IMAGE:?Set MEMOS_IMAGE in .env}
     container_name: memos
     restart: unless-stopped
     ports:
