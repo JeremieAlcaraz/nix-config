@@ -5,6 +5,8 @@ Standardiser le déploiement des apps Poppy avec des images conteneur publiées 
 
 Pour la recette opératoire complète à suivre par un agent AI, voir: [`golden-recipe-gitea-registry-app.md`](./golden-recipe-gitea-registry-app.md).
 
+Pour le cas concret du fork Memos déjà en production sur Poppy, voir: [`memos-fork-release-workflow.md`](./memos-fork-release-workflow.md).
+
 ## Principes
 
 1. **Séparation app / infra**
