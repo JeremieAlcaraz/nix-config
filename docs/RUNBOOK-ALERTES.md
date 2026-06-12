@@ -117,10 +117,10 @@ Une alerte dediee couvre ce cas :
 
 | | |
 |---|---|
-| **Alerte** | `Disk usage > 90% dandelion sustained` |
+| **Alerte** | `Disk usage > 80% dandelion sustained` |
 | **Severite** | critical (email + Telegram) |
-| **Seuil** | > 90% pendant 30 minutes |
-| **Intention** | Ignorer le pic nominal du backup, alerter si le disque reste durablement haut |
+| **Seuil** | > 80% pendant 30 minutes |
+| **Intention** | Ignorer le pic nominal du backup, alerter si le disque reste durablement au-dessus du seuil standard |
 
 ### Symptomes
 
@@ -219,7 +219,7 @@ ssh dandelion 'sudo du -sh /var/backups/gitea /var/lib/gitea 2>/dev/null'
 
 Un pic court pendant le backup est attendu. Agir si :
 
-- `/` reste au-dessus de 90% plus de 30 minutes ;
+- `/` reste au-dessus de 80% plus de 30 minutes ;
 - le backup echoue et laisse des fichiers temporaires ;
 - `/var/backups/gitea` grossit sans nettoyage ;
 - l'alerte apparait hors de la fenetre de backup.
@@ -433,7 +433,7 @@ htop
 |---|---|
 | **Severite** | critical (email + Telegram) |
 | **Seuil** | aucune metrique recue pendant 5 minutes |
-| **PromQL** | `up{job="node"} < 1` |
+| **PromQL** | `up{job="node",host=~"<hosts surveilles>"} < 1` |
 | **noDataState** | Alerting (pas de donnee = alerte) |
 
 Le delai de 5 minutes filtre les trous de scrape courts observes sur plusieurs

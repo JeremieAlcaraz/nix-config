@@ -383,7 +383,7 @@ in
           # 1b. Disque Dandelion durablement haut (critical → email + telegram)
           {
             uid = "disk-usage-high-dandelion-sustained";
-            title = "Disk usage > 90% dandelion sustained";
+            title = "Disk usage > 80% dandelion sustained";
             condition = "C";
             data = [
               {
@@ -415,7 +415,7 @@ in
                 model = {
                   type = "threshold";
                   expression = "B";
-                  conditions = [{ evaluator = { type = "gt"; params = [ 90 ]; }; }];
+                  conditions = [{ evaluator = { type = "gt"; params = [ 80 ]; }; }];
                   refId = "C";
                 };
               }
@@ -425,7 +425,7 @@ in
             for = "30m";
             labels = { severity = "critical"; };
             annotations = {
-              summary = "Disque Dandelion > 90% durablement";
+              summary = "Disque Dandelion > 80% durablement";
               description = "Usage actuel : {{ $values.B }}%. Le backup Gitea peut créer un pic court vers 02:00; cette alerte signale un niveau élevé qui dure au-delà du pic nominal.";
             };
           }
