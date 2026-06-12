@@ -658,8 +658,13 @@ Investiguer avec les logs et envisager un remplacement.
 | **Hosts couverts** | `poppy`, `dandelion`, `whitelily` |
 | **Mécanisme** | métriques `node_systemd_*` + `restic_snapshots_count` via Node Exporter |
 | **Seuil stale** | dernier déclenchement timer > 36h |
-| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, collecte snapshots en échec, ou dernier run collecteur > 36h |
-| **Repos Poppy surveillés** | `garage`, `twenty`, `prompt-lib-img`, `imagia`, `memos`, `inspiration` |
+| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, collecte snapshots en échec pendant 15 minutes, ou dernier run collecteur > 36h |
+| **Repos Poppy surveillés** | `garage`, `twenty`, `imagia`, `memos`, `inspiration` |
+
+Les alertes de métriques manquantes sont corrélées avec `up{job="node"}` quand
+c'est possible : si le host est injoignable, traiter d'abord l'alerte `Host
+unreachable`. Les alertes backup doivent pointer vers un probleme backup/restic
+quand le host expose encore ses métriques.
 
 ### Symptomes
 
@@ -671,6 +676,7 @@ Investiguer avec les logs et envisager un remplacement.
 - Alerte : "Restic snapshots scrape failed"
 - Alerte : "Restic snapshots collector stale"
 - Un backup quotidien ou un prune Restic n'est plus exécuté correctement.
+- Si l'alerte se résout avec une alerte `Host unreachable`, suspecter un trou de scrape plutôt qu'un défaut backup.
 
 ### Diagnostic rapide
 
@@ -712,6 +718,7 @@ ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count
 - Lock Restic stale.
 - Timer désactivé ou unité legacy cassée.
 - Host offline pendant la fenêtre quotidienne.
+- Trou de scrape Node Exporter/systemd : verifier d'abord `Host unreachable` si plusieurs alertes se résolvent ensemble.
 - Quota/rate-limit Drive.
 
 ### Resolution

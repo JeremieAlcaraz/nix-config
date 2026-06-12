@@ -785,7 +785,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="imagia-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) or absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"})'';
+                  expr = ''(absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="imagia-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1)'';
                   instant = true;
                   refId = "A";
                 };
@@ -815,11 +815,11 @@ in
             ];
             noDataState = "OK";
             execErrState = "Error";
-            for = "5m";
+            for = "15m";
             labels = { severity = "critical"; area = "backup"; };
             annotations = {
               summary = "Timer backup attendu absent des métriques sur {{ $labels.host }}";
-              description = "Le timer attendu {{ $labels.name }} n'est plus exposé par Node Exporter.";
+              description = "Le timer attendu {{ $labels.name }} n'est plus exposé par Node Exporter alors que le host est joignable.";
             };
           }
           # 10. Trop de snapshots Restic sur Poppy (critical → email + telegram)
@@ -913,11 +913,11 @@ in
             ];
             noDataState = "OK";
             execErrState = "Error";
-            for = "10m";
+            for = "15m";
             labels = { severity = "critical"; area = "backup"; };
             annotations = {
               summary = "Collecte snapshots Restic échouée pour {{ $labels.repo }} sur Poppy";
-              description = "Le collecteur Restic snapshots n'arrive plus à lire le repo {{ $labels.repo }}.";
+              description = "Le collecteur Restic snapshots n'arrive plus à lire le repo {{ $labels.repo }} depuis au moins 15 minutes.";
             };
           }
           # 12. Collecte snapshots Restic trop ancienne (critical → email + telegram)
@@ -932,7 +932,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - restic_snapshots_metrics_last_run_seconds{host="poppy"}'';
+                  expr = ''(time() - restic_snapshots_metrics_last_run_seconds{host="poppy"}) or ((up{job="node",host="poppy"} == 1) * 999999 unless on(host) restic_snapshots_metrics_last_run_seconds{host="poppy"})'';
                   instant = true;
                   refId = "A";
                 };
@@ -960,13 +960,13 @@ in
                 };
               }
             ];
-            noDataState = "Alerting";
+            noDataState = "OK";
             execErrState = "Error";
-            for = "10m";
+            for = "15m";
             labels = { severity = "critical"; area = "backup"; };
             annotations = {
               summary = "Collecte snapshots Restic trop ancienne sur Poppy";
-              description = "Le collecteur Restic snapshots n'a pas tourné depuis {{ $values.B }} secondes (> 36h).";
+              description = "Le collecteur Restic snapshots n'a pas tourné depuis {{ $values.B }} secondes (> 36h) ou sa métrique manque alors que Poppy est joignable.";
             };
           }
         ];
