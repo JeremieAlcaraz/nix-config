@@ -103,8 +103,24 @@ nix run .#deploy-proxmox
 | | |
 |---|---|
 | **Severite** | critical (email + Telegram) |
-| **Seuil** | > 80% pendant 5 minutes |
-| **PromQL** | `100 - (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) * 100` |
+| **Seuil** | > 80% pendant 5 minutes, sauf `dandelion` |
+| **PromQL** | `100 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host!="dandelion"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host!="dandelion"}) * 100` |
+
+### Cas particulier : Dandelion pendant le backup Gitea
+
+`dandelion` est exclu de l'alerte generique `Disk usage > 80%` car le backup
+Gitea quotidien demarre a 02:00 et cree un pic temporaire attendu sur `/`. Les
+mails Grafana observés montraient un passage court autour de 90% vers 02:10,
+puis un retour sous le seuil quelques minutes plus tard apres upload/nettoyage.
+
+Une alerte dediee couvre ce cas :
+
+| | |
+|---|---|
+| **Alerte** | `Disk usage > 90% dandelion sustained` |
+| **Severite** | critical (email + Telegram) |
+| **Seuil** | > 90% pendant 30 minutes |
+| **Intention** | Ignorer le pic nominal du backup, alerter si le disque reste durablement haut |
 
 ### Symptomes
 
@@ -189,6 +205,25 @@ sudo du -sh /var/log/journal/   # tous les hosts
 services.journald.extraConfig = "SystemMaxUse=500M";
 ```
 
+#### Backup Gitea sur Dandelion
+
+Si l'alerte concerne `dandelion` autour de 02:00-02:30, verifier d'abord le
+backup Gitea quotidien avant de traiter l'alerte comme une fuite disque :
+
+```bash
+ssh dandelion 'systemctl status gitea-backup.timer gitea-backup.service --no-pager'
+ssh dandelion 'journalctl -u gitea-backup.service -n 120 --no-pager'
+ssh dandelion 'df -h / /var/backups/gitea 2>/dev/null || df -h /'
+ssh dandelion 'sudo du -sh /var/backups/gitea /var/lib/gitea 2>/dev/null'
+```
+
+Un pic court pendant le backup est attendu. Agir si :
+
+- `/` reste au-dessus de 90% plus de 30 minutes ;
+- le backup echoue et laisse des fichiers temporaires ;
+- `/var/backups/gitea` grossit sans nettoyage ;
+- l'alerte apparait hors de la fenetre de backup.
+
 #### Donnees applicatives
 
 | Host | Repertoire a verifier | Quoi |
@@ -197,6 +232,7 @@ services.journald.extraConfig = "SystemMaxUse=500M";
 | myosotis | `/var/lib/loki` | Logs 30 jours |
 | myosotis | `/var/lib/grafana` | Base Grafana |
 | dandelion | `/var/lib/gitea` | Repos Git + base |
+| dandelion | `/var/backups/gitea` | Archives temporaires du backup Gitea |
 | whitelily | `/var/lib/n8n` | Workflows + base |
 
 #### Fichiers temporaires

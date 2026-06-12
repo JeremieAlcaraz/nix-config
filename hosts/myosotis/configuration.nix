@@ -329,6 +329,9 @@ in
         interval = "1m";
         rules = [
           # 1. Disque > 80% (critical → email + telegram)
+          # dandelion est exclu de cette règle générique: son backup Gitea quotidien
+          # à 02:00 crée un pic temporaire attendu sur /. Une règle dédiée ci-dessous
+          # alerte uniquement si ce pic devient durable.
           {
             uid = "disk-usage-high";
             title = "Disk usage > 80%";
@@ -340,7 +343,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''100 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100'';
+                  expr = ''100 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host!="dandelion"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host!="dandelion"}) * 100'';
                   instant = true;
                   refId = "A";
                 };
@@ -375,6 +378,55 @@ in
             annotations = {
               summary = "Disque > 80% sur {{ $labels.host }}";
               description = "Usage actuel : {{ $values.B }}%";
+            };
+          }
+          # 1b. Disque Dandelion durablement haut (critical → email + telegram)
+          {
+            uid = "disk-usage-high-dandelion-sustained";
+            title = "Disk usage > 90% dandelion sustained";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''100 - (node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host="dandelion"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay",host="dandelion"}) * 100'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 90 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "30m";
+            labels = { severity = "critical"; };
+            annotations = {
+              summary = "Disque Dandelion > 90% durablement";
+              description = "Usage actuel : {{ $values.B }}%. Le backup Gitea peut créer un pic court vers 02:00; cette alerte signale un niveau élevé qui dure au-delà du pic nominal.";
             };
           }
           # 2. RAM > 90% (warning → slack)
