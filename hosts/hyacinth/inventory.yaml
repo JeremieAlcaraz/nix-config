@@ -44,8 +44,8 @@ runtime:
       - /root/c/agents/harness/hermes/.env
       - /root/c/agents/harness/hermes/auth.json
       - /root/c/agents/harness/hermes/config.yaml
-    source: copied explicitly from marigold Hermes harness by sync-runtime.sh
-    rule: do not commit secret values; sync them at apply time from marigold
+    source: copied explicitly from marigold Hermes harness by sync-runtime.sh; Clover key is retrieved from CT115 by configure-clover-provider.sh
+    rule: do not commit secret values; sync them at apply time from marigold/runtime hosts
   reconstruction:
     provision: hosts/hyacinth/scripts/provision.sh
     sync_runtime: hosts/hyacinth/scripts/sync-runtime.sh
@@ -54,6 +54,7 @@ runtime:
     notes:
       - CT creation uses pve-ct-provider if CT113 is absent.
       - Runtime source/auth/config are copied from marigold at apply time.
+      - Clover provider settings are declared in hosts/hyacinth/hermes-clover-provider.json; the API key stays runtime-only.
       - Python venv is rebuilt only if missing.
   declared_files:
     readme: hosts/hyacinth/README.md
@@ -61,8 +62,10 @@ runtime:
     inventory: hosts/hyacinth/inventory.yaml
     systemd_unit: hosts/hyacinth/systemd/hermes-gateway.service
     runtime_excludes: hosts/hyacinth/hermes-runtime.exclude
+    clover_provider_declaration: hosts/hyacinth/hermes-clover-provider.json
     provision_script: hosts/hyacinth/scripts/provision.sh
     sync_runtime_script: hosts/hyacinth/scripts/sync-runtime.sh
+    configure_clover_provider_script: hosts/hyacinth/scripts/configure-clover-provider.sh
     apply_script: hosts/hyacinth/scripts/apply.sh
     check_script: hosts/hyacinth/scripts/check.sh
 checks:

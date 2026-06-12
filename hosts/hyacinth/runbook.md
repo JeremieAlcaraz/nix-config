@@ -18,11 +18,12 @@ just hyacinth-apply
 The apply flow:
 
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
-2. syncs `~/code/agents/harness/hermes` to `/root/c/agents/harness/hermes` on the CT;
-3. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-4. ensures the Python venv exists and can import Hermes;
-5. stops any unmanaged `hermes_cli.main gateway run` process;
-6. enables and restarts `hermes-gateway.service`.
+2. applies `hosts/hyacinth/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
+3. syncs `~/code/agents/harness/hermes` to `/root/c/agents/harness/hermes` on the CT;
+4. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+5. ensures the Python venv exists and can import Hermes;
+6. stops any unmanaged `hermes_cli.main gateway run` process;
+7. enables and restarts `hermes-gateway.service`.
 
 ## Sync runtime only
 
@@ -46,6 +47,7 @@ Expected:
 - CT `113` is running;
 - Tailscale self identity responds;
 - `/root/c/agents/harness/hermes/{config.yaml,auth.json,.env}` exist on the CT;
+- `CLOVER_API_KEY` is present in the CT `.env` and can call `https://host.tailnet.example/v1/models`;
 - `hermes-gateway.service` is enabled and active;
 - a `hermes_cli.main gateway run --replace` process is present;
 - journald logs are readable.

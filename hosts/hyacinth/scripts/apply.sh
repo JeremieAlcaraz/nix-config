@@ -21,6 +21,9 @@ pct_sh() {
 log "ensuring CT exists"
 hosts/hyacinth/scripts/provision.sh
 
+log "configuring Hermes Clover provider from declared runtime integration"
+hosts/hyacinth/scripts/configure-clover-provider.sh
+
 log "syncing Hermes runtime from marigold"
 hosts/hyacinth/scripts/sync-runtime.sh
 

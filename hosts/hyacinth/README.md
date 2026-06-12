@@ -28,6 +28,14 @@ The Hermes harness source of truth remains on `marigold`:
 ~/code/agents/harness/hermes
 ```
 
+The Clover/Codex provider integration is declared in:
+
+```txt
+hosts/hyacinth/hermes-clover-provider.json
+```
+
+`hosts/hyacinth/scripts/configure-clover-provider.sh` reads that declaration, retrieves the runtime-only CLIProxyAPI key from `clover` (`/etc/cliproxyapi/config.yaml`), writes `CLOVER_API_KEY` into the local Hermes `.env`, and patches the local Hermes `config.yaml` to use the `clover` custom provider. Secrets remain outside Git.
+
 `hosts/hyacinth/scripts/sync-runtime.sh` copies that harness to the CT under:
 
 ```txt
@@ -78,7 +86,7 @@ HERMES_HOME=/root/c/agents/harness/hermes
 ```
 
 so gateway auth/config comes from the synced Hermes harness, not `/root/.hermes`.
-Keep auxiliary tasks on Codex while MiniMax is inactive by setting `auxiliary.*.provider` to `openai-codex` with an empty model in the runtime `config.yaml`; Hermes will use its Codex auxiliary default. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax`.
+Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
 
 Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` after migration from the previous `/root/.local/state/hermes-harness` runtime and is excluded from marigold syncs.
 
