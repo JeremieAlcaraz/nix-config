@@ -432,15 +432,20 @@ htop
 | | |
 |---|---|
 | **Severite** | critical (email + Telegram) |
-| **Seuil** | aucune metrique recue pendant 2 minutes |
+| **Seuil** | aucune metrique recue pendant 5 minutes |
 | **PromQL** | `up{job="node"} < 1` |
 | **noDataState** | Alerting (pas de donnee = alerte) |
+
+Le delai de 5 minutes filtre les trous de scrape courts observes sur plusieurs
+hosts en meme temps, tout en gardant une alerte rapide pour une vraie
+indisponibilite prolongee.
 
 ### Symptomes
 
 - Alerte : "Host {host} injoignable"
-- Le host ne repond plus aux scrapes de VictoriaMetrics
+- Le host ne repond plus aux scrapes de VictoriaMetrics depuis au moins 5 minutes
 - Potentiellement inaccessible en SSH aussi
+- Si plusieurs hosts alertent puis se resolvent ensemble en quelques minutes, suspecter d'abord un trou de scrape / reseau / monitoring
 
 ### Diagnostic
 

@@ -569,11 +569,11 @@ in
             ];
             noDataState = "Alerting";
             execErrState = "Alerting";
-            for = "2m";
+            for = "5m";
             labels = { severity = "critical"; };
             annotations = {
               summary = "Host {{ $labels.host }} injoignable";
-              description = "Aucune métrique reçue depuis 2 minutes";
+              description = "Aucune métrique reçue depuis 5 minutes";
             };
           }
           # 5. Reboot détecté - uptime < 5min (info → slack)
