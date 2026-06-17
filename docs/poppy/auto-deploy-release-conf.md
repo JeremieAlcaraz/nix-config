@@ -20,6 +20,13 @@ Le workflow `.gitea/workflows/poppy-auto-deploy-release.yml` déclenche automati
 
 ## Secrets requis (Gitea Actions)
 
+Le runner Gitea `dandelion` doit conserver les tags Tailscale suivants pour que Tailscale SSH autorise le deploy vers Poppy:
+
+- `tag:newmachine` pour les services déjà publiés depuis dandelion
+- `tag:github-actions` pour les jobs Gitea Actions qui SSH vers `poppy`
+
+La règle SSH correspondante est synchronisée depuis `ops/tailscale/services.json` (`sshGrants`).
+
 - `POPPY_SSH_KEY_B64` (recommandé): clé privée SSH autorisée sur `poppy`, encodée en base64
 - `POPPY_SSH_KEY` (fallback): clé privée SSH en texte brut
 - `SOPS_AGE_KEY`: clé age permettant de déchiffrer `secrets/poppy.yaml`
