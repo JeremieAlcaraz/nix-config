@@ -128,7 +128,17 @@ def _grant_matches(grant: dict, src: list[str], dst: list[str], ip: list[str]) -
     )
 
 
-def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
+def _ssh_rule_matches(rule: dict, src: list[str], dst: list[str], users: list[str], action: str = "accept") -> bool:
+    return (
+        isinstance(rule, dict)
+        and rule.get("action", "accept") == action
+        and _same_list_values(rule.get("src", []), src)
+        and _same_list_values(rule.get("dst", []), dst)
+        and _same_list_values(rule.get("users", []), users)
+    )
+
+
+def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_grants: Optional[list[dict]] = None, removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
     auto = acl.setdefault("autoApprovers", {})
@@ -215,6 +225,19 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], remo
             grants.append({"src": src, "dst": dst, "ip": ip})
             changes.append(f"grants add {src} -> {dst}:{ip}")
 
+    ssh_rules = acl.setdefault("ssh", [])
+    for ssh_grant in ssh_grants or []:
+        src = ssh_grant.get("src", [])
+        dst = ssh_grant.get("dst", [])
+        users = ssh_grant.get("users", [])
+        action = ssh_grant.get("action", "accept")
+        if not (isinstance(src, list) and isinstance(dst, list) and isinstance(users, list) and src and dst and users):
+            continue
+
+        if not any(_ssh_rule_matches(rule, src, dst, users, action) for rule in ssh_rules):
+            ssh_rules.append({"action": action, "src": src, "dst": dst, "users": users})
+            changes.append(f"ssh add {src} -> {dst} users={users}")
+
     return acl, changes
 
 
@@ -253,6 +276,7 @@ def main():
     cfg = json.loads(SERVICES_FILE.read_text())
     services = cfg.get("services", [])
     direct_grants = cfg.get("directGrants", [])
+    ssh_grants = cfg.get("sshGrants", [])
     removed_services = cfg.get("removedServices", [])
 
     service_names = {normalize_service_name(s.get("name", "")) for s in services if isinstance(s, dict)}
@@ -262,8 +286,9 @@ def main():
         fail(f"service(s) present in both services and removedServices: {', '.join(conflicts)}")
 
     if args.service:
-        # Service-scoped runs should not alter direct grants or removed service tombstones.
+        # Service-scoped runs should not alter direct grants, SSH grants, or removed service tombstones.
         direct_grants = []
+        ssh_grants = []
         removed_services = []
         services = [s for s in services if s.get("name") == args.service]
         if not services:
@@ -273,7 +298,7 @@ def main():
     token = get_oauth_token(secrets["tailscale_oauth_client_id"], secrets["tailscale_oauth_client_secret"])
     _, acl = get_acl(secrets["tailscale_tailnet"], token)
 
-    next_acl, changes = sync_policy(acl, services, direct_grants, removed_services)
+    next_acl, changes = sync_policy(acl, services, direct_grants, ssh_grants, removed_services)
 
     if not changes:
         print("No policy changes needed.")

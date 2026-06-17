@@ -16,6 +16,20 @@
       ]
     }
   ],
+  "sshGrants": [
+    {
+      "name": "gitea-actions-runner-to-poppy-release-deploy",
+      "src": [
+        "tag:github-actions"
+      ],
+      "dst": [
+        "tag:newmachine"
+      ],
+      "users": [
+        "root"
+      ]
+    }
+  ],
   "services": [
     {
       "name": "grafana",
