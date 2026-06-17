@@ -30,6 +30,7 @@ poppy (PBS Debian)
 - S3 memos: storage_type = S3 (bucket `memos`), credentials dans la DB memos
 - S3 inspiration: bucket `inspiration`, credentials dans env vars
 - S3 Twenty: bucket `twenty`, credentials dans `.env` (STORAGE_S3_* vars)
+- S3 Brand: bucket `brand`, credentials dans `.env`; les objets sont couverts par le backup Garage global, PocketBase/`.local` par `brand-restic-backup.timer`
 
 ## Apps deployees
 
@@ -38,7 +39,7 @@ poppy (PBS Debian)
 | memos | https://host.tailnet.example | 5230 | Garage S3 | 05h30 |
 | inspiration | https://host.tailnet.example | 3007 | Garage S3 | 02h50 |
 | imagia | (à publier) | 3008 | Garage S3 | 03h05 |
-| brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | à créer |
+| brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | 03h15 |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 

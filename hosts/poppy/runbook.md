@@ -84,7 +84,7 @@ Criteres OK:
 ### 4. Services applicatifs et Tailscale
 
 ```bash
-ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service mimifit-signed-url-resolver.service'
+ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service twenty.service mimifit-signed-url-resolver.service'
 ssh poppy 'tailscale serve status --json | jq -r '\'' .Services | keys[]'\'''
 for svc in memos twenty inspiration imagia; do
   curl -m 12 -fsS -I "https://${svc}host.tailnet.example/" | head -1
@@ -334,7 +334,7 @@ systemctl status twenty-backup.timer
 ### Restoration
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
-- `just restore-stack app=<memos|inspiration|twenty|imagia>` (recommande)
+- `just restore-stack app=<memos|inspiration|twenty|imagia|brand>` (recommande)
 - `just restore-latest-ai app=imagia` (metadata/local state uniquement)
 
 Validation non destructive :
@@ -352,13 +352,13 @@ Guide court incident: `hosts/poppy/URGENT_RESTORE.md`
 Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
-- apps S3-dependantes (`memos`, `inspiration`, `twenty`) => restaurer Garage d'abord.
+- apps S3-dependantes (`memos`, `inspiration`, `twenty`, `brand`) => restaurer Garage d'abord. Brand dépend du bucket Garage `brand` pour les assets et du repo Restic `brand` pour PocketBase/`.local`.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service twenty.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia twenty; do
+for repo in memos inspiration imagia brand twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
@@ -424,6 +424,33 @@ just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
 Note: certains snapshots initiaux du repo `imagia` ont été copiés pendant la migration et peuvent contenir l'ancien chemin `/root/apps/prompt-lib-img/.local`; les scripts de restore gèrent ce fallback vers `/root/apps/imagia/.local`.
+
+## Brand
+
+`brand` est le service Brand/Brandboard canonique sur Poppy.
+
+Ressources actives:
+- runtime: `/root/apps/brand`, `brand.service`;
+- URL cible: `https://host.tailnet.example/` après publication Tailscale;
+- port local: `poppy:3009`;
+- Garage: bucket `brand`, clé `brand-app`;
+- Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
+- Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
+
+Validation:
+```bash
+ssh poppy 'systemctl is-active brand.service brand-restic-backup.timer garage-restic-backup.timer'
+ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-app$"'
+ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-pocketbase$"'
+ssh poppy 'podman exec garage /garage bucket list | grep -q "^brand$"'
+```
+
+Restore:
+```bash
+just --justfile hosts/poppy/justfile restore-stack app=brand
+```
+
+Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis restore Brand pour PocketBase/`.local`, puis vérifier `brand.service`.
 
 ## MimiFit signed-url resolver
 

@@ -10,12 +10,12 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos inspiration twenty imagia | gum choose --header 'Restore stack for which app?')"
+  APP="$(printf '%s\n' memos inspiration twenty imagia brand | gum choose --header 'Restore stack for which app?')"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 
 case "${APP}" in
-  memos|inspiration|twenty) NEED_GARAGE=1 ;;
+  memos|inspiration|twenty|brand) NEED_GARAGE=1 ;;
   imagia) NEED_GARAGE=0 ;;
   *) echo "Unsupported app: ${APP}" >&2; exit 1 ;;
 esac

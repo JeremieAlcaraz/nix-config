@@ -19,6 +19,7 @@ apt-get install restic  # ou binaire unique
 restic --repo rclone:gdrive_capsule:memos/       backup /root/apps/memos/data
 restic --repo rclone:gdrive_capsule:inspiration/ backup /root/apps/inspiration
 restic --repo rclone:gdrive_capsule:imagia/      backup /root/apps/imagia/.local
+restic --repo rclone:gdrive_capsule:brand/       backup /root/apps/brand
 restic --repo rclone:gdrive_capsule:twenty/      backup /root/apps/twenty/data
 
 # Voir l'historique
@@ -39,10 +40,10 @@ restic --repo rclone:gdrive_capsule:twenty/ restore latest --target /tmp/restore
 
 ## Exploitation cible (restic-only)
 
-- Repos canoniques: `memos`, `inspiration`, `imagia`, `twenty`
+- Repos canoniques: `memos`, `inspiration`, `imagia`, `brand`, `twenty`
 - Timers legacy: désactivés progressivement après fenêtre de rollback
 - Restore recommandé:
-  - apps S3 dépendantes (`memos`, `inspiration`, `twenty`) => restore stack-aware (Garage first)
+  - apps S3 dépendantes (`memos`, `inspiration`, `twenty`, `brand`) => restore stack-aware (Garage first). Brand sauvegarde PocketBase/`.local` dans son repo dédié, et ses objets du bucket Garage `brand` via le backup Garage global.
 
 ## Les points d'attention
 

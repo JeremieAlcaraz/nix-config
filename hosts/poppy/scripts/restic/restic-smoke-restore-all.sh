@@ -26,6 +26,7 @@ SNAP_GARAGE=""
 SNAP_MEMOS=""
 SNAP_INSPIRATION=""
 SNAP_IMAGIA=""
+SNAP_BRAND=""
 SNAP_TWENTY=""
 
 log "=== START smoke battery ==="
@@ -108,7 +109,37 @@ systemctl is-active imagia.service >/dev/null || fail "imagia failed to restart"
 rm -rf "${IMAGIA_TMP}"
 pass "imagia .local restore OK (snapshot ${SNAP_IMAGIA})"
 
-# 6) Twenty (DB + server volumes)
+
+# 6) Brand (PocketBase/.local state; Garage bucket is covered by Garage smoke above)
+if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then
+  ensure_active brand.service
+  BRAND_SOURCE=/root/apps/brand bash /root/apps/restic/brand-restic-backup.sh >/tmp/smoke-brand-backup.log 2>&1 || fail "brand backup failed"
+  SNAP_BRAND="$(latest_snap rclone:gdrive_capsule:brand)"; [[ -n "${SNAP_BRAND}" ]] || fail "brand snapshot missing"
+  mkdir -p /root/apps/brand/.local
+  BRAND_CANARY="/root/apps/brand/.local/.restore-canary-brand-$(date +%s).txt"
+  echo "canary-brand" > "${BRAND_CANARY}"
+  BRAND_TMP="/tmp/smoke-restore-brand-$(date +%s)"; mkdir -p "${BRAND_TMP}"
+  restic restore "${SNAP_BRAND}" --repo rclone:gdrive_capsule:brand --target "${BRAND_TMP}" >/tmp/smoke-brand-restore.log 2>&1 || fail "brand restore command failed"
+  BRAND_SRC="$(find "${BRAND_TMP}" -type d -path '*/root/apps/brand' | head -n1 || true)"
+  [[ -n "${BRAND_SRC}" ]] || fail "brand restore path not found"
+  systemctl stop brand.service
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete --exclude='compose.yml' --exclude='.env' "${BRAND_SRC}/" /root/apps/brand/
+  else
+    find /root/apps/brand -mindepth 1 ! -name compose.yml ! -name .env -exec rm -rf {} +
+    cp -a "${BRAND_SRC}/." /root/apps/brand/
+  fi
+  systemctl start brand.service
+  sleep 5
+  systemctl is-active brand.service >/dev/null || fail "brand failed to restart"
+  [[ ! -f "${BRAND_CANARY}" ]] || fail "brand canary still present"
+  rm -rf "${BRAND_TMP}"
+  pass "brand restore OK (snapshot ${SNAP_BRAND})"
+else
+  log "[WARN] brand.service not installed; skipping Brand smoke until cutover"
+fi
+
+# 7) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -138,6 +169,9 @@ pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 for s in garage memos inspiration imagia twenty; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
+if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then
+  systemctl is-active brand.service >/dev/null || fail "brand.service not active at end"
+fi
 
 cat > "${REPORT}" <<EOF
 # Smoke restore report
@@ -152,10 +186,12 @@ Date: $(date -Iseconds)
 - memos: ${SNAP_MEMOS}
 - inspiration: ${SNAP_INSPIRATION}
 - imagia: ${SNAP_IMAGIA}
+- brand: ${SNAP_BRAND:-skipped}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
 $(for s in garage memos inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then echo "- brand: $(systemctl is-active brand.service)"; else echo "- brand: skipped (service not installed)"; fi)
 EOF
 
 log "[PASS] All smoke tests passed"

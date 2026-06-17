@@ -23,6 +23,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
+| `poppy` | Brand PocketBase + `.local` | `brand-restic-backup.timer` vers `rclone:gdrive_capsule:brand`; assets dans bucket Garage `brand` couverts par `garage-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=brand` | snapshots Restic lisibles, restore Garage-first documenté |
 
 ## Commandes de contrôle non destructives
 
@@ -89,10 +90,11 @@ just --justfile hosts/poppy/justfile restore-stack app=memos
 just --justfile hosts/poppy/justfile restore-stack app=inspiration
 just --justfile hosts/poppy/justfile restore-stack app=twenty
 just --justfile hosts/poppy/justfile restore-stack app=imagia
+just --justfile hosts/poppy/justfile restore-stack app=brand
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
-Règle d'or : restaurer Garage avant `memos`, `inspiration` ou `twenty` si les objets S3 sont concernés.
+Règle d'or : restaurer Garage avant `memos`, `inspiration`, `twenty` ou `brand` si les objets S3 sont concernés. Pour Brand, le bucket Garage `brand` contient les assets; le repo Restic `brand` contient PocketBase, `.local` et l’état runtime applicatif.
 
 Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`.
 

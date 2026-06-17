@@ -8,11 +8,12 @@ Services dépendants de Garage (objets S3):
 - `memos`
 - `inspiration`
 - `twenty`
+- `brand`
 
 Services sans dépendance Garage:
 - `imagia`
 
-👉 Pour `memos`, `inspiration`, `twenty`: **restaurer Garage d'abord**.
+👉 Pour `memos`, `inspiration`, `twenty`, `brand`: **restaurer Garage d'abord**. Brand a ses assets dans le bucket Garage `brand`; PocketBase et `.local` sont dans `rclone:gdrive_capsule:brand`.
 
 ---
 
@@ -20,9 +21,9 @@ Services sans dépendance Garage:
 
 ```bash
 ssh poppy
-systemctl is-active garage.service memos.service inspiration.service twenty.service imagia.service
+systemctl is-active garage.service memos.service inspiration.service twenty.service imagia.service brand.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia twenty; do
+for repo in memos inspiration imagia brand twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -38,7 +39,7 @@ Depuis la machine opérateur (repo local):
 just --justfile hosts/poppy/justfile restore-stack app=memos
 ```
 
-- Pour `memos|inspiration|twenty`, le flux propose un restore `garage-first`.
+- Pour `memos|inspiration|twenty|brand`, le flux propose un restore `garage-first`.
 
 ---
 
@@ -59,7 +60,7 @@ ssh poppy
 systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
 
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia twenty; do
+for repo in memos inspiration imagia brand twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -70,6 +71,7 @@ Validation fonctionnelle minimale:
 - inspiration: ouvrir un board avec assets sur `https://host.tailnet.example/`
 - imagia: vérifier l’état de santé local et public
 - twenty: ouvrir app + vérifier fichiers
+- brand: vérifier `/api/health`, PocketBase via `/pb/api/health`, et quelques assets du bucket `brand`
 
 ---
 

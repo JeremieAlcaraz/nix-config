@@ -15,6 +15,7 @@ declare -A APPS=(
   # Pre-cutover Imagia snapshots are copied/backed up from prompt-lib-img's
   # current local data path, but restore targets the future canonical runtime.
   [imagia]="rclone:gdrive_capsule:imagia|/root/apps/imagia/.local|/root/apps/imagia/.local"
+  [brand]="rclone:gdrive_capsule:brand|/root/apps/brand|/root/apps/brand"
 )
 
 declare -A SERVICE=(
@@ -22,6 +23,7 @@ declare -A SERVICE=(
   [inspiration]="inspiration.service"
   [twenty]="twenty.service"
   [imagia]="imagia.service"
+  [brand]="brand.service"
 )
 
 LOG="/var/log/restic-restore.log"
@@ -30,7 +32,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos inspiration twenty imagia | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos inspiration twenty imagia brand | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then
@@ -219,6 +221,16 @@ elif [[ "${APP}" == "inspiration" ]]; then
       --exclude='compose.yml' \
       --exclude='.env' \
       --exclude='.env.prod' \
+      "${RESTORED_ROOT}/" "${TARGET_PATH}/"
+  else
+    cp -a "${RESTORED_ROOT}/." "${TARGET_PATH}/"
+  fi
+elif [[ "${APP}" == "brand" ]]; then
+  # keep immutable managed files in place; restore only Brand runtime state
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete \
+      --exclude='compose.yml' \
+      --exclude='.env' \
       "${RESTORED_ROOT}/" "${TARGET_PATH}/"
   else
     cp -a "${RESTORED_ROOT}/." "${TARGET_PATH}/"
