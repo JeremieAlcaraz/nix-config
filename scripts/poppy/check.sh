@@ -16,6 +16,10 @@ IMAGIA_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/imagia/compose.yml"
 IMAGIA_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/imagia/.env.template"
 IMAGIA_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/imagia/release.conf"
 IMAGIA_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia.service"
+BRAND_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/brand/compose.yml"
+BRAND_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/brand/.env.template"
+BRAND_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/brand/release.conf"
+BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
@@ -32,6 +36,10 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${IMAGIA_ENV_TPL}" ]] || { echo "[ERROR] missing ${IMAGIA_ENV_TPL}" >&2; exit 1; }
 [[ -f "${IMAGIA_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${IMAGIA_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${IMAGIA_SVC}" ]] || { echo "[ERROR] missing ${IMAGIA_SVC}" >&2; exit 1; }
+[[ -f "${BRAND_COMPOSE}" ]] || { echo "[ERROR] missing ${BRAND_COMPOSE}" >&2; exit 1; }
+[[ -f "${BRAND_ENV_TPL}" ]] || { echo "[ERROR] missing ${BRAND_ENV_TPL}" >&2; exit 1; }
+[[ -f "${BRAND_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${BRAND_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${BRAND_SVC}" ]] || { echo "[ERROR] missing ${BRAND_SVC}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
@@ -48,6 +56,11 @@ require_pinned_image_ref() {
   local ref="$2"
   if [[ ! "${ref}" =~ ^[^[:space:]]+:[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]]; then
     echo "[ERROR] ${name} must be pinned as <registry>/<image>:<tag>@sha256:<64-hex-digest>" >&2
+    echo "[ERROR] got: ${ref}" >&2
+    exit 1
+  fi
+  if [[ "${ref}" =~ @sha256:0{64}$ ]]; then
+    echo "[ERROR] ${name} still uses placeholder zero digest" >&2
     echo "[ERROR] got: ${ref}" >&2
     exit 1
   fi
@@ -68,6 +81,7 @@ GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
+BRAND_ENV_EXPECTED="${TMP_DIR}/brand.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
@@ -90,15 +104,20 @@ source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${BRAND_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
+: "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
 require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
+require_pinned_image_ref "BRAND_IMAGE" "${BRAND_IMAGE}"
 MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
+BRAND_IMAGE_DIGEST="$(image_digest "${BRAND_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -106,6 +125,11 @@ MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DE
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 IMAGIA_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.imagia.garage_access_key_id' "${TMP_DEC}")"
 IMAGIA_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.imagia.garage_secret_access_key' "${TMP_DEC}")"
+BRAND_STORAGE_BUCKET="$(yq -r '.apps.brand.garage_bucket' "${TMP_DEC}")"
+BRAND_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.brand.garage_access_key_id' "${TMP_DEC}")"
+BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' "${TMP_DEC}")"
+BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${TMP_DEC}")"
+BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${TMP_DEC}")"
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
@@ -169,6 +193,18 @@ print(template
     .replace("{{IMAGIA_IMAGE}}", sys.argv[4]))
 PYIMAGIACHECK
 
+python3 - "${BRAND_ENV_TPL}" "${BRAND_STORAGE_BUCKET}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" "${BRAND_POCKETBASE_SUPERUSER_EMAIL}" "${BRAND_POCKETBASE_SUPERUSER_PASSWORD}" "${BRAND_IMAGE}" > "${BRAND_ENV_EXPECTED}" <<'PYBRANDCHECK'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{BRAND_STORAGE_BUCKET}}", sys.argv[2])
+    .replace("{{BRAND_STORAGE_ACCESS_KEY_ID}}", sys.argv[3])
+    .replace("{{BRAND_STORAGE_SECRET_ACCESS_KEY}}", sys.argv[4])
+    .replace("{{BRAND_POCKETBASE_SUPERUSER_EMAIL}}", sys.argv[5])
+    .replace("{{BRAND_POCKETBASE_SUPERUSER_PASSWORD}}", sys.argv[6])
+    .replace("{{BRAND_IMAGE}}", sys.argv[7]))
+PYBRANDCHECK
+
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
@@ -226,6 +262,12 @@ ssh "${SSH_HOST}" "if [ -e /root/apps/prompt-lib-img ]; then echo '[ERROR] /root
 ssh "${SSH_HOST}" "systemctl is-enabled imagia.service >/dev/null && echo '[OK] imagia.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^imagia$' && echo '[OK] imagia podman running' || { echo '[ERROR] imagia not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "podman inspect imagia --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${IMAGIA_IMAGE_DIGEST}' && echo '[OK] imagia running image digest matches release.conf'"
+ssh "${SSH_HOST}" "systemctl is-enabled brand.service >/dev/null && echo '[OK] brand.service enabled'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^brand-app$' && echo '[OK] brand-app podman running' || { echo '[ERROR] brand-app not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^brand-pocketbase$' && echo '[OK] brand-pocketbase podman running' || { echo '[ERROR] brand-pocketbase not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman inspect brand-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${BRAND_IMAGE_DIGEST}' && echo '[OK] brand running image digest matches release.conf'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/api/health >/dev/null && echo '[OK] brand app health local 3009'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/pb/api/health >/dev/null && echo '[OK] brand PocketBase proxy health local 3009'"
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"
@@ -291,6 +333,9 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.timer|/etc/systemd/system/imagia-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service|/etc/systemd/system/inspiration-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer|/etc/systemd/system/inspiration-restic-backup.timer"
+  "${BRAND_COMPOSE}|/root/apps/brand/compose.yml"
+  "${BRAND_ENV_EXPECTED}|/root/apps/brand/.env"
+  "${BRAND_SVC}|/etc/systemd/system/brand.service"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do

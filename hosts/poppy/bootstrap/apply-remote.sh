@@ -41,6 +41,9 @@ MIMIFIT_RESOLVER_SERVICE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver.service
 IMAGIA_COMPOSE_STAGE="${STAGE_DIR}/imagia-compose.yml"
 IMAGIA_ENV_STAGE="${STAGE_DIR}/imagia.env"
 IMAGIA_SERVICE_STAGE="${STAGE_DIR}/imagia.service"
+BRAND_COMPOSE_STAGE="${STAGE_DIR}/brand-compose.yml"
+BRAND_ENV_STAGE="${STAGE_DIR}/brand.env"
+BRAND_SERVICE_STAGE="${STAGE_DIR}/brand.service"
 MEMOS_S3_BACKUP_STAGE="${STAGE_DIR}/memos-backup-s3.sh"
 MEMOS_ENV_S3_STAGE="${STAGE_DIR}/memos.env.s3"
 MEMOS_STORAGE_INIT_STAGE="${STAGE_DIR}/memos-storage-init.sh"
@@ -173,6 +176,10 @@ TARGET_IMAGIA_DIR="/root/apps/imagia"
 TARGET_IMAGIA_COMPOSE="/root/apps/imagia/compose.yml"
 TARGET_IMAGIA_ENV="/root/apps/imagia/.env"
 TARGET_IMAGIA_SVC="/etc/systemd/system/imagia.service"
+TARGET_BRAND_DIR="/root/apps/brand"
+TARGET_BRAND_COMPOSE="/root/apps/brand/compose.yml"
+TARGET_BRAND_ENV="/root/apps/brand/.env"
+TARGET_BRAND_SVC="/etc/systemd/system/brand.service"
 
 BAK_DIR="/root/.bak"
 
@@ -347,6 +354,7 @@ for f in \
   "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" "${GARAGE_BOOTSTRAP_ENV_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
+  "${BRAND_COMPOSE_STAGE}" "${BRAND_ENV_STAGE}" "${BRAND_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
   "${TWENTY_COMPOSE_STAGE}" "${TWENTY_ENV_STAGE}" "${TWENTY_SVC_STAGE}" \
@@ -362,6 +370,7 @@ done
 # Ensure dirs
 run mkdir -p /root/.config/rclone
 run chmod 700 /root/.config/rclone
+run mkdir -p "${TARGET_BRAND_DIR}" "${TARGET_BRAND_DIR}/.local" "${TARGET_BRAND_DIR}/pocketbase/pb_data" "${TARGET_BRAND_DIR}/pocketbase/pb_migrations" "${TARGET_BRAND_DIR}/pocketbase/pb_hooks"
 
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
@@ -389,7 +398,8 @@ for f in \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_SVC}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
+  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}" \
+  "${TARGET_BRAND_COMPOSE}" "${TARGET_BRAND_ENV}" "${TARGET_BRAND_SVC}"; do
   unlock_file "${f}"
 done
 
@@ -411,7 +421,8 @@ for f in \
   "${TARGET_GARAGE_RESTIC_BACKUP_SVC}" "${TARGET_GARAGE_RESTIC_BACKUP_TMR}" "${TARGET_IMAGIA_RESTIC_BACKUP_SVC}" "${TARGET_IMAGIA_RESTIC_BACKUP_TMR}" \
   "${TARGET_GARAGE_COMPOSE}" "${TARGET_GARAGE_CONFIG}" "${TARGET_GARAGE_BOOTSTRAP}" "${TARGET_MEMOS_STORAGE_INIT}" \
   "${TARGET_MIMIFIT_RESOLVER_COMPOSE}" "${TARGET_MIMIFIT_RESOLVER_CONTAINERFILE}" "${TARGET_MIMIFIT_RESOLVER_PACKAGE_JSON}" "${TARGET_MIMIFIT_RESOLVER_SRC}" "${TARGET_MIMIFIT_RESOLVER_ENV}" "${TARGET_MIMIFIT_RESOLVER_SVC}" \
-  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}"; do
+  "${TARGET_IMAGIA_COMPOSE}" "${TARGET_IMAGIA_ENV}" "${TARGET_IMAGIA_SVC}" \
+  "${TARGET_BRAND_COMPOSE}" "${TARGET_BRAND_ENV}" "${TARGET_BRAND_SVC}"; do
   backup_if_exists "${f}"
 done
 
@@ -489,6 +500,9 @@ run install -m 644 "${MIMIFIT_RESOLVER_SERVICE_STAGE}" "${TARGET_MIMIFIT_RESOLVE
 run install -m 644 "${IMAGIA_COMPOSE_STAGE}" "${TARGET_IMAGIA_COMPOSE}"
 run install -m 600 "${IMAGIA_ENV_STAGE}" "${TARGET_IMAGIA_ENV}"
 run install -m 644 "${IMAGIA_SERVICE_STAGE}" "${TARGET_IMAGIA_SVC}"
+run install -m 644 "${BRAND_COMPOSE_STAGE}" "${TARGET_BRAND_COMPOSE}"
+run install -m 600 "${BRAND_ENV_STAGE}" "${TARGET_BRAND_ENV}"
+run install -m 644 "${BRAND_SERVICE_STAGE}" "${TARGET_BRAND_SVC}"
 
 # S3 backup + migrate scripts
 run install -m 700 "${MEMOS_S3_BACKUP_STAGE}" "${TARGET_MEMOS_S3_BACKUP}"
@@ -517,6 +531,9 @@ lock_file "${TARGET_MIMIFIT_RESOLVER_SVC}" 444
 lock_file "${TARGET_IMAGIA_COMPOSE}" 444
 lock_file "${TARGET_IMAGIA_ENV}" 444
 lock_file "${TARGET_IMAGIA_SVC}" 444
+lock_file "${TARGET_BRAND_COMPOSE}" 444
+lock_file "${TARGET_BRAND_ENV}" 444
+lock_file "${TARGET_BRAND_SVC}" 444
 lock_file "${TARGET_MEMOS_ENV_S3}" 444
 lock_file "${TARGET_TWENTY_COMPOSE}" 444
 lock_file "${TARGET_TWENTY_ENV}" 444
@@ -595,6 +612,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl enable --now mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl restart mimifit-signed-url-resolver.service"
   echo "[DRY-RUN] would run: systemctl enable --now imagia.service"
+  echo "[DRY-RUN] would run: systemctl enable brand.service"
+  echo "[DRY-RUN] would run: systemctl restart brand.service"
 else
   podman network create --ignore memos_default >/dev/null
   systemctl daemon-reload
@@ -630,6 +649,8 @@ else
   systemctl enable --now mimifit-signed-url-resolver.service >/dev/null || true
   systemctl restart mimifit-signed-url-resolver.service >/dev/null || true
   systemctl enable --now imagia.service >/dev/null || true
+  systemctl enable brand.service >/dev/null
+  systemctl restart brand.service >/dev/null
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then

@@ -32,6 +32,7 @@ IMAGIA_COMPOSE="${IMAGIA_APP_DIR}/compose.yml"
 IMAGIA_ENV_TPL="${IMAGIA_APP_DIR}/.env.template"
 IMAGIA_RELEASE_ENV="${IMAGIA_APP_DIR}/release.conf"
 BRAND_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/brand"
+BRAND_COMPOSE="${BRAND_APP_DIR}/compose.yml"
 BRAND_ENV_TPL="${BRAND_APP_DIR}/.env.template"
 BRAND_RELEASE_ENV="${BRAND_APP_DIR}/release.conf"
 
@@ -51,6 +52,7 @@ INSPIRATION_SVC="${REPO_ROOT}/hosts/poppy/systemd/inspiration.service"
 GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service"
 IMAGIA_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia.service"
+BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -113,12 +115,12 @@ for f in \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
-  "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
+  "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -386,11 +388,14 @@ scp -q "${MIMIFIT_RESOLVER_SRC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url
 scp -q "${MIMIFIT_RESOLVER_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver.env"
 scp -q "${IMAGIA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-compose.yml"
 scp -q "${IMAGIA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.env"
+scp -q "${BRAND_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/brand-compose.yml"
+scp -q "${BRAND_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/brand.env"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
 scp -q "${MIMIFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver.service"
 scp -q "${IMAGIA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.service"
+scp -q "${BRAND_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/brand.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"
