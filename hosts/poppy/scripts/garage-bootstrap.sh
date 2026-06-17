@@ -131,6 +131,37 @@ else
   ${GARAGE_CLI} key info imagia-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+
+# ── Brand bucket + key ──────────────────────────────────────
+echo "[INFO] Ensuring brand bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^brand$" || true)
+if [[ "${EXISTING}" -eq 0 ]]; then
+  ${GARAGE_CLI} bucket create brand || true
+  echo "[OK] bucket brand created (or already exists)"
+else
+  echo "[OK] bucket brand already exists"
+fi
+
+echo "[INFO] Ensuring brand-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "brand-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  if [[ -n "${BRAND_GARAGE_ACCESS_KEY_ID:-}" && -n "${BRAND_GARAGE_SECRET_ACCESS_KEY:-}" ]]; then
+    ${GARAGE_CLI} key import --yes -n brand-app "${BRAND_GARAGE_ACCESS_KEY_ID}" "${BRAND_GARAGE_SECRET_ACCESS_KEY}"
+    echo "[OK] key brand-app imported from secrets"
+  else
+    ${GARAGE_CLI} key create brand-app 2>&1 | tee /dev/stderr
+    echo ""
+    echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  apps.brand.garage_access_key_id"
+    echo "                  apps.brand.garage_secret_access_key"
+    echo ""
+  fi
+else
+  echo "[OK] key brand-app already exists"
+  ${GARAGE_CLI} key info brand-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Grant permissions ────────────────────────────────────────
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
@@ -138,6 +169,7 @@ ${GARAGE_CLI} bucket allow --read --write --owner inspiration --key inspiration-
 ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev/null || echo "[WARN] could not grant twenty permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
+${GARAGE_CLI} bucket allow --read --write --owner brand --key brand-app 2>/dev/null || echo "[WARN] could not grant brand permissions"
 
 echo "[INFO] Garage bootstrap complete"
 echo ""

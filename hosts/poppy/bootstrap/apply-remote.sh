@@ -31,6 +31,7 @@ GARAGE_COMPOSE_STAGE="${STAGE_DIR}/garage-compose.yml"
 GARAGE_CONFIG_STAGE="${STAGE_DIR}/garage-prod.toml"
 GARAGE_SERVICE_STAGE="${STAGE_DIR}/garage.service"
 GARAGE_BOOTSTRAP_STAGE="${STAGE_DIR}/garage-bootstrap.sh"
+GARAGE_BOOTSTRAP_ENV_STAGE="${STAGE_DIR}/garage-bootstrap.env"
 MIMIFIT_RESOLVER_COMPOSE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-compose.yml"
 MIMIFIT_RESOLVER_CONTAINERFILE_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-Containerfile"
 MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE="${STAGE_DIR}/mimifit-signed-url-resolver-package.json"
@@ -343,7 +344,7 @@ for f in \
   "${MEMOS_COMPOSE_STAGE}" "${MEMOS_ENV_STAGE}" "${INSPIRATION_COMPOSE_STAGE}" \
   "${INSPIRATION_ENV_STAGE}" \
   "${MEMOS_SERVICE_STAGE}" "${INSPIRATION_SERVICE_STAGE}" \
-  "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" \
+  "${GARAGE_COMPOSE_STAGE}" "${GARAGE_CONFIG_STAGE}" "${GARAGE_SERVICE_STAGE}" "${GARAGE_BOOTSTRAP_STAGE}" "${GARAGE_BOOTSTRAP_ENV_STAGE}" \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
@@ -603,6 +604,10 @@ else
   fi
   echo "[INFO] Waiting for Garage to be ready..."
   sleep 3
+  set -a
+  # shellcheck disable=SC1090
+  source "${GARAGE_BOOTSTRAP_ENV_STAGE}"
+  set +a
   bash /root/apps/garage/garage-bootstrap.sh
   systemctl disable --now memos-backup.timer >/dev/null 2>&1 || true
   systemctl disable --now memos-s3-backup.timer >/dev/null 2>&1 || true

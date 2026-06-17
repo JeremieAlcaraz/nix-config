@@ -31,6 +31,9 @@ IMAGIA_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/imagia"
 IMAGIA_COMPOSE="${IMAGIA_APP_DIR}/compose.yml"
 IMAGIA_ENV_TPL="${IMAGIA_APP_DIR}/.env.template"
 IMAGIA_RELEASE_ENV="${IMAGIA_APP_DIR}/release.conf"
+BRAND_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/brand"
+BRAND_ENV_TPL="${BRAND_APP_DIR}/.env.template"
+BRAND_RELEASE_ENV="${BRAND_APP_DIR}/release.conf"
 
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
@@ -110,6 +113,7 @@ for f in \
   "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
+  "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
@@ -138,6 +142,8 @@ INSPIRATION_ENV="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 MIMIFIT_RESOLVER_ENV="${TMP_DIR}/mimifit-signed-url-resolver.env"
 IMAGIA_ENV="${TMP_DIR}/imagia.env"
+BRAND_ENV="${TMP_DIR}/brand.env"
+GARAGE_BOOTSTRAP_ENV="${TMP_DIR}/garage-bootstrap.env"
 MEMOS_ENV="${TMP_DIR}/memos.env"
 
 sops -d "${SECRETS_FILE}" > "${DECRYPTED}"
@@ -168,6 +174,11 @@ MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_ke
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${DECRYPTED}")"
 IMAGIA_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.imagia.garage_access_key_id' "${DECRYPTED}")"
 IMAGIA_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.imagia.garage_secret_access_key' "${DECRYPTED}")"
+BRAND_STORAGE_BUCKET="$(yq -r '.apps.brand.garage_bucket' "${DECRYPTED}")"
+BRAND_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.brand.garage_access_key_id' "${DECRYPTED}")"
+BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' "${DECRYPTED}")"
+BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${DECRYPTED}")"
+BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${DECRYPTED}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${DECRYPTED}")"
@@ -187,11 +198,14 @@ source "${MEMOS_RELEASE_ENV}"
 source "${INSPIRATION_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${IMAGIA_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${BRAND_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
+: "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
 
-for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY MIMIFIT_GARAGE_ACCESS_KEY_ID MIMIFIT_GARAGE_SECRET_ACCESS_KEY MIMIFIT_RESOLVER_BEARER_TOKEN IMAGIA_GARAGE_ACCESS_KEY_ID IMAGIA_GARAGE_SECRET_ACCESS_KEY TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
+for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY MIMIFIT_GARAGE_ACCESS_KEY_ID MIMIFIT_GARAGE_SECRET_ACCESS_KEY MIMIFIT_RESOLVER_BEARER_TOKEN IMAGIA_GARAGE_ACCESS_KEY_ID IMAGIA_GARAGE_SECRET_ACCESS_KEY BRAND_STORAGE_BUCKET BRAND_STORAGE_ACCESS_KEY_ID BRAND_STORAGE_SECRET_ACCESS_KEY BRAND_POCKETBASE_SUPERUSER_EMAIL BRAND_POCKETBASE_SUPERUSER_PASSWORD TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -310,6 +324,28 @@ print(template
     .replace("{{IMAGIA_IMAGE}}", sys.argv[4]))
 PYIMAGIA
 
+python3 - "${BRAND_ENV_TPL}" "${BRAND_STORAGE_BUCKET}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" "${BRAND_POCKETBASE_SUPERUSER_EMAIL}" "${BRAND_POCKETBASE_SUPERUSER_PASSWORD}" "${BRAND_IMAGE}" > "${BRAND_ENV}" <<'PYBRAND'
+import sys
+template = open(sys.argv[1]).read()
+bucket, key_id, secret_key, pb_email, pb_password, image_ref = sys.argv[2:]
+print(template
+    .replace("{{BRAND_STORAGE_BUCKET}}", bucket)
+    .replace("{{BRAND_STORAGE_ACCESS_KEY_ID}}", key_id)
+    .replace("{{BRAND_STORAGE_SECRET_ACCESS_KEY}}", secret_key)
+    .replace("{{BRAND_POCKETBASE_SUPERUSER_EMAIL}}", pb_email)
+    .replace("{{BRAND_POCKETBASE_SUPERUSER_PASSWORD}}", pb_password)
+    .replace("{{BRAND_IMAGE}}", image_ref))
+PYBRAND
+
+python3 - "${GARAGE_BOOTSTRAP_ENV}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" <<'PYBOOTSTRAP'
+import shlex, sys
+out, key_id, secret_key = sys.argv[1:]
+with open(out, "w", encoding="utf-8") as fh:
+    fh.write(f"BRAND_GARAGE_ACCESS_KEY_ID={shlex.quote(key_id)}\n")
+    fh.write(f"BRAND_GARAGE_SECRET_ACCESS_KEY={shlex.quote(secret_key)}\n")
+PYBOOTSTRAP
+chmod 600 "${GARAGE_BOOTSTRAP_ENV}"
+
 REMOTE_STAGE="/var/lib/poppy-deploy"
 ssh "${SSH_HOST}" "mkdir -p '${REMOTE_STAGE}' && chmod 700 '${REMOTE_STAGE}'"
 
@@ -318,6 +354,7 @@ scp -q "${RCLONE_CONF}" "${SSH_HOST}:${REMOTE_STAGE}/rclone.conf"
 scp -q "${SYNC_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/sync-capsule.sh"
 scp -q "${CRON_LINE_FILE}" "${SSH_HOST}:${REMOTE_STAGE}/cron-line.txt"
 scp -q "${REMOTE_APPLY}" "${SSH_HOST}:${REMOTE_STAGE}/apply-remote.sh"
+scp -q "${GARAGE_BOOTSTRAP_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/garage-bootstrap.env"
 
 # Backup scripts
 scp -q "${MEMOS_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/memos-backup.sh"
