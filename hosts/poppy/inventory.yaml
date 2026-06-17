@@ -135,6 +135,36 @@ apps:
       notes:
         - "Canonical runtime for the former prompt-lib-img app."
         - "S3 objects synced to twenty/s3-objects/"
+    brand:
+      status: "pre-cutover"
+      path: "/root/apps/brand"
+      compose_file: "/root/apps/brand/compose.yml"
+      env_file: "/root/apps/brand/.env"
+      service_unit: "brand.service"
+      containers:
+        - "brand-app"
+        - "brand-pocketbase"
+      exposed_ports:
+        - "3009:3006"
+      public_tailscale_service: "svc:brand"
+      public_url: "https://host.tailnet.example"
+      data_paths:
+        - "/root/apps/brand/pocketbase"
+        - "/root/apps/brand/.local"
+      storage_backend: "garage-s3"
+      storage_bucket: "brand"
+      storage_endpoint: "http://host.containers.internal:3900"
+      backup_scripts:
+        - "/root/apps/restic/brand-restic-backup.sh"
+      backup_scheduler:
+        type: "systemd-timer"
+        timer_unit: "brand-restic-backup.timer"
+        service_unit: "brand-restic-backup.service"
+        schedule: "daily 03:15"
+      backup_destination: "gdrive_capsule:brand"
+      notes:
+        - "Tailscale service svc:brand routes to poppy:3009."
+        - "Garage bucket brand assets are covered by garage-restic-backup.timer."
 restic:
   env_file: "/root/.config/restic/env"
   prune_scheduler:
@@ -160,6 +190,11 @@ restic:
       repo: "rclone:gdrive_capsule:twenty"
       latest_snapshot: "2026-04-16 21:02:22"
       snapshot_id: "f588f6f7"
+    - app: "brand"
+      repo: "rclone:gdrive_capsule:brand"
+      latest_snapshot: null
+      snapshot_id: null
+      status: "pending-first-run"
   backup_schedulers:
     - app: "memos"
       timer_unit: "memos-restic-backup.timer"
@@ -174,6 +209,10 @@ restic:
       timer_unit: "imagia-restic-backup.timer"
       schedule: "daily 03:05"
       status: "canonical"
+    - app: "brand"
+      timer_unit: "brand-restic-backup.timer"
+      schedule: "daily 03:15"
+      status: "pending-first-run"
   notes:
     - "Canonical repositories initialized and seeded on 2026-04-16."
     - "Per-app restic timers deployed and active as of 2026-04-16."
@@ -185,7 +224,7 @@ legacy_backup_timers:
     - "twenty-backup.timer"
 
 drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia), restic-only"
+  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia|brand), restic-only"
   status: "canonical repos active; legacy duplicate repos removed from operational checks"
 
 backup_scripts_detected:
@@ -197,3 +236,4 @@ backup_scripts_detected:
   - "/root/apps/restic/memos-restic-backup.sh"
   - "/root/apps/restic/inspiration-restic-backup.sh"
   - "/root/apps/restic/twenty-restic-backup.sh"
+  - "/root/apps/restic/brand-restic-backup.sh"

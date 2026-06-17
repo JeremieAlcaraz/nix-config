@@ -246,6 +246,7 @@ ssh "${SSH_HOST}" "if systemctl is-enabled memos-s3-backup.timer >/dev/null 2>&1
 ssh "${SSH_HOST}" "systemctl is-enabled garage.service >/dev/null && echo '[OK] garage.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage$' && echo '[OK] garage podman running' || echo '[WARN] garage not in podman'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:s3\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3900\"' >/dev/null && echo '[OK] svc:s3 -> 127.0.0.1:3900'"
+ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3009\"' >/dev/null && echo '[OK] svc:brand -> 127.0.0.1:3009'"
 ssh "${SSH_HOST}" "systemctl is-enabled twenty.service >/dev/null && echo '[OK] twenty.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' && echo '[OK] twenty podman running' || echo '[WARN] twenty not in podman'"
 ssh "${SSH_HOST}" "if systemctl is-enabled twenty-backup.timer >/dev/null 2>&1; then echo '[WARN] twenty-backup.timer still enabled (legacy)'; else echo '[OK] twenty-backup.timer disabled (legacy)'; fi"
@@ -268,6 +269,7 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^brand-pocketbase$
 ssh "${SSH_HOST}" "podman inspect brand-app --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${BRAND_IMAGE_DIGEST}' && echo '[OK] brand running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/api/health >/dev/null && echo '[OK] brand app health local 3009'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/pb/api/health >/dev/null && echo '[OK] brand PocketBase proxy health local 3009'"
+curl -m 12 -fsS https://host.tailnet.example/api/health >/dev/null && echo '[OK] brand HTTPS health via Tailscale'
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"

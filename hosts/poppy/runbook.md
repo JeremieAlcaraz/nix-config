@@ -431,7 +431,8 @@ Note: certains snapshots initiaux du repo `imagia` ont été copiés pendant la 
 
 Ressources actives:
 - runtime: `/root/apps/brand`, `brand.service`;
-- URL cible: `https://host.tailnet.example/` après publication Tailscale;
+- URL Tailscale: `https://host.tailnet.example/`;
+- Tailscale: `svc:brand -> poppy:3009`;
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
