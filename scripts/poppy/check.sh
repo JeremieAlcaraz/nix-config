@@ -281,7 +281,7 @@ ssh "${SSH_HOST}" "systemctl is-enabled imagia-restic-backup.timer >/dev/null &&
 ssh "${SSH_HOST}" "systemctl is-active imagia-restic-backup.timer >/dev/null && echo '[OK] imagia-restic-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer active'"
-ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q '^brand$' && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | awk '{print \$NF}' | grep -qx 'brand' && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
 ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
 ssh "${SSH_HOST}" "if systemctl is-enabled zfs-import-cache.service >/dev/null 2>&1; then echo '[ERROR] zfs-import-cache.service still enabled'; exit 1; else echo '[OK] zfs-import-cache.service disabled or masked'; fi"
