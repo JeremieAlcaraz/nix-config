@@ -7,6 +7,8 @@ poppy (PBS Debian)
 ├── garage (podman S3 service)     :3900
 ├── memos (podman-compose)          :5230
 ├── inspiration (podman-compose)      :3007
+├── imagia (podman-compose)         :3008
+├── brand (podman-compose)          :3009
 ├── twenty (podman-compose)         :3000
 └── mimifit-signed-url-resolver     :8787
 ```
@@ -20,7 +22,7 @@ poppy (PBS Debian)
 - URL publique Tailscale Service: `https://host.tailnet.example` (`svc:s3` -> `poppy:3900`)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
-- Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `imagia`
+- Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `imagia`, `brand`
 - Secrets Garage: dans `secrets/poppy.yaml` (SOPS, section `apps.garage`)
 - Scripts:
   - `garage-bootstrap.sh` (creation buckets + cles, idempotent)
@@ -35,6 +37,8 @@ poppy (PBS Debian)
 |-----|-----------|------------|---------|--------------|
 | memos | https://host.tailnet.example | 5230 | Garage S3 | 05h30 |
 | inspiration | https://host.tailnet.example | 3007 | Garage S3 | 02h50 |
+| imagia | (à publier) | 3008 | Garage S3 | 03h05 |
+| brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | à créer |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 

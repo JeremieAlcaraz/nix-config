@@ -1,0 +1,35 @@
+services:
+  app:
+    image: ${BRAND_IMAGE:?Set BRAND_IMAGE in .env}
+    container_name: brand-app
+    restart: unless-stopped
+    depends_on:
+      - pocketbase
+    ports:
+      - "3009:3006"
+    env_file:
+      - .env
+    volumes:
+      - ./.local:/app/.local
+    extra_hosts:
+      - "host.containers.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3006/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:${POCKETBASE_VERSION:-0.38.1}
+    container_name: brand-pocketbase
+    restart: unless-stopped
+    command: ["serve", "--http=0.0.0.0:8090", "--automigrate=false"]
+    volumes:
+      - ./pocketbase/pb_data:/pb/pb_data
+      - ./pocketbase/pb_migrations:/pb/pb_migrations
+      - ./pocketbase/pb_hooks:/pb/pb_hooks
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/api/health >/dev/null"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
