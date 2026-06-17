@@ -23,7 +23,7 @@ services:
     image: ghcr.io/muchobien/pocketbase:${POCKETBASE_VERSION:-0.38.1}
     container_name: brand-pocketbase
     restart: unless-stopped
-    command: ["serve", "--http=0.0.0.0:8090", "--automigrate=false"]
+    command: ["serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--migrationsDir=/pb/pb_migrations", "--hooksDir=/pb/pb_hooks", "--automigrate=false"]
     volumes:
       - ./pocketbase/pb_data:/pb/pb_data
       - ./pocketbase/pb_migrations:/pb/pb_migrations
