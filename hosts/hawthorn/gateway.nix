@@ -55,6 +55,21 @@ let
       }
     }
 
+    # Editorial event covers are mutable content, so do not let Cloudflare or browsers
+    # keep stale images after a featured event/cover deploy.
+    handle /covers/events/* {
+      reverse_proxy mimosa:4321 {
+        @missing status 404
+        handle_response @missing {
+          header Cache-Control "no-store"
+          header Content-Type "text/plain; charset=utf-8"
+          respond "Not Found" 404
+        }
+
+        header_down Cache-Control "no-store"
+      }
+    }
+
     # Astro BFF routes stay on the web server and must not be cached by shared clients.
     handle /bff/* {
       reverse_proxy mimosa:4321 {
