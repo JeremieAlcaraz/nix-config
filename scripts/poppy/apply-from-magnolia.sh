@@ -35,6 +35,10 @@ BRAND_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/brand"
 BRAND_COMPOSE="${BRAND_APP_DIR}/compose.yml"
 BRAND_ENV_TPL="${BRAND_APP_DIR}/.env.template"
 BRAND_RELEASE_ENV="${BRAND_APP_DIR}/release.conf"
+OSS_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/oss"
+OSS_COMPOSE="${OSS_APP_DIR}/compose.yml"
+OSS_ENV_TPL="${OSS_APP_DIR}/.env.template"
+OSS_RELEASE_ENV="${OSS_APP_DIR}/release.conf"
 
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
@@ -53,6 +57,7 @@ GARAGE_SVC="${REPO_ROOT}/hosts/poppy/systemd/garage.service"
 MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolver.service"
 IMAGIA_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia.service"
 BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
+OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -119,11 +124,12 @@ for f in \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
+  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -148,6 +154,7 @@ GARAGE_CONFIG="${TMP_DIR}/garage-prod.toml"
 MIMIFIT_RESOLVER_ENV="${TMP_DIR}/mimifit-signed-url-resolver.env"
 IMAGIA_ENV="${TMP_DIR}/imagia.env"
 BRAND_ENV="${TMP_DIR}/brand.env"
+OSS_ENV="${TMP_DIR}/oss.env"
 GARAGE_BOOTSTRAP_ENV="${TMP_DIR}/garage-bootstrap.env"
 MEMOS_ENV="${TMP_DIR}/memos.env"
 
@@ -184,6 +191,8 @@ BRAND_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.brand.garage_access_key_id' "${DECRY
 BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' "${DECRYPTED}")"
 BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${DECRYPTED}")"
 BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${DECRYPTED}")"
+OSS_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.oss.pocketbase_superuser_email' "${DECRYPTED}")"
+OSS_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.oss.pocketbase_superuser_password' "${DECRYPTED}")"
 
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${DECRYPTED}")"
@@ -205,12 +214,15 @@ source "${INSPIRATION_RELEASE_ENV}"
 source "${IMAGIA_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${BRAND_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${OSS_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 : "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
+: "${OSS_IMAGE:?Missing OSS_IMAGE in ${OSS_RELEASE_ENV}}"
 
-for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY MIMIFIT_GARAGE_ACCESS_KEY_ID MIMIFIT_GARAGE_SECRET_ACCESS_KEY MIMIFIT_RESOLVER_BEARER_TOKEN IMAGIA_GARAGE_ACCESS_KEY_ID IMAGIA_GARAGE_SECRET_ACCESS_KEY BRAND_STORAGE_BUCKET BRAND_STORAGE_ACCESS_KEY_ID BRAND_STORAGE_SECRET_ACCESS_KEY BRAND_POCKETBASE_SUPERUSER_EMAIL BRAND_POCKETBASE_SUPERUSER_PASSWORD TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
+for v in SSH_HOST CLIENT_ID CLIENT_SECRET GDRIVE_TOKEN CAPSULE_TOKEN ROOT_FOLDER_ID DEST_SUBPATH SCHEDULE_CRON MEMOS_GARAGE_ACCESS_KEY_ID MEMOS_GARAGE_SECRET_ACCESS_KEY MIMIFIT_GARAGE_ACCESS_KEY_ID MIMIFIT_GARAGE_SECRET_ACCESS_KEY MIMIFIT_RESOLVER_BEARER_TOKEN IMAGIA_GARAGE_ACCESS_KEY_ID IMAGIA_GARAGE_SECRET_ACCESS_KEY BRAND_STORAGE_BUCKET BRAND_STORAGE_ACCESS_KEY_ID BRAND_STORAGE_SECRET_ACCESS_KEY BRAND_POCKETBASE_SUPERUSER_EMAIL BRAND_POCKETBASE_SUPERUSER_PASSWORD OSS_POCKETBASE_SUPERUSER_EMAIL OSS_POCKETBASE_SUPERUSER_PASSWORD TWENTY_PG_PASSWORD TWENTY_APP_SECRET TWENTY_GOOGLE_CLIENT_ID TWENTY_GOOGLE_CLIENT_SECRET TWENTY_STORAGE_ACCESS_KEY_ID TWENTY_STORAGE_SECRET_ACCESS_KEY RESTIC_PASSWORD; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -342,6 +354,16 @@ print(template
     .replace("{{BRAND_IMAGE}}", image_ref))
 PYBRAND
 
+python3 - "${OSS_ENV_TPL}" "${OSS_POCKETBASE_SUPERUSER_EMAIL}" "${OSS_POCKETBASE_SUPERUSER_PASSWORD}" "${OSS_IMAGE}" > "${OSS_ENV}" <<'PYOSS'
+import sys
+template = open(sys.argv[1]).read()
+pb_email, pb_password, image_ref = sys.argv[2:]
+print(template
+    .replace("{{OSS_POCKETBASE_SUPERUSER_EMAIL}}", pb_email)
+    .replace("{{OSS_POCKETBASE_SUPERUSER_PASSWORD}}", pb_password)
+    .replace("{{OSS_IMAGE}}", image_ref))
+PYOSS
+
 python3 - "${GARAGE_BOOTSTRAP_ENV}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" <<'PYBOOTSTRAP'
 import shlex, sys
 out, key_id, secret_key = sys.argv[1:]
@@ -393,12 +415,15 @@ scp -q "${IMAGIA_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-compose.yml"
 scp -q "${IMAGIA_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.env"
 scp -q "${BRAND_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/brand-compose.yml"
 scp -q "${BRAND_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/brand.env"
+scp -q "${OSS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/oss-compose.yml"
+scp -q "${OSS_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/oss.env"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
 scp -q "${MIMIFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver.service"
 scp -q "${IMAGIA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.service"
 scp -q "${BRAND_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/brand.service"
+scp -q "${OSS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/oss.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"

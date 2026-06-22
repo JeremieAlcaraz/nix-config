@@ -9,6 +9,7 @@ poppy (PBS Debian)
 ├── inspiration (podman-compose)      :3007
 ├── imagia (podman-compose)         :3008
 ├── brand (podman-compose)          :3009
+├── oss (podman-compose)            :3010
 ├── twenty (podman-compose)         :3000
 └── mimifit-signed-url-resolver     :8787
 ```
@@ -40,6 +41,7 @@ poppy (PBS Debian)
 | inspiration | https://host.tailnet.example | 3007 | Garage S3 | 02h50 |
 | imagia | https://host.tailnet.example | 3008 | Garage S3 | 03h05 |
 | brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | 03h15 |
+| oss | (à publier) | 3010 | local PocketBase data | à définir |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 

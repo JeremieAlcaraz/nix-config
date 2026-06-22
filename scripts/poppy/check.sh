@@ -20,6 +20,10 @@ BRAND_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/brand/compose.yml"
 BRAND_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/brand/.env.template"
 BRAND_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/brand/release.conf"
 BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
+OSS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/oss/compose.yml"
+OSS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/oss/.env.template"
+OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
+OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
@@ -40,6 +44,10 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${BRAND_ENV_TPL}" ]] || { echo "[ERROR] missing ${BRAND_ENV_TPL}" >&2; exit 1; }
 [[ -f "${BRAND_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${BRAND_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${BRAND_SVC}" ]] || { echo "[ERROR] missing ${BRAND_SVC}" >&2; exit 1; }
+[[ -f "${OSS_COMPOSE}" ]] || { echo "[ERROR] missing ${OSS_COMPOSE}" >&2; exit 1; }
+[[ -f "${OSS_ENV_TPL}" ]] || { echo "[ERROR] missing ${OSS_ENV_TPL}" >&2; exit 1; }
+[[ -f "${OSS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${OSS_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
@@ -82,6 +90,7 @@ MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
 BRAND_ENV_EXPECTED="${TMP_DIR}/brand.env"
+OSS_ENV_EXPECTED="${TMP_DIR}/oss.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
@@ -106,18 +115,23 @@ source "${INSPIRATION_RELEASE_ENV}"
 source "${IMAGIA_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${BRAND_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${OSS_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 : "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
+: "${OSS_IMAGE:?Missing OSS_IMAGE in ${OSS_RELEASE_ENV}}"
 require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
 require_pinned_image_ref "BRAND_IMAGE" "${BRAND_IMAGE}"
+require_pinned_image_ref "OSS_IMAGE" "${OSS_IMAGE}"
 MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
 BRAND_IMAGE_DIGEST="$(image_digest "${BRAND_IMAGE}")"
+OSS_IMAGE_DIGEST="$(image_digest "${OSS_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -130,6 +144,8 @@ BRAND_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.brand.garage_access_key_id' "${TMP_D
 BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' "${TMP_DEC}")"
 BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${TMP_DEC}")"
 BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${TMP_DEC}")"
+OSS_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.oss.pocketbase_superuser_email' "${TMP_DEC}")"
+OSS_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.oss.pocketbase_superuser_password' "${TMP_DEC}")"
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
@@ -205,6 +221,15 @@ print(template
     .replace("{{BRAND_IMAGE}}", sys.argv[7]))
 PYBRANDCHECK
 
+python3 - "${OSS_ENV_TPL}" "${OSS_POCKETBASE_SUPERUSER_EMAIL}" "${OSS_POCKETBASE_SUPERUSER_PASSWORD}" "${OSS_IMAGE}" > "${OSS_ENV_EXPECTED}" <<'PYOSSCHECK'
+import sys
+template = open(sys.argv[1]).read()
+print(template
+    .replace("{{OSS_POCKETBASE_SUPERUSER_EMAIL}}", sys.argv[2])
+    .replace("{{OSS_POCKETBASE_SUPERUSER_PASSWORD}}", sys.argv[3])
+    .replace("{{OSS_IMAGE}}", sys.argv[4]))
+PYOSSCHECK
+
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
 template = open(sys.argv[1]).read()
@@ -270,6 +295,10 @@ ssh "${SSH_HOST}" "podman inspect brand-app --format '{{.ImageName}} {{.Image}}'
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/api/health >/dev/null && echo '[OK] brand app health local 3009'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/pb/api/health >/dev/null && echo '[OK] brand PocketBase proxy health local 3009'"
 curl -m 12 -fsS https://host.tailnet.example/api/health >/dev/null && echo '[OK] brand HTTPS health via Tailscale'
+ssh "${SSH_HOST}" "systemctl is-enabled oss.service >/dev/null && echo '[OK] oss.service enabled'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^oss$' && echo '[OK] oss podman running' || { echo '[ERROR] oss not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman inspect oss --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${OSS_IMAGE_DIGEST}' && echo '[OK] oss running image digest matches release.conf'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3010/api/health >/dev/null && echo '[OK] oss local health 3010'"
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"
@@ -344,6 +373,9 @@ DRIFT_MAP=(
   "${BRAND_COMPOSE}|/root/apps/brand/compose.yml"
   "${BRAND_ENV_EXPECTED}|/root/apps/brand/.env"
   "${BRAND_SVC}|/etc/systemd/system/brand.service"
+  "${OSS_COMPOSE}|/root/apps/oss/compose.yml"
+  "${OSS_ENV_EXPECTED}|/root/apps/oss/.env"
+  "${OSS_SVC}|/etc/systemd/system/oss.service"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do
