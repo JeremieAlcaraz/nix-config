@@ -24,6 +24,9 @@ OSS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/oss/compose.yml"
 OSS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/oss/.env.template"
 OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
+OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
+OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
+OSS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
@@ -48,6 +51,9 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_ENV_TPL}" ]] || { echo "[ERROR] missing ${OSS_ENV_TPL}" >&2; exit 1; }
 [[ -f "${OSS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${OSS_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
+[[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
+[[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }
+[[ -f "${OSS_RESTIC_BACKUP_TMR}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_TMR}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 
 local_sha256() {
@@ -312,6 +318,8 @@ ssh "${SSH_HOST}" "systemctl is-enabled imagia-restic-backup.timer >/dev/null &&
 ssh "${SSH_HOST}" "systemctl is-active imagia-restic-backup.timer >/dev/null && echo '[OK] imagia-restic-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer active'"
+ssh "${SSH_HOST}" "systemctl is-enabled oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer enabled'"
+ssh "${SSH_HOST}" "systemctl is-active oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer active'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | awk '{print \$NF}' | grep -qx 'brand' && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
 ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
@@ -365,11 +373,14 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/scripts/restic/restic-smoke-restore-all.sh|/root/apps/restic/restic-smoke-restore-all.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/imagia-restic-backup.sh|/root/apps/restic/imagia-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/brand-restic-backup.sh|/root/apps/restic/brand-restic-backup.sh"
+  "${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh|/root/apps/restic/oss-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/inspiration-restic-backup.sh|/root/apps/restic/inspiration-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.service|/etc/systemd/system/imagia-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.timer|/etc/systemd/system/imagia-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/brand-restic-backup.service|/etc/systemd/system/brand-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/brand-restic-backup.timer|/etc/systemd/system/brand-restic-backup.timer"
+  "${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service|/etc/systemd/system/oss-restic-backup.service"
+  "${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer|/etc/systemd/system/oss-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service|/etc/systemd/system/inspiration-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer|/etc/systemd/system/inspiration-restic-backup.timer"
   "${BRAND_COMPOSE}|/root/apps/brand/compose.yml"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# restic-init.sh — Initialize 4 restic repositories on Drive
+# restic-init.sh — Initialize Poppy restic repositories on Drive
 # Idempotent: safe to run if repos already exist
 set -euo pipefail
 
@@ -11,6 +11,9 @@ REPOS=(
   "rclone:gdrive_capsule:twenty"
   "rclone:gdrive_capsule:memos"
   "rclone:gdrive_capsule:inspiration"
+  "rclone:gdrive_capsule:imagia"
+  "rclone:gdrive_capsule:brand"
+  "rclone:gdrive_capsule:oss"
 )
 
 LOG="/var/log/restic-init.log"

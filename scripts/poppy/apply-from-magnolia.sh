@@ -83,6 +83,7 @@ RESTIC_TWENTY_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/twenty-restic-back
 RESTIC_GARAGE_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/garage-restic-backup.sh"
 RESTIC_IMAGIA_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/imagia-restic-backup.sh"
 RESTIC_BRAND_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/brand-restic-backup.sh"
+RESTIC_OSS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 RESTIC_SMOKE_ALL="${REPO_ROOT}/hosts/poppy/scripts/restic/restic-smoke-restore-all.sh"
 RESTIC_SNAPSHOTS_METRICS="${REPO_ROOT}/hosts/poppy/scripts/restic/restic-snapshots-metrics.sh"
 RESTIC_SNAPSHOTS_METRICS_SVC="${REPO_ROOT}/hosts/poppy/systemd/restic-snapshots-metrics.service"
@@ -100,6 +101,8 @@ IMAGIA_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.
 IMAGIA_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.timer"
 BRAND_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand-restic-backup.service"
 BRAND_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/brand-restic-backup.timer"
+OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
+OSS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer"
 JUSTFILE_POPPYP="${REPO_ROOT}/hosts/poppy/justfile"
 
 # ── Garage bootstrap ──────────────────────────────────────
@@ -134,9 +137,9 @@ for f in \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
   "${RESTIC_PRUNE}" "${RESTIC_PRUNE_SVC}" "${RESTIC_PRUNE_TMR}" \
-  "${RESTIC_RESTORE}" "${RESTIC_RESTORE_STACK}" "${RESTIC_MEMOS_BACKUP}" "${RESTIC_INSPIRATION_BACKUP}" "${RESTIC_TWENTY_BACKUP}" "${RESTIC_GARAGE_BACKUP}" "${RESTIC_IMAGIA_BACKUP}" "${RESTIC_BRAND_BACKUP}" "${RESTIC_SMOKE_ALL}" "${RESTIC_SNAPSHOTS_METRICS}" "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${RESTIC_SNAPSHOTS_METRICS_TMR}" "${NODE_EXPORTER_DEFAULT}" \
+  "${RESTIC_RESTORE}" "${RESTIC_RESTORE_STACK}" "${RESTIC_MEMOS_BACKUP}" "${RESTIC_INSPIRATION_BACKUP}" "${RESTIC_TWENTY_BACKUP}" "${RESTIC_GARAGE_BACKUP}" "${RESTIC_IMAGIA_BACKUP}" "${RESTIC_BRAND_BACKUP}" "${RESTIC_OSS_BACKUP}" "${RESTIC_SMOKE_ALL}" "${RESTIC_SNAPSHOTS_METRICS}" "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${RESTIC_SNAPSHOTS_METRICS_TMR}" "${NODE_EXPORTER_DEFAULT}" \
   "${MEMOS_RESTIC_BACKUP_SVC}" "${MEMOS_RESTIC_BACKUP_TMR}" \
-  "${INSPIRATION_RESTIC_BACKUP_SVC}" "${INSPIRATION_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${IMAGIA_RESTIC_BACKUP_SVC}" "${IMAGIA_RESTIC_BACKUP_TMR}" "${BRAND_RESTIC_BACKUP_SVC}" "${BRAND_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
+  "${INSPIRATION_RESTIC_BACKUP_SVC}" "${INSPIRATION_RESTIC_BACKUP_TMR}" "${TWENTY_RESTIC_BACKUP_SVC}" "${TWENTY_RESTIC_BACKUP_TMR}" "${GARAGE_RESTIC_BACKUP_SVC}" "${GARAGE_RESTIC_BACKUP_TMR}" "${IMAGIA_RESTIC_BACKUP_SVC}" "${IMAGIA_RESTIC_BACKUP_TMR}" "${BRAND_RESTIC_BACKUP_SVC}" "${BRAND_RESTIC_BACKUP_TMR}" "${OSS_RESTIC_BACKUP_SVC}" "${OSS_RESTIC_BACKUP_TMR}" "${JUSTFILE_POPPYP}" \
   "${MEMOS_ENV_S3_TPL}" "${AGENTS_MD}"; do
   [[ -f "${f}" ]] || { echo "[ERROR] missing file ${f}" >&2; exit 1; }
 done
@@ -439,6 +442,7 @@ scp -q "${RESTIC_TWENTY_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-restic-back
 scp -q "${RESTIC_GARAGE_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/garage-restic-backup.sh"
 scp -q "${RESTIC_IMAGIA_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-restic-backup.sh"
 scp -q "${RESTIC_BRAND_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/brand-restic-backup.sh"
+scp -q "${RESTIC_OSS_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/oss-restic-backup.sh"
 scp -q "${RESTIC_SMOKE_ALL}" "${SSH_HOST}:${REMOTE_STAGE}/restic-smoke-restore-all.sh"
 scp -q "${RESTIC_SNAPSHOTS_METRICS}" "${SSH_HOST}:${REMOTE_STAGE}/restic-snapshots-metrics.sh"
 scp -q "${RESTIC_SNAPSHOTS_METRICS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/restic-snapshots-metrics.service"
@@ -456,6 +460,8 @@ scp -q "${IMAGIA_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-restic-
 scp -q "${IMAGIA_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/imagia-restic-backup.timer"
 scp -q "${BRAND_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/brand-restic-backup.service"
 scp -q "${BRAND_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/brand-restic-backup.timer"
+scp -q "${OSS_RESTIC_BACKUP_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/oss-restic-backup.service"
+scp -q "${OSS_RESTIC_BACKUP_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/oss-restic-backup.timer"
 
 # Twenty backup
 scp -q "${TWENTY_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/twenty-backup.sh"

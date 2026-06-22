@@ -84,7 +84,7 @@ Criteres OK:
 ### 4. Services applicatifs et Tailscale
 
 ```bash
-ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service twenty.service mimifit-signed-url-resolver.service'
+ssh poppy 'systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service oss.service twenty.service mimifit-signed-url-resolver.service'
 ssh poppy 'tailscale serve status --json | jq -r '\'' .Services | keys[]'\'''
 for svc in memos twenty inspiration imagia; do
   curl -m 12 -fsS -I "https://${svc}host.tailnet.example/" | head -1
@@ -334,7 +334,7 @@ systemctl status twenty-backup.timer
 ### Restoration
 Voir `hosts/poppy/justfile` et `docs/backups/RESTORE-STRATEGY.md`:
 - `just restore` (app-only, usage expert)
-- `just restore-stack app=<memos|inspiration|twenty|imagia|brand>` (recommande)
+- `just restore-stack app=<memos|inspiration|twenty|imagia|brand|oss>` (recommande)
 - `just restore-latest-ai app=imagia` (metadata/local state uniquement)
 
 Validation non destructive :
@@ -352,13 +352,13 @@ Guide court incident: `hosts/poppy/URGENT_RESTORE.md`
 Guide break-glass (secrets + recovery): `hosts/poppy/BREAK_GLASS.md`
 
 Regle d'or:
-- apps S3-dependantes (`memos`, `inspiration`, `twenty`, `brand`) => restaurer Garage d'abord. Brand dépend du bucket Garage `brand` pour les assets et du repo Restic `brand` pour PocketBase/`.local`.
+- apps S3-dependantes (`memos`, `inspiration`, `twenty`, `brand`) => restaurer Garage d'abord. Brand dépend du bucket Garage `brand` pour les assets et du repo Restic `brand` pour PocketBase/`.local`. OSS Observatory n'a pas de dépendance Garage à ce stade; restaurer le repo `oss` suffit pour `/root/apps/oss/data`.
 
 Checklist post-restore:
 ```bash
-systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service twenty.service
+systemctl is-active garage.service memos.service inspiration.service imagia.service brand.service oss.service twenty.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia brand twenty; do
+for repo in memos inspiration imagia brand oss twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 4
 done
@@ -452,6 +452,32 @@ just --justfile hosts/poppy/justfile restore-stack app=brand
 ```
 
 Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis restore Brand pour PocketBase/`.local`, puis vérifier `brand.service`.
+
+### OSS Observatory
+
+`oss` est le service OSS Observatory canonique sur Poppy.
+
+- runtime: `/root/apps/oss`, `oss.service`;
+- URL Tailscale: `https://host.tailnet.example/`;
+- Tailscale: `svc:oss -> poppy:3010`;
+- Restic: `rclone:gdrive_capsule:oss`, `oss-restic-backup.timer`;
+- data: `/root/apps/oss/data` (PocketBase `pb_data`, migrations and hooks produced by the container/runtime).
+
+Checks:
+
+```bash
+ssh poppy 'systemctl is-active oss.service oss-restic-backup.timer'
+ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^oss$"'
+curl -fsS https://host.tailnet.example/ >/dev/null
+```
+
+Restore:
+
+```bash
+just --justfile hosts/poppy/justfile restore-stack app=oss
+```
+
+Règle: le backup OSS arrête brièvement `oss.service` pour capturer un état PocketBase/SQLite cohérent, puis redémarre le service. Le restore remplace `/root/apps/oss/data` depuis le dernier snapshot sélectionné.
 
 ## MimiFit signed-url resolver
 

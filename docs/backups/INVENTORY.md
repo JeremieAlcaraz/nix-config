@@ -23,6 +23,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Brand canonique | `restic` | quotidien `03:15` | `rclone:gdrive_capsule:brand` | n/a until first run | 7 daily | ajouté, timer à valider après apply | couvre PocketBase/`.local`; assets dans Garage bucket `brand` |
+| `poppy` | OSS Observatory canonique | `restic` | quotidien `03:25` | `rclone:gdrive_capsule:oss` | n/a until first run | 7 daily | ajouté, timer à valider après apply | couvre PocketBase `/root/apps/oss/data` |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | n/a | repos Poppy exposés, dont `brand` | ajouté | alerte si >8 snapshots |
 | `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
@@ -91,6 +92,7 @@ Configuration actuelle :
 | `memos` | `memos-restic-backup.service` | `02:00` | `rclone:gdrive_capsule:memos` | `/root/apps/memos/data` |
 | `inspiration` canonique | `inspiration-restic-backup.service` | `02:50` | `rclone:gdrive_capsule:inspiration` | `/root/apps/inspiration` |
 | `brand` canonique | `brand-restic-backup.service` | `03:15` | `rclone:gdrive_capsule:brand` | `/root/apps/brand` (hors `compose.yml`/`.env`) |
+| `oss` canonique | `oss-restic-backup.service` | `03:25` | `rclone:gdrive_capsule:oss` | `/root/apps/oss/data` |
 
 Prune central :
 

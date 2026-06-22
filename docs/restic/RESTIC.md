@@ -20,6 +20,7 @@ restic --repo rclone:gdrive_capsule:memos/       backup /root/apps/memos/data
 restic --repo rclone:gdrive_capsule:inspiration/ backup /root/apps/inspiration
 restic --repo rclone:gdrive_capsule:imagia/      backup /root/apps/imagia/.local
 restic --repo rclone:gdrive_capsule:brand/       backup /root/apps/brand
+restic --repo rclone:gdrive_capsule:oss/         backup /root/apps/oss/data
 restic --repo rclone:gdrive_capsule:twenty/      backup /root/apps/twenty/data
 
 # Voir l'historique

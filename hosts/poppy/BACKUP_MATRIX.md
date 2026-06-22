@@ -10,12 +10,14 @@
 | twenty | `twenty-restic-backup.service` (`twenty-restic-backup.timer`) | `OnCalendar=*-*-* 01:40:00` (+5m) | `rclone:gdrive_capsule:twenty` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=twenty` |
 | imagia (canonique) | `imagia-restic-backup.service` (`imagia-restic-backup.timer`) | `OnCalendar=*-*-* 03:05:00` (+5m) | `rclone:gdrive_capsule:imagia` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` |
 | brand (canonique) | `brand-restic-backup.service` (`brand-restic-backup.timer`) | `OnCalendar=*-*-* 03:15:00` (+5m) | `rclone:gdrive_capsule:brand` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=brand` |
+| oss (canonique) | `oss-restic-backup.service` (`oss-restic-backup.timer`) | `OnCalendar=*-*-* 03:25:00` (+5m) | `rclone:gdrive_capsule:oss` | `restic-prune.timer` `03:30` quotidien | `just --justfile hosts/poppy/justfile restore-stack app=oss` |
 
 ## Notes
-- Dépendance S3/Garage : `memos`, `inspiration`, `twenty`, `brand` => restore **garage-first** recommandé. Pour Brand, les objets visuels vivent dans le bucket Garage `brand` et sont couverts par `garage-restic-backup.timer`; le repo Restic `brand` couvre PocketBase, `.local` et l’état runtime applicatif.
+- Dépendance S3/Garage : `memos`, `inspiration`, `twenty`, `brand` => restore **garage-first** recommandé. Pour Brand, les objets visuels vivent dans le bucket Garage `brand` et sont couverts par `garage-restic-backup.timer`; le repo Restic `brand` couvre PocketBase, `.local` et l’état runtime applicatif. OSS Observatory n'a pas de dépendance Garage à ce stade; le repo Restic `oss` couvre `/root/apps/oss/data`.
 - `inspiration` est le runtime canonique (`/root/apps/inspiration`, `inspiration.service`) et son timer backup est actif. Les ressources legacy de l’ancien service ont été supprimées le 2026-06-01 après snapshot final `46537052`.
 - `imagia` est le runtime canonique (`/root/apps/imagia`, `imagia.service`). Son timer backup est actif.
 - `brand` est le runtime canonique (`/root/apps/brand`, `brand.service`). Son timer backup couvre l’état applicatif; restaurer Garage d’abord pour récupérer le bucket `brand`.
+- `oss` est le runtime canonique OSS Observatory (`/root/apps/oss`, `oss.service`). Son timer backup arrête brièvement le service pour capturer un état PocketBase/SQLite cohérent.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
 - Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
 

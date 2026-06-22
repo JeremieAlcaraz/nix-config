@@ -165,6 +165,32 @@ apps:
       notes:
         - "Tailscale service svc:brand routes to poppy:3009."
         - "Garage bucket brand assets are covered by garage-restic-backup.timer."
+    oss:
+      status: "canonical"
+      path: "/root/apps/oss"
+      compose_file: "/root/apps/oss/compose.yml"
+      env_file: "/root/apps/oss/.env"
+      service_unit: "oss.service"
+      containers:
+        - "oss"
+      exposed_ports:
+        - "3010:3006"
+      public_tailscale_service: "svc:oss"
+      public_url: "https://host.tailnet.example"
+      data_paths:
+        - "/root/apps/oss/data"
+      storage_backend: "local-pocketbase"
+      backup_scripts:
+        - "/root/apps/restic/oss-restic-backup.sh"
+      backup_scheduler:
+        type: "systemd-timer"
+        timer_unit: "oss-restic-backup.timer"
+        service_unit: "oss-restic-backup.service"
+        schedule: "daily 03:25"
+      backup_destination: "gdrive_capsule:oss"
+      notes:
+        - "Tailscale service svc:oss routes to poppy:3010."
+        - "Backup briefly stops oss.service to capture a consistent PocketBase/SQLite state."
 restic:
   env_file: "/root/.config/restic/env"
   prune_scheduler:
@@ -195,6 +221,11 @@ restic:
       latest_snapshot: null
       snapshot_id: null
       status: "pending-first-run"
+    - app: "oss"
+      repo: "rclone:gdrive_capsule:oss"
+      latest_snapshot: null
+      snapshot_id: null
+      status: "pending-first-run"
   backup_schedulers:
     - app: "memos"
       timer_unit: "memos-restic-backup.timer"
@@ -213,6 +244,10 @@ restic:
       timer_unit: "brand-restic-backup.timer"
       schedule: "daily 03:15"
       status: "pending-first-run"
+    - app: "oss"
+      timer_unit: "oss-restic-backup.timer"
+      schedule: "daily 03:25"
+      status: "pending-first-run"
   notes:
     - "Canonical repositories initialized and seeded on 2026-04-16."
     - "Per-app restic timers deployed and active as of 2026-04-16."
@@ -224,7 +259,7 @@ legacy_backup_timers:
     - "twenty-backup.timer"
 
 drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia|brand), restic-only"
+  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia|brand|oss), restic-only"
   status: "canonical repos active; legacy duplicate repos removed from operational checks"
 
 backup_scripts_detected:
@@ -237,3 +272,4 @@ backup_scripts_detected:
   - "/root/apps/restic/inspiration-restic-backup.sh"
   - "/root/apps/restic/twenty-restic-backup.sh"
   - "/root/apps/restic/brand-restic-backup.sh"
+  - "/root/apps/restic/oss-restic-backup.sh"

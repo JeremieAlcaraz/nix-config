@@ -12,8 +12,9 @@ Services dépendants de Garage (objets S3):
 
 Services sans dépendance Garage:
 - `imagia`
+- `oss`
 
-👉 Pour `memos`, `inspiration`, `twenty`, `brand`: **restaurer Garage d'abord**. Brand a ses assets dans le bucket Garage `brand`; PocketBase et `.local` sont dans `rclone:gdrive_capsule:brand`.
+👉 Pour `memos`, `inspiration`, `twenty`, `brand`: **restaurer Garage d'abord**. Brand a ses assets dans le bucket Garage `brand`; PocketBase et `.local` sont dans `rclone:gdrive_capsule:brand`. OSS Observatory (`oss`) ne dépend pas de Garage à ce stade; restaurer `rclone:gdrive_capsule:oss` vers `/root/apps/oss/data`.
 
 ---
 
@@ -23,7 +24,7 @@ Services sans dépendance Garage:
 ssh poppy
 systemctl is-active garage.service memos.service inspiration.service twenty.service imagia.service brand.service
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia brand twenty; do
+for repo in memos inspiration imagia brand oss twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done
@@ -60,7 +61,7 @@ ssh poppy
 systemctl is-active garage.service memos.service inspiration.service imagia.service twenty.service
 
 RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "'" | cut -d= -f2)"; export RESTIC_PASSWORD
-for repo in memos inspiration imagia brand twenty; do
+for repo in memos inspiration imagia brand oss twenty; do
   echo "=== $repo ==="
   restic snapshots --repo "rclone:gdrive_capsule:$repo" --compact | tail -n 6
 done

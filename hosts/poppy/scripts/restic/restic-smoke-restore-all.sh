@@ -27,6 +27,7 @@ SNAP_MEMOS=""
 SNAP_INSPIRATION=""
 SNAP_IMAGIA=""
 SNAP_BRAND=""
+SNAP_OSS=""
 SNAP_TWENTY=""
 
 log "=== START smoke battery ==="
@@ -139,7 +140,26 @@ else
   log "[WARN] brand.service not installed; skipping Brand smoke until cutover"
 fi
 
-# 7) Twenty (DB + server volumes)
+# 7) OSS Observatory (PocketBase local data)
+ensure_active oss.service
+OSS_SOURCE=/root/apps/oss/data bash /root/apps/restic/oss-restic-backup.sh >/tmp/smoke-oss-backup.log 2>&1 || fail "oss backup failed"
+SNAP_OSS="$(latest_snap rclone:gdrive_capsule:oss)"; [[ -n "${SNAP_OSS}" ]] || fail "oss snapshot missing"
+OSS_CANARY="/root/apps/oss/data/.restore-canary-oss-$(date +%s).txt"
+echo "canary-oss" > "${OSS_CANARY}"
+OSS_TMP="/tmp/smoke-restore-oss-$(date +%s)"; mkdir -p "${OSS_TMP}"
+restic restore "${SNAP_OSS}" --repo rclone:gdrive_capsule:oss --target "${OSS_TMP}" >/tmp/smoke-oss-restore.log 2>&1 || fail "oss restore command failed"
+OSS_SRC="$(find "${OSS_TMP}" -type d -path '*/root/apps/oss/data' | head -n1 || true)"
+[[ -n "${OSS_SRC}" ]] || fail "oss data restore path not found"
+systemctl stop oss.service
+if command -v rsync >/dev/null 2>&1; then rsync -a --delete "${OSS_SRC}/" /root/apps/oss/data/; else find /root/apps/oss/data -mindepth 1 -delete; cp -a "${OSS_SRC}/." /root/apps/oss/data/; fi
+systemctl start oss.service
+sleep 5
+systemctl is-active oss.service >/dev/null || fail "oss failed to restart"
+[[ ! -f "${OSS_CANARY}" ]] || fail "oss canary still present"
+rm -rf "${OSS_TMP}"
+pass "oss restore OK (snapshot ${SNAP_OSS})"
+
+# 8) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -166,7 +186,7 @@ systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos inspiration imagia twenty; do
+for s in garage memos inspiration imagia twenty oss; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then
@@ -187,10 +207,11 @@ Date: $(date -Iseconds)
 - inspiration: ${SNAP_INSPIRATION}
 - imagia: ${SNAP_IMAGIA}
 - brand: ${SNAP_BRAND:-skipped}
+- oss: ${SNAP_OSS}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos inspiration imagia twenty; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos inspiration imagia twenty oss; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 $(if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then echo "- brand: $(systemctl is-active brand.service)"; else echo "- brand: skipped (service not installed)"; fi)
 EOF
 
