@@ -278,6 +278,16 @@ Recommended run layout for #223:
 
 Collect `artifacts/` and explicit safe summaries only, never the full run directory.
 
+## Clover provider for Pi enrichment
+
+The GitHub stars enrichment worker should use Clover instead of direct/expiring Codex OAuth credentials. Re-apply the runtime provider wiring after Pi runtime syncs or credential changes:
+
+```bash
+hosts/aster/scripts/configure-clover-provider.sh
+```
+
+This retrieves the runtime-only CLIProxyAPI key from CT `115` (`clover`), stores it on Aster as `/etc/pi-worker/clover-api-key`, adds a `clover/gpt-5.3-codex-spark` Pi model using `openai-responses`, and sets the active stars run `PI_ENRICH_MODEL` accordingly. The key is never printed.
+
 ## Secrets
 
 See `secrets-policy.md`.
