@@ -14,3 +14,33 @@ services:
       interval: 20s
       timeout: 5s
       retries: 5
+
+  oss-ops:
+    image: ${OSS_IMAGE:?Set OSS_IMAGE in .env}
+    container_name: oss-ops
+    restart: unless-stopped
+    network_mode: host
+    command: ["npm", "run", "ops:bridge"]
+    env_file:
+      - .env
+    environment:
+      OSS_OBSERVATORY_OPS_HOST: 127.0.0.1
+      OSS_OBSERVATORY_OPS_PORT: "8788"
+      OSS_OBSERVATORY_INFRA_ROOT: /ops/infra
+      ASTER_USE_TAILSCALE_SSH: "1"
+      OSS_OBSERVATORY_SYNC_VIA_ASTER_TASK: "1"
+      OSS_OBSERVATORY_ASTER_COLLECT_DIR: /data/aster
+      POCKETBASE_URL: http://127.0.0.1:3010
+    volumes:
+      - ./data:/data
+      - ./ops/infra:/ops/infra:ro
+      - /root/.ssh:/root/.ssh:ro
+      - /usr/bin/tailscale:/usr/bin/tailscale:ro
+      - /var/run/tailscale/tailscaled.sock:/var/run/tailscale/tailscaled.sock
+    depends_on:
+      - oss
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:8788/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5

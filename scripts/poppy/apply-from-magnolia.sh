@@ -39,6 +39,7 @@ OSS_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/oss"
 OSS_COMPOSE="${OSS_APP_DIR}/compose.yml"
 OSS_ENV_TPL="${OSS_APP_DIR}/.env.template"
 OSS_RELEASE_ENV="${OSS_APP_DIR}/release.conf"
+ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
@@ -127,7 +128,7 @@ for f in \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
-  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" \
+  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${ASTER_TASK_SCRIPT}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
@@ -420,6 +421,7 @@ scp -q "${BRAND_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/brand-compose.yml"
 scp -q "${BRAND_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/brand.env"
 scp -q "${OSS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/oss-compose.yml"
 scp -q "${OSS_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/oss.env"
+scp -q "${ASTER_TASK_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/aster-pi-task-run.sh"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"

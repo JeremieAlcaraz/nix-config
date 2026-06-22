@@ -55,7 +55,7 @@ EOF
 
 pct_sh() {
   local script="$1"
-  ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
+  ssh_cmd "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
 }
 
 require_run_id() {
@@ -66,6 +66,14 @@ require_run_id() {
 }
 
 shell_quote() { printf '%q' "$1"; }
+
+ssh_cmd() {
+  if [[ "${ASTER_USE_TAILSCALE_SSH:-0}" = "1" ]]; then
+    tailscale ssh "$@"
+  else
+    ssh "$@"
+  fi
+}
 
 command_start() {
   local project="${DEFAULT_PROJECT}"
@@ -114,11 +122,11 @@ command_start() {
   TMP_TO_CLEAN="${tmp_dir}"
 
   log "creating remote workspace ${run_dir}"
-  ssh "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
+  ssh_cmd "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
   pct_sh "set -e; mkdir -p $(shell_quote "${run_dir}/input") $(shell_quote "${run_dir}/work") $(shell_quote "${run_dir}/artifacts") $(shell_quote "${run_dir}/logs")"
 
   log "copying project ${project} with progress cache"
-  tar -C "${project}" --exclude-from "${PROJECT_EXCLUDE_FILE}" -czf - . | ssh "${CROCUS_HOST}" \
+  tar -C "${project}" --exclude-from "${PROJECT_EXCLUDE_FILE}" -czf - . | ssh_cmd "${CROCUS_HOST}" \
     "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C $(shell_quote "${run_dir}/work") 2>/dev/null; chown -R root:root $(shell_quote "${run_dir}/work")'"
 
   cat >"${tmp_dir}/metadata.env" <<EOF_META
@@ -219,7 +227,7 @@ PY
   chmod +x "${tmp_dir}/run-worker.sh"
 
   log "installing run metadata and temporary secret env"
-  tar -C "${tmp_dir}" -czf - metadata.env .env run-worker.sh | ssh "${CROCUS_HOST}" \
+  tar -C "${tmp_dir}" -czf - metadata.env .env run-worker.sh | ssh_cmd "${CROCUS_HOST}" \
     "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C $(shell_quote "${run_dir}") 2>/dev/null; chown root:root $(shell_quote "${run_dir}/.env") $(shell_quote "${run_dir}/metadata.env") $(shell_quote "${run_dir}/run-worker.sh"); chmod 600 $(shell_quote "${run_dir}/.env"); chmod 755 $(shell_quote "${run_dir}/run-worker.sh")'"
 
   log "starting tmux session ${session}"
@@ -353,7 +361,7 @@ command_collect() {
   log "collecting ${run_id} to ${dest}"
   local collect_script
   collect_script="set -e; cd $(shell_quote "${run_dir}"); paths=''; for path in logs artifacts work/.cache/star-enrichment/state.json work/.cache/star-enrichment/results.jsonl work/.cache/star-enrichment/errors.jsonl work/output; do test -e \"\$path\" && paths=\"\$paths \$path\"; done; test -n \"\$paths\"; tar -czf - \$paths 2>/dev/null"
-  ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${collect_script}")" \
+  ssh_cmd "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${collect_script}")" \
     | tar -xzf - -C "${dest}"
   log "collected to ${dest}"
 }

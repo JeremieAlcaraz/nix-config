@@ -24,6 +24,7 @@ OSS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/oss/compose.yml"
 OSS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/oss/.env.template"
 OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
+ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
 OSS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer"
@@ -51,6 +52,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_ENV_TPL}" ]] || { echo "[ERROR] missing ${OSS_ENV_TPL}" >&2; exit 1; }
 [[ -f "${OSS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${OSS_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
+[[ -f "${ASTER_TASK_SCRIPT}" ]] || { echo "[ERROR] missing ${ASTER_TASK_SCRIPT}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_TMR}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_TMR}" >&2; exit 1; }
@@ -303,10 +305,16 @@ ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3009/pb/api/health >/dev/null && e
 curl -m 12 -fsS https://host.tailnet.example/api/health >/dev/null && echo '[OK] brand HTTPS health via Tailscale'
 ssh "${SSH_HOST}" "systemctl is-enabled oss.service >/dev/null && echo '[OK] oss.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^oss$' && echo '[OK] oss podman running' || { echo '[ERROR] oss not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^oss-ops$' && echo '[OK] oss-ops podman running' || { echo '[ERROR] oss-ops not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "podman inspect oss --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${OSS_IMAGE_DIGEST}' && echo '[OK] oss running image digest matches release.conf'"
+ssh "${SSH_HOST}" "podman inspect oss-ops --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${OSS_IMAGE_DIGEST}' && echo '[OK] oss-ops running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3010/api/health >/dev/null && echo '[OK] oss local health 3010'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8788/health | jq -e '.ok == true and .service == \"oss-observatory-aster-ops\"' >/dev/null && echo '[OK] oss ops bridge local health 8788'"
+ssh "${SSH_HOST}" "curl -sS -X POST http://127.0.0.1:8788/forbidden-command | jq -e '.ok == false and .error == \"not_found\"' >/dev/null && echo '[OK] oss ops bridge rejects forbidden route'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3010\"' >/dev/null && echo '[OK] svc:oss -> 127.0.0.1:3010'"
+ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss-ops\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:8788\"' >/dev/null && echo '[OK] svc:oss-ops -> 127.0.0.1:8788'"
 curl -m 12 -fsS https://host.tailnet.example/api/health >/dev/null && echo '[OK] oss HTTPS health via Tailscale'
+curl -m 12 -fsS https://host.tailnet.example/health | jq -e '.ok == true' >/dev/null && echo '[OK] oss ops HTTPS health via Tailscale'
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"
@@ -389,6 +397,7 @@ DRIFT_MAP=(
   "${OSS_COMPOSE}|/root/apps/oss/compose.yml"
   "${OSS_ENV_EXPECTED}|/root/apps/oss/.env"
   "${OSS_SVC}|/etc/systemd/system/oss.service"
+  "${ASTER_TASK_SCRIPT}|/root/apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do

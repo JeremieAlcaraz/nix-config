@@ -109,6 +109,12 @@
       "host": "poppy",
       "port": 3010,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "oss-ops",
+      "host": "poppy",
+      "port": 8788,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

@@ -467,8 +467,11 @@ Checks:
 
 ```bash
 ssh poppy 'systemctl is-active oss.service oss-restic-backup.timer'
-ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^oss$"'
+ssh poppy 'podman ps --format "{{.Names}}" | grep -Eq "^(oss|oss-ops)$"'
 curl -fsS https://host.tailnet.example/ >/dev/null
+curl -fsS https://host.tailnet.example/runtime-config.js
+curl -fsS https://host.tailnet.example/health
+curl -fsS https://host.tailnet.example/aster/status
 ```
 
 Restore:
@@ -478,6 +481,14 @@ just --justfile hosts/poppy/justfile restore-stack app=oss
 ```
 
 Règle: le backup OSS arrête brièvement `oss.service` pour capturer un état PocketBase/SQLite cohérent, puis redémarre le service. Le restore remplace `/root/apps/oss/data` depuis le dernier snapshot sélectionné.
+
+Bridge Aster production: `oss-ops` n'expose pas de shell arbitraire. Il accepte uniquement status/logs/refresh-resume/sync, appelle `hosts/aster/scripts/pi-task-run.sh` via Tailscale SSH vers Crocus, et collecte uniquement les artefacts allowlistés avant import. Smoke sync sans écriture:
+
+```bash
+curl -X POST https://host.tailnet.example/sync/aster \
+  -H 'content-type: application/json' \
+  -d '{"importDryRun":true}'
+```
 
 ## MimiFit signed-url resolver
 
