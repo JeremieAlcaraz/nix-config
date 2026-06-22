@@ -21,21 +21,6 @@ log "=== OSS Observatory restic backup started ==="
 log "Source: ${SOURCE}"
 log "Repo: ${REPO}"
 
-SERVICE_WAS_ACTIVE=0
-if systemctl is-active --quiet oss.service; then
-  SERVICE_WAS_ACTIVE=1
-  log "Stopping oss.service for a consistent PocketBase/SQLite snapshot"
-  systemctl stop oss.service
-fi
-
-restart_service_if_needed() {
-  if [[ "${SERVICE_WAS_ACTIVE}" == "1" ]]; then
-    log "Starting oss.service after backup"
-    systemctl start oss.service || log "[WARN] Could not restart oss.service"
-  fi
-}
-trap restart_service_if_needed EXIT
-
 if [[ ! -d "${SOURCE}" ]]; then
   log "[ERROR] Source path not found: ${SOURCE}"
   exit 1
@@ -45,12 +30,50 @@ if [[ ! -f "${SOURCE}/pb_data/data.db" ]]; then
   log "[WARN] Expected PocketBase database missing: ${SOURCE}/pb_data/data.db"
 fi
 
+# Preflight the remote repo before stopping the app. If Google Drive/rclone is
+# rate-limited or unavailable, fail while OSS is still serving traffic.
 if ! restic snapshots --repo "${REPO}" >/dev/null 2>&1; then
-  log "[INFO] Restic repo not found, initializing: ${REPO}"
+  log "[INFO] Restic repo unavailable or not initialized, attempting init: ${REPO}"
   restic init --repo "${REPO}" 2>&1 | tee -a "${LOG}"
 fi
 
-if restic backup "${SOURCE}" \
+if ! restic snapshots --repo "${REPO}" >/dev/null 2>&1; then
+  log "[ERROR] Restic repo unavailable after preflight/init; aborting before service stop"
+  exit 1
+fi
+
+STAGING_ROOT="$(mktemp -d /tmp/oss-restic-source.XXXXXX)"
+STAGED_SOURCE="${STAGING_ROOT}/root/apps/oss/data"
+cleanup_staging() { rm -rf "${STAGING_ROOT}"; }
+
+SERVICE_WAS_ACTIVE=0
+if systemctl is-active --quiet oss.service; then
+  SERVICE_WAS_ACTIVE=1
+  log "Stopping oss.service briefly to stage a consistent PocketBase/SQLite snapshot"
+  systemctl stop oss.service
+fi
+
+restart_service_if_needed() {
+  if [[ "${SERVICE_WAS_ACTIVE}" == "1" ]]; then
+    log "Starting oss.service after local staging"
+    systemctl start oss.service || log "[WARN] Could not restart oss.service"
+  fi
+}
+trap 'restart_service_if_needed; cleanup_staging' EXIT
+
+mkdir -p "$(dirname "${STAGED_SOURCE}")"
+if command -v rsync >/dev/null 2>&1; then
+  rsync -a --delete "${SOURCE}/" "${STAGED_SOURCE}/"
+else
+  mkdir -p "${STAGED_SOURCE}"
+  cp -a "${SOURCE}/." "${STAGED_SOURCE}/"
+fi
+
+trap - EXIT
+restart_service_if_needed
+trap cleanup_staging EXIT
+
+if restic backup "${STAGED_SOURCE}" \
   --repo "${REPO}" \
   --host poppy \
   --tag oss \
@@ -77,5 +100,5 @@ else
 fi
 
 trap - EXIT
-restart_service_if_needed
+cleanup_staging
 log "=== OSS Observatory restic backup done ==="
