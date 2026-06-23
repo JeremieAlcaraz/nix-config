@@ -55,12 +55,39 @@ The actual Tailscale serve/ACL change is applied by the dedicated service wiring
 
 ## Content publish workflow
 
-Issue #97 owns the pull/publish workflow. Expected shape:
+Content publish is handled by:
 
 ```txt
-git -C /root/apps/content/knowledge pull --ff-only
-just validate
-restart or refresh content runtime if needed
+/root/apps/content/scripts/content-pull-publish.sh
+content-publish.service
+```
+
+Expected behavior:
+
+```txt
+ensure /root/apps/content/knowledge and /root/apps/content/surreal exist
+clone / update j12z-content in /root/apps/content/knowledge
+refuse dirty checkouts
+run just validate
+optionally restart content.service when CONTENT_RESTART_SERVICE=1
+```
+
+Manual command after the script is deployed to Poppy:
+
+```bash
+systemctl start content-publish.service
+```
+
+Optional configuration lives in:
+
+```txt
+/root/apps/content/publish.env
+```
+
+Template in infra:
+
+```txt
+hosts/poppy/apps/content/publish.env.template
 ```
 
 Content-only edits should not require rebuilding the runtime image.
