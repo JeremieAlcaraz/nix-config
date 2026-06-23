@@ -1,0 +1,14 @@
+[Unit]
+Description=J12Z Content pull and publish
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/root/apps/content/publish.env
+ExecStart=/root/apps/content/scripts/content-pull-publish.sh
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
