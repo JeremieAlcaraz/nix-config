@@ -76,7 +76,7 @@ The `content` app is planned under `/root/apps/content` and versioned in `hosts/
 
 - Public URL: `https://host.tailnet.example`
 - Tailscale service: `svc:content -> poppy:3011`
-- Runtime mount: `/root/apps/content/knowledge -> /data/knowledge`
+- Runtime mounts: `/root/apps/content/knowledge -> /data/knowledge:ro`, `/root/apps/content/surreal -> /data/surreal`
 - Canonical content checkout: `j12z-content`
 - Status: layout/skeleton only until release.conf, publish workflow, and Tailscale serve wiring are explicitly applied.
 
