@@ -42,6 +42,7 @@ poppy (PBS Debian)
 | imagia | https://host.tailnet.example | 3008 | Garage S3 | 03h05 |
 | brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | 03h15 |
 | oss | https://host.tailnet.example | 3010 | local PocketBase data | à définir |
+| content | https://host.tailnet.example | 3011 | Git-backed j12z-content checkout | à définir |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 
@@ -68,6 +69,16 @@ Contrat attendu:
 - `hosts/poppy/apps/<app>/release.conf` contient la référence immutable non secrète;
 - `compose.yml` utilise `image:`, pas `build:`;
 - rollback = remettre l'ancien digest dans `release.conf`, puis `just poppy-apply` ou merge PR auto-déployée.
+
+### Content service layout
+
+The `content` app is planned under `/root/apps/content` and versioned in `hosts/poppy/apps/content/`.
+
+- Public URL: `https://host.tailnet.example`
+- Tailscale service: `svc:content -> poppy:3011`
+- Runtime mount: `/root/apps/content/knowledge -> /data/knowledge`
+- Canonical content checkout: `j12z-content`
+- Status: layout/skeleton only until release.conf, publish workflow, and Tailscale serve wiring are explicitly applied.
 
 ## Vérifications minimales
 

@@ -191,6 +191,27 @@ apps:
       notes:
         - "Tailscale service svc:oss routes to poppy:3010."
         - "Backup briefly stops oss.service to capture a consistent PocketBase/SQLite state."
+    content:
+      status: "planned-layout"
+      path: "/root/apps/content"
+      compose_file: "/root/apps/content/compose.yml"
+      env_file: "/root/apps/content/.env"
+      service_unit: "content.service"
+      containers:
+        - "content"
+      exposed_ports:
+        - "3011:3334"
+      public_tailscale_service: "svc:content"
+      public_url: "https://host.tailnet.example"
+      data_paths:
+        - "/root/apps/content/knowledge"
+        - "/root/apps/content/data"
+      storage_backend: "git-backed-markdown"
+      notes:
+        - "Production service wiring lives in ~/code/infra under hosts/poppy/apps/content."
+        - "Canonical content checkout is j12z-content mounted read-only at /data/knowledge."
+        - "Port 3010 is occupied by oss, so content reserves 3011 for svc:content."
+        - "release.conf and live auto-deploy wiring are handled by issue #102."
 restic:
   env_file: "/root/.config/restic/env"
   prune_scheduler:
