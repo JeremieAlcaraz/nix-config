@@ -24,6 +24,9 @@ OSS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/oss/compose.yml"
 OSS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/oss/.env.template"
 OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
+CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
+CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
+CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
@@ -52,6 +55,9 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_ENV_TPL}" ]] || { echo "[ERROR] missing ${OSS_ENV_TPL}" >&2; exit 1; }
 [[ -f "${OSS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${OSS_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
+[[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
+[[ -f "${CONTENT_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SCRIPT}" >&2; exit 1; }
+[[ -f "${CONTENT_PUBLISH_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SVC}" >&2; exit 1; }
 [[ -f "${ASTER_TASK_SCRIPT}" ]] || { echo "[ERROR] missing ${ASTER_TASK_SCRIPT}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }

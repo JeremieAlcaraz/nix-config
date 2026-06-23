@@ -39,6 +39,9 @@ OSS_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/oss"
 OSS_COMPOSE="${OSS_APP_DIR}/compose.yml"
 OSS_ENV_TPL="${OSS_APP_DIR}/.env.template"
 OSS_RELEASE_ENV="${OSS_APP_DIR}/release.conf"
+CONTENT_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/content"
+CONTENT_PUBLISH_ENV_TPL="${CONTENT_APP_DIR}/publish.env.template"
+CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 
 # ── Script backups ─────────────────────────────────────────
@@ -59,6 +62,7 @@ MIMIFIT_RESOLVER_SVC="${REPO_ROOT}/hosts/poppy/systemd/mimifit-signed-url-resolv
 IMAGIA_SVC="${REPO_ROOT}/hosts/poppy/systemd/imagia.service"
 BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
+CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -128,12 +132,12 @@ for f in \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
-  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${ASTER_TASK_SCRIPT}" \
+  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${CONTENT_PUBLISH_ENV_TPL}" "${CONTENT_PUBLISH_SCRIPT}" "${ASTER_TASK_SCRIPT}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${CONTENT_PUBLISH_SVC}" "${GARAGE_BOOTSTRAP}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -421,6 +425,8 @@ scp -q "${BRAND_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/brand-compose.yml"
 scp -q "${BRAND_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/brand.env"
 scp -q "${OSS_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/oss-compose.yml"
 scp -q "${OSS_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/oss.env"
+scp -q "${CONTENT_PUBLISH_ENV_TPL}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish.env.template"
+scp -q "${CONTENT_PUBLISH_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-pull-publish.sh"
 scp -q "${ASTER_TASK_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/aster-pi-task-run.sh"
 
 # App systemd units
@@ -429,6 +435,7 @@ scp -q "${MIMIFIT_RESOLVER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url
 scp -q "${IMAGIA_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/imagia.service"
 scp -q "${BRAND_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/brand.service"
 scp -q "${OSS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/oss.service"
+scp -q "${CONTENT_PUBLISH_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish.service"
 
 # Restic
 scp -q "${TMP_DIR}/restic.env" "${SSH_HOST}:${REMOTE_STAGE}/restic.env"
