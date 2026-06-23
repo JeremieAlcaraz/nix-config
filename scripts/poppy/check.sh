@@ -310,6 +310,8 @@ ssh "${SSH_HOST}" "podman inspect oss --format '{{.ImageName}} {{.Image}}' 2>/de
 ssh "${SSH_HOST}" "podman inspect oss-ops --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${OSS_IMAGE_DIGEST}' && echo '[OK] oss-ops running image digest matches release.conf'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3010/api/health >/dev/null && echo '[OK] oss local health 3010'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8788/health | jq -e '.ok == true and .service == \"oss-observatory-aster-ops\"' >/dev/null && echo '[OK] oss ops bridge local health 8788'"
+ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3010/api/collections/items/records?perPage=1' | jq -e '.totalItems >= 8800' >/dev/null && echo '[OK] oss production dataset loaded (>=8800 items)'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:8788/aster/status | jq -e '.ok == true and (.status.done >= 8800) and (.status.errors == 0)' >/dev/null && echo '[OK] oss Aster status healthy'"
 ssh "${SSH_HOST}" "curl -sS -X POST http://127.0.0.1:8788/forbidden-command | jq -e '.ok == false and .error == \"not_found\"' >/dev/null && echo '[OK] oss ops bridge rejects forbidden route'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3010\"' >/dev/null && echo '[OK] svc:oss -> 127.0.0.1:3010'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss-ops\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:8788\"' >/dev/null && echo '[OK] svc:oss-ops -> 127.0.0.1:8788'"

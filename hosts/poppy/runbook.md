@@ -461,7 +461,8 @@ Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis
 - URL Tailscale: `https://host.tailnet.example/`;
 - Tailscale: `svc:oss -> poppy:3010`;
 - Restic: `rclone:gdrive_capsule:oss`, `oss-restic-backup.timer`;
-- data: `/root/apps/oss/data` (PocketBase `pb_data`, migrations and hooks produced by the container/runtime).
+- data: `/root/apps/oss/data` (PocketBase `pb_data`, migrations and hooks produced by the container/runtime);
+- production dataset validated 2026-06-22: `8861` items, `204` tags after Aster enrichment/import.
 
 Checks:
 
@@ -472,6 +473,7 @@ curl -fsS https://host.tailnet.example/ >/dev/null
 curl -fsS https://host.tailnet.example/runtime-config.js
 curl -fsS https://host.tailnet.example/health
 curl -fsS https://host.tailnet.example/aster/status
+curl -fsS 'https://host.tailnet.example/api/collections/items/records?perPage=1' | jq '.totalItems'
 ```
 
 Restore:
@@ -482,12 +484,28 @@ just --justfile hosts/poppy/justfile restore-stack app=oss
 
 Règle: le backup OSS arrête brièvement `oss.service` pour capturer un état PocketBase/SQLite cohérent, puis redémarre le service. Le restore remplace `/root/apps/oss/data` depuis le dernier snapshot sélectionné.
 
-Bridge Aster production: `oss-ops` n'expose pas de shell arbitraire. Il accepte uniquement status/logs/refresh-resume/sync, appelle `hosts/aster/scripts/pi-task-run.sh` via Tailscale SSH vers Crocus, et collecte uniquement les artefacts allowlistés avant import. Smoke sync sans écriture:
+Bridge Aster production: `oss-ops` n'expose pas de shell arbitraire. Il accepte uniquement status/logs/refresh-resume/sync, appelle `hosts/aster/scripts/pi-task-run.sh` via Tailscale SSH vers Crocus, et collecte uniquement les artefacts allowlistés avant import. Aster Pi enrichment is configured through Clover (`clover/gpt-5.3-codex-spark`); if a Pi/provider failure reappears, re-apply `hosts/aster/scripts/configure-clover-provider.sh` from the infra repo before resuming. Smoke sync sans écriture:
 
 ```bash
 curl -X POST https://host.tailnet.example/sync/aster \
   -H 'content-type: application/json' \
   -d '{"importDryRun":true}'
+```
+
+Real import after Aster completes:
+
+```bash
+curl -X POST https://host.tailnet.example/sync/aster \
+  -H 'content-type: application/json' \
+  -d '{}'
+```
+
+Monitoring/reporting validation on Myosotis:
+
+```bash
+ssh myosotis 'backup-weekly-report --stdout | grep -E "oss-restic-backup|oss :|oss scrape_success"'
+ssh myosotis 'curl -fsG --data-urlencode "query=restic_snapshots_count{repo=\"oss\"}" http://127.0.0.1:8428/api/v1/query | jq -c .data.result'
+ssh myosotis 'curl -fsG --data-urlencode "query=restic_snapshots_scrape_success{repo=\"oss\"}" http://127.0.0.1:8428/api/v1/query | jq -c .data.result'
 ```
 
 ## MimiFit signed-url resolver
