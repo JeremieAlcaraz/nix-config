@@ -1,0 +1,22 @@
+services:
+  content:
+    image: ${CONTENT_IMAGE:?Set CONTENT_IMAGE in .env}
+    container_name: content
+    restart: unless-stopped
+    ports:
+      - "3011:3334"
+    env_file:
+      - .env
+    environment:
+      KIWIFS_ROOT: /data/knowledge
+      KIWIFS_HOST: 0.0.0.0
+      KIWIFS_PORT: "3334"
+      KIWIFS_SEARCH: sqlite
+    volumes:
+      - ./knowledge:/data/knowledge:ro
+      - ./data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3334/api/kiwi/tree >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
