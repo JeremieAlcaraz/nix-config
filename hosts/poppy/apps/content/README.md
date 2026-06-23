@@ -15,14 +15,15 @@ This app follows the existing Poppy convention: production service wiring lives 
 /root/apps/content/
   compose.yml        # podman-compose app definition, copied from infra
   .env               # rendered env file, not committed
-  data/              # runtime/derived data owned by the app
   knowledge/         # Git-backed j12z-content checkout mounted read-only at /data/knowledge
+  surreal/           # derived/rebuildable SurrealDB state mounted at /data/surreal if enabled later
 ```
 
 Container mount contract:
 
 ```txt
-/root/apps/content/knowledge -> /data/knowledge
+/root/apps/content/knowledge -> /data/knowledge  # read-only canonical Markdown checkout
+/root/apps/content/surreal   -> /data/surreal    # derived/rebuildable data, not canonical content
 ```
 
 The runtime must fail fast if:

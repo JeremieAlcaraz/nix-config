@@ -14,7 +14,7 @@ services:
       KIWIFS_SEARCH: sqlite
     volumes:
       - ./knowledge:/data/knowledge:ro
-      - ./data:/data
+      - ./surreal:/data/surreal
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3334/api/kiwi/tree >/dev/null || exit 1"]
       interval: 20s
