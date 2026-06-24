@@ -350,10 +350,15 @@ ssh "${SSH_HOST}" "systemctl is-enabled content.service >/dev/null && echo '[OK]
 ssh "${SSH_HOST}" "systemctl is-active content.service >/dev/null && echo '[OK] content.service active'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^content$' && echo '[OK] content podman running' || { echo '[ERROR] content not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "podman inspect content --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${CONTENT_IMAGE_DIGEST}' && echo '[OK] content running image digest matches release.conf'"
-ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree >/dev/null && echo '[OK] content local tree 3011'"
+ssh "${SSH_HOST}" "test -d /root/apps/content/knowledge/.git && echo '[OK] content full Git checkout exists'"
+ssh "${SSH_HOST}" "test -f /root/apps/content/serve-root/index.md && echo '[OK] content filtered serve-root exists'"
+ssh "${SSH_HOST}" "for p in justfile requirements.txt scripts tests contracts schemas; do if [ -e \"/root/apps/content/serve-root/\$p\" ]; then echo \"[ERROR] content technical path leaked into serve-root: \$p\"; exit 1; fi; done; echo '[OK] content serve-root excludes technical repo files'"
+ssh "${SSH_HOST}" "for p in index.md audiences brand campaigns content events offers pages templates topics; do if [ ! -e \"/root/apps/content/serve-root/\$p\" ]; then echo \"[ERROR] content serve-root missing editorial path: \$p\"; exit 1; fi; done; echo '[OK] content serve-root includes editorial paths'"
+ssh "${SSH_HOST}" "podman inspect content --format '{{range .Mounts}}{{println .Source \"->\" .Destination}}{{end}}' | grep -q '/root/apps/content/serve-root -> /data/knowledge' && echo '[OK] content container serves filtered root'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree | jq -e '([.children[].name] | (index(\"index.md\") != null) and (index(\"content\") != null) and (index(\"offers\") != null) and (index(\"justfile\") == null) and (index(\"requirements.txt\") == null) and (index(\"scripts\") == null) and (index(\"tests\") == null) and (index(\"contracts\") == null) and (index(\"schemas\") == null))' >/dev/null && echo '[OK] content local tree is filtered'"
 ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:content\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3011\"' >/dev/null && echo '[OK] svc:content -> 127.0.0.1:3011'"
-curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree >/dev/null && echo '[OK] content HTTPS tree via Tailscale'
+curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree | jq -e '([.children[].name] | (index("index.md") != null) and (index("content") != null) and (index("offers") != null) and (index("justfile") == null) and (index("requirements.txt") == null) and (index("scripts") == null) and (index("tests") == null) and (index("contracts") == null) and (index("schemas") == null))' >/dev/null && echo '[OK] content HTTPS tree filtered via Tailscale'
 curl -m 12 -fsS 'https://host.tailnet.example/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content HTTPS index.md via Tailscale'
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
@@ -368,7 +373,7 @@ ssh "${SSH_HOST}" "systemctl is-enabled brand-restic-backup.timer >/dev/null && 
 ssh "${SSH_HOST}" "systemctl is-active brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer active'"
-ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | awk '{print \$NF}' | grep -qx 'brand' && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket info brand >/dev/null 2>&1 && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
 ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
 ssh "${SSH_HOST}" "if systemctl is-enabled zfs-import-cache.service >/dev/null 2>&1; then echo '[ERROR] zfs-import-cache.service still enabled'; exit 1; else echo '[OK] zfs-import-cache.service disabled or masked'; fi"

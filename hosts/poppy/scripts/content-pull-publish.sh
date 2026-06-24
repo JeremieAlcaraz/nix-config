@@ -3,11 +3,32 @@ set -euo pipefail
 
 APP_DIR="${CONTENT_APP_DIR:-/root/apps/content}"
 CHECKOUT_DIR="${CONTENT_CHECKOUT_DIR:-${APP_DIR}/knowledge}"
+SERVE_ROOT_DIR="${CONTENT_SERVE_ROOT_DIR:-${APP_DIR}/serve-root}"
 SURREAL_DIR="${CONTENT_SURREAL_DIR:-${APP_DIR}/surreal}"
 REPO_URL="${CONTENT_REPO_URL:-https://host.tailnet.example/jeremiealcaraz/j12z-content.git}"
 BRANCH="${CONTENT_BRANCH:-main}"
 RESTART_SERVICE="${CONTENT_RESTART_SERVICE:-0}"
 SERVICE_NAME="${CONTENT_SERVICE_NAME:-content.service}"
+EDITORIAL_PATHS=(
+  index.md
+  audiences
+  brand
+  campaigns
+  content
+  events
+  offers
+  pages
+  templates
+  topics
+)
+TECHNICAL_PATHS=(
+  justfile
+  requirements.txt
+  scripts
+  tests
+  contracts
+  schemas
+)
 
 log() {
   printf '[content-publish] %s\n' "$*"
@@ -54,6 +75,34 @@ if [[ ! -f "${CHECKOUT_DIR}/index.md" ]]; then
   fail "validated checkout is missing index.md: ${CHECKOUT_DIR}/index.md"
 fi
 
+log "building filtered KiwiFS serve root ${SERVE_ROOT_DIR}"
+for path in "${EDITORIAL_PATHS[@]}"; do
+  if [[ ! -e "${CHECKOUT_DIR}/${path}" ]]; then
+    fail "validated checkout is missing editorial path for serve-root: ${path}"
+  fi
+done
+
+tmp_serve_root="${SERVE_ROOT_DIR}.tmp.$$"
+rm -rf "${tmp_serve_root}"
+mkdir -p "${tmp_serve_root}"
+for path in "${EDITORIAL_PATHS[@]}"; do
+  cp -a "${CHECKOUT_DIR}/${path}" "${tmp_serve_root}/"
+done
+# The container mounts kiwi-state at /data/knowledge/.kiwi. The mount target
+# must already exist inside the read-only parent bind mount.
+mkdir -p "${tmp_serve_root}/.kiwi"
+for path in "${TECHNICAL_PATHS[@]}"; do
+  if [[ -e "${tmp_serve_root}/${path}" ]]; then
+    fail "technical path leaked into filtered serve-root: ${path}"
+  fi
+done
+rm -rf "${SERVE_ROOT_DIR}.previous"
+if [[ -e "${SERVE_ROOT_DIR}" ]]; then
+  mv "${SERVE_ROOT_DIR}" "${SERVE_ROOT_DIR}.previous"
+fi
+mv "${tmp_serve_root}" "${SERVE_ROOT_DIR}"
+rm -rf "${SERVE_ROOT_DIR}.previous"
+
 if [[ "${RESTART_SERVICE}" == "1" ]]; then
   command -v systemctl >/dev/null 2>&1 || fail "CONTENT_RESTART_SERVICE=1 requires systemctl"
   log "restarting ${SERVICE_NAME}"
@@ -62,4 +111,4 @@ else
   log "not restarting ${SERVICE_NAME}; set CONTENT_RESTART_SERVICE=1 to restart after publish"
 fi
 
-log "publish complete: ${CHECKOUT_DIR}"
+log "publish complete: ${CHECKOUT_DIR} -> ${SERVE_ROOT_DIR}"
