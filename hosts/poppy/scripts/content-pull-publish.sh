@@ -100,6 +100,11 @@ done
 mkdir -p "${SERVE_ROOT_DIR}"
 rsync -a --delete "${tmp_serve_root}/" "${SERVE_ROOT_DIR}/"
 rm -rf "${tmp_serve_root}"
+PUBLISHED_COMMIT="$(git -C "${CHECKOUT_DIR}" rev-parse HEAD)"
+PUBLISHED_HEAD="$(git -C "${CHECKOUT_DIR}" rev-parse --short=12 HEAD)"
+printf '%s\n' "${PUBLISHED_COMMIT}" > "${SERVE_ROOT_DIR}/.content-published-commit"
+printf '%s\n' "${PUBLISHED_HEAD}" > "${SERVE_ROOT_DIR}/.content-published-head"
+date -Is > "${SERVE_ROOT_DIR}/.content-published-at"
 
 if [[ "${RESTART_SERVICE}" == "1" ]]; then
   command -v systemctl >/dev/null 2>&1 || fail "CONTENT_RESTART_SERVICE=1 requires systemctl"

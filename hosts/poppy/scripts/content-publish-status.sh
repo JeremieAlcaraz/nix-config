@@ -32,12 +32,17 @@ tailnet_tree_ok=0
 published=0
 poppy_head=""
 origin_head=""
+serve_root_head=""
+published_at=""
 branch=""
 
 if [[ -d "${CHECKOUT_DIR}/.git" ]]; then
   checkout_exists=1
   if [[ "${FETCH_REMOTE}" == "1" ]]; then
-    git -C "${CHECKOUT_DIR}" fetch origin >/dev/null 2>&1 || errors+=("git_fetch_failed")
+    if ! git -C "${CHECKOUT_DIR}" fetch origin >/dev/null 2>&1; then
+      ok=0
+      errors+=("git_fetch_failed")
+    fi
   fi
   poppy_head="$(git -C "${CHECKOUT_DIR}" rev-parse --short=12 HEAD 2>/dev/null || true)"
   branch="$(git -C "${CHECKOUT_DIR}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
@@ -46,11 +51,20 @@ else
   errors+=("missing_checkout")
 fi
 
-if [[ -n "${poppy_head}" && -n "${origin_head}" && "${poppy_head}" == "${origin_head}" ]]; then
-  published=1
-else
+if [[ -f "${SERVE_ROOT_DIR}/.content-published-head" ]]; then
+  serve_root_head="$(tr -d '\n' < "${SERVE_ROOT_DIR}/.content-published-head")"
+fi
+if [[ -f "${SERVE_ROOT_DIR}/.content-published-at" ]]; then
+  published_at="$(tr -d '\n' < "${SERVE_ROOT_DIR}/.content-published-at")"
+fi
+
+if [[ -z "${poppy_head}" || -z "${origin_head}" || "${poppy_head}" != "${origin_head}" ]]; then
   ok=0
   errors+=("checkout_not_at_origin")
+fi
+if [[ -z "${serve_root_head}" || -z "${poppy_head}" || "${serve_root_head}" != "${poppy_head}" ]]; then
+  ok=0
+  errors+=("serve_root_not_at_checkout")
 fi
 
 if [[ -f "${SERVE_ROOT_DIR}/index.md" ]]; then
@@ -104,12 +118,18 @@ else
   errors+=("tailnet_tree_failed")
 fi
 
+if [[ "${ok}" == "1" ]]; then
+  published=1
+fi
+
 printf '{\n'
 printf '  "ok": %s,\n' "$(json_bool "${ok}")"
 printf '  "published": %s,\n' "$(json_bool "${published}")"
 printf '  "branch": %s,\n' "$(json_string "${branch}")"
 printf '  "poppy_head": %s,\n' "$(json_string "${poppy_head}")"
 printf '  "origin_head": %s,\n' "$(json_string "${origin_head}")"
+printf '  "serve_root_head": %s,\n' "$(json_string "${serve_root_head}")"
+printf '  "published_at": %s,\n' "$(json_string "${published_at}")"
 printf '  "checkout_exists": %s,\n' "$(json_bool "${checkout_exists}")"
 printf '  "serve_root_exists": %s,\n' "$(json_bool "${serve_root_exists}")"
 printf '  "serve_root_filtered": %s,\n' "$(json_bool "${serve_root_filtered}")"
