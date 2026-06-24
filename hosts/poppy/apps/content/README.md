@@ -16,14 +16,16 @@ This app follows the existing Poppy convention: production service wiring lives 
   compose.yml        # podman-compose app definition, copied from infra
   .env               # rendered env file, not committed
   knowledge/         # Git-backed j12z-content checkout mounted read-only at /data/knowledge
+  kiwi-state/        # writable KiwiFS runtime state mounted at /data/knowledge/.kiwi
   surreal/           # derived/rebuildable SurrealDB state mounted at /data/surreal if enabled later
 ```
 
 Container mount contract:
 
 ```txt
-/root/apps/content/knowledge -> /data/knowledge  # read-only canonical Markdown checkout
-/root/apps/content/surreal   -> /data/surreal    # derived/rebuildable data, not canonical content
+/root/apps/content/knowledge  -> /data/knowledge       # read-only canonical Markdown checkout
+/root/apps/content/kiwi-state -> /data/knowledge/.kiwi # writable KiwiFS lock/search runtime state
+/root/apps/content/surreal    -> /data/surreal         # derived/rebuildable data, not canonical content
 ```
 
 ## Runtime contract
@@ -43,8 +45,9 @@ KIWIFS_SEARCH       # sqlite
 Mount contract:
 
 ```txt
-/data/knowledge     # read-only Git-backed j12z-content checkout
-/data/surreal       # writable derived/rebuildable state, not canonical content
+/data/knowledge       # read-only Git-backed j12z-content checkout
+/data/knowledge/.kiwi # writable KiwiFS lock/search runtime state
+/data/surreal         # writable derived/rebuildable state, not canonical content
 ```
 
 Startup safety:

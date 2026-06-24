@@ -15,6 +15,7 @@ services:
       CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE: "0"
     volumes:
       - ./knowledge:/data/knowledge:ro
+      - ./kiwi-state:/data/knowledge/.kiwi
       - ./surreal:/data/surreal
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3334/api/kiwi/tree >/dev/null || exit 1"]
