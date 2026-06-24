@@ -14,7 +14,7 @@ services:
       KIWIFS_SEARCH: sqlite
       CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE: "0"
     volumes:
-      - ./knowledge:/data/knowledge:ro
+      - ./serve-root:/data/knowledge:ro
       - ./kiwi-state:/data/knowledge/.kiwi
       - ./surreal:/data/surreal
     healthcheck:

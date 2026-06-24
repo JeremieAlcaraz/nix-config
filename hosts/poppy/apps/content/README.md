@@ -15,7 +15,8 @@ This app follows the existing Poppy convention: production service wiring lives 
 /root/apps/content/
   compose.yml        # podman-compose app definition, copied from infra
   .env               # rendered env file, not committed
-  knowledge/         # Git-backed j12z-content checkout mounted read-only at /data/knowledge
+  knowledge/         # full Git-backed j12z-content checkout used for pull/validate/export
+  serve-root/        # generated filtered editorial tree mounted read-only at /data/knowledge
   kiwi-state/        # writable KiwiFS runtime state mounted at /data/knowledge/.kiwi
   surreal/           # derived/rebuildable SurrealDB state mounted at /data/surreal if enabled later
 ```
@@ -23,10 +24,33 @@ This app follows the existing Poppy convention: production service wiring lives 
 Container mount contract:
 
 ```txt
-/root/apps/content/knowledge  -> /data/knowledge       # read-only canonical Markdown checkout
-/root/apps/content/kiwi-state -> /data/knowledge/.kiwi # writable KiwiFS lock/search runtime state
-/root/apps/content/surreal    -> /data/surreal         # derived/rebuildable data, not canonical content
+/root/apps/content/serve-root  -> /data/knowledge       # read-only filtered editorial tree for KiwiFS UI
+/root/apps/content/kiwi-state  -> /data/knowledge/.kiwi # writable KiwiFS lock/search runtime state
+/root/apps/content/surreal     -> /data/surreal         # derived/rebuildable data, not canonical content
 ```
+
+The full canonical checkout remains outside the container mount at:
+
+```txt
+/root/apps/content/knowledge
+```
+
+It is used by `content-publish.service` for Git pull, validation, and export commands. The filtered `serve-root/` is regenerated after validation and only includes editorial paths intended for the browsing UI:
+
+```txt
+index.md
+audiences/
+brand/
+campaigns/
+content/
+events/
+offers/
+pages/
+templates/
+topics/
+```
+
+Technical repo paths such as `justfile`, `requirements.txt`, `scripts/`, `tests/`, `contracts/`, and `schemas/` remain in `knowledge/` but are not exposed in KiwiFS.
 
 ## Runtime contract
 
@@ -45,7 +69,7 @@ KIWIFS_SEARCH       # sqlite
 Mount contract:
 
 ```txt
-/data/knowledge       # read-only Git-backed j12z-content checkout
+/data/knowledge       # read-only filtered editorial tree generated from j12z-content
 /data/knowledge/.kiwi # writable KiwiFS lock/search runtime state
 /data/surreal         # writable derived/rebuildable state, not canonical content
 ```
@@ -109,10 +133,11 @@ content-publish.service
 Expected behavior:
 
 ```txt
-ensure /root/apps/content/knowledge and /root/apps/content/surreal exist
+ensure /root/apps/content/knowledge, /root/apps/content/serve-root, and /root/apps/content/surreal exist
 clone / update j12z-content in /root/apps/content/knowledge
 refuse dirty checkouts
 run just validate
+rebuild /root/apps/content/serve-root with only editorial paths
 optionally restart content.service when CONTENT_RESTART_SERVICE=1
 ```
 
