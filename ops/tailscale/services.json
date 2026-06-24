@@ -127,6 +127,12 @@
       "host": "poppy",
       "port": 3011,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "brand-assets",
+      "host": "poppy",
+      "port": 3902,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

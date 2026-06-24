@@ -17,7 +17,9 @@ s3_endpoint = "https://host.tailnet.example"
 
 [s3_web]
 bind_addr = "[::]:3902"
-root_domain = ".web.garage.localhost"
+# Website endpoint for Tailnet-only permanent object reads.
+# Bucket aliases map to service hostnames, e.g. brand-assets -> host.tailnet.example.
+root_domain = "host.tailnet.example"
 index = "index.html"
 
 [k2v_api]

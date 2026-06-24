@@ -142,6 +142,10 @@ else
   echo "[OK] bucket brand already exists"
 fi
 
+echo "[INFO] Ensuring brand-assets alias for website reads..."
+${GARAGE_CLI} bucket alias brand brand-assets 2>/dev/null || echo "[OK] brand-assets alias already present or could not be added"
+${GARAGE_CLI} bucket website --allow brand 2>/dev/null || echo "[WARN] could not enable brand website access"
+
 echo "[INFO] Ensuring brand-app key..."
 KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "brand-app" || true)
 if [[ "${KEY_EXISTS}" -eq 0 ]]; then
