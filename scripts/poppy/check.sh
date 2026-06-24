@@ -425,6 +425,12 @@ DRIFT_MAP=(
   "${OSS_COMPOSE}|/root/apps/oss/compose.yml"
   "${OSS_ENV_EXPECTED}|/root/apps/oss/.env"
   "${OSS_SVC}|/etc/systemd/system/oss.service"
+  "${CONTENT_COMPOSE}|/root/apps/content/compose.yml"
+  "${CONTENT_ENV_EXPECTED}|/root/apps/content/.env"
+  "${CONTENT_SVC}|/etc/systemd/system/content.service"
+  "${CONTENT_PUBLISH_ENV_TPL}|/root/apps/content/publish.env.example"
+  "${CONTENT_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-pull-publish.sh"
+  "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
   "${ASTER_TASK_SCRIPT}|/root/apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh"
 )
 
