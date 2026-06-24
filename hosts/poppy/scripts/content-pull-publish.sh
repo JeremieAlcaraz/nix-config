@@ -41,6 +41,7 @@ fail() {
 
 command -v git >/dev/null 2>&1 || fail "missing git"
 command -v just >/dev/null 2>&1 || fail "missing just"
+command -v rsync >/dev/null 2>&1 || fail "missing rsync"
 
 mkdir -p "${APP_DIR}" "${SURREAL_DIR}"
 
@@ -96,12 +97,9 @@ for path in "${TECHNICAL_PATHS[@]}"; do
     fail "technical path leaked into filtered serve-root: ${path}"
   fi
 done
-rm -rf "${SERVE_ROOT_DIR}.previous"
-if [[ -e "${SERVE_ROOT_DIR}" ]]; then
-  mv "${SERVE_ROOT_DIR}" "${SERVE_ROOT_DIR}.previous"
-fi
-mv "${tmp_serve_root}" "${SERVE_ROOT_DIR}"
-rm -rf "${SERVE_ROOT_DIR}.previous"
+mkdir -p "${SERVE_ROOT_DIR}"
+rsync -a --delete "${tmp_serve_root}/" "${SERVE_ROOT_DIR}/"
+rm -rf "${tmp_serve_root}"
 
 if [[ "${RESTART_SERVICE}" == "1" ]]; then
   command -v systemctl >/dev/null 2>&1 || fail "CONTENT_RESTART_SERVICE=1 requires systemctl"
