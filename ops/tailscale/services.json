@@ -115,6 +115,12 @@
       "host": "poppy",
       "port": 8788,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "garage",
+      "host": "poppy",
+      "port": 3900,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
