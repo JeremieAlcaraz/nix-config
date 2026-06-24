@@ -228,6 +228,7 @@ BAK_DIR="/root/.bak"
 NODE_EXPORTER_PKG="prometheus-node-exporter"
 NODE_EXPORTER_SERVICE="prometheus-node-exporter"
 SQLITE_PKG="sqlite3"
+RSYNC_PKG="rsync"
 
 run() {
   if [[ "${DRY_RUN}" -eq 1 ]]; then
@@ -420,6 +421,7 @@ run mkdir -p "${TARGET_CONTENT_DIR}" "${TARGET_CONTENT_SCRIPTS_DIR}" "${TARGET_C
 # Ensure packages/services
 ensure_pkg_installed "${NODE_EXPORTER_PKG}"
 ensure_pkg_installed "${SQLITE_PKG}"
+ensure_pkg_installed "${RSYNC_PKG}"
 ensure_pkg_installed "gum"
 ensure_pkg_installed "git"
 ensure_pkg_installed "just"
