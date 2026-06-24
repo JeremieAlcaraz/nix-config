@@ -197,6 +197,7 @@ apps:
       compose_file: "/root/apps/content/compose.yml"
       env_file: "/root/apps/content/.env"
       service_unit: "content.service"
+      release_conf: "hosts/poppy/apps/content/release.conf"
       publish_service_unit: "content-publish.service"
       publish_script: "/root/apps/content/scripts/content-pull-publish.sh"
       containers:
@@ -214,8 +215,9 @@ apps:
         - "Canonical content checkout is j12z-content mounted read-only at /data/knowledge."
         - "Derived SurrealDB state, if enabled later, is mounted separately at /data/surreal to avoid nested /data mounts."
         - "content-publish.service clones/pulls j12z-content and runs just validate before publish."
+        - "CONTENT_IMAGE is pinned in hosts/poppy/apps/content/release.conf and rendered into /root/apps/content/.env by apply-from-magnolia.sh."
         - "Port 3010 is occupied by oss, so content reserves 3011 for svc:content."
-        - "release.conf and live auto-deploy wiring are handled by issue #102."
+        - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
 restic:
   env_file: "/root/.config/restic/env"
   prune_scheduler:

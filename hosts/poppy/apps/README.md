@@ -78,8 +78,9 @@ The `content` app is planned under `/root/apps/content` and versioned in `hosts/
 - Tailscale service: `svc:content -> poppy:3011`
 - Runtime mounts: `/root/apps/content/knowledge -> /data/knowledge:ro`, `/root/apps/content/surreal -> /data/surreal`
 - Canonical content checkout: `j12z-content`
+- Runtime image handoff: `hosts/poppy/apps/content/release.conf` provides pinned `CONTENT_IMAGE`
 - Publish workflow: `content-publish.service` runs `/root/apps/content/scripts/content-pull-publish.sh` to clone/pull `j12z-content` and run `just validate`
-- Status: layout/skeleton only until release.conf and Tailscale serve wiring are explicitly applied.
+- Status: service files are versioned/staged, but live Poppy apply and Tailscale serve wiring remain explicitly scoped future work.
 
 ## Vérifications minimales
 

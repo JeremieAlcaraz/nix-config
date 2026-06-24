@@ -24,6 +24,10 @@ OSS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/oss/compose.yml"
 OSS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/oss/.env.template"
 OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
+CONTENT_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/content/compose.yml"
+CONTENT_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/.env.template"
+CONTENT_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/content/release.conf"
+CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
 CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
 CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
@@ -55,6 +59,10 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_ENV_TPL}" ]] || { echo "[ERROR] missing ${OSS_ENV_TPL}" >&2; exit 1; }
 [[ -f "${OSS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${OSS_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
+[[ -f "${CONTENT_COMPOSE}" ]] || { echo "[ERROR] missing ${CONTENT_COMPOSE}" >&2; exit 1; }
+[[ -f "${CONTENT_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_ENV_TPL}" >&2; exit 1; }
+[[ -f "${CONTENT_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${CONTENT_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${CONTENT_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SCRIPT}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SVC}" >&2; exit 1; }
@@ -105,6 +113,7 @@ TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
 BRAND_ENV_EXPECTED="${TMP_DIR}/brand.env"
 OSS_ENV_EXPECTED="${TMP_DIR}/oss.env"
+CONTENT_ENV_EXPECTED="${TMP_DIR}/content.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
@@ -131,21 +140,26 @@ source "${IMAGIA_RELEASE_ENV}"
 source "${BRAND_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${OSS_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${CONTENT_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 : "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
 : "${OSS_IMAGE:?Missing OSS_IMAGE in ${OSS_RELEASE_ENV}}"
+: "${CONTENT_IMAGE:?Missing CONTENT_IMAGE in ${CONTENT_RELEASE_ENV}}"
 require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
 require_pinned_image_ref "BRAND_IMAGE" "${BRAND_IMAGE}"
 require_pinned_image_ref "OSS_IMAGE" "${OSS_IMAGE}"
+require_pinned_image_ref "CONTENT_IMAGE" "${CONTENT_IMAGE}"
 MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
 BRAND_IMAGE_DIGEST="$(image_digest "${BRAND_IMAGE}")"
 OSS_IMAGE_DIGEST="$(image_digest "${OSS_IMAGE}")"
+CONTENT_IMAGE_DIGEST="$(image_digest "${CONTENT_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -243,6 +257,12 @@ print(template
     .replace("{{OSS_POCKETBASE_SUPERUSER_PASSWORD}}", sys.argv[3])
     .replace("{{OSS_IMAGE}}", sys.argv[4]))
 PYOSSCHECK
+
+python3 - "${CONTENT_ENV_TPL}" "${CONTENT_IMAGE}" > "${CONTENT_ENV_EXPECTED}" <<'PYCONTENTCHECK'
+import sys
+template = open(sys.argv[1]).read()
+print(template.replace("{{CONTENT_IMAGE}}", sys.argv[2]))
+PYCONTENTCHECK
 
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
