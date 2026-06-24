@@ -117,6 +117,7 @@ JUSTFILE_POPPYP="${REPO_ROOT}/hosts/poppy/justfile"
 
 # ── Garage bootstrap ──────────────────────────────────────
 GARAGE_BOOTSTRAP="${REPO_ROOT}/hosts/poppy/scripts/garage-bootstrap.sh"
+GARAGE_THUMBNAIL_BACKFILL="${REPO_ROOT}/hosts/poppy/scripts/garage-thumbnail-backfill.sh"
 MEMOS_S3_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup-s3.sh"
 MEMOS_STORAGE_INIT="${REPO_ROOT}/hosts/poppy/scripts/memos-storage-init.sh"
 MEMOS_STORAGE_MIGRATE="${REPO_ROOT}/hosts/poppy/scripts/memos-storage-migrate.sh"
@@ -142,7 +143,7 @@ for f in \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${CONTENT_SVC}" "${CONTENT_PUBLISH_SVC}" "${GARAGE_BOOTSTRAP}" \
+  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${CONTENT_SVC}" "${CONTENT_PUBLISH_SVC}" "${GARAGE_BOOTSTRAP}" "${GARAGE_THUMBNAIL_BACKFILL}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -499,8 +500,9 @@ scp -q "${MEMOS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/memos.service"
 scp -q "${INSPIRATION_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.service"
 scp -q "${GARAGE_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/garage.service"
 
-# Garage bootstrap script
+# Garage scripts
 scp -q "${GARAGE_BOOTSTRAP}" "${SSH_HOST}:${REMOTE_STAGE}/garage-bootstrap.sh"
+scp -q "${GARAGE_THUMBNAIL_BACKFILL}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-backfill.sh"
 
 # S3 scripts
 scp -q "${MEMOS_S3_BACKUP}" "${SSH_HOST}:${REMOTE_STAGE}/memos-backup-s3.sh"

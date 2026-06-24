@@ -435,6 +435,8 @@ Ressources actives:
 - Tailscale: `svc:brand -> poppy:3009`;
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
+- Garage thumbnails: convention `s3://brand/_thumbs/<object-key>.webp`, backfill via `/root/apps/garage/garage-thumbnail-backfill.sh`;
+- URL assets Tailnet: `https://host.tailnet.example/<object-key>`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
 - Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
 
@@ -444,6 +446,12 @@ ssh poppy 'systemctl is-active brand.service brand-restic-backup.timer garage-re
 ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-app$"'
 ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-pocketbase$"'
 ssh poppy 'podman exec garage /garage bucket list | grep -q "^brand$"'
+curl -fsS -L https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -o /tmp/brand-thumb.webp && file /tmp/brand-thumb.webp
+```
+
+Backfill thumbnails:
+```bash
+ssh poppy 'BUCKET=brand /root/apps/garage/garage-thumbnail-backfill.sh'
 ```
 
 Restore:
