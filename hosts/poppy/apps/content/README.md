@@ -130,6 +130,13 @@ Content publish is handled by:
 content-publish.service
 ```
 
+Publish trigger/status helpers are available at:
+
+```txt
+/root/apps/content/scripts/content-trigger-publish.sh
+/root/apps/content/scripts/content-publish-status.sh
+```
+
 Expected behavior:
 
 ```txt
@@ -145,6 +152,36 @@ Manual command after the script is deployed to Poppy:
 
 ```bash
 systemctl start content-publish.service
+```
+
+Agent/UI-oriented command after a Git-backed edit commit has been pushed:
+
+```bash
+/root/apps/content/scripts/content-trigger-publish.sh
+```
+
+It starts `content-publish.service` and then emits JSON status showing whether Poppy is published at `origin/main`, whether the service is active, and whether local/Tailnet KiwiFS checks pass.
+
+Status-only command:
+
+```bash
+/root/apps/content/scripts/content-publish-status.sh
+```
+
+Example shape:
+
+```json
+{
+  "ok": true,
+  "published": true,
+  "branch": "main",
+  "poppy_head": "184a48b...",
+  "origin_head": "184a48b...",
+  "service_active": true,
+  "local_tree_ok": true,
+  "tailnet_tree_ok": true,
+  "errors": []
+}
 ```
 
 Optional configuration lives in:
