@@ -26,6 +26,7 @@ OSS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/oss/release.conf"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
 CONTENT_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/content/compose.yml"
 CONTENT_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/.env.template"
+CONTENT_KIWI_CONFIG="${REPO_ROOT}/hosts/poppy/apps/content/kiwi-config.toml"
 CONTENT_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/content/release.conf"
 CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
@@ -61,6 +62,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_SVC}" ]] || { echo "[ERROR] missing ${OSS_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_COMPOSE}" ]] || { echo "[ERROR] missing ${CONTENT_COMPOSE}" >&2; exit 1; }
 [[ -f "${CONTENT_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_ENV_TPL}" >&2; exit 1; }
+[[ -f "${CONTENT_KIWI_CONFIG}" ]] || { echo "[ERROR] missing ${CONTENT_KIWI_CONFIG}" >&2; exit 1; }
 [[ -f "${CONTENT_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${CONTENT_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${CONTENT_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
@@ -343,6 +345,15 @@ ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss\"]
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:oss-ops\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:8788\"' >/dev/null && echo '[OK] svc:oss-ops -> 127.0.0.1:8788'"
 curl -m 12 -fsS https://host.tailnet.example/api/health >/dev/null && echo '[OK] oss HTTPS health via Tailscale'
 curl -m 12 -fsS https://host.tailnet.example/health | jq -e '.ok == true' >/dev/null && echo '[OK] oss ops HTTPS health via Tailscale'
+ssh "${SSH_HOST}" "systemctl is-enabled content.service >/dev/null && echo '[OK] content.service enabled'"
+ssh "${SSH_HOST}" "systemctl is-active content.service >/dev/null && echo '[OK] content.service active'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^content$' && echo '[OK] content podman running' || { echo '[ERROR] content not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman inspect content --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${CONTENT_IMAGE_DIGEST}' && echo '[OK] content running image digest matches release.conf'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree >/dev/null && echo '[OK] content local tree 3011'"
+ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
+ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:content\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3011\"' >/dev/null && echo '[OK] svc:content -> 127.0.0.1:3011'"
+curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree >/dev/null && echo '[OK] content HTTPS tree via Tailscale'
+curl -m 12 -fsS 'https://host.tailnet.example/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content HTTPS index.md via Tailscale'
 ssh "${SSH_HOST}" "systemctl is-enabled inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active inspiration-restic-backup.timer >/dev/null && echo '[OK] inspiration-restic-backup.timer active'"
 ssh "${SSH_HOST}" "if systemctl list-unit-files prompt-lib-img-restic-backup.timer --no-legend 2>/dev/null | grep -q .; then echo '[ERROR] prompt-lib-img-restic-backup.timer still installed after legacy purge'; exit 1; else echo '[OK] prompt-lib-img-restic-backup.timer purged'; fi"
@@ -427,6 +438,7 @@ DRIFT_MAP=(
   "${OSS_SVC}|/etc/systemd/system/oss.service"
   "${CONTENT_COMPOSE}|/root/apps/content/compose.yml"
   "${CONTENT_ENV_EXPECTED}|/root/apps/content/.env"
+  "${CONTENT_KIWI_CONFIG}|/root/apps/content/kiwi-state/config.toml"
   "${CONTENT_SVC}|/etc/systemd/system/content.service"
   "${CONTENT_PUBLISH_ENV_TPL}|/root/apps/content/publish.env.example"
   "${CONTENT_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-pull-publish.sh"

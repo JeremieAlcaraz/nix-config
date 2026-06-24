@@ -208,12 +208,14 @@ apps:
       public_url: "https://host.tailnet.example"
       data_paths:
         - "/root/apps/content/knowledge"
+        - "/root/apps/content/kiwi-state"
         - "/root/apps/content/surreal"
       storage_backend: "git-backed-markdown"
       notes:
         - "Production service wiring lives in ~/code/infra under hosts/poppy/apps/content."
         - "Canonical content checkout is j12z-content mounted read-only at /data/knowledge."
         - "Runtime must fail fast when /data/knowledge/index.md is missing; production keeps CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0."
+        - "KiwiFS runtime lock/search state is writable at /data/knowledge/.kiwi via /root/apps/content/kiwi-state while Markdown remains read-only."
         - "Derived SurrealDB state, if enabled later, is mounted separately at /data/surreal to avoid nested /data mounts."
         - "content-publish.service clones/pulls j12z-content and runs just validate before publish."
         - "CONTENT_IMAGE is pinned in hosts/poppy/apps/content/release.conf and rendered into /root/apps/content/.env by apply-from-magnolia.sh."

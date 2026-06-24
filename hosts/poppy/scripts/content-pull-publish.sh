@@ -4,7 +4,7 @@ set -euo pipefail
 APP_DIR="${CONTENT_APP_DIR:-/root/apps/content}"
 CHECKOUT_DIR="${CONTENT_CHECKOUT_DIR:-${APP_DIR}/knowledge}"
 SURREAL_DIR="${CONTENT_SURREAL_DIR:-${APP_DIR}/surreal}"
-REPO_URL="${CONTENT_REPO_URL:-gitea@dandelion:jeremiealcaraz/j12z-content.git}"
+REPO_URL="${CONTENT_REPO_URL:-https://host.tailnet.example/jeremiealcaraz/j12z-content.git}"
 BRANCH="${CONTENT_BRANCH:-main}"
 RESTART_SERVICE="${CONTENT_RESTART_SERVICE:-0}"
 SERVICE_NAME="${CONTENT_SERVICE_NAME:-content.service}"
