@@ -31,6 +31,8 @@ CONTENT_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/content/release.conf"
 CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
 CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
+CONTENT_PUBLISH_STATUS_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-publish-status.sh"
+CONTENT_TRIGGER_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-trigger-publish.sh"
 CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
@@ -67,6 +69,8 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${CONTENT_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SCRIPT}" >&2; exit 1; }
+[[ -f "${CONTENT_PUBLISH_STATUS_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_STATUS_SCRIPT}" >&2; exit 1; }
+[[ -f "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_TRIGGER_PUBLISH_SCRIPT}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SVC}" >&2; exit 1; }
 [[ -f "${ASTER_TASK_SCRIPT}" ]] || { echo "[ERROR] missing ${ASTER_TASK_SCRIPT}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
@@ -357,6 +361,7 @@ ssh "${SSH_HOST}" "for p in index.md audiences brand campaigns content events of
 ssh "${SSH_HOST}" "podman inspect content --format '{{range .Mounts}}{{println .Source \"->\" .Destination}}{{end}}' | grep -q '/root/apps/content/serve-root -> /data/knowledge' && echo '[OK] content container serves filtered root'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree | jq -e '([.children[].name] | (index(\"index.md\") != null) and (index(\"content\") != null) and (index(\"offers\") != null) and (index(\"justfile\") == null) and (index(\"requirements.txt\") == null) and (index(\"scripts\") == null) and (index(\"tests\") == null) and (index(\"contracts\") == null) and (index(\"schemas\") == null))' >/dev/null && echo '[OK] content local tree is filtered'"
 ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
+ssh "${SSH_HOST}" "/root/apps/content/scripts/content-publish-status.sh | jq -e '.ok == true and .published == true and .service_active == true and .local_tree_ok == true' >/dev/null && echo '[OK] content publish status JSON healthy'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:content\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3011\"' >/dev/null && echo '[OK] svc:content -> 127.0.0.1:3011'"
 curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree | jq -e '([.children[].name] | (index("index.md") != null) and (index("content") != null) and (index("offers") != null) and (index("justfile") == null) and (index("requirements.txt") == null) and (index("scripts") == null) and (index("tests") == null) and (index("contracts") == null) and (index("schemas") == null))' >/dev/null && echo '[OK] content HTTPS tree filtered via Tailscale'
 curl -m 12 -fsS 'https://host.tailnet.example/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content HTTPS index.md via Tailscale'
@@ -448,6 +453,8 @@ DRIFT_MAP=(
   "${CONTENT_SVC}|/etc/systemd/system/content.service"
   "${CONTENT_PUBLISH_ENV_TPL}|/root/apps/content/publish.env.example"
   "${CONTENT_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-pull-publish.sh"
+  "${CONTENT_PUBLISH_STATUS_SCRIPT}|/root/apps/content/scripts/content-publish-status.sh"
+  "${CONTENT_TRIGGER_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-trigger-publish.sh"
   "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
   "${ASTER_TASK_SCRIPT}|/root/apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh"
 )

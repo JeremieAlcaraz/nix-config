@@ -46,6 +46,8 @@ CONTENT_KIWI_CONFIG="${CONTENT_APP_DIR}/kiwi-config.toml"
 CONTENT_RELEASE_ENV="${CONTENT_APP_DIR}/release.conf"
 CONTENT_PUBLISH_ENV_TPL="${CONTENT_APP_DIR}/publish.env.template"
 CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
+CONTENT_PUBLISH_STATUS_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-publish-status.sh"
+CONTENT_TRIGGER_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-trigger-publish.sh"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 
 # ── Script backups ─────────────────────────────────────────
@@ -138,7 +140,7 @@ for f in \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
-  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${CONTENT_COMPOSE}" "${CONTENT_ENV_TPL}" "${CONTENT_KIWI_CONFIG}" "${CONTENT_RELEASE_ENV}" "${CONTENT_PUBLISH_ENV_TPL}" "${CONTENT_PUBLISH_SCRIPT}" "${ASTER_TASK_SCRIPT}" \
+  "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${CONTENT_COMPOSE}" "${CONTENT_ENV_TPL}" "${CONTENT_KIWI_CONFIG}" "${CONTENT_RELEASE_ENV}" "${CONTENT_PUBLISH_ENV_TPL}" "${CONTENT_PUBLISH_SCRIPT}" "${CONTENT_PUBLISH_STATUS_SCRIPT}" "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${ASTER_TASK_SCRIPT}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
@@ -446,6 +448,8 @@ scp -q "${CONTENT_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/content.env"
 scp -q "${CONTENT_KIWI_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/content-kiwi-config.toml"
 scp -q "${CONTENT_PUBLISH_ENV_TPL}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish.env.template"
 scp -q "${CONTENT_PUBLISH_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-pull-publish.sh"
+scp -q "${CONTENT_PUBLISH_STATUS_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish-status.sh"
+scp -q "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-trigger-publish.sh"
 scp -q "${ASTER_TASK_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/aster-pi-task-run.sh"
 
 # App systemd units

@@ -200,6 +200,8 @@ apps:
       release_conf: "hosts/poppy/apps/content/release.conf"
       publish_service_unit: "content-publish.service"
       publish_script: "/root/apps/content/scripts/content-pull-publish.sh"
+      publish_status_script: "/root/apps/content/scripts/content-publish-status.sh"
+      trigger_publish_script: "/root/apps/content/scripts/content-trigger-publish.sh"
       containers:
         - "content"
       exposed_ports:
@@ -220,6 +222,7 @@ apps:
         - "KiwiFS runtime lock/search state is writable at /data/knowledge/.kiwi via /root/apps/content/kiwi-state while served Markdown remains read-only."
         - "Derived SurrealDB state, if enabled later, is mounted separately at /data/surreal to avoid nested /data mounts."
         - "content-publish.service clones/pulls j12z-content and runs just validate before publish."
+        - "content-trigger-publish.sh starts the publish service and emits JSON status via content-publish-status.sh for future UI/agent workflows."
         - "CONTENT_IMAGE is pinned in hosts/poppy/apps/content/release.conf and rendered into /root/apps/content/.env by apply-from-magnolia.sh."
         - "Port 3010 is occupied by oss, so content reserves 3011 for svc:content."
         - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
