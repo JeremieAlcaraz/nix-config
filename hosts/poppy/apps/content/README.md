@@ -26,13 +26,42 @@ Container mount contract:
 /root/apps/content/surreal   -> /data/surreal    # derived/rebuildable data, not canonical content
 ```
 
+## Runtime contract
+
+The production image is runtime-only. It must not be treated as the canonical Markdown source of truth.
+
+Runtime inputs:
+
+```txt
+CONTENT_IMAGE       # rendered from release.conf into /root/apps/content/.env
+KIWIFS_ROOT         # /data/knowledge
+KIWIFS_HOST         # 0.0.0.0
+KIWIFS_PORT         # 3334
+KIWIFS_SEARCH       # sqlite
+```
+
+Mount contract:
+
+```txt
+/data/knowledge     # read-only Git-backed j12z-content checkout
+/data/surreal       # writable derived/rebuildable state, not canonical content
+```
+
+Startup safety:
+
+```txt
+CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0
+```
+
 The runtime must fail fast if:
 
 ```txt
 /data/knowledge/index.md
 ```
 
-is missing.
+is missing. Empty-vault startup is reserved for explicit dev/test runs only by setting `CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=1`; production must keep the default refusal behavior.
+
+The currently pinned `j12z-content-os` image satisfies this contract as a transitional runtime because its entrypoint serves `KIWIFS_ROOT`, exposes port `3334`, and refuses missing `index.md` unless explicitly overridden. A future dedicated `content` image may replace it without changing the external mount contract.
 
 ## Ports and Tailscale
 
@@ -61,7 +90,7 @@ The image reference must be immutable and pinned as tag + digest:
 CONTENT_IMAGE=<registry>/<owner>/<image>:<tag>@sha256:<digest>
 ```
 
-The current pinned image is the latest compatible `j12z-content-os` runtime image until issue #95 finalizes the split runtime/image contract.
+The current pinned image is the compatible `j12z-content-os` runtime image verified against the external checkout contract. It remains transitional: a future dedicated `content` image may replace it, but must preserve the same `/data/knowledge` and `/data/surreal` contract.
 
 Operational note: commits touching `hosts/poppy/apps/*/release.conf` are picked up by `.gitea/workflows/poppy-auto-deploy-release.yml` and run the Poppy apply workflow. Changing this file is therefore a live-deploy action even when `content.service` remains disabled/inactive.
 

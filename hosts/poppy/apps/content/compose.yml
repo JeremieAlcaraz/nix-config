@@ -12,6 +12,7 @@ services:
       KIWIFS_HOST: 0.0.0.0
       KIWIFS_PORT: "3334"
       KIWIFS_SEARCH: sqlite
+      CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE: "0"
     volumes:
       - ./knowledge:/data/knowledge:ro
       - ./surreal:/data/surreal
