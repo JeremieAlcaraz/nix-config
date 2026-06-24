@@ -49,9 +49,19 @@ The actual Tailscale serve/ACL change is applied by the dedicated service wiring
 
 ## Image handoff
 
-`compose.yml` expects `CONTENT_IMAGE` in `.env`.
+`compose.yml` expects `CONTENT_IMAGE` in `.env`. The value is rendered by the Poppy apply script from:
 
-`release.conf` and pinned digest auto-deploy wiring are handled by issue #102. Until then this folder is a layout/skeleton and must not be treated as deployed.
+```txt
+hosts/poppy/apps/content/release.conf
+```
+
+The image reference must be immutable and pinned as tag + digest:
+
+```txt
+CONTENT_IMAGE=<registry>/<owner>/<image>:<tag>@sha256:<digest>
+```
+
+The current pinned image is the latest compatible `j12z-content-os` runtime image until issue #95 finalizes the split runtime/image contract.
 
 ## Content publish workflow
 
