@@ -63,6 +63,8 @@ CONTENT_IMAGE=<registry>/<owner>/<image>:<tag>@sha256:<digest>
 
 The current pinned image is the latest compatible `j12z-content-os` runtime image until issue #95 finalizes the split runtime/image contract.
 
+Operational note: commits touching `hosts/poppy/apps/*/release.conf` are picked up by `.gitea/workflows/poppy-auto-deploy-release.yml` and run the Poppy apply workflow. Changing this file is therefore a live-deploy action even when `content.service` remains disabled/inactive.
+
 ## Content publish workflow
 
 Content publish is handled by:
