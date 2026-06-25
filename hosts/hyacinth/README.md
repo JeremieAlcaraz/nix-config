@@ -145,6 +145,25 @@ rclone:gdrive_backup:hermes-hyacinth-runtime
 
 The previous marigold launchd backup `com.jeremiealcaraz.hermes-restic-backup` targeting `rclone:gdrive_backup:hermes` is retired. It must not be treated as the live Hermes runtime backup anymore.
 
+### Backup boundary for Git-native skills
+
+Restic/rclone backs up **mutable runtime state** only. Git must remain the source of truth for versioned skills and source code.
+
+Backed up by `just hyacinth-backup` from the live CT runtime:
+
+- `state.db`, copied through a consistent SQLite backup inside the CT;
+- `memories/`, `sessions/`, `cron/`;
+- runtime config/secrets: `.env`, `auth.json`, `config.yaml`, `SOUL.md`;
+- gateway/channel/platform metadata such as `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `pairing/`, `platforms/` when present.
+
+Intentionally **not** backed up as runtime state:
+
+- `/root/c/hermes-agent` source checkout;
+- `/root/c/agents/harness/hermes-runtime/skills/` versioned skill files;
+- logs, transient backups, caches, virtualenvs, node modules, `.skills_prompt_snapshot.json`, and Restic password material.
+
+This boundary is important for the planned Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
+
 The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
 
 ## Safety

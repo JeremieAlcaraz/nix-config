@@ -150,9 +150,24 @@ Backed up runtime state:
 - `sessions/`;
 - `cron/`;
 - `.env`, `auth.json`, `config.yaml`, `SOUL.md`;
-- gateway/channel/platform metadata when present.
+- gateway/channel/platform metadata when present (`channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `pairing/`, `platforms/`).
+
+Not backed up by this Restic job:
+
+- Hermes source code under `/root/c/hermes-agent`;
+- versioned skill files under `/root/c/agents/harness/hermes-runtime/skills/`;
+- logs, transient backup folders, caches, venvs, node modules, `.skills_prompt_snapshot.json`, and Restic password files.
+
+This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. When Git-native skills are enabled for the runner, a restored runtime snapshot must be combined with a fresh `agents` checkout (or branch) for skill content.
 
 The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
+
+Restore guidance for Git-native skill work:
+
+1. Restore mutable runtime state with `just hyacinth-restore-smoke` first, or the full restore procedure once one is needed.
+2. Restore/version skills separately from Git (`jeremiealcaraz/agents`), not from Restic.
+3. If Hermes patched a skill before a disaster and it was not committed/pushed, expect that skill patch to be absent from Restic; recover it from Git history/branches/PRs, not from the runtime snapshot.
+4. Before implementing symlinks or bind mounts for Git-native skills, keep the Restic source list focused on mutable state so backups do not start capturing Git-managed worktrees.
 
 Legacy marigold runtime backup status:
 
