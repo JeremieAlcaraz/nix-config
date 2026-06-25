@@ -10,3 +10,22 @@ services:
       - "3900:3900"
       - "127.0.0.1:3902:3902"
       - "3903:3903"
+
+  thumbnail-worker:
+    build:
+      context: ./thumbnail-worker
+      dockerfile: Containerfile
+    container_name: garage-thumbnail-worker
+    restart: unless-stopped
+    depends_on:
+      - garage
+    env_file:
+      - ../brand/.env
+    environment:
+      S3_ENDPOINT: http://garage:3900
+      S3_REGION: garage
+      GARAGE_THUMBNAIL_BUCKETS: brand
+      GARAGE_THUMBNAIL_INTERVAL_SECONDS: "300"
+      GARAGE_THUMBNAIL_MAX_DIMENSION: "512"
+      GARAGE_THUMBNAIL_QUALITY: "75"
+      GARAGE_THUMBNAIL_PREFIX: _thumbs

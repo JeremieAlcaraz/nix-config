@@ -8,6 +8,8 @@ VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"
 INSPIRATION_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/inspiration/release.conf"
 GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
+GARAGE_THUMBNAIL_WORKER_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/garage/thumbnail-worker/Containerfile"
+GARAGE_THUMBNAIL_WORKER="${REPO_ROOT}/hosts/poppy/apps/garage/thumbnail-worker/worker.py"
 MEMOS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template"
 MEMOS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/memos/release.conf"
 MEMOS_ENV_S3_TPL="${REPO_ROOT}/hosts/poppy/apps/memos/.env.template.s3"
@@ -46,6 +48,8 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${SECRETS_FILE}" ]] || { echo "[ERROR] missing ${SECRETS_FILE}" >&2; exit 1; }
 [[ -f "${VERIFY_SCRIPT}" ]] || { echo "[ERROR] missing ${VERIFY_SCRIPT}" >&2; exit 1; }
 [[ -f "${GARAGE_CONFIG_TPL}" ]] || { echo "[ERROR] missing ${GARAGE_CONFIG_TPL}" >&2; exit 1; }
+[[ -f "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}" ]] || { echo "[ERROR] missing ${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}" >&2; exit 1; }
+[[ -f "${GARAGE_THUMBNAIL_WORKER}" ]] || { echo "[ERROR] missing ${GARAGE_THUMBNAIL_WORKER}" >&2; exit 1; }
 [[ -f "${INSPIRATION_ENV_TPL}" ]] || { echo "[ERROR] missing ${INSPIRATION_ENV_TPL}" >&2; exit 1; }
 [[ -f "${MEMOS_ENV_TPL}" ]] || { echo "[ERROR] missing ${MEMOS_ENV_TPL}" >&2; exit 1; }
 [[ -f "${MEMOS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${MEMOS_RELEASE_ENV}" >&2; exit 1; }
@@ -310,6 +314,7 @@ ssh "${SSH_HOST}" "if systemctl is-enabled memos-backup.timer >/dev/null 2>&1; t
 ssh "${SSH_HOST}" "if systemctl is-enabled memos-s3-backup.timer >/dev/null 2>&1; then echo '[WARN] memos-s3-backup.timer still enabled (legacy)'; else echo '[OK] memos-s3-backup.timer disabled (legacy)'; fi"
 ssh "${SSH_HOST}" "systemctl is-enabled garage.service >/dev/null && echo '[OK] garage.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage$' && echo '[OK] garage podman running' || echo '[WARN] garage not in podman'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage-thumbnail-worker$' && echo '[OK] garage-thumbnail-worker podman running' || { echo '[ERROR] garage-thumbnail-worker not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:s3\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3900\"' >/dev/null && echo '[OK] svc:s3 -> 127.0.0.1:3900'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand-assets\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3902\"' >/dev/null && echo '[OK] svc:brand-assets -> 127.0.0.1:3902'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3009\"' >/dev/null && echo '[OK] svc:brand -> 127.0.0.1:3009'"
@@ -408,6 +413,8 @@ DRIFT_MAP=(
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env"
   "${INSPIRATION_ENV_EXPECTED}|/root/apps/inspiration/.env.prod"
   "${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml|/root/apps/garage/compose.yml"
+  "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}|/root/apps/garage/thumbnail-worker/Containerfile"
+  "${GARAGE_THUMBNAIL_WORKER}|/root/apps/garage/thumbnail-worker/worker.py"
   "${GARAGE_CONFIG_EXPECTED}|/root/apps/garage/garage-prod.toml"
   "${REPO_ROOT}/hosts/poppy/systemd/memos.service|/etc/systemd/system/memos.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration.service|/etc/systemd/system/inspiration.service"

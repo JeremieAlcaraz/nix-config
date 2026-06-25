@@ -435,7 +435,7 @@ Ressources actives:
 - Tailscale: `svc:brand -> poppy:3009`;
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
-- Garage thumbnails: convention `s3://brand/_thumbs/<object-key>.webp`, backfill via `/root/apps/garage/garage-thumbnail-backfill.sh`;
+- Garage thumbnails: convention `s3://brand/_thumbs/<object-key>.webp`, maintained by `garage-thumbnail-worker` in the Garage compose stack; manual backfill remains available via `/root/apps/garage/garage-thumbnail-backfill.sh`;
 - URL assets Tailnet: `https://host.tailnet.example/<object-key>`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
 - Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
@@ -449,7 +449,14 @@ ssh poppy 'podman exec garage /garage bucket list | grep -q "^brand$"'
 curl -fsS -L https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -o /tmp/brand-thumb.webp && file /tmp/brand-thumb.webp
 ```
 
-Backfill thumbnails:
+Thumbnail worker:
+```bash
+ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^garage-thumbnail-worker$"'
+ssh poppy 'podman logs --tail=80 garage-thumbnail-worker'
+ssh poppy 'cd /root/apps/garage && /usr/local/bin/podman-compose -f compose.yml run --rm -e GARAGE_THUMBNAIL_RUN_ONCE=1 thumbnail-worker'
+```
+
+Manual backfill remains available for one-off reconciliation:
 ```bash
 ssh poppy 'BUCKET=brand /root/apps/garage/garage-thumbnail-backfill.sh'
 ```

@@ -20,8 +20,11 @@ INSPIRATION_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/inspiration"
 INSPIRATION_COMPOSE="${INSPIRATION_APP_DIR}/compose.yml"
 INSPIRATION_ENV_TPL="${INSPIRATION_APP_DIR}/.env.template"
 INSPIRATION_RELEASE_ENV="${INSPIRATION_APP_DIR}/release.conf"
-GARAGE_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml"
-GARAGE_CONFIG_TPL="${REPO_ROOT}/hosts/poppy/apps/garage/garage-prod.toml.template"
+GARAGE_APP_DIR="${REPO_ROOT}/hosts/poppy/apps/garage"
+GARAGE_COMPOSE="${GARAGE_APP_DIR}/compose.yml"
+GARAGE_CONFIG_TPL="${GARAGE_APP_DIR}/garage-prod.toml.template"
+GARAGE_THUMBNAIL_WORKER_CONTAINERFILE="${GARAGE_APP_DIR}/thumbnail-worker/Containerfile"
+GARAGE_THUMBNAIL_WORKER="${GARAGE_APP_DIR}/thumbnail-worker/worker.py"
 MIMIFIT_RESOLVER_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/compose.yml"
 MIMIFIT_RESOLVER_CONTAINERFILE="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/Containerfile"
 MIMIFIT_RESOLVER_PACKAGE_JSON="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/package.json"
@@ -136,7 +139,7 @@ for f in \
   "${MEMOS_COMPOSE}" "${MEMOS_ENV_TPL}" "${MEMOS_RELEASE_ENV}" \
   \
   "${INSPIRATION_COMPOSE}" "${INSPIRATION_ENV_TPL}" "${INSPIRATION_RELEASE_ENV}" \
-  "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" \
+  "${GARAGE_COMPOSE}" "${GARAGE_CONFIG_TPL}" "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}" "${GARAGE_THUMBNAIL_WORKER}" \
   "${MIMIFIT_RESOLVER_COMPOSE}" "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${MIMIFIT_RESOLVER_SRC}" "${MIMIFIT_RESOLVER_ENV_TPL}" \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
@@ -432,6 +435,8 @@ scp -q "${INSPIRATION_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/inspiration.env"
 scp -q "${TMP_DIR}/memos.env.s3" "${SSH_HOST}:${REMOTE_STAGE}/memos.env.s3"
 scp -q "${GARAGE_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-compose.yml"
 scp -q "${GARAGE_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/garage-prod.toml"
+scp -q "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-worker-Containerfile"
+scp -q "${GARAGE_THUMBNAIL_WORKER}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-worker.py"
 scp -q "${MIMIFIT_RESOLVER_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-compose.yml"
 scp -q "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-Containerfile"
 scp -q "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-package.json"
