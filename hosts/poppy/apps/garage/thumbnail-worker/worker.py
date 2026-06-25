@@ -26,6 +26,7 @@ def env(name: str, default: str) -> str:
 ENDPOINT = env("S3_ENDPOINT", "http://garage:3900")
 REGION = env("S3_REGION", "garage")
 THUMB_PREFIX = env("GARAGE_THUMBNAIL_PREFIX", "_thumbs").strip("/") or "_thumbs"
+SOURCE_PREFIX = os.environ.get("GARAGE_THUMBNAIL_SOURCE_PREFIX", "").strip().lstrip("/")
 MAX_DIMENSION = env("GARAGE_THUMBNAIL_MAX_DIMENSION", "512")
 QUALITY = env("GARAGE_THUMBNAIL_QUALITY", "75")
 INTERVAL_SECONDS = int(env("GARAGE_THUMBNAIL_INTERVAL_SECONDS", "300"))
@@ -96,6 +97,8 @@ def object_exists(client, bucket: str, key: str) -> bool:
 
 def list_image_keys(client, bucket: str):
     kwargs = {"Bucket": bucket}
+    if SOURCE_PREFIX:
+        kwargs["Prefix"] = SOURCE_PREFIX
     while True:
         response = client.list_objects_v2(**kwargs)
         for obj in response.get("Contents", []):
@@ -198,7 +201,8 @@ def main() -> int:
     log(
         "[INFO] Garage thumbnail worker starting "
         f"buckets={','.join(BUCKETS)} endpoint={ENDPOINT} interval={INTERVAL_SECONDS}s "
-        f"thumb_prefix={THUMB_PREFIX} max_dimension={MAX_DIMENSION} quality={QUALITY} overwrite={int(OVERWRITE)}"
+        f"thumb_prefix={THUMB_PREFIX} source_prefix={SOURCE_PREFIX or '-'} "
+        f"max_dimension={MAX_DIMENSION} quality={QUALITY} overwrite={int(OVERWRITE)}"
     )
 
     while True:
