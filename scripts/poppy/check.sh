@@ -191,6 +191,11 @@ MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .ap
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
 
+for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY; do
+  val="${!v}"
+  [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
+done
+
 # Twenty secrets
 TWENTY_PG_PASSWORD="$(yq -r '.apps.twenty.pg_database_password' "${TMP_DEC}")"
 TWENTY_APP_SECRET="$(yq -r '.apps.twenty.app_secret' "${TMP_DEC}")"
@@ -281,15 +286,8 @@ python3 - "${GARAGE_THUMBNAIL_WORKER_ENV_EXPECTED}" "${GARAGE_THUMBNAIL_WORKER_A
 import shlex, sys
 out, key_id, secret_key = sys.argv[1:]
 with open(out, "w", encoding="utf-8") as fh:
-    fh.write("GARAGE_THUMBNAIL_BUCKETS=memos,twenty,mimifit-media,inspiration,imagia,brand\n")
-    fh.write("S3_ENDPOINT=http://garage:3900\n")
-    fh.write("S3_REGION=garage\n")
     fh.write(f"S3_ACCESS_KEY_ID={shlex.quote(key_id)}\n")
     fh.write(f"S3_SECRET_ACCESS_KEY={shlex.quote(secret_key)}\n")
-    fh.write("GARAGE_THUMBNAIL_INTERVAL_SECONDS=300\n")
-    fh.write("GARAGE_THUMBNAIL_MAX_DIMENSION=512\n")
-    fh.write("GARAGE_THUMBNAIL_QUALITY=75\n")
-    fh.write("GARAGE_THUMBNAIL_PREFIX=_thumbs\n")
 PYTHUMBENV
 
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'

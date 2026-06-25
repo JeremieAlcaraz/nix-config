@@ -174,13 +174,11 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
     ${GARAGE_CLI} key import --yes -n thumbnail-worker "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID}" "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY}"
     echo "[OK] key thumbnail-worker imported from secrets"
   else
-    ${GARAGE_CLI} key create thumbnail-worker 2>&1 | tee /dev/stderr
-    echo ""
-    echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
-    echo "                  apps.garage.thumbnail_worker_access_key_id"
-    echo "                  apps.garage.thumbnail_worker_secret_access_key"
-    echo ""
+    echo "[ERROR] key thumbnail-worker is missing and no SOPS-backed credentials were provided" >&2
+    echo "        Create/import the key out-of-band, then add it under:" >&2
+    echo "        apps.garage.thumbnail_worker_access_key_id" >&2
+    echo "        apps.garage.thumbnail_worker_secret_access_key" >&2
+    exit 1
   fi
 else
   echo "[OK] key thumbnail-worker already exists"

@@ -457,7 +457,7 @@ ssh poppy 'podman exec garage-thumbnail-worker env | grep -E "^GARAGE_THUMBNAIL_
 ssh poppy 'cd /root/apps/garage && /usr/local/bin/podman-compose -f compose.yml run --rm -e GARAGE_THUMBNAIL_RUN_ONCE=1 thumbnail-worker'
 ```
 
-The worker uses `/root/apps/garage/thumbnail-worker/.env`, generated from SOPS by `just poppy-apply`. It should use the dedicated Garage key `thumbnail-worker`, not any app-specific key.
+The worker uses `/root/apps/garage/thumbnail-worker/.env`, generated from SOPS by `just poppy-apply`, for credentials only (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Non-secret runtime config such as bucket list, endpoint, interval, dimensions, and quality stays in `hosts/poppy/apps/garage/compose.yml`. It should use the dedicated Garage key `thumbnail-worker`, not any app-specific key.
 
 Manual backfill remains available for one-off reconciliation:
 ```bash
