@@ -2,7 +2,7 @@
 set -euo pipefail
 
 RESTIC_REPOSITORY="${HYACINTH_RESTIC_REPOSITORY:-rclone:gdrive_backup:hermes-hyacinth-runtime}"
-RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes/.restic-password}"
+RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes-runtime/.restic-password}"
 
 log() { printf '[hyacinth-backup-check] %s\n' "$*"; }
 fail() { printf '[hyacinth-backup-check] ERROR: %s\n' "$*" >&2; exit 1; }

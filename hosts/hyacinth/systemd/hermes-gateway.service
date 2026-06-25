@@ -6,13 +6,13 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=root
-WorkingDirectory=/root/c/agents/harness/hermes/hermes-agent
+WorkingDirectory=/root/c/hermes-agent
 Environment=HOME=/root
-Environment=HERMES_HOME=/root/c/agents/harness/hermes
-Environment=VIRTUAL_ENV=/root/c/agents/harness/hermes/hermes-agent/venv
-Environment=PATH=/root/c/agents/harness/hermes/hermes-agent/venv/bin:/root/c/agents/harness/hermes/hermes-agent/node_modules/.bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-EnvironmentFile=-/root/c/agents/harness/hermes/.env
-ExecStart=/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
+Environment=HERMES_HOME=/root/c/agents/harness/hermes-runtime
+Environment=VIRTUAL_ENV=/root/c/hermes-agent/venv
+Environment=PATH=/root/c/hermes-agent/venv/bin:/root/c/hermes-agent/node_modules/.bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+EnvironmentFile=-/root/c/agents/harness/hermes-runtime/.env
+ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
 Restart=always
 RestartSec=10
 KillSignal=SIGTERM

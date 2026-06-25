@@ -2,7 +2,7 @@
 set -euo pipefail
 
 RESTIC_REPOSITORY="${HYACINTH_RESTIC_REPOSITORY:-rclone:gdrive_backup:hermes-hyacinth-runtime}"
-RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes/.restic-password}"
+RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes-runtime/.restic-password}"
 RESTORE_DIR="${HYACINTH_RESTORE_SMOKE_DIR:-}"
 KEEP_RESTORE="${HYACINTH_RESTORE_SMOKE_KEEP:-0}"
 

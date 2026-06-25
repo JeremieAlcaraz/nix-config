@@ -22,10 +22,11 @@ It runs Hermes Agent in gateway mode for remote messaging access.
 - Lifecycle: `lab`
 - Runtime service: `hermes-gateway.service`
 
-The Hermes harness source of truth remains on `marigold`:
+The Hermes source/runtime split is mirrored from `marigold`:
 
 ```txt
-~/code/agents/harness/hermes
+~/code/hermes-agent                    # source checkout
+~/code/agents/harness/hermes-runtime   # runtime/config/secrets
 ```
 
 The Clover/Codex provider integration is declared in:
@@ -36,13 +37,15 @@ hosts/hyacinth/hermes-clover-provider.json
 
 `hosts/hyacinth/scripts/configure-clover-provider.sh` reads that declaration, retrieves the runtime-only CLIProxyAPI key from `clover` (`/etc/cliproxyapi/config.yaml`), writes `CLOVER_API_KEY` into the local Hermes `.env`, and patches the local Hermes `config.yaml` to use the `clover` custom provider. Secrets remain outside Git.
 
-`hosts/hyacinth/scripts/sync-runtime.sh` copies that harness to the CT under:
+`hosts/hyacinth/scripts/sync-runtime.sh` copies the split layout to the CT under:
 
 ```txt
-/root/c/agents/harness/hermes
+/root/c/hermes-agent
+/root/c/agents/harness/hermes-runtime
+/root/c/agents/harness/hermes -> hermes-runtime  # compatibility symlink
 ```
 
-The sync intentionally includes runtime auth/config/secrets from the local Hermes harness, but those values are never committed to this repo.
+The runtime sync intentionally includes auth/config/secrets from the local Hermes runtime, but those values are never committed to this repo.
 
 ## Commands
 
@@ -55,10 +58,10 @@ just hyacinth-apply
 # Apply and intentionally restart the gateway after reviewing interruption impact
 HYACINTH_RESTART=1 just hyacinth-apply
 
-# Sync Hermes runtime/auth/config from marigold only
+# Sync Hermes runtime/auth/config and source from marigold
 just hyacinth-sync
 
-# Preview runtime sync
+# Preview runtime/source sync
 just hyacinth-sync-dry-run
 
 # Check CT, Tailscale, service and process
@@ -82,7 +85,7 @@ just hyacinth-restore-smoke
 The systemd unit pins:
 
 ```txt
-HERMES_HOME=/root/c/agents/harness/hermes
+HERMES_HOME=/root/c/agents/harness/hermes-runtime
 ```
 
 so gateway auth/config comes from the synced Hermes harness, not `/root/.hermes`.

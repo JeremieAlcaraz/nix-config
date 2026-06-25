@@ -3,9 +3,9 @@ set -euo pipefail
 
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-HERMES_DIR="${HYACINTH_HERMES_DIR:-/root/c/agents/harness/hermes}"
+HERMES_DIR="${HYACINTH_HERMES_DIR:-/root/c/agents/harness/hermes-runtime}"
 RESTIC_REPOSITORY="${HYACINTH_RESTIC_REPOSITORY:-rclone:gdrive_backup:hermes-hyacinth-runtime}"
-RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes/.restic-password}"
+RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes-runtime/.restic-password}"
 BACKUP_WORK_DIR="${HYACINTH_BACKUP_WORK_DIR:-}"
 APPLY_FORGET="${HYACINTH_RESTIC_FORGET:-0}"
 DRY_RUN=0
@@ -17,7 +17,7 @@ Usage: hosts/hyacinth/scripts/backup-state.sh [--dry-run]
 Back up the live Hermes runtime state from CT113/hyacinth to Restic.
 The source of truth is the CT, not marigold's local Hermes checkout.
 
-Backed up from /root/c/agents/harness/hermes by default:
+Backed up from /root/c/agents/harness/hermes-runtime by default:
   - state.db, using a consistent SQLite backup made on the CT
   - memories/
   - sessions/
@@ -30,7 +30,7 @@ Required CT tool: python3 with sqlite3 module.
 
 Environment:
   HYACINTH_RESTIC_REPOSITORY      default: rclone:gdrive_backup:hermes-hyacinth-runtime
-  HYACINTH_RESTIC_PASSWORD_FILE   default: ~/code/agents/harness/hermes/.restic-password
+  HYACINTH_RESTIC_PASSWORD_FILE   default: ~/code/agents/harness/hermes-runtime/.restic-password
   HYACINTH_RESTIC_FORGET=1        apply retention after backup (off by default)
 EOF
 }

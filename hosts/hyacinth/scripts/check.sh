@@ -4,6 +4,9 @@ set -euo pipefail
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/c/agents/harness/hermes-runtime}"
+AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
+VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 
 log() { printf '[hyacinth-check] %s\n' "$*"; }
 
@@ -18,22 +21,25 @@ ssh "$PROXMOX_NODE" "pct status ${CTID} | grep -q 'status: running'"
 log "checking Tailscale self identity"
 pct_sh "tailscale status --self >/dev/null"
 
-log "checking Hermes runtime files"
-pct_sh "test -d /root/c/agents/harness/hermes/hermes-agent && test -x /root/c/agents/harness/hermes/hermes-agent/venv/bin/python && test -f /root/c/agents/harness/hermes/config.yaml && test -f /root/c/agents/harness/hermes/auth.json"
+log "checking Hermes runtime files and source checkout"
+pct_sh "test -d '$HERMES_DIR' && test -d '$AGENT_DIR' && test -x '$VENV_DIR/bin/python' && test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/auth.json' && test -f '$AGENT_DIR/pyproject.toml'"
 
 log "checking Hermes Clover provider secret and endpoint"
 pct_sh "set -e
-  test -f /root/c/agents/harness/hermes/.env
-  grep -q '^CLOVER_API_KEY=cpa_' /root/c/agents/harness/hermes/.env
-  key=\$(grep '^CLOVER_API_KEY=' /root/c/agents/harness/hermes/.env | head -n1 | cut -d= -f2-)
+  test -f '$HERMES_DIR/.env'
+  grep -q '^CLOVER_API_KEY=cpa_' '$HERMES_DIR/.env'
+  key=\$(grep '^CLOVER_API_KEY=' '$HERMES_DIR/.env' | head -n1 | cut -d= -f2-)
   curl -sS --max-time 15 -H \"Authorization: Bearer \$key\" https://host.tailnet.example/v1/models | grep -q 'gpt-5.3-codex-spark'
 "
 
 log "checking ${SERVICE_NAME}"
 pct_sh "systemctl is-enabled ${SERVICE_NAME} >/dev/null && systemctl is-active --quiet ${SERVICE_NAME}"
 
-log "checking gateway process"
-pct_sh "pgrep -af 'hermes_cli.main gateway run --replace' >/dev/null"
+log "checking gateway process count"
+pct_sh "count=\$(ps axww -o command= | grep -c '[h]ermes_cli.main gateway run --replace' || true); [ \"\$count\" -eq 1 ]"
+
+log "checking service points at split source/runtime paths"
+pct_sh "systemctl cat ${SERVICE_NAME} | grep -q 'HERMES_HOME=$HERMES_DIR' && systemctl cat ${SERVICE_NAME} | grep -q 'ExecStart=$VENV_DIR/bin/python -m hermes_cli.main gateway run --replace'"
 
 log "checking recent service logs are readable"
 pct_sh "journalctl -u ${SERVICE_NAME} -n 5 --no-pager >/dev/null"

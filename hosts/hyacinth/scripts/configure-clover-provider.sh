@@ -3,7 +3,7 @@ set -euo pipefail
 
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes}"
+SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}"
 DECLARATION="${HYACINTH_CLOVER_DECLARATION:-hosts/hyacinth/hermes-clover-provider.json}"
 CLOVER_CTID="${CLOVER_CTID:-115}"
 CONFIG_PATH="${HERMES_CONFIG_PATH:-${SOURCE_DIR}/config.yaml}"

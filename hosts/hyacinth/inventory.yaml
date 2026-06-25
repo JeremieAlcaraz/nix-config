@@ -27,23 +27,25 @@ runtime:
   classification: lab
   service: hermes-gateway
   service_model: Hermes Agent gateway managed by systemd
-  source_of_truth: marigold:~/code/agents/harness/hermes
-  remote_dir: /root/c/agents/harness/hermes
-  agent_dir: /root/c/agents/harness/hermes/hermes-agent
-  venv: /root/c/agents/harness/hermes/hermes-agent/venv
-  command: /root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
+  source_of_truth:
+    runtime: marigold:~/code/agents/harness/hermes-runtime
+    source: marigold:~/code/hermes-agent
+  remote_dir: /root/c/agents/harness/hermes-runtime
+  agent_dir: /root/c/hermes-agent
+  venv: /root/c/hermes-agent/venv
+  command: /root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
   systemd_units:
     - hermes-gateway.service
   paths:
-    config: /root/c/agents/harness/hermes/config.yaml
-    auth: /root/c/agents/harness/hermes/auth.json
-    env: /root/c/agents/harness/hermes/.env
-    cron_state: /root/c/agents/harness/hermes/cron
+    config: /root/c/agents/harness/hermes-runtime/config.yaml
+    auth: /root/c/agents/harness/hermes-runtime/auth.json
+    env: /root/c/agents/harness/hermes-runtime/.env
+    cron_state: /root/c/agents/harness/hermes-runtime/cron
   secrets_policy:
     runtime_only:
-      - /root/c/agents/harness/hermes/.env
-      - /root/c/agents/harness/hermes/auth.json
-      - /root/c/agents/harness/hermes/config.yaml
+      - /root/c/agents/harness/hermes-runtime/.env
+      - /root/c/agents/harness/hermes-runtime/auth.json
+      - /root/c/agents/harness/hermes-runtime/config.yaml
     source: copied explicitly from marigold Hermes harness by sync-runtime.sh; Clover key is retrieved from CT115 by configure-clover-provider.sh
     rule: do not commit secret values; sync them at apply time from marigold/runtime hosts
   reconstruction:
