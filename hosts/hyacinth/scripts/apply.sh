@@ -27,6 +27,16 @@ hosts/hyacinth/scripts/configure-clover-provider.sh
 log "syncing Hermes runtime and source from marigold"
 hosts/hyacinth/scripts/sync-runtime.sh
 
+if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
+  log "installing Plannotator CLI"
+  hosts/hyacinth/scripts/install-plannotator.sh
+else
+  log "HYACINTH_INSTALL_PLANNOTATOR=0 set; skipping Plannotator CLI install"
+fi
+
+log "installing Plannotator Hermes wrapper"
+hosts/hyacinth/scripts/install-plannotator-wrapper.sh
+
 log "migrating legacy embedded runtime path if present"
 pct_sh "set -e
   legacy=/root/c/agents/harness/hermes

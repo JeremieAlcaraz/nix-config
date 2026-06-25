@@ -202,6 +202,12 @@ hyacinth-sync-dry-run:
 hyacinth-apply:
 	./hosts/hyacinth/scripts/apply.sh
 
+hyacinth-plannotator-install:
+	./hosts/hyacinth/scripts/install-plannotator.sh
+
+hyacinth-plannotator-wrapper-install:
+	./hosts/hyacinth/scripts/install-plannotator-wrapper.sh
+
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 

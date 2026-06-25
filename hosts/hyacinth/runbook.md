@@ -21,10 +21,11 @@ The apply flow:
 2. applies `hosts/hyacinth/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
 3. syncs runtime `~/code/agents/harness/hermes-runtime` to `/root/c/agents/harness/hermes-runtime` on the CT;
 4. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
-5. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-6. ensures the Python venv exists and can import Hermes;
-7. stops any unmanaged `hermes_cli.main gateway run` process;
-8. enables and restarts `hermes-gateway.service`.
+5. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+6. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+7. ensures the Python venv exists and can import Hermes;
+8. stops any unmanaged `hermes_cli.main gateway run` process;
+9. enables and restarts `hermes-gateway.service`.
 
 ## Sync runtime and source
 
@@ -36,6 +37,62 @@ just hyacinth-sync
 The sync copies the Hermes runtime harness from `marigold`, including runtime auth/config/secrets that live there, and separately copies the source checkout from `~/code/hermes-agent`. Generated local state such as logs, backups, venvs, node modules and macOS metadata is excluded.
 
 Secrets are copied to the CT runtime path but never committed to this repo.
+
+## Plannotator CLI
+
+Rebuild and install only the Plannotator binary:
+
+```bash
+just hyacinth-plannotator-install
+```
+
+Install or update only the Hermes-facing wrapper:
+
+```bash
+just hyacinth-plannotator-wrapper-install
+```
+
+The installer cross-compiles the Plannotator hook server with Bun for Linux x64, copies it into CT113, and writes build metadata to:
+
+```txt
+/usr/local/share/plannotator/build-info
+```
+
+Smoke-test the installed CLI and wrapper:
+
+```bash
+ssh crocus 'pct exec 113 -- plannotator --help'
+ssh crocus 'pct exec 113 -- plannotator annotate --help'
+ssh crocus 'pct exec 113 -- hermes-plannotator-annotate --help'
+```
+
+For a non-interactive startup smoke test, use a short timeout because Plannotator waits for browser feedback:
+
+```bash
+ssh crocus 'pct exec 113 -- sh -lc '\''
+  echo "# Plannotator smoke" > /tmp/plannotator-smoke.md
+  PLANNOTATOR_REMOTE=1 PLANNOTATOR_PORT=19432 PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
+    timeout 5s plannotator annotate --json --gate /tmp/plannotator-smoke.md || true
+'\'''
+```
+
+For the Hermes wrapper, run it from the CT and open the reported URL from any Tailscale-connected browser:
+
+```bash
+ssh root@hyacinth 'sh -lc '\''
+  mkdir -p /tmp/hermes-plannotator
+  echo "# Wrapper smoke" > /tmp/hermes-plannotator/wrapper-smoke.md
+  hermes-plannotator-annotate /tmp/hermes-plannotator/wrapper-smoke.md
+'\'''
+```
+
+The stable URL to share is:
+
+```txt
+https://host.tailnet.example/
+```
+
+The wrapper keeps stdout reserved for a single final JSON object and prints progress/URL information to stderr.
 
 ## Check
 
@@ -52,6 +109,8 @@ Expected:
 - `CLOVER_API_KEY` is present in the CT `.env` and can call `https://host.tailnet.example/v1/models`;
 - `hermes-gateway.service` is enabled and active;
 - exactly one `hermes_cli.main gateway run --replace` process is present;
+- `/usr/local/bin/plannotator` is available and supports `plannotator annotate`;
+- `/usr/local/bin/hermes-plannotator-annotate` is available and reports the Tailscale URL;
 - journald logs are readable.
 
 ## Back up live runtime state

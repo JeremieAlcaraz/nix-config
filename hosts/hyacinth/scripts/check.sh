@@ -41,6 +41,12 @@ pct_sh "count=\$(ps axww -o command= | grep -c '[h]ermes_cli.main gateway run --
 log "checking service points at split source/runtime paths"
 pct_sh "systemctl cat ${SERVICE_NAME} | grep -q 'HERMES_HOME=$HERMES_DIR' && systemctl cat ${SERVICE_NAME} | grep -q 'ExecStart=$VENV_DIR/bin/python -m hermes_cli.main gateway run --replace'"
 
+log "checking Plannotator CLI"
+pct_sh "command -v plannotator >/dev/null && plannotator --help | grep -q 'plannotator annotate' && test -f /usr/local/share/plannotator/build-info"
+
+log "checking Plannotator Hermes wrapper"
+pct_sh "command -v hermes-plannotator-annotate >/dev/null && hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'"
+
 log "checking recent service logs are readable"
 pct_sh "journalctl -u ${SERVICE_NAME} -n 5 --no-pager >/dev/null"
 

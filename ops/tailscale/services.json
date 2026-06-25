@@ -133,6 +133,12 @@
       "host": "poppy",
       "port": 3902,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "plannotator",
+      "host": "root@hyacinth",
+      "port": 19432,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

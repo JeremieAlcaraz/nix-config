@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+URL="${HERMES_PLANNOTATOR_URL:-https://host.tailnet.example/}"
+PORT="${HERMES_PLANNOTATOR_PORT:-19432}"
+LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/tmp/hermes-plannotator.lock}"
+PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-plannotator}"
+
+usage() {
+  cat <<'EOF'
+Usage: hermes-plannotator-annotate <file.md|file.txt|file.html|folder|https://...> [-- <extra plannotator args>]
+
+Starts a Plannotator annotation session for Hermes/Telegram usage.
+
+Behavior:
+  - prints the stable Tailscale URL on stderr for the agent to share;
+  - runs Plannotator in remote mode on port 19432;
+  - waits for Approve / Send Annotations / Close;
+  - emits one JSON object on stdout with the stable URL included.
+
+Environment:
+  HERMES_PLANNOTATOR_URL   Stable URL to report (default: https://host.tailnet.example/)
+  HERMES_PLANNOTATOR_PORT  Local Plannotator port (default: 19432)
+  HERMES_PLANNOTATOR_LOCK  Lock file (default: /tmp/hermes-plannotator.lock)
+  HERMES_PLANNOTATOR_BIN   Plannotator command (default: plannotator)
+EOF
+}
+
+fail_json() {
+  local message="$1"
+  python3 - "$URL" "$message" <<'PY'
+import json, sys
+print(json.dumps({"url": sys.argv[1], "decision": "error", "error": sys.argv[2]}))
+PY
+  exit 1
+}
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  usage
+  exit 0
+fi
+
+if [ "$#" -lt 1 ]; then
+  usage >&2
+  fail_json "missing target"
+fi
+
+TARGET="$1"
+shift
+
+if [ "${1:-}" = "--" ]; then
+  shift
+fi
+
+if ! command -v "$PLANNOTATOR_BIN" >/dev/null 2>&1; then
+  fail_json "plannotator command not found: $PLANNOTATOR_BIN"
+fi
+
+case "$TARGET" in
+  http://*|https://*) ;;
+  *)
+    if [ ! -e "$TARGET" ]; then
+      fail_json "target does not exist: $TARGET"
+    fi
+    ;;
+esac
+
+mkdir -p "$(dirname "$LOCK_FILE")"
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  fail_json "another Plannotator session is already running"
+fi
+
+stdout_file="$(mktemp)"
+stderr_file="$(mktemp)"
+cleanup() {
+  rm -f "$stdout_file" "$stderr_file"
+}
+trap cleanup EXIT
+
+echo "[hermes-plannotator] Open: $URL" >&2
+echo "[hermes-plannotator] Target: $TARGET" >&2
+
+set +e
+PLANNOTATOR_REMOTE=1 \
+PLANNOTATOR_PORT="$PORT" \
+PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
+"$PLANNOTATOR_BIN" annotate --json --gate "$TARGET" "$@" >"$stdout_file" 2>"$stderr_file"
+status=$?
+set -e
+
+cat "$stderr_file" >&2
+
+python3 - "$URL" "$TARGET" "$status" "$stdout_file" <<'PY'
+import json
+import sys
+
+url, target, status_raw, stdout_path = sys.argv[1:5]
+status = int(status_raw)
+raw = open(stdout_path, "r", encoding="utf-8", errors="replace").read().strip()
+
+if raw:
+    try:
+        payload = json.loads(raw)
+        if not isinstance(payload, dict):
+            payload = {"decision": "unknown", "raw": raw}
+    except Exception:
+        payload = {"decision": "unknown", "raw": raw}
+elif status == 0:
+    payload = {"decision": "dismissed"}
+else:
+    payload = {"decision": "error", "error": "plannotator exited without JSON output"}
+
+payload.setdefault("decision", "unknown")
+payload["url"] = url
+payload["target"] = target
+if status != 0:
+    payload["exitCode"] = status
+
+print(json.dumps(payload, ensure_ascii=False))
+PY
+
+exit "$status"

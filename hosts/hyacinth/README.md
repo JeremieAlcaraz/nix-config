@@ -64,8 +64,14 @@ just hyacinth-sync
 # Preview runtime/source sync
 just hyacinth-sync-dry-run
 
-# Check CT, Tailscale, service and process
+# Check CT, Tailscale, service, process and Plannotator CLI
 just hyacinth-check
+
+# Rebuild and install the Plannotator CLI only
+just hyacinth-plannotator-install
+
+# Install/update the Hermes-facing Plannotator wrapper only
+just hyacinth-plannotator-wrapper-install
 
 # Preview live runtime backup sources without creating a Restic snapshot
 just hyacinth-backup-dry-run
@@ -79,6 +85,44 @@ just hyacinth-backup-check
 # Restore latest snapshot to a temporary directory and verify key files/state.db
 just hyacinth-restore-smoke
 ```
+
+## Plannotator CLI
+
+`hyacinth` also carries an infra-managed Plannotator CLI for Telegram-driven annotation sessions. The installer builds the Plannotator checkout on `marigold` as a Linux Bun executable and copies it into the CT:
+
+```txt
+/usr/local/bin/plannotator
+/usr/local/share/plannotator/build-info
+```
+
+Default source checkout on `marigold`:
+
+```txt
+~/code/plannotator
+```
+
+Reinstall just this binary with:
+
+```bash
+cd ~/code/infra
+just hyacinth-plannotator-install
+```
+
+`just hyacinth-apply` also installs it by default. Set `HYACINTH_INSTALL_PLANNOTATOR=0` to skip this during an apply, or `HYACINTH_PLANNOTATOR_SKIP_UI_BUILD=1` to reuse existing Plannotator UI build artifacts during the binary build.
+
+Hermes should call the wrapper, not the raw CLI:
+
+```bash
+hermes-plannotator-annotate <file.md | file.txt | file.html | https://... | folder/>
+```
+
+The wrapper prints the stable URL to stderr for Telegram sharing:
+
+```txt
+https://host.tailnet.example/
+```
+
+and emits one JSON object on stdout after the user approves, closes, or submits annotations. It sets `PLANNOTATOR_REMOTE=1`, `PLANNOTATOR_PORT=19432`, and `PLANNOTATOR_SKIP_BROWSER_OPEN=1` internally.
 
 ## Hermes runtime auth/model notes
 
