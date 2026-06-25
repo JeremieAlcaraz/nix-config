@@ -1,0 +1,12 @@
+FROM python:3.12-slim-bookworm
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends imagemagick ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir boto3==1.35.99 botocore==1.35.99
+
+WORKDIR /app
+COPY worker.py /app/worker.py
+
+CMD ["python", "/app/worker.py"]
