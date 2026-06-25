@@ -435,7 +435,7 @@ Ressources actives:
 - Tailscale: `svc:brand -> poppy:3009`;
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
-- Garage thumbnails: convention `s3://brand/_thumbs/<object-key>.webp`, maintained by `garage-thumbnail-worker` in the Garage compose stack; manual backfill remains available via `/root/apps/garage/garage-thumbnail-backfill.sh`;
+- Garage thumbnails: convention `s3://<bucket>/_thumbs/<object-key>.webp`, maintained by `garage-thumbnail-worker` in the Garage compose stack with the dedicated Garage key `thumbnail-worker`; manual backfill remains available via `/root/apps/garage/garage-thumbnail-backfill.sh`;
 - URL assets Tailnet: `https://host.tailnet.example/<object-key>`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
 - Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
@@ -453,8 +453,11 @@ Thumbnail worker:
 ```bash
 ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^garage-thumbnail-worker$"'
 ssh poppy 'podman logs --tail=80 garage-thumbnail-worker'
+ssh poppy 'podman exec garage-thumbnail-worker env | grep -E "^GARAGE_THUMBNAIL_BUCKETS="'
 ssh poppy 'cd /root/apps/garage && /usr/local/bin/podman-compose -f compose.yml run --rm -e GARAGE_THUMBNAIL_RUN_ONCE=1 thumbnail-worker'
 ```
+
+The worker uses `/root/apps/garage/thumbnail-worker/.env`, generated from SOPS by `just poppy-apply`. It should use the dedicated Garage key `thumbnail-worker`, not any app-specific key.
 
 Manual backfill remains available for one-off reconciliation:
 ```bash

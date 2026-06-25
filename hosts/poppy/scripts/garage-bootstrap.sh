@@ -166,6 +166,27 @@ else
   ${GARAGE_CLI} key info brand-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── Thumbnail worker key ──────────────────────────────────────
+echo "[INFO] Ensuring thumbnail-worker key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "thumbnail-worker" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  if [[ -n "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID:-}" && -n "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY:-}" ]]; then
+    ${GARAGE_CLI} key import --yes -n thumbnail-worker "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID}" "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY}"
+    echo "[OK] key thumbnail-worker imported from secrets"
+  else
+    ${GARAGE_CLI} key create thumbnail-worker 2>&1 | tee /dev/stderr
+    echo ""
+    echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  apps.garage.thumbnail_worker_access_key_id"
+    echo "                  apps.garage.thumbnail_worker_secret_access_key"
+    echo ""
+  fi
+else
+  echo "[OK] key thumbnail-worker already exists"
+  ${GARAGE_CLI} key info thumbnail-worker 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Grant permissions ────────────────────────────────────────
 echo "[INFO] Granting key permissions on buckets..."
 ${GARAGE_CLI} bucket allow --read --write --owner memos --key memos-app 2>/dev/null || echo "[WARN] could not grant memos permissions"
@@ -174,6 +195,10 @@ ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner brand --key brand-app 2>/dev/null || echo "[WARN] could not grant brand permissions"
+
+for bucket in memos twenty mimifit-media inspiration imagia brand; do
+  ${GARAGE_CLI} bucket allow --read --write "${bucket}" --key thumbnail-worker 2>/dev/null || echo "[WARN] could not grant thumbnail-worker permissions on ${bucket}"
+done
 
 echo "[INFO] Garage bootstrap complete"
 echo ""

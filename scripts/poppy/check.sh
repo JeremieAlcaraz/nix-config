@@ -118,6 +118,7 @@ TMP_DEC="${TMP_DIR}/poppy.dec.yaml"
 MEMOS_ENV_EXPECTED="${TMP_DIR}/memos.env"
 INSPIRATION_ENV_EXPECTED="${TMP_DIR}/inspiration.env"
 GARAGE_CONFIG_EXPECTED="${TMP_DIR}/garage-prod.toml"
+GARAGE_THUMBNAIL_WORKER_ENV_EXPECTED="${TMP_DIR}/garage-thumbnail-worker.env"
 MEMOS_ENV_S3_EXPECTED="${TMP_DIR}/memos.env.s3"
 TWENTY_ENV_EXPECTED="${TMP_DIR}/twenty.env"
 IMAGIA_ENV_EXPECTED="${TMP_DIR}/imagia.env"
@@ -173,6 +174,8 @@ CONTENT_IMAGE_DIGEST="$(image_digest "${CONTENT_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
+GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID="$(yq -r '.apps.garage.thumbnail_worker_access_key_id' "${TMP_DEC}")"
+GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY="$(yq -r '.apps.garage.thumbnail_worker_secret_access_key' "${TMP_DEC}")"
 MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 IMAGIA_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.imagia.garage_access_key_id' "${TMP_DEC}")"
@@ -273,6 +276,21 @@ import sys
 template = open(sys.argv[1]).read()
 print(template.replace("{{CONTENT_IMAGE}}", sys.argv[2]))
 PYCONTENTCHECK
+
+python3 - "${GARAGE_THUMBNAIL_WORKER_ENV_EXPECTED}" "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID}" "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY}" <<'PYTHUMBENV'
+import shlex, sys
+out, key_id, secret_key = sys.argv[1:]
+with open(out, "w", encoding="utf-8") as fh:
+    fh.write("GARAGE_THUMBNAIL_BUCKETS=memos,twenty,mimifit-media,inspiration,imagia,brand\n")
+    fh.write("S3_ENDPOINT=http://garage:3900\n")
+    fh.write("S3_REGION=garage\n")
+    fh.write(f"S3_ACCESS_KEY_ID={shlex.quote(key_id)}\n")
+    fh.write(f"S3_SECRET_ACCESS_KEY={shlex.quote(secret_key)}\n")
+    fh.write("GARAGE_THUMBNAIL_INTERVAL_SECONDS=300\n")
+    fh.write("GARAGE_THUMBNAIL_MAX_DIMENSION=512\n")
+    fh.write("GARAGE_THUMBNAIL_QUALITY=75\n")
+    fh.write("GARAGE_THUMBNAIL_PREFIX=_thumbs\n")
+PYTHUMBENV
 
 python3 - "${GARAGE_CONFIG_TPL}"  "${GARAGE_RPC_SECRET}" "${GARAGE_ADMIN_TOKEN}" "${GARAGE_METRICS_TOKEN}" > "${GARAGE_CONFIG_EXPECTED}" <<'PY'
 import sys
@@ -415,6 +433,7 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/apps/garage/compose.yml|/root/apps/garage/compose.yml"
   "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}|/root/apps/garage/thumbnail-worker/Containerfile"
   "${GARAGE_THUMBNAIL_WORKER}|/root/apps/garage/thumbnail-worker/worker.py"
+  "${GARAGE_THUMBNAIL_WORKER_ENV_EXPECTED}|/root/apps/garage/thumbnail-worker/.env"
   "${GARAGE_CONFIG_EXPECTED}|/root/apps/garage/garage-prod.toml"
   "${REPO_ROOT}/hosts/poppy/systemd/memos.service|/etc/systemd/system/memos.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration.service|/etc/systemd/system/inspiration.service"

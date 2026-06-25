@@ -175,6 +175,7 @@ IMAGIA_ENV="${TMP_DIR}/imagia.env"
 BRAND_ENV="${TMP_DIR}/brand.env"
 OSS_ENV="${TMP_DIR}/oss.env"
 GARAGE_BOOTSTRAP_ENV="${TMP_DIR}/garage-bootstrap.env"
+GARAGE_THUMBNAIL_WORKER_ENV="${TMP_DIR}/garage-thumbnail-worker.env"
 MEMOS_ENV="${TMP_DIR}/memos.env"
 
 sops -d "${SECRETS_FILE}" > "${DECRYPTED}"
@@ -198,6 +199,8 @@ GEMINI_API_KEY="$(yq -r '.apps.inspiration.gemini_api_key // ""' "${DECRYPTED}")
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${DECRYPTED}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${DECRYPTED}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${DECRYPTED}")"
+GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID="$(yq -r '.apps.garage.thumbnail_worker_access_key_id' "${DECRYPTED}")"
+GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY="$(yq -r '.apps.garage.thumbnail_worker_secret_access_key' "${DECRYPTED}")"
 MEMOS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.memos.garage_access_key_id' "${DECRYPTED}")"
 MEMOS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.memos.garage_secret_access_key' "${DECRYPTED}")"
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${DECRYPTED}")"
@@ -393,14 +396,32 @@ template = open(sys.argv[1]).read()
 print(template.replace("{{CONTENT_IMAGE}}", sys.argv[2]))
 PYCONTENT
 
-python3 - "${GARAGE_BOOTSTRAP_ENV}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" <<'PYBOOTSTRAP'
+python3 - "${GARAGE_BOOTSTRAP_ENV}" "${BRAND_STORAGE_ACCESS_KEY_ID}" "${BRAND_STORAGE_SECRET_ACCESS_KEY}" "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID}" "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY}" <<'PYBOOTSTRAP'
+import shlex, sys
+out, brand_key_id, brand_secret_key, thumb_key_id, thumb_secret_key = sys.argv[1:]
+with open(out, "w", encoding="utf-8") as fh:
+    fh.write(f"BRAND_GARAGE_ACCESS_KEY_ID={shlex.quote(brand_key_id)}\n")
+    fh.write(f"BRAND_GARAGE_SECRET_ACCESS_KEY={shlex.quote(brand_secret_key)}\n")
+    fh.write(f"GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID={shlex.quote(thumb_key_id)}\n")
+    fh.write(f"GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY={shlex.quote(thumb_secret_key)}\n")
+PYBOOTSTRAP
+chmod 600 "${GARAGE_BOOTSTRAP_ENV}"
+
+python3 - "${GARAGE_THUMBNAIL_WORKER_ENV}" "${GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID}" "${GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY}" <<'PYTHUMBENV'
 import shlex, sys
 out, key_id, secret_key = sys.argv[1:]
 with open(out, "w", encoding="utf-8") as fh:
-    fh.write(f"BRAND_GARAGE_ACCESS_KEY_ID={shlex.quote(key_id)}\n")
-    fh.write(f"BRAND_GARAGE_SECRET_ACCESS_KEY={shlex.quote(secret_key)}\n")
-PYBOOTSTRAP
-chmod 600 "${GARAGE_BOOTSTRAP_ENV}"
+    fh.write("GARAGE_THUMBNAIL_BUCKETS=memos,twenty,mimifit-media,inspiration,imagia,brand\n")
+    fh.write("S3_ENDPOINT=http://garage:3900\n")
+    fh.write("S3_REGION=garage\n")
+    fh.write(f"S3_ACCESS_KEY_ID={shlex.quote(key_id)}\n")
+    fh.write(f"S3_SECRET_ACCESS_KEY={shlex.quote(secret_key)}\n")
+    fh.write("GARAGE_THUMBNAIL_INTERVAL_SECONDS=300\n")
+    fh.write("GARAGE_THUMBNAIL_MAX_DIMENSION=512\n")
+    fh.write("GARAGE_THUMBNAIL_QUALITY=75\n")
+    fh.write("GARAGE_THUMBNAIL_PREFIX=_thumbs\n")
+PYTHUMBENV
+chmod 600 "${GARAGE_THUMBNAIL_WORKER_ENV}"
 
 REMOTE_STAGE="/var/lib/poppy-deploy"
 ssh "${SSH_HOST}" "mkdir -p '${REMOTE_STAGE}' && chmod 700 '${REMOTE_STAGE}'"
@@ -437,6 +458,7 @@ scp -q "${GARAGE_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-compose.yml"
 scp -q "${GARAGE_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/garage-prod.toml"
 scp -q "${GARAGE_THUMBNAIL_WORKER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-worker-Containerfile"
 scp -q "${GARAGE_THUMBNAIL_WORKER}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-worker.py"
+scp -q "${GARAGE_THUMBNAIL_WORKER_ENV}" "${SSH_HOST}:${REMOTE_STAGE}/garage-thumbnail-worker.env"
 scp -q "${MIMIFIT_RESOLVER_COMPOSE}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-compose.yml"
 scp -q "${MIMIFIT_RESOLVER_CONTAINERFILE}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-Containerfile"
 scp -q "${MIMIFIT_RESOLVER_PACKAGE_JSON}" "${SSH_HOST}:${REMOTE_STAGE}/mimifit-signed-url-resolver-package.json"
