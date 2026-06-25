@@ -164,10 +164,11 @@ The backup intentionally includes secrets. On restore, tokens in `auth.json` may
 
 Restore guidance for Git-native skill work:
 
-1. Restore mutable runtime state with `just hyacinth-restore-smoke` first, or the full restore procedure once one is needed.
-2. Restore/version skills separately from Git (`jeremiealcaraz/agents`), not from Restic.
-3. If Hermes patched a skill before a disaster and it was not committed/pushed, expect that skill patch to be absent from Restic; recover it from Git history/branches/PRs, not from the runtime snapshot.
-4. Before implementing symlinks or bind mounts for Git-native skills, keep the Restic source list focused on mutable state so backups do not start capturing Git-managed worktrees.
+1. Validate the latest mutable runtime snapshot with `just hyacinth-restore-smoke` before any real restore. This command restores into a temporary directory only; it does not recover the live runtime in place.
+2. For an actual recovery, restore mutable runtime state with the dedicated full restore procedure once one exists.
+3. Restore/version skills separately from Git (`jeremiealcaraz/agents`), not from Restic.
+4. If Hermes patched a skill before a disaster and it was not committed/pushed, expect that skill patch to be absent from Restic; recover it from Git history/branches/PRs, not from the runtime snapshot.
+5. Before implementing symlinks or bind mounts for Git-native skills, keep the Restic source list focused on mutable state so backups do not start capturing Git-managed worktrees.
 
 Legacy marigold runtime backup status:
 
