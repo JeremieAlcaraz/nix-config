@@ -1,7 +1,6 @@
 {
   "removedServices": [
-    "vikunja",
-    "homarr"
+    "vikunja"
   ],
   "directGrants": [
     {
