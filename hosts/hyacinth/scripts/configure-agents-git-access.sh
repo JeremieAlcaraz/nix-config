@@ -101,7 +101,6 @@ if [[ -n "$DELETE_KEY_IDS" ]]; then
       -H "Authorization: token $TOKEN" \
       "$GITEA_API_URL/repos/$GITEA_OWNER/$GITEA_REPO/keys/$delete_key_id" >/dev/null
   done <<<"$DELETE_KEY_IDS"
-  KEY_ID=""
 fi
 
 if [[ -z "$KEY_ID" ]]; then
@@ -120,13 +119,47 @@ fi
 log "configuring checkout remote and SSH identity"
 pct_sh "set -euo pipefail
   test -d '$AGENTS_DIR/.git'
-  cat > /root/.ssh/config <<'EOF'
+  touch /root/.ssh/config
+  chmod 600 /root/.ssh/config
+  python3 - <<'PY'
+from pathlib import Path
+
+path = Path('/root/.ssh/config')
+text = path.read_text()
+lines = text.splitlines()
+out = []
+i = 0
+legacy_block = [
+    'Host $GITEA_SSH_HOST',
+    '  HostName $GITEA_SSH_HOST',
+    '  User $GITEA_SSH_USER',
+    '  IdentityFile $REMOTE_KEY_PATH',
+    '  IdentitiesOnly yes',
+    '  StrictHostKeyChecking yes',
+]
+while i < len(lines):
+    if lines[i] == '# BEGIN hyacinth agents git access':
+        i += 1
+        while i < len(lines) and lines[i] != '# END hyacinth agents git access':
+            i += 1
+        i += 1
+        continue
+    if lines[i:i + len(legacy_block)] == legacy_block:
+        i += len(legacy_block)
+        continue
+    out.append(lines[i])
+    i += 1
+path.write_text('\n'.join(out).rstrip() + ('\n' if out else ''))
+PY
+  cat >> /root/.ssh/config <<'EOF'
+# BEGIN hyacinth agents git access
 Host $GITEA_SSH_HOST
   HostName $GITEA_SSH_HOST
   User $GITEA_SSH_USER
   IdentityFile $REMOTE_KEY_PATH
   IdentitiesOnly yes
   StrictHostKeyChecking yes
+# END hyacinth agents git access
 EOF
   chmod 600 /root/.ssh/config
   cd '$AGENTS_DIR'
