@@ -53,7 +53,6 @@ in
     ../../modules/home-manager/tailscale-dns.nix
     ../../modules/monitoring/node-exporter.nix
     ../../modules/monitoring/promtail.nix
-    ./homarr.nix
   ];
 
   system.stateVersion = "25.05";
