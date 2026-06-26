@@ -37,24 +37,17 @@ hosts/hyacinth/hermes-clover-provider.json
 
 `hosts/hyacinth/scripts/configure-clover-provider.sh` reads that declaration, retrieves the runtime-only CLIProxyAPI key from `clover` (`/etc/cliproxyapi/config.yaml`), writes `CLOVER_API_KEY` into the local Hermes `.env`, and patches the local Hermes `config.yaml` to use the `clover` custom provider. Secrets remain outside Git.
 
-`hosts/hyacinth/scripts/sync-runtime.sh` copies the split layout to the CT under:
+`hosts/hyacinth/scripts/sync-runtime.sh` and `hosts/hyacinth/scripts/ensure-agents-checkout.sh` install the split layout on the CT under:
 
 ```txt
-/root/c/hermes-agent
-/root/c/agents/harness/hermes-runtime
-/root/c/agents/harness/hermes -> hermes-runtime  # compatibility symlink
+/root/c/hermes-agent                         # synced Hermes source, no .git on CT
+/root/c/agents                               # real Git checkout of jeremiealcaraz/agents
+/root/c/agents/harness/hermes-runtime/skills # versioned, Git-managed skills
+/root/.local/state/hermes-runtime            # mutable Hermes runtime state
+/root/.local/state/hermes-runtime/skills -> /root/c/agents/harness/hermes-runtime/skills
 ```
 
-Current layout audit before Git-native skills:
-
-- `/root/c/agents` is **not** a Git checkout today; it is a parent directory for the synced runtime tree.
-- `/root/c/agents/harness/hermes-runtime` is **not** a Git checkout; it is the effective Hermes runtime directory.
-- `/root/c/hermes-agent` is **not** a Git checkout on the CT either; source is synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded.
-- `hermes-gateway.service` sets `HERMES_HOME=/root/c/agents/harness/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`.
-- Skills are currently loaded from `$HERMES_HOME/skills`, for example `/root/c/agents/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md`.
-- `just hyacinth-sync` stages runtime content from `~/code/agents/harness/hermes-runtime` and deploys it over `/root/c/agents/harness/hermes-runtime`. Runtime state such as `state.db`, `memories/`, and `sessions/` is excluded, but `skills/` is currently in sync scope and can overwrite CT-side skill edits.
-
-The runtime sync intentionally includes auth/config/secrets from the local Hermes runtime, but those values are never committed to this repo.
+The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`.
 
 ## Commands
 
@@ -138,13 +131,13 @@ and emits one JSON object on stdout after the user approves, closes, or submits 
 The systemd unit pins:
 
 ```txt
-HERMES_HOME=/root/c/agents/harness/hermes-runtime
+HERMES_HOME=/root/.local/state/hermes-runtime
 ```
 
-so gateway auth/config comes from the synced Hermes harness, not `/root/.hermes`.
+so gateway auth/config comes from the mutable Hermes runtime state directory, not `/root/.hermes`.
 Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
 
-Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` after migration from the previous `/root/.local/state/hermes-harness` runtime and is excluded from marigold syncs.
+Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is excluded from marigold syncs. Versioned skills live in the `/root/c/agents` checkout instead.
 
 Live runtime backups are created from the CT, not from marigold's local Hermes checkout. The default Restic repository is:
 
@@ -171,7 +164,7 @@ Intentionally **not** backed up as runtime state:
 - `/root/c/agents/harness/hermes-runtime/skills/` versioned skill files;
 - logs, transient backups, caches, virtualenvs, node modules, `.skills_prompt_snapshot.json`, and Restic password material.
 
-This boundary is important for the planned Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
+This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
 
 The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
 

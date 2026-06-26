@@ -6,7 +6,7 @@ export COPYFILE_DISABLE=1
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 RUNTIME_SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}"
-RUNTIME_DEST_DIR="${HYACINTH_DEST_DIR:-/root/c/agents/harness/hermes-runtime}"
+RUNTIME_DEST_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_SOURCE_DIR="${HYACINTH_AGENT_SOURCE:-~/code/hermes-agent}"
 AGENT_DEST_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 EXCLUDE_FILE="${HYACINTH_EXCLUDE_FILE:-hosts/hyacinth/hermes-runtime.exclude}"
@@ -20,12 +20,14 @@ Synchronize Hermes runtime/config/secrets and source from marigold to CT113/hyac
 
 Defaults:
   runtime source: ~/code/agents/harness/hermes-runtime
-  runtime dest:   /root/c/agents/harness/hermes-runtime
+  runtime dest:   /root/.local/state/hermes-runtime
   source checkout:~/code/hermes-agent
   source dest:    /root/c/hermes-agent
 
 Secrets/auth/config under the Hermes runtime are intentionally copied from
-marigold to the CT, but are never committed to this repo.
+marigold to the CT, but are never committed to this repo. Skills are excluded
+from this runtime sync because versioned skills are managed via the agents Git
+checkout on hyacinth.
 EOF
 }
 
@@ -94,8 +96,5 @@ tar -C "$RUNTIME_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
 log "deploying staged source to $AGENT_DEST_DIR"
 tar -C "$AGENT_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
   "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$AGENT_DEST_DIR\"; tar -xzf - -C \"$AGENT_DEST_DIR\" 2>/dev/null; rm -rf \"$AGENT_DEST_DIR/.git\"; chmod 755 \"$AGENT_DEST_DIR\"'"
-
-log "installing old-path compatibility symlink"
-ssh "$PROXMOX_NODE" "pct exec $CTID -- sh -lc 'set -e; mkdir -p /root/c/agents/harness; if [ ! -e /root/c/agents/harness/hermes ]; then ln -s hermes-runtime /root/c/agents/harness/hermes; fi'"
 
 log "OK"

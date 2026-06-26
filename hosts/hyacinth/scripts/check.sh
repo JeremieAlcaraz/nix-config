@@ -4,8 +4,9 @@ set -euo pipefail
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
-HERMES_DIR="${HYACINTH_DEST_DIR:-/root/c/agents/harness/hermes-runtime}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
+AGENTS_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 
 log() { printf '[hyacinth-check] %s\n' "$*"; }
@@ -23,6 +24,15 @@ pct_sh "tailscale status --self >/dev/null"
 
 log "checking Hermes runtime files and source checkout"
 pct_sh "test -d '$HERMES_DIR' && test -d '$AGENT_DIR' && test -x '$VENV_DIR/bin/python' && test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/auth.json' && test -f '$AGENT_DIR/pyproject.toml'"
+
+log "checking agents Git checkout and skills link"
+pct_sh "set -e
+  test -d '$AGENTS_DIR/.git'
+  test -L '$HERMES_DIR/skills'
+  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$AGENTS_DIR/harness/hermes-runtime/skills' ]
+  test -f '$AGENTS_DIR/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md'
+  test -f '$AGENTS_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md'
+"
 
 log "checking Hermes Clover provider secret and endpoint"
 pct_sh "set -e

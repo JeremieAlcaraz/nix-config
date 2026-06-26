@@ -19,13 +19,16 @@ The apply flow:
 
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
 2. applies `hosts/hyacinth/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
-3. syncs runtime `~/code/agents/harness/hermes-runtime` to `/root/c/agents/harness/hermes-runtime` on the CT;
-4. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
-5. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-6. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-7. ensures the Python venv exists and can import Hermes;
-8. stops any unmanaged `hermes_cli.main gateway run` process;
-9. enables and restarts `hermes-gateway.service`.
+3. migrates mutable runtime state into `/root/.local/state/hermes-runtime` if needed;
+4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes-runtime` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
+5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
+6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
+7. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
+8. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+9. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+10. ensures the Python venv exists and can import Hermes;
+11. stops any unmanaged `hermes_cli.main gateway run` process;
+12. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
 
 ## Sync runtime and source
 
@@ -34,38 +37,34 @@ just hyacinth-sync-dry-run
 just hyacinth-sync
 ```
 
-The sync copies the Hermes runtime harness from `marigold`, including runtime auth/config/secrets that live there, and separately copies the source checkout from `~/code/hermes-agent`. Generated local state such as logs, backups, venvs, node modules and macOS metadata is excluded.
+The sync copies runtime auth/config/secrets from `marigold` to `/root/.local/state/hermes-runtime`, and separately copies the Hermes source checkout from `~/code/hermes-agent` to `/root/c/hermes-agent`. Generated local state such as logs, backups, venvs, node modules and macOS metadata is excluded.
 
-Secrets are copied to the CT runtime path but never committed to this repo.
+Secrets are copied to the CT runtime path but never committed to this repo. Skills are excluded from runtime sync; versioned skills are managed through the `/root/c/agents` Git checkout.
 
-## Current layout audit for Git-native skills
-
-Read-only audit result before the Git-native skills migration:
+## Current Git-native skills layout
 
 | Path | Current role | Git status on CT | Notes |
 | --- | --- | --- | --- |
-| `/root/c/agents` | Parent for Hermes runtime harness | Not a Git checkout | Contains `harness/`; should become the future `agents` checkout only after migration planning. |
-| `/root/c/agents/harness/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, logs, and skills today. |
-| `/root/c/agents/harness/hermes` | Compatibility symlink | n/a | Points to `hermes-runtime`. |
+| `/root/c/agents` | Git checkout of `jeremiealcaraz/agents` | Git-managed | Holds versioned Hermes skills and allows CT-side skill edits to appear in `git diff`. |
+| `/root/c/agents/harness/hermes-runtime/skills` | Versioned skills tree | Git-managed | Contains curated/versioned skills, including `plannotator-telegram` and `software-development/test-driven-development`. |
+| `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
+| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes-runtime/skills`. |
 | `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
-| `/root/c/agents/harness/hermes-runtime/skills` | Effective skill load path today | Not Git-managed on CT | Contains installed skills, including `plannotator-telegram`. |
 
 Effective service settings:
 
 ```txt
 WorkingDirectory=/root/c/hermes-agent
-HERMES_HOME=/root/c/agents/harness/hermes-runtime
+HERMES_HOME=/root/.local/state/hermes-runtime
 ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
-EnvironmentFile=-/root/c/agents/harness/hermes-runtime/.env
+EnvironmentFile=-/root/.local/state/hermes-runtime/.env
 ```
 
-Sync overwrite risk before migration:
+Sync overwrite protection:
 
 - `hosts/hyacinth/hermes-runtime.exclude` protects CT-owned runtime state (`state.db*`, `memories/`, `sessions/`, selected lock/runtime files) from marigold sync.
-- `skills/` is **not** excluded today, so `just hyacinth-sync` can overwrite skill edits made directly on the CT.
-- `sync-runtime.sh` also removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` cannot be used to commit CT-side source changes.
-
-Implication for #388/#392: do not turn `/root/c/agents` into a Git checkout in-place without first moving or preserving mutable runtime state. The migration must either relocate mutable runtime state out of the Git checkout or otherwise ensure Git-managed skills cannot be overwritten by `hyacinth-sync`.
+- `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
+- `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
 
 ## Plannotator CLI
 
@@ -133,7 +132,7 @@ Expected:
 
 - CT `113` is running;
 - Tailscale self identity responds;
-- `/root/c/agents/harness/hermes-runtime/{config.yaml,auth.json,.env}` exist on the CT;
+- `/root/.local/state/hermes-runtime/{config.yaml,auth.json,.env}` exist on the CT;
 - `/root/c/hermes-agent/pyproject.toml` and `/root/c/hermes-agent/venv/bin/python` exist on the CT;
 - `CLOVER_API_KEY` is present in the CT `.env` and can call `https://host.tailnet.example/v1/models`;
 - `hermes-gateway.service` is enabled and active;
@@ -144,7 +143,7 @@ Expected:
 
 ## Back up live runtime state
 
-Run from `marigold` in the infra repo. The backup source is the live CT runtime under `/root/c/agents/harness/hermes-runtime`, not marigold's local Hermes checkout.
+Run from `marigold` in the infra repo. The backup source is the live CT runtime under `/root/.local/state/hermes-runtime`, not marigold's local Hermes checkout.
 
 ```bash
 just hyacinth-backup-dry-run

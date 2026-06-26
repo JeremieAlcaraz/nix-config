@@ -6,7 +6,7 @@ PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="hermes-gateway.service"
 UNIT_SRC="hosts/hyacinth/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
-HERMES_DIR="${HYACINTH_DEST_DIR:-/root/c/agents/harness/hermes-runtime}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 INSTALL_EXTRAS="${HYACINTH_INSTALL_EXTRAS:-all}"
@@ -24,8 +24,14 @@ hosts/hyacinth/scripts/provision.sh
 log "configuring Hermes Clover provider from declared runtime integration"
 hosts/hyacinth/scripts/configure-clover-provider.sh
 
+log "migrating mutable runtime to the state directory if needed"
+hosts/hyacinth/scripts/migrate-runtime-layout.sh
+
 log "syncing Hermes runtime and source from marigold"
 hosts/hyacinth/scripts/sync-runtime.sh
+
+log "ensuring agents Git checkout for versioned skills"
+hosts/hyacinth/scripts/ensure-agents-checkout.sh
 
 if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
   log "installing Plannotator CLI"
@@ -36,31 +42,6 @@ fi
 
 log "installing Plannotator Hermes wrapper"
 hosts/hyacinth/scripts/install-plannotator-wrapper.sh
-
-log "migrating legacy embedded runtime path if present"
-pct_sh "set -e
-  legacy=/root/c/agents/harness/hermes
-  runtime='$HERMES_DIR'
-  if [ -e \"\$legacy\" ] && [ ! -L \"\$legacy\" ] && [ \"\$legacy\" != \"\$runtime\" ]; then
-    systemctl stop hermes-gateway.service 2>/dev/null || true
-    mkdir -p \"\$runtime\"
-    for d in memories sessions cron pairing platforms; do
-      if [ -d \"\$legacy/\$d\" ]; then
-        mkdir -p \"\$runtime/\$d\"
-        cp -a \"\$legacy/\$d/.\" \"\$runtime/\$d/\" 2>/dev/null || true
-      fi
-    done
-    for f in state.db state.db-shm state.db-wal channel_directory.json gateway_state.json matrix_threads.json .hermes_history; do
-      if [ -e \"\$legacy/\$f\" ]; then cp -a \"\$legacy/\$f\" \"\$runtime/\$f\"; fi
-    done
-    backup=\"/root/c/agents/harness/hermes-embedded-backup-\$(date +%Y%m%d-%H%M%S)\"
-    mv \"\$legacy\" \"\$backup\"
-    ln -s hermes-runtime \"\$legacy\"
-    echo \"migrated legacy runtime to \$runtime; old tree backed up at \$backup\"
-  elif [ ! -e \"\$legacy\" ]; then
-    ln -s hermes-runtime \"\$legacy\"
-  fi
-"
 
 log "installing systemd unit"
 ssh "$PROXMOX_NODE" "pct exec ${CTID} -- mkdir -p /etc/systemd/system"

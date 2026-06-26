@@ -16,6 +16,11 @@ logs/
 logs/**
 backups/
 backups/**
+# Skills are managed by the agents Git checkout on hyacinth; do not overwrite
+# CT-side skill improvements from the runtime sync.
+skills/
+skills/**
+
 # Runtime state is owned by hyacinth once migrated; do not overwrite it from marigold syncs.
 memories/
 memories/**
