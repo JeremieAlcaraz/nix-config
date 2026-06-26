@@ -73,22 +73,36 @@ pct_sh "set -euo pipefail
 log "ensuring write deploy key exists on ${GITEA_OWNER}/${GITEA_REPO}"
 KEYS_JSON="$(curl -fsS -H "Authorization: token $TOKEN" \
   "$GITEA_API_URL/repos/$GITEA_OWNER/$GITEA_REPO/keys")"
-KEY_ID="$(printf '%s' "$KEYS_JSON" | python3 -c '
+KEY_PLAN_JSON="$(printf '%s' "$KEYS_JSON" | python3 -c '
 import json, sys
 wanted_title, wanted_key = sys.argv[1], sys.argv[2].strip()
 keys = json.load(sys.stdin)
+ok_id = ""
+delete_ids = []
 for item in keys:
-    if (item.get("key") or "").strip() == wanted_key:
-        print(item.get("id", ""))
-        raise SystemExit
-for item in keys:
-    if item.get("title") == wanted_title:
-        # Title exists but with a different key. Leave it untouched and let the
-        # caller create a timestamped title instead of replacing credentials.
-        print("")
-        raise SystemExit
-print("")
+    key = (item.get("key") or "").strip()
+    title = item.get("title")
+    read_only = bool(item.get("read_only"))
+    item_id = item.get("id")
+    if key == wanted_key and not read_only:
+        ok_id = str(item_id)
+    elif title == wanted_title or key == wanted_key:
+        delete_ids.append(str(item_id))
+print(json.dumps({"ok_id": ok_id, "delete_ids": delete_ids}))
 ' "$DEPLOY_KEY_TITLE" "$PUBKEY")"
+KEY_ID="$(python3 -c 'import json, sys; print(json.loads(sys.argv[1])["ok_id"])' "$KEY_PLAN_JSON")"
+DELETE_KEY_IDS="$(python3 -c 'import json, sys; print("\n".join(json.loads(sys.argv[1])["delete_ids"]))' "$KEY_PLAN_JSON")"
+
+if [[ -n "$DELETE_KEY_IDS" ]]; then
+  log "removing stale deploy key entries for ${DEPLOY_KEY_TITLE}"
+  while IFS= read -r delete_key_id; do
+    [[ -n "$delete_key_id" ]] || continue
+    curl -fsS -X DELETE \
+      -H "Authorization: token $TOKEN" \
+      "$GITEA_API_URL/repos/$GITEA_OWNER/$GITEA_REPO/keys/$delete_key_id" >/dev/null
+  done <<<"$DELETE_KEY_IDS"
+  KEY_ID=""
+fi
 
 if [[ -z "$KEY_ID" ]]; then
   PAYLOAD="$(python3 - "$DEPLOY_KEY_TITLE" "$PUBKEY" <<'PY'
