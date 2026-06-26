@@ -123,7 +123,7 @@ EOF
         "--volume=/var/run/docker.sock:/var/run/docker.sock"
         "--env-file=${runnerRuntimeDir}/runner.env"
         "--cpus=2"
-        "--memory=4g"
+        "--memory=6g"
       ];
     };
   };
