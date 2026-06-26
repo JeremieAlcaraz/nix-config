@@ -38,6 +38,35 @@ The sync copies the Hermes runtime harness from `marigold`, including runtime au
 
 Secrets are copied to the CT runtime path but never committed to this repo.
 
+## Current layout audit for Git-native skills
+
+Read-only audit result before the Git-native skills migration:
+
+| Path | Current role | Git status on CT | Notes |
+| --- | --- | --- | --- |
+| `/root/c/agents` | Parent for Hermes runtime harness | Not a Git checkout | Contains `harness/`; should become the future `agents` checkout only after migration planning. |
+| `/root/c/agents/harness/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, logs, and skills today. |
+| `/root/c/agents/harness/hermes` | Compatibility symlink | n/a | Points to `hermes-runtime`. |
+| `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
+| `/root/c/agents/harness/hermes-runtime/skills` | Effective skill load path today | Not Git-managed on CT | Contains installed skills, including `plannotator-telegram`. |
+
+Effective service settings:
+
+```txt
+WorkingDirectory=/root/c/hermes-agent
+HERMES_HOME=/root/c/agents/harness/hermes-runtime
+ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
+EnvironmentFile=-/root/c/agents/harness/hermes-runtime/.env
+```
+
+Sync overwrite risk before migration:
+
+- `hosts/hyacinth/hermes-runtime.exclude` protects CT-owned runtime state (`state.db*`, `memories/`, `sessions/`, selected lock/runtime files) from marigold sync.
+- `skills/` is **not** excluded today, so `just hyacinth-sync` can overwrite skill edits made directly on the CT.
+- `sync-runtime.sh` also removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` cannot be used to commit CT-side source changes.
+
+Implication for #388/#392: do not turn `/root/c/agents` into a Git checkout in-place without first moving or preserving mutable runtime state. The migration must either relocate mutable runtime state out of the Git checkout or otherwise ensure Git-managed skills cannot be overwritten by `hyacinth-sync`.
+
 ## Plannotator CLI
 
 Rebuild and install only the Plannotator binary:

@@ -45,6 +45,15 @@ hosts/hyacinth/hermes-clover-provider.json
 /root/c/agents/harness/hermes -> hermes-runtime  # compatibility symlink
 ```
 
+Current layout audit before Git-native skills:
+
+- `/root/c/agents` is **not** a Git checkout today; it is a parent directory for the synced runtime tree.
+- `/root/c/agents/harness/hermes-runtime` is **not** a Git checkout; it is the effective Hermes runtime directory.
+- `/root/c/hermes-agent` is **not** a Git checkout on the CT either; source is synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded.
+- `hermes-gateway.service` sets `HERMES_HOME=/root/c/agents/harness/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`.
+- Skills are currently loaded from `$HERMES_HOME/skills`, for example `/root/c/agents/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md`.
+- `just hyacinth-sync` stages runtime content from `~/code/agents/harness/hermes-runtime` and deploys it over `/root/c/agents/harness/hermes-runtime`. Runtime state such as `state.db`, `memories/`, and `sessions/` is excluded, but `skills/` is currently in sync scope and can overwrite CT-side skill edits.
+
 The runtime sync intentionally includes auth/config/secrets from the local Hermes runtime, but those values are never committed to this repo.
 
 ## Commands
