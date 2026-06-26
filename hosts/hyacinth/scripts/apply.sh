@@ -33,6 +33,9 @@ hosts/hyacinth/scripts/sync-runtime.sh
 log "ensuring agents Git checkout for versioned skills"
 hosts/hyacinth/scripts/ensure-agents-checkout.sh
 
+log "configuring agents Git access from hyacinth"
+hosts/hyacinth/scripts/configure-agents-git-access.sh
+
 if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
   log "installing Plannotator CLI"
   hosts/hyacinth/scripts/install-plannotator.sh

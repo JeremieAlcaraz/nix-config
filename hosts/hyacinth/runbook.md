@@ -23,12 +23,13 @@ The apply flow:
 4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes-runtime` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
 5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
 6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
-7. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
-8. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-9. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-10. ensures the Python venv exists and can import Hermes;
-11. stops any unmanaged `hermes_cli.main gateway run` process;
-12. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
+7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
+8. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
+9. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+10. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+11. ensures the Python venv exists and can import Hermes;
+12. stops any unmanaged `hermes_cli.main gateway run` process;
+13. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
 
 ## Sync runtime and source
 
@@ -40,6 +41,14 @@ just hyacinth-sync
 The sync copies runtime auth/config/secrets from `marigold` to `/root/.local/state/hermes-runtime`, and separately copies the Hermes source checkout from `~/code/hermes-agent` to `/root/c/hermes-agent`. Generated local state such as logs, backups, venvs, node modules and macOS metadata is excluded.
 
 Secrets are copied to the CT runtime path but never committed to this repo. Skills are excluded from runtime sync; versioned skills are managed through the `/root/c/agents` Git checkout.
+
+Configure or refresh Gitea SSH access for the agents checkout without changing runtime state:
+
+```bash
+just hyacinth-agents-git-access
+```
+
+This creates `/root/.ssh/hyacinth-hermes-agents-ed25519` on the CT if absent, adds the public key as a write deploy key on `jeremiealcaraz/agents`, pins the Gitea host key in `/root/.ssh/known_hosts`, and verifies `git fetch --dry-run origin`.
 
 ## Current Git-native skills layout
 
@@ -66,6 +75,7 @@ Sync overwrite protection:
 - `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
 - `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
 - `ensure-agents-checkout.sh` refuses to replace `/root/c/agents` when that checkout is dirty. If `hyacinth-apply` fails with a dirty checkout, inspect and resolve the skill diff first (`git diff`, then commit/push/stash intentionally) before re-running apply.
+- Gitea access uses a repo-scoped deploy key stored only on `hyacinth`; credential material is not committed to Git. The key is suitable for pushing review branches, but direct-to-main policy belongs to the Hermes review-first workflow.
 
 ## Plannotator CLI
 

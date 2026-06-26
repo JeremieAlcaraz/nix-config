@@ -34,6 +34,14 @@ pct_sh "set -e
   test -f '$AGENTS_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md'
 "
 
+log "checking agents Git remote access"
+pct_sh "set -e
+  test -f /root/.ssh/config
+  ssh-keygen -F host.tailnet.example -f /root/.ssh/known_hosts >/dev/null
+  cd '$AGENTS_DIR'
+  git fetch --dry-run origin >/dev/null
+"
+
 log "checking Hermes Clover provider secret and endpoint"
 pct_sh "set -e
   test -f '$HERMES_DIR/.env'

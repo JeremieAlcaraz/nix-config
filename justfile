@@ -208,6 +208,9 @@ hyacinth-plannotator-install:
 hyacinth-plannotator-wrapper-install:
 	./hosts/hyacinth/scripts/install-plannotator-wrapper.sh
 
+hyacinth-agents-git-access:
+	./hosts/hyacinth/scripts/configure-agents-git-access.sh
+
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 

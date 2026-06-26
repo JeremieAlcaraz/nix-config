@@ -47,7 +47,7 @@ hosts/hyacinth/hermes-clover-provider.json
 /root/.local/state/hermes-runtime/skills -> /root/c/agents/harness/hermes-runtime/skills
 ```
 
-The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`.
+The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`. Gitea access for that checkout uses a repo-scoped deploy key stored only on the CT.
 
 ## Commands
 
@@ -74,6 +74,9 @@ just hyacinth-plannotator-install
 
 # Install/update the Hermes-facing Plannotator wrapper only
 just hyacinth-plannotator-wrapper-install
+
+# Configure/refresh Gitea SSH access for /root/c/agents on hyacinth
+just hyacinth-agents-git-access
 
 # Preview live runtime backup sources without creating a Restic snapshot
 just hyacinth-backup-dry-run
