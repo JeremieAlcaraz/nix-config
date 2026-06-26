@@ -77,6 +77,9 @@ if [ -e \"\$runtime/skills\" ] && [ ! -L \"\$runtime/skills\" ]; then
   mv \"\$runtime/skills\" \"\$runtime/skills.pre-git-\$stamp\"
 fi
 ln -sfn \"\$agents/harness/hermes-runtime/skills\" \"\$runtime/skills\"
+if [ -n \"\$backup\" ] && [ '${HYACINTH_KEEP_AGENTS_BACKUP:-0}' != '1' ]; then
+  rm -rf \"\$backup\"
+fi
 ")"
 
 log "OK"
