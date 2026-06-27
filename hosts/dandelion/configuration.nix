@@ -39,6 +39,21 @@ in
     openFirewall = false;
   };
 
+  # Keep headroom after reducing the VM to 4 GiB: allow short backup/build
+  # spikes to degrade gracefully instead of pushing the VM into OOM stalls.
+  swapDevices = [{
+    device = "/swapfile";
+    size = 2048; # MiB
+  }];
+
+  # All Podman containers land in machine.slice. Bound the whole slice so
+  # Actions/buildx containers spawned via the Podman socket cannot bypass the
+  # runner's own memory limit and starve Gitea/PostgreSQL.
+  systemd.slices."machine".sliceConfig = {
+    MemoryHigh = "1536M";
+    MemoryMax = "2G";
+  };
+
   # Configuration sops-nix pour la gestion des secrets
   sops = {
     age = {

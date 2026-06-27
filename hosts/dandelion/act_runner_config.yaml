@@ -10,7 +10,9 @@ runner:
   # Fichier où act_runner stocke ses infos d'enregistrement
   file: .runner
   # Capacité : nombre de jobs parallèles
-  capacity: 2
+  # Dandelion has a 4 GiB VM budget; avoid concurrent Actions jobs competing
+  # with Gitea, PostgreSQL and backups.
+  capacity: 1
   # Timeout pour considérer un job comme en échec s'il ne démarre pas
   timeout: 3h
   # Timeout pour qu'un job en cours se termine
@@ -27,7 +29,9 @@ container:
   # CRITIQUE : Options passées à TOUS les conteneurs de jobs
   # - DNS publics pour les pulls externes
   # - mapping explicite vers l'hôte runner pour les URLs internes Gitea
-  options: "--add-host dandelion:host-gateway --dns 1.1.1.1 --dns 8.8.8.8"
+  # - limite mémoire/CPU pour les jobs standards (machine.slice limite aussi
+  #   les conteneurs buildx lancés via le socket Podman)
+  options: "--add-host dandelion:host-gateway --dns 1.1.1.1 --dns 8.8.8.8 --memory=1g --cpus=1"
 
   # Docker host détecté automatiquement (/var/run/docker.sock via Podman)
   docker_host: ""
