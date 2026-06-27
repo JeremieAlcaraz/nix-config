@@ -32,6 +32,7 @@ for repo in "${REPOS[@]}"; do
 
   if restic forget \
     --repo "${repo}" \
+    --group-by host,tags \
     --keep-daily "${KEEP_DAYS}" \
     --prune \
     2>&1 | tee -a "${LOG}"; then

@@ -42,7 +42,7 @@ if ! restic snapshots --repo "${REPO}" >/dev/null 2>&1; then
   exit 1
 fi
 
-STAGING_ROOT="$(mktemp -d /tmp/oss-restic-source.XXXXXX)"
+STAGING_ROOT="${OSS_STAGING_ROOT:-/var/tmp/oss-restic-source}"
 STAGED_SOURCE="${STAGING_ROOT}/root/apps/oss/data"
 cleanup_staging() { rm -rf "${STAGING_ROOT}"; }
 
@@ -88,6 +88,7 @@ fi
 if [[ "${RUN_PRUNE}" == "1" ]]; then
   if restic forget \
     --repo "${REPO}" \
+    --group-by host,tags \
     --keep-daily "${KEEP_DAYS}" \
     --prune \
     2>&1 | tee -a "${LOG}"; then
