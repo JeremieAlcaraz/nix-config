@@ -123,7 +123,9 @@ EOF
         "--volume=/var/run/docker.sock:/var/run/docker.sock"
         "--env-file=${runnerRuntimeDir}/runner.env"
         "--cpus=2"
-        "--memory=8g"
+        # Dandelion now runs with a 4 GiB VM budget; keep the runner bounded so
+        # an Actions job cannot starve Gitea/PostgreSQL or the backup pipeline.
+        "--memory=1g"
       ];
     };
   };

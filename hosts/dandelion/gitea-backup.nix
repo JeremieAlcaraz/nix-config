@@ -848,6 +848,11 @@ EOF
         StandardOutput = "append:${cfg.logFile}";
         StandardError = "append:${cfg.logFile}";
         TimeoutStartSec = 1800; # 30 minutes max
+        Nice = 10;
+        IOSchedulingClass = "best-effort";
+        IOSchedulingPriority = 7;
+        MemoryHigh = "2G";
+        MemoryMax = "3G";
       };
 
       path = with pkgs; [
