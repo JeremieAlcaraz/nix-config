@@ -13,6 +13,7 @@ Environment=PODMAN_SYSTEMD_UNIT=%n
 ExecStartPre=/usr/bin/test -s /root/runners/gitea-large-runner/runner.env
 ExecStartPre=/usr/bin/grep -q '^GITEA_RUNNER_REGISTRATION_TOKEN=' /root/runners/gitea-large-runner/runner.env
 ExecStartPre=/bin/sh -c '! grep -q CHANGE_ME /root/runners/gitea-large-runner/runner.env'
+ExecStartPre=/usr/bin/test -S /run/podman/podman.sock
 ExecStartPre=-/usr/bin/podman rm -f gitea-large-runner
 ExecStart=/usr/bin/podman run \
   --name gitea-large-runner \

@@ -17,8 +17,9 @@ Declarative, infra-managed runner for opt-in heavy Gitea Actions jobs.
 
 - `config.yaml.template` is the non-secret act_runner configuration.
 - `runner.env.template` documents the environment contract. The real `runner.env` is rendered on Poppy in a later secret-wiring task and must never be committed.
-- `prepare-podman-api.sh` safely prepares the Podman Docker-compatible socket path.
-- `podman-api-large-runner.service` exposes the rootful Podman API on `/run/podman/podman.sock`.
+- `prepare-podman-api.sh` safely prepares the Podman Docker-compatible socket path and fails if `/run/podman/podman.sock` is not active when required.
+- `check-buildkit-resource-limits.sh` verifies that existing `buildx_buildkit*` containers are bounded to the expected `12g / 4 CPU` limits.
+- `podman-api-large-runner.service` is a oneshot preflight for the existing Podman socket; it does not start a competing `podman system service`.
 - `podman-gitea-large-runner.service` runs the bounded act_runner container.
 
 ## Scope boundaries
@@ -31,3 +32,7 @@ This task only versions and installs the runner configuration. It does not:
 - migrate Dashboard or any other workflow to `large-runner`.
 
 Those steps are covered by follow-up issues #414-#417.
+
+## BuildKit guardrail
+
+The runner and act_runner job containers are configured with `12g / 4 CPU` limits. Buildx may create separate `buildx_buildkit*` containers through the host Podman socket, so smoke workflows must create builders with equivalent driver limits and then run `check-buildkit-resource-limits.sh`. The check is intentionally separate so #415/#416 can fail clearly if a workflow creates an unbounded BuildKit container.
