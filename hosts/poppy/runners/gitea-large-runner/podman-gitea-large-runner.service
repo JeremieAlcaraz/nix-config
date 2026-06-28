@@ -1,0 +1,36 @@
+[Unit]
+Description=High-capacity Gitea Actions runner (large-runner)
+Documentation=https://docs.gitea.com/usage/actions/act-runner
+Wants=network-online.target podman-api-large-runner.service
+After=network-online.target podman-api-large-runner.service
+Requires=podman-api-large-runner.service
+ConditionPathExists=/root/runners/gitea-large-runner/runner.env
+
+[Service]
+Type=simple
+WorkingDirectory=/root/runners/gitea-large-runner
+Environment=PODMAN_SYSTEMD_UNIT=%n
+ExecStartPre=/usr/bin/test -s /root/runners/gitea-large-runner/runner.env
+ExecStartPre=/usr/bin/grep -q '^GITEA_RUNNER_REGISTRATION_TOKEN=' /root/runners/gitea-large-runner/runner.env
+ExecStartPre=/bin/sh -c '! grep -q CHANGE_ME /root/runners/gitea-large-runner/runner.env'
+ExecStartPre=-/usr/bin/podman rm -f gitea-large-runner
+ExecStart=/usr/bin/podman run \
+  --name gitea-large-runner \
+  --rm \
+  --network=host \
+  --volume=/root/runners/gitea-large-runner/data:/data \
+  --volume=/run/podman/podman.sock:/var/run/docker.sock \
+  --env-file=/root/runners/gitea-large-runner/runner.env \
+  --cpus=4 \
+  --memory=12g \
+  docker.io/gitea/act_runner:0.2.11 \
+  act_runner daemon --config /data/config.yaml
+ExecStop=/usr/bin/podman stop --ignore --time=30 gitea-large-runner
+ExecStopPost=-/usr/bin/podman rm -f gitea-large-runner
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=5min
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=multi-user.target

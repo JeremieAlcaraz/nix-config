@@ -1,0 +1,15 @@
+[Unit]
+Description=Podman API socket for high-capacity Gitea runner
+Documentation=man:podman-system-service(1)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+ExecStartPre=/root/runners/gitea-large-runner/prepare-podman-api.sh
+ExecStart=/usr/bin/podman system service --time=0 unix:///run/podman/podman.sock
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

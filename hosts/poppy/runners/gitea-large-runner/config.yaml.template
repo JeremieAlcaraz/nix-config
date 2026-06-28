@@ -1,0 +1,17 @@
+log:
+  level: info
+
+runner:
+  file: .runner
+  capacity: 1
+  timeout: 3h
+  job_timeout: 2h
+
+container:
+  # Jobs share Poppy's network namespace so Tailscale DNS and the Gitea
+  # registry URL resolve the same way they do on the host.
+  network: "host"
+  privileged: false
+  options: "--dns 1.1.1.1 --dns 8.8.8.8 --memory=12g --cpus=4"
+  docker_host: "unix:///var/run/docker.sock"
+  force_pull: false
