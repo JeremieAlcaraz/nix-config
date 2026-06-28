@@ -4,12 +4,19 @@ set -euo pipefail
 MAX_MEMORY_BYTES="${MAX_MEMORY_BYTES:-12884901888}" # 12 GiB
 MAX_CPUS="${MAX_CPUS:-4}"
 
-if ! command -v podman >/dev/null 2>&1; then
-  echo "[ERROR] podman is required" >&2
-  exit 1
+CONTAINER_CLI="${CONTAINER_CLI:-}"
+if [[ -z "${CONTAINER_CLI}" ]]; then
+  if command -v podman >/dev/null 2>&1; then
+    CONTAINER_CLI="podman"
+  elif command -v docker >/dev/null 2>&1; then
+    CONTAINER_CLI="docker"
+  else
+    echo "[ERROR] podman or docker is required" >&2
+    exit 1
+  fi
 fi
 
-mapfile -t buildkit_ids < <(podman ps -a --filter 'name=buildx_buildkit' --format '{{.ID}}')
+mapfile -t buildkit_ids < <("${CONTAINER_CLI}" ps -a --filter 'name=buildx_buildkit' --format '{{.ID}}')
 
 if [[ "${#buildkit_ids[@]}" -eq 0 ]]; then
   echo "[INFO] no buildx_buildkit containers found"
@@ -18,7 +25,7 @@ fi
 
 inspect_json="$(mktemp)"
 trap 'rm -f "${inspect_json}"' EXIT
-podman inspect "${buildkit_ids[@]}" > "${inspect_json}"
+"${CONTAINER_CLI}" inspect "${buildkit_ids[@]}" > "${inspect_json}"
 
 python3 - "${MAX_MEMORY_BYTES}" "${MAX_CPUS}" "${inspect_json}" <<'PY'
 import json
