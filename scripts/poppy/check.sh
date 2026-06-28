@@ -41,6 +41,13 @@ OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
 OSS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
+GITEA_LARGE_RUNNER_DIR="${REPO_ROOT}/hosts/poppy/runners/gitea-large-runner"
+GITEA_LARGE_RUNNER_CONFIG="${GITEA_LARGE_RUNNER_DIR}/config.yaml.template"
+GITEA_LARGE_RUNNER_ENV_TPL="${GITEA_LARGE_RUNNER_DIR}/runner.env.template"
+GITEA_LARGE_RUNNER_PREPARE="${GITEA_LARGE_RUNNER_DIR}/prepare-podman-api.sh"
+GITEA_LARGE_RUNNER_BUILDKIT_CHECK="${GITEA_LARGE_RUNNER_DIR}/check-buildkit-resource-limits.sh"
+GITEA_LARGE_RUNNER_PODMAN_API_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-api-large-runner.service"
+GITEA_LARGE_RUNNER_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-gitea-large-runner.service"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
 command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
@@ -81,6 +88,12 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_TMR}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_TMR}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_CONFIG}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_CONFIG}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_ENV_TPL}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_ENV_TPL}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_PREPARE}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_PREPARE}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" >&2; exit 1; }
+[[ -f "${GITEA_LARGE_RUNNER_SVC}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_SVC}" >&2; exit 1; }
 
 local_sha256() {
   local f="$1"
@@ -126,6 +139,7 @@ BRAND_ENV_EXPECTED="${TMP_DIR}/brand.env"
 OSS_ENV_EXPECTED="${TMP_DIR}/oss.env"
 CONTENT_ENV_EXPECTED="${TMP_DIR}/content.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
+GITEA_LARGE_RUNNER_ENV_EXPECTED="${TMP_DIR}/gitea-large-runner.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 sops -d "${SECRETS_FILE}" > "${TMP_DEC}"
@@ -190,8 +204,9 @@ OSS_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.oss.pocketbase_superuser_passw
 MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .apps.memos.garage_access_key_id' "${TMP_DEC}")"
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
+GITEA_LARGE_RUNNER_REGISTRATION_TOKEN="$(yq -r '.runners.gitea_large_runner.registration_token // ""' "${TMP_DEC}")"
 
-for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY; do
+for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY GITEA_LARGE_RUNNER_REGISTRATION_TOKEN; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -309,7 +324,30 @@ print(template
     .replace("{{MIMIFIT_RESOLVER_BEARER_TOKEN}}", sys.argv[4]))
 PYMIMI
 
+python3 - "${GITEA_LARGE_RUNNER_ENV_TPL}" "${GITEA_LARGE_RUNNER_ENV_EXPECTED}" 3<<<"${GITEA_LARGE_RUNNER_REGISTRATION_TOKEN}" <<'PYRUNNERCHECK'
+import sys
+from pathlib import Path
+
+template = Path(sys.argv[1]).read_text()
+out = Path(sys.argv[2])
+token = Path("/dev/fd/3").read_text().rstrip("\n")
+result = template.replace("CHANGE_ME_RENDERED_BY_SOPS", token)
+if "CHANGE_ME" in result:
+    raise SystemExit("runner env still contains placeholder")
+out.write_text(result)
+PYRUNNERCHECK
+
 echo "[INFO] Remote checks on ${SSH_HOST}"
+ssh "${SSH_HOST}" "test -d /root/runners/gitea-large-runner/data && echo '[OK] gitea large runner data dir exists'"
+ssh "${SSH_HOST}" "test -f /root/runners/gitea-large-runner/runner.env && echo '[OK] gitea large runner env exists'"
+ssh "${SSH_HOST}" "mode=\$(stat -c '%a' /root/runners/gitea-large-runner/runner.env); test \"\$mode\" = 400 && echo '[OK] gitea large runner env mode 0400'"
+ssh "${SSH_HOST}" "grep -q '^GITEA_RUNNER_REGISTRATION_TOKEN=' /root/runners/gitea-large-runner/runner.env && ! grep -q CHANGE_ME /root/runners/gitea-large-runner/runner.env && echo '[OK] gitea large runner env rendered'"
+ssh "${SSH_HOST}" "test -S /run/podman/podman.sock && echo '[OK] podman socket active for runner'"
+ssh "${SSH_HOST}" "/root/runners/gitea-large-runner/prepare-podman-api.sh --require-podman-socket >/dev/null && echo '[OK] docker-compatible socket preflight'"
+ssh "${SSH_HOST}" "test -S /var/run/docker.sock -o -L /var/run/docker.sock && echo '[OK] docker-compatible socket path exists'"
+ssh "${SSH_HOST}" "systemctl list-unit-files podman-api-large-runner.service podman-gitea-large-runner.service --no-legend | grep -q podman-api-large-runner.service && echo '[OK] gitea large runner systemd units installed'"
+ssh "${SSH_HOST}" "if podman ps -a --format '{{.Names}} {{.Status}}' | grep -E '^GITEA-ACTIONS-' >/tmp/gitea-actions-stale.txt; then echo '[ERROR] stale Gitea Actions containers found:'; cat /tmp/gitea-actions-stale.txt; exit 1; else echo '[OK] no stale Gitea Actions containers'; fi"
+ssh "${SSH_HOST}" "/root/runners/gitea-large-runner/check-buildkit-resource-limits.sh"
 ssh "${SSH_HOST}" "proxmox-backup-manager datastore list >/dev/null && echo '[OK] datastore list'"
 ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo '[OK] cron line present'"
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
@@ -481,6 +519,13 @@ DRIFT_MAP=(
   "${CONTENT_TRIGGER_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-trigger-publish.sh"
   "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
   "${ASTER_TASK_SCRIPT}|/root/apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh"
+  "${GITEA_LARGE_RUNNER_CONFIG}|/root/runners/gitea-large-runner/data/config.yaml"
+  "${GITEA_LARGE_RUNNER_ENV_TPL}|/root/runners/gitea-large-runner/runner.env.template"
+  "${GITEA_LARGE_RUNNER_ENV_EXPECTED}|/root/runners/gitea-large-runner/runner.env"
+  "${GITEA_LARGE_RUNNER_PREPARE}|/root/runners/gitea-large-runner/prepare-podman-api.sh"
+  "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}|/root/runners/gitea-large-runner/check-buildkit-resource-limits.sh"
+  "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}|/etc/systemd/system/podman-api-large-runner.service"
+  "${GITEA_LARGE_RUNNER_SVC}|/etc/systemd/system/podman-gitea-large-runner.service"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do
