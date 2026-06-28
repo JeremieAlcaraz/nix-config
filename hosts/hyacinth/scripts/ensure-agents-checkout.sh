@@ -9,6 +9,8 @@ AGENTS_SOURCE_DIR="${HYACINTH_AGENTS_SOURCE:-~/code/agents}"
 AGENTS_DEST_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
 RUNTIME_DIR="${HYACINTH_RUNTIME_DIR:-/root/.local/state/hermes-runtime}"
 REMOTE_URL="${HYACINTH_AGENTS_REMOTE:-}"
+EXPECTED_BRANCH="${HYACINTH_AGENTS_EXPECTED_BRANCH:-main}"
+ALLOW_REPLACE_BRANCH="${HYACINTH_REPLACE_AGENTS_BRANCH:-0}"
 
 log() { printf '[hyacinth-agents-checkout] %s\n' "$*"; }
 fail() { printf '[hyacinth-agents-checkout] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -52,6 +54,26 @@ if [ -d \"\$agents/.git\" ]; then
     echo \"existing agents checkout is dirty; refusing to overwrite\" >&2
     git -C \"\$agents\" status --short >&2 || true
     exit 3
+  fi
+  if [ '$ALLOW_REPLACE_BRANCH' != '1' ]; then
+    current_branch=\"\$(git -C \"\$agents\" branch --show-current 2>/dev/null || true)\"
+    current_head=\"\$(git -C \"\$agents\" rev-parse HEAD 2>/dev/null || true)\"
+    expected_ref=\"refs/remotes/origin/$EXPECTED_BRANCH\"
+    expected_head=\"\$(git -C \"\$agents\" rev-parse \"\$expected_ref\" 2>/dev/null || true)\"
+    if [ \"\$current_branch\" != '$EXPECTED_BRANCH' ]; then
+      echo \"existing agents checkout is on branch '\${current_branch:-detached}', not '$EXPECTED_BRANCH'; refusing to overwrite\" >&2
+      echo \"This may be a live unmerged Hermes skill review branch.\" >&2
+      echo \"Merge/revert/switch intentionally before hyacinth-apply, or set HYACINTH_REPLACE_AGENTS_BRANCH=1 to replace it.\" >&2
+      exit 4
+    fi
+    if [ -n \"\$expected_head\" ] && [ \"\$current_head\" != \"\$expected_head\" ]; then
+      echo \"existing agents checkout HEAD does not match \$expected_ref; refusing to overwrite\" >&2
+      echo \"current HEAD:  \$current_head\" >&2
+      echo \"expected HEAD: \$expected_head\" >&2
+      echo \"This may be a local commit or live unmerged Hermes skill update.\" >&2
+      echo \"Merge/revert/sync intentionally before hyacinth-apply, or set HYACINTH_REPLACE_AGENTS_BRANCH=1 to replace it.\" >&2
+      exit 4
+    fi
   fi
   backup=\"\${agents}.clean-checkout-\${stamp}\"
   mv \"\$agents\" \"\$backup\"
