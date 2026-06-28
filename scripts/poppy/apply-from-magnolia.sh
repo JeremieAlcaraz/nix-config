@@ -53,6 +53,14 @@ CONTENT_PUBLISH_STATUS_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-publish-
 CONTENT_TRIGGER_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-trigger-publish.sh"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 
+# ── Host infrastructure runners ───────────────────────────
+GITEA_LARGE_RUNNER_DIR="${REPO_ROOT}/hosts/poppy/runners/gitea-large-runner"
+GITEA_LARGE_RUNNER_CONFIG="${GITEA_LARGE_RUNNER_DIR}/config.yaml.template"
+GITEA_LARGE_RUNNER_ENV_TPL="${GITEA_LARGE_RUNNER_DIR}/runner.env.template"
+GITEA_LARGE_RUNNER_PREPARE="${GITEA_LARGE_RUNNER_DIR}/prepare-podman-api.sh"
+GITEA_LARGE_RUNNER_PODMAN_API_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-api-large-runner.service"
+GITEA_LARGE_RUNNER_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-gitea-large-runner.service"
+
 # ── Script backups ─────────────────────────────────────────
 MEMOS_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/memos-backup.sh"
 MEMOS_UPLOAD="${REPO_ROOT}/hosts/poppy/scripts/memos-upload-backups.sh"
@@ -144,6 +152,7 @@ for f in \
   "${IMAGIA_COMPOSE}" "${IMAGIA_ENV_TPL}" "${IMAGIA_RELEASE_ENV}" \
   "${BRAND_COMPOSE}" "${BRAND_ENV_TPL}" "${BRAND_RELEASE_ENV}" \
   "${OSS_COMPOSE}" "${OSS_ENV_TPL}" "${OSS_RELEASE_ENV}" "${CONTENT_COMPOSE}" "${CONTENT_ENV_TPL}" "${CONTENT_KIWI_CONFIG}" "${CONTENT_RELEASE_ENV}" "${CONTENT_PUBLISH_ENV_TPL}" "${CONTENT_PUBLISH_SCRIPT}" "${CONTENT_PUBLISH_STATUS_SCRIPT}" "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${ASTER_TASK_SCRIPT}" \
+  "${GITEA_LARGE_RUNNER_CONFIG}" "${GITEA_LARGE_RUNNER_ENV_TPL}" "${GITEA_LARGE_RUNNER_PREPARE}" "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" "${GITEA_LARGE_RUNNER_SVC}" \
   "${MEMOS_BACKUP}" "${MEMOS_UPLOAD}" "${MEMOS_S3_BACKUP}" "${MEMOS_STORAGE_INIT}" "${MEMOS_STORAGE_MIGRATE}" \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
@@ -471,6 +480,11 @@ scp -q "${CONTENT_PUBLISH_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-pull-pub
 scp -q "${CONTENT_PUBLISH_STATUS_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish-status.sh"
 scp -q "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/content-trigger-publish.sh"
 scp -q "${ASTER_TASK_SCRIPT}" "${SSH_HOST}:${REMOTE_STAGE}/aster-pi-task-run.sh"
+scp -q "${GITEA_LARGE_RUNNER_CONFIG}" "${SSH_HOST}:${REMOTE_STAGE}/gitea-large-runner-config.yaml"
+scp -q "${GITEA_LARGE_RUNNER_ENV_TPL}" "${SSH_HOST}:${REMOTE_STAGE}/gitea-large-runner.env.template"
+scp -q "${GITEA_LARGE_RUNNER_PREPARE}" "${SSH_HOST}:${REMOTE_STAGE}/gitea-large-runner-prepare-podman-api.sh"
+scp -q "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/podman-api-large-runner.service"
+scp -q "${GITEA_LARGE_RUNNER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/podman-gitea-large-runner.service"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"
