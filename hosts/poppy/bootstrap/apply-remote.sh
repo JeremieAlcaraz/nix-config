@@ -774,7 +774,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart oss.service"
   echo "[DRY-RUN] would install content.service without enabling or starting it"
   echo "[DRY-RUN] would install content-publish.service without enabling or starting it"
-  echo "[DRY-RUN] would install high-capacity runner services without enabling or starting them"
+  echo "[DRY-RUN] would run: systemctl enable --now podman-api-large-runner.service"
+  echo "[DRY-RUN] would run: systemctl enable --now podman-gitea-large-runner.service"
 else
   podman network create --ignore memos_default >/dev/null
   systemctl daemon-reload
@@ -817,6 +818,8 @@ else
   systemctl restart brand.service >/dev/null
   systemctl enable oss.service >/dev/null
   systemctl restart oss.service >/dev/null
+  systemctl enable --now podman-api-large-runner.service >/dev/null
+  systemctl enable --now podman-gitea-large-runner.service >/dev/null
 fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
