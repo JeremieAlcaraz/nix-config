@@ -68,6 +68,7 @@ pct_sh "set -e
   command -v hermes-plannotator-annotate >/dev/null
   hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'
   hermes-plannotator-annotate --help | grep -q 'one active remote session at a time'
+  hermes-plannotator-annotate --help | grep -q '/run/lock/hermes-plannotator.lock'
 "
 
 log "checking recent service logs are readable"

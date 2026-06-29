@@ -139,7 +139,7 @@ The wrapper keeps stdout reserved for a single final JSON object and prints prog
 The wrapper enforces the MVP invariant of one active Plannotator remote session at a time using a non-blocking `flock` on:
 
 ```txt
-${HERMES_PLANNOTATOR_LOCK:-/tmp/hermes-plannotator.lock}
+${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}
 ```
 
 If another annotation session is already active, a concurrent invocation refuses immediately and emits a JSON error on stdout:

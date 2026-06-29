@@ -3,7 +3,7 @@ set -euo pipefail
 
 URL="${HERMES_PLANNOTATOR_URL:-https://host.tailnet.example/}"
 PORT="${HERMES_PLANNOTATOR_PORT:-19432}"
-LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/tmp/hermes-plannotator.lock}"
+LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}"
 PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-plannotator}"
 
 usage() {
@@ -22,7 +22,7 @@ Behavior:
 Environment:
   HERMES_PLANNOTATOR_URL   Stable URL to report (default: https://host.tailnet.example/)
   HERMES_PLANNOTATOR_PORT  Local Plannotator port (default: 19432)
-  HERMES_PLANNOTATOR_LOCK  Lock file (default: /tmp/hermes-plannotator.lock)
+  HERMES_PLANNOTATOR_LOCK  Lock file (default: /run/lock/hermes-plannotator.lock)
   HERMES_PLANNOTATOR_BIN   Plannotator command (default: plannotator)
 EOF
 }

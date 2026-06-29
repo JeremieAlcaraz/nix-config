@@ -129,7 +129,7 @@ https://host.tailnet.example/
 
 and emits one JSON object on stdout after the user approves, closes, or submits annotations. It sets `PLANNOTATOR_REMOTE=1`, `PLANNOTATOR_PORT=19432`, and `PLANNOTATOR_SKIP_BROWSER_OPEN=1` internally.
 
-The wrapper enforces the current MVP constraint of one active remote session at a time with a non-blocking `flock` on `${HERMES_PLANNOTATOR_LOCK:-/tmp/hermes-plannotator.lock}`. A second concurrent invocation exits with JSON like:
+The wrapper enforces the current MVP constraint of one active remote session at a time with a non-blocking `flock` on `${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}`. A second concurrent invocation exits with JSON like:
 
 ```json
 {"url":"https://host.tailnet.example/","decision":"error","error":"another Plannotator session is already running"}
