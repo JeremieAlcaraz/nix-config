@@ -501,6 +501,8 @@ if [[ "${PROGRAMS_IMAGE_ACTIVATION_READY}" -eq 1 ]]; then
   ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^programs$' && echo '[OK] programs podman running' || { echo '[ERROR] programs not in podman'; exit 1; }"
   ssh "${SSH_HOST}" "podman inspect programs --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${PROGRAMS_IMAGE_DIGEST}' && echo '[OK] programs running image digest matches release.conf'"
   ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3013/api/health | jq -e '.ok == true and .service == \"programs\"' >/dev/null && echo '[OK] programs local health 3013'"
+  ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:programs\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3013\"' >/dev/null && echo '[OK] svc:programs -> 127.0.0.1:3013'"
+  curl -m 12 -fsS https://host.tailnet.example/api/health | jq -e '.ok == true and .service == "programs"' >/dev/null && echo '[OK] programs HTTPS health via Tailscale'
 else
   ssh "${SSH_HOST}" "if systemctl is-enabled programs.service >/dev/null 2>&1; then echo '[ERROR] programs.service enabled while PROGRAMS_IMAGE is bootstrap'; exit 1; else echo '[OK] programs.service not enabled while image is bootstrap'; fi"
   ssh "${SSH_HOST}" "if systemctl is-active programs.service >/dev/null 2>&1; then echo '[ERROR] programs.service active while PROGRAMS_IMAGE is bootstrap'; exit 1; else echo '[OK] programs.service not active while image is bootstrap'; fi"

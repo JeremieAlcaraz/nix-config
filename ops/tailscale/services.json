@@ -140,6 +140,12 @@
       "port": 3012,
       "autoApproveTag": "tag:newmachine",
       "mode": "tls-terminated-tcp"
+    },
+    {
+      "name": "programs",
+      "host": "poppy",
+      "port": 3013,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
