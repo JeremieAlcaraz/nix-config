@@ -44,7 +44,7 @@ def clear_removed_service_tombstone(payload: dict, name: str) -> bool:
     return True
 
 
-def upsert_service(payload: dict, name: str, host: str, port: int, tag: str) -> bool:
+def upsert_service(payload: dict, name: str, host: str, port: int, tag: str, mode: str) -> bool:
     services = payload.setdefault("services", [])
     changed = clear_removed_service_tombstone(payload, name)
     for svc in services:
@@ -55,20 +55,23 @@ def upsert_service(payload: dict, name: str, host: str, port: int, tag: str) -> 
                 "port": port,
                 "autoApproveTag": tag,
             }
+            if mode != "http":
+                desired["mode"] = mode
             if svc != desired:
                 svc.clear()
                 svc.update(desired)
                 changed = True
             return changed
 
-    services.append(
-        {
-            "name": name,
-            "host": host,
-            "port": port,
-            "autoApproveTag": tag,
-        }
-    )
+    entry = {
+        "name": name,
+        "host": host,
+        "port": port,
+        "autoApproveTag": tag,
+    }
+    if mode != "http":
+        entry["mode"] = mode
+    services.append(entry)
     return True
 
 
@@ -78,13 +81,19 @@ def main():
     parser.add_argument("host", help="SSH host where tailscale serve should run")
     parser.add_argument("port", type=int, help="local port on host")
     parser.add_argument("--tag", default="tag:newmachine", help="auto-approver tag")
+    parser.add_argument(
+        "--mode",
+        choices=["http", "tls-terminated-tcp"],
+        default="http",
+        help="tailscale serve backend mode",
+    )
     parser.add_argument("--no-apply", action="store_true", help="do not push ACL policy")
     args = parser.parse_args()
 
     service = args.service.replace("svc:", "")
 
     payload = load_services()
-    changed = upsert_service(payload, service, args.host, args.port, args.tag)
+    changed = upsert_service(payload, service, args.host, args.port, args.tag, args.mode)
     if changed:
         save_services(payload)
         print(f"Updated {SERVICES_FILE} with service '{service}'")
@@ -99,7 +108,7 @@ def main():
     ensure_cmd = [str(SERVICE_ENSURE), service, "443"]
     run(ensure_cmd)
 
-    run([str(SERVE_HOST), args.host, service, str(args.port)])
+    run([str(SERVE_HOST), args.host, service, str(args.port), args.mode])
 
     print("Done.")
 

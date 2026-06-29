@@ -138,7 +138,8 @@
       "name": "dashboard",
       "host": "poppy",
       "port": 3012,
-      "autoApproveTag": "tag:newmachine"
+      "autoApproveTag": "tag:newmachine",
+      "mode": "tls-terminated-tcp"
     }
   ]
 }

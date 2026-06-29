@@ -95,14 +95,14 @@ poppy-check:
 ts-policy-sync *args='':
 	./scripts/tailscale/ts-policy-sync.py {{args}}
 
-ts-serve host service port:
-	./scripts/tailscale/ts-serve-on-host.sh {{host}} {{service}} {{port}}
+ts-serve host service port mode='http':
+	./scripts/tailscale/ts-serve-on-host.sh {{host}} {{service}} {{port}} {{mode}}
 
 ts-service-ensure service port:
 	./scripts/tailscale/ts-service-ensure.py {{service}} {{port}}
 
-ts-service-add service host port tag='tag:newmachine':
-	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}}
+ts-service-add service host port tag='tag:newmachine' mode='http':
+	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}} --mode {{mode}}
 
 # Proxmox crocus over Tailscale Serve (machine hostname, no svc:* VIP)
 crocus-proxmox-serve:
