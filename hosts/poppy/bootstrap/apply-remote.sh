@@ -53,6 +53,8 @@ OSS_ENV_STAGE="${STAGE_DIR}/oss.env"
 OSS_SERVICE_STAGE="${STAGE_DIR}/oss.service"
 CONTENT_COMPOSE_STAGE="${STAGE_DIR}/content-compose.yml"
 CONTENT_ENV_STAGE="${STAGE_DIR}/content.env"
+DASHBOARD_COMPOSE_STAGE="${STAGE_DIR}/dashboard-compose.yml"
+DASHBOARD_ENV_STAGE="${STAGE_DIR}/dashboard.env"
 CONTENT_KIWI_CONFIG_STAGE="${STAGE_DIR}/content-kiwi-config.toml"
 CONTENT_SERVICE_STAGE="${STAGE_DIR}/content.service"
 CONTENT_PUBLISH_ENV_TEMPLATE_STAGE="${STAGE_DIR}/content-publish.env.template"
@@ -60,6 +62,7 @@ CONTENT_PUBLISH_SCRIPT_STAGE="${STAGE_DIR}/content-pull-publish.sh"
 CONTENT_PUBLISH_STATUS_SCRIPT_STAGE="${STAGE_DIR}/content-publish-status.sh"
 CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE="${STAGE_DIR}/content-trigger-publish.sh"
 CONTENT_PUBLISH_SERVICE_STAGE="${STAGE_DIR}/content-publish.service"
+DASHBOARD_SERVICE_STAGE="${STAGE_DIR}/dashboard.service"
 ASTER_TASK_SCRIPT_STAGE="${STAGE_DIR}/aster-pi-task-run.sh"
 GITEA_LARGE_RUNNER_CONFIG_STAGE="${STAGE_DIR}/gitea-large-runner-config.yaml"
 GITEA_LARGE_RUNNER_ENV_TEMPLATE_STAGE="${STAGE_DIR}/gitea-large-runner.env.template"
@@ -242,6 +245,11 @@ TARGET_CONTENT_PUBLISH_SCRIPT="${TARGET_CONTENT_SCRIPTS_DIR}/content-pull-publis
 TARGET_CONTENT_PUBLISH_STATUS_SCRIPT="${TARGET_CONTENT_SCRIPTS_DIR}/content-publish-status.sh"
 TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT="${TARGET_CONTENT_SCRIPTS_DIR}/content-trigger-publish.sh"
 TARGET_CONTENT_PUBLISH_SVC="/etc/systemd/system/content-publish.service"
+TARGET_DASHBOARD_DIR="/root/apps/dashboard"
+TARGET_DASHBOARD_COMPOSE="${TARGET_DASHBOARD_DIR}/compose.yml"
+TARGET_DASHBOARD_ENV="${TARGET_DASHBOARD_DIR}/.env"
+TARGET_DASHBOARD_APPDATA="${TARGET_DASHBOARD_DIR}/appdata"
+TARGET_DASHBOARD_SVC="/etc/systemd/system/dashboard.service"
 
 TARGET_GITEA_LARGE_RUNNER_DIR="/root/runners/gitea-large-runner"
 TARGET_GITEA_LARGE_RUNNER_DATA_DIR="${TARGET_GITEA_LARGE_RUNNER_DIR}/data"
@@ -449,6 +457,7 @@ run mkdir -p "${TARGET_GARAGE_THUMBNAIL_WORKER_DIR}"
 run mkdir -p "${TARGET_BRAND_DIR}" "${TARGET_BRAND_DIR}/.local" "${TARGET_BRAND_DIR}/pocketbase/pb_data" "${TARGET_BRAND_DIR}/pocketbase/pb_migrations" "${TARGET_BRAND_DIR}/pocketbase/pb_hooks"
 run mkdir -p "${TARGET_OSS_DIR}" "${TARGET_OSS_DIR}/data" "$(dirname "${TARGET_OSS_ASTER_TASK_SCRIPT}")"
 run mkdir -p "${TARGET_CONTENT_DIR}" "${TARGET_CONTENT_SCRIPTS_DIR}" "${TARGET_CONTENT_KNOWLEDGE_DIR}" "${TARGET_CONTENT_SERVE_ROOT_DIR}" "${TARGET_CONTENT_KIWI_STATE_DIR}" "${TARGET_CONTENT_SURREAL_DIR}"
+run mkdir -p "${TARGET_DASHBOARD_DIR}" "${TARGET_DASHBOARD_APPDATA}"
 run mkdir -p "${TARGET_GITEA_LARGE_RUNNER_DIR}" "${TARGET_GITEA_LARGE_RUNNER_DATA_DIR}"
 
 # Ensure packages/services
@@ -488,6 +497,7 @@ for f in \
   "${TARGET_OSS_COMPOSE}" "${TARGET_OSS_ENV}" "${TARGET_OSS_SVC}" "${TARGET_OSS_ASTER_TASK_SCRIPT}" \
   "${TARGET_CONTENT_COMPOSE}" "${TARGET_CONTENT_ENV}" "${TARGET_CONTENT_KIWI_CONFIG}" "${TARGET_CONTENT_SVC}" \
   "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}" "${TARGET_CONTENT_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_SVC}" \
+  "${TARGET_DASHBOARD_COMPOSE}" "${TARGET_DASHBOARD_ENV}" "${TARGET_DASHBOARD_SVC}" \
   "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" "${TARGET_GITEA_LARGE_RUNNER_ENV}" "${TARGET_GITEA_LARGE_RUNNER_PREPARE}" "${TARGET_GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" "${TARGET_GITEA_LARGE_RUNNER_PODMAN_API_SERVICE}" "${TARGET_GITEA_LARGE_RUNNER_SERVICE}"; do
   unlock_file "${f}"
 done
@@ -515,6 +525,7 @@ for f in \
   "${TARGET_OSS_COMPOSE}" "${TARGET_OSS_ENV}" "${TARGET_OSS_SVC}" "${TARGET_OSS_ASTER_TASK_SCRIPT}" \
   "${TARGET_CONTENT_COMPOSE}" "${TARGET_CONTENT_ENV}" "${TARGET_CONTENT_KIWI_CONFIG}" "${TARGET_CONTENT_SVC}" \
   "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}" "${TARGET_CONTENT_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_SVC}" \
+  "${TARGET_DASHBOARD_COMPOSE}" "${TARGET_DASHBOARD_ENV}" "${TARGET_DASHBOARD_SVC}" \
   "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" "${TARGET_GITEA_LARGE_RUNNER_ENV}" "${TARGET_GITEA_LARGE_RUNNER_PREPARE}" "${TARGET_GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" "${TARGET_GITEA_LARGE_RUNNER_PODMAN_API_SERVICE}" "${TARGET_GITEA_LARGE_RUNNER_SERVICE}"; do
   backup_if_exists "${f}"
 done
@@ -611,6 +622,8 @@ run install -m 600 "${OSS_ENV_STAGE}" "${TARGET_OSS_ENV}"
 run install -m 644 "${OSS_SERVICE_STAGE}" "${TARGET_OSS_SVC}"
 run install -m 644 "${CONTENT_COMPOSE_STAGE}" "${TARGET_CONTENT_COMPOSE}"
 run install -m 600 "${CONTENT_ENV_STAGE}" "${TARGET_CONTENT_ENV}"
+run install -m 644 "${DASHBOARD_COMPOSE_STAGE}" "${TARGET_DASHBOARD_COMPOSE}"
+run install -m 600 "${DASHBOARD_ENV_STAGE}" "${TARGET_DASHBOARD_ENV}"
 run install -m 644 "${CONTENT_KIWI_CONFIG_STAGE}" "${TARGET_CONTENT_KIWI_CONFIG}"
 run install -m 644 "${CONTENT_SERVICE_STAGE}" "${TARGET_CONTENT_SVC}"
 run install -m 644 "${CONTENT_PUBLISH_ENV_TEMPLATE_STAGE}" "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}"
@@ -618,6 +631,7 @@ run install -m 700 "${CONTENT_PUBLISH_SCRIPT_STAGE}" "${TARGET_CONTENT_PUBLISH_S
 run install -m 700 "${CONTENT_PUBLISH_STATUS_SCRIPT_STAGE}" "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}"
 run install -m 700 "${CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}"
 run install -m 644 "${CONTENT_PUBLISH_SERVICE_STAGE}" "${TARGET_CONTENT_PUBLISH_SVC}"
+run install -m 644 "${DASHBOARD_SERVICE_STAGE}" "${TARGET_DASHBOARD_SVC}"
 run install -m 755 "${ASTER_TASK_SCRIPT_STAGE}" "${TARGET_OSS_ASTER_TASK_SCRIPT}"
 run install -m 644 "${GITEA_LARGE_RUNNER_CONFIG_STAGE}" "${TARGET_GITEA_LARGE_RUNNER_CONFIG}"
 run install -m 600 "${GITEA_LARGE_RUNNER_ENV_TEMPLATE_STAGE}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}"
@@ -674,6 +688,9 @@ lock_file "${TARGET_CONTENT_PUBLISH_SCRIPT}" 555
 lock_file "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}" 555
 lock_file "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}" 555
 lock_file "${TARGET_CONTENT_PUBLISH_SVC}" 444
+lock_file "${TARGET_DASHBOARD_COMPOSE}" 444
+lock_file "${TARGET_DASHBOARD_ENV}" 400
+lock_file "${TARGET_DASHBOARD_SVC}" 444
 lock_file "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" 444
 lock_file "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" 400
 lock_file "${TARGET_GITEA_LARGE_RUNNER_ENV}" 400
@@ -774,6 +791,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would run: systemctl restart oss.service"
   echo "[DRY-RUN] would install content.service without enabling or starting it"
   echo "[DRY-RUN] would install content-publish.service without enabling or starting it"
+  echo "[DRY-RUN] would run: systemctl enable dashboard.service"
+  echo "[DRY-RUN] would run: systemctl restart dashboard.service"
   echo "[DRY-RUN] would run: systemctl enable --now podman-api-large-runner.service"
   echo "[DRY-RUN] would run: systemctl enable --now podman-gitea-large-runner.service"
 else
@@ -818,6 +837,8 @@ else
   systemctl restart brand.service >/dev/null
   systemctl enable oss.service >/dev/null
   systemctl restart oss.service >/dev/null
+  systemctl enable dashboard.service >/dev/null
+  systemctl restart dashboard.service >/dev/null
   systemctl enable --now podman-api-large-runner.service >/dev/null
   systemctl enable --now podman-gitea-large-runner.service >/dev/null
 fi

@@ -30,6 +30,10 @@ CONTENT_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/content/compose.yml"
 CONTENT_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/.env.template"
 CONTENT_KIWI_CONFIG="${REPO_ROOT}/hosts/poppy/apps/content/kiwi-config.toml"
 CONTENT_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/content/release.conf"
+DASHBOARD_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/dashboard/compose.yml"
+DASHBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/dashboard/.env.template"
+DASHBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/dashboard/release.conf"
+DASHBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/dashboard.service"
 CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
 CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
@@ -77,6 +81,10 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${CONTENT_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_ENV_TPL}" >&2; exit 1; }
 [[ -f "${CONTENT_KIWI_CONFIG}" ]] || { echo "[ERROR] missing ${CONTENT_KIWI_CONFIG}" >&2; exit 1; }
 [[ -f "${CONTENT_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${CONTENT_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${DASHBOARD_COMPOSE}" ]] || { echo "[ERROR] missing ${DASHBOARD_COMPOSE}" >&2; exit 1; }
+[[ -f "${DASHBOARD_ENV_TPL}" ]] || { echo "[ERROR] missing ${DASHBOARD_ENV_TPL}" >&2; exit 1; }
+[[ -f "${DASHBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${DASHBOARD_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${DASHBOARD_SVC}" ]] || { echo "[ERROR] missing ${DASHBOARD_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SCRIPT}" >&2; exit 1; }
@@ -140,6 +148,7 @@ OSS_ENV_EXPECTED="${TMP_DIR}/oss.env"
 CONTENT_ENV_EXPECTED="${TMP_DIR}/content.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 GITEA_LARGE_RUNNER_ENV_EXPECTED="${TMP_DIR}/gitea-large-runner.env"
+DASHBOARD_ENV_EXPECTED="${TMP_DIR}/dashboard.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 sops -d "${SECRETS_FILE}" > "${TMP_DEC}"
@@ -167,24 +176,29 @@ source "${BRAND_RELEASE_ENV}"
 source "${OSS_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${CONTENT_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${DASHBOARD_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
 : "${BRAND_IMAGE:?Missing BRAND_IMAGE in ${BRAND_RELEASE_ENV}}"
 : "${OSS_IMAGE:?Missing OSS_IMAGE in ${OSS_RELEASE_ENV}}"
 : "${CONTENT_IMAGE:?Missing CONTENT_IMAGE in ${CONTENT_RELEASE_ENV}}"
+: "${DASHBOARD_IMAGE:?Missing DASHBOARD_IMAGE in ${DASHBOARD_RELEASE_ENV}}"
 require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
 require_pinned_image_ref "BRAND_IMAGE" "${BRAND_IMAGE}"
 require_pinned_image_ref "OSS_IMAGE" "${OSS_IMAGE}"
 require_pinned_image_ref "CONTENT_IMAGE" "${CONTENT_IMAGE}"
+require_pinned_image_ref "DASHBOARD_IMAGE" "${DASHBOARD_IMAGE}"
 MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
 BRAND_IMAGE_DIGEST="$(image_digest "${BRAND_IMAGE}")"
 OSS_IMAGE_DIGEST="$(image_digest "${OSS_IMAGE}")"
 CONTENT_IMAGE_DIGEST="$(image_digest "${CONTENT_IMAGE}")"
+DASHBOARD_IMAGE_DIGEST="$(image_digest "${DASHBOARD_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -205,8 +219,9 @@ MIMIFIT_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.mimifit.garage_access_key_id // .ap
 MIMIFIT_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.mimifit.garage_secret_access_key // .apps.memos.garage_secret_access_key' "${TMP_DEC}")"
 MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .apps.garage.admin_token' "${TMP_DEC}")"
 GITEA_LARGE_RUNNER_REGISTRATION_TOKEN="$(yq -r '.runners.gitea_large_runner.registration_token // ""' "${TMP_DEC}")"
+DASHBOARD_SECRET_ENCRYPTION_KEY="$(yq -r '.apps.dashboard.secret_encryption_key // ""' "${TMP_DEC}")"
 
-for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY GITEA_LARGE_RUNNER_REGISTRATION_TOKEN; do
+for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY GITEA_LARGE_RUNNER_REGISTRATION_TOKEN DASHBOARD_SECRET_ENCRYPTION_KEY; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -337,6 +352,20 @@ if "CHANGE_ME" in result:
 out.write_text(result)
 PYRUNNERCHECK
 
+python3 - "${DASHBOARD_ENV_TPL}" "${DASHBOARD_ENV_EXPECTED}" "${DASHBOARD_SECRET_ENCRYPTION_KEY}" "${DASHBOARD_IMAGE}" <<'PYDASHCHECK'
+import sys
+from pathlib import Path
+
+template = Path(sys.argv[1]).read_text()
+out = Path(sys.argv[2])
+secret, image_ref = sys.argv[3:]
+result = template.replace("{{DASHBOARD_SECRET_ENCRYPTION_KEY}}", secret)
+result = result.replace("{{DASHBOARD_IMAGE}}", image_ref)
+if "{{" in result or "}}" in result:
+    raise SystemExit("dashboard env still contains placeholder")
+out.write_text(result)
+PYDASHCHECK
+
 echo "[INFO] Remote checks on ${SSH_HOST}"
 ssh "${SSH_HOST}" "test -d /root/runners/gitea-large-runner/data && echo '[OK] gitea large runner data dir exists'"
 ssh "${SSH_HOST}" "test -f /root/runners/gitea-large-runner/runner.env && echo '[OK] gitea large runner env exists'"
@@ -418,6 +447,12 @@ ssh "${SSH_HOST}" "test -f /root/apps/content/serve-root/index.md && echo '[OK] 
 ssh "${SSH_HOST}" "for p in justfile requirements.txt scripts tests contracts schemas; do if [ -e \"/root/apps/content/serve-root/\$p\" ]; then echo \"[ERROR] content technical path leaked into serve-root: \$p\"; exit 1; fi; done; echo '[OK] content serve-root excludes technical repo files'"
 ssh "${SSH_HOST}" "for p in index.md audiences brand campaigns content events offers pages templates topics; do if [ ! -e \"/root/apps/content/serve-root/\$p\" ]; then echo \"[ERROR] content serve-root missing editorial path: \$p\"; exit 1; fi; done; echo '[OK] content serve-root includes editorial paths'"
 ssh "${SSH_HOST}" "podman inspect content --format '{{range .Mounts}}{{println .Source \"->\" .Destination}}{{end}}' | grep -q '/root/apps/content/serve-root -> /data/knowledge' && echo '[OK] content container serves filtered root'"
+ssh "${SSH_HOST}" "systemctl is-enabled dashboard.service >/dev/null && echo '[OK] dashboard.service enabled'"
+ssh "${SSH_HOST}" "systemctl is-active dashboard.service >/dev/null && echo '[OK] dashboard.service active'"
+ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^dashboard$' && echo '[OK] dashboard podman running' || { echo '[ERROR] dashboard not in podman'; exit 1; }"
+ssh "${SSH_HOST}" "podman inspect dashboard --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${DASHBOARD_IMAGE_DIGEST}' && echo '[OK] dashboard running image digest matches release.conf'"
+ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3012/ >/dev/null && echo '[OK] dashboard local HTTP 3012'"
+ssh "${SSH_HOST}" "podman inspect dashboard --format '{{range .Mounts}}{{println .Source \"->\" .Destination}}{{end}}' | grep -q '/root/apps/dashboard/appdata -> /appdata' && echo '[OK] dashboard appdata mounted'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree | jq -e '([.children[].name] | (index(\"index.md\") != null) and (index(\"content\") != null) and (index(\"offers\") != null) and (index(\"justfile\") == null) and (index(\"requirements.txt\") == null) and (index(\"scripts\") == null) and (index(\"tests\") == null) and (index(\"contracts\") == null) and (index(\"schemas\") == null))' >/dev/null && echo '[OK] content local tree is filtered'"
 ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
 ssh "${SSH_HOST}" "/root/apps/content/scripts/content-publish-status.sh | jq -e '.ok == true and .published == true and .service_active == true and .local_tree_ok == true' >/dev/null && echo '[OK] content publish status JSON healthy'"
@@ -518,6 +553,9 @@ DRIFT_MAP=(
   "${CONTENT_PUBLISH_STATUS_SCRIPT}|/root/apps/content/scripts/content-publish-status.sh"
   "${CONTENT_TRIGGER_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-trigger-publish.sh"
   "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
+  "${DASHBOARD_COMPOSE}|/root/apps/dashboard/compose.yml"
+  "${DASHBOARD_ENV_EXPECTED}|/root/apps/dashboard/.env"
+  "${DASHBOARD_SVC}|/etc/systemd/system/dashboard.service"
   "${ASTER_TASK_SCRIPT}|/root/apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh"
   "${GITEA_LARGE_RUNNER_CONFIG}|/root/runners/gitea-large-runner/data/config.yaml"
   "${GITEA_LARGE_RUNNER_ENV_TPL}|/root/runners/gitea-large-runner/runner.env.template"

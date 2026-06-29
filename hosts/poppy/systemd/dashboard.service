@@ -1,0 +1,16 @@
+[Unit]
+Description=Dashboard (podman-compose)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/root/apps/dashboard
+ExecStart=/usr/bin/bash -lc '/usr/local/bin/podman-compose -f /root/apps/dashboard/compose.yml --env-file /root/apps/dashboard/.env pull && /usr/local/bin/podman-compose -f /root/apps/dashboard/compose.yml --env-file /root/apps/dashboard/.env up -d --force-recreate'
+ExecStop=/usr/local/bin/podman-compose -f /root/apps/dashboard/compose.yml --env-file /root/apps/dashboard/.env down
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
