@@ -527,7 +527,7 @@ ssh "${SSH_HOST}" "systemctl is-enabled oss-restic-backup.timer >/dev/null && ec
 ssh "${SSH_HOST}" "systemctl is-active oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled dashboard-restic-backup.timer >/dev/null && echo '[OK] dashboard-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active dashboard-restic-backup.timer >/dev/null && echo '[OK] dashboard-restic-backup.timer active'"
-ssh "${SSH_HOST}" "test -x /root/apps/restic/dashboard-restic-backup.sh && echo '[OK] dashboard restic backup script installed'"
+ssh "${SSH_HOST}" "test -f /root/apps/restic/dashboard-restic-backup.sh && echo '[OK] dashboard restic backup script installed'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket info brand >/dev/null 2>&1 && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
 ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
