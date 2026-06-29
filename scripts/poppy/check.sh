@@ -34,6 +34,10 @@ DASHBOARD_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/dashboard/compose.yml"
 DASHBOARD_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/dashboard/.env.template"
 DASHBOARD_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/dashboard/release.conf"
 DASHBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/dashboard.service"
+PROGRAMS_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/programs/compose.yml"
+PROGRAMS_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/programs/.env.template"
+PROGRAMS_RELEASE_ENV="${REPO_ROOT}/hosts/poppy/apps/programs/release.conf"
+PROGRAMS_SVC="${REPO_ROOT}/hosts/poppy/systemd/programs.service"
 CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/content/publish.env.template"
 CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh"
@@ -44,6 +48,9 @@ ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
 OSS_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer"
+DASHBOARD_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/dashboard-restic-backup.sh"
+DASHBOARD_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/dashboard-restic-backup.service"
+DASHBOARD_RESTIC_BACKUP_TMR="${REPO_ROOT}/hosts/poppy/systemd/dashboard-restic-backup.timer"
 MIMIFIT_RESOLVER_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/mimifit-signed-url-resolver/.env.template"
 GITEA_LARGE_RUNNER_DIR="${REPO_ROOT}/hosts/poppy/runners/gitea-large-runner"
 GITEA_LARGE_RUNNER_CONFIG="${GITEA_LARGE_RUNNER_DIR}/config.yaml.template"
@@ -85,6 +92,10 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${DASHBOARD_ENV_TPL}" ]] || { echo "[ERROR] missing ${DASHBOARD_ENV_TPL}" >&2; exit 1; }
 [[ -f "${DASHBOARD_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${DASHBOARD_RELEASE_ENV}" >&2; exit 1; }
 [[ -f "${DASHBOARD_SVC}" ]] || { echo "[ERROR] missing ${DASHBOARD_SVC}" >&2; exit 1; }
+[[ -f "${PROGRAMS_COMPOSE}" ]] || { echo "[ERROR] missing ${PROGRAMS_COMPOSE}" >&2; exit 1; }
+[[ -f "${PROGRAMS_ENV_TPL}" ]] || { echo "[ERROR] missing ${PROGRAMS_ENV_TPL}" >&2; exit 1; }
+[[ -f "${PROGRAMS_RELEASE_ENV}" ]] || { echo "[ERROR] missing ${PROGRAMS_RELEASE_ENV}" >&2; exit 1; }
+[[ -f "${PROGRAMS_SVC}" ]] || { echo "[ERROR] missing ${PROGRAMS_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_SVC}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_ENV_TPL}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_ENV_TPL}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SCRIPT}" >&2; exit 1; }
@@ -95,6 +106,9 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_TMR}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_TMR}" >&2; exit 1; }
+[[ -f "${DASHBOARD_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${DASHBOARD_RESTIC_BACKUP}" >&2; exit 1; }
+[[ -f "${DASHBOARD_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${DASHBOARD_RESTIC_BACKUP_SVC}" >&2; exit 1; }
+[[ -f "${DASHBOARD_RESTIC_BACKUP_TMR}" ]] || { echo "[ERROR] missing ${DASHBOARD_RESTIC_BACKUP_TMR}" >&2; exit 1; }
 [[ -f "${MIMIFIT_RESOLVER_ENV_TPL}" ]] || { echo "[ERROR] missing ${MIMIFIT_RESOLVER_ENV_TPL}" >&2; exit 1; }
 [[ -f "${GITEA_LARGE_RUNNER_CONFIG}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_CONFIG}" >&2; exit 1; }
 [[ -f "${GITEA_LARGE_RUNNER_ENV_TPL}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_ENV_TPL}" >&2; exit 1; }
@@ -149,6 +163,7 @@ CONTENT_ENV_EXPECTED="${TMP_DIR}/content.env"
 MIMIFIT_RESOLVER_ENV_EXPECTED="${TMP_DIR}/mimifit-signed-url-resolver.env"
 GITEA_LARGE_RUNNER_ENV_EXPECTED="${TMP_DIR}/gitea-large-runner.env"
 DASHBOARD_ENV_EXPECTED="${TMP_DIR}/dashboard.env"
+PROGRAMS_ENV_EXPECTED="${TMP_DIR}/programs.env"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
 sops -d "${SECRETS_FILE}" > "${TMP_DEC}"
@@ -178,6 +193,8 @@ source "${OSS_RELEASE_ENV}"
 source "${CONTENT_RELEASE_ENV}"
 # shellcheck disable=SC1090
 source "${DASHBOARD_RELEASE_ENV}"
+# shellcheck disable=SC1090
+source "${PROGRAMS_RELEASE_ENV}"
 : "${MEMOS_IMAGE:?Missing MEMOS_IMAGE in ${MEMOS_RELEASE_ENV}}"
 : "${INSPIRATION_IMAGE:?Missing INSPIRATION_IMAGE in ${INSPIRATION_RELEASE_ENV}}"
 : "${IMAGIA_IMAGE:?Missing IMAGIA_IMAGE in ${IMAGIA_RELEASE_ENV}}"
@@ -185,6 +202,7 @@ source "${DASHBOARD_RELEASE_ENV}"
 : "${OSS_IMAGE:?Missing OSS_IMAGE in ${OSS_RELEASE_ENV}}"
 : "${CONTENT_IMAGE:?Missing CONTENT_IMAGE in ${CONTENT_RELEASE_ENV}}"
 : "${DASHBOARD_IMAGE:?Missing DASHBOARD_IMAGE in ${DASHBOARD_RELEASE_ENV}}"
+: "${PROGRAMS_IMAGE:?Missing PROGRAMS_IMAGE in ${PROGRAMS_RELEASE_ENV}}"
 require_pinned_image_ref "MEMOS_IMAGE" "${MEMOS_IMAGE}"
 require_pinned_image_ref "INSPIRATION_IMAGE" "${INSPIRATION_IMAGE}"
 require_pinned_image_ref "IMAGIA_IMAGE" "${IMAGIA_IMAGE}"
@@ -192,6 +210,13 @@ require_pinned_image_ref "BRAND_IMAGE" "${BRAND_IMAGE}"
 require_pinned_image_ref "OSS_IMAGE" "${OSS_IMAGE}"
 require_pinned_image_ref "CONTENT_IMAGE" "${CONTENT_IMAGE}"
 require_pinned_image_ref "DASHBOARD_IMAGE" "${DASHBOARD_IMAGE}"
+PROGRAMS_IMAGE_ACTIVATION_READY=1
+if [[ "${PROGRAMS_IMAGE}" =~ @sha256:0{64}$ || "${PROGRAMS_IMAGE}" =~ :v0[.]0[.]0-bootstrap@ ]]; then
+  PROGRAMS_IMAGE_ACTIVATION_READY=0
+  echo "[WARN] PROGRAMS_IMAGE is bootstrap; Programs files are expected, but service activation checks are skipped"
+else
+  require_pinned_image_ref "PROGRAMS_IMAGE" "${PROGRAMS_IMAGE}"
+fi
 MEMOS_IMAGE_DIGEST="$(image_digest "${MEMOS_IMAGE}")"
 INSPIRATION_IMAGE_DIGEST="$(image_digest "${INSPIRATION_IMAGE}")"
 IMAGIA_IMAGE_DIGEST="$(image_digest "${IMAGIA_IMAGE}")"
@@ -199,6 +224,7 @@ BRAND_IMAGE_DIGEST="$(image_digest "${BRAND_IMAGE}")"
 OSS_IMAGE_DIGEST="$(image_digest "${OSS_IMAGE}")"
 CONTENT_IMAGE_DIGEST="$(image_digest "${CONTENT_IMAGE}")"
 DASHBOARD_IMAGE_DIGEST="$(image_digest "${DASHBOARD_IMAGE}")"
+PROGRAMS_IMAGE_DIGEST="$(image_digest "${PROGRAMS_IMAGE}")"
 GARAGE_RPC_SECRET="$(yq -r '.apps.garage.rpc_secret' "${TMP_DEC}")"
 GARAGE_ADMIN_TOKEN="$(yq -r '.apps.garage.admin_token' "${TMP_DEC}")"
 GARAGE_METRICS_TOKEN="$(yq -r '.apps.garage.metrics_token' "${TMP_DEC}")"
@@ -366,6 +392,19 @@ if "{{" in result or "}}" in result:
 out.write_text(result)
 PYDASHCHECK
 
+python3 - "${PROGRAMS_ENV_TPL}" "${PROGRAMS_ENV_EXPECTED}" "${PROGRAMS_IMAGE}" <<'PYPROGRAMSCHECK'
+import sys
+from pathlib import Path
+
+template = Path(sys.argv[1]).read_text()
+out = Path(sys.argv[2])
+image_ref = sys.argv[3]
+result = template.replace("{{PROGRAMS_IMAGE}}", image_ref)
+if "{{" in result or "}}" in result:
+    raise SystemExit("programs env still contains placeholder")
+out.write_text(result)
+PYPROGRAMSCHECK
+
 echo "[INFO] Remote checks on ${SSH_HOST}"
 ssh "${SSH_HOST}" "test -d /root/runners/gitea-large-runner/data && echo '[OK] gitea large runner data dir exists'"
 ssh "${SSH_HOST}" "test -f /root/runners/gitea-large-runner/runner.env && echo '[OK] gitea large runner env exists'"
@@ -456,6 +495,17 @@ ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3012/api/health/live >/dev/null &&
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:dashboard\"].TCP[\"443\"].TCPForward == \"127.0.0.1:3012\" and .Services[\"svc:dashboard\"].TCP[\"443\"].TerminateTLS == \"host.tailnet.example\"' >/dev/null && echo '[OK] svc:dashboard tls-terminated-tcp -> 127.0.0.1:3012'"
 curl -m 12 -fsS https://host.tailnet.example/api/health/live >/dev/null && echo '[OK] dashboard HTTPS health via Tailscale'
 ssh "${SSH_HOST}" "podman inspect dashboard --format '{{range .Mounts}}{{println .Source \"->\" .Destination}}{{end}}' | grep -q '/root/apps/dashboard/appdata -> /appdata' && echo '[OK] dashboard appdata mounted'"
+if [[ "${PROGRAMS_IMAGE_ACTIVATION_READY}" -eq 1 ]]; then
+  ssh "${SSH_HOST}" "systemctl is-enabled programs.service >/dev/null && echo '[OK] programs.service enabled'"
+  ssh "${SSH_HOST}" "systemctl is-active programs.service >/dev/null && echo '[OK] programs.service active'"
+  ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^programs$' && echo '[OK] programs podman running' || { echo '[ERROR] programs not in podman'; exit 1; }"
+  ssh "${SSH_HOST}" "podman inspect programs --format '{{.ImageName}} {{.Image}}' 2>/dev/null | grep -q 'sha256:${PROGRAMS_IMAGE_DIGEST}' && echo '[OK] programs running image digest matches release.conf'"
+  ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3013/api/health | jq -e '.ok == true and .service == \"programs\"' >/dev/null && echo '[OK] programs local health 3013'"
+else
+  ssh "${SSH_HOST}" "if systemctl is-enabled programs.service >/dev/null 2>&1; then echo '[ERROR] programs.service enabled while PROGRAMS_IMAGE is bootstrap'; exit 1; else echo '[OK] programs.service not enabled while image is bootstrap'; fi"
+  ssh "${SSH_HOST}" "if systemctl is-active programs.service >/dev/null 2>&1; then echo '[ERROR] programs.service active while PROGRAMS_IMAGE is bootstrap'; exit 1; else echo '[OK] programs.service not active while image is bootstrap'; fi"
+fi
+ssh "${SSH_HOST}" "test -d /root/apps/programs/generated && echo '[OK] programs generated artifacts dir exists'"
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree | jq -e '([.children[].name] | (index(\"index.md\") != null) and (index(\"content\") != null) and (index(\"offers\") != null) and (index(\"justfile\") == null) and (index(\"requirements.txt\") == null) and (index(\"scripts\") == null) and (index(\"tests\") == null) and (index(\"contracts\") == null) and (index(\"schemas\") == null))' >/dev/null && echo '[OK] content local tree is filtered'"
 ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
 ssh "${SSH_HOST}" "/root/apps/content/scripts/content-publish-status.sh | jq -e '.ok == true and .published == true and .service_active == true and .local_tree_ok == true' >/dev/null && echo '[OK] content publish status JSON healthy'"
@@ -475,6 +525,9 @@ ssh "${SSH_HOST}" "systemctl is-enabled brand-restic-backup.timer >/dev/null && 
 ssh "${SSH_HOST}" "systemctl is-active brand-restic-backup.timer >/dev/null && echo '[OK] brand-restic-backup.timer active'"
 ssh "${SSH_HOST}" "systemctl is-enabled oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer enabled'"
 ssh "${SSH_HOST}" "systemctl is-active oss-restic-backup.timer >/dev/null && echo '[OK] oss-restic-backup.timer active'"
+ssh "${SSH_HOST}" "systemctl is-enabled dashboard-restic-backup.timer >/dev/null && echo '[OK] dashboard-restic-backup.timer enabled'"
+ssh "${SSH_HOST}" "systemctl is-active dashboard-restic-backup.timer >/dev/null && echo '[OK] dashboard-restic-backup.timer active'"
+ssh "${SSH_HOST}" "test -x /root/apps/restic/dashboard-restic-backup.sh && echo '[OK] dashboard restic backup script installed'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket info brand >/dev/null 2>&1 && echo '[OK] brand Garage bucket exists for asset backup via garage-restic'"
 ssh "${SSH_HOST}" "if command -v zpool >/dev/null 2>&1 && zpool list -H -o name 2>/dev/null | grep -q .; then echo '[WARN] ZFS pools detected; ZFS units may be required'; else echo '[OK] no ZFS pool detected'; fi"
 ssh "${SSH_HOST}" "if systemctl is-failed systemd-udev-settle.service >/dev/null 2>&1; then echo '[ERROR] systemd-udev-settle.service failed'; exit 1; else echo '[OK] systemd-udev-settle.service not failed'; fi"
@@ -532,6 +585,7 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/scripts/restic/imagia-restic-backup.sh|/root/apps/restic/imagia-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/brand-restic-backup.sh|/root/apps/restic/brand-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh|/root/apps/restic/oss-restic-backup.sh"
+  "${REPO_ROOT}/hosts/poppy/scripts/restic/dashboard-restic-backup.sh|/root/apps/restic/dashboard-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/scripts/restic/inspiration-restic-backup.sh|/root/apps/restic/inspiration-restic-backup.sh"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.service|/etc/systemd/system/imagia-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/imagia-restic-backup.timer|/etc/systemd/system/imagia-restic-backup.timer"
@@ -539,6 +593,8 @@ DRIFT_MAP=(
   "${REPO_ROOT}/hosts/poppy/systemd/brand-restic-backup.timer|/etc/systemd/system/brand-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service|/etc/systemd/system/oss-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.timer|/etc/systemd/system/oss-restic-backup.timer"
+  "${REPO_ROOT}/hosts/poppy/systemd/dashboard-restic-backup.service|/etc/systemd/system/dashboard-restic-backup.service"
+  "${REPO_ROOT}/hosts/poppy/systemd/dashboard-restic-backup.timer|/etc/systemd/system/dashboard-restic-backup.timer"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.service|/etc/systemd/system/inspiration-restic-backup.service"
   "${REPO_ROOT}/hosts/poppy/systemd/inspiration-restic-backup.timer|/etc/systemd/system/inspiration-restic-backup.timer"
   "${BRAND_COMPOSE}|/root/apps/brand/compose.yml"
@@ -556,6 +612,9 @@ DRIFT_MAP=(
   "${CONTENT_PUBLISH_STATUS_SCRIPT}|/root/apps/content/scripts/content-publish-status.sh"
   "${CONTENT_TRIGGER_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-trigger-publish.sh"
   "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
+  "${PROGRAMS_COMPOSE}|/root/apps/programs/compose.yml"
+  "${PROGRAMS_ENV_EXPECTED}|/root/apps/programs/.env"
+  "${PROGRAMS_SVC}|/etc/systemd/system/programs.service"
   "${DASHBOARD_COMPOSE}|/root/apps/dashboard/compose.yml"
   "${DASHBOARD_ENV_EXPECTED}|/root/apps/dashboard/.env"
   "${DASHBOARD_SVC}|/etc/systemd/system/dashboard.service"
