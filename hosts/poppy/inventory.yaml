@@ -226,6 +226,28 @@ apps:
         - "CONTENT_IMAGE is pinned in hosts/poppy/apps/content/release.conf and rendered into /root/apps/content/.env by apply-from-magnolia.sh."
         - "Port 3010 is occupied by oss, so content reserves 3011 for svc:content."
         - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
+    programs:
+      status: "planned-layout"
+      path: "/root/apps/programs"
+      compose_file: "/root/apps/programs/compose.yml"
+      env_file: "/root/apps/programs/.env"
+      service_unit: "programs.service"
+      release_conf: "hosts/poppy/apps/programs/release.conf"
+      containers:
+        - "programs"
+      exposed_ports:
+        - "3013:3006"
+      public_tailscale_service: "svc:programs"
+      public_url: "https://host.tailnet.example"
+      data_paths:
+        - "/root/apps/programs/generated"
+      storage_backend: "local-generated-artifacts"
+      notes:
+        - "Runtime definition lives in ~/code/infra under hosts/poppy/apps/programs."
+        - "Port 3012 is occupied by dashboard, so Programs reserves host port 3013 for svc:programs."
+        - "Generated PDF artifacts are persisted via GENERATED_ARTIFACTS_DIR=/data/generated mounted from /root/apps/programs/generated."
+        - "PROGRAMS_IMAGE is pinned in hosts/poppy/apps/programs/release.conf and rendered into /root/apps/programs/.env by apply-from-magnolia.sh."
+        - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
 restic:
   env_file: "/root/.config/restic/env"
   prune_scheduler:
