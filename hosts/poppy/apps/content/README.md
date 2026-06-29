@@ -88,7 +88,7 @@ The runtime must fail fast if:
 
 is missing. Empty-vault startup is reserved for explicit dev/test runs only by setting `CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=1`; production must keep the default refusal behavior.
 
-The currently pinned `j12z-content-os` image satisfies this contract as a transitional runtime because its entrypoint serves `KIWIFS_ROOT`, exposes port `3334`, and refuses missing `index.md` unless explicitly overridden. A future dedicated `content` image may replace it without changing the external mount contract.
+The currently pinned image is built from the `kiwifs` repository and satisfies this contract: its entrypoint serves `KIWIFS_ROOT`, exposes port `3334`, and refuses missing `index.md` unless explicitly overridden. The previous `j12z-content-os` image lineage is retained only as documented rollback context.
 
 ## Ports and Tailscale
 
@@ -117,7 +117,7 @@ The image reference must be immutable and pinned as tag + digest:
 CONTENT_IMAGE=<registry>/<owner>/<image>:<tag>@sha256:<digest>
 ```
 
-The current pinned image is the compatible `j12z-content-os` runtime image verified against the external checkout contract. It remains transitional: a future dedicated `content` image may replace it, but must preserve the same `/data/knowledge` and `/data/surreal` contract.
+The current pinned image is the compatible `kiwifs` runtime image verified against the external checkout contract. Any future image replacement must preserve the same `/data/knowledge` and `/data/surreal` contract.
 
 Operational note: commits touching `hosts/poppy/apps/*/release.conf` are picked up by `.gitea/workflows/poppy-auto-deploy-release.yml` and run the Poppy apply workflow. Changing this file is therefore a live-deploy action even when `content.service` remains disabled/inactive.
 
