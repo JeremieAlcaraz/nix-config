@@ -10,7 +10,7 @@ services:
     volumes:
       - ./appdata:/appdata
     healthcheck:
-      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:7575/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:7575/api/health/live').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))\""]
       interval: 20s
       timeout: 5s
       retries: 5
