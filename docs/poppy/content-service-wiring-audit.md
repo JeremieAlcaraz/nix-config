@@ -1,8 +1,13 @@
 # Production content service ownership and wiring audit
 
 Date: 2026-06-28
+Last updated: 2026-06-28
 
-Issue: `infra#420` — `[TASK] Audit and preserve production content service wiring`
+Related issues:
+
+- `infra#420` — `[TASK] Audit and preserve production content service wiring`
+- `infra#421` — `[TASK] Build and wire content production runtime from kiwifs without changing service contract`
+- `infra#423` — `[TASK] Archive deprecated content-platform workspaces under ~/code/_archive`
 
 ## Actual audit question
 
@@ -15,7 +20,9 @@ Can we clarify the repository ownership model and archive old content-platform w
 without breaking the existing production service at https://host.tailnet.example/?
 ```
 
-Target ownership model:
+## Current answer
+
+Yes. The production service is now aligned with the target ownership model:
 
 ```txt
 j12z-content = canonical Markdown content
@@ -23,35 +30,23 @@ kiwifs       = KiwiFS tool/runtime source: backend, UI, MCP, binary/image
 infra        = production deployment and runtime wiring
 ```
 
-This document records what production currently depends on, what is already aligned with the target model, what is still legacy/transitional, and what must happen before old repos/workspaces can be archived.
-
-## Executive summary
-
 Current state:
 
 ```txt
-content source of truth  = already j12z-content ✅
-production wiring        = already infra ✅
-production runtime image = still j12z-content-os ⚠️
+content source of truth  = j12z-content ✅
+production wiring        = infra ✅
+production runtime image = kiwifs ✅
+local old workspaces     = archived under ~/code/_archive ✅
 ```
-
-So the platform is only **partially consolidated**.
-
-What this means:
-
-- `j12z-content` is already the production content checkout.
-- `infra` already owns the production service definition, publish flow, checks, and Tailscale wiring.
-- `kiwifs` is now the clean development repo for the tool, but production does **not** yet run an image built from `kiwifs`.
-- `content-os` cannot be fully retired while `hosts/poppy/apps/content/release.conf` still points to a `j12z-content-os` image.
 
 ## Current production dependency chain
 
 ```txt
 infra release.conf
-  -> CONTENT_IMAGE=gitea.../j12z-content-os:main@sha256:...
+  -> CONTENT_IMAGE=gitea.../kiwifs:v0.20.1-content-runtime.10@sha256:...
   -> content.service / compose.yml
   -> container named content
-  -> KiwiFS runtime inside transitional j12z-content-os image
+  -> KiwiFS runtime built from the kiwifs repository
   -> /data/knowledge mounted from /root/apps/content/serve-root
   -> serve-root generated from j12z-content checkout
   -> svc:content / https://host.tailnet.example
@@ -71,8 +66,8 @@ content-publish.service
 This is the key split:
 
 ```txt
-content data is already j12z-content
-runtime executable/image is still j12z-content-os
+content data is j12z-content
+runtime executable/image is kiwifs
 production orchestration is infra
 ```
 
@@ -97,27 +92,23 @@ hosts/poppy/inventory.yaml
 .gitea/workflows/poppy-auto-deploy-release.yml
 ```
 
-This part is already aligned with the target model: prod wiring belongs in `infra`.
-
-## Runtime image still points to legacy naming
+## Current runtime image
 
 Current pinned image in `hosts/poppy/apps/content/release.conf`:
 
 ```txt
-CONTENT_IMAGE=host.tailnet.example/jeremiealcaraz/j12z-content-os:main@sha256:6ec433621f11b5180d82b0a910632190aebf6349b7c09279e53a654450ac0207
+CONTENT_IMAGE=host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb
 ```
 
-This is the main blocker to fully archiving the old `content-os` / `j12z-content-os` world.
+Rollback image retained in `release.conf` comments:
 
-Important consequences:
+```txt
+host.tailnet.example/jeremiealcaraz/j12z-content-os:main@sha256:6ec433621f11b5180d82b0a910632190aebf6349b7c09279e53a654450ac0207
+```
 
-- Do not delete or disable the old image lineage yet.
-- Do not remove historical `j12z-content-os` repo/image references until a replacement runtime image exists.
-- Do not edit `release.conf` casually: it is watched by deploy automation and is a live deployment lever.
+The old `j12z-content-os` image lineage is no longer the active production runtime, but it should not be purged casually because it remains the documented rollback reference.
 
-## Production service contract to preserve
-
-Any replacement runtime built from `~/code/kiwifs` must preserve the current external contract.
+## Production service contract preserved
 
 Container/service:
 
@@ -136,7 +127,7 @@ KIWIFS_ROOT=/data/knowledge
 KIWIFS_HOST=0.0.0.0
 KIWIFS_PORT=3334
 KIWIFS_SEARCH=sqlite
-CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0  # or replacement equivalent fail-fast behavior
+CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0
 ```
 
 Mount contract:
@@ -157,93 +148,54 @@ content-trigger-publish.sh     # agent/UI publish trigger
 content-publish-status.sh      # status JSON
 ```
 
-## Current live smoke checks
+## Local archive state
 
-This audit performed read-only checks against production:
-
-```bash
-curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree
-curl -m 12 -fsS 'https://host.tailnet.example/api/kiwi/file?path=index.md'
-```
-
-Observed:
-
-- the public API responds;
-- `index.md` is readable;
-- production currently exposes the expected editorial tree.
-
-These checks prove the current service is alive before cleanup work, but they are not the main purpose of the audit.
-
-## What is safe to clean now
-
-Safe now:
+Deprecated local workspaces were moved out of active `~/code/` into the shared archive directory:
 
 ```txt
-- stop creating new planning/issues in content-os
-- keep content-os as historical archive only
-- keep j12z-content-ui as abandoned/historical only
-- keep j12z-content-infra as historical/runtime experiment only
+~/code/_archive/content-os
+~/code/_archive/j12z-content-ui
+~/code/_archive/j12z-content-infra
+```
+
+Active workspaces are:
+
+```txt
+~/code/j12z-content
+~/code/kiwifs
+~/code/infra
+```
+
+This was local filesystem archival only. It did not delete or archive remote Gitea repositories or registry images.
+
+## What is safe now
+
+Safe:
+
+```txt
 - continue content work in j12z-content
-- continue KiwiFS tool work in kiwifs
+- continue KiwiFS tool/runtime work in kiwifs
 - continue production wiring work in infra
+- read historical context from ~/code/_archive/* when needed
+- keep old Gitea repos/images as historical rollback/context for now
 ```
 
-Potentially safe local-only cleanup, after one final human confirmation:
+## What is still not safe to do casually
+
+Not safe without a new explicit issue:
 
 ```txt
-~/code/content-os           -> ~/code/_archive-content-os
-~/code/j12z-content-ui      -> ~/code/_archive-j12z-content-ui
-~/code/j12z-content-infra   -> ~/code/_archive-j12z-content-infra
+- deleting old local archive directories
+- deleting/retiring the j12z-content-os Gitea repo
+- deleting registry images, especially the rollback digest
+- changing release.conf outside a deployment task
+- removing serve-root filtering
+- changing svc:content or port 3011
 ```
-
-But this is local filesystem cleanup only. It must not imply deleting Gitea repos or container images.
-
-## What is not safe to clean yet
-
-Not safe yet:
-
-```txt
-- deleting/retiring the j12z-content-os Gitea repo if image/build history is still needed
-- deleting old container images referenced by release.conf
-- changing release.conf to a kiwifs image before a compatibility test
-- removing serve-root filtering before an equivalent replacement exists
-- changing svc:content or port 3011 casually
-```
-
-## Required migration before fully retiring content-os
-
-To fully complete the cleanup, create and complete a dedicated production migration task:
-
-```txt
-[TASK] Build and wire content production runtime from kiwifs without changing service contract
-```
-
-That task must:
-
-1. Build/publish an immutable image from `~/code/kiwifs`.
-2. Verify it supports the existing runtime contract:
-
-   ```txt
-   KIWIFS_ROOT=/data/knowledge
-   KIWIFS_HOST=0.0.0.0
-   KIWIFS_PORT=3334
-   read-only /data/knowledge with writable /data/knowledge/.kiwi
-   fail-fast when index.md is missing
-   ```
-
-3. Test it locally or in staging with the existing `serve-root` layout.
-4. Update `hosts/poppy/apps/content/release.conf` only after validation.
-5. Preserve rollback to the current digest:
-
-   ```txt
-   host.tailnet.example/jeremiealcaraz/j12z-content-os:main@sha256:6ec433621f11b5180d82b0a910632190aebf6349b7c09279e53a654450ac0207
-   ```
-
-6. Run existing `scripts/poppy/check.sh` content checks after deployment.
 
 ## Existing guardrails
 
-`scripts/poppy/check.sh` already contains useful content service checks:
+`scripts/poppy/check.sh` verifies the content service contract, including:
 
 ```txt
 content.service enabled/active
@@ -262,44 +214,28 @@ HTTPS tree is filtered via Tailscale
 HTTPS index.md is readable via Tailscale
 ```
 
-These are the regression guardrails for any future production migration.
+These checks passed after the `kiwifs` runtime migration and after local workspace archival.
 
 ## Recommended next steps
 
-Recommended order:
+No immediate production cleanup is required.
 
-1. **Create the production runtime replacement issue** in `infra`:
+Future optional tasks:
 
-   ```txt
-   [TASK] Build and wire content production runtime from kiwifs without changing service contract
-   ```
-
-2. **Optionally archive local workspaces** by renaming them locally, not deleting repos/images:
-
-   ```txt
-   ~/code/content-os -> ~/code/_archive-content-os
-   ~/code/j12z-content-ui -> ~/code/_archive-j12z-content-ui
-   ~/code/j12z-content-infra -> ~/code/_archive-j12z-content-infra
-   ```
-
-3. After the `kiwifs` runtime image is live and rollback is documented, mark old Gitea repos/images as archived/deprecated.
-
-4. Only then consider deletion or deeper cleanup.
+1. Let the `kiwifs` runtime image run for a while before considering deeper cleanup.
+2. Later, create a dedicated issue to decide whether old Gitea repos should be marked archived.
+3. Later, create a dedicated issue to decide registry retention/purge policy.
+4. Return to lower-priority KiwiFS UX/content workflow tasks.
 
 ## Bottom line
 
-The repo model is clear now:
+The content platform repo model is now operationally clear:
 
 ```txt
 j12z-content = content
 kiwifs       = tool/runtime source
 infra        = production wiring
+_archive     = local historical context only
 ```
 
-But production still has one legacy dependency:
-
-```txt
-release.conf -> j12z-content-os image
-```
-
-So the cleanup is not complete until that runtime image is replaced by a `kiwifs`-owned image with the same service contract.
+Production currently serves content via a `kiwifs` image while reading canonical Markdown content published from `j12z-content`.
