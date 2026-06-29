@@ -8,6 +8,7 @@ HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 AGENTS_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
+GITEA_WORKSPACE_HOST_ALIAS="${HYACINTH_GITEA_WORKSPACE_HOST_ALIAS:host.tailnet.example}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 
 log() { printf '[hyacinth-check] %s\n' "$*"; }
@@ -36,7 +37,14 @@ pct_sh "set -e
 "
 
 log "checking user project workspaces root"
-pct_sh "test -d '$WORKSPACES_DIR' && [ \"\$(stat -c %a '$WORKSPACES_DIR')\" = '755' ]"
+pct_sh "test -d '$WORKSPACES_DIR' && [ \"\$(stat -c '%U:%G %a' '$WORKSPACES_DIR')\" = 'root:root 755' ]"
+
+log "checking workspace Gitea account access"
+pct_sh "set -e
+  test -f /root/.ssh/hyacinth-hermes-workspaces-ed25519
+  grep -q 'BEGIN hyacinth workspaces git access' /root/.ssh/config
+  ssh -o BatchMode=yes -T 'gitea@$GITEA_WORKSPACE_HOST_ALIAS' 2>&1 | grep -q 'successfully authenticated'
+"
 
 log "checking agents Git remote access"
 pct_sh "set -e

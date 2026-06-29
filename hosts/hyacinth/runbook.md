@@ -25,12 +25,13 @@ The apply flow:
 6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
 7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
 8. ensures `/root/c/workspaces` exists for user-owned project checkouts;
-9. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
-10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-11. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-12. ensures the Python venv exists and can import Hermes;
-13. stops any unmanaged `hermes_cli.main gateway run` process;
-14. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
+9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
+10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
+11. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+12. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+13. ensures the Python venv exists and can import Hermes;
+14. stops any unmanaged `hermes_cli.main gateway run` process;
+15. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
 
 ## Sync runtime and source
 
@@ -50,6 +51,27 @@ just hyacinth-agents-git-access
 ```
 
 This creates `/root/.ssh/hyacinth-hermes-agents-ed25519` on the CT if absent, adds the public key as a write deploy key on `jeremiealcaraz/agents`, pins the Gitea host key in `/root/.ssh/known_hosts`, and verifies `git fetch --dry-run origin`.
+
+Configure or refresh account-level Gitea SSH access for user project workspaces:
+
+```bash
+just hyacinth-workspaces-git-access
+```
+
+This creates `/root/.ssh/hyacinth-hermes-workspaces-ed25519` on the CT if absent, registers its public key as a Gitea account SSH key, and writes an SSH host alias:
+
+```txt
+host.tailnet.example
+```
+
+Use that alias when cloning user repos under `/root/c/workspaces`, for example:
+
+```bash
+cd /root/c/workspaces
+git clone gitea@host.tailnet.example:jeremiealcaraz/my-repo.git
+```
+
+The workspace key is broad user-repo access by design. Revoke it from Gitea user SSH keys and remove `/root/.ssh/hyacinth-hermes-workspaces-ed25519*` from the CT if the runner should no longer access user project repos.
 
 ## Current Git-native skills layout
 

@@ -40,8 +40,12 @@ hosts/hyacinth/scripts/configure-agents-git-access.sh
 log "ensuring user project workspaces root"
 pct_sh "set -e
   mkdir -p '$WORKSPACES_DIR'
+  chown root:root '$WORKSPACES_DIR'
   chmod 0755 '$WORKSPACES_DIR'
 "
+
+log "configuring workspace Gitea access from hyacinth"
+hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 
 if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
   log "installing Plannotator CLI"

@@ -65,6 +65,25 @@ This keeps `/root/c` readable as the code area while preserving clear boundaries
 
 Future Plannotator annotation-root restrictions should allow this workspace root, not all of `/root/c`, so project files are convenient to annotate without exposing Hermes runtime secrets or infra checkouts.
 
+Workspace Git access uses a separate hyacinth-owned account SSH key:
+
+```txt
+/root/.ssh/hyacinth-hermes-workspaces-ed25519
+```
+
+The public key is registered as a Gitea account SSH key for broad user-repo access. It is intentionally distinct from the repo-scoped `/root/c/agents` deploy key. Use the SSH host alias below for workspace clones so Git selects the workspace key instead of the agents deploy key:
+
+```txt
+host.tailnet.example
+```
+
+Example:
+
+```bash
+cd /root/c/workspaces
+git clone gitea@host.tailnet.example:jeremiealcaraz/my-repo.git
+```
+
 ## Commands
 
 ```bash
@@ -93,6 +112,9 @@ just hyacinth-plannotator-wrapper-install
 
 # Configure/refresh Gitea SSH access for /root/c/agents on hyacinth
 just hyacinth-agents-git-access
+
+# Configure/refresh account-level Gitea SSH access for /root/c/workspaces
+just hyacinth-workspaces-git-access
 
 # Preview live runtime backup sources without creating a Restic snapshot
 just hyacinth-backup-dry-run
