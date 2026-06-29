@@ -63,7 +63,12 @@ log "checking Plannotator CLI"
 pct_sh "command -v plannotator >/dev/null && plannotator --help | grep -q 'plannotator annotate' && test -f /usr/local/share/plannotator/build-info"
 
 log "checking Plannotator Hermes wrapper"
-pct_sh "command -v hermes-plannotator-annotate >/dev/null && hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'"
+pct_sh "set -e
+  command -v flock >/dev/null
+  command -v hermes-plannotator-annotate >/dev/null
+  hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'
+  hermes-plannotator-annotate --help | grep -q 'one active remote session at a time'
+"
 
 log "checking recent service logs are readable"
 pct_sh "journalctl -u ${SERVICE_NAME} -n 5 --no-pager >/dev/null"

@@ -15,6 +15,7 @@ Starts a Plannotator annotation session for Hermes/Telegram usage.
 Behavior:
   - prints the stable Tailscale URL on stderr for the agent to share;
   - runs Plannotator in remote mode on port 19432;
+  - allows one active remote session at a time via a non-blocking flock;
   - waits for Approve / Send Annotations / Close;
   - emits one JSON object on stdout with the stable URL included.
 
@@ -56,6 +57,10 @@ if ! command -v "$PLANNOTATOR_BIN" >/dev/null 2>&1; then
   fail_json "plannotator command not found: $PLANNOTATOR_BIN"
 fi
 
+if ! command -v flock >/dev/null 2>&1; then
+  fail_json "flock command not found; cannot enforce single Plannotator session lock"
+fi
+
 case "$TARGET" in
   http://*|https://*) ;;
   *)
@@ -68,6 +73,7 @@ esac
 mkdir -p "$(dirname "$LOCK_FILE")"
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
+  echo "[hermes-plannotator] Refusing to start: another Plannotator session is already running (lock: $LOCK_FILE)" >&2
   fail_json "another Plannotator session is already running"
 fi
 

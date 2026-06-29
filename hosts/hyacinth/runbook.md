@@ -134,6 +134,22 @@ https://host.tailnet.example/
 
 The wrapper keeps stdout reserved for a single final JSON object and prints progress/URL information to stderr.
 
+### Remote session locking
+
+The wrapper enforces the MVP invariant of one active Plannotator remote session at a time using a non-blocking `flock` on:
+
+```txt
+${HERMES_PLANNOTATOR_LOCK:-/tmp/hermes-plannotator.lock}
+```
+
+If another annotation session is already active, a concurrent invocation refuses immediately and emits a JSON error on stdout:
+
+```json
+{"url":"https://host.tailnet.example/","decision":"error","error":"another Plannotator session is already running"}
+```
+
+It also prints a human-readable refusal line to stderr with the lock path. This is intentional: until callback URLs carry per-session routing, waiting in a queue would make Telegram UX ambiguous and risk stale feedback.
+
 ## Check
 
 ```bash
