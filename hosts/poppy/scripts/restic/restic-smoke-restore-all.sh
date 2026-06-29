@@ -27,6 +27,7 @@ SNAP_MEMOS=""
 SNAP_INSPIRATION=""
 SNAP_IMAGIA=""
 SNAP_BRAND=""
+SNAP_DASHBOARD=""
 SNAP_OSS=""
 SNAP_TWENTY=""
 
@@ -140,7 +141,26 @@ else
   log "[WARN] brand.service not installed; skipping Brand smoke until cutover"
 fi
 
-# 7) OSS Observatory (PocketBase local data)
+# 7) Dashboard (Homarr appdata: SQLite, Redis persistence, uploads/imports)
+ensure_active dashboard.service
+DASHBOARD_SOURCE=/root/apps/dashboard/appdata bash /root/apps/restic/dashboard-restic-backup.sh >/tmp/smoke-dashboard-backup.log 2>&1 || fail "dashboard backup failed"
+SNAP_DASHBOARD="$(latest_snap rclone:gdrive_capsule:dashboard)"; [[ -n "${SNAP_DASHBOARD}" ]] || fail "dashboard snapshot missing"
+DASHBOARD_CANARY="/root/apps/dashboard/appdata/.restore-canary-dashboard-$(date +%s).txt"
+echo "canary-dashboard" > "${DASHBOARD_CANARY}"
+DASHBOARD_TMP="/tmp/smoke-restore-dashboard-$(date +%s)"; mkdir -p "${DASHBOARD_TMP}"
+restic restore "${SNAP_DASHBOARD}" --repo rclone:gdrive_capsule:dashboard --target "${DASHBOARD_TMP}" >/tmp/smoke-dashboard-restore.log 2>&1 || fail "dashboard restore command failed"
+DASHBOARD_SRC="$(find "${DASHBOARD_TMP}" -type d -path '*/root/apps/dashboard/appdata' | head -n1 || true)"
+[[ -n "${DASHBOARD_SRC}" ]] || fail "dashboard appdata restore path not found"
+systemctl stop dashboard.service
+if command -v rsync >/dev/null 2>&1; then rsync -a --delete "${DASHBOARD_SRC}/" /root/apps/dashboard/appdata/; else find /root/apps/dashboard/appdata -mindepth 1 -delete; cp -a "${DASHBOARD_SRC}/." /root/apps/dashboard/appdata/; fi
+systemctl start dashboard.service
+sleep 8
+systemctl is-active dashboard.service >/dev/null || fail "dashboard failed to restart"
+[[ ! -f "${DASHBOARD_CANARY}" ]] || fail "dashboard canary still present"
+rm -rf "${DASHBOARD_TMP}"
+pass "dashboard appdata restore OK (snapshot ${SNAP_DASHBOARD})"
+
+# 8) OSS Observatory (PocketBase local data)
 ensure_active oss.service
 OSS_SOURCE=/root/apps/oss/data bash /root/apps/restic/oss-restic-backup.sh >/tmp/smoke-oss-backup.log 2>&1 || fail "oss backup failed"
 SNAP_OSS="$(latest_snap rclone:gdrive_capsule:oss)"; [[ -n "${SNAP_OSS}" ]] || fail "oss snapshot missing"
@@ -159,7 +179,7 @@ systemctl is-active oss.service >/dev/null || fail "oss failed to restart"
 rm -rf "${OSS_TMP}"
 pass "oss restore OK (snapshot ${SNAP_OSS})"
 
-# 8) Twenty (DB + server volumes)
+# 9) Twenty (DB + server volumes)
 ensure_active twenty.service
 DB_PATH="$(podman volume inspect twenty_twenty-db-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
 SRV_PATH="$(podman volume inspect twenty_twenty-server-data --format '{{.Mountpoint}}' 2>/dev/null || true)"
@@ -186,7 +206,7 @@ systemctl is-active twenty.service >/dev/null || fail "twenty failed to restart"
 rm -rf "${T_TMP}"
 pass "twenty restore OK (snapshot ${SNAP_TWENTY})"
 
-for s in garage memos inspiration imagia twenty oss; do
+for s in garage memos inspiration imagia twenty dashboard oss; do
   systemctl is-active "${s}.service" >/dev/null || fail "${s}.service not active at end"
 done
 if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then
@@ -207,11 +227,12 @@ Date: $(date -Iseconds)
 - inspiration: ${SNAP_INSPIRATION}
 - imagia: ${SNAP_IMAGIA}
 - brand: ${SNAP_BRAND:-skipped}
+- dashboard: ${SNAP_DASHBOARD}
 - oss: ${SNAP_OSS}
 - twenty: ${SNAP_TWENTY}
 
 ## Services final state
-$(for s in garage memos inspiration imagia twenty oss; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
+$(for s in garage memos inspiration imagia twenty dashboard oss; do echo "- ${s}: $(systemctl is-active ${s}.service)"; done)
 $(if systemctl list-unit-files brand.service --no-legend 2>/dev/null | grep -q '^brand.service'; then echo "- brand: $(systemctl is-active brand.service)"; else echo "- brand: skipped (service not installed)"; fi)
 EOF
 

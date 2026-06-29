@@ -16,6 +16,7 @@ declare -A APPS=(
   # current local data path, but restore targets the future canonical runtime.
   [imagia]="rclone:gdrive_capsule:imagia|/root/apps/imagia/.local|/root/apps/imagia/.local"
   [brand]="rclone:gdrive_capsule:brand|/root/apps/brand|/root/apps/brand"
+  [dashboard]="rclone:gdrive_capsule:dashboard|/root/apps/dashboard/appdata|/root/apps/dashboard/appdata"
   [oss]="rclone:gdrive_capsule:oss|/root/apps/oss/data|/root/apps/oss/data"
 )
 
@@ -25,6 +26,7 @@ declare -A SERVICE=(
   [twenty]="twenty.service"
   [imagia]="imagia.service"
   [brand]="brand.service"
+  [dashboard]="dashboard.service"
   [oss]="oss.service"
 )
 
@@ -34,7 +36,7 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "${LOG}"; }
 # ── Step 1: pick app ──────────────────────────────────────
 APP="${1:-}"
 if [[ -z "${APP}" ]]; then
-  APP="$(printf '%s\n' memos inspiration twenty imagia brand oss | gum choose --header "Which app to restore?")"
+  APP="$(printf '%s\n' memos inspiration twenty imagia brand dashboard oss | gum choose --header "Which app to restore?")"
 fi
 [[ -z "${APP}" ]] && echo "Cancelled." && exit 0
 if [[ -z "${APPS[$APP]:-}" ]]; then

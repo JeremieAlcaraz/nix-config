@@ -48,7 +48,7 @@ infra release.conf
   -> container named content
   -> KiwiFS runtime built from the kiwifs repository
   -> /data/knowledge mounted from /root/apps/content/serve-root
-  -> serve-root generated from j12z-content checkout
+  -> serve-root generated from j12z-content checkout using .kiwiignore policy
   -> svc:content / https://host.tailnet.example
 ```
 
@@ -60,6 +60,7 @@ content-publish.service
   -> CONTENT_REPO_URL=https://host.tailnet.example/jeremiealcaraz/j12z-content.git
   -> /root/apps/content/knowledge
   -> just validate
+  -> j12z-content/.kiwiignore filtering policy
   -> /root/apps/content/serve-root
 ```
 
@@ -142,7 +143,7 @@ Publish contract:
 
 ```txt
 /root/apps/content/knowledge   # full j12z-content checkout
-/root/apps/content/serve-root  # generated runtime-served tree
+/root/apps/content/serve-root  # generated runtime-served tree derived from j12z-content/.kiwiignore
 content-publish.service        # pulls/validates/publishes content
 content-trigger-publish.sh     # agent/UI publish trigger
 content-publish-status.sh      # status JSON
@@ -189,7 +190,7 @@ Not safe without a new explicit issue:
 - deleting/retiring the j12z-content-os Gitea repo
 - deleting registry images, especially the rollback digest
 - changing release.conf outside a deployment task
-- removing serve-root filtering
+- removing serve-root filtering or bypassing the .kiwiignore-derived publish policy
 - changing svc:content or port 3011
 ```
 
@@ -203,7 +204,7 @@ content podman container running
 running image digest matches release.conf
 full Git checkout exists
 filtered serve-root exists
-technical paths absent from serve-root
+.kiwiignore-filtered technical/generated paths absent from serve-root
 editorial paths present in serve-root
 container serves filtered root
 local tree on 127.0.0.1:3011 is filtered

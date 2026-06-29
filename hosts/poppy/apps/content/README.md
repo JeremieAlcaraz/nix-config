@@ -35,22 +35,16 @@ The full canonical checkout remains outside the container mount at:
 /root/apps/content/knowledge
 ```
 
-It is used by `content-publish.service` for Git pull, validation, and export commands. The filtered `serve-root/` is regenerated after validation and only includes editorial paths intended for the browsing UI:
+It is used by `content-publish.service` for Git pull, validation, and export commands. The filtered `serve-root/` is regenerated after validation from the checkout's `.kiwiignore` policy.
+
+The intended model is:
 
 ```txt
-index.md
-audiences/
-brand/
-campaigns/
-content/
-events/
-offers/
-pages/
-templates/
-topics/
+j12z-content/.kiwiignore  # filtering policy source of truth
+serve-root/               # generated production runtime tree
 ```
 
-Technical repo paths such as `justfile`, `requirements.txt`, `scripts/`, `tests/`, `contracts/`, and `schemas/` remain in `knowledge/` but are not exposed in KiwiFS.
+Technical/generated repo paths such as `exports/`, `scripts/`, `tests/`, `contracts/`, `schemas/`, `requirements.txt`, and `justfile` remain in `knowledge/` but are not exposed in KiwiFS. Editorial paths such as `index.md`, `README.md`, `SCHEMA.md`, `audiences/`, `brand/`, `campaigns/`, `content/`, `decisions/`, `events/`, `offers/`, `pages/`, `templates/`, and `topics/` are copied into `serve-root/`.
 
 ## Runtime contract
 
@@ -144,7 +138,7 @@ ensure /root/apps/content/knowledge, /root/apps/content/serve-root, and /root/ap
 clone / update j12z-content in /root/apps/content/knowledge
 refuse dirty checkouts
 run just validate
-rebuild /root/apps/content/serve-root with only editorial paths
+rebuild /root/apps/content/serve-root from the checkout .kiwiignore filtering policy
 optionally restart content.service when CONTENT_RESTART_SERVICE=1
 ```
 

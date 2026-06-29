@@ -13,6 +13,7 @@ REPOS=(
   "rclone:gdrive_capsule:inspiration"
   "rclone:gdrive_capsule:imagia"
   "rclone:gdrive_capsule:brand"
+  "rclone:gdrive_capsule:dashboard"
   "rclone:gdrive_capsule:oss"
 )
 
