@@ -7,6 +7,7 @@ SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 AGENTS_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
+WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 
 log() { printf '[hyacinth-check] %s\n' "$*"; }
@@ -33,6 +34,9 @@ pct_sh "set -e
   test -f '$AGENTS_DIR/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md'
   test -f '$AGENTS_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md'
 "
+
+log "checking user project workspaces root"
+pct_sh "test -d '$WORKSPACES_DIR' && [ \"\$(stat -c %a '$WORKSPACES_DIR')\" = '755' ]"
 
 log "checking agents Git remote access"
 pct_sh "set -e

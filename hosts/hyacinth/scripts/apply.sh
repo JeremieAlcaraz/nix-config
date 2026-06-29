@@ -8,6 +8,7 @@ UNIT_SRC="hosts/hyacinth/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
+WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 INSTALL_EXTRAS="${HYACINTH_INSTALL_EXTRAS:-all}"
 
@@ -35,6 +36,12 @@ hosts/hyacinth/scripts/ensure-agents-checkout.sh
 
 log "configuring agents Git access from hyacinth"
 hosts/hyacinth/scripts/configure-agents-git-access.sh
+
+log "ensuring user project workspaces root"
+pct_sh "set -e
+  mkdir -p '$WORKSPACES_DIR'
+  chmod 0755 '$WORKSPACES_DIR'
+"
 
 if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
   log "installing Plannotator CLI"

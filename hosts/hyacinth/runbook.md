@@ -24,12 +24,13 @@ The apply flow:
 5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
 6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
 7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
-8. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
-9. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-10. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
-11. ensures the Python venv exists and can import Hermes;
-12. stops any unmanaged `hermes_cli.main gateway run` process;
-13. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
+8. ensures `/root/c/workspaces` exists for user-owned project checkouts;
+9. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
+10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+11. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+12. ensures the Python venv exists and can import Hermes;
+13. stops any unmanaged `hermes_cli.main gateway run` process;
+14. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
 
 ## Sync runtime and source
 
@@ -59,6 +60,7 @@ This creates `/root/.ssh/hyacinth-hermes-agents-ed25519` on the CT if absent, ad
 | `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
 | `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes-runtime/skills`. |
 | `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
+| `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; future Plannotator root allowlists should include this root instead of all `/root/c`. |
 
 Effective service settings:
 

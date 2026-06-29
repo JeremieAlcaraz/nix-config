@@ -49,6 +49,22 @@ hosts/hyacinth/hermes-clover-provider.json
 
 The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`. Gitea access for that checkout uses a repo-scoped deploy key stored only on the CT.
 
+User-owned project checkouts that Hermes should work on belong under:
+
+```txt
+/root/c/workspaces
+```
+
+This keeps `/root/c` readable as the code area while preserving clear boundaries:
+
+```txt
+/root/c/hermes-agent   # deployed Hermes source; infra-owned, not a user workspace
+/root/c/agents         # versioned skills/agents checkout; infra-owned, not a user workspace by default
+/root/c/workspaces     # user Gitea project checkouts; intended for frequent Hermes/Plannotator work
+```
+
+Future Plannotator annotation-root restrictions should allow this workspace root, not all of `/root/c`, so project files are convenient to annotate without exposing Hermes runtime secrets or infra checkouts.
+
 ## Commands
 
 ```bash
