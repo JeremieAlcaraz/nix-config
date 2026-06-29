@@ -133,6 +133,12 @@
       "host": "root@hyacinth",
       "port": 19432,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "dashboard",
+      "host": "poppy",
+      "port": 3012,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
