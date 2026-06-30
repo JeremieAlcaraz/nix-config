@@ -660,8 +660,14 @@ let
 
     ${pkgs.coreutils}/bin/sha256sum "''${BACKUP_ARCHIVE}" > "''${BACKUP_HASH}"
 
+    # L'archive contient maintenant tout le répertoire de staging. Le supprimer
+    # avant l'upload évite de garder simultanément ~2x la taille du backup sur
+    # le petit disque root de dandelion, et limite les dégâts si rclone timeout.
+    ${pkgs.coreutils}/bin/rm -rf "''${BACKUP_NESTED_DIR}"
+
     ARCHIVE_SIZE=$(${pkgs.coreutils}/bin/ls -lh "''${BACKUP_ARCHIVE}" | ${pkgs.gawk}/bin/awk '{print $5}')
     log "✓ Archive créée (''${ARCHIVE_SIZE})"
+    log "✓ Répertoire temporaire supprimé avant upload"
 
     # ----------------------------------------------------------------
     # ÉTAPE 13 : Upload vers Google Drive
@@ -847,7 +853,7 @@ EOF
         User = "root";
         StandardOutput = "append:${cfg.logFile}";
         StandardError = "append:${cfg.logFile}";
-        TimeoutStartSec = 1800; # 30 minutes max
+        TimeoutStartSec = 7200; # 2 heures max: les backups Gitea dépassent 30 min quand les packages grossissent
         Nice = 10;
         IOSchedulingClass = "best-effort";
         IOSchedulingPriority = 7;
