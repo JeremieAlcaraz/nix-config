@@ -1,7 +1,7 @@
 services:
-  programs:
-    image: ${PROGRAMS_IMAGE:?Set PROGRAMS_IMAGE in .env}
-    container_name: programs
+  documents:
+    image: ${DOCUMENTS_IMAGE:?Set DOCUMENTS_IMAGE in .env}
+    container_name: documents
     restart: unless-stopped
     ports:
       - "3013:3006"
