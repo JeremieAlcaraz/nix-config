@@ -1,0 +1,16 @@
+[Unit]
+Description=Documents Generator (podman-compose)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/root/apps/documents
+ExecStart=/usr/bin/bash -lc '/usr/local/bin/podman-compose -f /root/apps/documents/compose.yml --env-file /root/apps/documents/.env pull && /usr/local/bin/podman-compose -f /root/apps/documents/compose.yml --env-file /root/apps/documents/.env up -d --force-recreate'
+ExecStop=/usr/local/bin/podman-compose -f /root/apps/documents/compose.yml --env-file /root/apps/documents/.env down
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

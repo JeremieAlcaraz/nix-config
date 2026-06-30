@@ -11,7 +11,7 @@ poppy (PBS Debian)
 ├── brand (podman-compose)          :3009
 ├── oss (podman-compose)            :3010
 ├── content (podman-compose)        :3011
-├── programs (podman-compose)       :3013
+├── documents (podman-compose)       :3013
 ├── twenty (podman-compose)         :3000
 └── mimifit-signed-url-resolver     :8787
 ```
@@ -45,7 +45,7 @@ poppy (PBS Debian)
 | brand | https://host.tailnet.example | 3009 | Garage S3 + PocketBase | 03h15 |
 | oss | https://host.tailnet.example | 3010 | local PocketBase data | à définir |
 | content | https://host.tailnet.example | 3011 | Git-backed j12z-content checkout | à définir |
-| programs | https://host.tailnet.example | 3013 | local generated PDF artifacts | à définir |
+| documents | https://host.tailnet.example | 3013 | local generated PDF artifacts | à définir |
 | twenty | https://host.tailnet.example | 3000 | Garage S3 | 03h00 |
 | mimifit-signed-url-resolver | (Tailscale service privé) | 8787 | Garage S3 presign GET/PUT | n/a |
 
@@ -86,16 +86,16 @@ The `content` app is planned under `/root/apps/content` and versioned in `hosts/
 - Status: service files are versioned/staged, but live Poppy apply and Tailscale serve wiring remain explicitly scoped future work.
 
 
-### Programs service layout
+### Documents service layout
 
-The `programs` app is planned under `/root/apps/programs` and versioned in `hosts/poppy/apps/programs/`.
+The `documents` app is planned under `/root/apps/documents` and versioned in `hosts/poppy/apps/documents/`.
 
 - Public URL: `https://host.tailnet.example`
-- Tailscale service: `svc:programs -> poppy:3013`
-- Runtime image handoff: `hosts/poppy/apps/programs/release.conf` provides pinned `PROGRAMS_IMAGE`
-- Runtime storage: `/root/apps/programs/generated -> /data/generated` for generated PDFs, covers, and metadata
+- Tailscale service: `svc:documents -> poppy:3013`
+- Runtime image handoff: `hosts/poppy/apps/documents/release.conf` provides pinned `DOCUMENTS_IMAGE`
+- Runtime storage: `/root/apps/documents/generated -> /data/generated` for generated PDFs, covers, and metadata
 - App environment: `GENERATED_ARTIFACTS_DIR=/data/generated`
-- Port note: `3012` is already used by dashboard, so Programs reserves `3013`.
+- Port note: `3012` is already used by dashboard, so Documents reserves `3013`.
 - Status: runtime files are versioned/staged; live Poppy apply/check wiring and Tailscale serve activation remain scoped to follow-up issues.
 
 ## Vérifications minimales

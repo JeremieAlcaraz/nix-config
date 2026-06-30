@@ -142,7 +142,7 @@
       "mode": "tls-terminated-tcp"
     },
     {
-      "name": "programs",
+      "name": "documents",
       "host": "poppy",
       "port": 3013,
       "autoApproveTag": "tag:newmachine"

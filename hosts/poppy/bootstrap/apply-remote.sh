@@ -55,8 +55,8 @@ CONTENT_COMPOSE_STAGE="${STAGE_DIR}/content-compose.yml"
 CONTENT_ENV_STAGE="${STAGE_DIR}/content.env"
 DASHBOARD_COMPOSE_STAGE="${STAGE_DIR}/dashboard-compose.yml"
 DASHBOARD_ENV_STAGE="${STAGE_DIR}/dashboard.env"
-PROGRAMS_COMPOSE_STAGE="${STAGE_DIR}/programs-compose.yml"
-PROGRAMS_ENV_STAGE="${STAGE_DIR}/programs.env"
+DOCUMENTS_COMPOSE_STAGE="${STAGE_DIR}/documents-compose.yml"
+DOCUMENTS_ENV_STAGE="${STAGE_DIR}/documents.env"
 CONTENT_KIWI_CONFIG_STAGE="${STAGE_DIR}/content-kiwi-config.toml"
 CONTENT_SERVICE_STAGE="${STAGE_DIR}/content.service"
 CONTENT_PUBLISH_ENV_TEMPLATE_STAGE="${STAGE_DIR}/content-publish.env.template"
@@ -65,7 +65,7 @@ CONTENT_PUBLISH_STATUS_SCRIPT_STAGE="${STAGE_DIR}/content-publish-status.sh"
 CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE="${STAGE_DIR}/content-trigger-publish.sh"
 CONTENT_PUBLISH_SERVICE_STAGE="${STAGE_DIR}/content-publish.service"
 DASHBOARD_SERVICE_STAGE="${STAGE_DIR}/dashboard.service"
-PROGRAMS_SERVICE_STAGE="${STAGE_DIR}/programs.service"
+DOCUMENTS_SERVICE_STAGE="${STAGE_DIR}/documents.service"
 ASTER_TASK_SCRIPT_STAGE="${STAGE_DIR}/aster-pi-task-run.sh"
 GITEA_LARGE_RUNNER_CONFIG_STAGE="${STAGE_DIR}/gitea-large-runner-config.yaml"
 GITEA_LARGE_RUNNER_ENV_TEMPLATE_STAGE="${STAGE_DIR}/gitea-large-runner.env.template"
@@ -253,11 +253,11 @@ TARGET_DASHBOARD_COMPOSE="${TARGET_DASHBOARD_DIR}/compose.yml"
 TARGET_DASHBOARD_ENV="${TARGET_DASHBOARD_DIR}/.env"
 TARGET_DASHBOARD_APPDATA="${TARGET_DASHBOARD_DIR}/appdata"
 TARGET_DASHBOARD_SVC="/etc/systemd/system/dashboard.service"
-TARGET_PROGRAMS_DIR="/root/apps/programs"
-TARGET_PROGRAMS_COMPOSE="${TARGET_PROGRAMS_DIR}/compose.yml"
-TARGET_PROGRAMS_ENV="${TARGET_PROGRAMS_DIR}/.env"
-TARGET_PROGRAMS_GENERATED_DIR="${TARGET_PROGRAMS_DIR}/generated"
-TARGET_PROGRAMS_SVC="/etc/systemd/system/programs.service"
+TARGET_DOCUMENTS_DIR="/root/apps/documents"
+TARGET_DOCUMENTS_COMPOSE="${TARGET_DOCUMENTS_DIR}/compose.yml"
+TARGET_DOCUMENTS_ENV="${TARGET_DOCUMENTS_DIR}/.env"
+TARGET_DOCUMENTS_GENERATED_DIR="${TARGET_DOCUMENTS_DIR}/generated"
+TARGET_DOCUMENTS_SVC="/etc/systemd/system/documents.service"
 
 TARGET_GITEA_LARGE_RUNNER_DIR="/root/runners/gitea-large-runner"
 TARGET_GITEA_LARGE_RUNNER_DATA_DIR="${TARGET_GITEA_LARGE_RUNNER_DIR}/data"
@@ -292,8 +292,8 @@ require_file() {
   [[ -f "${f}" ]] || { echo "[ERROR] missing file: ${f}"; exit 1; }
 }
 
-programs_image_is_bootstrap() {
-  grep -Eq '^PROGRAMS_IMAGE=.*(@sha256:0{64}|:v0[.]0[.]0-bootstrap@)' "${PROGRAMS_ENV_STAGE}"
+documents_image_is_bootstrap() {
+  grep -Eq '^DOCUMENTS_IMAGE=.*(@sha256:0{64}|:v0[.]0[.]0-bootstrap@)' "${DOCUMENTS_ENV_STAGE}"
 }
 
 require_dir() {
@@ -448,7 +448,7 @@ for f in \
   "${MIMIFIT_RESOLVER_COMPOSE_STAGE}" "${MIMIFIT_RESOLVER_CONTAINERFILE_STAGE}" "${MIMIFIT_RESOLVER_PACKAGE_JSON_STAGE}" "${MIMIFIT_RESOLVER_SRC_STAGE}" "${MIMIFIT_RESOLVER_ENV_STAGE}" "${MIMIFIT_RESOLVER_SERVICE_STAGE}" \
   "${IMAGIA_COMPOSE_STAGE}" "${IMAGIA_ENV_STAGE}" "${IMAGIA_SERVICE_STAGE}" \
   "${BRAND_COMPOSE_STAGE}" "${BRAND_ENV_STAGE}" "${BRAND_SERVICE_STAGE}" \
-  "${OSS_COMPOSE_STAGE}" "${OSS_ENV_STAGE}" "${OSS_SERVICE_STAGE}" "${CONTENT_COMPOSE_STAGE}" "${CONTENT_ENV_STAGE}" "${CONTENT_KIWI_CONFIG_STAGE}" "${CONTENT_SERVICE_STAGE}" "${PROGRAMS_COMPOSE_STAGE}" "${PROGRAMS_ENV_STAGE}" "${PROGRAMS_SERVICE_STAGE}" "${CONTENT_PUBLISH_ENV_TEMPLATE_STAGE}" "${CONTENT_PUBLISH_SCRIPT_STAGE}" "${CONTENT_PUBLISH_STATUS_SCRIPT_STAGE}" "${CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE}" "${CONTENT_PUBLISH_SERVICE_STAGE}" "${ASTER_TASK_SCRIPT_STAGE}" \
+  "${OSS_COMPOSE_STAGE}" "${OSS_ENV_STAGE}" "${OSS_SERVICE_STAGE}" "${CONTENT_COMPOSE_STAGE}" "${CONTENT_ENV_STAGE}" "${CONTENT_KIWI_CONFIG_STAGE}" "${CONTENT_SERVICE_STAGE}" "${DOCUMENTS_COMPOSE_STAGE}" "${DOCUMENTS_ENV_STAGE}" "${DOCUMENTS_SERVICE_STAGE}" "${CONTENT_PUBLISH_ENV_TEMPLATE_STAGE}" "${CONTENT_PUBLISH_SCRIPT_STAGE}" "${CONTENT_PUBLISH_STATUS_SCRIPT_STAGE}" "${CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE}" "${CONTENT_PUBLISH_SERVICE_STAGE}" "${ASTER_TASK_SCRIPT_STAGE}" \
   "${GITEA_LARGE_RUNNER_CONFIG_STAGE}" "${GITEA_LARGE_RUNNER_ENV_TEMPLATE_STAGE}" "${GITEA_LARGE_RUNNER_ENV_STAGE}" "${GITEA_LARGE_RUNNER_PREPARE_STAGE}" "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK_STAGE}" "${GITEA_LARGE_RUNNER_PODMAN_API_SERVICE_STAGE}" "${GITEA_LARGE_RUNNER_SERVICE_STAGE}" \
   "${MEMOS_S3_BACKUP_STAGE}" "${MEMOS_ENV_S3_STAGE}" "${MEMOS_STORAGE_INIT_STAGE}" "${MEMOS_STORAGE_MIGRATE_STAGE}" \
   "${MEMOS_S3_BACKUP_SVC_STAGE}" "${MEMOS_S3_BACKUP_TMR_STAGE}" \
@@ -470,7 +470,7 @@ run mkdir -p "${TARGET_BRAND_DIR}" "${TARGET_BRAND_DIR}/.local" "${TARGET_BRAND_
 run mkdir -p "${TARGET_OSS_DIR}" "${TARGET_OSS_DIR}/data" "$(dirname "${TARGET_OSS_ASTER_TASK_SCRIPT}")"
 run mkdir -p "${TARGET_CONTENT_DIR}" "${TARGET_CONTENT_SCRIPTS_DIR}" "${TARGET_CONTENT_KNOWLEDGE_DIR}" "${TARGET_CONTENT_SERVE_ROOT_DIR}" "${TARGET_CONTENT_KIWI_STATE_DIR}" "${TARGET_CONTENT_SURREAL_DIR}"
 run mkdir -p "${TARGET_DASHBOARD_DIR}" "${TARGET_DASHBOARD_APPDATA}"
-run mkdir -p "${TARGET_PROGRAMS_DIR}" "${TARGET_PROGRAMS_GENERATED_DIR}"
+run mkdir -p "${TARGET_DOCUMENTS_DIR}" "${TARGET_DOCUMENTS_GENERATED_DIR}"
 run mkdir -p "${TARGET_GITEA_LARGE_RUNNER_DIR}" "${TARGET_GITEA_LARGE_RUNNER_DATA_DIR}"
 
 # Ensure packages/services
@@ -511,7 +511,7 @@ for f in \
   "${TARGET_CONTENT_COMPOSE}" "${TARGET_CONTENT_ENV}" "${TARGET_CONTENT_KIWI_CONFIG}" "${TARGET_CONTENT_SVC}" \
   "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}" "${TARGET_CONTENT_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_SVC}" \
   "${TARGET_DASHBOARD_COMPOSE}" "${TARGET_DASHBOARD_ENV}" "${TARGET_DASHBOARD_SVC}" \
-  "${TARGET_PROGRAMS_COMPOSE}" "${TARGET_PROGRAMS_ENV}" "${TARGET_PROGRAMS_SVC}" \
+  "${TARGET_DOCUMENTS_COMPOSE}" "${TARGET_DOCUMENTS_ENV}" "${TARGET_DOCUMENTS_SVC}" \
   "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" "${TARGET_GITEA_LARGE_RUNNER_ENV}" "${TARGET_GITEA_LARGE_RUNNER_PREPARE}" "${TARGET_GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" "${TARGET_GITEA_LARGE_RUNNER_PODMAN_API_SERVICE}" "${TARGET_GITEA_LARGE_RUNNER_SERVICE}"; do
   unlock_file "${f}"
 done
@@ -540,7 +540,7 @@ for f in \
   "${TARGET_CONTENT_COMPOSE}" "${TARGET_CONTENT_ENV}" "${TARGET_CONTENT_KIWI_CONFIG}" "${TARGET_CONTENT_SVC}" \
   "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}" "${TARGET_CONTENT_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_STATUS_SCRIPT}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}" "${TARGET_CONTENT_PUBLISH_SVC}" \
   "${TARGET_DASHBOARD_COMPOSE}" "${TARGET_DASHBOARD_ENV}" "${TARGET_DASHBOARD_SVC}" \
-  "${TARGET_PROGRAMS_COMPOSE}" "${TARGET_PROGRAMS_ENV}" "${TARGET_PROGRAMS_SVC}" \
+  "${TARGET_DOCUMENTS_COMPOSE}" "${TARGET_DOCUMENTS_ENV}" "${TARGET_DOCUMENTS_SVC}" \
   "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" "${TARGET_GITEA_LARGE_RUNNER_ENV}" "${TARGET_GITEA_LARGE_RUNNER_PREPARE}" "${TARGET_GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" "${TARGET_GITEA_LARGE_RUNNER_PODMAN_API_SERVICE}" "${TARGET_GITEA_LARGE_RUNNER_SERVICE}"; do
   backup_if_exists "${f}"
 done
@@ -639,8 +639,8 @@ run install -m 644 "${CONTENT_COMPOSE_STAGE}" "${TARGET_CONTENT_COMPOSE}"
 run install -m 600 "${CONTENT_ENV_STAGE}" "${TARGET_CONTENT_ENV}"
 run install -m 644 "${DASHBOARD_COMPOSE_STAGE}" "${TARGET_DASHBOARD_COMPOSE}"
 run install -m 600 "${DASHBOARD_ENV_STAGE}" "${TARGET_DASHBOARD_ENV}"
-run install -m 644 "${PROGRAMS_COMPOSE_STAGE}" "${TARGET_PROGRAMS_COMPOSE}"
-run install -m 600 "${PROGRAMS_ENV_STAGE}" "${TARGET_PROGRAMS_ENV}"
+run install -m 644 "${DOCUMENTS_COMPOSE_STAGE}" "${TARGET_DOCUMENTS_COMPOSE}"
+run install -m 600 "${DOCUMENTS_ENV_STAGE}" "${TARGET_DOCUMENTS_ENV}"
 run install -m 644 "${CONTENT_KIWI_CONFIG_STAGE}" "${TARGET_CONTENT_KIWI_CONFIG}"
 run install -m 644 "${CONTENT_SERVICE_STAGE}" "${TARGET_CONTENT_SVC}"
 run install -m 644 "${CONTENT_PUBLISH_ENV_TEMPLATE_STAGE}" "${TARGET_CONTENT_PUBLISH_ENV_TEMPLATE}"
@@ -649,7 +649,7 @@ run install -m 700 "${CONTENT_PUBLISH_STATUS_SCRIPT_STAGE}" "${TARGET_CONTENT_PU
 run install -m 700 "${CONTENT_TRIGGER_PUBLISH_SCRIPT_STAGE}" "${TARGET_CONTENT_TRIGGER_PUBLISH_SCRIPT}"
 run install -m 644 "${CONTENT_PUBLISH_SERVICE_STAGE}" "${TARGET_CONTENT_PUBLISH_SVC}"
 run install -m 644 "${DASHBOARD_SERVICE_STAGE}" "${TARGET_DASHBOARD_SVC}"
-run install -m 644 "${PROGRAMS_SERVICE_STAGE}" "${TARGET_PROGRAMS_SVC}"
+run install -m 644 "${DOCUMENTS_SERVICE_STAGE}" "${TARGET_DOCUMENTS_SVC}"
 run install -m 755 "${ASTER_TASK_SCRIPT_STAGE}" "${TARGET_OSS_ASTER_TASK_SCRIPT}"
 run install -m 644 "${GITEA_LARGE_RUNNER_CONFIG_STAGE}" "${TARGET_GITEA_LARGE_RUNNER_CONFIG}"
 run install -m 600 "${GITEA_LARGE_RUNNER_ENV_TEMPLATE_STAGE}" "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}"
@@ -709,9 +709,9 @@ lock_file "${TARGET_CONTENT_PUBLISH_SVC}" 444
 lock_file "${TARGET_DASHBOARD_COMPOSE}" 444
 lock_file "${TARGET_DASHBOARD_ENV}" 400
 lock_file "${TARGET_DASHBOARD_SVC}" 444
-lock_file "${TARGET_PROGRAMS_COMPOSE}" 444
-lock_file "${TARGET_PROGRAMS_ENV}" 444
-lock_file "${TARGET_PROGRAMS_SVC}" 444
+lock_file "${TARGET_DOCUMENTS_COMPOSE}" 444
+lock_file "${TARGET_DOCUMENTS_ENV}" 444
+lock_file "${TARGET_DOCUMENTS_SVC}" 444
 lock_file "${TARGET_GITEA_LARGE_RUNNER_CONFIG}" 444
 lock_file "${TARGET_GITEA_LARGE_RUNNER_ENV_TEMPLATE}" 400
 lock_file "${TARGET_GITEA_LARGE_RUNNER_ENV}" 400
@@ -814,11 +814,12 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would install content-publish.service without enabling or starting it"
   echo "[DRY-RUN] would run: systemctl enable dashboard.service"
   echo "[DRY-RUN] would run: systemctl restart dashboard.service"
-  if programs_image_is_bootstrap; then
-    echo "[DRY-RUN] would install programs.service without enabling or starting it because PROGRAMS_IMAGE is still bootstrap"
+  echo "[DRY-RUN] would run: systemctl disable --now programs.service || true"
+  if documents_image_is_bootstrap; then
+    echo "[DRY-RUN] would install documents.service without enabling or starting it because DOCUMENTS_IMAGE is still bootstrap"
   else
-    echo "[DRY-RUN] would run: systemctl enable programs.service"
-    echo "[DRY-RUN] would run: systemctl restart programs.service"
+    echo "[DRY-RUN] would run: systemctl enable documents.service"
+    echo "[DRY-RUN] would run: systemctl restart documents.service"
   fi
   echo "[DRY-RUN] would run: systemctl enable --now podman-api-large-runner.service"
   echo "[DRY-RUN] would run: systemctl enable --now podman-gitea-large-runner.service"
@@ -866,13 +867,15 @@ else
   systemctl restart oss.service >/dev/null
   systemctl enable dashboard.service >/dev/null
   systemctl restart dashboard.service >/dev/null
-  if programs_image_is_bootstrap; then
-    echo "[INFO] PROGRAMS_IMAGE is bootstrap; installing files but leaving programs.service disabled/stopped"
-    systemctl disable --now programs.service >/dev/null 2>&1 || true
-    systemctl reset-failed programs.service >/dev/null 2>&1 || true
+  systemctl disable --now programs.service >/dev/null 2>&1 || true
+  systemctl reset-failed programs.service >/dev/null 2>&1 || true
+  if documents_image_is_bootstrap; then
+    echo "[INFO] DOCUMENTS_IMAGE is bootstrap; installing files but leaving documents.service disabled/stopped"
+    systemctl disable --now documents.service >/dev/null 2>&1 || true
+    systemctl reset-failed documents.service >/dev/null 2>&1 || true
   else
-    systemctl enable programs.service >/dev/null
-    systemctl restart programs.service >/dev/null
+    systemctl enable documents.service >/dev/null
+    systemctl restart documents.service >/dev/null
   fi
   systemctl enable --now podman-api-large-runner.service >/dev/null
   systemctl enable --now podman-gitea-large-runner.service >/dev/null
