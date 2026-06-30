@@ -63,7 +63,13 @@ This keeps `/root/c` readable as the code area while preserving clear boundaries
 /root/c/workspaces     # user Gitea project checkouts; intended for frequent Hermes/Plannotator work
 ```
 
-Future Plannotator annotation-root restrictions should allow this workspace root, not all of `/root/c`, so project files are convenient to annotate without exposing Hermes runtime secrets or infra checkouts.
+Plannotator annotation roots allow this workspace root, not all of `/root/c`, so project files are convenient to annotate without exposing Hermes runtime secrets or infra checkouts. The wrapper also allows a runtime input staging directory for Telegram inline text or generated markdown:
+
+```txt
+/root/.local/state/hermes-runtime/plannotator-inputs
+```
+
+Local annotation targets are resolved through `realpath` before validation, so symlinks inside an allowed root cannot escape to `/etc`, `/root/.ssh`, Hermes runtime secrets, or infra checkouts. HTTP(S) URL targets are still allowed directly. Operators can override the local allowlist with `HERMES_PLANNOTATOR_ALLOWED_ROOTS=/path/one:/path/two` when intentionally debugging.
 
 Workspace Git access uses a separate hyacinth-owned account SSH key:
 

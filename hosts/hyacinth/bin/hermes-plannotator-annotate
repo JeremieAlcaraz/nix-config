@@ -4,6 +4,8 @@ set -euo pipefail
 URL="${HERMES_PLANNOTATOR_URL:-https://host.tailnet.example/}"
 PORT="${HERMES_PLANNOTATOR_PORT:-19432}"
 LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}"
+DEFAULT_ALLOWED_ROOTS="/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs"
+ALLOWED_ROOTS="${HERMES_PLANNOTATOR_ALLOWED_ROOTS:-$DEFAULT_ALLOWED_ROOTS}"
 PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-plannotator}"
 
 usage() {
@@ -16,14 +18,17 @@ Behavior:
   - prints the stable Tailscale URL on stderr for the agent to share;
   - runs Plannotator in remote mode on port 19432;
   - allows one active remote session at a time via a non-blocking flock;
+  - allows HTTP(S) targets, but restricts local files/folders to approved roots;
   - waits for Approve / Send Annotations / Close;
   - emits one JSON object on stdout with the stable URL included.
 
 Environment:
   HERMES_PLANNOTATOR_URL   Stable URL to report (default: https://host.tailnet.example/)
   HERMES_PLANNOTATOR_PORT  Local Plannotator port (default: 19432)
-  HERMES_PLANNOTATOR_LOCK  Lock file (default: /run/lock/hermes-plannotator.lock)
-  HERMES_PLANNOTATOR_BIN   Plannotator command (default: plannotator)
+  HERMES_PLANNOTATOR_LOCK          Lock file (default: /run/lock/hermes-plannotator.lock)
+  HERMES_PLANNOTATOR_ALLOWED_ROOTS Colon-separated local roots allowed for annotation
+                                   (default: /root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs)
+  HERMES_PLANNOTATOR_BIN           Plannotator command (default: plannotator)
 EOF
 }
 
@@ -66,6 +71,36 @@ case "$TARGET" in
   *)
     if [ ! -e "$TARGET" ]; then
       fail_json "target does not exist: $TARGET"
+    fi
+    if ! python3 - "$TARGET" "$ALLOWED_ROOTS" <<'PY'
+import os
+import sys
+
+raw_target, raw_roots = sys.argv[1:3]
+target = os.path.realpath(raw_target)
+roots = []
+for item in raw_roots.split(":"):
+    item = item.strip()
+    if not item:
+        continue
+    if os.path.isdir(item):
+        roots.append(os.path.realpath(item))
+
+for root in roots:
+    if target == root or target.startswith(root.rstrip(os.sep) + os.sep):
+        raise SystemExit(0)
+
+print(f"target resolves outside allowed roots: {target}", file=sys.stderr)
+if roots:
+    print("allowed roots:", file=sys.stderr)
+    for root in roots:
+        print(f"- {root}", file=sys.stderr)
+else:
+    print("no configured allowed roots exist", file=sys.stderr)
+raise SystemExit(1)
+PY
+    then
+      fail_json "target is outside allowed Plannotator annotation roots"
     fi
     ;;
 esac

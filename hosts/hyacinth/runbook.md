@@ -24,7 +24,7 @@ The apply flow:
 5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
 6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
 7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
-8. ensures `/root/c/workspaces` exists for user-owned project checkouts;
+8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.local/state/hermes-runtime/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
 10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
 11. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
@@ -82,7 +82,8 @@ The workspace key is broad user-repo access by design. Revoke it from Gitea user
 | `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
 | `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes-runtime/skills`. |
 | `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
-| `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; future Plannotator root allowlists should include this root instead of all `/root/c`. |
+| `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; Plannotator allows this root instead of all `/root/c`. |
+| `/root/.local/state/hermes-runtime/plannotator-inputs` | Plannotator input staging root | Runtime state | Temporary/generated markdown inputs for Telegram or agent-prepared annotation sessions. |
 
 Effective service settings:
 
@@ -157,6 +158,29 @@ https://host.tailnet.example/
 ```
 
 The wrapper keeps stdout reserved for a single final JSON object and prints progress/URL information to stderr.
+
+### Annotation root restrictions
+
+The wrapper accepts HTTP(S) URLs directly. Local files and folders must resolve through `realpath` under one of these default roots:
+
+```txt
+/root/c/workspaces
+/root/.local/state/hermes-runtime/plannotator-inputs
+```
+
+If a local target is outside those roots, the wrapper refuses before starting Plannotator and emits JSON on stdout:
+
+```json
+{"url":"https://host.tailnet.example/","decision":"error","error":"target is outside allowed Plannotator annotation roots"}
+```
+
+This protects Hermes runtime secrets, SSH keys, `/etc`, `/root/c/hermes-agent`, and `/root/c/agents` from accidental annotation exposure. Symlinks are resolved before the allowlist check, so a link inside `/root/c/workspaces` that points outside the allowed roots is refused.
+
+Override only for deliberate operator debugging:
+
+```bash
+HERMES_PLANNOTATOR_ALLOWED_ROOTS=/path/one:/path/two hermes-plannotator-annotate /path/one/file.md
+```
 
 ### Remote session locking
 

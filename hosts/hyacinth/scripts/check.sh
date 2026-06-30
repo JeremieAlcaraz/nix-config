@@ -8,6 +8,7 @@ HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 AGENTS_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
+PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 GITEA_WORKSPACE_HOST_ALIAS="${HYACINTH_GITEA_WORKSPACE_HOST_ALIAS:host.tailnet.example}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
 
@@ -36,8 +37,13 @@ pct_sh "set -e
   test -f '$AGENTS_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md'
 "
 
-log "checking user project workspaces root"
-pct_sh "test -d '$WORKSPACES_DIR' && [ \"\$(stat -c '%U:%G %a' '$WORKSPACES_DIR')\" = 'root:root 755' ]"
+log "checking Plannotator annotation roots"
+pct_sh "set -e
+  test -d '$WORKSPACES_DIR'
+  test -d '$PLANNOTATOR_INPUTS_DIR'
+  [ \"\$(stat -c '%U:%G %a' '$WORKSPACES_DIR')\" = 'root:root 755' ]
+  [ \"\$(stat -c '%U:%G %a' '$PLANNOTATOR_INPUTS_DIR')\" = 'root:root 755' ]
+"
 
 log "checking workspace Gitea account access"
 pct_sh "set -e
@@ -80,7 +86,9 @@ pct_sh "set -e
   command -v hermes-plannotator-annotate >/dev/null
   hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'
   hermes-plannotator-annotate --help | grep -q 'one active remote session at a time'
+  hermes-plannotator-annotate --help | grep -q 'restricts local files/folders to approved roots'
   hermes-plannotator-annotate --help | grep -q '/run/lock/hermes-plannotator.lock'
+  hermes-plannotator-annotate --help | grep -q '/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs'
 "
 
 log "checking recent service logs are readable"
