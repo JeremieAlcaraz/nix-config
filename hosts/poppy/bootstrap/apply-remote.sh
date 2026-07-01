@@ -258,6 +258,9 @@ TARGET_DOCUMENTS_COMPOSE="${TARGET_DOCUMENTS_DIR}/compose.yml"
 TARGET_DOCUMENTS_ENV="${TARGET_DOCUMENTS_DIR}/.env"
 TARGET_DOCUMENTS_GENERATED_DIR="${TARGET_DOCUMENTS_DIR}/generated"
 TARGET_DOCUMENTS_SVC="/etc/systemd/system/documents.service"
+LEGACY_PROGRAMS_DIR="/root/apps/programs"
+LEGACY_PROGRAMS_GENERATED_DIR="${LEGACY_PROGRAMS_DIR}/generated"
+LEGACY_PROGRAMS_SVC="/etc/systemd/system/programs.service"
 
 TARGET_GITEA_LARGE_RUNNER_DIR="/root/runners/gitea-large-runner"
 TARGET_GITEA_LARGE_RUNNER_DATA_DIR="${TARGET_GITEA_LARGE_RUNNER_DIR}/data"
@@ -345,6 +348,35 @@ ensure_pkg_installed() {
   fi
   apt-get update -qq
   DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkg}"
+}
+
+cleanup_legacy_programs_runtime() {
+  if [[ "${DRY_RUN}" -eq 1 ]]; then
+    echo "[DRY-RUN] would migrate generated artifacts from ${LEGACY_PROGRAMS_GENERATED_DIR}/ to ${TARGET_DOCUMENTS_GENERATED_DIR}/"
+    echo "[DRY-RUN] would disable --now programs.service"
+    echo "[DRY-RUN] would archive ${LEGACY_PROGRAMS_DIR} under ${BAK_DIR} and remove ${LEGACY_PROGRAMS_SVC}"
+    echo "[DRY-RUN] would run: systemctl daemon-reload"
+    return 0
+  fi
+
+  if [[ -d "${LEGACY_PROGRAMS_GENERATED_DIR}" ]]; then
+    echo "[INFO] Migrating legacy Programs generated artifacts into Documents storage"
+    mkdir -p "${TARGET_DOCUMENTS_GENERATED_DIR}"
+    rsync -a --ignore-existing "${LEGACY_PROGRAMS_GENERATED_DIR}/" "${TARGET_DOCUMENTS_GENERATED_DIR}/"
+  fi
+
+  systemctl disable --now programs.service >/dev/null 2>&1 || true
+  systemctl reset-failed programs.service >/dev/null 2>&1 || true
+
+  unlock_file "${LEGACY_PROGRAMS_SVC}"
+  if [[ -d "${LEGACY_PROGRAMS_DIR}" ]]; then
+    find "${LEGACY_PROGRAMS_DIR}" -type f -exec chattr -i {} + 2>/dev/null || true
+    find "${LEGACY_PROGRAMS_DIR}" -type f -exec chmod u+w {} + 2>/dev/null || true
+    mkdir -p "${BAK_DIR}"
+    mv "${LEGACY_PROGRAMS_DIR}" "${BAK_DIR}/root__apps__programs.dir-bak-${TS}"
+  fi
+  rm -f "${LEGACY_PROGRAMS_SVC}"
+  systemctl daemon-reload >/dev/null 2>&1 || true
 }
 
 cleanup_legacy_pre_mimifit_resolver() {
@@ -463,7 +495,7 @@ for f in \
 done
 
 # Ensure dirs
-run mkdir -p /root/.config/rclone
+run mkdir -p /root/.config/rclone "${BAK_DIR}"
 run chmod 700 /root/.config/rclone
 run mkdir -p "${TARGET_GARAGE_THUMBNAIL_WORKER_DIR}"
 run mkdir -p "${TARGET_BRAND_DIR}" "${TARGET_BRAND_DIR}/.local" "${TARGET_BRAND_DIR}/pocketbase/pb_data" "${TARGET_BRAND_DIR}/pocketbase/pb_migrations" "${TARGET_BRAND_DIR}/pocketbase/pb_hooks"
@@ -490,6 +522,8 @@ else
 fi
 
 TS="$(date +%Y%m%d-%H%M%S)"
+
+cleanup_legacy_programs_runtime
 
 # unlock managed immutable files before replacing
 for f in \
@@ -814,7 +848,6 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[DRY-RUN] would install content-publish.service without enabling or starting it"
   echo "[DRY-RUN] would run: systemctl enable dashboard.service"
   echo "[DRY-RUN] would run: systemctl restart dashboard.service"
-  echo "[DRY-RUN] would run: systemctl disable --now programs.service || true"
   if documents_image_is_bootstrap; then
     echo "[DRY-RUN] would install documents.service without enabling or starting it because DOCUMENTS_IMAGE is still bootstrap"
   else
@@ -867,8 +900,6 @@ else
   systemctl restart oss.service >/dev/null
   systemctl enable dashboard.service >/dev/null
   systemctl restart dashboard.service >/dev/null
-  systemctl disable --now programs.service >/dev/null 2>&1 || true
-  systemctl reset-failed programs.service >/dev/null 2>&1 || true
   if documents_image_is_bootstrap; then
     echo "[INFO] DOCUMENTS_IMAGE is bootstrap; installing files but leaving documents.service disabled/stopped"
     systemctl disable --now documents.service >/dev/null 2>&1 || true
