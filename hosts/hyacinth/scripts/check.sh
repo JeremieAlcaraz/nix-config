@@ -71,6 +71,17 @@ pct_sh "set -e
 log "checking ${SERVICE_NAME}"
 pct_sh "systemctl is-enabled ${SERVICE_NAME} >/dev/null && systemctl is-active --quiet ${SERVICE_NAME}"
 
+log "checking Hermes API server for internal Plannotator callbacks"
+pct_sh "set -e
+  test -f '$HERMES_DIR/.env'
+  grep -q '^API_SERVER_ENABLED=true' '$HERMES_DIR/.env'
+  grep -q '^API_SERVER_HOST=127.0.0.1' '$HERMES_DIR/.env'
+  grep -q '^API_SERVER_PORT=8642' '$HERMES_DIR/.env'
+  key=\$(grep '^API_SERVER_KEY=' '$HERMES_DIR/.env' | head -n1 | cut -d= -f2-)
+  [ \${#key} -ge 32 ]
+  curl -sS --max-time 10 http://127.0.0.1:8642/health | grep -q 'ok'
+"
+
 log "checking gateway process count"
 pct_sh "count=\$(ps axww -o command= | grep -c '[h]ermes_cli.main gateway run --replace' || true); [ \"\$count\" -eq 1 ]"
 

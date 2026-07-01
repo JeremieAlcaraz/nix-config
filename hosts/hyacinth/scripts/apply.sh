@@ -26,6 +26,9 @@ hosts/hyacinth/scripts/provision.sh
 log "configuring Hermes Clover provider from declared runtime integration"
 hosts/hyacinth/scripts/configure-clover-provider.sh
 
+log "configuring Hermes API server for internal callbacks"
+hosts/hyacinth/scripts/configure-hermes-api-server.sh
+
 log "migrating mutable runtime to the state directory if needed"
 hosts/hyacinth/scripts/migrate-runtime-layout.sh
 
