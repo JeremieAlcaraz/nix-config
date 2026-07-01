@@ -179,7 +179,22 @@ J'ai reçu tes annotations Plannotator pour book-generator/chapter-3.md.
 Je vais les appliquer maintenant.
 ```
 
-Then Hermes should have enough context to continue the work. The first implementation can simply inject/send a message containing the exported feedback; a later implementation can resume an agent task automatically.
+MVP decision: the callback must notify Telegram and persist the feedback, but it must **not** automatically apply file changes or launch a new modifying agent turn without user confirmation.
+
+After receiving feedback, Hermes should ask for confirmation before applying changes:
+
+```text
+J’ai reçu tes annotations. Veux-tu que je les applique au projet ?
+```
+
+Rationale:
+
+- avoids stale Plannotator sessions unexpectedly changing a repo;
+- gives the user a final checkpoint before edits/commits;
+- keeps the callback endpoint simple and safe;
+- still preserves the feedback so the next confirmed turn can apply it.
+
+A later implementation may support explicit opt-in auto-apply sessions, but that is not part of the async MVP.
 
 ## Plannotator link generation
 
@@ -314,4 +329,4 @@ Validate:
 - Should successful callback resume an agent turn automatically, or first post a Telegram message asking for confirmation?
 - What is the preferred TTL: 2h, 6h, 24h?
 
-Initial recommendation: 6h TTL, callback endpoint in Hermes gateway, stable URL where possible, and Telegram confirmation before destructive file edits if the callback contains ambiguous instructions.
+Initial recommendation: 6h TTL, callback endpoint in Hermes gateway, stable URL where possible, and Telegram confirmation before any callback-triggered file edits. The async MVP should deliver and persist feedback first; applying changes is a separate user-confirmed step.
