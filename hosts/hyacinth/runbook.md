@@ -105,6 +105,8 @@ Sync overwrite protection:
 
 ## Plannotator CLI
 
+Async callback design for the next Telegram/Plannotator iteration is documented in [`plannotator-async-callback-design.md`](plannotator-async-callback-design.md). The current wrapper remains synchronous until `infra#384` and `infra#385` implement that contract.
+
 Rebuild and install only the Plannotator binary:
 
 ```bash
