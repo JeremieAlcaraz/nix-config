@@ -24,7 +24,7 @@ services:
     environment:
       S3_ENDPOINT: http://garage:3900
       S3_REGION: garage
-      GARAGE_THUMBNAIL_BUCKETS: memos,twenty,mimifit-media,inspiration,imagia,brand
+      GARAGE_THUMBNAIL_BUCKETS: memos,twenty,mimifit-media,inspiration,imagia,brand,j12z-assets
       GARAGE_THUMBNAIL_INTERVAL_SECONDS: "300"
       GARAGE_THUMBNAIL_MAX_DIMENSION: "512"
       GARAGE_THUMBNAIL_QUALITY: "75"

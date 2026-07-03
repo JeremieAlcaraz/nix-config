@@ -19,6 +19,7 @@ s3_endpoint = "https://host.tailnet.example"
 bind_addr = "[::]:3902"
 # Website endpoint for Tailnet-only permanent object reads.
 # Bucket aliases map to service hostnames, e.g. brand-assets -> host.tailnet.example.
+# Content media assets use bucket/hostname j12z-assets -> host.tailnet.example.
 root_domain = "host.tailnet.example"
 index = "index.html"
 
