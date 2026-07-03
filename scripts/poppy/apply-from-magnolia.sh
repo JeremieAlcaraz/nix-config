@@ -240,6 +240,10 @@ BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' 
 J12Z_ASSETS_GARAGE_BUCKET="$(yq -r '.apps.j12z_assets.garage_bucket' "${DECRYPTED}")"
 J12Z_ASSETS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.j12z_assets.garage_access_key_id' "${DECRYPTED}")"
 J12Z_ASSETS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.j12z_assets.garage_secret_access_key' "${DECRYPTED}")"
+if [[ "${J12Z_ASSETS_GARAGE_BUCKET}" != "j12z-assets" ]]; then
+  echo "[ERROR] apps.j12z_assets.garage_bucket must be j12z-assets, got: ${J12Z_ASSETS_GARAGE_BUCKET}" >&2
+  exit 1
+fi
 BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${DECRYPTED}")"
 BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${DECRYPTED}")"
 OSS_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.oss.pocketbase_superuser_email' "${DECRYPTED}")"

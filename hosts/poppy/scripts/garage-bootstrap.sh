@@ -6,14 +6,17 @@ set -euo pipefail
 GARAGE_CLI="podman exec garage /garage"
 S3_ENDPOINT="http://localhost:3900"
 
+bucket_exists() {
+  ${GARAGE_CLI} bucket info "$1" >/dev/null 2>&1
+}
+
 # ── Memos bucket + key ───────────────────────────────────────
 echo "[INFO] Ensuring memos bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^memos$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists memos; then
+  echo "[OK] bucket memos already exists"
+else
   ${GARAGE_CLI} bucket create memos || true
   echo "[OK] bucket memos created (or already exists)"
-else
-  echo "[OK] bucket memos already exists"
 fi
 
 echo "[INFO] Ensuring memos-app key..."
@@ -33,12 +36,11 @@ fi
 
 # ── Twenty bucket + key ──────────────────────────────────────
 echo "[INFO] Ensuring twenty bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^twenty$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists twenty; then
+  echo "[OK] bucket twenty already exists"
+else
   ${GARAGE_CLI} bucket create twenty || true
   echo "[OK] bucket twenty created (or already exists)"
-else
-  echo "[OK] bucket twenty already exists"
 fi
 
 echo "[INFO] Ensuring twenty-app key..."
@@ -58,12 +60,11 @@ fi
 
 # ── MimiFit media bucket + key ───────────────────────────────
 echo "[INFO] Ensuring mimifit-media bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^mimifit-media$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists mimifit-media; then
+  echo "[OK] bucket mimifit-media already exists"
+else
   ${GARAGE_CLI} bucket create mimifit-media || true
   echo "[OK] bucket mimifit-media created (or already exists)"
-else
-  echo "[OK] bucket mimifit-media already exists"
 fi
 
 echo "[INFO] Ensuring mimifit-resolver key..."
@@ -83,12 +84,11 @@ fi
 
 # ── Inspiration bucket + key ───────────────────────────────
 echo "[INFO] Ensuring inspiration bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^inspiration$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists inspiration; then
+  echo "[OK] bucket inspiration already exists"
+else
   ${GARAGE_CLI} bucket create inspiration || true
   echo "[OK] bucket inspiration created (or already exists)"
-else
-  echo "[OK] bucket inspiration already exists"
 fi
 
 echo "[INFO] Ensuring inspiration-app key..."
@@ -108,12 +108,11 @@ fi
 
 # ── Imagia bucket + key ─────────────────────────────────────
 echo "[INFO] Ensuring imagia bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^imagia$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists imagia; then
+  echo "[OK] bucket imagia already exists"
+else
   ${GARAGE_CLI} bucket create imagia || true
   echo "[OK] bucket imagia created (or already exists)"
-else
-  echo "[OK] bucket imagia already exists"
 fi
 
 echo "[INFO] Ensuring imagia-app key..."
@@ -134,12 +133,11 @@ fi
 
 # ── Brand bucket + key ──────────────────────────────────────
 echo "[INFO] Ensuring brand bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^brand$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists brand; then
+  echo "[OK] bucket brand already exists"
+else
   ${GARAGE_CLI} bucket create brand || true
   echo "[OK] bucket brand created (or already exists)"
-else
-  echo "[OK] bucket brand already exists"
 fi
 
 echo "[INFO] Ensuring brand-assets alias for website reads..."
@@ -168,12 +166,11 @@ fi
 
 # ── J12Z content assets bucket + key ─────────────────────────
 echo "[INFO] Ensuring j12z-assets bucket..."
-EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^j12z-assets$" || true)
-if [[ "${EXISTING}" -eq 0 ]]; then
+if bucket_exists j12z-assets; then
+  echo "[OK] bucket j12z-assets already exists"
+else
   ${GARAGE_CLI} bucket create j12z-assets || true
   echo "[OK] bucket j12z-assets created (or already exists)"
-else
-  echo "[OK] bucket j12z-assets already exists"
 fi
 
 # The bucket name is intentionally the website hostname prefix for Garage s3_web:
