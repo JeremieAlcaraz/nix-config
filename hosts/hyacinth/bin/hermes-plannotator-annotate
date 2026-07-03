@@ -7,10 +7,12 @@ LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}"
 DEFAULT_ALLOWED_ROOTS="/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs"
 ALLOWED_ROOTS="${HERMES_PLANNOTATOR_ALLOWED_ROOTS:-$DEFAULT_ALLOWED_ROOTS}"
 PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-plannotator}"
+HERMES_HOME="${HERMES_HOME:-/root/.local/state/hermes-runtime}"
+HERMES_API_URL="${HERMES_PLANNOTATOR_CALLBACK_URL:-http://127.0.0.1:8642/api/plannotator/callback}"
 
 usage() {
   cat <<'EOF'
-Usage: hermes-plannotator-annotate <file.md|file.txt|file.html|folder|https://...> [-- <extra plannotator args>]
+Usage: hermes-plannotator-annotate [--async] <file.md|file.txt|file.html|folder|https://...> [-- <extra plannotator args>]
 
 Starts a Plannotator annotation session for Hermes/Telegram usage.
 
@@ -18,9 +20,17 @@ Behavior:
   - prints the stable Tailscale URL on stderr for the agent to share;
   - runs Plannotator in remote mode on port 19432;
   - allows one active remote session at a time via a non-blocking flock;
-  - allows HTTP(S) targets, but restricts local files/folders to approved roots;
+  - allows HTTP(S) targets, but restricts local files/folders to approved roots.
+
+Default sync mode:
   - waits for Approve / Send Annotations / Close;
   - emits one JSON object on stdout with the stable URL included.
+
+Async mode (--async):
+  - creates a Hermes callback session under HERMES_HOME;
+  - starts Plannotator in the background with callback metadata;
+  - returns immediately with {"decision":"pending", "async":true, ...};
+  - Plannotator posts feedback to Hermes when the user submits annotations.
 
 Environment:
   HERMES_PLANNOTATOR_URL   Stable URL to report (default: https://host.tailnet.example/)
@@ -29,6 +39,9 @@ Environment:
   HERMES_PLANNOTATOR_ALLOWED_ROOTS Colon-separated local roots allowed for annotation
                                    (default: /root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs)
   HERMES_PLANNOTATOR_BIN           Plannotator command (default: plannotator)
+  HERMES_PLANNOTATOR_CALLBACK_CHAT_ID    Telegram chat id for async callbacks (default: TELEGRAM_HOME_CHANNEL)
+  HERMES_PLANNOTATOR_CALLBACK_THREAD_ID  Optional Telegram thread/topic id for async callbacks
+  HERMES_PLANNOTATOR_CALLBACK_URL        Hermes callback URL (default: http://127.0.0.1:8642/api/plannotator/callback)
 EOF
 }
 
@@ -41,9 +54,14 @@ PY
   exit 1
 }
 
+ASYNC_MODE=0
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   usage
   exit 0
+fi
+if [ "${1:-}" = "--async" ]; then
+  ASYNC_MODE=1
+  shift
 fi
 
 if [ "$#" -lt 1 ]; then
@@ -105,34 +123,35 @@ PY
     ;;
 esac
 
-mkdir -p "$(dirname "$LOCK_FILE")"
-exec 9>"$LOCK_FILE"
-if ! flock -n 9; then
-  echo "[hermes-plannotator] Refusing to start: another Plannotator session is already running (lock: $LOCK_FILE)" >&2
-  fail_json "another Plannotator session is already running"
-fi
+run_sync() {
+  mkdir -p "$(dirname "$LOCK_FILE")"
+  exec 9>"$LOCK_FILE"
+  if ! flock -n 9; then
+    echo "[hermes-plannotator] Refusing to start: another Plannotator session is already running (lock: $LOCK_FILE)" >&2
+    fail_json "another Plannotator session is already running"
+  fi
 
-stdout_file="$(mktemp)"
-stderr_file="$(mktemp)"
-cleanup() {
-  rm -f "$stdout_file" "$stderr_file"
-}
-trap cleanup EXIT
+  stdout_file="$(mktemp)"
+  stderr_file="$(mktemp)"
+  cleanup() {
+    rm -f "$stdout_file" "$stderr_file"
+  }
+  trap cleanup EXIT
 
-echo "[hermes-plannotator] Open: $URL" >&2
-echo "[hermes-plannotator] Target: $TARGET" >&2
+  echo "[hermes-plannotator] Open: $URL" >&2
+  echo "[hermes-plannotator] Target: $TARGET" >&2
 
-set +e
-PLANNOTATOR_REMOTE=1 \
-PLANNOTATOR_PORT="$PORT" \
-PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
-"$PLANNOTATOR_BIN" annotate --json --gate "$TARGET" "$@" >"$stdout_file" 2>"$stderr_file"
-status=$?
-set -e
+  set +e
+  PLANNOTATOR_REMOTE=1 \
+  PLANNOTATOR_PORT="$PORT" \
+  PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
+  "$PLANNOTATOR_BIN" annotate --json --gate "$TARGET" "$@" >"$stdout_file" 2>"$stderr_file"
+  status=$?
+  set -e
 
-cat "$stderr_file" >&2
+  cat "$stderr_file" >&2
 
-python3 - "$URL" "$TARGET" "$status" "$stdout_file" <<'PY'
+  python3 - "$URL" "$TARGET" "$status" "$stdout_file" <<'PY'
 import json
 import sys
 
@@ -161,4 +180,92 @@ if status != 0:
 print(json.dumps(payload, ensure_ascii=False))
 PY
 
-exit "$status"
+  exit "$status"
+}
+
+run_async() {
+  chat_id="${HERMES_PLANNOTATOR_CALLBACK_CHAT_ID:-${TELEGRAM_HOME_CHANNEL:-}}"
+  thread_id="${HERMES_PLANNOTATOR_CALLBACK_THREAD_ID:-}"
+  if [ -z "$chat_id" ]; then
+    fail_json "async mode requires HERMES_PLANNOTATOR_CALLBACK_CHAT_ID or TELEGRAM_HOME_CHANNEL"
+  fi
+
+  session_env="$(HERMES_HOME="$HERMES_HOME" python3 - "$TARGET" "$chat_id" "$thread_id" <<'PY'
+import os
+import shlex
+import sys
+from gateway.plannotator_callbacks import PlannotatorCallbackStore
+
+target, chat_id, thread_id = sys.argv[1:4]
+routing = {"platform": "telegram", "chat_id": chat_id}
+if thread_id:
+    routing["thread_id"] = thread_id
+store = PlannotatorCallbackStore()
+record, token = store.create_session(
+    target=target,
+    target_kind="url" if target.startswith(("http://", "https://")) else ("folder" if os.path.isdir(target) else "file"),
+    origin="telegram",
+    routing=routing,
+)
+print("SESSION_ID=" + shlex.quote(record["id"]))
+print("CALLBACK_TOKEN=" + shlex.quote(token))
+print("SESSION_PATH=" + shlex.quote(str(store._path(record["id"]))))
+PY
+)"
+  eval "$session_env"
+
+  log_dir="$HERMES_HOME/plannotator-sessions/logs"
+  mkdir -p "$log_dir" "$(dirname "$LOCK_FILE")"
+  stdout_log="$log_dir/${SESSION_ID}.stdout.log"
+  stderr_log="$log_dir/${SESSION_ID}.stderr.log"
+
+  (
+    exec 9>"$LOCK_FILE"
+    if ! flock -n 9; then
+      echo "[hermes-plannotator] another Plannotator session is already running" >&2
+      exit 73
+    fi
+    export HERMES_HOME
+    export PLANNOTATOR_REMOTE=1
+    export PLANNOTATOR_PORT="$PORT"
+    export PLANNOTATOR_SKIP_BROWSER_OPEN=1
+    export PLANNOTATOR_CALLBACK_URL="$HERMES_API_URL"
+    export PLANNOTATOR_CALLBACK_SESSION_ID="$SESSION_ID"
+    export PLANNOTATOR_CALLBACK_TOKEN="$CALLBACK_TOKEN"
+    exec "$PLANNOTATOR_BIN" annotate --json --gate "$TARGET" "$@"
+  ) >"$stdout_log" 2>"$stderr_log" &
+  child_pid=$!
+
+  # Give the child a moment to bind the port or fail on the lock.
+  sleep 2
+  if ! kill -0 "$child_pid" 2>/dev/null; then
+    err="$(tail -n 20 "$stderr_log" 2>/dev/null || true)"
+    fail_json "failed to start async Plannotator session${err:+: $err}"
+  fi
+
+  async_url="$URL?session_id=$SESSION_ID"
+  echo "[hermes-plannotator] Open: $async_url" >&2
+  echo "[hermes-plannotator] Target: $TARGET" >&2
+  echo "[hermes-plannotator] Async session: $SESSION_ID" >&2
+
+  python3 - "$async_url" "$TARGET" "$SESSION_ID" "$child_pid" "$SESSION_PATH" <<'PY'
+import json
+import sys
+url, target, session_id, pid, path = sys.argv[1:6]
+print(json.dumps({
+    "decision": "pending",
+    "async": True,
+    "url": url,
+    "target": target,
+    "session_id": session_id,
+    "pid": int(pid),
+    "session_path": path,
+}, ensure_ascii=False))
+PY
+}
+
+if [ "$ASYNC_MODE" = "1" ]; then
+  run_async "$@"
+else
+  run_sync "$@"
+fi

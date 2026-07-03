@@ -98,6 +98,8 @@ pct_sh "set -e
   hermes-plannotator-annotate --help | grep -q 'hermes-plannotator-annotate'
   hermes-plannotator-annotate --help | grep -q 'one active remote session at a time'
   hermes-plannotator-annotate --help | grep -q 'restricts local files/folders to approved roots'
+  hermes-plannotator-annotate --help | grep -q 'Async mode (--async)'
+  hermes-plannotator-annotate --help | grep -q 'Plannotator posts feedback to Hermes'
   hermes-plannotator-annotate --help | grep -q '/run/lock/hermes-plannotator.lock'
   hermes-plannotator-annotate --help | grep -q '/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs'
 "
