@@ -165,6 +165,24 @@ apps:
       notes:
         - "Tailscale service svc:brand routes to poppy:3009."
         - "Garage bucket brand assets are covered by garage-restic-backup.timer."
+    j12z_assets:
+      status: "canonical-media-bucket"
+      storage_backend: "garage-s3"
+      storage_bucket: "j12z-assets"
+      storage_endpoint: "https://host.tailnet.example"
+      public_tailscale_service: "svc:j12z-assets"
+      public_url: "https://host.tailnet.example"
+      backup_scheduler:
+        type: "systemd-timer"
+        timer_unit: "garage-restic-backup.timer"
+        service_unit: "garage-restic-backup.service"
+        schedule: "daily"
+      backup_destination: "gdrive_capsule:garage"
+      notes:
+        - "Canonical binary store for j12z-content editorial media assets."
+        - "j12z-content stores metadata such as asset keys and alt text; j12zdotcom consumes exported URLs."
+        - "Objects live under /root/apps/garage/data and are covered by garage-restic-backup.timer."
+        - "Thumbnail worker includes j12z-assets in GARAGE_THUMBNAIL_BUCKETS."
     oss:
       status: "canonical"
       path: "/root/apps/oss"

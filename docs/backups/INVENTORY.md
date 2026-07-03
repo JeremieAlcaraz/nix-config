@@ -23,6 +23,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Brand canonique | `restic` | quotidien `03:15` | `rclone:gdrive_capsule:brand` | 5 snapshots | 7 daily | OK, timer actif, scrape success=1 | couvre PocketBase/`.local`; assets dans Garage bucket `brand` |
+| `poppy` | J12Z content media assets | `restic` | quotidien via Garage | `rclone:gdrive_capsule:garage` | hérite Garage | 7 daily | OK si `garage-restic-backup.timer` actif | bucket Garage `j12z-assets` inclus dans `/root/apps/garage/data` |
 | `poppy` | OSS Observatory canonique | `restic` | quotidien `03:25` | `rclone:gdrive_capsule:oss` | 6 snapshots | 7 daily | OK, timer actif, scrape success=1 | couvre PocketBase `/root/apps/oss/data` |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | OK | repos Poppy exposés, dont `brand` et `oss` | OK, scrape success=1 | alerte si >8 snapshots |

@@ -237,6 +237,9 @@ IMAGIA_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.imagia.garage_secret_access_key'
 BRAND_STORAGE_BUCKET="$(yq -r '.apps.brand.garage_bucket' "${TMP_DEC}")"
 BRAND_STORAGE_ACCESS_KEY_ID="$(yq -r '.apps.brand.garage_access_key_id' "${TMP_DEC}")"
 BRAND_STORAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.brand.garage_secret_access_key' "${TMP_DEC}")"
+J12Z_ASSETS_GARAGE_BUCKET="$(yq -r '.apps.j12z_assets.garage_bucket' "${TMP_DEC}")"
+J12Z_ASSETS_GARAGE_ACCESS_KEY_ID="$(yq -r '.apps.j12z_assets.garage_access_key_id' "${TMP_DEC}")"
+J12Z_ASSETS_GARAGE_SECRET_ACCESS_KEY="$(yq -r '.apps.j12z_assets.garage_secret_access_key' "${TMP_DEC}")"
 BRAND_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.brand.pocketbase_superuser_email' "${TMP_DEC}")"
 BRAND_POCKETBASE_SUPERUSER_PASSWORD="$(yq -r '.apps.brand.pocketbase_superuser_password' "${TMP_DEC}")"
 OSS_POCKETBASE_SUPERUSER_EMAIL="$(yq -r '.apps.oss.pocketbase_superuser_email' "${TMP_DEC}")"
@@ -247,7 +250,7 @@ MIMIFIT_RESOLVER_BEARER_TOKEN="$(yq -r '.apps.mimifit.resolver_bearer_token // .
 GITEA_LARGE_RUNNER_REGISTRATION_TOKEN="$(yq -r '.runners.gitea_large_runner.registration_token // ""' "${TMP_DEC}")"
 DASHBOARD_SECRET_ENCRYPTION_KEY="$(yq -r '.apps.dashboard.secret_encryption_key // ""' "${TMP_DEC}")"
 
-for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY GITEA_LARGE_RUNNER_REGISTRATION_TOKEN DASHBOARD_SECRET_ENCRYPTION_KEY; do
+for v in GARAGE_THUMBNAIL_WORKER_ACCESS_KEY_ID GARAGE_THUMBNAIL_WORKER_SECRET_ACCESS_KEY J12Z_ASSETS_GARAGE_BUCKET J12Z_ASSETS_GARAGE_ACCESS_KEY_ID J12Z_ASSETS_GARAGE_SECRET_ACCESS_KEY GITEA_LARGE_RUNNER_REGISTRATION_TOKEN DASHBOARD_SECRET_ENCRYPTION_KEY; do
   val="${!v}"
   [[ -n "${val}" && "${val}" != "null" ]] || { echo "[ERROR] missing value: ${v}" >&2; exit 1; }
 done
@@ -439,6 +442,12 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage$' && echo 
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage-thumbnail-worker$' && echo '[OK] garage-thumbnail-worker podman running' || { echo '[ERROR] garage-thumbnail-worker not in podman'; exit 1; }"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:s3\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3900\"' >/dev/null && echo '[OK] svc:s3 -> 127.0.0.1:3900'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand-assets\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3902\"' >/dev/null && echo '[OK] svc:brand-assets -> 127.0.0.1:3902'"
+ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:j12z-assets\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3902\"' >/dev/null && echo '[OK] svc:j12z-assets -> 127.0.0.1:3902'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q '^j12z-assets$' && echo '[OK] j12z-assets bucket exists'"
+ssh "${SSH_HOST}" "podman exec garage /garage key info j12z-assets-app >/dev/null 2>&1 && echo '[OK] j12z-assets-app key exists'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket info j12z-assets >/dev/null 2>&1 && echo '[OK] j12z-assets bucket info readable (website access configured by bootstrap)'"
+ssh "${SSH_HOST}" "systemctl is-enabled garage-restic-backup.timer >/dev/null && echo '[OK] garage-restic-backup.timer covers j12z-assets via /root/apps/garage/data'"
+ssh "${SSH_HOST}" "podman exec garage-thumbnail-worker env | grep -q '^GARAGE_THUMBNAIL_BUCKETS=.*j12z-assets' && echo '[OK] thumbnail worker includes j12z-assets'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3009\"' >/dev/null && echo '[OK] svc:brand -> 127.0.0.1:3009'"
 ssh "${SSH_HOST}" "systemctl is-enabled twenty.service >/dev/null && echo '[OK] twenty.service enabled'"
 ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^twenty-server$' && echo '[OK] twenty podman running' || echo '[WARN] twenty not in podman'"

@@ -166,6 +166,41 @@ else
   ${GARAGE_CLI} key info brand-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── J12Z content assets bucket + key ─────────────────────────
+echo "[INFO] Ensuring j12z-assets bucket..."
+EXISTING=$(${GARAGE_CLI} bucket list 2>/dev/null | grep -c "^j12z-assets$" || true)
+if [[ "${EXISTING}" -eq 0 ]]; then
+  ${GARAGE_CLI} bucket create j12z-assets || true
+  echo "[OK] bucket j12z-assets created (or already exists)"
+else
+  echo "[OK] bucket j12z-assets already exists"
+fi
+
+# The bucket name is intentionally the website hostname prefix for Garage s3_web:
+# https://host.tailnet.example/<object-key>
+echo "[INFO] Ensuring j12z-assets website access..."
+${GARAGE_CLI} bucket website --allow j12z-assets 2>/dev/null || echo "[WARN] could not enable j12z-assets website access"
+
+echo "[INFO] Ensuring j12z-assets-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "j12z-assets-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  if [[ -n "${J12Z_ASSETS_GARAGE_ACCESS_KEY_ID:-}" && -n "${J12Z_ASSETS_GARAGE_SECRET_ACCESS_KEY:-}" ]]; then
+    ${GARAGE_CLI} key import --yes -n j12z-assets-app "${J12Z_ASSETS_GARAGE_ACCESS_KEY_ID}" "${J12Z_ASSETS_GARAGE_SECRET_ACCESS_KEY}"
+    echo "[OK] key j12z-assets-app imported from secrets"
+  else
+    ${GARAGE_CLI} key create j12z-assets-app 2>&1 | tee /dev/stderr
+    echo ""
+    echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  apps.j12z_assets.garage_access_key_id"
+    echo "                  apps.j12z_assets.garage_secret_access_key"
+    echo ""
+  fi
+else
+  echo "[OK] key j12z-assets-app already exists"
+  ${GARAGE_CLI} key info j12z-assets-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Thumbnail worker key ──────────────────────────────────────
 echo "[INFO] Ensuring thumbnail-worker key..."
 KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "thumbnail-worker" || true)
@@ -193,8 +228,9 @@ ${GARAGE_CLI} bucket allow --read --write --owner twenty --key twenty-app 2>/dev
 ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-resolver 2>/dev/null || echo "[WARN] could not grant MimiFit media permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner brand --key brand-app 2>/dev/null || echo "[WARN] could not grant brand permissions"
+${GARAGE_CLI} bucket allow --read --write --owner j12z-assets --key j12z-assets-app 2>/dev/null || echo "[WARN] could not grant j12z-assets permissions"
 
-for bucket in memos twenty mimifit-media inspiration imagia brand; do
+for bucket in memos twenty mimifit-media inspiration imagia brand j12z-assets; do
   ${GARAGE_CLI} bucket allow --read --write "${bucket}" --key thumbnail-worker 2>/dev/null || echo "[WARN] could not grant thumbnail-worker permissions on ${bucket}"
 done
 

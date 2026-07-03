@@ -471,6 +471,34 @@ just --justfile hosts/poppy/justfile restore-stack app=brand
 
 Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis restore Brand pour PocketBase/`.local`, puis vérifier `brand.service`.
 
+## J12Z content assets
+
+`j12z-assets` est le bucket Garage canonique pour les images éditoriales de `j12z-content` et les URLs consommées par `j12zdotcom`.
+
+Ressources actives:
+- Garage: bucket `j12z-assets`, clé `j12z-assets-app`;
+- Tailscale assets Tailnet: `https://host.tailnet.example/<object-key>`;
+- Tailscale: `svc:j12z-assets -> poppy:3902`;
+- Garage website: `bucket website --allow j12z-assets`;
+- Garage thumbnails: inclus dans `GARAGE_THUMBNAIL_BUCKETS` du `garage-thumbnail-worker`;
+- Restic Garage: les objets du bucket `j12z-assets` sont sauvegardés par `garage-restic-backup.timer` via `/root/apps/garage/data`.
+
+Validation:
+```bash
+ssh poppy 'podman exec garage /garage bucket list | grep -q "^j12z-assets$"'
+ssh poppy 'podman exec garage /garage key info j12z-assets-app >/dev/null'
+ssh poppy 'tailscale serve status --json | jq -e '\''.Services["svc:j12z-assets"].Web["host.tailnet.example:443"].Handlers["/"].Proxy == "http://127.0.0.1:3902"'\'' >/dev/null'
+ssh poppy 'podman exec garage-thumbnail-worker env | grep -q "^GARAGE_THUMBNAIL_BUCKETS=.*j12z-assets"'
+ssh poppy 'systemctl is-active garage-restic-backup.timer'
+```
+
+Restore:
+```bash
+just --justfile hosts/poppy/justfile restore-stack app=garage
+```
+
+Règle: restore Garage first avant de valider les images `j12z-assets`; il n'y a pas de repo Restic applicatif séparé pour ces médias, le bucket vit dans le backup Garage global.
+
 ### OSS Observatory
 
 `oss` est le service OSS Observatory canonique sur Poppy.

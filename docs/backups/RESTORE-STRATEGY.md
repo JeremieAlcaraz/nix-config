@@ -24,6 +24,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
 | `poppy` | Brand PocketBase + `.local` | `brand-restic-backup.timer` vers `rclone:gdrive_capsule:brand`; assets dans bucket Garage `brand` couverts par `garage-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=brand` | snapshots Restic lisibles, restore Garage-first documenté |
+| `poppy` | J12Z content media assets | bucket Garage `j12z-assets` couvert par `garage-restic-backup.timer` via `/root/apps/garage/data` | `just --justfile hosts/poppy/justfile restore-stack app=garage` | restore Garage-first; pas de repo Restic applicatif séparé |
 | `poppy` | OSS Observatory PocketBase data | `oss-restic-backup.timer` vers `rclone:gdrive_capsule:oss` | `just --justfile hosts/poppy/justfile restore-stack app=oss` | snapshots Restic lisibles, restore de `/root/apps/oss/data` |
 
 ## Commandes de contrôle non destructives
@@ -96,7 +97,7 @@ just --justfile hosts/poppy/justfile restore-stack app=oss
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
-Règle d'or : restaurer Garage avant `memos`, `inspiration`, `twenty` ou `brand` si les objets S3 sont concernés. Pour Brand, le bucket Garage `brand` contient les assets; le repo Restic `brand` contient PocketBase, `.local` et l’état runtime applicatif. OSS Observatory n'a pas de dépendance Garage à ce stade; son repo Restic `oss` restaure `/root/apps/oss/data`.
+Règle d'or : restaurer Garage avant `memos`, `inspiration`, `twenty`, `brand` ou les médias `j12z-assets` si les objets S3 sont concernés. Pour Brand, le bucket Garage `brand` contient les assets; le repo Restic `brand` contient PocketBase, `.local` et l’état runtime applicatif. Pour les médias de contenu J12Z, le bucket Garage `j12z-assets` est restauré avec le repo Garage global, sans repo Restic applicatif séparé. OSS Observatory n'a pas de dépendance Garage à ce stade; son repo Restic `oss` restaure `/root/apps/oss/data`.
 
 Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`.
 

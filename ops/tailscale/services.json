@@ -129,6 +129,12 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
+      "name": "j12z-assets",
+      "host": "poppy",
+      "port": 3902,
+      "autoApproveTag": "tag:newmachine"
+    },
+    {
       "name": "plannotator",
       "host": "root@hyacinth",
       "port": 19432,
