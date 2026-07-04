@@ -74,3 +74,6 @@ modules/dotfiles/codex/skills/
 # Node.js dependencies
 **/node_modules/
 result
+
+# Orchid local phone secrets
+hosts/orchid/.secrets/

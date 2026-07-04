@@ -1,0 +1,136 @@
+# Orchid — Android phone infra host
+
+Orchid is the Nothing Phone 3a used as a non-NixOS infra host over Tailscale.
+
+Current role:
+
+- receive clipboard text through Termux:API (`termux-clipboard-set`);
+- expose a Termux SSH endpoint over Tailscale;
+- provide a persistent `tmux` session for manual/agent operations.
+
+This host is intentionally **not** a `nixosConfiguration`. The source of truth is this folder plus the Android/Termux state installed on the phone.
+
+## Facts
+
+See [`facts.json`](./facts.json).
+
+Current values:
+
+- canonical infra name: `orchid`
+- current Tailscale device name: `nothing-phone-3a`
+- Tailscale IP: `192.0.2.20`
+- Termux user: `u0_a435`
+- SSH port: `8022`
+- tmux session: `phone`
+
+The future target is to rename the Tailscale device to `orchid`.
+
+## Local secret material
+
+Do not commit SSH private keys.
+
+Default local key path used by scripts:
+
+```bash
+~/.ssh/orchid_termux_ed25519
+```
+
+If migrating from the prototype, copy the existing key once:
+
+```bash
+cp ~/Downloads/tailscale-android-clipboard/keys/termux_nothing_ed25519 ~/.ssh/orchid_termux_ed25519
+cp ~/Downloads/tailscale-android-clipboard/keys/termux_nothing_ed25519.pub ~/.ssh/orchid_termux_ed25519.pub
+chmod 600 ~/.ssh/orchid_termux_ed25519
+```
+
+Override when needed:
+
+```bash
+ORCHID_SSH_KEY=/path/to/key hosts/orchid/scripts/check.sh
+```
+
+## Daily commands
+
+From the infra repo root:
+
+```bash
+hosts/orchid/scripts/check.sh
+hosts/orchid/scripts/send-clipboard.sh "Hello"
+hosts/orchid/scripts/phone-tmux.sh
+```
+
+## Android / Termux requirements
+
+Installed on the phone:
+
+- Termux
+- Termux:API
+- Termux:Boot
+- Tailscale
+
+Installed in Termux:
+
+- `openssh`
+- `termux-api`
+- `tmux`
+
+Boot script on the phone:
+
+```text
+~/.termux/boot/start-sshd
+```
+
+Versioned source:
+
+```text
+termux/boot/start-sshd
+```
+
+The boot script starts `sshd`, recreates the `phone` tmux session, and logs to:
+
+```text
+~/.termux/boot/start-sshd.log
+```
+
+## Bootstrap shape
+
+The first-time bootstrap still requires either:
+
+1. manual Termux setup, or
+2. an ADB-assisted wizard.
+
+The future wizard is tracked in Gitea issue #444.
+
+Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
+
+```sh
+ORCHID_SSH_PUBLIC_KEY='ssh-ed25519 ...' sh bootstrap.sh
+```
+
+## Diagnostics
+
+Tailscale offline:
+
+```bash
+tailscale status | grep -E 'orchid|nothing-phone-3a|192.0.2.20'
+tailscale ping 192.0.2.20
+```
+
+SSH port closed/refused:
+
+```bash
+nc -vz 192.0.2.20 8022
+```
+
+Boot log:
+
+```bash
+ssh -i ~/.ssh/orchid_termux_ed25519 -p 8022 u0_a435@192.0.2.20 'cat ~/.termux/boot/start-sshd.log'
+```
+
+## Robustness notes
+
+- Tailscale must be reconnected by Android, ideally with Always-on VPN enabled.
+- Termux:Boot starts only after Android unlocks enough user storage for Termux.
+- Android/Nothing OS battery policy can still delay or kill background processes.
+- ADB wireless is useful for bootstrap/debug, but SSH over Tailscale is the durable control path.

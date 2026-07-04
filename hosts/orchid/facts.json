@@ -1,0 +1,12 @@
+{
+  "kind": "android-phone",
+  "canonical_name": "orchid",
+  "current_tailscale_name": "nothing-phone-3a",
+  "tailscale_ip": "192.0.2.20",
+  "model": "Nothing Phone 3a",
+  "adb_model": "A059",
+  "termux_user": "u0_a435",
+  "ssh_port": 8022,
+  "tmux_session": "phone",
+  "ssh_key_default": "~/.ssh/orchid_termux_ed25519"
+}
