@@ -199,3 +199,65 @@ The code path matches Orchid's need better than Shizuku and better than plain Te
 2. let the app switch to `5555`;
 3. reboot;
 4. verify `adb connect 192.0.2.20:5555` works without USB.
+
+## Patch trial — 2026-07-05
+
+Issue #452 produced an experimental upstream patch stored in this repo as:
+
+```text
+hosts/orchid/patches/adb-auto-enable-orchid-localhost.patch
+```
+
+Patch intent:
+
+- allow `adb-auto-enable` to continue even when Android Wi-Fi IP is `0.0.0.0`;
+- accept an mDNS-discovered ADB service port even when the reported service host is not equal to the Wi-Fi IP;
+- try local ADB candidate hosts first: `127.0.0.1`, `localhost`, then Wi-Fi IP when valid;
+- try legacy `5555` before scanning high Wireless Debugging ports;
+- keep Tailscale as the external stable path (`192.0.2.20:5555`).
+
+Build environment used on marigold:
+
+```bash
+brew install openjdk@17 android-commandlinetools
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export ANDROID_SDK_ROOT=$ANDROID_HOME
+sdkmanager 'platforms;android-34' 'build-tools;34.0.0'
+cd /tmp/orchid-adb-auto-enable
+./gradlew assembleDebug
+```
+
+Live patch result:
+
+- Patched debug APK builds successfully.
+- Patched debug APK installs on Orchid.
+- `WRITE_SECURE_SETTINGS` can be granted after install.
+- `/api/switch` no longer gets blocked by `deviceIP=0.0.0.0`.
+- The patched app discovers the mDNS Wireless Debugging port despite `deviceIP=0.0.0.0`:
+
+```text
+Found usable ADB service host=172.26.165.175, deviceIP=0.0.0.0, Port: 34755
+Web API: Found ADB on port 34755, switching to 5555...
+```
+
+Remaining blocker:
+
+```text
+switchToPort5555: Failed to switch to port 5555
+java.io.IOException: Connection failed
+```
+
+Likely cause: after reinstalling the debug APK, the app generated a new private ADB key and that key has not yet been paired/authorized through Android Wireless Debugging. The patch fixes discovery; it does not remove Android's ADB auth requirement.
+
+Next validation step:
+
+1. unlock Orchid;
+2. open **Developer options → Wireless debugging → Pair device with pairing code**;
+3. open `http://192.0.2.20:9093`;
+4. enter the pairing code + pairing port;
+5. trigger `/api/switch` again;
+6. verify `adb connect 192.0.2.20:5555`;
+7. reboot and re-test without USB.
+
+Current #452 decision: **partially viable, pending pairing/reboot validation**. The app can be patched for Tailscale-first discovery, but adoption depends on successful self-pair + post-reboot restore.

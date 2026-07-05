@@ -1,0 +1,183 @@
+diff --git a/app/src/main/java/com/tpn/adbautoenable/AdbConfigService.java b/app/src/main/java/com/tpn/adbautoenable/AdbConfigService.java
+index 2a01e2f..5708fa9 100644
+--- a/app/src/main/java/com/tpn/adbautoenable/AdbConfigService.java
++++ b/app/src/main/java/com/tpn/adbautoenable/AdbConfigService.java
+@@ -262,13 +262,7 @@ public class AdbConfigService extends Service {
+             Thread.sleep(15000);
+ 
+             String deviceIP = getDeviceIP();
+-            Log.i(TAG, "Device IP: " + deviceIP);
+-
+-            if (deviceIP.equals("127.0.0.1") || deviceIP.equals("0.0.0.0")) {
+-                Log.e(TAG, "Invalid device IP: " + deviceIP);
+-                updateStatus("Failed - no valid IP address");
+-                return false;
+-            }
++            Log.i(TAG, "Device IP: " + deviceIP + " (localhost discovery is allowed for Orchid/Tailscale mode)");
+ 
+             Log.i(TAG, "Step 3: Discovering ADB port...");
+             updateNotification("Discovering ADB port...");
+@@ -374,8 +368,8 @@ public class AdbConfigService extends Service {
+                             Log.i(TAG, "Host: " + host + ", Port: " + port);
+                             if (host.startsWith("127.") || host.equals("::1") ||
+                                     host.startsWith("192.168.") || host.startsWith("10.") || host.startsWith("172.")) {
+-                                if (host.equals(deviceIP)) {
+-                                    Log.i(TAG, "Found matching device with IP: " + deviceIP + ", Port: " + port);
++                                if (host.equals(deviceIP) || deviceIP.equals("0.0.0.0") || deviceIP.equals("127.0.0.1")) {
++                                    Log.i(TAG, "Found usable ADB service host=" + host + ", deviceIP=" + deviceIP + ", Port: " + port);
+                                     discoveredPort[0] = port;
+                                     // DON'T countdown - let timeout handle it to get the latest port
+                                 } else {
+@@ -435,29 +429,37 @@ public class AdbConfigService extends Service {
+ 
+ 
+     private int scanForAdbPort() {
+-        Log.i(TAG, "Starting optimized port scan...");
++        Log.i(TAG, "Starting Orchid/Tailscale-first port scan...");
+         SharedPreferences prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+         int lastPort = prefs.getInt(KEY_LAST_PORT, -1);
+         String deviceIP = getDeviceIP();
++        String[] hosts = getAdbCandidateHosts(deviceIP);
+ 
+-        Log.i(TAG, "Scanning with device IP: " + deviceIP);
++        Log.i(TAG, "Scanning ADB candidate hosts, deviceIP=" + deviceIP);
+ 
+         AdbHelper adbHelper = new AdbHelper(this);
+ 
+-        if (lastPort > 0 && adbHelper.connect(deviceIP, lastPort)) {
+-            Log.i(TAG, "Found ADB on previously used port: " + lastPort);
+-            return lastPort;
++        if (lastPort > 0) {
++            for (String host : hosts) {
++                Log.i(TAG, "Trying cached ADB port " + host + ":" + lastPort);
++                if (adbHelper.connect(host, lastPort)) {
++                    Log.i(TAG, "Found ADB on cached endpoint: " + host + ":" + lastPort);
++                    return lastPort;
++                }
++            }
+         }
+ 
+-        int[] commonBases = {37000, 38000, 39000, 40000, 41000, 42000, 35000, 36000, 43000, 44000};
+-        for (int base : commonBases) {
+-            Log.i(TAG, "Checking range " + base + "-" + (base + 999) + "...");
+-            updateNotification("Scanning ports " + base + "...");
+-
+-            for (int offset = 0; offset < 1000; offset += 5) {
+-                int port = base + offset;
+-                if (adbHelper.connect(deviceIP, port)) {
+-                    Log.i(TAG, "Found ADB on port: " + port);
++        for (String host : hosts) {
++            Log.i(TAG, "Trying legacy ADB port " + host + ":5555");
++            if (adbHelper.connect(host, 5555)) {
++                Log.i(TAG, "Found ADB on legacy endpoint: " + host + ":5555");
++                return 5555;
++            }
++            Log.i(TAG, "Scanning high Wireless Debugging ports on " + host + "...");
++            updateNotification("Scanning ADB on " + host + "...");
++            for (int port = 50000; port >= 30000; port--) {
++                if (adbHelper.connect(host, port)) {
++                    Log.i(TAG, "Found ADB on endpoint: " + host + ":" + port);
+                     return port;
+                 }
+             }
+@@ -465,6 +467,13 @@ public class AdbConfigService extends Service {
+         return -1;
+     }
+ 
++    private String[] getAdbCandidateHosts(String deviceIP) {
++        if (deviceIP != null && !deviceIP.equals("0.0.0.0") && !deviceIP.equals("127.0.0.1")) {
++            return new String[]{"127.0.0.1", "localhost", deviceIP};
++        }
++        return new String[]{"127.0.0.1", "localhost"};
++    }
++
+     private String getDeviceIP() {
+         try {
+             WifiManager wifiManager = (WifiManager)
+diff --git a/app/src/main/java/com/tpn/adbautoenable/WebServer.java b/app/src/main/java/com/tpn/adbautoenable/WebServer.java
+index b05992a..4487d4b 100644
+--- a/app/src/main/java/com/tpn/adbautoenable/WebServer.java
++++ b/app/src/main/java/com/tpn/adbautoenable/WebServer.java
+@@ -94,6 +94,10 @@ public class WebServer extends NanoHTTPD {
+                         Log.i(TAG, "Attempting to self-grant WRITE_SECURE_SETTINGS permission");
+ 
+                         int adbPort = discoverAdbPort();
++                        if (adbPort == -1) {
++                            Log.i(TAG, "mDNS did not find ADB for self-grant, scanning localhost-first candidates...");
++                            adbPort = scanForAdbPort();
++                        }
+                         if (adbPort == -1) {
+                             Log.w(TAG, "Could not discover ADB port for self-grant, skipping");
+                             return;
+@@ -301,6 +305,11 @@ public class WebServer extends NanoHTTPD {
+                 Log.i(TAG, "Web API: Discovering ADB port...");
+                 int port = discoverAdbPort();
+ 
++                if (port == -1) {
++                    Log.i(TAG, "Web API: mDNS did not find ADB, scanning localhost-first candidates...");
++                    port = scanForAdbPort();
++                }
++
+                 if (port == -1) {
+                     Log.e(TAG, "Web API: Could not find ADB port");
+                     return;
+@@ -370,8 +379,8 @@ public class WebServer extends NanoHTTPD {
+                             Log.i(TAG, "Host: " + host + ", Port: " + port);
+                             if (host.startsWith("127.") || host.equals("::1") ||
+                                     host.startsWith("192.168.") || host.startsWith("10.") || host.startsWith("172.")) {
+-                                if (host.equals(deviceIP)) {
+-                                    Log.i(TAG, "Found matching device with IP: " + deviceIP + ", Port: " + port);
++                                if (host.equals(deviceIP) || deviceIP.equals("0.0.0.0") || deviceIP.equals("127.0.0.1")) {
++                                    Log.i(TAG, "Found usable ADB service host=" + host + ", deviceIP=" + deviceIP + ", Port: " + port);
+                                     discoveredPort[0] = port;
+                                     // DON'T countdown - let timeout handle it to get the latest port
+                                 } else {
+@@ -426,6 +435,48 @@ public class WebServer extends NanoHTTPD {
+         return discoveredPort[0];
+     }
+ 
++
++    private int scanForAdbPort() {
++        Log.i(TAG, "Starting Orchid/Tailscale-first Web API port scan...");
++        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
++        int lastPort = prefs.getInt("last_port", -1);
++        String deviceIP = getDeviceIP();
++        String[] hosts = getAdbCandidateHosts(deviceIP);
++
++        if (lastPort > 0) {
++            for (String host : hosts) {
++                Log.i(TAG, "Trying cached ADB port " + host + ":" + lastPort);
++                if (adbHelper.connect(host, lastPort)) {
++                    Log.i(TAG, "Found ADB on cached endpoint: " + host + ":" + lastPort);
++                    return lastPort;
++                }
++            }
++        }
++
++        for (String host : hosts) {
++            Log.i(TAG, "Trying legacy ADB port " + host + ":5555");
++            if (adbHelper.connect(host, 5555)) {
++                Log.i(TAG, "Found ADB on legacy endpoint: " + host + ":5555");
++                return 5555;
++            }
++            Log.i(TAG, "Scanning high Wireless Debugging ports on " + host + "...");
++            for (int port = 50000; port >= 30000; port--) {
++                if (adbHelper.connect(host, port)) {
++                    Log.i(TAG, "Found ADB on endpoint: " + host + ":" + port);
++                    return port;
++                }
++            }
++        }
++        return -1;
++    }
++
++    private String[] getAdbCandidateHosts(String deviceIP) {
++        if (deviceIP != null && !deviceIP.equals("0.0.0.0") && !deviceIP.equals("127.0.0.1")) {
++            return new String[]{"127.0.0.1", "localhost", deviceIP};
++        }
++        return new String[]{"127.0.0.1", "localhost"};
++    }
++
+     private String getDeviceIP() {
+         try {
+             android.net.wifi.WifiManager wifiManager = (android.net.wifi.WifiManager)
