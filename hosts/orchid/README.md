@@ -112,6 +112,11 @@ The first-time bootstrap still requires either:
 
 The future wizard is tracked in Gitea issue #444.
 
+ADB UI automation research is tracked separately:
+
+- #451 evaluates `adb-auto-enable` as a persistent APK-managed ADB channel.
+- See [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md).
+
 Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
 
 ```sh
@@ -134,6 +139,13 @@ hosts/orchid/scripts/check.sh
 ```
 
 The check script uses Python sockets instead of `nc` so it works from both macOS and Linux.
+
+Experimental `adb-auto-enable` trial helper:
+
+```bash
+hosts/orchid/scripts/adb-auto-enable-trial.sh help
+hosts/orchid/scripts/adb-auto-enable-trial.sh download
+```
 
 Boot log:
 
