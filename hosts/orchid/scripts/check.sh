@@ -22,7 +22,7 @@ fi
 
 echo
 echo "== Tailscale ping =="
-if tailscale ping -c 2 "$ORCHID_TAILSCALE_IP"; then
+if tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"; then
   :
 else
   echo "FAIL: Tailscale cannot reach Orchid"

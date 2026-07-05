@@ -248,13 +248,13 @@ orchid-check:
 	./hosts/orchid/scripts/check.sh
 
 orchid-clipboard text='Hello':
-	./hosts/orchid/scripts/send-clipboard.sh "{{text}}"
+	./hosts/orchid/scripts/send-clipboard.sh {{quote(text)}}
 
 orchid-shell *cmd='':
-	./hosts/orchid/scripts/shell.sh {{cmd}}
+	if [ -z {{quote(cmd)}} ]; then ./hosts/orchid/scripts/shell.sh; else ./hosts/orchid/scripts/shell.sh {{quote(cmd)}}; fi
 
 orchid-tmux session='phone':
-	ORCHID_TMUX_SESSION="{{session}}" ./hosts/orchid/scripts/phone-tmux.sh
+	ORCHID_TMUX_SESSION={{quote(session)}} ./hosts/orchid/scripts/phone-tmux.sh
 
 # ── Restic ──────────────────────────────────────────────────────────
 poppy-restic-status:
