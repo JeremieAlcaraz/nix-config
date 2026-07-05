@@ -131,6 +131,71 @@ adb uninstall com.tpn.adbautoenable
 
 Also disable Wireless Debugging in Android Developer Options if needed.
 
+## Live trial notes — 2026-07-05
+
+Device state:
+
+- Orchid was connected over USB ADB for the initial trial.
+- Wi-Fi was enabled but not connected; Orchid was reachable over Tailscale/mobile data.
+
+Commands run:
+
+```bash
+hosts/orchid/scripts/adb-auto-enable-trial.sh install
+hosts/orchid/scripts/adb-auto-enable-trial.sh grant
+adb shell am start -n com.tpn.adbautoenable/.MainActivity
+curl http://192.0.2.20:9093/api/status
+```
+
+Observed status after install/grant:
+
+```json
+{"lastStatus":"Not run yet","lastPort":-1,"isPaired":false,"hasPermission":true,"adb5555Available":false}
+```
+
+Confirmed:
+
+- APK installs successfully on Nothing Phone 3a.
+- `WRITE_SECURE_SETTINGS` can be granted via USB ADB.
+- App service starts and Web UI/API is reachable over Tailscale at `http://192.0.2.20:9093`.
+- The Web UI correctly reports `hasPermission=true`.
+
+Important limitation observed:
+
+- With Wi-Fi not connected, the app's ADB discovery reports device IP `0.0.0.0` and cannot find the Wireless Debugging port.
+- This is consistent with the upstream design: it relies on Android Wi-Fi state and Wireless Debugging, not just Tailscale/mobile data.
+
+Log excerpt:
+
+```text
+Web API: Looking for mDNS service on device IP: 0.0.0.0
+mDNS discovery timed out after 10 seconds
+Web API: Could not find ADB port
+```
+
+A manual USB fallback did work:
+
+```bash
+adb tcpip 5555
+adb connect 192.0.2.20:5555
+hosts/orchid/scripts/adb-auto-enable-trial.sh smoke
+```
+
+This confirmed that once ADB is listening on `5555`, Tailscale can carry the ADB connection and `adb shell input` / `screencap` work. The smoke test wrote:
+
+```text
+~/Downloads/orchid-adb-auto-test.png
+```
+
+However, this manual `adb tcpip 5555` success is **not** proof that `adb-auto-enable` will restore `5555` after reboot. The app still needs a Wi-Fi-backed Wireless Debugging pairing/discovery path for autonomous boot configuration.
+
 ## Current decision
 
-**Keep experimental.** The code path matches Orchid's need better than Shizuku and better than plain Termux for UI automation, but it has not yet been adopted because a live device trial is required to validate Nothing Phone 3a behavior and the security posture.
+**Keep experimental / promising, not adopted yet.**
+
+The code path matches Orchid's need better than Shizuku and better than plain Termux for UI automation, and the APK installs/runs on Orchid. But full adoption requires one more live validation with Orchid connected to Wi-Fi:
+
+1. pair the app through Wireless Debugging;
+2. let the app switch to `5555`;
+3. reboot;
+4. verify `adb connect 192.0.2.20:5555` works without USB.

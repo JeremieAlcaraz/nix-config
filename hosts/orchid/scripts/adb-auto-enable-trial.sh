@@ -8,6 +8,7 @@ APK_SHA256="${ADB_AUTO_ENABLE_APK_SHA256:-92d8cb93d55b849dbb616920d98b8762a8adc6
 APK_PATH="${ADB_AUTO_ENABLE_APK_PATH:-/tmp/orchid-adb-auto-enable-${VERSION}.apk}"
 PACKAGE="com.tpn.adbautoenable"
 ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:5555}"
+ADB_SERIAL="${ORCHID_ADB_SERIAL:-}"
 
 usage() {
   cat <<USAGE
@@ -24,7 +25,7 @@ Commands:
 
 Environment overrides:
   ADB_AUTO_ENABLE_VERSION, ADB_AUTO_ENABLE_APK_URL, ADB_AUTO_ENABLE_APK_SHA256,
-  ADB_AUTO_ENABLE_APK_PATH, ORCHID_ADB_TARGET
+  ADB_AUTO_ENABLE_APK_PATH, ORCHID_ADB_TARGET, ORCHID_ADB_SERIAL
 USAGE
 }
 
@@ -33,6 +34,18 @@ require_adb() {
     echo "adb is required. Install android-platform-tools first." >&2
     exit 1
   }
+}
+
+adb_base() {
+  if [[ -n "$ADB_SERIAL" ]]; then
+    adb -s "$ADB_SERIAL" "$@"
+  else
+    adb "$@"
+  fi
+}
+
+adb_target() {
+  adb -s "$ADB_TARGET" "$@"
 }
 
 download_apk() {
@@ -57,16 +70,16 @@ case "${1:-}" in
   install)
     require_adb
     apk="$(download_apk)"
-    adb install -r "$apk"
+    adb_base install -r "$apk"
     ;;
   grant)
     require_adb
-    adb shell pm grant "$PACKAGE" android.permission.WRITE_SECURE_SETTINGS
+    adb_base shell pm grant "$PACKAGE" android.permission.WRITE_SECURE_SETTINGS
     ;;
   status)
     require_adb
-    adb shell dumpsys package "$PACKAGE" | grep -E 'versionName|WRITE_SECURE_SETTINGS|granted=' || true
-    adb shell dumpsys activity services | grep -i 'AdbConfigService' || true
+    adb_base shell dumpsys package "$PACKAGE" | grep -E 'versionName|WRITE_SECURE_SETTINGS|granted=' || true
+    adb_base shell dumpsys activity services | grep -i 'AdbConfigService' || true
     ;;
   connect)
     require_adb
@@ -76,16 +89,16 @@ case "${1:-}" in
   smoke)
     require_adb
     adb connect "$ADB_TARGET" || true
-    adb shell input keyevent HOME
-    adb shell screencap -p /sdcard/Download/orchid-adb-auto-test.png
-    adb pull /sdcard/Download/orchid-adb-auto-test.png "$HOME/Downloads/orchid-adb-auto-test.png"
+    adb_target shell input keyevent HOME
+    adb_target shell screencap -p /sdcard/Download/orchid-adb-auto-test.png
+    adb_target pull /sdcard/Download/orchid-adb-auto-test.png "$HOME/Downloads/orchid-adb-auto-test.png"
     echo "Wrote $HOME/Downloads/orchid-adb-auto-test.png"
     ;;
   rollback)
     require_adb
     adb disconnect "$ADB_TARGET" || true
-    adb shell am force-stop "$PACKAGE" || true
-    adb uninstall "$PACKAGE" || true
+    adb_base shell am force-stop "$PACKAGE" || true
+    adb_base uninstall "$PACKAGE" || true
     ;;
   -h|--help|help|'')
     usage
