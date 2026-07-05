@@ -261,3 +261,31 @@ Next validation step:
 7. reboot and re-test without USB.
 
 Current #452 decision: **partially viable, pending pairing/reboot validation**. The app can be patched for Tailscale-first discovery, but adoption depends on successful self-pair + post-reboot restore.
+
+## Reboot validation — 2026-07-05
+
+After pairing the patched APK through Wireless Debugging and triggering the port switch, Orchid was rebooted and tested without USB.
+
+Validation commands from marigold:
+
+```bash
+tailscale ping --until-direct=false -c 3 192.0.2.20
+adb disconnect 192.0.2.20:5555 || true
+adb connect 192.0.2.20:5555
+adb -s 192.0.2.20:5555 shell echo ok
+adb -s 192.0.2.20:5555 shell input keyevent HOME
+adb -s 192.0.2.20:5555 shell screencap -p /sdcard/Download/orchid-reboot-test.png
+adb -s 192.0.2.20:5555 pull /sdcard/Download/orchid-reboot-test.png ~/Downloads/orchid-reboot-test.png
+```
+
+Observed result:
+
+```text
+connected to 192.0.2.20:5555
+ok
+~/Downloads/orchid-reboot-test.png: PNG image data, 1080 x 2392
+```
+
+Decision for #452: **patch viable**.
+
+The patched `adb-auto-enable` path restores ADB `5555` after reboot and allows UI automation / screenshots through the stable Tailscale IP. Next work should package this path cleanly, decide where the fork/build lives, and expose safe `just orchid-adb-*` helpers.
