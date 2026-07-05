@@ -31,7 +31,7 @@ fi
 
 echo
 echo "== SSH port =="
-if nc -vz -G 3 "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT"; then
+if orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 3; then
   :
 else
   echo "FAIL: SSH port $ORCHID_SSH_PORT is closed or filtered"

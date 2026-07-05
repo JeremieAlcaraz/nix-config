@@ -11,9 +11,11 @@ LOG="$HOME/.termux/boot/start-sshd.log"
     /data/data/com.termux/files/usr/bin/sshd -D >/dev/null 2>&1 &
     echo "sshd pid=$!"
   fi
-  if /data/data/com.termux/files/usr/bin/command -v tmux >/dev/null 2>&1; then
+  if [ -x /data/data/com.termux/files/usr/bin/tmux ]; then
     /data/data/com.termux/files/usr/bin/tmux new-session -d -s phone 2>/dev/null || true
     /data/data/com.termux/files/usr/bin/tmux ls 2>/dev/null || true
+  else
+    echo "tmux not installed"
   fi
   /data/data/com.termux/files/usr/bin/pgrep -a sshd || true
 } >> "$LOG" 2>&1

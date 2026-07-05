@@ -119,8 +119,10 @@ tailscale ping 192.0.2.20
 SSH port closed/refused:
 
 ```bash
-nc -vz 192.0.2.20 8022
+hosts/orchid/scripts/check.sh
 ```
+
+The check script uses Python sockets instead of `nc` so it works from both macOS and Linux.
 
 Boot log:
 

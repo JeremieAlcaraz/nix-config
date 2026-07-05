@@ -36,6 +36,27 @@ ORCHID_SSH_KEY="$(orchid_expand_path "${ORCHID_SSH_KEY:-$(orchid_fact ssh_key_de
 ORCHID_SSH_HOST="${ORCHID_SSH_HOST:-$ORCHID_TAILSCALE_IP}"
 ORCHID_SSH_TARGET="${ORCHID_SSH_TARGET:-$ORCHID_TERMUX_USER@$ORCHID_SSH_HOST}"
 
+orchid_tcp_check() {
+  local host="$1"
+  local port="$2"
+  local timeout_seconds="${3:-3}"
+  python3 - "$host" "$port" "$timeout_seconds" <<'PY'
+import socket
+import sys
+
+host = sys.argv[1]
+port = int(sys.argv[2])
+timeout_seconds = float(sys.argv[3])
+
+try:
+    with socket.create_connection((host, port), timeout_seconds):
+        print(f"OK: {host}:{port} is reachable")
+except OSError as exc:
+    print(f"FAIL: {host}:{port} is not reachable: {exc}", file=sys.stderr)
+    raise SystemExit(1)
+PY
+}
+
 orchid_ssh_base() {
   ssh -i "$ORCHID_SSH_KEY" \
     -p "$ORCHID_SSH_PORT" \
