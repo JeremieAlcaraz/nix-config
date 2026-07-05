@@ -51,11 +51,22 @@ ORCHID_SSH_KEY=/path/to/key hosts/orchid/scripts/check.sh
 
 ## Daily commands
 
-From the infra repo root:
+From the infra repo root, prefer the `just` recipes:
+
+```bash
+just orchid-check
+just orchid-clipboard "Hello"
+just orchid-shell whoami
+just orchid-shell tmux ls
+just orchid-tmux
+```
+
+The underlying scripts remain directly runnable:
 
 ```bash
 hosts/orchid/scripts/check.sh
 hosts/orchid/scripts/send-clipboard.sh "Hello"
+hosts/orchid/scripts/shell.sh whoami
 hosts/orchid/scripts/phone-tmux.sh
 ```
 

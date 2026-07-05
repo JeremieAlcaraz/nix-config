@@ -242,6 +242,20 @@ camellia-apply:
 camellia-check:
 	./hosts/camellia/scripts/check.sh
 
+
+# ── orchid: Android phone over Tailscale/Termux ────────────────────
+orchid-check:
+	./hosts/orchid/scripts/check.sh
+
+orchid-clipboard text='Hello':
+	./hosts/orchid/scripts/send-clipboard.sh "{{text}}"
+
+orchid-shell *cmd='':
+	./hosts/orchid/scripts/shell.sh {{cmd}}
+
+orchid-tmux session='phone':
+	ORCHID_TMUX_SESSION="{{session}}" ./hosts/orchid/scripts/phone-tmux.sh
+
 # ── Restic ──────────────────────────────────────────────────────────
 poppy-restic-status:
 	ssh root@poppy 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && echo "=== Snapshots ===" && for repo in garage memos inspiration imagia brand oss twenty; do echo "--- $repo ---" && timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo" 2>&1 | tail -5; done && echo "" && echo "=== Timers ===" && systemctl list-timers --all | grep restic'
