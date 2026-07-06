@@ -90,6 +90,7 @@ BRAND_SVC="${REPO_ROOT}/hosts/poppy/systemd/brand.service"
 OSS_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss.service"
 CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
+CONTENT_PUBLISH_TMR="${REPO_ROOT}/hosts/poppy/systemd/content-publish.timer"
 DASHBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/dashboard.service"
 DOCUMENTS_SVC="${REPO_ROOT}/hosts/poppy/systemd/documents.service"
 LOGIND_NO_SUSPEND_CONF="${REPO_ROOT}/hosts/poppy/systemd/logind.conf.d/10-server-no-suspend.conf"
@@ -172,7 +173,7 @@ for f in \
   \
   "${MEMOS_BACKUP_SVC}" "${MEMOS_BACKUP_TMR}" \
   "${MEMOS_S3_BACKUP_SVC}" "${MEMOS_S3_BACKUP_TMR}" \
-  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${CONTENT_SVC}" "${CONTENT_PUBLISH_SVC}" "${DASHBOARD_SVC}" "${DOCUMENTS_SVC}" "${GARAGE_BOOTSTRAP}" "${GARAGE_THUMBNAIL_BACKFILL}" \
+  "${MEMOS_SVC}" "${INSPIRATION_SVC}" "${GARAGE_SVC}" "${MIMIFIT_RESOLVER_SVC}" "${IMAGIA_SVC}" "${BRAND_SVC}" "${OSS_SVC}" "${CONTENT_SVC}" "${CONTENT_PUBLISH_SVC}" "${CONTENT_PUBLISH_TMR}" "${DASHBOARD_SVC}" "${DOCUMENTS_SVC}" "${GARAGE_BOOTSTRAP}" "${GARAGE_THUMBNAIL_BACKFILL}" \
   "${TWENTY_COMPOSE}" "${TWENTY_ENV_TPL}" "${TWENTY_SVC}" \
   "${TWENTY_BACKUP}" "${TWENTY_BACKUP_SVC}" "${TWENTY_BACKUP_TMR}" \
   "${RESTIC_ENV_TPL}" "${RESTIC_INIT}" \
@@ -598,6 +599,7 @@ scp -q "${BRAND_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/brand.service"
 scp -q "${OSS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/oss.service"
 scp -q "${CONTENT_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/content.service"
 scp -q "${CONTENT_PUBLISH_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish.service"
+scp -q "${CONTENT_PUBLISH_TMR}" "${SSH_HOST}:${REMOTE_STAGE}/content-publish.timer"
 scp -q "${DASHBOARD_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/dashboard.service"
 scp -q "${DOCUMENTS_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/documents.service"
 

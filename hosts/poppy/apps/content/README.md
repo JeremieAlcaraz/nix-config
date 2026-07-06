@@ -122,6 +122,7 @@ Content publish is handled by:
 ```txt
 /root/apps/content/scripts/content-pull-publish.sh
 content-publish.service
+content-publish.timer
 ```
 
 Publish trigger/status helpers are available at:
@@ -142,7 +143,7 @@ rebuild /root/apps/content/serve-root from the checkout .kiwiignore filtering po
 optionally restart content.service when CONTENT_RESTART_SERVICE=1
 ```
 
-Manual command after the script is deployed to Poppy:
+The deploy flow enables `content-publish.timer`, which refreshes the checkout and filtered serve root shortly after boot and every 10 minutes. Manual command after the script is deployed to Poppy:
 
 ```bash
 systemctl start content-publish.service

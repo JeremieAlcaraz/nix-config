@@ -44,6 +44,7 @@ CONTENT_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-pull-publish.sh
 CONTENT_PUBLISH_STATUS_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-publish-status.sh"
 CONTENT_TRIGGER_PUBLISH_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/content-trigger-publish.sh"
 CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
+CONTENT_PUBLISH_TMR="${REPO_ROOT}/hosts/poppy/systemd/content-publish.timer"
 ASTER_TASK_SCRIPT="${REPO_ROOT}/hosts/aster/scripts/pi-task-run.sh"
 OSS_RESTIC_BACKUP="${REPO_ROOT}/hosts/poppy/scripts/restic/oss-restic-backup.sh"
 OSS_RESTIC_BACKUP_SVC="${REPO_ROOT}/hosts/poppy/systemd/oss-restic-backup.service"
@@ -103,6 +104,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${CONTENT_PUBLISH_STATUS_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_STATUS_SCRIPT}" >&2; exit 1; }
 [[ -f "${CONTENT_TRIGGER_PUBLISH_SCRIPT}" ]] || { echo "[ERROR] missing ${CONTENT_TRIGGER_PUBLISH_SCRIPT}" >&2; exit 1; }
 [[ -f "${CONTENT_PUBLISH_SVC}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_SVC}" >&2; exit 1; }
+[[ -f "${CONTENT_PUBLISH_TMR}" ]] || { echo "[ERROR] missing ${CONTENT_PUBLISH_TMR}" >&2; exit 1; }
 [[ -f "${ASTER_TASK_SCRIPT}" ]] || { echo "[ERROR] missing ${ASTER_TASK_SCRIPT}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP}" >&2; exit 1; }
 [[ -f "${OSS_RESTIC_BACKUP_SVC}" ]] || { echo "[ERROR] missing ${OSS_RESTIC_BACKUP_SVC}" >&2; exit 1; }
@@ -553,6 +555,8 @@ ssh "${SSH_HOST}" "test ! -e /root/apps/programs && echo '[OK] legacy /root/apps
 ssh "${SSH_HOST}" 'legacy_count=$(find /root/.bak -path "*/root__apps__programs.dir-bak-*/generated/*/metadata.json" 2>/dev/null | wc -l); documents_count=$(find /root/apps/documents/generated -mindepth 2 -maxdepth 2 -name metadata.json 2>/dev/null | wc -l); if [ "$legacy_count" -eq 0 ] || [ "$documents_count" -ge "$legacy_count" ]; then echo "[OK] documents generated artifacts include migrated legacy metadata (${documents_count}/${legacy_count})"; else echo "[ERROR] documents generated artifacts missing migrated legacy metadata (${documents_count}/${legacy_count})"; exit 1; fi'
 ssh "${SSH_HOST}" "curl -fsS http://127.0.0.1:3011/api/kiwi/tree | jq -e '([.children[].name] | (index(\"index.md\") != null) and (index(\"content\") != null) and (index(\"offers\") != null) and (index(\"justfile\") == null) and (index(\"requirements.txt\") == null) and (index(\"scripts\") == null) and (index(\"tests\") == null) and (index(\"contracts\") == null) and (index(\"schemas\") == null))' >/dev/null && echo '[OK] content local tree is filtered'"
 ssh "${SSH_HOST}" "curl -fsS 'http://127.0.0.1:3011/api/kiwi/file?path=index.md' >/dev/null && echo '[OK] content local index.md 3011'"
+ssh "${SSH_HOST}" "systemctl is-enabled content-publish.timer >/dev/null && echo '[OK] content-publish.timer enabled'"
+ssh "${SSH_HOST}" "systemctl is-active content-publish.timer >/dev/null && echo '[OK] content-publish.timer active'"
 ssh "${SSH_HOST}" "/root/apps/content/scripts/content-publish-status.sh | jq -e '.ok == true and .published == true and .service_active == true and .local_tree_ok == true' >/dev/null && echo '[OK] content publish status JSON healthy'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:content\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3011\"' >/dev/null && echo '[OK] svc:content -> 127.0.0.1:3011'"
 curl -m 30 -fsS https://host.tailnet.example/api/kiwi/tree | jq -e '([.children[].name] | (index("index.md") != null) and (index("content") != null) and (index("offers") != null) and (index("justfile") == null) and (index("requirements.txt") == null) and (index("scripts") == null) and (index("tests") == null) and (index("contracts") == null) and (index("schemas") == null))' >/dev/null && echo '[OK] content HTTPS tree filtered via Tailscale'
@@ -657,6 +661,7 @@ DRIFT_MAP=(
   "${CONTENT_PUBLISH_STATUS_SCRIPT}|/root/apps/content/scripts/content-publish-status.sh"
   "${CONTENT_TRIGGER_PUBLISH_SCRIPT}|/root/apps/content/scripts/content-trigger-publish.sh"
   "${CONTENT_PUBLISH_SVC}|/etc/systemd/system/content-publish.service"
+  "${CONTENT_PUBLISH_TMR}|/etc/systemd/system/content-publish.timer"
   "${DOCUMENTS_COMPOSE}|/root/apps/documents/compose.yml"
   "${DOCUMENTS_ENV_EXPECTED}|/root/apps/documents/.env"
   "${DOCUMENTS_SVC}|/etc/systemd/system/documents.service"
