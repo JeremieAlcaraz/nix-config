@@ -474,7 +474,7 @@ ssh "${SSH_HOST}" "podman ps --format '{{.Names}}' | grep -q '^garage-thumbnail-
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:s3\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3900\"' >/dev/null && echo '[OK] svc:s3 -> 127.0.0.1:3900'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:brand-assets\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3902\"' >/dev/null && echo '[OK] svc:brand-assets -> 127.0.0.1:3902'"
 ssh "${SSH_HOST}" "tailscale serve status --json | jq -e '.Services[\"svc:j12z-assets\"].Web[\"host.tailnet.example:443\"].Handlers[\"/\"].Proxy == \"http://127.0.0.1:3902\"' >/dev/null && echo '[OK] svc:j12z-assets -> 127.0.0.1:3902'"
-ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | grep -q '^j12z-assets$' && echo '[OK] j12z-assets bucket exists'"
+ssh "${SSH_HOST}" "podman exec garage /garage bucket list 2>/dev/null | awk '{print \$NF}' | grep -qx 'j12z-assets' && echo '[OK] j12z-assets bucket exists'"
 ssh "${SSH_HOST}" "podman exec garage /garage key info j12z-assets-app >/dev/null 2>&1 && echo '[OK] j12z-assets-app key exists'"
 ssh "${SSH_HOST}" "podman exec garage /garage bucket info j12z-assets >/dev/null 2>&1 && echo '[OK] j12z-assets bucket info readable (website access configured by bootstrap)'"
 ssh "${SSH_HOST}" "systemctl is-enabled garage-restic-backup.timer >/dev/null && echo '[OK] garage-restic-backup.timer covers j12z-assets via /root/apps/garage/data'"

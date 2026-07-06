@@ -3,6 +3,8 @@ set -euo pipefail
 
 PODMAN_SOCK="${PODMAN_SOCK:-/run/podman/podman.sock}"
 DOCKER_COMPAT_SOCK="${DOCKER_COMPAT_SOCK:-/var/run/docker.sock}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BUILDKIT_CHECK="${BUILDKIT_CHECK:-${SCRIPT_DIR}/check-buildkit-resource-limits.sh}"
 
 mkdir -p "$(dirname "${PODMAN_SOCK}")"
 mkdir -p "$(dirname "${DOCKER_COMPAT_SOCK}")"
@@ -48,4 +50,8 @@ if [[ "${1:-}" == "--require-podman-socket" ]]; then
     echo "[ERROR] ${PODMAN_SOCK} is not an active socket" >&2
     exit 1
   fi
+fi
+
+if [[ -x "${BUILDKIT_CHECK}" ]]; then
+  CONTAINER_CLI="${CONTAINER_CLI:-podman}" "${BUILDKIT_CHECK}" --fix
 fi
