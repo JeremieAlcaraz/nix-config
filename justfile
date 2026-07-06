@@ -256,6 +256,9 @@ orchid-shell *cmd='':
 orchid-tmux session='phone':
 	ORCHID_TMUX_SESSION={{quote(session)}} ./hosts/orchid/scripts/phone-tmux.sh
 
+orchid-unlock:
+	./hosts/orchid/scripts/unlock.sh
+
 orchid-termux-recover mode='auto':
 	./hosts/orchid/scripts/recover-termux.sh {{quote(mode)}}
 

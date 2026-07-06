@@ -104,9 +104,25 @@ When `RUN_COMMAND` is blocked, the helper falls back to the ADB UI channel:
 
 ## Lock-state limitation
 
-Android prevents UI typing through the keyguard. If Orchid is locked, recovery prints an actionable message and stops.
+Android prevents UI typing through the keyguard. Orchid has an uncommitted local secret file for ADB-assisted unlock:
 
-Unlock Orchid, then rerun:
+```text
+hosts/orchid/.secrets/android.env
+```
+
+Expected shape:
+
+```sh
+ANDROID_DEV_PIN=000000
+```
+
+The recovery helper now tries `hosts/orchid/scripts/unlock.sh` automatically before UI typing. You can also run it directly:
+
+```bash
+just orchid-unlock
+```
+
+If the secret is absent or stale, unlock Orchid manually, then rerun:
 
 ```bash
 just orchid-termux-recover-ui
@@ -140,3 +156,26 @@ Long-term improvements may include:
 - revisiting Nothing OS battery settings;
 - enabling any safe Termux-side external command setting if available;
 - building a small signed helper app that declares `com.termux.permission.RUN_COMMAND` if UI fallback is not acceptable.
+
+## Validation note — 2026-07-06
+
+The PIN unlock + UI fallback path was validated from a locked Orchid state:
+
+```bash
+just orchid-unlock
+just orchid-termux-recover-ui
+just orchid-check
+just orchid-shell whoami
+just orchid-shell 'tmux ls'
+just orchid-adb-status
+just orchid-adb-smoke
+```
+
+Observed result:
+
+- Orchid unlocked through ADB using the local uncommitted PIN env file.
+- UI fallback opened Termux and started `/data/data/com.termux/files/usr/bin/sshd`.
+- UI fallback recreated/reused tmux session `phone`.
+- `192.0.2.20:8022` became reachable again.
+- `just orchid-shell whoami` returned `u0_a435`.
+- ADB smoke still succeeded.

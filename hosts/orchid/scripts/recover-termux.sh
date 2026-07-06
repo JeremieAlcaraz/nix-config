@@ -73,12 +73,28 @@ try_run_command() {
 }
 
 input_text_escape() {
-  # Android's `input text` uses %s for spaces. This recovery command intentionally
-  # avoids quotes and shell metacharacters other than semicolon, which input text
-  # handles reliably when passed as a single adb argument.
+  # Android's `input text` uses %s for spaces. Pass it through a quoted remote
+  # shell command so hyphens and percent signs are not reinterpreted.
   local text="$1"
   text="${text// /%s}"
   printf '%s\n' "$text"
+}
+
+clear_termux_line() {
+  orchid_adb_shell input keyevent MOVE_END || true
+  for _ in {1..80}; do
+    orchid_adb_shell input keyevent DEL >/dev/null 2>&1 || true
+  done
+}
+
+input_termux_line() {
+  local line escaped
+  line="$1"
+  escaped="$(input_text_escape "$line")"
+  clear_termux_line
+  orchid_adb shell "input text '$escaped'"
+  orchid_adb_shell input keyevent ENTER
+  sleep 0.8
 }
 
 try_ui() {
@@ -86,21 +102,24 @@ try_ui() {
   orchid_adb_shell input keyevent WAKEUP || true
   sleep 1
   if orchid_adb_is_locked; then
-    cat >&2 <<EOF
-Phone is locked. Unlock Orchid, keep Termux visible or reachable, then rerun:
+    echo "Phone is locked; trying Orchid ADB PIN unlock helper..."
+    if ! "$ORCHID_SCRIPT_DIR/unlock.sh"; then
+      cat >&2 <<EOF
+Phone is locked and automatic unlock failed. Unlock Orchid manually, keep Termux visible or reachable, then rerun:
 
   just orchid-termux-recover-ui
 
 ADB is still working, but Android prevents UI typing through the keyguard.
 EOF
-    return 1
+      return 1
+    fi
   fi
 
   orchid_adb_shell monkey -p "$TERMUX_PACKAGE" 1 >/dev/null 2>&1 || true
   sleep 2
-  orchid_adb_shell input keyevent MOVE_END || true
-  orchid_adb_shell input text "$(input_text_escape "$RECOVERY_COMMAND")"
-  orchid_adb_shell input keyevent ENTER
+  clear_termux_line
+  input_termux_line "/data/data/com.termux/files/usr/bin/sshd"
+  input_termux_line "/data/data/com.termux/files/usr/bin/tmux new -Ad -s $ORCHID_TMUX_SESSION"
   sleep 4
 }
 
