@@ -334,6 +334,8 @@ Rollback explicite si besoin de restaurer la veille:
 
 ```bash
 systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target
+chattr -i /etc/systemd/logind.conf.d/10-server-no-suspend.conf 2>/dev/null || true
+chmod u+w /etc/systemd/logind.conf.d/10-server-no-suspend.conf 2>/dev/null || true
 rm -f /etc/systemd/logind.conf.d/10-server-no-suspend.conf
 systemctl daemon-reload
 systemctl reload-or-restart systemd-logind.service

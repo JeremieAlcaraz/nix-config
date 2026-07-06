@@ -425,6 +425,11 @@ ssh "${SSH_HOST}" "/root/runners/gitea-large-runner/prepare-podman-api.sh --requ
 ssh "${SSH_HOST}" "test -S /var/run/docker.sock -o -L /var/run/docker.sock && echo '[OK] docker-compatible socket path exists'"
 ssh "${SSH_HOST}" "for unit in podman-api-large-runner.service podman-gitea-large-runner.service; do systemctl list-unit-files \"\$unit\" --no-legend | awk '{print \$1}' | grep -qx \"\$unit\" || { echo \"[ERROR] missing gitea large runner unit: \$unit\"; exit 1; }; done; echo '[OK] gitea large runner systemd units installed'"
 ssh "${SSH_HOST}" "stale=\$(podman ps -a --format '{{.Names}} {{.Status}}' | awk '\$1 ~ /^GITEA-ACTIONS-/ && \$0 !~ / Up / { print }'); if [ -n \"\$stale\" ]; then echo '[ERROR] stale non-running Gitea Actions containers found:'; printf '%s\n' \"\$stale\"; exit 1; else echo '[OK] no stale non-running Gitea Actions containers'; fi"
+ssh "${SSH_HOST}" "test -f /etc/systemd/logind.conf.d/10-server-no-suspend.conf && echo '[OK] logind no-suspend drop-in installed'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleSuspendKey=ignore$' && echo '[OK] logind ignores suspend key'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleLidSwitch=ignore$' && echo '[OK] logind ignores lid switch'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^IdleAction=ignore$' && echo '[OK] logind ignores idle action'"
+ssh "${SSH_HOST}" "for unit in sleep.target suspend.target hibernate.target hybrid-sleep.target; do systemctl is-enabled \"\$unit\" 2>/dev/null | grep -q '^masked$' || { echo \"[ERROR] \$unit is not masked\"; exit 1; }; done; echo '[OK] sleep/suspend targets masked'"
 ssh "${SSH_HOST}" "/root/runners/gitea-large-runner/check-buildkit-resource-limits.sh"
 ssh "${SSH_HOST}" "proxmox-backup-manager datastore list >/dev/null && echo '[OK] datastore list'"
 ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo '[OK] cron line present'"
@@ -447,11 +452,6 @@ if [ -n "${old}" ]; then
 fi
 echo "[OK] no overlapping/stale rclone sync process for ${pattern}"
 REMOTE_SYNC_CHECK
-ssh "${SSH_HOST}" "test -f /etc/systemd/logind.conf.d/10-server-no-suspend.conf && echo '[OK] logind no-suspend drop-in installed'"
-ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleSuspendKey=ignore$' && echo '[OK] logind ignores suspend key'"
-ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleLidSwitch=ignore$' && echo '[OK] logind ignores lid switch'"
-ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^IdleAction=ignore$' && echo '[OK] logind ignores idle action'"
-ssh "${SSH_HOST}" "for unit in sleep.target suspend.target hibernate.target hybrid-sleep.target; do systemctl is-enabled \"\$unit\" 2>/dev/null | grep -q '^masked$' || { echo \"[ERROR] \$unit is not masked\"; exit 1; }; done; echo '[OK] sleep/suspend targets masked'"
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
 ssh "${SSH_HOST}" "podman network exists memos_default && echo '[OK] podman network memos_default exists'"
 ssh "${SSH_HOST}" "podman network exists garage_default && echo '[OK] podman network garage_default exists'"
@@ -671,6 +671,7 @@ DRIFT_MAP=(
   "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}|/root/runners/gitea-large-runner/check-buildkit-resource-limits.sh"
   "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}|/etc/systemd/system/podman-api-large-runner.service"
   "${GITEA_LARGE_RUNNER_SVC}|/etc/systemd/system/podman-gitea-large-runner.service"
+  "${LOGIND_NO_SUSPEND_CONF}|/etc/systemd/logind.conf.d/10-server-no-suspend.conf"
 )
 
 for pair in "${DRIFT_MAP[@]}"; do
