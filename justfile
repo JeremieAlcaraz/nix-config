@@ -250,6 +250,9 @@ orchid-check:
 orchid-smoke *args='':
 	./hosts/orchid/scripts/smoke.sh {{args}}
 
+orchid-runtime-check:
+	./hosts/orchid/scripts/android-runtime-check.sh
+
 orchid-clipboard text='Hello':
 	./hosts/orchid/scripts/send-clipboard.sh {{quote(text)}}
 

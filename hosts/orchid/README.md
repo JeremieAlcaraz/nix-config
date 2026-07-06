@@ -58,6 +58,7 @@ From the infra repo root, prefer the `just` recipes:
 
 ```bash
 just orchid-check
+just orchid-runtime-check
 just orchid-smoke
 just orchid-smoke --simulate-termux-failure
 just orchid-clipboard "Hello"
@@ -134,6 +135,7 @@ ADB UI automation is managed through a patched `adb-auto-enable` fork:
 - runbook: [`docs/adb-auto-enable-runbook.md`](./docs/adb-auto-enable-runbook.md)
 - evaluation log: [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md)
 - Termux long-idle recovery: [`docs/termux-long-idle.md`](./docs/termux-long-idle.md)
+- Android runtime / battery / Tailscale runbook: [`docs/android-runtime-runbook.md`](./docs/android-runtime-runbook.md)
 - End-to-end smoke test: [`docs/smoke-test.md`](./docs/smoke-test.md)
 
 Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
@@ -151,15 +153,16 @@ tailscale status | grep -E 'orchid|nothing-phone-3a|192.0.2.20'
 tailscale ping 192.0.2.20
 ```
 
-SSH port closed/refused or full host validation:
+Runtime/battery/Tailscale diagnostics, SSH port closed/refused, or full host validation:
 
 ```bash
+just orchid-runtime-check
 hosts/orchid/scripts/check.sh
 hosts/orchid/scripts/smoke.sh
 hosts/orchid/scripts/smoke.sh --simulate-termux-failure
 ```
 
-The check script uses Python sockets instead of `nc` so it works from both macOS and Linux. The smoke script validates the declared Orchid stack end-to-end: sops PIN render, Tailscale, ADB, unlock, screenshot, Termux recovery, SSH/tmux, and clipboard.
+The runtime check records Android-observable battery/VPN state. The check script uses Python sockets instead of `nc` so it works from both macOS and Linux. The smoke script validates the declared Orchid stack end-to-end: sops PIN render, Tailscale, ADB, unlock, screenshot, Termux recovery, SSH/tmux, and clipboard.
 
 Termux long-idle recovery:
 
