@@ -425,6 +425,8 @@ ssh "${SSH_HOST}" "stale=\$(podman ps -a --format '{{.Names}} {{.Status}}' | awk
 ssh "${SSH_HOST}" "/root/runners/gitea-large-runner/check-buildkit-resource-limits.sh"
 ssh "${SSH_HOST}" "proxmox-backup-manager datastore list >/dev/null && echo '[OK] datastore list'"
 ssh "${SSH_HOST}" "crontab -l | grep '/root/sync-capsule.sh' >/dev/null && echo '[OK] cron line present'"
+ssh "${SSH_HOST}" 'if ! command -v flock >/dev/null 2>&1; then echo "[ERROR] flock missing on poppy"; exit 1; fi; if ! command -v timeout >/dev/null 2>&1; then echo "[ERROR] timeout missing on poppy"; exit 1; fi; echo "[OK] sync-capsule prerequisites present"'
+ssh "${SSH_HOST}" 'procs="$(ps -eo pid=,etimes=,cmd= | awk '\''/rclone sync \/backup-disk gdrive_capsule:proxmox/ && $0 !~ /awk/ {print}'\'')"; count="$(printf "%s\n" "$procs" | sed "/^$/d" | wc -l)"; if [ "$count" -gt 1 ]; then echo "[ERROR] overlapping rclone sync processes:"; printf "%s\n" "$procs"; exit 1; fi; old="$(printf "%s\n" "$procs" | awk '\''$2 > 72000 {print}'\'')"; if [ -n "$old" ]; then echo "[ERROR] stale rclone sync process older than 20h:"; printf "%s\n" "$old"; exit 1; fi; echo "[OK] no overlapping/stale rclone sync process"'
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
 ssh "${SSH_HOST}" "podman network exists memos_default && echo '[OK] podman network memos_default exists'"
 ssh "${SSH_HOST}" "podman network exists garage_default && echo '[OK] podman network garage_default exists'"

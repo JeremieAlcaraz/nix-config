@@ -23,9 +23,13 @@
    - `crontab -l | grep sync-capsule.sh`
 3. Verifier logs du dernier run:
    - `tail -n 80 /var/log/rclone-sync.log`
-4. Verifier la cible Drive attendue:
+   - verifier qu'il n'y a pas de boucle `0 B / 0 B` pendant des heures.
+4. Verifier qu'il n'y a pas de sync Drive bloque ou en overlap:
+   - `ps -eo pid,etimes,cmd | grep -E '[r]clone sync /backup-disk gdrive_capsule:proxmox'`
+   - attendu: aucun process, ou un seul process recent pendant une fenetre de sync legitime.
+5. Verifier la cible Drive attendue:
    - `./hosts/poppy/scripts/verify-drive-target.sh`
-5. Verifier le monitoring node exporter:
+6. Verifier le monitoring node exporter:
    - `systemctl is-active prometheus-node-exporter`
    - `curl -fsS http://127.0.0.1:9100/metrics | head`
 
@@ -258,6 +262,38 @@ Actions:
 1. re-authentifier la remote selon la procedure interne,
 2. verifier de nouveau avec `verify-drive-target.sh`,
 3. tester avec `test-drive-write.sh`.
+
+## Incident: sync Drive bloquee ou Restic `garage` en timeout
+
+Symptomes:
+- alerte Grafana `Restic snapshots scrape failed` pour `repo=garage`;
+- `restic snapshots --repo rclone:gdrive_capsule:garage --json` echoue avec `context deadline exceeded`;
+- `garage-restic-backup.service` en echec sur ouverture du repo Restic;
+- `/var/log/rclone-sync.log` grossit fortement et boucle sur `0 B / 0 B`;
+- plusieurs `rclone sync /backup-disk gdrive_capsule:proxmox` existent en meme temps, ou un process depasse la duree attendue.
+
+Diagnostic read-only:
+
+```bash
+ssh poppy 'ps -eo pid,ppid,stat,etimes,lstart,cmd | grep -E "[r]clone sync /backup-disk gdrive_capsule:proxmox" || true'
+ssh poppy 'tail -n 80 /var/log/rclone-sync.log'
+ssh poppy 'grep -E "restic_snapshots_(scrape_success|count)" /var/lib/prometheus/node-exporter/restic_snapshots.prom || true'
+ssh poppy 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2-)"; export RESTIC_PASSWORD; timeout 240 restic snapshots --repo rclone:gdrive_capsule:garage --json >/tmp/garage-snapshots-test.json'
+```
+
+Remediation:
+1. confirmer qu'il s'agit bien de vieux `rclone sync` PBS -> Drive bloques;
+2. arreter les vieux processus `rclone`/parents `/root/sync-capsule.sh` bloques;
+3. verifier qu'il ne reste plus d'overlap;
+4. relancer le test Restic `garage`;
+5. relancer `restic-snapshots-metrics.service`;
+6. verifier que `restic_snapshots_scrape_success{repo="garage"}` repasse a `1`.
+
+Prevention attendue:
+- `/root/sync-capsule.sh` prend un verrou `flock` dans `/run/poppy-sync-capsule.lock`;
+- un nouveau cron skippe proprement si une sync est deja en cours;
+- la sync est bornee par `SYNC_TIMEOUT` (defaut: `18h`);
+- `--progress` n'est pas utilise en cron pour eviter les logs bruyants.
 
 ## Rollback pragmatique
 
