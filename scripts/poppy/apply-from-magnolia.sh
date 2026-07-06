@@ -92,6 +92,7 @@ CONTENT_SVC="${REPO_ROOT}/hosts/poppy/systemd/content.service"
 CONTENT_PUBLISH_SVC="${REPO_ROOT}/hosts/poppy/systemd/content-publish.service"
 DASHBOARD_SVC="${REPO_ROOT}/hosts/poppy/systemd/dashboard.service"
 DOCUMENTS_SVC="${REPO_ROOT}/hosts/poppy/systemd/documents.service"
+LOGIND_NO_SUSPEND_CONF="${REPO_ROOT}/hosts/poppy/systemd/logind.conf.d/10-server-no-suspend.conf"
 
 # ── Twenty ─────────────────────────────────────────────────
 TWENTY_COMPOSE="${REPO_ROOT}/hosts/poppy/apps/twenty/compose.yml"
@@ -587,6 +588,7 @@ scp -q "${GITEA_LARGE_RUNNER_PREPARE}" "${SSH_HOST}:${REMOTE_STAGE}/gitea-large-
 scp -q "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" "${SSH_HOST}:${REMOTE_STAGE}/gitea-large-runner-check-buildkit-resource-limits.sh"
 scp -q "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/podman-api-large-runner.service"
 scp -q "${GITEA_LARGE_RUNNER_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/podman-gitea-large-runner.service"
+scp -q "${LOGIND_NO_SUSPEND_CONF}" "${SSH_HOST}:${REMOTE_STAGE}/logind-10-server-no-suspend.conf"
 
 # App systemd units
 scp -q "${TWENTY_SVC}" "${SSH_HOST}:${REMOTE_STAGE}/twenty.service"

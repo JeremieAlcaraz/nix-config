@@ -59,6 +59,7 @@ GITEA_LARGE_RUNNER_PREPARE="${GITEA_LARGE_RUNNER_DIR}/prepare-podman-api.sh"
 GITEA_LARGE_RUNNER_BUILDKIT_CHECK="${GITEA_LARGE_RUNNER_DIR}/check-buildkit-resource-limits.sh"
 GITEA_LARGE_RUNNER_PODMAN_API_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-api-large-runner.service"
 GITEA_LARGE_RUNNER_SVC="${GITEA_LARGE_RUNNER_DIR}/podman-gitea-large-runner.service"
+LOGIND_NO_SUSPEND_CONF="${REPO_ROOT}/hosts/poppy/systemd/logind.conf.d/10-server-no-suspend.conf"
 
 command -v sops >/dev/null 2>&1 || { echo "[ERROR] missing sops" >&2; exit 1; }
 command -v yq >/dev/null 2>&1 || { echo "[ERROR] missing yq" >&2; exit 1; }
@@ -116,6 +117,7 @@ command -v python3 >/dev/null 2>&1 || { echo "[ERROR] missing python3" >&2; exit
 [[ -f "${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_BUILDKIT_CHECK}" >&2; exit 1; }
 [[ -f "${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_PODMAN_API_SVC}" >&2; exit 1; }
 [[ -f "${GITEA_LARGE_RUNNER_SVC}" ]] || { echo "[ERROR] missing ${GITEA_LARGE_RUNNER_SVC}" >&2; exit 1; }
+[[ -f "${LOGIND_NO_SUSPEND_CONF}" ]] || { echo "[ERROR] missing ${LOGIND_NO_SUSPEND_CONF}" >&2; exit 1; }
 
 local_sha256() {
   local f="$1"
@@ -445,6 +447,11 @@ if [ -n "${old}" ]; then
 fi
 echo "[OK] no overlapping/stale rclone sync process for ${pattern}"
 REMOTE_SYNC_CHECK
+ssh "${SSH_HOST}" "test -f /etc/systemd/logind.conf.d/10-server-no-suspend.conf && echo '[OK] logind no-suspend drop-in installed'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleSuspendKey=ignore$' && echo '[OK] logind ignores suspend key'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^HandleLidSwitch=ignore$' && echo '[OK] logind ignores lid switch'"
+ssh "${SSH_HOST}" "systemd-analyze cat-config systemd/logind.conf | grep -Eq '^IdleAction=ignore$' && echo '[OK] logind ignores idle action'"
+ssh "${SSH_HOST}" "for unit in sleep.target suspend.target hibernate.target hybrid-sleep.target; do systemctl is-enabled \"\$unit\" 2>/dev/null | grep -q '^masked$' || { echo \"[ERROR] \$unit is not masked\"; exit 1; }; done; echo '[OK] sleep/suspend targets masked'"
 ssh "${SSH_HOST}" "systemctl is-enabled memos.service >/dev/null && echo '[OK] memos.service enabled'"
 ssh "${SSH_HOST}" "podman network exists memos_default && echo '[OK] podman network memos_default exists'"
 ssh "${SSH_HOST}" "podman network exists garage_default && echo '[OK] podman network garage_default exists'"

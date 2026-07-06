@@ -303,6 +303,44 @@ Si une modification de script/config degrade le comportement:
 3. valider via script read-only,
 4. lancer seulement ensuite une synchro reelle.
 
+## Prevention de mise en veille accidentelle
+
+Poppy est un serveur installe sur du materiel de type laptop. Le 2026-07-05 et le 2026-07-06, il est devenu injoignable sans reboot: les journaux montraient `systemd-logind: Suspend key pressed short` puis une veille ACPI S3 (`PM: suspend entry (deep)`).
+
+La source de verite installe donc un drop-in logind:
+
+```text
+/etc/systemd/logind.conf.d/10-server-no-suspend.conf
+```
+
+Comportement attendu:
+- `HandleSuspendKey=ignore`
+- `HandleHibernateKey=ignore`
+- `HandleLidSwitch=ignore`
+- `HandleLidSwitchExternalPower=ignore`
+- `HandleLidSwitchDocked=ignore`
+- `IdleAction=ignore`
+- `sleep.target`, `suspend.target`, `hibernate.target` et `hybrid-sleep.target` sont masques comme garde-fou serveur.
+
+Diagnostic:
+
+```bash
+journalctl --since "2026-07-01" --no-pager | grep -E "Suspend key pressed|Lid closed|PM: suspend|time jump detected"
+systemd-analyze cat-config systemd/logind.conf | grep -E "Handle(Suspend|Hibernate|Lid)|IdleAction"
+systemctl is-enabled sleep.target suspend.target hibernate.target hybrid-sleep.target
+```
+
+Rollback explicite si besoin de restaurer la veille:
+
+```bash
+systemctl unmask sleep.target suspend.target hibernate.target hybrid-sleep.target
+rm -f /etc/systemd/logind.conf.d/10-server-no-suspend.conf
+systemctl daemon-reload
+systemctl reload-or-restart systemd-logind.service
+```
+
+Ne pas faire ce rollback a la main sauf urgence; preferer modifier ce repo puis `just poppy-apply`.
+
 ## Politique secrets
 
 - Ne jamais committer de token OAuth, refresh token, client secret, mots de passe.
