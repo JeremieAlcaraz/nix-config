@@ -104,25 +104,43 @@ When `RUN_COMMAND` is blocked, the helper falls back to the ADB UI channel:
 
 ## Lock-state limitation
 
-Android prevents UI typing through the keyguard. Orchid has an uncommitted local secret file for ADB-assisted unlock:
+Android prevents UI typing through the keyguard. Orchid stores the PIN in encrypted sops YAML:
+
+```text
+secrets/orchid.yaml
+```
+
+Render the local ignored runtime env file when needed:
+
+```bash
+just orchid-secrets-render
+```
+
+This writes:
 
 ```text
 hosts/orchid/.secrets/android.env
 ```
 
-Expected shape:
+A non-secret template is versioned at:
+
+```text
+hosts/orchid/.secrets.example/android.env.example
+```
+
+The rendered file has shape:
 
 ```sh
 ANDROID_DEV_PIN=000000
 ```
 
-The recovery helper now tries `hosts/orchid/scripts/unlock.sh` automatically before UI typing. You can also run it directly:
+The recovery helper tries `hosts/orchid/scripts/unlock.sh` automatically before UI typing. `unlock.sh` auto-renders the local env from sops when it is missing. You can also run it directly:
 
 ```bash
 just orchid-unlock
 ```
 
-If the secret is absent or stale, unlock Orchid manually, then rerun:
+If the encrypted secret is unavailable or stale, unlock Orchid manually, then rerun:
 
 ```bash
 just orchid-termux-recover-ui

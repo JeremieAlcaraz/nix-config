@@ -62,6 +62,7 @@ just orchid-clipboard "Hello"
 just orchid-shell whoami
 just orchid-shell tmux ls
 just orchid-tmux
+just orchid-secrets-render
 just orchid-unlock
 just orchid-termux-recover status
 just orchid-termux-recover
@@ -157,6 +158,7 @@ The check script uses Python sockets instead of `nc` so it works from both macOS
 Termux long-idle recovery:
 
 ```bash
+just orchid-secrets-render
 just orchid-unlock
 just orchid-termux-recover status
 just orchid-termux-recover

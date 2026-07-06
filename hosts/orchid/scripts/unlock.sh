@@ -20,6 +20,9 @@ USAGE
 }
 
 load_secret() {
+  if [[ -z "$PIN" && ! -f "$ENV_FILE" && -x "$ORCHID_SCRIPT_DIR/render-secrets.sh" ]]; then
+    "$ORCHID_SCRIPT_DIR/render-secrets.sh" >/dev/null
+  fi
   if [[ -z "$PIN" && -f "$ENV_FILE" ]]; then
     set -a
     # shellcheck disable=SC1090
@@ -51,7 +54,7 @@ orchid_adb_connect
 load_secret
 
 if [[ "$require_pin" == 1 && -z "$PIN" ]]; then
-  echo "ANDROID_DEV_PIN is not set. Add it to $ENV_FILE or export it." >&2
+  echo "ANDROID_DEV_PIN is not set. Run 'just orchid-secrets-render', add it to $ENV_FILE, or export it." >&2
   exit 2
 fi
 
@@ -98,7 +101,7 @@ if ! orchid_adb_is_locked; then
 fi
 
 if [[ -z "$PIN" ]]; then
-  echo "Orchid is locked and ANDROID_DEV_PIN is missing. Add it to $ENV_FILE or export it." >&2
+  echo "Orchid is locked and ANDROID_DEV_PIN is missing. Run 'just orchid-secrets-render', add it to $ENV_FILE, or export it." >&2
   exit 2
 fi
 
