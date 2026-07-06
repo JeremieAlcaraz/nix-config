@@ -5,6 +5,40 @@ PODMAN_SOCK="${PODMAN_SOCK:-/run/podman/podman.sock}"
 DOCKER_COMPAT_SOCK="${DOCKER_COMPAT_SOCK:-/var/run/docker.sock}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILDKIT_CHECK="${BUILDKIT_CHECK:-${SCRIPT_DIR}/check-buildkit-resource-limits.sh}"
+REQUIRE_PODMAN_SOCKET=0
+FIX_BUILDKIT_LIMITS=0
+
+usage() {
+  cat <<'EOF'
+Usage: prepare-podman-api.sh [--require-podman-socket] [--fix-buildkit]
+
+Prepares the Docker-compatible Podman socket path. By default this script only
+manages socket compatibility. Use --fix-buildkit explicitly from mutating deploy
+or service preflight paths to remediate existing buildx_buildkit* limits.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --require-podman-socket)
+      REQUIRE_PODMAN_SOCKET=1
+      shift
+      ;;
+    --fix-buildkit)
+      FIX_BUILDKIT_LIMITS=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "[ERROR] unknown argument: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
 
 mkdir -p "$(dirname "${PODMAN_SOCK}")"
 mkdir -p "$(dirname "${DOCKER_COMPAT_SOCK}")"
@@ -45,13 +79,17 @@ ensure_docker_compat_socket() {
 
 ensure_docker_compat_socket
 
-if [[ "${1:-}" == "--require-podman-socket" ]]; then
+if [[ "${REQUIRE_PODMAN_SOCKET}" == "1" ]]; then
   if [[ ! -S "${PODMAN_SOCK}" ]]; then
     echo "[ERROR] ${PODMAN_SOCK} is not an active socket" >&2
     exit 1
   fi
 fi
 
-if [[ -x "${BUILDKIT_CHECK}" ]]; then
+if [[ "${FIX_BUILDKIT_LIMITS}" == "1" ]]; then
+  if [[ ! -x "${BUILDKIT_CHECK}" ]]; then
+    echo "[ERROR] BuildKit check script is not executable: ${BUILDKIT_CHECK}" >&2
+    exit 1
+  fi
   CONTAINER_CLI="${CONTAINER_CLI:-podman}" "${BUILDKIT_CHECK}" --fix
 fi
