@@ -108,14 +108,21 @@ com.tailscale.ipn: device-idle whitelisted, standby bucket 5
 com.termux: device-idle whitelisted, standby bucket 5
 com.termux.boot: device-idle whitelisted, standby bucket 5
 com.termux.api: device-idle whitelisted, standby bucket 5
-com.tpn.adbautoenable: standby bucket 10, not currently in device-idle whitelist
+com.tpn.adbautoenable: device-idle whitelisted, standby bucket 5
+```
+
+This baseline was updated after applying the ADB-visible equivalent of unrestricted/background exemption:
+
+```bash
+adb -s 192.0.2.20:5555 shell dumpsys deviceidle whitelist +com.tpn.adbautoenable
+adb -s 192.0.2.20:5555 shell am set-standby-bucket com.tpn.adbautoenable active
 ```
 
 Bucket notes:
 
 - lower values are more active on Android;
 - `5` is active on current Orchid;
-- `10` is working-set and acceptable if ADB smoke passes, but prefer Unrestricted battery mode for `adb-auto-enable` when available.
+- if `com.tpn.adbautoenable` falls back to `10` or leaves the whitelist, re-apply the commands above or set Battery to Unrestricted in Android UI.
 
 ## Full validation
 
