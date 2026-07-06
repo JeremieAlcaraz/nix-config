@@ -35,6 +35,9 @@ ORCHID_TMUX_SESSION="${ORCHID_TMUX_SESSION:-$(orchid_fact tmux_session)}"
 ORCHID_SSH_KEY="$(orchid_expand_path "${ORCHID_SSH_KEY:-$(orchid_fact ssh_key_default)}")"
 ORCHID_SSH_HOST="${ORCHID_SSH_HOST:-$ORCHID_TAILSCALE_IP}"
 ORCHID_SSH_TARGET="${ORCHID_SSH_TARGET:-$ORCHID_TERMUX_USER@$ORCHID_SSH_HOST}"
+ORCHID_ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:$(orchid_fact adb_auto_enable.adb_tcp_port)}"
+ORCHID_ADB_PACKAGE="${ORCHID_ADB_PACKAGE:-$(orchid_fact adb_auto_enable.package)}"
+ORCHID_ADB_WEB_URL="${ORCHID_ADB_AUTO_ENABLE_WEB_URL:-http://$ORCHID_TAILSCALE_IP:$(orchid_fact adb_auto_enable.web_port)}"
 
 orchid_tcp_check() {
   local host="$1"
@@ -65,4 +68,30 @@ orchid_ssh_base() {
     -o StrictHostKeyChecking=accept-new \
     "$ORCHID_SSH_TARGET" \
     "$@"
+}
+
+orchid_require_adb() {
+  command -v adb >/dev/null 2>&1 || {
+    echo "adb is required. Install android-platform-tools first." >&2
+    return 1
+  }
+}
+
+orchid_adb_connect() {
+  orchid_require_adb || return 1
+  adb connect "$ORCHID_ADB_TARGET" >/dev/null || true
+}
+
+orchid_adb() {
+  adb -s "$ORCHID_ADB_TARGET" "$@"
+}
+
+orchid_adb_shell() {
+  orchid_adb shell "$@"
+}
+
+orchid_adb_is_locked() {
+  local dump
+  dump="$(orchid_adb_shell dumpsys window 2>/dev/null || true)"
+  grep -qE 'mDreamingLockscreen=true|mInputRestricted=true' <<<"$dump"
 }

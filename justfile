@@ -256,6 +256,12 @@ orchid-shell *cmd='':
 orchid-tmux session='phone':
 	ORCHID_TMUX_SESSION={{quote(session)}} ./hosts/orchid/scripts/phone-tmux.sh
 
+orchid-termux-recover mode='auto':
+	./hosts/orchid/scripts/recover-termux.sh {{quote(mode)}}
+
+orchid-termux-recover-ui:
+	./hosts/orchid/scripts/recover-termux.sh ui
+
 orchid-adb-build:
 	./hosts/orchid/scripts/adb-auto-enable-build.sh
 

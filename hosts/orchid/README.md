@@ -62,6 +62,8 @@ just orchid-clipboard "Hello"
 just orchid-shell whoami
 just orchid-shell tmux ls
 just orchid-tmux
+just orchid-termux-recover status
+just orchid-termux-recover
 just orchid-adb-build
 just orchid-adb-install
 just orchid-adb-status
@@ -126,6 +128,7 @@ ADB UI automation is managed through a patched `adb-auto-enable` fork:
 - versioned patch: [`patches/adb-auto-enable-orchid-localhost.patch`](./patches/adb-auto-enable-orchid-localhost.patch)
 - runbook: [`docs/adb-auto-enable-runbook.md`](./docs/adb-auto-enable-runbook.md)
 - evaluation log: [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md)
+- Termux long-idle recovery: [`docs/termux-long-idle.md`](./docs/termux-long-idle.md)
 
 Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
 
@@ -149,6 +152,14 @@ hosts/orchid/scripts/check.sh
 ```
 
 The check script uses Python sockets instead of `nc` so it works from both macOS and Linux.
+
+Termux long-idle recovery:
+
+```bash
+just orchid-termux-recover status
+just orchid-termux-recover
+just orchid-termux-recover-ui
+```
 
 Patched `adb-auto-enable` helpers:
 
