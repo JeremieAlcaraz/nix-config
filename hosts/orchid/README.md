@@ -58,6 +58,8 @@ From the infra repo root, prefer the `just` recipes:
 
 ```bash
 just orchid-check
+just orchid-smoke
+just orchid-smoke --simulate-termux-failure
 just orchid-clipboard "Hello"
 just orchid-shell whoami
 just orchid-shell tmux ls
@@ -77,6 +79,7 @@ The underlying scripts remain directly runnable:
 
 ```bash
 hosts/orchid/scripts/check.sh
+hosts/orchid/scripts/smoke.sh
 hosts/orchid/scripts/send-clipboard.sh "Hello"
 hosts/orchid/scripts/shell.sh whoami
 hosts/orchid/scripts/phone-tmux.sh
@@ -131,6 +134,7 @@ ADB UI automation is managed through a patched `adb-auto-enable` fork:
 - runbook: [`docs/adb-auto-enable-runbook.md`](./docs/adb-auto-enable-runbook.md)
 - evaluation log: [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md)
 - Termux long-idle recovery: [`docs/termux-long-idle.md`](./docs/termux-long-idle.md)
+- End-to-end smoke test: [`docs/smoke-test.md`](./docs/smoke-test.md)
 
 Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
 
@@ -147,13 +151,15 @@ tailscale status | grep -E 'orchid|nothing-phone-3a|192.0.2.20'
 tailscale ping 192.0.2.20
 ```
 
-SSH port closed/refused:
+SSH port closed/refused or full host validation:
 
 ```bash
 hosts/orchid/scripts/check.sh
+hosts/orchid/scripts/smoke.sh
+hosts/orchid/scripts/smoke.sh --simulate-termux-failure
 ```
 
-The check script uses Python sockets instead of `nc` so it works from both macOS and Linux.
+The check script uses Python sockets instead of `nc` so it works from both macOS and Linux. The smoke script validates the declared Orchid stack end-to-end: sops PIN render, Tailscale, ADB, unlock, screenshot, Termux recovery, SSH/tmux, and clipboard.
 
 Termux long-idle recovery:
 
