@@ -2,7 +2,37 @@
 set -euo pipefail
 
 MAX_MEMORY_BYTES="${MAX_MEMORY_BYTES:-12884901888}" # 12 GiB
+MAX_MEMORY_HUMAN="${MAX_MEMORY_HUMAN:-12g}"
 MAX_CPUS="${MAX_CPUS:-4}"
+FIX_BUILDKIT_LIMITS="${FIX_BUILDKIT_LIMITS:-0}"
+
+usage() {
+  cat <<'EOF'
+Usage: check-buildkit-resource-limits.sh [--fix]
+
+Checks that buildx_buildkit* containers are bounded by MAX_MEMORY_BYTES and
+MAX_CPUS. With --fix, first applies MAX_MEMORY_HUMAN/MAX_CPUS to every matching
+BuildKit container using docker/podman update, then verifies the result.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --fix)
+      FIX_BUILDKIT_LIMITS=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "[ERROR] unknown argument: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+done
 
 CONTAINER_CLI="${CONTAINER_CLI:-}"
 if [[ -z "${CONTAINER_CLI}" ]]; then
@@ -21,6 +51,14 @@ mapfile -t buildkit_ids < <("${CONTAINER_CLI}" ps -a --filter 'name=buildx_build
 if [[ "${#buildkit_ids[@]}" -eq 0 ]]; then
   echo "[INFO] no buildx_buildkit containers found"
   exit 0
+fi
+
+if [[ "${FIX_BUILDKIT_LIMITS}" == "1" ]]; then
+  for id in "${buildkit_ids[@]}"; do
+    name="$("${CONTAINER_CLI}" inspect --format '{{.Name}}' "${id}" | sed 's#^/##')"
+    echo "[INFO] applying BuildKit limits to ${name}: memory=${MAX_MEMORY_HUMAN}, cpus=${MAX_CPUS}"
+    "${CONTAINER_CLI}" update --memory "${MAX_MEMORY_HUMAN}" --cpus "${MAX_CPUS}" "${id}" >/dev/null
+  done
 fi
 
 inspect_json="$(mktemp)"
