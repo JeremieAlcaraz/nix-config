@@ -256,6 +256,27 @@ orchid-shell *cmd='':
 orchid-tmux session='phone':
 	ORCHID_TMUX_SESSION={{quote(session)}} ./hosts/orchid/scripts/phone-tmux.sh
 
+orchid-adb-build:
+	./hosts/orchid/scripts/adb-auto-enable-build.sh
+
+orchid-adb-install *args='':
+	./hosts/orchid/scripts/adb-auto-enable-install.sh {{args}}
+
+orchid-adb-status:
+	./hosts/orchid/scripts/adb-auto-enable-trial.sh api-status
+
+orchid-adb-switch:
+	./hosts/orchid/scripts/adb-auto-enable-trial.sh switch
+
+orchid-adb-pair port code:
+	./hosts/orchid/scripts/adb-auto-enable-trial.sh pair {{quote(port)}} {{quote(code)}}
+
+orchid-adb-smoke:
+	./hosts/orchid/scripts/adb-auto-enable-trial.sh smoke
+
+orchid-adb-logs:
+	./hosts/orchid/scripts/adb-auto-enable-trial.sh logs
+
 # ── Restic ──────────────────────────────────────────────────────────
 poppy-restic-status:
 	ssh root@poppy 'RESTIC_PASSWORD="$(grep ^RESTIC_PASSWORD= /root/.config/restic/env | tr -d "\047" | cut -d= -f2)" && export RESTIC_PASSWORD && echo "=== Snapshots ===" && for repo in garage memos inspiration imagia brand oss twenty; do echo "--- $repo ---" && timeout 60 restic snapshots --repo "rclone:gdrive_capsule:$repo" 2>&1 | tail -5; done && echo "" && echo "=== Timers ===" && systemctl list-timers --all | grep restic'

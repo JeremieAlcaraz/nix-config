@@ -289,3 +289,26 @@ ok
 Decision for #452: **patch viable**.
 
 The patched `adb-auto-enable` path restores ADB `5555` after reboot and allows UI automation / screenshots through the stable Tailscale IP. Next work should package this path cleanly, decide where the fork/build lives, and expose safe `just orchid-adb-*` helpers.
+
+## Packaging decision — 2026-07-06
+
+The patched Android project now lives in its own Gitea repository instead of only in `/tmp`:
+
+```text
+http://host.tailnet.example:3000/jeremiealcaraz/adb-auto-enable-orchid
+```
+
+Pinned commits are declared in `hosts/orchid/facts.json`:
+
+```text
+upstream commit: d25f0af3f7bd071c30e96c44bf4325303ca8de8f
+patched commit:  a8974a0a3dd673803c2252dedf68ae9065a6132b
+```
+
+The infra build helper verifies that the diff between those two commits exactly matches the versioned patch:
+
+```text
+hosts/orchid/patches/adb-auto-enable-orchid-localhost.patch
+```
+
+This keeps the full Android source out of `infra` while still making Orchid's selected version declarative and reproducible.

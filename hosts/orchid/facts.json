@@ -8,5 +8,16 @@
   "termux_user": "u0_a435",
   "ssh_port": 8022,
   "tmux_session": "phone",
-  "ssh_key_default": "~/.ssh/orchid_termux_ed25519"
+  "ssh_key_default": "~/.ssh/orchid_termux_ed25519",
+  "adb_auto_enable": {
+    "package": "com.tpn.adbautoenable",
+    "upstream_repo": "https://github.com/mouldybread/adb-auto-enable.git",
+    "upstream_commit": "d25f0af3f7bd071c30e96c44bf4325303ca8de8f",
+    "repo_ssh": "gitea@dandelion:jeremiealcaraz/adb-auto-enable-orchid.git",
+    "repo_http": "http://host.tailnet.example:3000/jeremiealcaraz/adb-auto-enable-orchid.git",
+    "patched_commit": "a8974a0a3dd673803c2252dedf68ae9065a6132b",
+    "patch_path": "patches/adb-auto-enable-orchid-localhost.patch",
+    "web_port": 9093,
+    "adb_tcp_port": 5555
+  }
 }

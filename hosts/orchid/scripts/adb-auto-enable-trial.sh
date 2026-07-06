@@ -9,6 +9,7 @@ APK_PATH="${ADB_AUTO_ENABLE_APK_PATH:-/tmp/orchid-adb-auto-enable-${VERSION}.apk
 PACKAGE="com.tpn.adbautoenable"
 ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:5555}"
 ADB_SERIAL="${ORCHID_ADB_SERIAL:-}"
+WEB_URL="${ORCHID_ADB_AUTO_ENABLE_WEB_URL:-http://$ORCHID_TAILSCALE_IP:9093}"
 
 usage() {
   cat <<USAGE
@@ -19,6 +20,11 @@ Commands:
   install    Install the APK to the currently connected USB/Wireless ADB device
   grant      Grant WRITE_SECURE_SETTINGS via ADB
   status     Show package permission and service status
+  api-status Show adb-auto-enable Web API status over Tailscale
+  switch     Ask adb-auto-enable to switch local ADB to 5555
+  pair PORT CODE
+             Pair adb-auto-enable with Android Wireless Debugging
+  logs       Show adb-auto-enable Web API logs
   connect    Connect to Orchid ADB on ${ADB_TARGET}
   smoke      Run input + screenshot smoke test through ${ADB_TARGET}
   rollback   Stop and uninstall the APK
@@ -80,6 +86,28 @@ case "${1:-}" in
     require_adb
     adb_base shell dumpsys package "$PACKAGE" | grep -E 'versionName|WRITE_SECURE_SETTINGS|granted=' || true
     adb_base shell dumpsys activity services | grep -i 'AdbConfigService' || true
+    ;;
+  api-status)
+    curl -fsS --max-time 10 "$WEB_URL/api/status"
+    echo
+    ;;
+  switch)
+    curl -fsS --max-time 10 -X GET "$WEB_URL/api/switch"
+    echo
+    ;;
+  pair)
+    port="${2:-}"
+    code="${3:-}"
+    if [[ -z "$port" || -z "$code" ]]; then
+      echo "Usage: $0 pair <pairing-port> <pairing-code>" >&2
+      exit 2
+    fi
+    curl -fsS --max-time 20 -X POST "$WEB_URL/api/pair" -d "port=$port&code=$code"
+    echo
+    ;;
+  logs)
+    curl -fsS --max-time 20 "$WEB_URL/api/logs"
+    echo
     ;;
   connect)
     require_adb

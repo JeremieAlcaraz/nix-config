@@ -4,9 +4,10 @@ Orchid is the Nothing Phone 3a used as a non-NixOS infra host over Tailscale.
 
 Current role:
 
+- expose patched `adb-auto-enable` over Tailscale as the durable UI automation/recovery channel;
 - receive clipboard text through Termux:API (`termux-clipboard-set`);
-- expose a Termux SSH endpoint over Tailscale;
-- provide a persistent `tmux` session for manual/agent operations.
+- expose a Termux SSH endpoint over Tailscale when Android keeps Termux alive;
+- provide a `tmux` session for manual/agent operations.
 
 This host is intentionally **not** a `nixosConfiguration`. The source of truth is this folder plus the Android/Termux state installed on the phone.
 
@@ -22,6 +23,8 @@ Current values:
 - Termux user: `u0_a435`
 - SSH port: `8022`
 - tmux session: `phone`
+- patched ADB endpoint: `192.0.2.20:5555`
+- adb-auto-enable Web API: `http://192.0.2.20:9093`
 
 The future target is to rename the Tailscale device to `orchid`.
 
@@ -59,6 +62,11 @@ just orchid-clipboard "Hello"
 just orchid-shell whoami
 just orchid-shell tmux ls
 just orchid-tmux
+just orchid-adb-build
+just orchid-adb-install
+just orchid-adb-status
+just orchid-adb-switch
+just orchid-adb-smoke
 ```
 
 The underlying scripts remain directly runnable:
@@ -112,10 +120,12 @@ The first-time bootstrap still requires either:
 
 The future wizard is tracked in Gitea issue #444.
 
-ADB UI automation research is tracked separately:
+ADB UI automation is managed through a patched `adb-auto-enable` fork:
 
-- #451 evaluates `adb-auto-enable` as a persistent APK-managed ADB channel.
-- See [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md).
+- Gitea app repo: `jeremiealcaraz/adb-auto-enable-orchid`
+- versioned patch: [`patches/adb-auto-enable-orchid-localhost.patch`](./patches/adb-auto-enable-orchid-localhost.patch)
+- runbook: [`docs/adb-auto-enable-runbook.md`](./docs/adb-auto-enable-runbook.md)
+- evaluation log: [`docs/adb-auto-enable-evaluation.md`](./docs/adb-auto-enable-evaluation.md)
 
 Manual Termux bootstrap expects a public key in `ORCHID_SSH_PUBLIC_KEY`:
 
@@ -140,11 +150,20 @@ hosts/orchid/scripts/check.sh
 
 The check script uses Python sockets instead of `nc` so it works from both macOS and Linux.
 
-Experimental `adb-auto-enable` trial helper:
+Patched `adb-auto-enable` helpers:
+
+```bash
+just orchid-adb-build
+just orchid-adb-install
+just orchid-adb-status
+just orchid-adb-switch
+just orchid-adb-smoke
+```
+
+Legacy/upstream trial helper remains available for rollback and comparison:
 
 ```bash
 hosts/orchid/scripts/adb-auto-enable-trial.sh help
-hosts/orchid/scripts/adb-auto-enable-trial.sh download
 ```
 
 Boot log:
@@ -158,4 +177,5 @@ ssh -i ~/.ssh/orchid_termux_ed25519 -p 8022 u0_a435@192.0.2.20 'cat ~/.termux/bo
 - Tailscale must be reconnected by Android, ideally with Always-on VPN enabled.
 - Termux:Boot starts only after Android unlocks enough user storage for Termux.
 - Android/Nothing OS battery policy can still delay or kill background processes.
-- ADB wireless is useful for bootstrap/debug, but SSH over Tailscale is the durable control path.
+- ADB over Tailscale is now the durable recovery/control path.
+- Termux SSH/tmux is convenient state and may need ADB-backed recovery after long idle (#456).

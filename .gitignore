@@ -75,5 +75,6 @@ modules/dotfiles/codex/skills/
 **/node_modules/
 result
 
-# Orchid local phone secrets
+# Orchid local phone secrets and generated Android build artifacts
 hosts/orchid/.secrets/
+hosts/orchid/.work/
