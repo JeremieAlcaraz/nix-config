@@ -35,7 +35,7 @@ just orchid-smoke --simulate-termux-failure
 
 ## Simulated failure mode
 
-`--simulate-termux-failure` intentionally stops Termux `sshd` and tmux through SSH when available, then locks the phone before continuing.
+`--simulate-termux-failure` intentionally stops Termux `sshd` and the `phone` tmux session through SSH when available, then locks the phone before continuing. The failure is injected after the ADB screenshot step so earlier smoke failures do not unnecessarily break the Termux channel.
 
 Expected recovery path:
 
@@ -47,7 +47,7 @@ recover-termux.sh starts sshd and tmux
 check.sh confirms SSH/tmux restored
 ```
 
-This mirrors the observed long-idle issue where Android/Nothing OS can kill Termux while ADB remains available.
+A best-effort `EXIT` trap attempts Termux recovery if the script exits while the simulated failure is active. This mirrors the observed long-idle issue where Android/Nothing OS can kill Termux while ADB remains available.
 
 ## Expected success marker
 

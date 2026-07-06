@@ -3,6 +3,7 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 SIMULATE_TERMUX_FAILURE=0
+SIMULATED_FAILURE_ACTIVE=0
 CLIPBOARD_TEXT="${ORCHID_SMOKE_CLIPBOARD_TEXT:-orchid smoke test $(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 usage() {
@@ -40,6 +41,16 @@ ssh_port_ok() {
   orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1
 }
 
+recover_after_failed_simulation() {
+  if [[ "$SIMULATE_TERMUX_FAILURE" == 1 && "$SIMULATED_FAILURE_ACTIVE" == 1 ]]; then
+    echo
+    echo "WARN: smoke exited while simulated Termux failure was active; attempting best-effort recovery..." >&2
+    "$ORCHID_SCRIPT_DIR/recover-termux.sh" auto >/dev/null 2>&1 || true
+  fi
+}
+
+trap recover_after_failed_simulation EXIT
+
 case "${1:-}" in
   --simulate-termux-failure)
     SIMULATE_TERMUX_FAILURE=1
@@ -69,10 +80,17 @@ orchid_adb_connect
 orchid_adb_shell echo ok | grep -qx ok
 run adb-status "$ORCHID_SCRIPT_DIR/adb-auto-enable-trial.sh" api-status
 
+section "Unlock Orchid"
+run unlock "$ORCHID_SCRIPT_DIR/unlock.sh"
+
+section "ADB screenshot smoke"
+run adb-smoke "$ORCHID_SCRIPT_DIR/adb-auto-enable-trial.sh" smoke
+
 if [[ "$SIMULATE_TERMUX_FAILURE" == 1 ]]; then
   section "Simulate Termux long-idle failure"
+  SIMULATED_FAILURE_ACTIVE=1
   if ssh_port_ok; then
-    orchid_ssh_base 'pkill sshd 2>/dev/null || true; tmux kill-server 2>/dev/null || true; true' || true
+    orchid_ssh_base "tmux kill-session -t '$ORCHID_TMUX_SESSION' 2>/dev/null || true; pkill sshd 2>/dev/null || true; true" || true
   else
     echo "SSH already unavailable; continuing with recovery validation."
   fi
@@ -80,12 +98,6 @@ if [[ "$SIMULATE_TERMUX_FAILURE" == 1 ]]; then
   orchid_adb_shell input keyevent KEYCODE_SLEEP >/dev/null 2>&1 || true
   sleep 1
 fi
-
-section "Unlock Orchid"
-run unlock "$ORCHID_SCRIPT_DIR/unlock.sh"
-
-section "ADB screenshot smoke"
-run adb-smoke "$ORCHID_SCRIPT_DIR/adb-auto-enable-trial.sh" smoke
 
 section "Termux SSH/tmux health"
 if "$ORCHID_SCRIPT_DIR/check.sh"; then
@@ -95,6 +107,7 @@ else
   run termux-recover "$ORCHID_SCRIPT_DIR/recover-termux.sh" auto
   run post-recovery-check "$ORCHID_SCRIPT_DIR/check.sh"
 fi
+SIMULATED_FAILURE_ACTIVE=0
 
 section "Termux shell and tmux"
 orchid_ssh_base 'set -e; echo "whoami=$(whoami)"; tmux ls'
