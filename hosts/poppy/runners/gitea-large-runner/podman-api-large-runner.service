@@ -7,7 +7,7 @@ After=network-online.target podman.socket
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/root/runners/gitea-large-runner/prepare-podman-api.sh --require-podman-socket
+ExecStart=/root/runners/gitea-large-runner/prepare-podman-api.sh --require-podman-socket --fix-buildkit
 
 [Install]
 WantedBy=multi-user.target
