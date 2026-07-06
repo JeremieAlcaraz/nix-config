@@ -9,8 +9,8 @@ DEST="gdrive_capsule:${DEST_SUBPATH}"
 
 exec 9>"${LOCK_FILE}"
 if ! flock -n 9; then
-  echo "[$(date)] [WARN] Synchro deja en cours (${LOCK_FILE}); skip pour eviter un overlap."
-  exit 0
+  echo "[$(date)] [ERROR] Synchro deja en cours (${LOCK_FILE}); skip pour eviter un overlap."
+  exit 75
 fi
 
 echo "[$(date)] Demarrage de la synchro vers Google Drive (folderID -> ${DEST_SUBPATH}/, timeout=${SYNC_TIMEOUT})..."

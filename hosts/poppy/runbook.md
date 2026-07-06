@@ -210,7 +210,7 @@ podman exec garage /garage key list
 ## Scripts backup versionnes (source de verite)
 
 Scripts versionnes dans ce depot (et deployes via `just poppy-apply`):
-- `hosts/poppy/scripts/sync-capsule.sh` -> `/root/sync-capsule.sh`
+- `hosts/poppy/scripts/sync-capsule.sh` documente le contenu attendu de `/root/sync-capsule.sh`; en pratique, le script runtime est genere par `scripts/poppy/apply-from-magnolia.sh` a partir des secrets non sensibles `sync.*`, puis installe par `hosts/poppy/bootstrap/apply-remote.sh`.
 - `hosts/poppy/scripts/memos-backup.sh` -> `/root/apps/memos/scripts/backup.sh`
 - `hosts/poppy/scripts/memos-upload-backups.sh` -> `/root/apps/memos/scripts/upload-backups.sh`
 - `hosts/poppy/scripts/memos-backup-s3.sh` -> `/root/apps/memos/scripts/backup-s3.sh`
@@ -291,7 +291,7 @@ Remediation:
 
 Prevention attendue:
 - `/root/sync-capsule.sh` prend un verrou `flock` dans `/run/poppy-sync-capsule.lock`;
-- un nouveau cron skippe proprement si une sync est deja en cours;
+- un nouveau cron echoue avec rc `75` si une sync est deja en cours, afin que l'overlap ne soit pas silencieux;
 - la sync est bornee par `SYNC_TIMEOUT` (defaut: `18h`);
 - `--progress` n'est pas utilise en cron pour eviter les logs bruyants.
 
