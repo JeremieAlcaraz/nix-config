@@ -87,9 +87,7 @@ clone_or_update() {
 verify_patch() {
   local generated
   generated="$(mktemp)"
-  git -C "$WORK_DIR" diff "$UPSTREAM_COMMIT" "$PATCHED_COMMIT" -- \
-    app/src/main/java/com/tpn/adbautoenable/AdbConfigService.java \
-    app/src/main/java/com/tpn/adbautoenable/WebServer.java > "$generated"
+  git -C "$WORK_DIR" diff "$UPSTREAM_COMMIT" "$PATCHED_COMMIT" > "$generated"
 
   if ! diff -u "$PATCH_FILE" "$generated" >/dev/null; then
     echo "Versioned patch does not match patched repo diff." >&2

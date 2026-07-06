@@ -65,10 +65,11 @@ It will:
 
 1. clone the pinned Gitea repo into `hosts/orchid/.work/adb-auto-enable`;
 2. checkout the pinned patched commit;
-3. generate the diff between the upstream commit and patched commit;
+3. generate the full diff between the upstream commit and patched commit;
 4. compare that generated diff to `hosts/orchid/patches/adb-auto-enable-orchid-localhost.patch`;
-5. build the APK with Gradle;
-6. copy the generated APK and SHA256 into `hosts/orchid/.work/apks/`.
+5. fail if the fork contains any untracked change outside the versioned patch;
+6. build the APK with Gradle;
+7. copy the generated APK and SHA256 into `hosts/orchid/.work/apks/`.
 
 Generated artifacts are ignored by Git:
 

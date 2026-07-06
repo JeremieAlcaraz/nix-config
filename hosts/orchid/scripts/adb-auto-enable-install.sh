@@ -9,6 +9,7 @@ APK_DIR="${ORCHID_ADB_AUTO_ENABLE_APK_DIR:-$ORCHID_DIR/.work/apks}"
 APK_PATH="${ORCHID_ADB_AUTO_ENABLE_APK_PATH:-$APK_DIR/${PACKAGE}-orchid-${PATCHED_COMMIT:0:12}-${BUILD_TYPE}.apk}"
 ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:5555}"
 ADB_SERIAL="${ORCHID_ADB_SERIAL:-$ADB_TARGET}"
+WEB_URL="${ORCHID_ADB_AUTO_ENABLE_WEB_URL:-http://$ORCHID_TAILSCALE_IP:9093}"
 
 usage() {
   cat <<USAGE
@@ -45,6 +46,10 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --serial)
+      [[ $# -ge 2 ]] || {
+        echo "--serial requires a value" >&2
+        exit 2
+      }
       ADB_SERIAL="$2"
       shift 2
       ;;
@@ -74,6 +79,15 @@ fi
 adb_serial install -r "$APK_PATH"
 adb_serial shell pm grant "$PACKAGE" android.permission.WRITE_SECURE_SETTINGS || true
 adb_serial shell am start -n "$PACKAGE/.MainActivity" >/dev/null || true
+
+if command -v curl >/dev/null 2>&1; then
+  for _ in {1..10}; do
+    if curl -fsS --max-time 2 "$WEB_URL/api/status" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 1
+  done
+fi
 
 echo "Installed $APK_PATH on $ADB_SERIAL"
 echo "Important: do not uninstall or clear app data unless you are ready to pair again."
