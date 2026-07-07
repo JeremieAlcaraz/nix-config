@@ -148,7 +148,15 @@ stay_on_while_plugged_in: 15
 
 which means stay awake while charging or docked.
 
-`off` disables stay-awake mode with:
+`on` stores the previous `stay_on_while_plugged_in` value under ignored local state:
+
+```text
+hosts/orchid/.work/ui-session/previous-stay-on
+```
+
+If unlock fails after enabling stay-awake mode, the helper restores the previous value before exiting.
+
+`off` restores the previous stay-awake value when recorded. If no previous value exists, it safely falls back to disabling stay-awake mode with:
 
 ```bash
 adb -s 192.0.2.20:5555 shell svc power stayon false
