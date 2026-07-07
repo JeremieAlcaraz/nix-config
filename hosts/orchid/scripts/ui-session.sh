@@ -31,6 +31,8 @@ explain_stay_on() {
     3) echo "on while AC or USB charging" ;;
     4) echo "on while wireless charging" ;;
     7) echo "on while charging (AC, USB, or wireless)" ;;
+    8) echo "on while docked" ;;
+    15) echo "on while charging or docked (AC, USB, wireless, or dock)" ;;
     *) echo "custom bitmask: $value" ;;
   esac
 }

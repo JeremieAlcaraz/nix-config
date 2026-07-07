@@ -140,6 +140,14 @@ just orchid-ui-session-off
 2. enables Android stay-awake-while-charging with `svc power stayon true`;
 3. unlocks Orchid through the sops-rendered PIN.
 
+On current Orchid, Android reports this as:
+
+```text
+stay_on_while_plugged_in: 15
+```
+
+which means stay awake while charging or docked.
+
 `off` disables stay-awake mode with:
 
 ```bash
