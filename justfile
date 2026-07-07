@@ -253,6 +253,15 @@ orchid-smoke *args='':
 orchid-runtime-check:
 	./hosts/orchid/scripts/android-runtime-check.sh
 
+orchid-ui-session-on:
+	./hosts/orchid/scripts/ui-session.sh on
+
+orchid-ui-session-off:
+	./hosts/orchid/scripts/ui-session.sh off
+
+orchid-ui-session-status:
+	./hosts/orchid/scripts/ui-session.sh status
+
 orchid-clipboard text='Hello':
 	./hosts/orchid/scripts/send-clipboard.sh {{quote(text)}}
 

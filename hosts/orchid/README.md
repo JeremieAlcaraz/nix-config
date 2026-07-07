@@ -59,6 +59,9 @@ From the infra repo root, prefer the `just` recipes:
 ```bash
 just orchid-check
 just orchid-runtime-check
+just orchid-ui-session-on
+just orchid-ui-session-status
+just orchid-ui-session-off
 just orchid-smoke
 just orchid-smoke --simulate-termux-failure
 just orchid-clipboard "Hello"
@@ -163,6 +166,14 @@ hosts/orchid/scripts/smoke.sh --simulate-termux-failure
 ```
 
 The runtime check records Android-observable battery/VPN state. The check script uses Python sockets instead of `nc` so it works from both macOS and Linux. The smoke script validates the declared Orchid stack end-to-end: sops PIN render, Tailscale, ADB, unlock, screenshot, Termux recovery, SSH/tmux, and clipboard.
+
+Temporary UI session for agent-driven app navigation:
+
+```bash
+just orchid-ui-session-on
+# do UI work
+just orchid-ui-session-off
+```
 
 Termux long-idle recovery:
 

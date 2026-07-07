@@ -124,6 +124,41 @@ Bucket notes:
 - `5` is active on current Orchid;
 - if `com.tpn.adbautoenable` falls back to `10` or leaves the whitelist, re-apply the commands above or set Battery to Unrestricted in Android UI.
 
+## Temporary UI sessions
+
+For agent-driven app navigation, screenshots, and long-scroll capture, use a bounded UI session:
+
+```bash
+just orchid-ui-session-on
+# do UI work
+just orchid-ui-session-off
+```
+
+`on` does three things:
+
+1. verifies ADB over Tailscale;
+2. enables Android stay-awake-while-charging with `svc power stayon true`;
+3. unlocks Orchid through the sops-rendered PIN.
+
+`off` disables stay-awake mode with:
+
+```bash
+adb -s 192.0.2.20:5555 shell svc power stayon false
+```
+
+Check current state:
+
+```bash
+just orchid-ui-session-status
+```
+
+Trade-offs:
+
+- useful for short UI sessions where Orchid would otherwise lock between ADB actions;
+- keeps the screen awake while charging, so remember to run `off`;
+- does not bypass PIN/security; it only prevents quick sleep after a normal unlock;
+- best used while Orchid is plugged in.
+
 ## Full validation
 
 Daily / after changes:
