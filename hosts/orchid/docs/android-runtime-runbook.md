@@ -134,7 +134,7 @@ just orchid-ui-session-on
 just orchid-ui-session-off
 ```
 
-`on` does four things:
+`on` does the following:
 
 1. verifies ADB over Tailscale;
 2. records the current UI/power state under ignored `.work` state;
@@ -163,7 +163,7 @@ The default long-session screen timeout is 30 minutes (`1800000` ms). Override i
 ORCHID_UI_SESSION_SCREEN_OFF_TIMEOUT_MS=3600000 just orchid-ui-session-on
 ```
 
-The keepalive loop runs every 20 seconds by default. Override it with:
+The keepalive loop runs every 20 seconds by default. While a UI session is active, this local keepalive may automatically wake and unlock Orchid using the configured PIN. Override the interval with:
 
 ```bash
 ORCHID_UI_SESSION_KEEPALIVE_INTERVAL_SECONDS=10 just orchid-ui-session-on

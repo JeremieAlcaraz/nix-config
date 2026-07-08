@@ -92,6 +92,22 @@ restore_recorded_state() {
   set_screen_off_timeout_raw "$previous_screen_off_timeout" || true
 }
 
+cleanup_recorded_state() {
+  rm -f "$PREV_STAY_ON_FILE" "$PREV_SCREEN_OFF_TIMEOUT_FILE"
+}
+
+restore_after_on_failure() {
+  local previous_stay_on="${1:-}"
+  local previous_screen_off_timeout="${2:-}"
+  local had_existing_state="${3:-0}"
+  if [[ "$had_existing_state" == 1 ]]; then
+    return 0
+  fi
+  restore_recorded_state "$previous_stay_on" "$previous_screen_off_timeout"
+  stop_keepalive
+  cleanup_recorded_state
+}
+
 keepalive_pid_is_running() {
   [[ -f "$KEEPALIVE_PID_FILE" ]] || return 1
   local pid
@@ -172,6 +188,10 @@ case "$mode" in
     orchid_adb_connect
     orchid_adb_shell echo ok | grep -qx ok
     mkdir -p "$STATE_DIR"
+    had_existing_state=0
+    if [[ -f "$PREV_STAY_ON_FILE" || -f "$PREV_SCREEN_OFF_TIMEOUT_FILE" ]]; then
+      had_existing_state=1
+    fi
     if [[ -f "$PREV_STAY_ON_FILE" ]]; then
       previous="$(cat "$PREV_STAY_ON_FILE")"
     else
@@ -186,17 +206,17 @@ case "$mode" in
     fi
     if ! orchid_adb_shell svc power stayon true; then
       echo "Failed to enable stay-awake mode; restoring previous UI session state." >&2
-      restore_recorded_state "${previous:-0}" "${previous_timeout:-}"
+      restore_after_on_failure "${previous:-0}" "${previous_timeout:-}" "$had_existing_state"
       exit 1
     fi
     if ! set_screen_off_timeout_raw "$UI_SESSION_SCREEN_OFF_TIMEOUT_MS"; then
       echo "Failed to extend screen timeout; restoring previous UI session state." >&2
-      restore_recorded_state "${previous:-0}" "${previous_timeout:-}"
+      restore_after_on_failure "${previous:-0}" "${previous_timeout:-}" "$had_existing_state"
       exit 1
     fi
     if ! "$ORCHID_SCRIPT_DIR/unlock.sh"; then
       echo "Unlock failed; restoring previous UI session state." >&2
-      restore_recorded_state "${previous:-0}" "${previous_timeout:-}"
+      restore_after_on_failure "${previous:-0}" "${previous_timeout:-}" "$had_existing_state"
       exit 1
     fi
     start_keepalive
@@ -213,7 +233,7 @@ case "$mode" in
       [[ -f "$PREV_STAY_ON_FILE" ]] && previous="$(cat "$PREV_STAY_ON_FILE")"
       [[ -f "$PREV_SCREEN_OFF_TIMEOUT_FILE" ]] && previous_timeout="$(cat "$PREV_SCREEN_OFF_TIMEOUT_FILE")"
       restore_recorded_state "${previous:-0}" "${previous_timeout:-}"
-      rm -f "$PREV_STAY_ON_FILE" "$PREV_SCREEN_OFF_TIMEOUT_FILE"
+      cleanup_recorded_state
       echo "Orchid UI session is OFF; restored previous UI session state."
     else
       orchid_adb_shell svc power stayon false
