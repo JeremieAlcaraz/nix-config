@@ -134,11 +134,13 @@ just orchid-ui-session-on
 just orchid-ui-session-off
 ```
 
-`on` does three things:
+`on` does four things:
 
 1. verifies ADB over Tailscale;
-2. enables Android stay-awake-while-charging with `svc power stayon true`;
-3. unlocks Orchid through the sops-rendered PIN.
+2. records the current UI/power state under ignored `.work` state;
+3. enables Android stay-awake-while-charging with `svc power stayon true` and extends `screen_off_timeout` to a long session value;
+4. unlocks Orchid through the sops-rendered PIN;
+5. starts a local keepalive loop that periodically wakes/unlocks the phone if Android still dims or locks during long workflows.
 
 On current Orchid, Android reports this as:
 
@@ -148,15 +150,33 @@ stay_on_while_plugged_in: 15
 
 which means stay awake while charging or docked.
 
-`on` stores the previous `stay_on_while_plugged_in` value under ignored local state:
+`on` stores the previous Android values under ignored local state:
 
 ```text
 hosts/orchid/.work/ui-session/previous-stay-on
+hosts/orchid/.work/ui-session/previous-screen-off-timeout
 ```
 
-If unlock fails after enabling stay-awake mode, the helper restores the previous value before exiting.
+The default long-session screen timeout is 30 minutes (`1800000` ms). Override it for one run with:
 
-`off` restores the previous stay-awake value when recorded. If no previous value exists, it safely falls back to disabling stay-awake mode with:
+```bash
+ORCHID_UI_SESSION_SCREEN_OFF_TIMEOUT_MS=3600000 just orchid-ui-session-on
+```
+
+The keepalive loop runs every 20 seconds by default. Override it with:
+
+```bash
+ORCHID_UI_SESSION_KEEPALIVE_INTERVAL_SECONDS=10 just orchid-ui-session-on
+```
+
+If setup fails after changing either stay-awake mode or screen timeout, the helper restores the recorded values before exiting. The keepalive PID/log are kept under:
+
+```text
+hosts/orchid/.work/ui-session/keepalive.pid
+hosts/orchid/.work/ui-session/keepalive.log
+```
+
+`off` restores the previous stay-awake and screen timeout values when recorded. If no previous value exists, it safely falls back to disabling stay-awake mode with:
 
 ```bash
 adb -s 192.0.2.20:5555 shell svc power stayon false
@@ -170,8 +190,8 @@ just orchid-ui-session-status
 
 Trade-offs:
 
-- useful for short UI sessions where Orchid would otherwise lock between ADB actions;
-- keeps the screen awake while charging, so remember to run `off`;
+- useful for long UI sessions where Orchid would otherwise lock between ADB actions;
+- keeps the screen awake while charging and temporarily increases the screen timeout, so remember to run `off`;
 - does not bypass PIN/security; it only prevents quick sleep after a normal unlock;
 - best used while Orchid is plugged in.
 
