@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: app-logs.sh <app> <ct-host> [unit]
+
+Tail logs on an already-created app CT. Defaults to <app>.service.
+EOF
+}
+
+APP="${1:-}"
+CT_HOST="${2:-}"
+UNIT="${3:-}"
+
+if [[ -z "${APP}" || -z "${CT_HOST}" ]]; then
+  usage >&2
+  exit 2
+fi
+
+UNIT="${UNIT:-${APP}.service}"
+ssh -t "root@${CT_HOST}" "journalctl -u '${UNIT}' -n 100 -f"
