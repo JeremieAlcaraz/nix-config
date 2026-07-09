@@ -6,7 +6,7 @@ Memos is the first user-facing app restored from former `poppy` onto a dedicated
 
 - Proxmox node: `daisy`
 - CTID: `121`
-- CT hostname: `memos`
+- CT hostname: `violet`
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
@@ -15,7 +15,7 @@ Memos is the first user-facing app restored from former `poppy` onto a dedicated
 - Image: `host.tailnet.example/jeremiealcaraz/memos:v0.29.1-jja.6@sha256:5e6ecf4f5ed940e29e5ad874c9b22cde86974c0af22a8b9e9233e05421c22ff2`
 - Local app port: `5230`
 
-The Tailscale node name is intentionally `memos-ct`, not `memos`, because `svc:memos` owns the public service DNS name `host.tailnet.example`. Using a distinct implementation node name avoids the blocking `memos-1` suffix while keeping the public service URL stable.
+The CT hostname is intentionally the flower name `violet`, not the app name `memos`, because machines and CTs follow the infra flower-name convention while `svc:memos` owns the public app DNS name `host.tailnet.example`.
 
 ## Data
 
@@ -41,7 +41,7 @@ cp -a "$src/." /opt/daisy-apps/memos/data/
 
 Applied on 2026-07-09:
 
-- canonical service: `svc:memos -> root@memos-ct:5230`;
+- canonical service: `svc:memos -> root@violet:5230`;
 - public URL: `https://host.tailnet.example/`;
 - former `poppy:5230` target replaced in `ops/tailscale/services.json`.
 
@@ -50,7 +50,7 @@ Applied on 2026-07-09:
 From the repo:
 
 ```bash
-just daisy-app-check memos memos-ct
+just daisy-app-check memos violet
 ```
 
 Inside or via SSH to the CT:

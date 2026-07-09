@@ -6,7 +6,7 @@ Garage is the S3-compatible object store restored from former `poppy` and hosted
 
 - Proxmox node: `daisy`
 - CTID: `120`
-- CT hostname: `garage`
+- CT hostname: `lotus`
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
@@ -73,7 +73,7 @@ Validated:
 
 Applied on 2026-07-09:
 
-- canonical service: `svc:s3 -> root@garage:3900`;
+- canonical service: `svc:s3 -> root@lotus:3900`;
 - public URL: `https://host.tailnet.example/`;
 - `svc:garage` was retired from the declared services because `s3` is the stable functional name and `garage` is only the implementation.
 

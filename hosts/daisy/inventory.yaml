@@ -55,7 +55,7 @@ apps:
   garage:
     status: "running"
     ctid: 120
-    ct_hostname: "garage"
+    ct_hostname: "lotus"
     lan_ip: "192.0.2.10"
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
@@ -77,11 +77,11 @@ apps:
     restic_repo: "rclone:gdrive_capsule:garage"
     restored_snapshot: "e8af85ac"
     restored_snapshot_date: "2026-07-06T12:39:26Z"
-    tailscale_cutover: "svc:s3 -> garage CT applied; svc:garage retired"
+    tailscale_cutover: "svc:s3 -> lotus CT applied; svc:garage retired"
   memos:
     status: "running"
     ctid: 121
-    ct_hostname: "memos"
+    ct_hostname: "violet"
     lan_ip: "192.0.2.10"
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
@@ -99,7 +99,7 @@ apps:
     restic_repo: "rclone:gdrive_capsule:memos"
     restored_snapshot: "e4566f3f"
     restored_snapshot_date: "2026-07-05T00:04:17Z"
-    tailscale_cutover: "svc:memos -> memos CT applied via memos-ct implementation node"
+    tailscale_cutover: "svc:memos -> violet CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

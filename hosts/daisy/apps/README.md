@@ -43,8 +43,8 @@ just daisy-service-add <service> <ct-host> <port> apply
 
 | App | CT | Public service | Status |
 | --- | --- | --- | --- |
-| Garage | `garage` | `svc:s3` / `https://host.tailnet.example/` | running |
-| Memos | `memos` / Tailscale `memos-ct` | `svc:memos` / `https://host.tailnet.example/` | running |
+| Garage | `lotus` | `svc:s3` / `https://host.tailnet.example/` | running |
+| Memos | `violet` | `svc:memos` / `https://host.tailnet.example/` | running |
 
 ## Template
 

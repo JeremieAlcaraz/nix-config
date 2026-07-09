@@ -40,7 +40,7 @@
     },
     {
       "name": "memos",
-      "host": "root@memos-ct",
+      "host": "root@violet",
       "port": 5230,
       "autoApproveTag": "tag:newmachine"
     },
@@ -89,7 +89,7 @@
     },
     {
       "name": "s3",
-      "host": "root@garage",
+      "host": "root@lotus",
       "port": 3900,
       "autoApproveTag": "tag:newmachine"
     },
