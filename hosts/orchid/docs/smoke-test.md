@@ -21,9 +21,9 @@ just orchid-smoke --simulate-termux-failure
 1. Render the sops-backed local Android env:
    - source: `secrets/orchid.yaml`
    - target: `hosts/orchid/.secrets/android.env`
-2. Tailscale sees and can ping Orchid at `192.0.2.20`.
-3. ADB works over Tailscale at `192.0.2.20:5555`.
-4. `adb-auto-enable` Web API is reachable at `http://192.0.2.20:9093`.
+2. Tailscale sees Orchid as `orchid` and can ping it through MagicDNS, with `192.0.2.20` as fallback.
+3. ADB works over Tailscale at `orchid:5555`, with `192.0.2.20:5555` as fallback.
+4. `adb-auto-enable` Web API is reachable at `http://orchid:9093`, with `http://192.0.2.20:9093` as fallback.
 5. Orchid can be unlocked through ADB using the rendered PIN if needed.
 6. ADB UI/screenshot smoke works and writes:
    - `~/Downloads/orchid-adb-auto-test.png`

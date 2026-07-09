@@ -1,8 +1,9 @@
 # Orchid adb-auto-enable runbook
 
-Orchid uses a patched `adb-auto-enable` APK to restore Android ADB on TCP port `5555` and expose it through the phone's stable Tailscale IP:
+Orchid uses a patched `adb-auto-enable` APK to restore Android ADB on TCP port `5555` and expose it through the phone's Tailscale MagicDNS name, with the stable IP as fallback:
 
 ```text
+orchid:5555
 192.0.2.20:5555
 ```
 
@@ -161,7 +162,8 @@ just orchid-adb-logs
 The Web API is served by the phone at:
 
 ```text
-http://192.0.2.20:9093
+http://orchid:9093
+http://192.0.2.20:9093  # fallback
 ```
 
 ## Smoke test
@@ -172,7 +174,7 @@ just orchid-adb-smoke
 
 This validates:
 
-- `adb connect 192.0.2.20:5555`;
+- `adb connect orchid:5555` with `192.0.2.20:5555` fallback;
 - `adb shell input keyevent HOME`;
 - `adb shell screencap`;
 - pulling the screenshot to `~/Downloads/orchid-adb-auto-test.png`.
@@ -180,11 +182,11 @@ This validates:
 Manual equivalent:
 
 ```bash
-adb connect 192.0.2.20:5555
-adb -s 192.0.2.20:5555 shell echo ok
-adb -s 192.0.2.20:5555 shell input keyevent HOME
-adb -s 192.0.2.20:5555 shell screencap -p /sdcard/Download/orchid-adb-auto-test.png
-adb -s 192.0.2.20:5555 pull /sdcard/Download/orchid-adb-auto-test.png ~/Downloads/orchid-adb-auto-test.png
+adb connect orchid:5555 || adb connect 192.0.2.20:5555
+adb -s orchid:5555 shell echo ok
+adb -s orchid:5555 shell input keyevent HOME
+adb -s orchid:5555 shell screencap -p /sdcard/Download/orchid-adb-auto-test.png
+adb -s orchid:5555 pull /sdcard/Download/orchid-adb-auto-test.png ~/Downloads/orchid-adb-auto-test.png
 ```
 
 ## Reboot validation
@@ -192,9 +194,9 @@ adb -s 192.0.2.20:5555 pull /sdcard/Download/orchid-adb-auto-test.png ~/Download
 After reboot, wait for Tailscale to reconnect, then run:
 
 ```bash
-tailscale ping --until-direct=false -c 3 192.0.2.20
-adb connect 192.0.2.20:5555
-adb -s 192.0.2.20:5555 shell echo ok
+tailscale ping --until-direct=false -c 3 orchid || tailscale ping --until-direct=false -c 3 192.0.2.20
+adb connect orchid:5555 || adb connect 192.0.2.20:5555
+adb -s orchid:5555 shell echo ok
 just orchid-adb-smoke
 ```
 
@@ -207,7 +209,7 @@ If the patched APK fails, use USB ADB:
 ```bash
 adb devices
 adb tcpip 5555
-adb connect 192.0.2.20:5555
+adb connect orchid:5555 || adb connect 192.0.2.20:5555
 ```
 
 To remove the app:

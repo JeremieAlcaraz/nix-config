@@ -3,11 +3,17 @@ set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 if [[ $# -eq 0 ]]; then
-  exec ssh -i "$ORCHID_SSH_KEY" \
+  ssh -i "$ORCHID_SSH_KEY" \
     -p "$ORCHID_SSH_PORT" \
     -o StrictHostKeyChecking=accept-new \
-    -t "$ORCHID_SSH_TARGET" \
+    -t "$ORCHID_TERMUX_USER@$ORCHID_SSH_HOST" \
+    'exec bash -l' || \
+  ssh -i "$ORCHID_SSH_KEY" \
+    -p "$ORCHID_SSH_PORT" \
+    -o StrictHostKeyChecking=accept-new \
+    -t "$ORCHID_TERMUX_USER@$ORCHID_SSH_FALLBACK_HOST" \
     'exec bash -l'
+  exit $?
 fi
 
 REMOTE_CMD="$*"

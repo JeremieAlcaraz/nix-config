@@ -7,9 +7,10 @@ APK_URL="${ADB_AUTO_ENABLE_APK_URL:-https://github.com/mouldybread/adb-auto-enab
 APK_SHA256="${ADB_AUTO_ENABLE_APK_SHA256:-92d8cb93d55b849dbb616920d98b8762a8adc6dd746215490b7614acd4284a32}"
 APK_PATH="${ADB_AUTO_ENABLE_APK_PATH:-/tmp/orchid-adb-auto-enable-${VERSION}.apk}"
 PACKAGE="com.tpn.adbautoenable"
-ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:5555}"
+ADB_TARGET="$ORCHID_ADB_TARGET"
 ADB_SERIAL="${ORCHID_ADB_SERIAL:-}"
-WEB_URL="${ORCHID_ADB_AUTO_ENABLE_WEB_URL:-http://$ORCHID_TAILSCALE_IP:9093}"
+WEB_URL="$ORCHID_ADB_WEB_URL"
+WEB_FALLBACK_URL="$ORCHID_ADB_WEB_FALLBACK_URL"
 
 usage() {
   cat <<USAGE
@@ -54,6 +55,20 @@ adb_target() {
   adb -s "$ADB_TARGET" "$@"
 }
 
+curl_web() {
+  local path_or_url="$1"
+  shift
+  local primary fallback
+  if [[ "$path_or_url" == http* ]]; then
+    primary="$path_or_url"
+    fallback="$path_or_url"
+  else
+    primary="$WEB_URL$path_or_url"
+    fallback="$WEB_FALLBACK_URL$path_or_url"
+  fi
+  curl -fsS "$@" "$primary" || curl -fsS "$@" "$fallback"
+}
+
 download_apk() {
   if [[ ! -f "$APK_PATH" ]]; then
     curl -fL "$APK_URL" -o "$APK_PATH"
@@ -88,11 +103,11 @@ case "${1:-}" in
     adb_base shell dumpsys activity services | grep -i 'AdbConfigService' || true
     ;;
   api-status)
-    curl -fsS --max-time 10 "$WEB_URL/api/status"
+    curl_web /api/status --max-time 10
     echo
     ;;
   switch)
-    curl -fsS --max-time 10 -X GET "$WEB_URL/api/switch"
+    curl_web /api/switch --max-time 10 -X GET
     echo
     ;;
   pair)
@@ -102,21 +117,23 @@ case "${1:-}" in
       echo "Usage: $0 pair <pairing-port> <pairing-code>" >&2
       exit 2
     fi
-    curl -fsS --max-time 20 -X POST "$WEB_URL/api/pair" -d "port=$port&code=$code"
+    curl_web /api/pair --max-time 20 -X POST -d "port=$port&code=$code"
     echo
     ;;
   logs)
-    curl -fsS --max-time 20 "$WEB_URL/api/logs"
+    curl_web /api/logs --max-time 20
     echo
     ;;
   connect)
     require_adb
-    adb connect "$ADB_TARGET"
+    orchid_adb_connect
+    ADB_TARGET="$ORCHID_ADB_TARGET"
     adb devices -l
     ;;
   smoke)
     require_adb
-    adb connect "$ADB_TARGET" || true
+    orchid_adb_connect
+    ADB_TARGET="$ORCHID_ADB_TARGET"
     adb_target shell input keyevent HOME
     adb_target shell screencap -p /sdcard/Download/orchid-adb-auto-test.png
     adb_target pull /sdcard/Download/orchid-adb-auto-test.png "$HOME/Downloads/orchid-adb-auto-test.png"

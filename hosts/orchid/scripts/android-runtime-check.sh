@@ -61,7 +61,7 @@ else
 fi
 
 section "External Tailscale reachability"
-tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"
+tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_DNS_NAME" || tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"
 
 section "ADB/Termux smoke pointers"
 echo "Run full validation: just orchid-smoke"

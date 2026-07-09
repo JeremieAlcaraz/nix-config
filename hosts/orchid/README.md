@@ -18,15 +18,14 @@ See [`facts.json`](./facts.json).
 Current values:
 
 - canonical infra name: `orchid`
-- current Tailscale device name: `nothing-phone-3a`
-- Tailscale IP: `192.0.2.20`
+- current Tailscale device name: `orchid`
+- Tailscale MagicDNS name: `orchid`
+- Tailscale IP fallback: `192.0.2.20`
 - Termux user: `u0_a435`
 - SSH port: `8022`
 - tmux session: `phone`
-- patched ADB endpoint: `192.0.2.20:5555`
-- adb-auto-enable Web API: `http://192.0.2.20:9093`
-
-The future target is to rename the Tailscale device to `orchid`.
+- patched ADB endpoint: `orchid:5555` with `192.0.2.20:5555` fallback
+- adb-auto-enable Web API: `http://orchid:9093` with `http://192.0.2.20:9093` fallback
 
 ## Local secret material
 
@@ -152,8 +151,8 @@ ORCHID_SSH_PUBLIC_KEY='ssh-ed25519 ...' sh bootstrap.sh
 Tailscale offline:
 
 ```bash
-tailscale status | grep -E 'orchid|nothing-phone-3a|192.0.2.20'
-tailscale ping 192.0.2.20
+tailscale status | grep -E 'orchid|192.0.2.20'
+tailscale ping orchid || tailscale ping 192.0.2.20
 ```
 
 Runtime/battery/Tailscale diagnostics, SSH port closed/refused, or full host validation:
@@ -204,6 +203,8 @@ hosts/orchid/scripts/adb-auto-enable-trial.sh help
 Boot log:
 
 ```bash
+ssh -i ~/.ssh/orchid_termux_ed25519 -p 8022 u0_a435@orchid 'cat ~/.termux/boot/start-sshd.log'
+# fallback if MagicDNS is unavailable:
 ssh -i ~/.ssh/orchid_termux_ed25519 -p 8022 u0_a435@192.0.2.20 'cat ~/.termux/boot/start-sshd.log'
 ```
 

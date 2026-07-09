@@ -7,9 +7,10 @@ PATCHED_COMMIT="$(orchid_fact adb_auto_enable.patched_commit)"
 BUILD_TYPE="${ORCHID_ADB_AUTO_ENABLE_BUILD_TYPE:-debug}"
 APK_DIR="${ORCHID_ADB_AUTO_ENABLE_APK_DIR:-$ORCHID_DIR/.work/apks}"
 APK_PATH="${ORCHID_ADB_AUTO_ENABLE_APK_PATH:-$APK_DIR/${PACKAGE}-orchid-${PATCHED_COMMIT:0:12}-${BUILD_TYPE}.apk}"
-ADB_TARGET="${ORCHID_ADB_TARGET:-$ORCHID_TAILSCALE_IP:5555}"
+ADB_TARGET="$ORCHID_ADB_TARGET"
 ADB_SERIAL="${ORCHID_ADB_SERIAL:-$ADB_TARGET}"
-WEB_URL="${ORCHID_ADB_AUTO_ENABLE_WEB_URL:-http://$ORCHID_TAILSCALE_IP:9093}"
+WEB_URL="$ORCHID_ADB_WEB_URL"
+WEB_FALLBACK_URL="$ORCHID_ADB_WEB_FALLBACK_URL"
 
 usage() {
   cat <<USAGE
@@ -72,7 +73,9 @@ fi
 [[ -f "$APK_PATH" ]] || { echo "APK not found: $APK_PATH" >&2; exit 1; }
 
 if [[ "$ADB_SERIAL" == "$ADB_TARGET" ]]; then
-  adb connect "$ADB_TARGET" || true
+  orchid_adb_connect
+  ADB_TARGET="$ORCHID_ADB_TARGET"
+  ADB_SERIAL="$ADB_TARGET"
 fi
 
 # install -r preserves app data, including the generated ADB key and pairing state.
@@ -82,7 +85,8 @@ adb_serial shell am start -n "$PACKAGE/.MainActivity" >/dev/null || true
 
 if command -v curl >/dev/null 2>&1; then
   for _ in {1..10}; do
-    if curl -fsS --max-time 2 "$WEB_URL/api/status" >/dev/null 2>&1; then
+    if curl -fsS --max-time 2 "$WEB_URL/api/status" >/dev/null 2>&1 || \
+      curl -fsS --max-time 2 "$WEB_FALLBACK_URL/api/status" >/dev/null 2>&1; then
       break
     fi
     sleep 1

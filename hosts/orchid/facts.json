@@ -1,7 +1,8 @@
 {
   "kind": "android-phone",
   "canonical_name": "orchid",
-  "current_tailscale_name": "nothing-phone-3a",
+  "current_tailscale_name": "orchid",
+  "tailscale_dns_name": "orchid",
   "tailscale_ip": "192.0.2.20",
   "model": "Nothing Phone 3a",
   "adb_model": "A059",

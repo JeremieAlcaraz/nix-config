@@ -18,9 +18,10 @@ adb_grep_process() {
 echo "== Orchid facts =="
 echo "canonical: $ORCHID_CANONICAL_NAME"
 echo "current tailscale name: $ORCHID_CURRENT_TAILSCALE_NAME"
-echo "ip: $ORCHID_TAILSCALE_IP"
-echo "adb target: $ORCHID_ADB_TARGET"
-echo "ssh target: $ORCHID_SSH_TARGET"
+echo "dns: $ORCHID_TAILSCALE_DNS_NAME"
+echo "ip fallback: $ORCHID_TAILSCALE_IP"
+echo "adb target: $ORCHID_ADB_TARGET (fallback: $ORCHID_ADB_FALLBACK_TARGET)"
+echo "ssh target: $ORCHID_SSH_TARGET (fallback: $ORCHID_TERMUX_USER@$ORCHID_SSH_FALLBACK_HOST)"
 echo "ssh key: $ORCHID_SSH_KEY"
 
 echo
@@ -33,10 +34,12 @@ fi
 
 echo
 echo "== Tailscale ping =="
-if tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"; then
-  good "Tailscale can reach Orchid"
+if tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_DNS_NAME"; then
+  good "Tailscale can reach Orchid via MagicDNS ($ORCHID_TAILSCALE_DNS_NAME)"
+elif tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"; then
+  good "Tailscale can reach Orchid via IP fallback ($ORCHID_TAILSCALE_IP)"
 else
-  bad "Tailscale cannot reach Orchid"
+  bad "Tailscale cannot reach Orchid via MagicDNS or IP fallback"
 fi
 
 echo
@@ -83,7 +86,7 @@ fi
 
 echo
 echo "== SSH port =="
-if orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 3; then
+if orchid_tcp_check "$ORCHID_SSH_HOST" "$ORCHID_SSH_PORT" 3 || orchid_tcp_check "$ORCHID_SSH_FALLBACK_HOST" "$ORCHID_SSH_PORT" 3; then
   ssh_port_ok=1
 else
   warn "SSH port $ORCHID_SSH_PORT is closed/refused; run: just orchid-termux-recover"

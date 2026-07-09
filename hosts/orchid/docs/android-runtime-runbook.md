@@ -20,6 +20,25 @@ Termux SSH/tmux is useful, but Android may kill it after long idle. The expected
 | Termux:API | `com.termux.api` | Provides `termux-clipboard-set` |
 | adb-auto-enable | `com.tpn.adbautoenable` | Restores ADB TCP `5555` after reboot |
 
+## Tailscale naming
+
+Orchid's Tailscale device name is `orchid`, with MagicDNS `orchid` / `host.tailnet.example` resolving to the stable IP fallback `192.0.2.20`.
+
+The preferred scripted connection path is MagicDNS first, IP fallback second. Validate DNS without requiring the phone to be online:
+
+```bash
+tailscale ip orchid
+```
+
+If the device name ever drifts again, rename it through the Tailscale devices API:
+
+```text
+POST https://api.tailscale.com/api/v2/device/<device-id>/name
+{"name":"orchid"}
+```
+
+The API token needs the `devices:core` OAuth scope. If API auth is unavailable, use the Tailscale admin console: **Machines -> Nothing Phone / Orchid -> Edit name -> orchid**.
+
 ## Manual Android settings checklist
 
 These are phone-side settings. Android does not expose every value through stable ADB APIs, so keep this checklist as the source of truth after OS updates, app reinstalls, or unexplained overnight failures.

@@ -36,7 +36,7 @@ status() {
 
   echo
   echo "== SSH port =="
-  orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 3 || true
+  orchid_tcp_check "$ORCHID_SSH_HOST" "$ORCHID_SSH_PORT" 3 || orchid_tcp_check "$ORCHID_SSH_FALLBACK_HOST" "$ORCHID_SSH_PORT" 3 || true
 
   echo
   echo "== SSH tmux =="
@@ -126,7 +126,7 @@ EOF
 verify_recovered() {
   echo "== Verifying recovery =="
   local ok=0
-  if orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 5; then
+  if orchid_tcp_check "$ORCHID_SSH_HOST" "$ORCHID_SSH_PORT" 5 || orchid_tcp_check "$ORCHID_SSH_FALLBACK_HOST" "$ORCHID_SSH_PORT" 5; then
     ok=1
   fi
   if [[ "$ok" == 1 ]]; then

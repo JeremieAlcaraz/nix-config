@@ -38,7 +38,8 @@ run() {
 }
 
 ssh_port_ok() {
-  orchid_tcp_check "$ORCHID_TAILSCALE_IP" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1
+  orchid_tcp_check "$ORCHID_SSH_HOST" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1 || \
+    orchid_tcp_check "$ORCHID_SSH_FALLBACK_HOST" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1
 }
 
 recover_after_failed_simulation() {
@@ -72,8 +73,8 @@ section "Render Orchid secrets"
 run render-secrets "$ORCHID_SCRIPT_DIR/render-secrets.sh"
 
 section "Tailscale reachability"
-tailscale status | grep -E "($ORCHID_CURRENT_TAILSCALE_NAME|$ORCHID_CANONICAL_NAME|$ORCHID_TAILSCALE_IP)"
-tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"
+tailscale status | grep -E "($ORCHID_CURRENT_TAILSCALE_NAME|$ORCHID_CANONICAL_NAME|$ORCHID_TAILSCALE_DNS_NAME|$ORCHID_TAILSCALE_IP)"
+tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_DNS_NAME" || tailscale ping --until-direct=false -c 2 "$ORCHID_TAILSCALE_IP"
 
 section "ADB over Tailscale"
 orchid_adb_connect
