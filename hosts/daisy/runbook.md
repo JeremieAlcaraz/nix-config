@@ -109,6 +109,15 @@ just daisy-service-add <service> <ct-host> <port> apply
 - Ne pas installer d'app directement sur l'hôte PVE.
 - Garder les limites basses par défaut : 1 vCPU, 512MB-1GB RAM pour petits services, disque ajusté au besoin.
 
+## Services restaurés
+
+| App | CTID | CT hostname | Tailscale node | Public service | Status |
+| --- | ---: | --- | --- | --- | --- |
+| Garage / S3 | 120 | `garage` | `garage` | `https://host.tailnet.example/` | running |
+| Memos | 121 | `memos` | `memos-ct` | `https://host.tailnet.example/` | running |
+
+`memos-ct` est volontairement distinct de `svc:memos` : le service Tailscale possède déjà le DNS public `host.tailnet.example`. Nommer le node d'implémentation `memos` créerait un conflit et un suffixe `-1`.
+
 ## Garage
 
 Garage est le premier service restauré depuis `poppy`.
@@ -140,6 +149,27 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 ```
 
 `http=403 verify=0` est OK pour une requête S3 racine non authentifiée.
+
+## Memos
+
+Memos est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `121`
+- CT hostname : `memos`
+- Tailscale node : `memos-ct`
+- Runtime : Podman dans le CT
+- Data : `/opt/daisy-apps/memos/data`
+- Restic repo : `rclone:gdrive_capsule:memos`
+- Snapshot restauré : `e4566f3f`
+
+Commandes de validation :
+
+```bash
+just daisy-app-check memos memos-ct
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Résultat attendu : `http=200 verify=0`.
 
 ## Avant de migrer ou créer un service
 

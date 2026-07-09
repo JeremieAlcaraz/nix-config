@@ -40,7 +40,7 @@
     },
     {
       "name": "memos",
-      "host": "poppy",
+      "host": "root@memos-ct",
       "port": 5230,
       "autoApproveTag": "tag:newmachine"
     },

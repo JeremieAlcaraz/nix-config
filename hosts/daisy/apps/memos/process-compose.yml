@@ -1,0 +1,21 @@
+version: "0.5"
+
+# Memos currently runs as a systemd-managed Podman container in the CT because
+# the former poppy deployment was already containerized. This process-compose
+# file documents an equivalent command for future conversion.
+processes:
+  memos:
+    command: >-
+      podman run --name memos --rm --network host
+      -e MEMOS_MODE=prod
+      -v /opt/daisy-apps/memos/data:/var/opt/memos:Z
+      ${MEMOS_IMAGE}
+    availability:
+      restart: "on_failure"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 5230
+        path: "/"
+      initial_delay_seconds: 5
+      period_seconds: 10

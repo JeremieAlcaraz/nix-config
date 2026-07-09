@@ -39,6 +39,13 @@ just daisy-service-add <service> <ct-host> <port>
 just daisy-service-add <service> <ct-host> <port> apply
 ```
 
+## Restored apps
+
+| App | CT | Public service | Status |
+| --- | --- | --- | --- |
+| Garage | `garage` | `svc:s3` / `https://host.tailnet.example/` | running |
+| Memos | `memos` / Tailscale `memos-ct` | `svc:memos` / `https://host.tailnet.example/` | running |
+
 ## Template
 
 See `_template/` for the expected app declaration shape.

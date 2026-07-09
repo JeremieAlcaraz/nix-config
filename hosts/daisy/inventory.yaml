@@ -78,6 +78,28 @@ apps:
     restored_snapshot: "e8af85ac"
     restored_snapshot_date: "2026-07-06T12:39:26Z"
     tailscale_cutover: "svc:s3 -> garage CT applied; svc:garage retired"
+  memos:
+    status: "running"
+    ctid: 121
+    ct_hostname: "memos"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Personal notes app restored from former poppy"
+    runtime: "podman inside dedicated LXC CT"
+    image: "host.tailnet.example/jeremiealcaraz/memos:v0.29.1-jja.6@sha256:5e6ecf4f5ed940e29e5ad874c9b22cde86974c0af22a8b9e9233e05421c22ff2"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 5230
+    data_path: "/opt/daisy-apps/memos/data"
+    restic_repo: "rclone:gdrive_capsule:memos"
+    restored_snapshot: "e4566f3f"
+    restored_snapshot_date: "2026-07-05T00:04:17Z"
+    tailscale_cutover: "svc:memos -> memos CT applied via memos-ct implementation node"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:
