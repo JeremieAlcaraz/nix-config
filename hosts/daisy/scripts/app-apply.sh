@@ -19,6 +19,11 @@ if [[ -z "${APP}" ]]; then
   exit 2
 fi
 
+if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
+  echo "Invalid app name: ${APP}. Use lowercase letters, numbers and dashes; start with a letter." >&2
+  exit 2
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
 REMOTE_DIR="/opt/daisy-apps/${APP}"
@@ -40,8 +45,10 @@ EOF
   exit 0
 fi
 
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "mkdir -p '${REMOTE_DIR}'"
+
 rsync -az --delete \
   --exclude '.env' \
   "${APP_DIR}/" "root@${CT_HOST}:${REMOTE_DIR}/"
 
-ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod +x ${REMOTE_DIR}/check.sh || true; ls -la ${REMOTE_DIR}"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod +x '${REMOTE_DIR}/check.sh' || true; ls -la '${REMOTE_DIR}'"
