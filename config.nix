@@ -162,6 +162,8 @@
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
-    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "daisy" "poppy" ];
+    # `poppy` is intentionally excluded while the old PBS node is offline.
+    # Re-add it when the replacement/new PBS is online and node_exporter is reachable.
+    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "daisy" ];
   };
 }
