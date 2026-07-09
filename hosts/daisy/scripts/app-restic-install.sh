@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: app-restic-install.sh <app> <ct-host> <source> <repo> <schedule> [dry-run|apply]
+
+Installs a Daisy app restic backup service+timer into an existing CT.
+Example:
+  ./hosts/daisy/scripts/app-restic-install.sh memos violet /opt/daisy-apps/memos/data rclone:gdrive_capsule:memos '*-*-* 02:00:00' apply
+EOF
+}
+
+APP="${1:-}"
+CT_HOST="${2:-}"
+SOURCE="${3:-}"
+REPO="${4:-}"
+SCHEDULE="${5:-}"
+MODE="${6:-dry-run}"
+
+if [[ -z "${APP}" || -z "${CT_HOST}" || -z "${SOURCE}" || -z "${REPO}" || -z "${SCHEDULE}" ]]; then
+  usage >&2
+  exit 2
+fi
+
+if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
+  echo "Invalid app name: ${APP}" >&2
+  exit 2
+fi
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+BACKUP_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-backup.sh"
+REMOTE_SHARED="/opt/daisy-apps/_shared"
+REMOTE_APP="/opt/daisy-apps/${APP}"
+SERVICE="${APP}-restic-backup.service"
+TIMER="${APP}-restic-backup.timer"
+RESTIC_HOST="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" 'hostname -s')"
+
+if [[ "${MODE}" != "apply" ]]; then
+  cat <<EOF
+DRY RUN: would install restic backup timer on root@${CT_HOST}
+
+App: ${APP}
+Source: ${SOURCE}
+Repo: ${REPO}
+Restic host: ${RESTIC_HOST}
+Schedule: ${SCHEDULE} (+ RandomizedDelaySec=5m)
+Service: ${SERVICE}
+Timer: ${TIMER}
+
+Apply with:
+  ./hosts/daisy/scripts/app-restic-install.sh ${APP} ${CT_HOST} ${SOURCE} ${REPO} '${SCHEDULE}' apply
+EOF
+  exit 0
+fi
+
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "mkdir -p '${REMOTE_SHARED}' '${REMOTE_APP}'"
+scp -q "${BACKUP_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-backup.sh"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod 0755 '${REMOTE_SHARED}/restic-backup.sh'"
+
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "cat > '${REMOTE_APP}/restic-excludes.txt' <<EOF
+.env
+.env.*
+*.env
+*.env.*
+restic-backup.env
+EOF
+cat > '${REMOTE_APP}/restic-backup.env' <<EOF
+APP_NAME=${APP}
+RESTIC_REPO=${REPO}
+RESTIC_SOURCE=${SOURCE}
+RESTIC_HOST=${RESTIC_HOST}
+RESTIC_TAGS=${APP} daisy
+KEEP_DAILY=7
+RESTIC_PASSWORD_FILE=/root/.config/restic/password
+LOG_FILE=/var/log/${APP}-restic-backup.log
+EXCLUDES_FILE=${REMOTE_APP}/restic-excludes.txt
+EOF
+chmod 0644 '${REMOTE_APP}/restic-backup.env' '${REMOTE_APP}/restic-excludes.txt'"
+
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "cat > /etc/systemd/system/${SERVICE} <<EOF
+[Unit]
+Description=Restic backup for Daisy app ${APP}
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=${REMOTE_APP}/restic-backup.env
+ExecStart=${REMOTE_SHARED}/restic-backup.sh
+EOF
+cat > /etc/systemd/system/${TIMER} <<EOF
+[Unit]
+Description=Daily restic backup timer for Daisy app ${APP}
+
+[Timer]
+OnCalendar=${SCHEDULE}
+RandomizedDelaySec=5m
+Persistent=true
+Unit=${SERVICE}
+
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now '${TIMER}'
+systemctl list-timers '${TIMER}' --no-pager"

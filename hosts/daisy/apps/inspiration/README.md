@@ -32,6 +32,33 @@ The CT uses the flower hostname `zinnia`; the application name remains only the 
 
 Secrets live only on the CT in `/opt/daisy-apps/inspiration/.env` and are not committed.
 
+## Backups
+
+Inspiration is backed up automatically from the `zinnia` CT using a Daisy-managed restic timer:
+
+- Service: `inspiration-restic-backup.service`
+- Timer: `inspiration-restic-backup.timer`
+- Schedule: daily around `02:50 UTC` with `RandomizedDelaySec=5m`
+- Source: `/opt/daisy-apps/inspiration`
+- Repo: `rclone:gdrive_capsule:inspiration`
+- Snapshot host: `zinnia`
+- Tags: `inspiration`, `daisy`
+- Retention: `--keep-daily 7 --prune`
+
+The backup excludes `.env`, `.env.*`, `*.env`, `*.env.*`, and `restic-backup.env` so CT-local secrets are not written to the restic repository.
+
+Status check:
+
+```bash
+just daisy-app-restic-status inspiration zinnia
+```
+
+Manual run:
+
+```bash
+ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
+```
+
 ## Tailscale cutover
 
 Applied on 2026-07-09:

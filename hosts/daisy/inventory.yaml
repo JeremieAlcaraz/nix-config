@@ -75,6 +75,13 @@ apps:
       k2v: 3904
     data_path: "/opt/daisy-apps/garage/data"
     restic_repo: "rclone:gdrive_capsule:garage"
+    backup:
+      enabled: true
+      timer: "garage-restic-backup.timer"
+      schedule_utc: "01:20 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/garage/data"
+      snapshot_host: "lotus"
+      latest_verified_snapshot: "eebce77c"
     restored_snapshot: "e8af85ac"
     restored_snapshot_date: "2026-07-06T12:39:26Z"
     tailscale_cutover: "svc:s3 -> lotus CT applied; svc:garage retired"
@@ -97,6 +104,13 @@ apps:
       web: 5230
     data_path: "/opt/daisy-apps/memos/data"
     restic_repo: "rclone:gdrive_capsule:memos"
+    backup:
+      enabled: true
+      timer: "memos-restic-backup.timer"
+      schedule_utc: "02:00 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/memos/data"
+      snapshot_host: "violet"
+      latest_verified_snapshot: "26314197"
     restored_snapshot: "e4566f3f"
     restored_snapshot_date: "2026-07-05T00:04:17Z"
     tailscale_cutover: "svc:memos -> violet CT applied"
@@ -119,6 +133,14 @@ apps:
       web: 3005
     data_path: "/opt/daisy-apps/inspiration"
     restic_repo: "rclone:gdrive_capsule:inspiration"
+    backup:
+      enabled: true
+      timer: "inspiration-restic-backup.timer"
+      schedule_utc: "02:50 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/inspiration"
+      snapshot_host: "zinnia"
+      latest_verified_snapshot: "26657c75"
+      excludes_env_files: true
     restored_snapshot: "e99e4ced"
     restored_snapshot_date: "2026-07-05T00:52:51Z"
     tailscale_cutover: "svc:inspiration -> zinnia CT applied"

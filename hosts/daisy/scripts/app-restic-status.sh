@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: app-restic-status.sh <app> <ct-host> [repo]
+
+Shows timer status and recent snapshots for a Daisy app CT.
+EOF
+}
+
+APP="${1:-}"
+CT_HOST="${2:-}"
+REPO="${3:-rclone:gdrive_capsule:${APP}}"
+
+if [[ -z "${APP}" || -z "${CT_HOST}" ]]; then
+  usage >&2
+  exit 2
+fi
+
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "set -euo pipefail
+HOSTNAME=\$(hostname -s)
+echo '== timer =='
+systemctl list-timers '${APP}-restic-backup.timer' --no-pager || true
+echo
+echo '== last service status =='
+systemctl status '${APP}-restic-backup.service' --no-pager -l || true
+echo
+echo '== recent snapshots =='
+RESTIC_PASSWORD_FILE=/root/.config/restic/password restic snapshots --repo '${REPO}' --host \"\${HOSTNAME}\" --compact | tail -12
+"

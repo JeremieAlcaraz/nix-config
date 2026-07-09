@@ -193,6 +193,40 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `http=200 verify=0`.
 
+## Backups restic des CT applicatifs
+
+Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
+
+| App | CT | Timer | Schedule UTC | Source | Repo | Snapshot host |
+| --- | --- | --- | --- | --- | --- | --- |
+| Garage | `lotus` | `garage-restic-backup.timer` | `01:20` + jitter | `/opt/daisy-apps/garage/data` | `rclone:gdrive_capsule:garage` | `lotus` |
+| Memos | `violet` | `memos-restic-backup.timer` | `02:00` + jitter | `/opt/daisy-apps/memos/data` | `rclone:gdrive_capsule:memos` | `violet` |
+| Inspiration | `zinnia` | `inspiration-restic-backup.timer` | `02:50` + jitter | `/opt/daisy-apps/inspiration` | `rclone:gdrive_capsule:inspiration` | `zinnia` |
+
+Vérifier un timer et les snapshots récents :
+
+```bash
+just daisy-app-restic-status garage lotus
+just daisy-app-restic-status memos violet
+just daisy-app-restic-status inspiration zinnia
+```
+
+Lancer un backup manuel :
+
+```bash
+ssh root@lotus 'systemctl start garage-restic-backup.service'
+ssh root@violet 'systemctl start memos-restic-backup.service'
+ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
+```
+
+Installer ou réinstaller un timer depuis le repo :
+
+```bash
+just daisy-app-restic-install memos violet /opt/daisy-apps/memos/data rclone:gdrive_capsule:memos '*-*-* 02:00:00' apply
+```
+
+Les secrets restic/rclone restent dans les CTs (`/root/.config/restic/password`, `/root/.config/rclone/rclone.conf`) et ne sont pas commités. Le helper installe aussi un fichier d'exclusions pour éviter de sauvegarder les `.env` locaux.
+
 ## Avant de migrer ou créer un service
 
 1. Compléter l'inventaire ex-`poppy`.

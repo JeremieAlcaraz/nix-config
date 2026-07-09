@@ -58,6 +58,31 @@ Check live service:
 just daisy-garage-check
 ```
 
+## Backups
+
+Garage is backed up automatically from the `lotus` CT using a Daisy-managed restic timer:
+
+- Service: `garage-restic-backup.service`
+- Timer: `garage-restic-backup.timer`
+- Schedule: daily around `01:20 UTC` with `RandomizedDelaySec=5m`
+- Source: `/opt/daisy-apps/garage/data`
+- Repo: `rclone:gdrive_capsule:garage`
+- Snapshot host: `lotus`
+- Tags: `garage`, `daisy`
+- Retention: `--keep-daily 7 --prune`
+
+Status check:
+
+```bash
+just daisy-app-restic-status garage lotus
+```
+
+Manual run:
+
+```bash
+ssh root@lotus 'systemctl start garage-restic-backup.service'
+```
+
 ## Current status
 
 Garage is restored and running inside CT `120` on `daisy`.

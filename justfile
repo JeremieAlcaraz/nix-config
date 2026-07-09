@@ -133,6 +133,12 @@ daisy-app-apply app ct_host='' mode='dry-run':
 daisy-app-logs app ct_host unit='':
 	./hosts/daisy/scripts/app-logs.sh "{{app}}" "{{ct_host}}" "{{unit}}"
 
+daisy-app-restic-install app ct_host source repo schedule mode='dry-run':
+	./hosts/daisy/scripts/app-restic-install.sh "{{app}}" "{{ct_host}}" "{{source}}" "{{repo}}" "{{schedule}}" "{{mode}}"
+
+daisy-app-restic-status app ct_host repo='':
+	./hosts/daisy/scripts/app-restic-status.sh "{{app}}" "{{ct_host}}" "{{repo}}"
+
 daisy-service-add service ct_host port mode='dry-run' serve_mode='http':
 	./hosts/daisy/scripts/service-add.sh "{{service}}" "{{ct_host}}" "{{port}}" "{{mode}}" "{{serve_mode}}"
 

@@ -37,6 +37,31 @@ find /opt/daisy-apps/memos/data -mindepth 1 -delete
 cp -a "$src/." /opt/daisy-apps/memos/data/
 ```
 
+## Backups
+
+Memos is backed up automatically from the `violet` CT using a Daisy-managed restic timer:
+
+- Service: `memos-restic-backup.service`
+- Timer: `memos-restic-backup.timer`
+- Schedule: daily around `02:00 UTC` with `RandomizedDelaySec=5m`
+- Source: `/opt/daisy-apps/memos/data`
+- Repo: `rclone:gdrive_capsule:memos`
+- Snapshot host: `violet`
+- Tags: `memos`, `daisy`
+- Retention: `--keep-daily 7 --prune`
+
+Status check:
+
+```bash
+just daisy-app-restic-status memos violet
+```
+
+Manual run:
+
+```bash
+ssh root@violet 'systemctl start memos-restic-backup.service'
+```
+
 ## Tailscale cutover
 
 Applied on 2026-07-09:
