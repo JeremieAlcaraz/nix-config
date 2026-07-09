@@ -61,6 +61,46 @@ https://host.tailnet.example:8006
 
 L'UI Proxmox directe peut afficher un avertissement de certificat autosigné. Ne pas activer Tailscale Funnel pour cette UI d'administration.
 
+## Golden path app CT
+
+Voir `docs/daisy/app-ct-golden-path.md`.
+
+Créer un scaffold local :
+
+```bash
+just daisy-app-new <app> <port>
+```
+
+Valider une déclaration :
+
+```bash
+just daisy-app-check <app>
+```
+
+Planifier une sync vers un CT existant :
+
+```bash
+just daisy-app-apply <app>
+```
+
+Appliquer explicitement vers un CT existant :
+
+```bash
+just daisy-app-apply <app> <ct-host> apply
+```
+
+Préparer une publication Tailscale en dry-run :
+
+```bash
+just daisy-service-add <service> <ct-host> <port>
+```
+
+Appliquer uniquement après smoke test :
+
+```bash
+just daisy-service-add <service> <ct-host> <port> apply
+```
+
 ## Politique workloads
 
 - Utiliser des CT LXC dédiés et légers par app/service important.

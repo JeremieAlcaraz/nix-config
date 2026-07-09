@@ -1,0 +1,44 @@
+# Daisy apps
+
+This directory contains repository declarations for applications intended to run on `daisy` in dedicated lightweight LXC CTs.
+
+## Policy
+
+- One important app/service = one dedicated LXC CT.
+- Do not run app workloads directly on the `daisy` PVE host.
+- Prefer `process-compose` inside the CT when possible.
+- Use Podman or nerdctl only when already declared or technically required.
+- Publish Tailscale services only through the repo golden path.
+
+## Commands
+
+Create a local scaffold:
+
+```bash
+just daisy-app-new <app> <port>
+```
+
+Check a declaration or remote CT:
+
+```bash
+just daisy-app-check <app>
+just daisy-app-check <app> <ct-host>
+```
+
+Dry-run/apply app files to an already-created CT:
+
+```bash
+just daisy-app-apply <app>
+just daisy-app-apply <app> <ct-host> apply
+```
+
+Dry-run/apply a Tailscale service:
+
+```bash
+just daisy-service-add <service> <ct-host> <port>
+just daisy-service-add <service> <ct-host> <port> apply
+```
+
+## Template
+
+See `_template/` for the expected app declaration shape.

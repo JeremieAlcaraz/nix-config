@@ -1,0 +1,112 @@
+# Daisy app CT golden path
+
+Issue: [#475](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/475)
+
+## Goal
+
+`daisy` is the preferred Proxmox VE application node. New and restored services should be modeled as small, dedicated LXC CTs instead of being installed directly on the PVE host.
+
+This keeps the low-overhead spirit of the old `poppy` process-compose setup while adding clearer isolation, backup boundaries, and migration paths.
+
+## Principles
+
+1. One important app/service gets one lightweight LXC CT.
+2. Keep the PVE host clean: no application runtimes directly on `daisy`.
+3. Prefer `process-compose` inside CTs when it is enough.
+4. Use Podman or nerdctl only when already declared or technically needed.
+5. Start with small resource limits and raise only after measurement.
+6. Tailscale `svc:*` publication must go through the repo golden path, never ad-hoc `tailscale serve` edits.
+7. Backups and restore commands must be declared before service cutover.
+
+## Recommended CT defaults
+
+| Class | vCPU | RAM | Disk | Notes |
+| --- | ---: | ---: | ---: | --- |
+| tiny stateless service | 1 | 512 MiB | 4-8 GiB | resolver, small API, webhook |
+| small app | 1 | 1 GiB | 8-16 GiB | dashboard, simple PocketBase app |
+| app with local DB/files | 1-2 | 1-2 GiB | 16-32 GiB | Memos, Inspiration, Imagia |
+| heavier app | 2-4 | 2-4 GiB | 32+ GiB | Twenty, build runner, search-heavy services |
+
+These are starting points. Measure before increasing.
+
+## Repository layout
+
+Each Daisy app should start under:
+
+```text
+hosts/daisy/apps/<app>/
+├── README.md
+├── process-compose.yml
+├── .env.template
+├── release.conf        # optional, for immutable image handoff when relevant
+└── check.sh            # app-specific non-destructive smoke check
+```
+
+The `_template` directory is a human-readable scaffold, not a live app.
+
+## Command flow
+
+Create or review a local app scaffold:
+
+```bash
+just daisy-app-new <app> <port>
+```
+
+This only writes repository files. It does not create a Proxmox CT.
+
+Dry-run deploy planning for an app:
+
+```bash
+just daisy-app-apply <app>
+```
+
+Apply to an already-created CT only when explicitly ready:
+
+```bash
+just daisy-app-apply <app> <ct-host> apply
+```
+
+Check a local app declaration:
+
+```bash
+just daisy-app-check <app>
+```
+
+Check an already-created CT:
+
+```bash
+just daisy-app-check <app> <ct-host>
+```
+
+Prepare a Tailscale service change in dry-run mode:
+
+```bash
+just daisy-service-add <service> <ct-host> <port>
+```
+
+Apply a Tailscale service change only after the replacement service is live and smoke-tested:
+
+```bash
+just daisy-service-add <service> <ct-host> <port> apply
+```
+
+## Restore/cutover checklist
+
+For each former `poppy` app:
+
+1. Decide whether the service should be restored, retired, or postponed.
+2. Create a dedicated CT and record its hostname.
+3. Add a repo app scaffold under `hosts/daisy/apps/<app>/`.
+4. Restore data to the CT or rebuild from image/source.
+5. Run app-local smoke checks on the CT.
+6. Configure backup/restore for the CT/app.
+7. Only then move the `svc:*` endpoint via `just daisy-service-add ... apply`.
+8. Run an external smoke check against the Tailscale URL.
+9. Document rollback.
+
+## Explicit non-goals
+
+- This golden path does not create Proxmox CTs automatically yet.
+- It does not restore Garage or any application data.
+- It does not modify `ops/tailscale/services.json` unless `apply` is explicitly requested on the service helper.
+- It does not configure PBS; temporary PBS remains a later `muscari` workstream.

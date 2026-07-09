@@ -62,11 +62,30 @@ Installation cible retenue : ZFS single-disk.
 - Target depuis le tailnet : `http://daisy:9100/metrics`
 - Déclaration scrape : `config.nix` → `tailscale.monitoredHosts`
 
+## Golden path apps
+
+- Documentation : `docs/daisy/app-ct-golden-path.md`
+- Déclarations apps : `hosts/daisy/apps/`
+- Template : `hosts/daisy/apps/_template/`
+
+Commandes principales :
+
+```bash
+just daisy-app-new <app> <port>
+just daisy-app-check <app> [ct-host]
+just daisy-app-apply <app> [ct-host] [dry-run|apply]
+just daisy-app-logs <app> <ct-host> [unit]
+just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]
+```
+
+Les commandes de mutation sont en dry-run par défaut quand c'est pertinent. Elles ne créent pas de CT automatiquement.
+
 ## Source de vérité
 
 - Inventaire global : `config.nix`
 - Inventaire local : `hosts/daisy/inventory.yaml`
 - Runbook : `hosts/daisy/runbook.md`
+- Golden path apps : `docs/daisy/app-ct-golden-path.md`
 - Check read-only : `hosts/daisy/scripts/check.sh`
 
 ## Garde-fous

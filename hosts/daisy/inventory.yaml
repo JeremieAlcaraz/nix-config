@@ -39,6 +39,15 @@ workload_policy:
   runtime_preference:
     first: "process-compose inside CT when suitable"
     second: "podman or nerdctl only when already declared or technically needed"
+  golden_path:
+    docs: "docs/daisy/app-ct-golden-path.md"
+    apps_root: "hosts/daisy/apps"
+    template: "hosts/daisy/apps/_template"
+    commands:
+      - "just daisy-app-new <app> <port>"
+      - "just daisy-app-check <app> [ct-host]"
+      - "just daisy-app-apply <app> [ct-host] [dry-run|apply]"
+      - "just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]"
   notes:
     - "Keep the PVE host clean; run apps in CTs, not directly on daisy."
     - "Do not migrate workloads before ex-poppy inventory and explicit placement decisions."

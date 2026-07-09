@@ -121,6 +121,21 @@ daisy-check:
 daisy-bootstrap-monitoring:
 	./hosts/daisy/scripts/bootstrap-monitoring.sh
 
+daisy-app-new app port:
+	./hosts/daisy/scripts/app-new.sh "{{app}}" "{{port}}"
+
+daisy-app-check app ct_host='':
+	./hosts/daisy/scripts/app-check.sh "{{app}}" "{{ct_host}}"
+
+daisy-app-apply app ct_host='' mode='dry-run':
+	./hosts/daisy/scripts/app-apply.sh "{{app}}" "{{ct_host}}" "{{mode}}"
+
+daisy-app-logs app ct_host unit='':
+	./hosts/daisy/scripts/app-logs.sh "{{app}}" "{{ct_host}}" "{{unit}}"
+
+daisy-service-add service ct_host port mode='dry-run' serve_mode='http':
+	./hosts/daisy/scripts/service-add.sh "{{service}}" "{{ct_host}}" "{{port}}" "{{mode}}" "{{serve_mode}}"
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh

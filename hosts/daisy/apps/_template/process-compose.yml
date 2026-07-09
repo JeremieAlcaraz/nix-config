@@ -1,0 +1,15 @@
+version: "0.5"
+
+processes:
+  APP_NAME:
+    command: "./run.sh"
+    working_dir: "/opt/APP_NAME"
+    availability:
+      restart: "on_failure"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: APP_PORT
+        path: "/"
+      initial_delay_seconds: 5
+      period_seconds: 10
