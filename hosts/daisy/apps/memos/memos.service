@@ -1,0 +1,16 @@
+[Unit]
+Description=Memos application container
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+Environment=MEMOS_IMAGE=host.tailnet.example/jeremiealcaraz/memos:v0.29.1-jja.6@sha256:5e6ecf4f5ed940e29e5ad874c9b22cde86974c0af22a8b9e9233e05421c22ff2
+ExecStartPre=-/usr/bin/podman rm -f memos
+ExecStart=/usr/bin/podman run --name memos --rm --network host -e MEMOS_MODE=prod -v /opt/daisy-apps/memos/data:/var/opt/memos:Z ${MEMOS_IMAGE}
+ExecStop=/usr/bin/podman stop -t 20 memos
+
+[Install]
+WantedBy=multi-user.target
