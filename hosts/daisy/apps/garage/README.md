@@ -73,7 +73,7 @@ Validated:
 
 Applied on 2026-07-09:
 
-- canonical service: `svc:s3 -> root@garage-1:3900`;
+- canonical service: `svc:s3 -> root@garage:3900`;
 - public URL: `https://host.tailnet.example/`;
 - `svc:garage` was retired from the declared services because `s3` is the stable functional name and `garage` is only the implementation.
 

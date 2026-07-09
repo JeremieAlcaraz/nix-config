@@ -89,7 +89,7 @@
     },
     {
       "name": "s3",
-      "host": "root@garage-1",
+      "host": "root@garage",
       "port": 3900,
       "autoApproveTag": "tag:newmachine"
     },
