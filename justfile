@@ -136,6 +136,18 @@ daisy-app-logs app ct_host unit='':
 daisy-service-add service ct_host port mode='dry-run' serve_mode='http':
 	./hosts/daisy/scripts/service-add.sh "{{service}}" "{{ct_host}}" "{{port}}" "{{mode}}" "{{serve_mode}}"
 
+daisy-garage-bootstrap:
+	./hosts/daisy/scripts/garage-bootstrap.sh
+
+daisy-garage-render-secrets:
+	./hosts/daisy/scripts/garage-render-secrets.sh
+
+daisy-garage-restore mode='dry-run':
+	./hosts/daisy/scripts/garage-restore.sh "{{mode}}"
+
+daisy-garage-check:
+	./hosts/daisy/scripts/garage-check.sh
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh

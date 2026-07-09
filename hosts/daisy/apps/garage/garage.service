@@ -1,0 +1,16 @@
+[Unit]
+Description=Garage S3 service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/daisy-apps/garage
+ExecStartPre=-/usr/bin/podman rm -f garage
+ExecStart=/usr/bin/podman run --rm --name garage --network host -v /opt/daisy-apps/garage/data:/data:Z -v /opt/daisy-apps/garage/garage-prod.toml:/etc/garage.toml:ro docker.io/dxflrs/garage:v2.2.0
+ExecStop=/usr/bin/podman stop --ignore --time=30 garage
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -51,6 +51,31 @@ workload_policy:
   notes:
     - "Keep the PVE host clean; run apps in CTs, not directly on daisy."
     - "Do not migrate workloads before ex-poppy inventory and explicit placement decisions."
+apps:
+  garage:
+    status: "running"
+    ctid: 120
+    ct_hostname: "garage"
+    lan_ip: "192.0.2.10"
+    role: "S3-compatible object storage restored from former poppy"
+    runtime: "podman inside dedicated LXC CT"
+    image: "docker.io/dxflrs/garage:v2.2.0"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      s3_api: 3900
+      rpc: 3901
+      web: 3902
+      admin: 3903
+      k2v: 3904
+    data_path: "/opt/daisy-apps/garage/data"
+    restic_repo: "rclone:gdrive_capsule:garage"
+    restored_snapshot: "e8af85ac"
+    restored_snapshot_date: "2026-07-06T12:39:26Z"
+    tailscale_cutover: "pending"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

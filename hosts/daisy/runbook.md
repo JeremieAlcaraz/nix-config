@@ -109,6 +109,30 @@ just daisy-service-add <service> <ct-host> <port> apply
 - Ne pas installer d'app directement sur l'hôte PVE.
 - Garder les limites basses par défaut : 1 vCPU, 512MB-1GB RAM pour petits services, disque ajusté au besoin.
 
+## Garage
+
+Garage est le premier service restauré depuis `poppy`.
+
+- CTID : `120`
+- CT hostname : `garage`
+- Runtime : Podman dans le CT
+- Data : `/opt/daisy-apps/garage/data`
+- Restic repo : `rclone:gdrive_capsule:garage`
+
+Commandes :
+
+```bash
+just daisy-garage-bootstrap
+just daisy-garage-render-secrets
+just daisy-garage-restore        # dry-run
+just daisy-garage-restore apply  # restaure/écrase les données Garage dans le CT
+just daisy-garage-check
+```
+
+État validé : `garage.service` actif, bucket list OK, snapshot restic `e8af85ac` restauré.
+
+Tailscale `svc:s3` / `svc:garage` n'est pas encore basculé. Choisir d'abord le modèle d'exposition : Tailscale dans le CT ou proxy localhost sur `daisy`.
+
 ## Avant de migrer ou créer un service
 
 1. Compléter l'inventaire ex-`poppy`.
