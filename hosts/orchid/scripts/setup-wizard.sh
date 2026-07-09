@@ -7,6 +7,7 @@ DRY_RUN=0
 USB_ONLY=0
 REQUIRE_APPS=0
 SKIP_TERMUX_REFRESH=0
+SKIP_VALIDATION=0
 ADB_SERIAL="${ORCHID_BOOTSTRAP_ADB_SERIAL:-}"
 EXPECTED_ADB_MODEL="$(orchid_fact adb_model)"
 MANUAL_BOOTSTRAP="$ORCHID_DIR/.work/bootstrap/termux-bootstrap-manual.sh"
@@ -43,6 +44,7 @@ Options:
   --usb-only             Refuse network ADB serials such as orchid:5555.
   --require-apps         Stop when required Android apps are missing.
   --skip-termux-refresh  Do not run the Termux package/key/boot-script refresh over SSH.
+  --skip-validation      Do not run final tailscale/check validation.
 
 Environment:
   ORCHID_BOOTSTRAP_ADB_SERIAL  adb serial override
@@ -116,6 +118,8 @@ parse_args() {
         REQUIRE_APPS=1; shift ;;
       --skip-termux-refresh)
         SKIP_TERMUX_REFRESH=1; shift ;;
+      --skip-validation)
+        SKIP_VALIDATION=1; shift ;;
       --serial)
         [[ $# -ge 2 ]] || fail_actionable "--serial requires a value"
         ADB_SERIAL="$2"; shift 2 ;;
@@ -314,6 +318,11 @@ EOF
 
 validate() {
   style h "7. Validation"
+  if [[ "$SKIP_VALIDATION" == 1 ]]; then
+    style warn "Skipping final validation because --skip-validation was provided."
+    return 0
+  fi
+
   style info "Checking Tailscale DNS resolution for orchid..."
   tailscale ip "$ORCHID_TAILSCALE_DNS_NAME" >/dev/null 2>&1 && style ok "tailscale ip $ORCHID_TAILSCALE_DNS_NAME works" || style warn "tailscale ip $ORCHID_TAILSCALE_DNS_NAME failed"
 

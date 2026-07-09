@@ -47,7 +47,7 @@ Use the idempotent setup wizard for first-time setup or repair walkthroughs:
 just orchid-setup-wizard
 ```
 
-The wizard uses `gum` for nicer prompts when available and falls back to plain shell prompts otherwise. It is intentionally scoped to Orchid and only touches `hosts/orchid` state plus ADB-visible Android settings. For true first bootstrap, use `--usb-only` so network ADB serials such as `orchid:5555` are rejected. For diagnostic runs, use `--skip-termux-refresh` to avoid Termux `pkg update` / `pkg install`. Use `--require-apps` when missing Android packages should be treated as fatal.
+The wizard uses `gum` for nicer prompts when available and falls back to plain shell prompts otherwise. It is intentionally scoped to Orchid and only touches `hosts/orchid` state plus ADB-visible Android settings. For true first bootstrap, use `--usb-only` so network ADB serials such as `orchid:5555` are rejected. For diagnostic runs, use `--skip-termux-refresh` to avoid Termux `pkg update` / `pkg install`. Use `--require-apps` when missing Android packages should be treated as fatal. Offline guardrail behavior is covered by `just orchid-setup-wizard-test`.
 
 If Termux SSH is not reachable yet, it writes a manual bootstrap script under:
 

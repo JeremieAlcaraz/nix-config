@@ -290,6 +290,9 @@ orchid-runtime-check:
 orchid-setup-wizard *args='':
 	./hosts/orchid/scripts/setup-wizard.sh {{args}}
 
+orchid-setup-wizard-test:
+	./hosts/orchid/tests/setup-wizard-guardrails.sh
+
 orchid-ui-session-on:
 	./hosts/orchid/scripts/ui-session.sh on
 

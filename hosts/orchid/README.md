@@ -139,6 +139,7 @@ Useful modes:
 just orchid-setup-wizard --usb-only              # first bootstrap: refuse network ADB
 just orchid-setup-wizard --skip-termux-refresh   # diagnosis only, no Termux pkg/key refresh
 just orchid-setup-wizard --require-apps          # fail if required Android apps are missing
+just orchid-setup-wizard-test                    # offline guardrail tests with fake adb
 ```
 
 ADB UI automation is managed through a patched `adb-auto-enable` fork:
