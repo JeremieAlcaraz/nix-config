@@ -1,6 +1,15 @@
 host: poppy
-updated_at: "2026-05-31"
-role: "Proxmox Backup Server"
+updated_at: "2026-07-08"
+status: "dead-hardware"
+role: "Former Proxmox Backup Server and application host"
+recovery:
+  inventory: "docs/poppy/recovery-to-daisy-inventory.md"
+  app_target: "daisy"
+  app_target_model: "dedicated lightweight LXC CTs, process-compose first where suitable"
+  temporary_pbs_target: "muscari"
+  notes:
+    - "Do not move Tailscale services until replacements are restored and smoke-tested."
+    - "Do not configure PBS on daisy; muscari is the temporary PBS target."
 os:
   distro: "Debian GNU/Linux 13 (trixie)"
   kernel: "6.17.2-1-pve"

@@ -2,9 +2,11 @@
 
 ## Statut
 
+`poppy` est **hors service** depuis la panne matérielle du node.
+
 `poppy` n'est **pas** un hôte NixOS et n'est **pas** piloté par `nixos-rebuild`.
 
-Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité opérationnelle:
+Ce dossier reste la source historique pour préparer la reprise vers `daisy` et `muscari` :
 - documentation système et réseau,
 - scripts d'exploitation,
 - templates de configuration,
@@ -12,11 +14,18 @@ Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité
 
 ## Portee
 
-- Ce dépôt est la **source de vérité** de `poppy` (SoT sur Marigold).
+- Ce dépôt est la **source historique** de `poppy` (SoT sur Marigold).
 - Ce dépôt **déploie** la configuration applicative/ops de `poppy` via `just poppy-apply`.
 - Les secrets ne sont pas commités en clair (SOPS).
 
-## Identite machine (etat releve)
+## Plan de reprise
+
+- Inventaire de reprise : `docs/poppy/recovery-to-daisy-inventory.md`.
+- Cible applicative : `daisy`, avec CT LXC dédiés et légers.
+- Cible PBS temporaire : `muscari`, après drainage de ses VMs.
+- Les services Tailscale `svc:*` pointant encore vers `poppy` ne doivent pas être changés avant qu'un remplacement soit restauré et smoke-testé.
+
+## Identite machine (etat historique releve)
 
 - Hostname: `poppy`
 - FQDN local: `poppy.local`

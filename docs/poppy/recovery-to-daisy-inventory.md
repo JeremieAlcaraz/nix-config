@@ -1,0 +1,128 @@
+# Poppy recovery inventory for Daisy
+
+Issue: [#464](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/464)
+
+Date: 2026-07-08
+
+## Purpose
+
+`poppy` is dead. This document inventories the responsibilities that were declared for `poppy` so they can be intentionally restored, rebuilt, retired, or postponed before moving work to `daisy`.
+
+This is an audit document only. It does not move workloads, change Tailscale services, change PBS storage, or delete `pbs-poppy`.
+
+## Target operating model
+
+- `daisy` is the preferred Proxmox VE application node.
+- Restored/rebuilt application services should use dedicated lightweight LXC CTs.
+- Inside CTs, prefer `process-compose` when possible.
+- Use Podman/nerdctl only when already declared or technically required.
+- Do not install application workloads directly on the `daisy` PVE host.
+- Temporary PBS target is `muscari`, not `daisy`.
+
+## Current infrastructure facts
+
+Observed during the audit:
+
+- Proxmox nodes online: `muscari`, `crocus`, `daisy`, `iris`.
+- `daisy` is online, ZFS-backed, and ready as an application target.
+- `pbs-poppy` is still present as cluster storage but inactive on nodes, including `daisy` and `muscari`.
+- `ops/tailscale/services.json` still has multiple `svc:*` entries pointing to `poppy`.
+
+## Responsibility matrix
+
+| Responsibility | Former endpoint / port | Declared runtime source | Data / backup source | Target recommendation | Priority | Next action |
+| --- | --- | --- | --- | --- | --- | --- |
+| PBS datastore `capsule` | `pbs-poppy`, old `poppy:8007` / `192.0.2.10:8007` | `hosts/poppy/README.md`, `hosts/poppy/inventory.yaml`, `hosts/poppy/scripts/sync-capsule.sh` | PBS datastore `/backup-disk`; Google Drive sync `gdrive_capsule:proxmox` | Do **not** move to `daisy`; rebuild temporary PBS on `muscari` | P0 | #471 then #472/#473 |
+| Garage S3 | `svc:s3 -> poppy:3900`, `svc:garage -> poppy:3900`, admin `3903` | `hosts/poppy/apps/garage/`, `garage.service`, `garage-bootstrap.sh` | `/root/apps/garage/data`; restic `rclone:gdrive_capsule:garage` | Rebuild first as foundational storage, likely dedicated CT `garage` on `daisy` | P0 | #466/#467/#468 |
+| Memos | `svc:memos -> poppy:5230` | `hosts/poppy/apps/memos/`, `memos.service`, pinned `MEMOS_IMAGE` | `/root/apps/memos/data`; restic `rclone:gdrive_capsule:memos`; legacy backup scripts exist but restic is canonical | Dedicated CT `memos` on `daisy`; depends on Garage if S3 attachments remain canonical | P1 | #466/#467/#468 |
+| Twenty | `svc:twenty -> poppy:3000` | `hosts/poppy/apps/twenty/`, `twenty.service` | DB/server volumes in `/root/apps/twenty/data`; restic `rclone:gdrive_capsule:twenty`; Garage bucket `twenty` | Dedicated CT `twenty` on `daisy`; restore Garage first | P1 | #466/#467/#468 |
+| Inspiration | `svc:inspiration -> poppy:3007` | `hosts/poppy/apps/inspiration/`, `inspiration.service`, pinned `INSPIRATION_IMAGE` | `/root/apps/inspiration`; restic `rclone:gdrive_capsule:inspiration`; Garage bucket `inspiration` | Dedicated CT `inspiration` on `daisy`; restore Garage first | P1 | #466/#467/#468 |
+| Imagia | `svc:imagia -> poppy:3008` | `hosts/poppy/apps/imagia/`, `imagia.service`, pinned `IMAGIA_IMAGE` | `/root/apps/imagia/.local`; restic `rclone:gdrive_capsule:imagia`; Garage bucket `imagia` | Dedicated CT `imagia` on `daisy`; restore Garage first if bucket is required | P1 | #466/#467/#468 |
+| Brand | `svc:brand -> poppy:3009` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE` | `/root/apps/brand`; restic `rclone:gdrive_capsule:brand`; Garage bucket `brand` | Dedicated CT `brand` on `daisy`; restore Garage first | P2 | #466/#467/#468 |
+| Dashboard | `svc:dashboard -> poppy:3012` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE` | `/root/apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard` | Dedicated CT `dashboard` on `daisy`; probably simple early restore if useful operationally | P2 | #466/#467/#468 |
+| OSS Observatory | `svc:oss -> poppy:3010`, `svc:oss-ops -> poppy:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE` | `/root/apps/oss/data`; restic `rclone:gdrive_capsule:oss` | Dedicated CT `oss` on `daisy` if still desired | P2 | #466/#467/#468 |
+| Content service | `svc:content -> poppy:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer | Git-backed `j12z-content`, generated serve root/state under `/root/apps/content` | Re-evaluate before restore; likely dedicated CT `content` only if the service is still wanted | P3 | Decide in #466 |
+| Documents service | `svc:documents -> poppy:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE` | Generated artifacts under `/root/apps/documents/generated`; no restic row in matrix | Re-evaluate before restore; likely dedicated CT `documents` if still wanted | P3 | Decide in #466 |
+| Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | Rebuild after Garage if MimiFit media is still active | P2 | #466/#467/#468 |
+| Asset aliases | `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902` | `hosts/poppy/apps/s3-proxy/`, `Caddyfile`, Garage buckets | Garage object data, mostly covered by Garage restic | Rebuild only after Garage; verify whether aliases are still consumed | P2 | Decide in #466/#468 |
+| High-capacity Gitea runner | label `large-runner`, runner name `poppy-large-runner` | `hosts/poppy/runners/gitea-large-runner/`, `podman-gitea-large-runner.service`, `.gitea/workflows/large-runner-smoke.yml` | Runner state under `/root/runners/gitea-large-runner`; registration secret not in repo | Recreate on a dedicated CT or separate runner host; avoid placing directly on `daisy` host | P2 | New follow-up or fold into #466 |
+| Poppy apply/deploy machinery | `just poppy-dry-run`, `just poppy-apply`, `scripts/poppy/apply-from-magnolia.sh` | `hosts/poppy/bootstrap/apply-remote.sh`, `hosts/poppy/systemd/*`, `hosts/poppy/apps/*` | Repo is source of truth; secrets via SOPS | Do not reuse as-is for `daisy`; extract patterns into app-CT deployment model | P1 | #466 |
+| Node monitoring | `poppy:9100` | Debian package `prometheus-node-exporter`; `config.nix` monitored host | no durable app data | Replace with per-node/CT monitoring as services are rebuilt | P2 | #466/#467 |
+
+## Tailscale services still pointing at `poppy`
+
+Read-only audit from `ops/tailscale/services.json`:
+
+| Service | Current target | Notes |
+| --- | --- | --- |
+| `svc:memos` | `poppy:5230` | app restore needed before cutover |
+| `svc:twenty` | `poppy:3000` | app restore needed before cutover |
+| `svc:mimifit-resolver` | `poppy:8787` | depends on Garage |
+| `svc:inspiration` | `poppy:3007` | app restore needed before cutover |
+| `svc:imagia` | `poppy:3008` | app restore needed before cutover |
+| `svc:s3` | `poppy:3900` | Garage restore first |
+| `svc:brand` | `poppy:3009` | app restore needed before cutover |
+| `svc:oss` | `poppy:3010` | app restore needed before cutover |
+| `svc:oss-ops` | `poppy:8788` | ops/admin companion for OSS |
+| `svc:garage` | `poppy:3900` | overlaps with S3 endpoint |
+| `svc:content` | `poppy:3011` | planned-layout service; validate need |
+| `svc:brand-assets` | `poppy:3902` | S3 proxy alias |
+| `svc:j12z-assets` | `poppy:3902` | S3 proxy alias |
+| `svc:dashboard` | `poppy:3012` | mode `tls-terminated-tcp` |
+| `svc:documents` | `poppy:3013` | planned-layout service; validate need |
+
+Do not change these entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover.
+
+## Backup and restore sources
+
+Canonical restic repos declared in `hosts/poppy/BACKUP_MATRIX.md` and scripts:
+
+- `rclone:gdrive_capsule:garage`
+- `rclone:gdrive_capsule:memos`
+- `rclone:gdrive_capsule:inspiration`
+- `rclone:gdrive_capsule:twenty`
+- `rclone:gdrive_capsule:imagia`
+- `rclone:gdrive_capsule:brand`
+- `rclone:gdrive_capsule:dashboard`
+- `rclone:gdrive_capsule:oss`
+
+Important restore ordering:
+
+1. Restore/rebuild Garage first for S3-backed apps.
+2. Restore app-local state per service.
+3. Smoke-test internally on `daisy`/CT target.
+4. Cut over Tailscale service.
+5. Then enable backup timers for the rebuilt target.
+
+## Proposed restore waves
+
+| Wave | Scope | Why |
+| --- | --- | --- |
+| Wave 0 | PBS replacement on `muscari`; keep separate from Daisy app work | Backups must be trusted before aggressive migrations |
+| Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
+| Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Highest known app value and existing backups |
+| Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Useful services but can follow core restore |
+| Wave 4 | Content, Documents, runner | Validate whether still needed and choose dedicated CT boundaries |
+
+## Open decisions for the next issue
+
+These should be answered in #466 before implementation:
+
+1. Should Garage get its own CT and expose S3 to sibling CTs via Tailscale/bridge, or should each app receive only public S3 access?
+2. Which services are mandatory to bring back first: Memos, Twenty, Inspiration, Imagia, or another one?
+3. Should the high-capacity Gitea runner move to `daisy` as a dedicated CT, or wait for a separate runner strategy?
+4. Should planned-layout services (`content`, `documents`) be rebuilt now, or explicitly postponed?
+5. Which per-CT resource defaults should be used for small services: start at 1 vCPU / 512MB, or 1 vCPU / 1GB?
+
+## Validation performed
+
+- Inspected `hosts/poppy/apps/README.md`.
+- Inspected `hosts/poppy/inventory.yaml`.
+- Inspected `hosts/poppy/BACKUP_MATRIX.md`.
+- Listed `hosts/poppy/apps/*` runtime declarations.
+- Listed `hosts/poppy/systemd/*` units.
+- Listed `hosts/poppy/scripts/*` and `hosts/poppy/scripts/restic/*`.
+- Inspected `ops/tailscale/services.json` for targets still pointing at `poppy`.
+- Confirmed via Proxmox API that `daisy` is online and `pbs-poppy` is inactive.
+
+No secrets were read or copied into this document.
