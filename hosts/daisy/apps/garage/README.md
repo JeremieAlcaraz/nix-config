@@ -8,6 +8,8 @@ Garage is the S3-compatible object store restored from former `poppy` and hosted
 - CTID: `120`
 - CT hostname: `garage`
 - LAN IP observed: `192.0.2.10`
+- Tailscale IP observed: `192.0.2.20`
+- Tailscale DNS observed: `host.tailnet.example`
 - Runtime: rootful Podman inside the CT, because Garage was already declared as a containerized service on `poppy`
 - Image: `docker.io/dxflrs/garage:v2.2.0`
 - Persistent path: `/opt/daisy-apps/garage/data`
@@ -69,11 +71,16 @@ Validated:
 
 ## Tailscale cutover
 
-No Tailscale service cutover is applied by this app declaration.
+Applied on 2026-07-09:
 
-Current `svc:s3` and `svc:garage` still point to dead `poppy`. Before cutover, choose the exposure model:
+- canonical service: `svc:s3 -> root@garage-1:3900`;
+- public URL: `https://host.tailnet.example/`;
+- `svc:garage` was retired from the declared services because `s3` is the stable functional name and `garage` is only the implementation.
 
-1. install/join Tailscale inside the `garage` CT and use `just daisy-service-add s3 garage 3900 apply`; or
-2. add an explicit localhost proxy on `daisy` from `127.0.0.1:3900` to the CT IP, then publish from `daisy`.
+Smoke result:
 
-Do not cut over before an external smoke test is ready.
+```text
+https://host.tailnet.example/ -> HTTP 403
+```
+
+HTTP 403 is expected for an unauthenticated root S3 request and proves Garage is reachable through Tailscale Serve.

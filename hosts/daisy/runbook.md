@@ -131,7 +131,15 @@ just daisy-garage-check
 
 État validé : `garage.service` actif, bucket list OK, snapshot restic `e8af85ac` restauré.
 
-Tailscale `svc:s3` / `svc:garage` n'est pas encore basculé. Choisir d'abord le modèle d'exposition : Tailscale dans le CT ou proxy localhost sur `daisy`.
+Tailscale : `svc:s3` est basculé vers le CT `garage`; `svc:garage` est retiré car redondant.
+
+Validation externe attendue :
+
+```bash
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+`http=403 verify=0` est OK pour une requête S3 racine non authentifiée.
 
 ## Avant de migrer ou créer un service
 

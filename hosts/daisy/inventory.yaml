@@ -57,6 +57,8 @@ apps:
     ctid: 120
     ct_hostname: "garage"
     lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
     role: "S3-compatible object storage restored from former poppy"
     runtime: "podman inside dedicated LXC CT"
     image: "docker.io/dxflrs/garage:v2.2.0"
@@ -75,7 +77,7 @@ apps:
     restic_repo: "rclone:gdrive_capsule:garage"
     restored_snapshot: "e8af85ac"
     restored_snapshot_date: "2026-07-06T12:39:26Z"
-    tailscale_cutover: "pending"
+    tailscale_cutover: "svc:s3 -> garage CT applied; svc:garage retired"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:
