@@ -133,6 +133,14 @@ just orchid-setup-wizard
 
 The wizard is safe to rerun. It verifies ADB/device identity, checks Android app packages, prepares the local SSH key, refreshes Termux over SSH when reachable, writes a manual Termux bootstrap script when SSH is not ready yet, applies ADB-visible battery/runtime exemptions, and points to the next validations.
 
+Useful modes:
+
+```bash
+just orchid-setup-wizard --usb-only              # first bootstrap: refuse network ADB
+just orchid-setup-wizard --skip-termux-refresh   # diagnosis only, no Termux pkg/key refresh
+just orchid-setup-wizard --require-apps          # fail if required Android apps are missing
+```
+
 ADB UI automation is managed through a patched `adb-auto-enable` fork:
 
 - Gitea app repo: `jeremiealcaraz/adb-auto-enable-orchid`

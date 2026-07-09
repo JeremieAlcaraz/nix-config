@@ -4,8 +4,10 @@ source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
 YES=0
 DRY_RUN=0
+USB_ONLY=0
+REQUIRE_APPS=0
+SKIP_TERMUX_REFRESH=0
 ADB_SERIAL="${ORCHID_BOOTSTRAP_ADB_SERIAL:-}"
-EXPECTED_MODEL="${ORCHID_BOOTSTRAP_EXPECTED_MODEL:-$ORCHID_CANONICAL_NAME}"
 EXPECTED_ADB_MODEL="$(orchid_fact adb_model)"
 MANUAL_BOOTSTRAP="$ORCHID_DIR/.work/bootstrap/termux-bootstrap-manual.sh"
 REQUIRED_PACKAGES=(
@@ -34,10 +36,13 @@ applies ADB-visible runtime exemptions, and either refreshes Termux over SSH or
 writes a manual bootstrap script for first-time Termux setup.
 
 Options:
-  --yes          Do safe non-destructive actions without prompting.
-  --dry-run      Print what would happen without mutating phone/local state.
-  --serial S     Use a specific adb serial. Defaults to ORCHID_BOOTSTRAP_ADB_SERIAL
-                 or auto-selects when a single adb device is available.
+  --yes                  Do safe non-destructive actions without prompting.
+  --dry-run              Print what would happen without mutating phone/local state.
+  --serial S             Use a specific adb serial. Defaults to ORCHID_BOOTSTRAP_ADB_SERIAL
+                         or auto-selects when a single adb device is available.
+  --usb-only             Refuse network ADB serials such as orchid:5555.
+  --require-apps         Stop when required Android apps are missing.
+  --skip-termux-refresh  Do not run the Termux package/key/boot-script refresh over SSH.
 
 Environment:
   ORCHID_BOOTSTRAP_ADB_SERIAL  adb serial override
@@ -105,6 +110,12 @@ parse_args() {
         YES=1; shift ;;
       --dry-run)
         DRY_RUN=1; shift ;;
+      --usb-only)
+        USB_ONLY=1; shift ;;
+      --require-apps)
+        REQUIRE_APPS=1; shift ;;
+      --skip-termux-refresh)
+        SKIP_TERMUX_REFRESH=1; shift ;;
       --serial)
         [[ $# -ge 2 ]] || fail_actionable "--serial requires a value"
         ADB_SERIAL="$2"; shift 2 ;;
@@ -152,6 +163,15 @@ select_adb_device() {
     fi
   fi
 
+  if [[ "$ADB_SERIAL" == *:* ]]; then
+    if [[ "$USB_ONLY" == 1 ]]; then
+      fail_actionable \
+        "Selected adb serial looks like network ADB, but --usb-only was requested: $ADB_SERIAL" \
+        "Connect Orchid over USB and rerun, or omit --usb-only for repair flows over Tailscale ADB."
+    fi
+    style warn "Selected adb serial looks like network ADB ($ADB_SERIAL), not USB. This is fine for repair flows, but first bootstrap should usually use USB."
+  fi
+
   style ok "Using adb serial: $ADB_SERIAL"
 }
 
@@ -194,6 +214,14 @@ Install missing apps manually, then rerun the wizard:
 - Termux:Boot: https://f-droid.org/packages/com.termux.boot/
 - Tailscale: Play Store or F-Droid-compatible source
 EOF
+    if [[ "$REQUIRE_APPS" == 1 ]]; then
+      fail_actionable "Required Android apps are missing and --require-apps was requested."
+    fi
+    if [[ "$YES" == 1 ]]; then
+      style warn "Continuing because --yes was provided, but bootstrap may be incomplete until missing apps are installed."
+    else
+      confirm "Continue despite missing Android apps?" || exit 1
+    fi
   fi
 }
 
@@ -226,6 +254,11 @@ write_manual_bootstrap() {
 
 refresh_termux_over_ssh() {
   style h "5. Termux bootstrap / refresh"
+  if [[ "$SKIP_TERMUX_REFRESH" == 1 ]]; then
+    style warn "Skipping Termux refresh because --skip-termux-refresh was provided."
+    return 0
+  fi
+
   if orchid_tcp_check "$ORCHID_SSH_HOST" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1 || \
     orchid_tcp_check "$ORCHID_SSH_FALLBACK_HOST" "$ORCHID_SSH_PORT" 3 >/dev/null 2>&1; then
     style ok "Termux SSH is reachable; refreshing packages, key, and boot script over SSH."
