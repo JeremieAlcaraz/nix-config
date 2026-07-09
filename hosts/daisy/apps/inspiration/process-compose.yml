@@ -1,0 +1,22 @@
+version: "0.5"
+
+# Inspiration currently runs as a systemd-managed Podman container in the CT
+# because the former poppy deployment was already containerized. This file
+# documents an equivalent command for future conversion.
+processes:
+  inspiration:
+    command: >-
+      podman run --name inspiration-app --rm --network host
+      --env-file /opt/daisy-apps/inspiration/.env
+      -v /opt/daisy-apps/inspiration/assets:/app/assets:Z
+      -v /opt/daisy-apps/inspiration/.local:/app/.local:Z
+      ${INSPIRATION_IMAGE}
+    availability:
+      restart: "on_failure"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 3005
+        path: "/"
+      initial_delay_seconds: 5
+      period_seconds: 10

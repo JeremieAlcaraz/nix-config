@@ -77,8 +77,8 @@
     },
     {
       "name": "inspiration",
-      "host": "poppy",
-      "port": 3007,
+      "host": "root@zinnia",
+      "port": 3005,
       "autoApproveTag": "tag:newmachine"
     },
     {

@@ -36,7 +36,7 @@ Observed during the audit:
 | Garage S3 | `svc:s3 -> poppy:3900`, former `svc:garage -> poppy:3900`, admin `3903` | `hosts/poppy/apps/garage/`, `garage.service`, `garage-bootstrap.sh` | `/root/apps/garage/data`; restic `rclone:gdrive_capsule:garage` | **Restored on `daisy` CT 120 `lotus`; `svc:s3` cut over; `svc:garage` retired** | P0 | #476/#478/#481 |
 | Memos | `svc:memos -> poppy:5230` | `hosts/poppy/apps/memos/`, `memos.service`, pinned `MEMOS_IMAGE` | `/root/apps/memos/data`; restic `rclone:gdrive_capsule:memos`; legacy backup scripts exist but restic is canonical | **Restored on `daisy` CT 121 `violet`; `svc:memos` cut over** | P1 | #480/#481 |
 | Twenty | `svc:twenty -> poppy:3000` | `hosts/poppy/apps/twenty/`, `twenty.service` | DB/server volumes in `/root/apps/twenty/data`; restic `rclone:gdrive_capsule:twenty`; Garage bucket `twenty` | Dedicated CT `twenty` on `daisy`; restore Garage first | P1 | #466/#467/#468 |
-| Inspiration | `svc:inspiration -> poppy:3007` | `hosts/poppy/apps/inspiration/`, `inspiration.service`, pinned `INSPIRATION_IMAGE` | `/root/apps/inspiration`; restic `rclone:gdrive_capsule:inspiration`; Garage bucket `inspiration` | Dedicated CT `inspiration` on `daisy`; restore Garage first | P1 | #466/#467/#468 |
+| Inspiration | `svc:inspiration -> zinnia:3005` | `hosts/poppy/apps/inspiration/`, `inspiration.service`, pinned `INSPIRATION_IMAGE`; restored declaration in `hosts/daisy/apps/inspiration/` | `/opt/daisy-apps/inspiration`; restic `rclone:gdrive_capsule:inspiration`; Garage bucket `inspiration` | **Restored on `daisy` CT 122 `zinnia`; `svc:inspiration` cut over** | P1 | #483 |
 | Imagia | `svc:imagia -> poppy:3008` | `hosts/poppy/apps/imagia/`, `imagia.service`, pinned `IMAGIA_IMAGE` | `/root/apps/imagia/.local`; restic `rclone:gdrive_capsule:imagia`; Garage bucket `imagia` | Dedicated CT `imagia` on `daisy`; restore Garage first if bucket is required | P1 | #466/#467/#468 |
 | Brand | `svc:brand -> poppy:3009` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE` | `/root/apps/brand`; restic `rclone:gdrive_capsule:brand`; Garage bucket `brand` | Dedicated CT `brand` on `daisy`; restore Garage first | P2 | #466/#467/#468 |
 | Dashboard | `svc:dashboard -> poppy:3012` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE` | `/root/apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard` | Dedicated CT `dashboard` on `daisy`; probably simple early restore if useful operationally | P2 | #466/#467/#468 |
@@ -58,7 +58,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:memos` | `poppy:5230` | app restore needed before cutover |
 | `svc:twenty` | `poppy:3000` | app restore needed before cutover |
 | `svc:mimifit-resolver` | `poppy:8787` | depends on Garage |
-| `svc:inspiration` | `poppy:3007` | app restore needed before cutover |
+| `svc:inspiration` | `root@zinnia:3005` | restored and cut over in #483 |
 | `svc:imagia` | `poppy:3008` | app restore needed before cutover |
 | `svc:s3` | `poppy:3900` | Garage restore first |
 | `svc:brand` | `poppy:3009` | app restore needed before cutover |
@@ -100,7 +100,7 @@ Important restore ordering:
 | --- | --- | --- |
 | Wave 0 | PBS replacement on `muscari`; keep separate from Daisy app work | Backups must be trusted before aggressive migrations |
 | Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
-| Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Highest known app value and existing backups |
+| Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos and Inspiration restored; Twenty and Imagia remain |
 | Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Useful services but can follow core restore |
 | Wave 4 | Content, Documents, runner | Validate whether still needed and choose dedicated CT boundaries |
 

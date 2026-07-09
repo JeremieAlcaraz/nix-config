@@ -45,6 +45,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | --- | --- | --- | --- |
 | Garage | `lotus` | `svc:s3` / `https://host.tailnet.example/` | running |
 | Memos | `violet` | `svc:memos` / `https://host.tailnet.example/` | running |
+| Inspiration | `zinnia` | `svc:inspiration` / `https://host.tailnet.example/` | running |
 
 ## Template
 

@@ -1,5 +1,5 @@
 host: daisy
-updated_at: "2026-07-08"
+updated_at: "2026-07-09"
 role: "Proxmox VE application node"
 status: "online"
 os:
@@ -100,6 +100,28 @@ apps:
     restored_snapshot: "e4566f3f"
     restored_snapshot_date: "2026-07-05T00:04:17Z"
     tailscale_cutover: "svc:memos -> violet CT applied"
+  inspiration:
+    status: "running"
+    ctid: 122
+    ct_hostname: "zinnia"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Visual inspiration and moodboard app restored from former poppy"
+    runtime: "podman inside dedicated LXC CT"
+    image: "host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 3005
+    data_path: "/opt/daisy-apps/inspiration"
+    restic_repo: "rclone:gdrive_capsule:inspiration"
+    restored_snapshot: "e99e4ced"
+    restored_snapshot_date: "2026-07-05T00:52:51Z"
+    tailscale_cutover: "svc:inspiration -> zinnia CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

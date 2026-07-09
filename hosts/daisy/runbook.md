@@ -115,8 +115,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | --- | ---: | --- | --- | --- | --- |
 | Garage / S3 | 120 | `lotus` | `lotus` | `https://host.tailnet.example/` | running |
 | Memos | 121 | `violet` | `violet` | `https://host.tailnet.example/` | running |
+| Inspiration | 122 | `zinnia` | `zinnia` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`).
 
 ## Garage
 
@@ -166,6 +167,27 @@ Commandes de validation :
 
 ```bash
 just daisy-app-check memos violet
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Résultat attendu : `http=200 verify=0`.
+
+## Inspiration
+
+Inspiration est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `122`
+- CT hostname : `zinnia`
+- Tailscale node : `zinnia`
+- Runtime : Podman dans le CT
+- Data : `/opt/daisy-apps/inspiration`
+- Restic repo : `rclone:gdrive_capsule:inspiration`
+- Snapshot restauré : `e99e4ced`
+
+Commandes de validation :
+
+```bash
+just daisy-app-check inspiration zinnia
 curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
 ```
 
