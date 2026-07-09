@@ -275,6 +275,9 @@ orchid-smoke *args='':
 orchid-runtime-check:
 	./hosts/orchid/scripts/android-runtime-check.sh
 
+orchid-setup-wizard *args='':
+	./hosts/orchid/scripts/setup-wizard.sh {{args}}
+
 orchid-ui-session-on:
 	./hosts/orchid/scripts/ui-session.sh on
 

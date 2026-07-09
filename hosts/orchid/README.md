@@ -58,6 +58,7 @@ From the infra repo root, prefer the `just` recipes:
 ```bash
 just orchid-check
 just orchid-runtime-check
+just orchid-setup-wizard
 just orchid-ui-session-on
 just orchid-ui-session-status
 just orchid-ui-session-off
@@ -83,6 +84,7 @@ The underlying scripts remain directly runnable:
 ```bash
 hosts/orchid/scripts/check.sh
 hosts/orchid/scripts/smoke.sh
+hosts/orchid/scripts/setup-wizard.sh
 hosts/orchid/scripts/send-clipboard.sh "Hello"
 hosts/orchid/scripts/shell.sh whoami
 hosts/orchid/scripts/phone-tmux.sh
@@ -123,12 +125,13 @@ The boot script starts `sshd`, recreates the `phone` tmux session, and logs to:
 
 ## Bootstrap shape
 
-The first-time bootstrap still requires either:
+For first-time or repair bootstrap, use the guided wizard:
 
-1. manual Termux setup, or
-2. an ADB-assisted wizard.
+```bash
+just orchid-setup-wizard
+```
 
-The future wizard is tracked in Gitea issue #444.
+The wizard is safe to rerun. It verifies ADB/device identity, checks Android app packages, prepares the local SSH key, refreshes Termux over SSH when reachable, writes a manual Termux bootstrap script when SSH is not ready yet, applies ADB-visible battery/runtime exemptions, and points to the next validations.
 
 ADB UI automation is managed through a patched `adb-auto-enable` fork:
 

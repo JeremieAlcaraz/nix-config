@@ -39,6 +39,22 @@ POST https://api.tailscale.com/api/v2/device/<device-id>/name
 
 The API token needs the `devices:core` OAuth scope. If API auth is unavailable, use the Tailscale admin console: **Machines -> Nothing Phone / Orchid -> Edit name -> orchid**.
 
+## Guided bootstrap wizard
+
+Use the idempotent setup wizard for first-time setup or repair walkthroughs:
+
+```bash
+just orchid-setup-wizard
+```
+
+The wizard uses `gum` for nicer prompts when available and falls back to plain shell prompts otherwise. It is intentionally scoped to Orchid and only touches `hosts/orchid` state plus ADB-visible Android settings. If Termux SSH is not reachable yet, it writes a manual bootstrap script under:
+
+```text
+hosts/orchid/.work/bootstrap/termux-bootstrap-manual.sh
+```
+
+Copy that script into Termux, run it, then rerun the wizard. It is safe to rerun because the Termux bootstrap appends the SSH key only once and recreates `sshd` / `tmux phone` idempotently.
+
 ## Manual Android settings checklist
 
 These are phone-side settings. Android does not expose every value through stable ADB APIs, so keep this checklist as the source of truth after OS updates, app reinstalls, or unexplained overnight failures.
