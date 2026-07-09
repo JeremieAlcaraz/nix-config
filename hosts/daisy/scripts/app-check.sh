@@ -18,6 +18,11 @@ if [[ -z "${APP}" ]]; then
   exit 2
 fi
 
+if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
+  echo "Invalid app name: ${APP}. Use lowercase letters, numbers and dashes; start with a letter." >&2
+  exit 2
+fi
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
 
