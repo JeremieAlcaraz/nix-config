@@ -70,6 +70,23 @@
       tailscaleIp = "192.0.2.20";
       vms = [ ];
     };
+    daisy = {
+      role = "Proxmox node 4 - Noeud applicatif principal pour CT LXC legers";
+      os = "debian";
+      managed = false;
+      tailscaleIp = "192.0.2.20";
+      services = [ "proxmox-ve" ];
+      workloads = {
+        preferred = true;
+        target = "CT LXC dedies et legers pour nouveaux services et workloads ex-poppy";
+        runtimePreference = "process-compose first; podman/nerdctl only when already declared or needed";
+      };
+      storage = {
+        primary = "local-zfs";
+        pool = "rpool";
+        disk = "1TB NVMe single-disk ZFS";
+      };
+    };
     poppy = {
       role = "Proxmox Backup Server - Noeud backup dedie (PBS + sync Google Drive)";
       os = "debian";
@@ -132,6 +149,7 @@
       muscari = "192.0.2.20";
       crocus = "192.0.2.20";
       iris = "192.0.2.20";
+      daisy = "192.0.2.20";
       magnolia = "192.0.2.20";
       dandelion = "192.0.2.20";
       whitelily = "192.0.2.20";
@@ -144,6 +162,6 @@
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
-    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "poppy" ];
+    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "daisy" "poppy" ];
   };
 }

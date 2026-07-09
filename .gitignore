@@ -30,6 +30,7 @@ _factory/
 !hosts/aster/inventory.yaml
 !hosts/hyacinth/inventory.yaml
 !hosts/clover/inventory.yaml
+!hosts/daisy/inventory.yaml
 # 2.5. Secrets locaux du worker aster: jamais versionnés
 hosts/aster/.secrets/
 hosts/aster/secrets.local.md

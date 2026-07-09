@@ -114,6 +114,13 @@ crocus-proxmox-serve-status:
 crocus-proxmox-serve-off:
 	ssh crocus 'tailscale serve --https=443 off'
 
+# ── daisy: Proxmox application node ────────────────────────────────
+daisy-check:
+	./hosts/daisy/scripts/check.sh
+
+daisy-bootstrap-monitoring:
+	./hosts/daisy/scripts/bootstrap-monitoring.sh
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh

@@ -1,0 +1,77 @@
+# daisy - Proxmox VE application node
+
+## Statut
+
+`daisy` n'est **pas** un hôte NixOS et n'est **pas** piloté par `nixos-rebuild`.
+
+Ce dossier existe pour la déclaration, la traçabilité et la reproductibilité opérationnelle :
+
+- identité machine et rôle cible ;
+- inventaire Proxmox/Tailscale ;
+- conventions de placement des futurs CT LXC ;
+- runbook de vérification.
+
+## Rôle
+
+`daisy` est le nouveau node Proxmox VE applicatif principal. Il remplace la capacité applicative perdue avec la mort de `poppy` et devient le node préféré pour installer de nouveaux services.
+
+Stratégie cible :
+
+- héberger les anciens workloads `poppy` restaurés/reconstruits ;
+- privilégier des **CT LXC dédiés et ultra légers** par app/service important ;
+- garder l'hôte PVE propre : pas d'apps directement sur l'hôte ;
+- dans les CT, préférer `process-compose` quand possible ;
+- utiliser Podman ou nerdctl seulement en seconde intention, ou quand c'est déjà le modèle déclaré/nécessaire.
+
+PBS n'est pas le rôle de `daisy` : le PBS temporaire cible est `muscari` après drainage des VMs.
+
+## Identité machine validée
+
+Validation effectuée après réinstallation ZFS : 2026-07-08.
+
+- Hostname : `daisy`
+- Rôle : Proxmox VE application node
+- OS base : Debian / Proxmox VE
+- PVE : `pve-manager/9.1.1/42db4a6cf33dac83`
+- Kernel : `6.17.2-1-pve`
+- CPU : AMD Ryzen 7 7730U, 8 cores / 16 threads
+- RAM : ~32 GB
+- Disque : NVMe ~1 TB
+- Tailscale IPv4 : `192.0.2.20`
+- Tailscale DNS : `host.tailnet.example`
+
+## Stockage
+
+Installation cible retenue : ZFS single-disk.
+
+- Pool ZFS : `rpool`
+- État observé : `ONLINE`
+- Storage Proxmox principal : `local-zfs`
+- Capacité disponible observée : ~957 GiB / ~980 GB
+
+`local-zfs` est actif sur `daisy`; le problème initial où seule une racine ~100 GB était visible venait d'une installation LVM-thin et a été corrigé par réinstallation ZFS.
+
+`pbs-poppy` reste visible côté cluster mais inactif parce que `poppy` est mort. Ne pas le traiter dans le scope `daisy`; il sera remplacé pendant la conversion temporaire de `muscari` en PBS.
+
+## Monitoring
+
+`prometheus-node-exporter` est installé et actif sur `daisy`.
+
+- Service : `prometheus-node-exporter`
+- Endpoint local : `http://127.0.0.1:9100/metrics`
+- Target depuis le tailnet : `http://daisy:9100/metrics`
+- Déclaration scrape : `config.nix` → `tailscale.monitoredHosts`
+
+## Source de vérité
+
+- Inventaire global : `config.nix`
+- Inventaire local : `hosts/daisy/inventory.yaml`
+- Runbook : `hosts/daisy/runbook.md`
+- Check read-only : `hosts/daisy/scripts/check.sh`
+
+## Garde-fous
+
+- Ne pas installer d'app directement sur l'hôte PVE.
+- Ne pas migrer de workload sur `daisy` avant inventaire ex-`poppy` et choix explicite de placement.
+- Ne pas configurer PBS sur `daisy`.
+- Ne pas modifier les services Tailscale `svc:*` hors golden path déclaratif du repo.

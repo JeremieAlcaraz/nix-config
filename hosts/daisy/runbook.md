@@ -1,0 +1,84 @@
+# Daisy runbook
+
+`daisy` est le node Proxmox VE applicatif principal, destiné aux CT LXC légers pour les nouveaux services et pour la reconstruction des workloads ex-`poppy`.
+
+## Vérification rapide
+
+Depuis le repo `infra` :
+
+```bash
+just daisy-check
+```
+
+Équivalent manuel :
+
+```bash
+ssh root@daisy 'hostname; pveversion; pvesm status; zpool status rpool'
+```
+
+Validation attendue :
+
+- hostname `daisy` ;
+- PVE 9.x répond ;
+- `local-zfs` est `active` ;
+- pool `rpool` est `ONLINE` ;
+- `pbs-poppy` peut rester `inactive` tant que le PBS temporaire `muscari` n'est pas configuré ;
+- `prometheus-node-exporter` est `active` et écoute sur `:9100`.
+
+## Monitoring reproductible
+
+`daisy` doit exposer `node_exporter` pour être scrapé par `myosotis` via la liste `tailscale.monitoredHosts` de `config.nix`.
+
+Depuis le repo `infra` :
+
+```bash
+just daisy-bootstrap-monitoring
+```
+
+Équivalent manuel sur `daisy` :
+
+```bash
+apt-get update
+apt-get install -y prometheus-node-exporter
+systemctl enable --now prometheus-node-exporter
+```
+
+Vérifier :
+
+```bash
+systemctl is-active prometheus-node-exporter
+ss -ltnp | grep :9100
+curl -fsS http://127.0.0.1:9100/metrics | head
+```
+
+## Accès Proxmox
+
+URL directe :
+
+```text
+https://host.tailnet.example:8006
+```
+
+L'UI Proxmox directe peut afficher un avertissement de certificat autosigné. Ne pas activer Tailscale Funnel pour cette UI d'administration.
+
+## Politique workloads
+
+- Utiliser des CT LXC dédiés et légers par app/service important.
+- Préférer `process-compose` à l'intérieur des CT quand c'est suffisant.
+- Utiliser Podman/nerdctl seulement si le service l'exige ou si c'est déjà déclaré.
+- Ne pas installer d'app directement sur l'hôte PVE.
+- Garder les limites basses par défaut : 1 vCPU, 512MB-1GB RAM pour petits services, disque ajusté au besoin.
+
+## Avant de migrer ou créer un service
+
+1. Compléter l'inventaire ex-`poppy`.
+2. Choisir explicitement le CT cible et ses limites.
+3. Déclarer le service dans le repo.
+4. Configurer les backups et le restore path.
+5. Publier les services Tailscale via le golden path du repo, pas en commandes ad-hoc.
+
+## Points connus
+
+- `daisy` a été réinstallé en ZFS avant tout workload.
+- `local-zfs` est actif et expose ~1 TB.
+- `pbs-poppy` est encore une référence cluster morte et sera traité dans le workstream PBS `muscari`.
