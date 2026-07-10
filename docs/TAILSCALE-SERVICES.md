@@ -6,13 +6,14 @@ Automatisation de la création et publication des services Tailscale (VIP + serv
 
 ```bash
 cd ~/code/infra
-just ts-service-add <service> <host> <port>
+just ts-service-add <service> <host> <port> [tag] [mode]
 ```
 
 ### Exemple
 
 ```bash
 just ts-service-add immich poppy 2283
+just ts-service-add matrix root@matrix-core 8443 tag:newmachine https-insecure
 ```
 
 ## Ce que la commande fait automatiquement
@@ -48,8 +49,14 @@ ssh <host> 'tailscale serve status --json'
 
 - Configure serve on host only:
   ```bash
-  just ts-serve <host> <service> <port>
+  just ts-serve <host> <service> <port> [mode]
   ```
+
+Supported modes:
+
+- `http`: Tailscale terminates TLS and proxies HTTP to `http://127.0.0.1:<port>`.
+- `https-insecure`: Tailscale terminates TLS and proxies to a local HTTPS backend with a self-signed/internal certificate using `https+insecure://127.0.0.1:<port>`.
+- `tls-terminated-tcp`: Tailscale terminates TLS and forwards raw TCP to `127.0.0.1:<port>`.
 
 ## Pré-requis
 

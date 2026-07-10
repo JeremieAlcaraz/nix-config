@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
   echo "Usage: $0 <host> <service> <port> [mode]" >&2
-  echo "Modes: http (default), tls-terminated-tcp" >&2
+  echo "Modes: http (default), https-insecure, tls-terminated-tcp" >&2
   exit 1
 fi
 
@@ -28,8 +28,22 @@ SVC="$2"
 HOST_NAME="$3"
 MODE="$4"
 
-# Accept any HTTP response (incl. 4xx from S3/auth-gated services) — just check TCP reachability
-HTTP_CODE=$(curl -o /dev/null -s -w "%{http_code}" --max-time 5 "http://127.0.0.1:${PORT}" || true)
+# Accept any HTTP response (incl. 4xx from S3/auth-gated services) — just check reachability.
+case "${MODE}" in
+  http|tls-terminated-tcp)
+    CHECK_URL="http://127.0.0.1:${PORT}"
+    CURL_FLAGS=()
+    ;;
+  https-insecure)
+    CHECK_URL="https://127.0.0.1:${PORT}"
+    CURL_FLAGS=(-k)
+    ;;
+  *)
+    echo "ERROR: unsupported Tailscale serve mode for ${SVC}: ${MODE}" >&2
+    exit 1
+    ;;
+esac
+HTTP_CODE=$(curl "${CURL_FLAGS[@]}" -o /dev/null -s -w "%{http_code}" --max-time 5 "${CHECK_URL}" || true)
 if [[ -z "${HTTP_CODE}" || "${HTTP_CODE}" == "000" ]]; then
   echo "ERROR: backend not reachable on ${HOST_NAME}:127.0.0.1:${PORT}" >&2
   exit 1
@@ -41,6 +55,9 @@ tailscale serve advertise "${SVC}" >/dev/null 2>&1 || true
 case "${MODE}" in
   http)
     SERVE_ARGS=(--https=443 "http://127.0.0.1:${PORT}")
+    ;;
+  https-insecure)
+    SERVE_ARGS=(--https=443 "https+insecure://127.0.0.1:${PORT}")
     ;;
   tls-terminated-tcp)
     SERVE_ARGS=(--tls-terminated-tcp=443 "127.0.0.1:${PORT}")

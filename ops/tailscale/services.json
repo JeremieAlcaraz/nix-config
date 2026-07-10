@@ -147,6 +147,13 @@
       "host": "poppy",
       "port": 3013,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "matrix",
+      "host": "root@matrix-core",
+      "port": 8443,
+      "autoApproveTag": "tag:newmachine",
+      "mode": "https-insecure"
     }
   ]
 }
