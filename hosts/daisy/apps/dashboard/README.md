@@ -1,0 +1,87 @@
+# Dashboard on Daisy
+
+Dashboard is the Homarr-style operational dashboard restored from former `poppy` onto a dedicated lightweight LXC CT on `daisy`.
+
+## Runtime
+
+- Proxmox node: `daisy`
+- CTID: `125`
+- CT hostname: `freesia`
+- LAN IP observed: `192.0.2.10`
+- Tailscale IP observed: `192.0.2.20`
+- Tailscale DNS observed: `host.tailnet.example`
+- Public service: `svc:dashboard` / `https://host.tailnet.example/`
+- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
+- Image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
+- Local app port: `7575`
+
+The CT uses the flower hostname `freesia`; the application name remains only the Tailscale service name `svc:dashboard`.
+
+## Data
+
+- Persistent path in CT: `/opt/daisy-apps/dashboard/appdata`
+- Container mount: `/appdata`
+- Restic repo: `rclone:gdrive_capsule:dashboard`
+- Restored snapshot: `229491a2`
+- Restored snapshot date: `2026-07-05T01:21:54Z`
+- Former source path: `/root/apps/dashboard/appdata`
+
+Secrets live only on the CT in `/opt/daisy-apps/dashboard/.env` and are not committed.
+
+## Backups
+
+Dashboard is backed up automatically from the `freesia` CT using a Daisy-managed restic timer:
+
+- Service: `dashboard-restic-backup.service`
+- Timer: `dashboard-restic-backup.timer`
+- Schedule: daily around `03:20 UTC` with `RandomizedDelaySec=5m`
+- Source: `/opt/daisy-apps/dashboard/appdata`
+- Repo: `rclone:gdrive_capsule:dashboard`
+- Snapshot host: `freesia`
+- Tags: `dashboard`, `daisy`
+- Retention: `--keep-daily 7 --prune`
+
+Status check:
+
+```bash
+just daisy-app-restic-status dashboard freesia
+```
+
+Manual run:
+
+```bash
+ssh root@freesia 'systemctl start dashboard-restic-backup.service'
+```
+
+## Tailscale cutover
+
+Applied on 2026-07-10:
+
+- canonical service: `svc:dashboard -> root@freesia:7575`;
+- public URL: `https://host.tailnet.example/`;
+- former `poppy:3012` target replaced in `ops/tailscale/services.json`.
+
+## Checks
+
+From the repo:
+
+```bash
+just daisy-app-check dashboard freesia
+```
+
+Inside or via SSH to the CT:
+
+```bash
+systemctl is-active dashboard.service
+curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:7575/api/health/live
+curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:7575/
+tailscale status --self
+```
+
+External smoke test:
+
+```bash
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Expected result: HTTP `200` or redirect (`30x`), TLS `verify=0`.

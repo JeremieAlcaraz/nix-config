@@ -137,8 +137,8 @@
     },
     {
       "name": "dashboard",
-      "host": "poppy",
-      "port": 3012,
+      "host": "root@freesia",
+      "port": 7575,
       "autoApproveTag": "tag:newmachine",
       "mode": "tls-terminated-tcp"
     },

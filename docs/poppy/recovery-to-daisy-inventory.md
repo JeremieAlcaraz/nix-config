@@ -39,7 +39,7 @@ Observed during the audit:
 | Inspiration | `svc:inspiration -> zinnia:3005` | `hosts/poppy/apps/inspiration/`, `inspiration.service`, pinned `INSPIRATION_IMAGE`; restored declaration in `hosts/daisy/apps/inspiration/` | `/opt/daisy-apps/inspiration`; restic `rclone:gdrive_capsule:inspiration`; automatic Daisy timer `inspiration-restic-backup.timer` on `zinnia`; Garage bucket `inspiration` | **Restored on `daisy` CT 122 `zinnia`; `svc:inspiration` cut over; backups re-enabled** | P1 | #483/#484 |
 | Imagia | `svc:imagia -> dahlia:3006` | `hosts/poppy/apps/imagia/`, `imagia.service`, pinned `IMAGIA_IMAGE`; restored declaration in `hosts/daisy/apps/imagia/` | `/opt/daisy-apps/imagia/.local`; restic `rclone:gdrive_capsule:imagia`; automatic Daisy timer `imagia-restic-backup.timer` on `dahlia`; Garage bucket `imagia` | **Restored on `daisy` CT 123 `dahlia`; `svc:imagia` cut over; backups re-enabled** | P1 | #487 |
 | Brand | `svc:brand -> peony:3006` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE`; restored declaration in `hosts/daisy/apps/brand/` | `/opt/daisy-apps/brand`; restic `rclone:gdrive_capsule:brand`; automatic Daisy timer `brand-restic-backup.timer` on `peony`; Garage bucket `brand` | **Restored on `daisy` CT 124 `peony`; `svc:brand` cut over; backups re-enabled** | P2 | #488 |
-| Dashboard | `svc:dashboard -> poppy:3012` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE` | `/root/apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard` | Dedicated CT `dashboard` on `daisy`; probably simple early restore if useful operationally | P2 | #466/#467/#468 |
+| Dashboard | `svc:dashboard -> freesia:7575` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE`; restored declaration in `hosts/daisy/apps/dashboard/` | `/opt/daisy-apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard`; automatic Daisy timer `dashboard-restic-backup.timer` on `freesia` | **Restored on `daisy` CT 125 `freesia`; `svc:dashboard` cut over; backups re-enabled** | P2 | #489 |
 | OSS Observatory | `svc:oss -> poppy:3010`, `svc:oss-ops -> poppy:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE` | `/root/apps/oss/data`; restic `rclone:gdrive_capsule:oss` | Dedicated CT `oss` on `daisy` if still desired | P2 | #466/#467/#468 |
 | Content service | `svc:content -> poppy:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer | Git-backed `j12z-content`, generated serve root/state under `/root/apps/content` | Re-evaluate before restore; likely dedicated CT `content` only if the service is still wanted | P3 | Decide in #466 |
 | Documents service | `svc:documents -> poppy:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE` | Generated artifacts under `/root/apps/documents/generated`; no restic row in matrix | Re-evaluate before restore; likely dedicated CT `documents` if still wanted | P3 | Decide in #466 |
@@ -68,7 +68,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:content` | `poppy:3011` | planned-layout service; validate need |
 | `svc:brand-assets` | `poppy:3902` | S3 proxy alias |
 | `svc:j12z-assets` | `poppy:3902` | S3 proxy alias |
-| `svc:dashboard` | `poppy:3012` | mode `tls-terminated-tcp` |
+| `svc:dashboard` | `root@freesia:7575` | restored and cut over in #489; mode `tls-terminated-tcp` |
 | `svc:documents` | `poppy:3013` | planned-layout service; validate need |
 
 Do not change these entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover.
@@ -92,7 +92,7 @@ Important restore ordering:
 2. Restore app-local state per service.
 3. Smoke-test internally on `daisy`/CT target.
 4. Cut over Tailscale service.
-5. Then enable backup timers for the rebuilt target. Garage, Memos, Inspiration, Imagia, and Brand are already covered by Daisy restic timers from #484/#487/#488.
+5. Then enable backup timers for the rebuilt target. Garage, Memos, Inspiration, Imagia, Brand, and Dashboard are already covered by Daisy restic timers from #484/#487/#488/#489.
 
 ## Proposed restore waves
 
@@ -101,7 +101,7 @@ Important restore ordering:
 | Wave 0 | PBS replacement on `muscari`; keep separate from Daisy app work | Backups must be trusted before aggressive migrations |
 | Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Inspiration, and Imagia restored; Twenty remains |
-| Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Useful services but can follow core restore |
+| Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Brand and Dashboard restored; OSS and Mimifit resolver remain |
 | Wave 4 | Content, Documents, runner | Validate whether still needed and choose dedicated CT boundaries |
 
 ## Open decisions for the next issue

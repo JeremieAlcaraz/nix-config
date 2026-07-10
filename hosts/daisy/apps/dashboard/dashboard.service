@@ -1,0 +1,17 @@
+[Unit]
+Description=Dashboard Homarr container
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+WorkingDirectory=/opt/daisy-apps/dashboard
+EnvironmentFile=/opt/daisy-apps/dashboard/.env
+ExecStartPre=-/usr/bin/podman rm -f dashboard
+ExecStart=/usr/bin/podman run --name dashboard --rm --network host --env-file /opt/daisy-apps/dashboard/.env -v /opt/daisy-apps/dashboard/appdata:/appdata:Z ${DASHBOARD_IMAGE}
+ExecStop=/usr/bin/podman stop -t 20 dashboard
+
+[Install]
+WantedBy=multi-user.target

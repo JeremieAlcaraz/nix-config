@@ -1,0 +1,20 @@
+version: "0.5"
+
+# Dashboard currently runs as a systemd-managed Podman container in the CT
+# because the former poppy deployment was already containerized.
+processes:
+  dashboard:
+    command: >-
+      podman run --name dashboard --rm --network host
+      --env-file /opt/daisy-apps/dashboard/.env
+      -v /opt/daisy-apps/dashboard/appdata:/appdata:Z
+      ${DASHBOARD_IMAGE}
+    availability:
+      restart: "on_failure"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 7575
+        path: "/api/health/live"
+      initial_delay_seconds: 10
+      period_seconds: 10

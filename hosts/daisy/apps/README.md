@@ -48,6 +48,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Inspiration | `zinnia` | `svc:inspiration` / `https://host.tailnet.example/` | running |
 | Imagia | `dahlia` | `svc:imagia` / `https://host.tailnet.example/` | running |
 | Brand | `peony` | `svc:brand` / `https://host.tailnet.example/` | running |
+| Dashboard | `freesia` | `svc:dashboard` / `https://host.tailnet.example/` | running |
 
 ## Template
 
