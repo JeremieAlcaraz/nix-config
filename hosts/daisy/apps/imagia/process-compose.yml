@@ -1,0 +1,21 @@
+version: "0.5"
+
+# Imagia currently runs as a systemd-managed Podman container in the CT
+# because the former poppy deployment was already containerized. This file
+# documents an equivalent command for future conversion.
+processes:
+  imagia:
+    command: >-
+      podman run --name imagia --rm --network host
+      --env-file /opt/daisy-apps/imagia/.env
+      -v /opt/daisy-apps/imagia/.local:/app/.local:Z
+      ${IMAGIA_IMAGE}
+    availability:
+      restart: "on_failure"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 3006
+        path: "/api/health"
+      initial_delay_seconds: 5
+      period_seconds: 10

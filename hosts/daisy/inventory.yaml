@@ -1,5 +1,5 @@
 host: daisy
-updated_at: "2026-07-09"
+updated_at: "2026-07-10"
 role: "Proxmox VE application node"
 status: "online"
 os:
@@ -144,6 +144,36 @@ apps:
     restored_snapshot: "e99e4ced"
     restored_snapshot_date: "2026-07-05T00:52:51Z"
     tailscale_cutover: "svc:inspiration -> zinnia CT applied"
+  imagia:
+    status: "running"
+    ctid: 123
+    ct_hostname: "dahlia"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Prompt and image library app restored from former poppy"
+    runtime: "podman inside dedicated LXC CT"
+    image: "host.tailnet.example/jeremiealcaraz/imagia:v0.1.9@sha256:553884e29cd9d41f927566a38dc0f5ce59e3d0c96963c4fb2cdff40e9b76750b"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 3006
+    data_path: "/opt/daisy-apps/imagia/.local"
+    restic_repo: "rclone:gdrive_capsule:imagia"
+    backup:
+      enabled: true
+      timer: "imagia-restic-backup.timer"
+      schedule_utc: "03:05 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/imagia/.local"
+      snapshot_host: "dahlia"
+      latest_verified_snapshot: "f60cdcbc"
+      excludes_env_files: true
+    restored_snapshot: "9bfb269d"
+    restored_snapshot_date: "2026-07-05T01:09:34Z"
+    tailscale_cutover: "svc:imagia -> dahlia CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

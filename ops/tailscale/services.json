@@ -83,8 +83,8 @@
     },
     {
       "name": "imagia",
-      "host": "poppy",
-      "port": 3008,
+      "host": "root@dahlia",
+      "port": 3006,
       "autoApproveTag": "tag:newmachine"
     },
     {

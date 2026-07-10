@@ -116,8 +116,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Garage / S3 | 120 | `lotus` | `lotus` | `https://host.tailnet.example/` | running |
 | Memos | 121 | `violet` | `violet` | `https://host.tailnet.example/` | running |
 | Inspiration | 122 | `zinnia` | `zinnia` | `https://host.tailnet.example/` | running |
+| Imagia | 123 | `dahlia` | `dahlia` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`).
 
 ## Garage
 
@@ -193,6 +194,27 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `http=200 verify=0`.
 
+## Imagia
+
+Imagia est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `123`
+- CT hostname : `dahlia`
+- Tailscale node : `dahlia`
+- Runtime : Podman dans le CT
+- Data : `/opt/daisy-apps/imagia/.local`
+- Restic repo : `rclone:gdrive_capsule:imagia`
+- Snapshot restauré : `9bfb269d`
+
+Commandes de validation :
+
+```bash
+just daisy-app-check imagia dahlia
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Résultat attendu : `http=200 verify=0`.
+
 ## Backups restic des CT applicatifs
 
 Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
@@ -202,6 +224,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Garage | `lotus` | `garage-restic-backup.timer` | `01:20` + jitter | `/opt/daisy-apps/garage/data` | `rclone:gdrive_capsule:garage` | `lotus` |
 | Memos | `violet` | `memos-restic-backup.timer` | `02:00` + jitter | `/opt/daisy-apps/memos/data` | `rclone:gdrive_capsule:memos` | `violet` |
 | Inspiration | `zinnia` | `inspiration-restic-backup.timer` | `02:50` + jitter | `/opt/daisy-apps/inspiration` | `rclone:gdrive_capsule:inspiration` | `zinnia` |
+| Imagia | `dahlia` | `imagia-restic-backup.timer` | `03:05` + jitter | `/opt/daisy-apps/imagia/.local` | `rclone:gdrive_capsule:imagia` | `dahlia` |
 
 Vérifier un timer et les snapshots récents :
 
@@ -209,6 +232,7 @@ Vérifier un timer et les snapshots récents :
 just daisy-app-restic-status garage lotus
 just daisy-app-restic-status memos violet
 just daisy-app-restic-status inspiration zinnia
+just daisy-app-restic-status imagia dahlia
 ```
 
 Lancer un backup manuel :
@@ -217,6 +241,7 @@ Lancer un backup manuel :
 ssh root@lotus 'systemctl start garage-restic-backup.service'
 ssh root@violet 'systemctl start memos-restic-backup.service'
 ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
+ssh root@dahlia 'systemctl start imagia-restic-backup.service'
 ```
 
 Installer ou réinstaller un timer depuis le repo :
