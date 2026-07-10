@@ -1,0 +1,17 @@
+[Unit]
+Description=Imagia application container
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+WorkingDirectory=/opt/daisy-apps/imagia
+EnvironmentFile=/opt/daisy-apps/imagia/.env
+ExecStartPre=-/usr/bin/podman rm -f imagia
+ExecStart=/usr/bin/podman run --name imagia --rm --network host --env-file /opt/daisy-apps/imagia/.env -v /opt/daisy-apps/imagia/.local:/app/.local:Z ${IMAGIA_IMAGE}
+ExecStop=/usr/bin/podman stop -t 20 imagia
+
+[Install]
+WantedBy=multi-user.target
