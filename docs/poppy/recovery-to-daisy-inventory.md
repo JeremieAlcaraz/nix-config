@@ -38,7 +38,7 @@ Observed during the audit:
 | Twenty | `svc:twenty -> poppy:3000` | `hosts/poppy/apps/twenty/`, `twenty.service` | DB/server volumes in `/root/apps/twenty/data`; restic `rclone:gdrive_capsule:twenty`; Garage bucket `twenty` | Dedicated CT `twenty` on `daisy`; restore Garage first | P1 | #466/#467/#468 |
 | Inspiration | `svc:inspiration -> zinnia:3005` | `hosts/poppy/apps/inspiration/`, `inspiration.service`, pinned `INSPIRATION_IMAGE`; restored declaration in `hosts/daisy/apps/inspiration/` | `/opt/daisy-apps/inspiration`; restic `rclone:gdrive_capsule:inspiration`; automatic Daisy timer `inspiration-restic-backup.timer` on `zinnia`; Garage bucket `inspiration` | **Restored on `daisy` CT 122 `zinnia`; `svc:inspiration` cut over; backups re-enabled** | P1 | #483/#484 |
 | Imagia | `svc:imagia -> dahlia:3006` | `hosts/poppy/apps/imagia/`, `imagia.service`, pinned `IMAGIA_IMAGE`; restored declaration in `hosts/daisy/apps/imagia/` | `/opt/daisy-apps/imagia/.local`; restic `rclone:gdrive_capsule:imagia`; automatic Daisy timer `imagia-restic-backup.timer` on `dahlia`; Garage bucket `imagia` | **Restored on `daisy` CT 123 `dahlia`; `svc:imagia` cut over; backups re-enabled** | P1 | #487 |
-| Brand | `svc:brand -> poppy:3009` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE` | `/root/apps/brand`; restic `rclone:gdrive_capsule:brand`; Garage bucket `brand` | Dedicated CT `brand` on `daisy`; restore Garage first | P2 | #466/#467/#468 |
+| Brand | `svc:brand -> peony:3006` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE`; restored declaration in `hosts/daisy/apps/brand/` | `/opt/daisy-apps/brand`; restic `rclone:gdrive_capsule:brand`; automatic Daisy timer `brand-restic-backup.timer` on `peony`; Garage bucket `brand` | **Restored on `daisy` CT 124 `peony`; `svc:brand` cut over; backups re-enabled** | P2 | #488 |
 | Dashboard | `svc:dashboard -> poppy:3012` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE` | `/root/apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard` | Dedicated CT `dashboard` on `daisy`; probably simple early restore if useful operationally | P2 | #466/#467/#468 |
 | OSS Observatory | `svc:oss -> poppy:3010`, `svc:oss-ops -> poppy:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE` | `/root/apps/oss/data`; restic `rclone:gdrive_capsule:oss` | Dedicated CT `oss` on `daisy` if still desired | P2 | #466/#467/#468 |
 | Content service | `svc:content -> poppy:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer | Git-backed `j12z-content`, generated serve root/state under `/root/apps/content` | Re-evaluate before restore; likely dedicated CT `content` only if the service is still wanted | P3 | Decide in #466 |
@@ -61,7 +61,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:inspiration` | `root@zinnia:3005` | restored and cut over in #483 |
 | `svc:imagia` | `root@dahlia:3006` | restored and cut over in #487 |
 | `svc:s3` | `poppy:3900` | Garage restore first |
-| `svc:brand` | `poppy:3009` | app restore needed before cutover |
+| `svc:brand` | `root@peony:3006` | restored and cut over in #488 |
 | `svc:oss` | `poppy:3010` | app restore needed before cutover |
 | `svc:oss-ops` | `poppy:8788` | ops/admin companion for OSS |
 | `svc:garage` | `poppy:3900` | overlaps with S3 endpoint |
@@ -92,7 +92,7 @@ Important restore ordering:
 2. Restore app-local state per service.
 3. Smoke-test internally on `daisy`/CT target.
 4. Cut over Tailscale service.
-5. Then enable backup timers for the rebuilt target. Garage, Memos, Inspiration, and Imagia are already covered by Daisy restic timers from #484/#487.
+5. Then enable backup timers for the rebuilt target. Garage, Memos, Inspiration, Imagia, and Brand are already covered by Daisy restic timers from #484/#487/#488.
 
 ## Proposed restore waves
 

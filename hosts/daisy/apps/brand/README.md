@@ -1,0 +1,98 @@
+# Brand on Daisy
+
+Brand is restored from former `poppy` onto a dedicated lightweight LXC CT on `daisy`.
+
+## Runtime
+
+- Proxmox node: `daisy`
+- CTID: `124`
+- CT hostname: `peony`
+- LAN IP observed: `192.0.2.10`
+- Tailscale IP observed: `192.0.2.20`
+- Tailscale DNS observed: `host.tailnet.example`
+- Public service: `svc:brand` / `https://host.tailnet.example/`
+- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
+- Image: `host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740`
+- PocketBase image: `ghcr.io/muchobien/pocketbase:0.38.1`
+- Local app port: `3006`
+- Local PocketBase port: `8090`
+
+The CT uses the flower hostname `peony`; the application name remains only the Tailscale service name `svc:brand`.
+
+## Data
+
+- Persistent path in CT: `/opt/daisy-apps/brand`
+- App mount: `/opt/daisy-apps/brand/.local -> /app/.local`
+- PocketBase mounts:
+  - `/opt/daisy-apps/brand/pocketbase/pb_data -> /pb/pb_data`
+  - `/opt/daisy-apps/brand/pocketbase/pb_migrations -> /pb/pb_migrations`
+  - `/opt/daisy-apps/brand/pocketbase/pb_hooks -> /pb/pb_hooks`
+- Restic repo: `rclone:gdrive_capsule:brand`
+- Restored snapshot: `aa12edfe`
+- Restored snapshot date: `2026-07-06T09:53:57Z`
+- Former source path: `/root/apps/brand`
+- Garage bucket: `brand`
+- Garage endpoint: `https://host.tailnet.example`
+
+Secrets live only on the CT in `/opt/daisy-apps/brand/.env` and are not committed.
+
+## Backups
+
+Brand is backed up automatically from the `peony` CT using a Daisy-managed restic timer:
+
+- Service: `brand-restic-backup.service`
+- Timer: `brand-restic-backup.timer`
+- Schedule: daily around `03:15 UTC` with `RandomizedDelaySec=5m`
+- Source: `/opt/daisy-apps/brand`
+- Repo: `rclone:gdrive_capsule:brand`
+- Snapshot host: `peony`
+- Tags: `brand`, `daisy`
+- Retention: `--keep-daily 7 --prune`
+
+The backup excludes `.env`, `.env.*`, `*.env`, `*.env.*`, and `restic-backup.env` so CT-local secrets are not written to the restic repository.
+
+Status check:
+
+```bash
+just daisy-app-restic-status brand peony
+```
+
+Manual run:
+
+```bash
+ssh root@peony 'systemctl start brand-restic-backup.service'
+```
+
+## Tailscale cutover
+
+Applied on 2026-07-10:
+
+- canonical service: `svc:brand -> root@peony:3006`;
+- public URL: `https://host.tailnet.example/`;
+- former `poppy:3009` target replaced in `ops/tailscale/services.json`.
+
+## Checks
+
+From the repo:
+
+```bash
+just daisy-app-check brand peony
+```
+
+Inside or via SSH to the CT:
+
+```bash
+systemctl is-active brand-pocketbase.service brand.service
+curl -s -o /dev/null -w 'pb=%{http_code}\n' http://127.0.0.1:8090/api/health
+curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:3006/api/health
+curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:3006/
+tailscale status --self
+```
+
+External smoke test:
+
+```bash
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Expected result: `http=200 verify=0`.

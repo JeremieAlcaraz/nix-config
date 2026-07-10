@@ -174,6 +174,37 @@ apps:
     restored_snapshot: "9bfb269d"
     restored_snapshot_date: "2026-07-05T01:09:34Z"
     tailscale_cutover: "svc:imagia -> dahlia CT applied"
+  brand:
+    status: "running"
+    ctid: 124
+    ct_hostname: "peony"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Brand identity app restored from former poppy"
+    runtime: "podman inside dedicated LXC CT"
+    image: "host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 3006
+      pocketbase: 8090
+    data_path: "/opt/daisy-apps/brand"
+    restic_repo: "rclone:gdrive_capsule:brand"
+    backup:
+      enabled: true
+      timer: "brand-restic-backup.timer"
+      schedule_utc: "03:15 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/brand"
+      snapshot_host: "peony"
+      latest_verified_snapshot: "1896cc6d"
+      excludes_env_files: true
+    restored_snapshot: "aa12edfe"
+    restored_snapshot_date: "2026-07-06T09:53:57Z"
+    tailscale_cutover: "svc:brand -> peony CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

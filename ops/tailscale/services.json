@@ -95,8 +95,8 @@
     },
     {
       "name": "brand",
-      "host": "poppy",
-      "port": 3009,
+      "host": "root@peony",
+      "port": 3006,
       "autoApproveTag": "tag:newmachine"
     },
     {

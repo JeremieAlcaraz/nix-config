@@ -27,5 +27,5 @@ echo '== last service status =='
 systemctl status '${APP}-restic-backup.service' --no-pager -l || true
 echo
 echo '== recent snapshots =='
-RESTIC_PASSWORD_FILE=/root/.config/restic/password restic snapshots --repo '${REPO}' --host \"\${HOSTNAME}\" --compact | tail -12
+timeout 60 env RESTIC_PASSWORD_FILE=/root/.config/restic/password restic snapshots --no-lock --repo '${REPO}' --host \"\${HOSTNAME}\" --compact | tail -12
 "

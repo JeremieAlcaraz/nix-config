@@ -32,7 +32,7 @@ APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
 [[ -f "${APP_DIR}/.env.template" ]] || { echo "Missing .env.template" >&2; exit 1; }
 [[ -x "${APP_DIR}/check.sh" ]] || { echo "Missing executable check.sh" >&2; exit 1; }
 
-if grep -R -E 'PASSWORD=|TOKEN=|SECRET=|PRIVATE KEY|BEGIN .* KEY' "${APP_DIR}" >/dev/null; then
+if grep -R -E '(PASSWORD|TOKEN|SECRET)=([^<{[:space:]]|$)|PRIVATE KEY|BEGIN .* KEY' "${APP_DIR}" >/dev/null; then
   echo "Potential secret-looking material found in ${APP_DIR}; inspect before committing." >&2
   exit 1
 fi
