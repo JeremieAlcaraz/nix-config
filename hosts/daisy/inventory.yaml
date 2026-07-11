@@ -235,6 +235,38 @@ apps:
     restored_snapshot: "229491a2"
     restored_snapshot_date: "2026-07-05T01:21:54Z"
     tailscale_cutover: "svc:dashboard -> freesia CT applied"
+  twenty:
+    status: "running"
+    ctid: 126
+    ct_hostname: "gardenia"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Twenty CRM restored from former poppy"
+    runtime: "podman-compose inside dedicated LXC CT with local socat proxy"
+    image: "docker.io/twentycrm/twenty:v1.18.1@sha256:eecaa506a4158833160f164b89a5c0a1c47dc347e74832339884fe26aeae17dd"
+    resources:
+      cores: 2
+      memory: "4096MB"
+      swap: "1024MB"
+      disk: "32GB local-zfs"
+    ports:
+      web: 3000
+      postgres: 5432
+      redis: 6379
+    data_path: "/var/lib/containers/storage/volumes"
+    restic_repo: "rclone:gdrive_capsule:twenty"
+    backup:
+      enabled: true
+      timer: "twenty-restic-backup.timer"
+      schedule_utc: "03:30 + RandomizedDelaySec=5m"
+      source: "/var/lib/containers/storage/volumes"
+      snapshot_host: "gardenia"
+      latest_verified_snapshot: "efad5780"
+      excludes_env_files: true
+    restored_snapshot: "94a13f1f"
+    restored_snapshot_date: "2026-07-06T09:51:56Z"
+    tailscale_cutover: "svc:twenty -> gardenia CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

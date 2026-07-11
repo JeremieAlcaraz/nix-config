@@ -119,8 +119,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Imagia | 123 | `dahlia` | `dahlia` | `https://host.tailnet.example/` | running |
 | Brand | 124 | `peony` | `peony` | `https://host.tailnet.example/` | running |
 | Dashboard | 125 | `freesia` | `freesia` | `https://host.tailnet.example/` | running |
+| Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`).
 
 ## Garage
 
@@ -259,6 +260,27 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `http=200` ou `http=307`, `verify=0`.
 
+## Twenty
+
+Twenty est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `126`
+- CT hostname : `gardenia`
+- Tailscale node : `gardenia`
+- Runtime : Podman Compose dans le CT
+- Data : volumes Podman sous `/var/lib/containers/storage/volumes`
+- Restic repo : `rclone:gdrive_capsule:twenty`
+- Snapshot restauré : `94a13f1f`
+
+Commandes de validation :
+
+```bash
+just daisy-app-check twenty gardenia
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Résultat attendu : `http=200 verify=0`.
+
 ## Backups restic des CT applicatifs
 
 Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
@@ -271,6 +293,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Imagia | `dahlia` | `imagia-restic-backup.timer` | `03:05` + jitter | `/opt/daisy-apps/imagia/.local` | `rclone:gdrive_capsule:imagia` | `dahlia` |
 | Brand | `peony` | `brand-restic-backup.timer` | `03:15` + jitter | `/opt/daisy-apps/brand` | `rclone:gdrive_capsule:brand` | `peony` |
 | Dashboard | `freesia` | `dashboard-restic-backup.timer` | `03:20` + jitter | `/opt/daisy-apps/dashboard/appdata` | `rclone:gdrive_capsule:dashboard` | `freesia` |
+| Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/var/lib/containers/storage/volumes` | `rclone:gdrive_capsule:twenty` | `gardenia` |
 
 Vérifier un timer et les snapshots récents :
 
@@ -281,6 +304,7 @@ just daisy-app-restic-status inspiration zinnia
 just daisy-app-restic-status imagia dahlia
 just daisy-app-restic-status brand peony
 just daisy-app-restic-status dashboard freesia
+just daisy-app-restic-status twenty gardenia
 ```
 
 Lancer un backup manuel :
@@ -292,6 +316,7 @@ ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
 ssh root@dahlia 'systemctl start imagia-restic-backup.service'
 ssh root@peony 'systemctl start brand-restic-backup.service'
 ssh root@freesia 'systemctl start dashboard-restic-backup.service'
+ssh root@gardenia 'systemctl start twenty-restic-backup.service'
 ```
 
 Installer ou réinstaller un timer depuis le repo :

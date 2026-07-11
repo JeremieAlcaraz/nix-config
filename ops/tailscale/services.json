@@ -46,7 +46,7 @@
     },
     {
       "name": "twenty",
-      "host": "poppy",
+      "host": "root@gardenia",
       "port": 3000,
       "autoApproveTag": "tag:newmachine"
     },
