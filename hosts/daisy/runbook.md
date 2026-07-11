@@ -293,7 +293,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Imagia | `dahlia` | `imagia-restic-backup.timer` | `03:05` + jitter | `/opt/daisy-apps/imagia/.local` | `rclone:gdrive_capsule:imagia` | `dahlia` |
 | Brand | `peony` | `brand-restic-backup.timer` | `03:15` + jitter | `/opt/daisy-apps/brand` | `rclone:gdrive_capsule:brand` | `peony` |
 | Dashboard | `freesia` | `dashboard-restic-backup.timer` | `03:20` + jitter | `/opt/daisy-apps/dashboard/appdata` | `rclone:gdrive_capsule:dashboard` | `freesia` |
-| Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/var/lib/containers/storage/volumes` | `rclone:gdrive_capsule:twenty` | `gardenia` |
+| Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/opt/daisy-apps/twenty/backup-source` | `rclone:gdrive_capsule:twenty` | `gardenia` |
 
 Vérifier un timer et les snapshots récents :
 

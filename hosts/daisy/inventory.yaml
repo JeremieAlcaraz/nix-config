@@ -272,7 +272,7 @@ apps:
       source: "/opt/daisy-apps/twenty/backup-source"
       pre_backup: "/opt/daisy-apps/twenty/prepare-backup-source.sh"
       snapshot_host: "gardenia"
-      latest_verified_snapshot: "55ca5163"
+      latest_verified_snapshot: "67876b17"
       legacy_volume_snapshot: "efad5780"
       excludes_env_files: true
     restored_snapshot: "94a13f1f"

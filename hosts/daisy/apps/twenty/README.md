@@ -44,13 +44,20 @@ Twenty is backed up automatically from the `gardenia` CT using a Daisy-managed r
 - Service: `twenty-restic-backup.service`
 - Timer: `twenty-restic-backup.timer`
 - Schedule: daily around `03:30 UTC` with `RandomizedDelaySec=5m`
-- Source: `/var/lib/containers/storage/volumes`
+- Source: `/opt/daisy-apps/twenty/backup-source`
 - Repo: `rclone:gdrive_capsule:twenty`
 - Snapshot host: `gardenia`
 - Tags: `twenty`, `daisy`
-- Verified snapshot: `efad5780`
+- Verified transaction-safe snapshot: `67876b17`
 
-Follow-up #495 tracks making this backup transaction-safe with a PostgreSQL dump/quiesce step; the current timer preserves the restored volume-level backup behavior.
+Before restic runs, `prepare-backup-source.sh` creates:
+
+- `db/default.dump`: PostgreSQL custom-format dump from `twenty-db`;
+- `db/default-schema.sql`: schema-only dump for quick inspection;
+- `server-local-storage/`: rsynced Twenty server local-storage volume;
+- `metadata/backup-manifest.txt`: non-secret restore metadata.
+
+The older volume-level Gardenia snapshot `efad5780` is retained as an extra safety snapshot from the initial restore.
 
 Status check:
 
