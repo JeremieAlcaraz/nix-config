@@ -294,16 +294,18 @@ OSS Observatory UI est restauré depuis `poppy` dans un CT dédié.
 - Restic repo : `rclone:gdrive_capsule:oss`
 - Snapshot restauré : `b5518d8c`
 
-`svc:oss` est restauré. `svc:oss-ops` est volontairement différé dans #496 : l'ancien sidecar `oss-ops` a déclenché un blocage kernel/crun sur Daisy et ne doit pas être relancé tel quel.
+`svc:oss` et `svc:oss-ops` sont restaurés. `svc:oss-ops` n'utilise pas l'ancien sidecar Podman : l'ancien montage du socket Tailscale et de `/root/.ssh` dans Podman a déclenché un blocage kernel/crun sur Daisy et ne doit pas être relancé tel quel. La version restaurée est un service Node.js natif dans le CT `cosmos`, avec Tailscale SSH local au CT.
 
 Commandes de validation :
 
 ```bash
 just daisy-app-check oss cosmos
 curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+curl -s -o /dev/null -w 'ops=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/health
+curl -s https://host.tailnet.example/aster/status | jq '.ok, .status'
 ```
 
-Résultat attendu : `http=200 verify=0`.
+Résultat attendu : `http=200 verify=0`, `ops=200 verify=0`, et `/aster/status` retourne `ok: true`.
 
 ## Backups restic des CT applicatifs
 

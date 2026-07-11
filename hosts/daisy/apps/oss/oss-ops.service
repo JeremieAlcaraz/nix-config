@@ -1,0 +1,23 @@
+[Unit]
+Description=OSS Observatory ops bridge (native safe mode)
+After=network-online.target tailscaled.service oss.service
+Wants=network-online.target
+Requires=oss.service
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+WorkingDirectory=/opt/daisy-apps/oss/app
+EnvironmentFile=/opt/daisy-apps/oss/.env
+Environment=OSS_OBSERVATORY_OPS_HOST=127.0.0.1
+Environment=OSS_OBSERVATORY_OPS_PORT=8788
+Environment=OSS_OBSERVATORY_INFRA_ROOT=/opt/daisy-apps/oss/ops/infra
+Environment=ASTER_USE_TAILSCALE_SSH=1
+Environment=OSS_OBSERVATORY_SYNC_VIA_ASTER_TASK=1
+Environment=OSS_OBSERVATORY_ASTER_COLLECT_DIR=/opt/daisy-apps/oss/data/aster
+Environment=POCKETBASE_URL=http://127.0.0.1:3010
+ExecStart=/usr/bin/npm run ops:bridge
+
+[Install]
+WantedBy=multi-user.target

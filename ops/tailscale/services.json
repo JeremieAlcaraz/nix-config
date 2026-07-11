@@ -107,7 +107,7 @@
     },
     {
       "name": "oss-ops",
-      "host": "poppy",
+      "host": "root@cosmos",
       "port": 8788,
       "autoApproveTag": "tag:newmachine"
     },

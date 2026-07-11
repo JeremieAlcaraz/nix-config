@@ -10,18 +10,27 @@ OSS Observatory UI is restored from former `poppy` onto a dedicated lightweight 
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
-- Public service: `svc:oss` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT
-- Local app port: `3010` -> container `8090`
-- Image: `host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890`
+- Public UI service: `svc:oss` / `https://host.tailnet.example/`
+- Public ops service: `svc:oss-ops` / `https://host.tailnet.example/`
+- UI runtime: rootful Podman inside the CT
+- Ops runtime: native Node.js systemd service inside the CT, using CT-local Tailscale SSH
+- Local UI port: `3010` -> container `8090`
+- Local ops port: `8788`
+- Image/source: `host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890`
 
 The CT uses the flower hostname `cosmos`; the application name remains only the Tailscale service name `svc:oss`.
 
 ## Important safety note
 
-The former `oss-ops` sidecar is **not** launched. Replaying the old compose triggered a `crun` D-state / RCU stall on `daisy` and required a physical power cycle.
+The former `oss-ops` Podman sidecar is **not** launched. Replaying the old compose triggered a `crun` D-state / RCU stall on `daisy` and required a physical power cycle.
 
-Follow-up #496 tracks rebuilding `svc:oss-ops` safely without bind-mounting the Tailscale socket or `/root/.ssh` wholesale into Podman.
+`svc:oss-ops` is restored in a safer mode:
+
+- native Node.js service in the `cosmos` CT;
+- no Tailscale socket bind-mounted into Podman;
+- no `/root/.ssh` bind-mounted into Podman;
+- uses the CT's own Tailscale SSH session to reach `crocus`/`aster`;
+- uses a minimal CT-local infra checkout under `/opt/daisy-apps/oss/ops/infra` for `hosts/aster/scripts/pi-task-run.sh`.
 
 ## Data
 
@@ -66,6 +75,8 @@ systemctl is-active oss.service
 podman ps
 curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:3010/api/health
 curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:3010/
+curl -s -o /dev/null -w 'ops=%{http_code}\n' http://127.0.0.1:8788/health
+curl -s http://127.0.0.1:8788/aster/status | jq '.ok, .status'
 tailscale status --self
 ```
 
@@ -73,6 +84,8 @@ External smoke test:
 
 ```bash
 curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+curl -s -o /dev/null -w 'ops=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/health
+curl -s https://host.tailnet.example/aster/status | jq '.ok, .status'
 ```
 
-Expected result: HTTP `200`, TLS `verify=0`.
+Expected result: HTTP `200`, TLS `verify=0`; `/aster/status` returns `ok: true`.

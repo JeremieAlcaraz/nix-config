@@ -40,7 +40,7 @@ Observed during the audit:
 | Imagia | `svc:imagia -> dahlia:3006` | `hosts/poppy/apps/imagia/`, `imagia.service`, pinned `IMAGIA_IMAGE`; restored declaration in `hosts/daisy/apps/imagia/` | `/opt/daisy-apps/imagia/.local`; restic `rclone:gdrive_capsule:imagia`; automatic Daisy timer `imagia-restic-backup.timer` on `dahlia`; Garage bucket `imagia` | **Restored on `daisy` CT 123 `dahlia`; `svc:imagia` cut over; backups re-enabled** | P1 | #487 |
 | Brand | `svc:brand -> peony:3006` | `hosts/poppy/apps/brand/`, `brand.service`, pinned `BRAND_IMAGE`; restored declaration in `hosts/daisy/apps/brand/` | `/opt/daisy-apps/brand`; restic `rclone:gdrive_capsule:brand`; automatic Daisy timer `brand-restic-backup.timer` on `peony`; Garage bucket `brand` | **Restored on `daisy` CT 124 `peony`; `svc:brand` cut over; backups re-enabled** | P2 | #488 |
 | Dashboard | `svc:dashboard -> freesia:7575` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE`; restored declaration in `hosts/daisy/apps/dashboard/` | `/opt/daisy-apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard`; automatic Daisy timer `dashboard-restic-backup.timer` on `freesia` | **Restored on `daisy` CT 125 `freesia`; `svc:dashboard` cut over; backups re-enabled** | P2 | #489 |
-| OSS Observatory | `svc:oss -> cosmos:3010`, `svc:oss-ops -> poppy:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE`; restored UI declaration in `hosts/daisy/apps/oss/` | `/opt/daisy-apps/oss/data`; restic `rclone:gdrive_capsule:oss`; automatic Daisy timer `oss-restic-backup.timer` on `cosmos` | **UI restored on `daisy` CT 127 `cosmos`; `svc:oss` cut over; `svc:oss-ops` deferred to #496 after old sidecar caused crun/kernel hang** | P2 | #492/#496 |
+| OSS Observatory | `svc:oss -> cosmos:3010`, `svc:oss-ops -> cosmos:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE`; restored declaration in `hosts/daisy/apps/oss/` | `/opt/daisy-apps/oss/data`; restic `rclone:gdrive_capsule:oss`; automatic Daisy timer `oss-restic-backup.timer` on `cosmos` | **UI restored on `daisy` CT 127 `cosmos`; `svc:oss` cut over; `svc:oss-ops` restored as native CT service after old sidecar caused crun/kernel hang** | P2 | #492/#496 |
 | Content service | `svc:content -> poppy:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer | Git-backed `j12z-content`, generated serve root/state under `/root/apps/content` | Re-evaluate before restore; likely dedicated CT `content` only if the service is still wanted | P3 | Decide in #466 |
 | Documents service | `svc:documents -> poppy:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE` | Generated artifacts under `/root/apps/documents/generated`; no restic row in matrix | Re-evaluate before restore; likely dedicated CT `documents` if still wanted | P3 | Decide in #466 |
 | Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | Rebuild after Garage if MimiFit media is still active | P2 | #466/#467/#468 |
@@ -63,7 +63,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:s3` | `poppy:3900` | Garage restore first |
 | `svc:brand` | `root@peony:3006` | restored and cut over in #488 |
 | `svc:oss` | `root@cosmos:3010` | restored and cut over in #492 |
-| `svc:oss-ops` | `poppy:8788` | ops/admin companion for OSS; deferred to #496 |
+| `svc:oss-ops` | `root@cosmos:8788` | ops/admin companion for OSS; restored safely in #496 |
 | `svc:garage` | `poppy:3900` | overlaps with S3 endpoint |
 | `svc:content` | `poppy:3011` | planned-layout service; validate need |
 | `svc:brand-assets` | `poppy:3902` | S3 proxy alias |
@@ -101,7 +101,7 @@ Important restore ordering:
 | Wave 0 | PBS replacement on `muscari`; keep separate from Daisy app work | Backups must be trusted before aggressive migrations |
 | Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Twenty, Inspiration, and Imagia restored |
-| Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Brand, Dashboard, and OSS UI restored; OSS ops bridge and Mimifit resolver remain |
+| Wave 3 | Brand, Dashboard, OSS, Mimifit resolver | Brand, Dashboard, OSS UI, and OSS ops bridge restored; Mimifit resolver remains |
 | Wave 4 | Content, Documents, runner | Validate whether still needed and choose dedicated CT boundaries |
 
 ## Open decisions for the next issue
