@@ -44,7 +44,7 @@ Observed during the audit:
 | Content service | `svc:content -> poppy:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer | Git-backed `j12z-content`, generated serve root/state under `/root/apps/content` | **Restore on Daisy in a dedicated flower CT** | P2 | #493 |
 | Documents service | `svc:documents -> poppy:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE` | Generated artifacts under `/root/apps/documents/generated`; no restic row in matrix | **Restore on Daisy in a dedicated flower CT** | P2 | #494 |
 | Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | **Do not restore now. Keep this inventory as historical recovery documentation in case MimiFit needs it later.** | Retired | Document only |
-| Asset aliases | `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902` | `hosts/poppy/apps/s3-proxy/`, `Caddyfile`, Garage buckets | Garage object data is already restored through Garage/S3 on `lotus`; aliases were only convenience/proxy names | **Prefer not to rebuild. Migrate/point consumers to canonical `svc:s3` instead, then retire these aliases.** | Cleanup | Use `svc:s3` |
+| Asset aliases | `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902` | `hosts/poppy/apps/s3-proxy/`, `Caddyfile`, Garage buckets | Garage object data is already restored through Garage/S3 on `lotus`; aliases were only convenience/proxy names | **Prefer not to rebuild. Migrate/point consumers to canonical `svc:s3` instead, then retire these aliases.** | Cleanup | #497 |
 | High-capacity Gitea runner | label `large-runner`, runner name `poppy-large-runner` | `hosts/poppy/runners/gitea-large-runner/`, `podman-gitea-large-runner.service`, `.gitea/workflows/large-runner-smoke.yml` | Runner state under `/root/runners/gitea-large-runner`; registration secret not in repo | Recreate on a dedicated CT or separate runner host; avoid placing directly on `daisy` host | P2 | New follow-up or fold into #466 |
 | Poppy apply/deploy machinery | `just poppy-dry-run`, `just poppy-apply`, `scripts/poppy/apply-from-magnolia.sh` | `hosts/poppy/bootstrap/apply-remote.sh`, `hosts/poppy/systemd/*`, `hosts/poppy/apps/*` | Repo is source of truth; secrets via SOPS | Do not reuse as-is for `daisy`; extract patterns into app-CT deployment model | P1 | #466 |
 | Node monitoring | `poppy:9100` | Debian package `prometheus-node-exporter`; `config.nix` monitored host | no durable app data | Replace with per-node/CT monitoring as services are rebuilt | P2 | #466/#467 |
@@ -66,8 +66,8 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:oss-ops` | `root@cosmos:8788` | ops/admin companion for OSS; restored safely in #496 |
 | `svc:garage` | retired | overlaps with canonical `svc:s3`; do not restore unless a real consumer appears |
 | `svc:content` | `poppy:3011` | restore on Daisy via #493 |
-| `svc:brand-assets` | `poppy:3902` | do not rebuild if possible; replace consumers with canonical `svc:s3` |
-| `svc:j12z-assets` | `poppy:3902` | do not rebuild if possible; replace consumers with canonical `svc:s3` |
+| `svc:brand-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
+| `svc:j12z-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
 | `svc:dashboard` | `root@freesia:7575` | restored and cut over in #489; mode `tls-terminated-tcp` |
 | `svc:documents` | `poppy:3013` | restore on Daisy via #494 |
 
