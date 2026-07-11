@@ -1,0 +1,16 @@
+[Unit]
+Description=Twenty CRM stack
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/daisy-apps/twenty
+ExecStart=/usr/bin/podman-compose -f compose.yml --env-file .env up -d
+ExecStop=/usr/bin/podman-compose -f compose.yml --env-file .env down
+TimeoutStartSec=600
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

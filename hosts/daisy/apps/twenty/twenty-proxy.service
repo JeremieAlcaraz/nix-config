@@ -1,0 +1,12 @@
+[Unit]
+Description=Twenty local proxy to container static IP
+After=twenty.service
+Requires=twenty.service
+
+[Service]
+Restart=always
+RestartSec=2
+ExecStart=/usr/bin/socat TCP-LISTEN:3000,bind=127.0.0.1,fork,reuseaddr TCP:10.89.20.10:3000
+
+[Install]
+WantedBy=multi-user.target

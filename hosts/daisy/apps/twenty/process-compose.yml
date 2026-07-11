@@ -1,0 +1,18 @@
+version: "0.5"
+
+# Twenty currently runs as a systemd-managed Podman Compose stack because the
+# former poppy deployment was already multi-container: server, worker,
+# PostgreSQL, and Redis. See compose.yml plus twenty.service.
+processes:
+  twenty:
+    command: "systemctl restart twenty.service && systemctl restart twenty-proxy.service"
+    working_dir: "/opt/daisy-apps/twenty"
+    availability:
+      restart: "no"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 3000
+        path: "/healthz"
+      initial_delay_seconds: 20
+      period_seconds: 10
