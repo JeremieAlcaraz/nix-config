@@ -1,0 +1,16 @@
+version: "0.5"
+
+# Documents runs as systemd-managed Podman+socat services in the CT.
+processes:
+  documents:
+    command: "systemctl restart documents.service documents-proxy.service"
+    working_dir: "/opt/daisy-apps/documents"
+    availability:
+      restart: "no"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 3013
+        path: "/api/health"
+      initial_delay_seconds: 10
+      period_seconds: 10
