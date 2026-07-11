@@ -42,7 +42,7 @@ Observed during the audit:
 | Dashboard | `svc:dashboard -> freesia:7575` (`tls-terminated-tcp`) | `hosts/poppy/apps/dashboard/`, `dashboard.service`, pinned `DASHBOARD_IMAGE`; restored declaration in `hosts/daisy/apps/dashboard/` | `/opt/daisy-apps/dashboard/appdata`; restic `rclone:gdrive_capsule:dashboard`; automatic Daisy timer `dashboard-restic-backup.timer` on `freesia` | **Restored on `daisy` CT 125 `freesia`; `svc:dashboard` cut over; backups re-enabled** | P2 | #489 |
 | OSS Observatory | `svc:oss -> cosmos:3010`, `svc:oss-ops -> cosmos:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE`; restored declaration in `hosts/daisy/apps/oss/` | `/opt/daisy-apps/oss/data`; restic `rclone:gdrive_capsule:oss`; automatic Daisy timer `oss-restic-backup.timer` on `cosmos` | **UI restored on `daisy` CT 127 `cosmos`; `svc:oss` cut over; `svc:oss-ops` restored as native CT service after old sidecar caused crun/kernel hang** | P2 | #492/#496 |
 | Content service | `svc:content -> azalea:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer; restored declaration in `hosts/daisy/apps/content/` | Git-backed `j12z-content`; generated serve root/state under `/opt/daisy-apps/content`; automatic Daisy timer `content-restic-backup.timer` on `azalea` | **Restored on `daisy` CT 128 `azalea`; `svc:content` cut over; publish timer and backups enabled** | P2 | #493 |
-| Documents service | `svc:documents -> poppy:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE` | Generated artifacts under `/root/apps/documents/generated`; no restic row in matrix | **Restore on Daisy in a dedicated flower CT** | P2 | #494 |
+| Documents service | `svc:documents -> lily:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE`; restored declaration in `hosts/daisy/apps/documents/` | Generated artifacts under `/opt/daisy-apps/documents/generated`; automatic Daisy timer `documents-restic-backup.timer` on `lily` | **Restored on `daisy` CT 129 `lily`; `svc:documents` cut over; temporary local image patch until #498 publishes fixed registry image** | P2 | #494/#498 |
 | Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | **Do not restore now. Keep this inventory as historical recovery documentation in case MimiFit needs it later.** | Retired | Document only |
 | Asset aliases | `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902` | `hosts/poppy/apps/s3-proxy/`, `Caddyfile`, Garage buckets | Garage object data is already restored through Garage/S3 on `lotus`; aliases were only convenience/proxy names | **Prefer not to rebuild. Migrate/point consumers to canonical `svc:s3` instead, then retire these aliases.** | Cleanup | #497 |
 | High-capacity Gitea runner | label `large-runner`, runner name `poppy-large-runner` | `hosts/poppy/runners/gitea-large-runner/`, `podman-gitea-large-runner.service`, `.gitea/workflows/large-runner-smoke.yml` | Runner state under `/root/runners/gitea-large-runner`; registration secret not in repo | Recreate on a dedicated CT or separate runner host; avoid placing directly on `daisy` host | P2 | New follow-up or fold into #466 |
@@ -69,7 +69,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:brand-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
 | `svc:j12z-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
 | `svc:dashboard` | `root@freesia:7575` | restored and cut over in #489; mode `tls-terminated-tcp` |
-| `svc:documents` | `poppy:3013` | restore on Daisy via #494 |
+| `svc:documents` | `root@lily:3013` | restored and cut over in #494; image registry cleanup in #498 |
 
 Do not change active replacement entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover. For entries now marked “do not restore” (`mimifit-resolver`, `brand-assets`, `j12z-assets`), keep the historical declaration here, but prefer retiring/cleaning the Tailnet service entry instead of rebuilding the old Poppy proxy.
 
@@ -102,7 +102,7 @@ Important restore ordering:
 | Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Twenty, Inspiration, and Imagia restored |
 | Wave 3 | Brand, Dashboard, OSS | Brand, Dashboard, OSS UI, and OSS ops bridge restored; Mimifit resolver intentionally not restored |
-| Wave 4 | Content, Documents | Content restored; Documents remains on dedicated Daisy CT |
+| Wave 4 | Content, Documents | Content and Documents restored on dedicated Daisy CTs |
 | Cleanup | `brand-assets`, `j12z-assets`, `mimifit-resolver` | Prefer canonical `svc:s3` for assets and keep Mimifit resolver only as historical documentation |
 
 ## Open decisions for the next issue

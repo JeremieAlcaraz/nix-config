@@ -144,7 +144,7 @@
     },
     {
       "name": "documents",
-      "host": "poppy",
+      "host": "root@lily",
       "port": 3013,
       "autoApproveTag": "tag:newmachine"
     },

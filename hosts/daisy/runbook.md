@@ -122,8 +122,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | running |
 | OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
 | Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
+| Documents | 129 | `lily` | `lily` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`, `svc:documents`).
 
 ## Garage
 
@@ -336,6 +337,30 @@ curl -s -o /dev/null -w 'tree=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `root=200 verify=0`, `tree=200 verify=0`, et `content-publish-status` retourne `ok: true`.
 
+## Documents
+
+Documents Generator est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `129`
+- CT hostname : `lily`
+- Tailscale node : `lily`
+- Service public : `svc:documents` / `https://host.tailnet.example/`
+- Data : `/opt/daisy-apps/documents/generated`
+- Restic repo : `rclone:gdrive_capsule:documents`
+- Image actuelle : `localhost/documents-generator:lily-patched-be3c8ee`
+
+L'image locale est une mitigation temporaire : l'image registry pinée était incomplète côté runtime. #498 suit la publication d'une image registry corrigée.
+
+Commandes de validation :
+
+```bash
+just daisy-app-check documents lily
+curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+curl -s -o /dev/null -w 'health=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/api/health
+```
+
+Résultat attendu : `root=200 verify=0`, `health=200 verify=0`.
+
 ## Backups restic des CT applicatifs
 
 Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
@@ -351,6 +376,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/opt/daisy-apps/twenty/backup-source` | `rclone:gdrive_capsule:twenty` | `gardenia` |
 | OSS Observatory | `cosmos` | `oss-restic-backup.timer` | `03:40` + jitter | `/opt/daisy-apps/oss/data` | `rclone:gdrive_capsule:oss` | `cosmos` |
 | Content | `azalea` | `content-restic-backup.timer` | `03:50` + jitter | `/opt/daisy-apps/content/backup-source` | `rclone:gdrive_capsule:content` | `azalea` |
+| Documents | `lily` | `documents-restic-backup.timer` | `04:00` + jitter | `/opt/daisy-apps/documents/generated` | `rclone:gdrive_capsule:documents` | `lily` |
 
 Vérifier un timer et les snapshots récents :
 
@@ -364,6 +390,7 @@ just daisy-app-restic-status dashboard freesia
 just daisy-app-restic-status twenty gardenia
 just daisy-app-restic-status oss cosmos
 just daisy-app-restic-status content azalea
+just daisy-app-restic-status documents lily
 ```
 
 Lancer un backup manuel :
@@ -378,6 +405,7 @@ ssh root@freesia 'systemctl start dashboard-restic-backup.service'
 ssh root@gardenia 'systemctl start twenty-restic-backup.service'
 ssh root@cosmos 'systemctl start oss-restic-backup.service'
 ssh root@azalea 'systemctl start content-restic-backup.service'
+ssh root@lily 'systemctl start documents-restic-backup.service'
 ```
 
 Installer ou réinstaller un timer depuis le repo :

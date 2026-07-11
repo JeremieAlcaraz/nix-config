@@ -343,6 +343,35 @@ apps:
       latest_verified_snapshot: "d1c6f8e9"
       excludes_env_files: true
     tailscale_cutover: "svc:content -> azalea CT applied"
+  documents:
+    status: "running"
+    ctid: 129
+    ct_hostname: "lily"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Documents Generator restored from former poppy"
+    runtime: "podman inside dedicated LXC CT with local socat proxy"
+    image: "localhost/documents-generator:lily-patched-be3c8ee"
+    image_followup: "#498 publishes a fixed registry-pinned image to replace the temporary local patch"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 3013
+      container_web: 3006
+    data_path: "/opt/daisy-apps/documents/generated"
+    restic_repo: "rclone:gdrive_capsule:documents"
+    backup:
+      enabled: true
+      timer: "documents-restic-backup.timer"
+      schedule_utc: "04:00 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/documents/generated"
+      snapshot_host: "lily"
+      latest_verified_snapshot: "e0982cbb"
+      excludes_env_files: true
+    tailscale_cutover: "svc:documents -> lily CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

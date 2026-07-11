@@ -1,0 +1,18 @@
+[Unit]
+Description=Documents Generator container
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+WorkingDirectory=/opt/daisy-apps/documents
+EnvironmentFile=/opt/daisy-apps/documents/.env
+ExecStartPre=-/usr/bin/podman rm -f documents
+ExecStartPre=-/usr/bin/podman network create --subnet 10.89.32.0/24 documentsnet
+ExecStart=/usr/bin/podman run --name documents --rm --network documentsnet --ip 10.89.32.10 --env-file /opt/daisy-apps/documents/.env -v /opt/daisy-apps/documents/generated:/data/generated:Z ${DOCUMENTS_IMAGE}
+ExecStop=/usr/bin/podman stop -t 20 documents
+
+[Install]
+WantedBy=multi-user.target
