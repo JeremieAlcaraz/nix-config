@@ -278,6 +278,37 @@ apps:
     restored_snapshot: "94a13f1f"
     restored_snapshot_date: "2026-07-06T09:51:56Z"
     tailscale_cutover: "svc:twenty -> gardenia CT applied"
+  oss:
+    status: "running"
+    ctid: 127
+    ct_hostname: "cosmos"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "OSS Observatory UI restored from former poppy"
+    runtime: "podman inside dedicated LXC CT with local socat proxy; oss-ops deferred"
+    image: "host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890"
+    resources:
+      cores: 2
+      memory: "2048MB"
+      swap: "1024MB"
+      disk: "24GB local-zfs"
+    ports:
+      web: 3010
+      container_web: 8090
+    data_path: "/opt/daisy-apps/oss/data"
+    restic_repo: "rclone:gdrive_capsule:oss"
+    backup:
+      enabled: true
+      timer: "oss-restic-backup.timer"
+      schedule_utc: "03:40 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/oss/data"
+      snapshot_host: "cosmos"
+      latest_verified_snapshot: "91d98b7e"
+      excludes_env_files: true
+    restored_snapshot: "b5518d8c"
+    restored_snapshot_date: "2026-07-06T09:55:00Z"
+    tailscale_cutover: "svc:oss -> cosmos CT applied; svc:oss-ops deferred to #496"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:

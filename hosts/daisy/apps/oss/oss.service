@@ -1,0 +1,18 @@
+[Unit]
+Description=OSS Observatory UI container
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=120
+WorkingDirectory=/opt/daisy-apps/oss
+EnvironmentFile=/opt/daisy-apps/oss/.env
+ExecStartPre=-/usr/bin/podman rm -f oss
+ExecStartPre=-/usr/bin/podman network create --subnet 10.89.30.0/24 ossnet
+ExecStart=/usr/bin/podman run --name oss --rm --network ossnet --ip 10.89.30.10 --env-file /opt/daisy-apps/oss/.env -v /opt/daisy-apps/oss/data:/data:Z ${OSS_IMAGE}
+ExecStop=/usr/bin/podman stop -t 20 oss
+
+[Install]
+WantedBy=multi-user.target

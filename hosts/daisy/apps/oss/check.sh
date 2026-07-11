@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PORT="${OSS_PORT:-3010}"
+HEALTH_URL="http://127.0.0.1:${PORT}/api/health"
+ROOT_URL="http://127.0.0.1:${PORT}/"
+
+echo "Checking OSS Observatory health endpoint: ${HEALTH_URL}"
+health_code="$(curl -s -o /tmp/oss-health-check.out -w '%{http_code}' --max-time 10 "${HEALTH_URL}")"
+if [[ "${health_code}" != "200" ]]; then
+  echo "Unexpected health HTTP status: ${health_code}" >&2
+  head -40 /tmp/oss-health-check.out >&2 || true
+  exit 1
+fi
+
+echo "Checking OSS Observatory root endpoint: ${ROOT_URL}"
+root_code="$(curl -s -o /tmp/oss-root-check.out -w '%{http_code}' --max-time 10 "${ROOT_URL}")"
+case "${root_code}" in
+  200|301|302|307|308) ;;
+  *)
+    echo "Unexpected root HTTP status: ${root_code}" >&2
+    head -40 /tmp/oss-root-check.out >&2 || true
+    exit 1
+    ;;
+esac
+
+podman inspect -f '{{.State.Status}}' oss | grep -q '^running$'
+
+echo "OK: OSS Observatory returned health=${health_code} root=${root_code}"

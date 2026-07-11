@@ -120,8 +120,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Brand | 124 | `peony` | `peony` | `https://host.tailnet.example/` | running |
 | Dashboard | 125 | `freesia` | `freesia` | `https://host.tailnet.example/` | running |
 | Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | running |
+| OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`).
 
 ## Garage
 
@@ -281,6 +282,29 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `http=200 verify=0`.
 
+## OSS Observatory
+
+OSS Observatory UI est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `127`
+- CT hostname : `cosmos`
+- Tailscale node : `cosmos`
+- Runtime : Podman dans le CT, avec proxy local `socat`
+- Data : `/opt/daisy-apps/oss/data`
+- Restic repo : `rclone:gdrive_capsule:oss`
+- Snapshot restauré : `b5518d8c`
+
+`svc:oss` est restauré. `svc:oss-ops` est volontairement différé dans #496 : l'ancien sidecar `oss-ops` a déclenché un blocage kernel/crun sur Daisy et ne doit pas être relancé tel quel.
+
+Commandes de validation :
+
+```bash
+just daisy-app-check oss cosmos
+curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+```
+
+Résultat attendu : `http=200 verify=0`.
+
 ## Backups restic des CT applicatifs
 
 Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
@@ -294,6 +318,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Brand | `peony` | `brand-restic-backup.timer` | `03:15` + jitter | `/opt/daisy-apps/brand` | `rclone:gdrive_capsule:brand` | `peony` |
 | Dashboard | `freesia` | `dashboard-restic-backup.timer` | `03:20` + jitter | `/opt/daisy-apps/dashboard/appdata` | `rclone:gdrive_capsule:dashboard` | `freesia` |
 | Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/opt/daisy-apps/twenty/backup-source` | `rclone:gdrive_capsule:twenty` | `gardenia` |
+| OSS Observatory | `cosmos` | `oss-restic-backup.timer` | `03:40` + jitter | `/opt/daisy-apps/oss/data` | `rclone:gdrive_capsule:oss` | `cosmos` |
 
 Vérifier un timer et les snapshots récents :
 
@@ -305,6 +330,7 @@ just daisy-app-restic-status imagia dahlia
 just daisy-app-restic-status brand peony
 just daisy-app-restic-status dashboard freesia
 just daisy-app-restic-status twenty gardenia
+just daisy-app-restic-status oss cosmos
 ```
 
 Lancer un backup manuel :
@@ -317,6 +343,7 @@ ssh root@dahlia 'systemctl start imagia-restic-backup.service'
 ssh root@peony 'systemctl start brand-restic-backup.service'
 ssh root@freesia 'systemctl start dashboard-restic-backup.service'
 ssh root@gardenia 'systemctl start twenty-restic-backup.service'
+ssh root@cosmos 'systemctl start oss-restic-backup.service'
 ```
 
 Installer ou réinstaller un timer depuis le repo :
