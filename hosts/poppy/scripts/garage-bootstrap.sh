@@ -198,6 +198,36 @@ else
   ${GARAGE_CLI} key info j12z-assets-app 2>/dev/null | grep -E "^(Key|Secret)" || true
 fi
 
+# ── STT model backup bucket + key ─────────────────────────────
+echo "[INFO] Ensuring stt-models bucket..."
+if bucket_exists stt-models; then
+  echo "[OK] bucket stt-models already exists"
+else
+  ${GARAGE_CLI} bucket create stt-models || true
+  echo "[OK] bucket stt-models created (or already exists)"
+fi
+
+# Private bucket for local WhisperKit/CoreML STT model artifacts.
+echo "[INFO] Ensuring stt-models-app key..."
+KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "stt-models-app" || true)
+if [[ "${KEY_EXISTS}" -eq 0 ]]; then
+  if [[ -n "${STT_MODELS_GARAGE_ACCESS_KEY_ID:-}" && -n "${STT_MODELS_GARAGE_SECRET_ACCESS_KEY:-}" ]]; then
+    ${GARAGE_CLI} key import --yes -n stt-models-app "${STT_MODELS_GARAGE_ACCESS_KEY_ID}" "${STT_MODELS_GARAGE_SECRET_ACCESS_KEY}"
+    echo "[OK] key stt-models-app imported from secrets"
+  else
+    ${GARAGE_CLI} key create stt-models-app 2>&1 | tee /dev/stderr
+    echo ""
+    echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
+    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  apps.stt_models.garage_access_key_id"
+    echo "                  apps.stt_models.garage_secret_access_key"
+    echo ""
+  fi
+else
+  echo "[OK] key stt-models-app already exists"
+  ${GARAGE_CLI} key info stt-models-app 2>/dev/null | grep -E "^(Key|Secret)" || true
+fi
+
 # ── Thumbnail worker key ──────────────────────────────────────
 echo "[INFO] Ensuring thumbnail-worker key..."
 KEY_EXISTS=$(${GARAGE_CLI} key list 2>/dev/null | grep -c "thumbnail-worker" || true)
@@ -226,6 +256,7 @@ ${GARAGE_CLI} bucket allow --read --write --owner mimifit-media --key mimifit-re
 ${GARAGE_CLI} bucket allow --read --write --owner imagia --key imagia-app 2>/dev/null || echo "[WARN] could not grant imagia permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner brand --key brand-app 2>/dev/null || echo "[WARN] could not grant brand permissions"
 ${GARAGE_CLI} bucket allow --read --write --owner j12z-assets --key j12z-assets-app 2>/dev/null || echo "[WARN] could not grant j12z-assets permissions"
+${GARAGE_CLI} bucket allow --read --write --owner stt-models --key stt-models-app 2>/dev/null || echo "[WARN] could not grant stt-models permissions"
 
 for bucket in memos twenty mimifit-media inspiration imagia brand j12z-assets; do
   ${GARAGE_CLI} bucket allow --read --write "${bucket}" --key thumbnail-worker 2>/dev/null || echo "[WARN] could not grant thumbnail-worker permissions on ${bucket}"

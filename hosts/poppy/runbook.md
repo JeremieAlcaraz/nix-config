@@ -575,6 +575,37 @@ just --justfile hosts/poppy/justfile restore-stack app=garage
 
 Règle: restore Garage first avant de valider les images `j12z-assets`; il n'y a pas de repo Restic applicatif séparé pour ces médias, le bucket vit dans le backup Garage global.
 
+## STT model artifacts
+
+`stt-models` est le bucket Garage canonique pour les modèles speech-to-text locaux, notamment le modèle WhisperKit CoreML utilisé par le repo `jeremiealcaraz/stt`.
+
+Ressources actives:
+- Garage: bucket privé `stt-models`, clé `stt-models-app`;
+- Endpoint S3 Tailnet: `https://host.tailnet.example`;
+- Layout canonique: `s3://stt-models/stt/models/whisperkit/large-v3-v20240930_626MB/...`;
+- Manifest: `s3://stt-models/stt/manifests/whisperkit-large-v3-v20240930-626mb.json`;
+- Restic Garage: les objets du bucket `stt-models` sont sauvegardés par `garage-restic-backup.timer` via `/root/apps/garage/data`.
+
+Validation:
+```bash
+ssh poppy 'podman exec garage /garage bucket list | grep -q "stt-models"'
+ssh poppy 'podman exec garage /garage key info stt-models-app >/dev/null'
+ssh poppy 'podman exec garage /garage bucket info stt-models >/dev/null'
+ssh poppy 'systemctl is-active garage-restic-backup.timer'
+```
+
+Usage côté repo STT:
+```bash
+cd ~/Downloads/stt
+source .env.garage
+just garage-sync
+just garage-ls
+just garage-restore
+just garage-validate
+```
+
+Règle: ne jamais committer les `.mlmodelc` dans Git; le bucket `stt-models` est la source durable des artefacts lourds, Git ne conserve que scripts, docs et manifests.
+
 ### OSS Observatory
 
 `oss` est le service OSS Observatory canonique sur Poppy.
