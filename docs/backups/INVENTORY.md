@@ -18,12 +18,14 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
 | `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
-| `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | garder comme référence |
+| `daisy/lotus` | Garage S3 | `restic` | quotidien `01:20 UTC` + jitter | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, restored from poppy; includes `tts-models` bucket | source canonique actuelle |
+| `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | ancienne référence pré-migration |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
 | `poppy` | Memos | `restic` | quotidien `02:00` | `rclone:gdrive_capsule:memos` | 7 daily | 7 daily | OK, 7 snapshots | ras |
 | `poppy` | Inspiration canonique | `restic` | quotidien `02:50` | `rclone:gdrive_capsule:inspiration` | 7 daily | 7 daily | OK, timer actif | service canonique |
 | `poppy` | Brand canonique | `restic` | quotidien `03:15` | `rclone:gdrive_capsule:brand` | 5 snapshots | 7 daily | OK, timer actif, scrape success=1 | couvre PocketBase/`.local`; assets dans Garage bucket `brand` |
 | `poppy` | J12Z content media assets | `restic` | quotidien via Garage | `rclone:gdrive_capsule:garage` | hérite Garage | 7 daily | OK si `garage-restic-backup.timer` actif | bucket Garage `j12z-assets` inclus dans `/root/apps/garage/data` |
+| `daisy/lotus` | Pocket TTS model artifacts | `restic` via Garage | quotidien via Garage | `rclone:gdrive_capsule:garage` | hérite Garage | 7 daily | OK, bucket `tts-models` provisionné | modèles privés, accès via key `tts-models-app` |
 | `poppy` | OSS Observatory canonique | `restic` | quotidien `03:25` | `rclone:gdrive_capsule:oss` | 6 snapshots | 7 daily | OK, timer actif, scrape success=1 | couvre PocketBase `/root/apps/oss/data` |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | OK | repos Poppy exposés, dont `brand` et `oss` | OK, scrape success=1 | alerte si >8 snapshots |

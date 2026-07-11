@@ -154,6 +154,9 @@ daisy-garage-restore mode='dry-run':
 daisy-garage-check:
 	./hosts/daisy/scripts/garage-check.sh
 
+daisy-garage-ensure-tts-models:
+	./hosts/daisy/scripts/garage-ensure-tts-models.sh
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh

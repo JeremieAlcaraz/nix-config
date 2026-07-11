@@ -52,6 +52,12 @@ just daisy-garage-restore
 just daisy-garage-restore apply
 ```
 
+Ensure the dedicated Pocket TTS model backup bucket and key:
+
+```bash
+just daisy-garage-ensure-tts-models
+```
+
 Check live service:
 
 ```bash
@@ -59,6 +65,8 @@ just daisy-garage-check
 ```
 
 ## Backups
+
+The `tts-models` bucket stores private Pocket TTS model artifacts mirrored by the `tts` project under the same `kyutai/...` object layout as its local `models/` tree. It is private and should only be accessed through the dedicated `tts-models-app` key.
 
 Garage is backed up automatically from the `lotus` CT using a Daisy-managed restic timer:
 
@@ -92,7 +100,7 @@ Validated:
 - `garage.service` active in CT;
 - S3 API on `127.0.0.1:3900` returns HTTP 403 for unauthenticated root request, which proves reachability;
 - Admin API on `127.0.0.1:3903` returns HTTP 400 for unauthenticated root request;
-- bucket list contains expected buckets including `memos`, `twenty`, `mimifit-media`, `inspiration`, `imagia`, `brand`, and `j12z-assets`.
+- bucket list contains expected buckets including `memos`, `twenty`, `mimifit-media`, `inspiration`, `imagia`, `brand`, `j12z-assets`, and `tts-models`.
 
 ## Tailscale cutover
 

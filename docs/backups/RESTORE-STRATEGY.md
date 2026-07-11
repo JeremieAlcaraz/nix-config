@@ -18,13 +18,15 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 |---|---|---|---|---|
 | `dandelion` | Gitea PostgreSQL + `/var/lib/gitea` + config + clés SSH | `gitea-backup.timer` vers `gdrive:gitea` | `scripts/restore-gitea.sh` ou script inclus dans l'archive | timer actif, derniers logs OK, intégrité SHA256 d'une archive |
 | `whitelily` | n8n DB + données locales | `n8n-backup.timer`, `backup-n8n-data.timer`, `services.postgresqlBackup` | restore manuel DB + données selon rôle du mécanisme | timers actifs, logs OK, archives locales présentes |
-| `poppy` | Garage S3 | `garage-restic-backup.timer` | restore Garage en premier pour apps S3-dépendantes | snapshots Restic lisibles |
+| `daisy/lotus` | Garage S3 | `garage-restic-backup.timer` | `just daisy-garage-restore apply` avant de restaurer les consommateurs S3 | snapshots Restic lisibles; `just daisy-garage-check` OK |
+| `poppy` | Garage S3 | `garage-restic-backup.timer` | ancienne référence pré-migration | snapshots Restic lisibles |
 | `poppy` | Memos | `memos-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=memos` | snapshots Restic lisibles |
 | `poppy` | Inspiration runtime | `inspiration-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=inspiration` | snapshots Restic lisibles |
 | `poppy` | Twenty | `twenty-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=twenty` | snapshots Restic lisibles |
 | `poppy` | Imagia metadata | `imagia-restic-backup.timer` vers `rclone:gdrive_capsule:imagia` | `just --justfile hosts/poppy/justfile restore-stack app=imagia` ou `restore-latest-ai app=imagia` | snapshots Restic lisibles, restore testable vers `/tmp` |
 | `poppy` | Brand PocketBase + `.local` | `brand-restic-backup.timer` vers `rclone:gdrive_capsule:brand`; assets dans bucket Garage `brand` couverts par `garage-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=brand` | snapshots Restic lisibles, restore Garage-first documenté |
 | `poppy` | J12Z content media assets | bucket Garage `j12z-assets` couvert par `garage-restic-backup.timer` via `/root/apps/garage/data` | `just --justfile hosts/poppy/justfile restore-stack app=garage` | restore Garage-first; pas de repo Restic applicatif séparé |
+| `daisy/lotus` | Pocket TTS model artifacts | bucket Garage `tts-models` couvert par `garage-restic-backup.timer` via `/opt/daisy-apps/garage/data` | restaurer Garage puis `tts` peut sync `models/` depuis `s3://tts-models` | validation S3 upload/list/download avec key `tts-models-app` |
 | `poppy` | OSS Observatory PocketBase data | `oss-restic-backup.timer` vers `rclone:gdrive_capsule:oss` | `just --justfile hosts/poppy/justfile restore-stack app=oss` | snapshots Restic lisibles, restore de `/root/apps/oss/data` |
 
 ## Commandes de contrôle non destructives
@@ -97,7 +99,7 @@ just --justfile hosts/poppy/justfile restore-stack app=oss
 just --justfile hosts/poppy/justfile restore-latest-ai app=imagia
 ```
 
-Règle d'or : restaurer Garage avant `memos`, `inspiration`, `twenty`, `brand` ou les médias `j12z-assets` si les objets S3 sont concernés. Pour Brand, le bucket Garage `brand` contient les assets; le repo Restic `brand` contient PocketBase, `.local` et l’état runtime applicatif. Pour les médias de contenu J12Z, le bucket Garage `j12z-assets` est restauré avec le repo Garage global, sans repo Restic applicatif séparé. OSS Observatory n'a pas de dépendance Garage à ce stade; son repo Restic `oss` restaure `/root/apps/oss/data`.
+Règle d'or : restaurer Garage avant `memos`, `inspiration`, `twenty`, `brand`, les médias `j12z-assets`, ou les artefacts de modèles `tts-models` si les objets S3 sont concernés. Pour Brand, le bucket Garage `brand` contient les assets; le repo Restic `brand` contient PocketBase, `.local` et l’état runtime applicatif. Pour les médias de contenu J12Z et les modèles Pocket TTS, les buckets Garage `j12z-assets` et `tts-models` sont restaurés avec le repo Garage global, sans repo Restic applicatif séparé. OSS Observatory n'a pas de dépendance Garage à ce stade; son repo Restic `oss` restaure `/root/apps/oss/data`.
 
 Note migration : `inspiration` restaure vers `/root/apps/inspiration` et redémarre `inspiration.service`.
 
