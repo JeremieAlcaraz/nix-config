@@ -26,4 +26,17 @@ esac
 
 podman inspect -f '{{.State.Status}}' oss | grep -q '^running$'
 
-echo "OK: OSS Observatory returned health=${health_code} root=${root_code}"
+if systemctl is-enabled --quiet oss-ops.service 2>/dev/null; then
+  echo "Checking OSS Observatory ops bridge: http://127.0.0.1:8788/health"
+  ops_code="$(curl -s -o /tmp/oss-ops-health-check.out -w '%{http_code}' --max-time 10 http://127.0.0.1:8788/health)"
+  if [[ "${ops_code}" != "200" ]]; then
+    echo "Unexpected ops bridge HTTP status: ${ops_code}" >&2
+    head -40 /tmp/oss-ops-health-check.out >&2 || true
+    exit 1
+  fi
+  systemctl is-active --quiet oss-ops.service
+else
+  ops_code="disabled"
+fi
+
+echo "OK: OSS Observatory returned health=${health_code} root=${root_code} ops=${ops_code}"
