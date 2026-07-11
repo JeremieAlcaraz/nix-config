@@ -1,0 +1,12 @@
+[Unit]
+Description=OSS Observatory local proxy to container static IP
+After=oss.service
+Requires=oss.service
+
+[Service]
+Restart=always
+RestartSec=2
+ExecStart=/usr/bin/socat TCP-LISTEN:3010,bind=127.0.0.1,fork,reuseaddr TCP:10.89.30.10:8090
+
+[Install]
+WantedBy=multi-user.target
