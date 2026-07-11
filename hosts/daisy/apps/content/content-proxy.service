@@ -1,0 +1,12 @@
+[Unit]
+Description=J12Z Content local proxy to container static IP
+After=content.service
+Requires=content.service
+
+[Service]
+Restart=always
+RestartSec=2
+ExecStart=/usr/bin/socat TCP-LISTEN:3011,bind=127.0.0.1,fork,reuseaddr TCP:10.89.31.10:3334
+
+[Install]
+WantedBy=multi-user.target

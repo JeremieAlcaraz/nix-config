@@ -113,7 +113,7 @@
     },
     {
       "name": "content",
-      "host": "poppy",
+      "host": "root@azalea",
       "port": 3011,
       "autoApproveTag": "tag:newmachine"
     },

@@ -1,0 +1,15 @@
+[server]
+port = 3334
+host = "0.0.0.0"
+
+[storage]
+root = "/data/knowledge"
+
+[search]
+engine = "sqlite"
+
+[versioning]
+strategy = "none"
+
+[auth]
+type = "none"

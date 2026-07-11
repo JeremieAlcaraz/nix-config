@@ -1,0 +1,16 @@
+version: "0.5"
+
+# Content runs as systemd-managed Podman+socat services in the CT.
+processes:
+  content:
+    command: "systemctl restart content.service content-proxy.service"
+    working_dir: "/opt/daisy-apps/content"
+    availability:
+      restart: "no"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 3011
+        path: "/api/kiwi/tree"
+      initial_delay_seconds: 10
+      period_seconds: 10

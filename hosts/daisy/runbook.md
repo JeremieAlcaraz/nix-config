@@ -121,8 +121,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Dashboard | 125 | `freesia` | `freesia` | `https://host.tailnet.example/` | running |
 | Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | running |
 | OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
+| Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
 
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`).
+Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`).
 
 ## Garage
 
@@ -307,6 +308,34 @@ curl -s https://host.tailnet.example/aster/status | jq '.ok, .status'
 
 Résultat attendu : `http=200 verify=0`, `ops=200 verify=0`, et `/aster/status` retourne `ok: true`.
 
+## Content
+
+Content est restauré depuis `poppy` dans un CT dédié.
+
+- CTID : `128`
+- CT hostname : `azalea`
+- Tailscale node : `azalea`
+- Runtime : Podman dans le CT, avec proxy local `socat`
+- Service public : `svc:content` / `https://host.tailnet.example/`
+- Data : `/opt/daisy-apps/content`
+- Canonical checkout : `/opt/daisy-apps/content/knowledge`
+- Published serve root : `/opt/daisy-apps/content/serve-root`
+- Published head : `d3ad6f2c71ba`
+- Restic repo : `rclone:gdrive_capsule:content`
+
+`content-publish.timer` pull `j12z-content`, lance `just validate`, puis reconstruit `serve-root` toutes les 10 minutes.
+
+Commandes de validation :
+
+```bash
+just daisy-app-check content azalea
+ssh root@azalea '/opt/daisy-apps/content/scripts/content-publish-status.sh'
+curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+curl -s -o /dev/null -w 'tree=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/api/kiwi/tree
+```
+
+Résultat attendu : `root=200 verify=0`, `tree=200 verify=0`, et `content-publish-status` retourne `ok: true`.
+
 ## Backups restic des CT applicatifs
 
 Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
@@ -321,6 +350,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Dashboard | `freesia` | `dashboard-restic-backup.timer` | `03:20` + jitter | `/opt/daisy-apps/dashboard/appdata` | `rclone:gdrive_capsule:dashboard` | `freesia` |
 | Twenty | `gardenia` | `twenty-restic-backup.timer` | `03:30` + jitter | `/opt/daisy-apps/twenty/backup-source` | `rclone:gdrive_capsule:twenty` | `gardenia` |
 | OSS Observatory | `cosmos` | `oss-restic-backup.timer` | `03:40` + jitter | `/opt/daisy-apps/oss/data` | `rclone:gdrive_capsule:oss` | `cosmos` |
+| Content | `azalea` | `content-restic-backup.timer` | `03:50` + jitter | `/opt/daisy-apps/content/backup-source` | `rclone:gdrive_capsule:content` | `azalea` |
 
 Vérifier un timer et les snapshots récents :
 
@@ -333,6 +363,7 @@ just daisy-app-restic-status brand peony
 just daisy-app-restic-status dashboard freesia
 just daisy-app-restic-status twenty gardenia
 just daisy-app-restic-status oss cosmos
+just daisy-app-restic-status content azalea
 ```
 
 Lancer un backup manuel :
@@ -346,6 +377,7 @@ ssh root@peony 'systemctl start brand-restic-backup.service'
 ssh root@freesia 'systemctl start dashboard-restic-backup.service'
 ssh root@gardenia 'systemctl start twenty-restic-backup.service'
 ssh root@cosmos 'systemctl start oss-restic-backup.service'
+ssh root@azalea 'systemctl start content-restic-backup.service'
 ```
 
 Installer ou réinstaller un timer depuis le repo :

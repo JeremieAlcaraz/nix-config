@@ -51,6 +51,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Dashboard | `freesia` | `svc:dashboard` / `https://host.tailnet.example/` | running |
 | Twenty | `gardenia` | `svc:twenty` / `https://host.tailnet.example/` | running |
 | OSS Observatory | `cosmos` | `svc:oss` / `https://host.tailnet.example/` | running |
+| Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | running |
 
 ## Template
 

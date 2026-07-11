@@ -310,6 +310,39 @@ apps:
     restored_snapshot: "b5518d8c"
     restored_snapshot_date: "2026-07-06T09:55:00Z"
     tailscale_cutover: "svc:oss -> cosmos CT applied; svc:oss-ops -> cosmos CT applied safely without Podman Tailscale/SSH bind mounts"
+  content:
+    status: "running"
+    ctid: 128
+    ct_hostname: "azalea"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "J12Z Content KiwiFS service restored from former poppy"
+    runtime: "podman inside dedicated LXC CT with local socat proxy and content-publish timer"
+    image: "host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb"
+    resources:
+      cores: 1
+      memory: "1024MB"
+      swap: "512MB"
+      disk: "16GB local-zfs"
+    ports:
+      web: 3011
+      container_web: 3334
+    data_path: "/opt/daisy-apps/content"
+    canonical_checkout: "/opt/daisy-apps/content/knowledge"
+    published_tree: "/opt/daisy-apps/content/serve-root"
+    published_head: "d3ad6f2c71ba"
+    restic_repo: "rclone:gdrive_capsule:content"
+    backup:
+      enabled: true
+      timer: "content-restic-backup.timer"
+      schedule_utc: "03:50 + RandomizedDelaySec=5m"
+      source: "/opt/daisy-apps/content/backup-source"
+      pre_backup: "/opt/daisy-apps/content/prepare-backup-source.sh"
+      snapshot_host: "azalea"
+      latest_verified_snapshot: "d1c6f8e9"
+      excludes_env_files: true
+    tailscale_cutover: "svc:content -> azalea CT applied"
 monitoring:
   config_nix_monitored_host: true
   node_exporter:
