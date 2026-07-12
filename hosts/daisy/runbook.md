@@ -123,6 +123,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
 | Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
 | Documents | 129 | `lily` | `lily` | `https://host.tailnet.example/` | running |
+| Gitea large runner | 130 | `tulip` | `tulip` | n/a | blocked pending Daisy reboot |
 
 Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`, `svc:documents`).
 
@@ -360,6 +361,41 @@ curl -s -o /dev/null -w 'health=%{http_code} verify=%{ssl_verify_result}\n' http
 ```
 
 Résultat attendu : `root=200 verify=0`, `health=200 verify=0`.
+
+## Gitea large runner
+
+`tulip` est le CT dédié au runner Gitea high-capacity.
+
+- CTID : `130`
+- CT hostname : `tulip`
+- Tailscale node : `tulip`
+- Runner name : `daisy-large-runner`
+- Workflow label : `large-runner`
+- Mode retenu : `act_runner` binaire natif en `host` executor dans le CT
+- Capacité : `1`
+- CT cap : `12 GiB` RAM, swap faible
+- Preflight : minimum `6 GiB` disponible avant démarrage
+
+Important : ne pas relancer `act_runner` containerisé via Podman/Docker dans ce CT. Le test initial a reproduit le symptôme dangereux `crun` D-state / RCU stall côté `daisy`. La config native est versionnée sous `hosts/daisy/runners/gitea-large-runner/`, mais son application nécessite d'abord un reboot planifié de `daisy` pour nettoyer les tâches D-state.
+
+Après reboot :
+
+```bash
+scp -r hosts/daisy/runners/gitea-large-runner root@tulip:/root/runners/
+ssh root@tulip 'cd /root/runners/gitea-large-runner && ./install-act-runner.sh'
+ssh root@tulip 'install -m 0644 /root/runners/gitea-large-runner/config.yaml.template /root/runners/gitea-large-runner/config.yaml'
+ssh root@tulip 'install -m 0644 /root/runners/gitea-large-runner/gitea-large-runner.service /etc/systemd/system/gitea-large-runner.service'
+# render /root/runners/gitea-large-runner/runner.env from secrets, chmod 0400
+ssh root@tulip 'systemctl daemon-reload && systemctl enable --now gitea-large-runner.service'
+```
+
+Validation :
+
+```bash
+ssh root@tulip 'systemctl status gitea-large-runner.service --no-pager -l'
+ssh root@tulip 'journalctl -u gitea-large-runner.service -n 120 --no-pager'
+ssh root@tulip '/root/runners/gitea-large-runner/check-memory-available.sh'
+```
 
 ## Backups restic des CT applicatifs
 

@@ -372,6 +372,27 @@ apps:
       latest_verified_snapshot: "e0982cbb"
       excludes_env_files: true
     tailscale_cutover: "svc:documents -> lily CT applied"
+runners:
+  gitea_large_runner:
+    status: "blocked_pending_daisy_reboot"
+    ctid: 130
+    ct_hostname: "tulip"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Native high-capacity Gitea Actions runner for opt-in heavy workflows"
+    runner_name: "daisy-large-runner"
+    workflow_label: "large-runner"
+    executor: "host mode inside dedicated LXC CT"
+    resources:
+      cores: 4
+      memory: "12288MB"
+      swap: "1024MB configured; observed as 0B inside unprivileged CT"
+      disk: "96GB local-zfs"
+    guardrails:
+      capacity: 1
+      min_available_memory: "6GiB before service start"
+      avoid_nested_oci_runner: true
+      note: "Containerized act_runner in this unprivileged CT reproduced crun D-state; use native act_runner host mode only. Daisy reboot required before apply."
 monitoring:
   config_nix_monitored_host: true
   node_exporter:
