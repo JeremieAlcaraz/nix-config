@@ -11,10 +11,10 @@ Documents Generator is restored from former `poppy` onto a dedicated lightweight
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:documents` / `https://host.tailnet.example/`
 - Runtime: rootful Podman inside the CT, with local `socat` proxy
-- Local app port: `3013` -> container `3006`
-- Current image: `localhost/documents-generator:lily-patched-be3c8ee`
+- Local app port: `3013` -> app `3006` on host network
+- Current image: `host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2`
 
-The local image is a temporary restoration patch. Follow-up #498 tracks replacing it with a registry-pinned immutable image after the `documents-generator` release image workflow can run again.
+The temporary local image patch has been replaced by a registry-pinned immutable image built on the native Tulip large runner.
 
 ## Data
 

@@ -348,9 +348,10 @@ Documents Generator est restauré depuis `poppy` dans un CT dédié.
 - Service public : `svc:documents` / `https://host.tailnet.example/`
 - Data : `/opt/daisy-apps/documents/generated`
 - Restic repo : `rclone:gdrive_capsule:documents`
-- Image actuelle : `localhost/documents-generator:lily-patched-be3c8ee`
+- Image actuelle : `host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2`
+- Runtime réseau : Podman `--network host`, proxy local `127.0.0.1:3013 -> 127.0.0.1:3006`
 
-L'image locale est une mitigation temporaire : l'image registry pinée était incomplète côté runtime. #498 suit la publication d'une image registry corrigée.
+#498 a remplacé l'image locale temporaire par une image registry corrigée, construite avec Buildah sur le runner natif `daisy-large-runner`.
 
 Commandes de validation :
 

@@ -6,7 +6,7 @@ Requires=documents.service
 [Service]
 Restart=always
 RestartSec=2
-ExecStart=/usr/bin/socat TCP-LISTEN:3013,bind=127.0.0.1,fork,reuseaddr TCP:10.89.32.10:3006
+ExecStart=/usr/bin/socat TCP-LISTEN:3013,bind=127.0.0.1,fork,reuseaddr TCP:127.0.0.1:3006
 
 [Install]
 WantedBy=multi-user.target

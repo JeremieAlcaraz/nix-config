@@ -350,9 +350,9 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Documents Generator restored from former poppy"
-    runtime: "podman inside dedicated LXC CT with local socat proxy"
-    image: "localhost/documents-generator:lily-patched-be3c8ee"
-    image_followup: "#498 publishes a fixed registry-pinned image to replace the temporary local patch"
+    runtime: "podman inside dedicated LXC CT with host network and local socat proxy"
+    image: "host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2"
+    image_followup: "#498 replaced the temporary local patch with this fixed registry-pinned image"
     resources:
       cores: 1
       memory: "1024MB"
