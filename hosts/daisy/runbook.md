@@ -187,10 +187,13 @@ Inspiration est restauré depuis `poppy` dans un CT dédié.
 - CTID : `122`
 - CT hostname : `zinnia`
 - Tailscale node : `zinnia`
-- Runtime : Podman dans le CT
+- Runtime : Node.js natif sous systemd
+- Source : `inspiration` commit `2e754230ee897ce9c8f65b086f3a40ff47a1df18`
+- Chemin runtime : `/opt/daisy-apps/inspiration/app`
 - Data : `/opt/daisy-apps/inspiration`
 - Restic repo : `rclone:gdrive_capsule:inspiration`
 - Snapshot restauré : `e99e4ced`
+- Podman/Buildah/crun : purgés de `zinnia`
 
 Commandes de validation :
 
@@ -208,10 +211,13 @@ Imagia est restauré depuis `poppy` dans un CT dédié.
 - CTID : `123`
 - CT hostname : `dahlia`
 - Tailscale node : `dahlia`
-- Runtime : Podman dans le CT
+- Runtime : Node.js natif sous systemd
+- Source : `imagia` commit `f1d372b995d274458a4ad5f666816637c0c54769`
+- Chemin runtime : `/opt/daisy-apps/imagia/app`
 - Data : `/opt/daisy-apps/imagia/.local`
 - Restic repo : `rclone:gdrive_capsule:imagia`
 - Snapshot restauré : `9bfb269d`
+- Podman/Buildah/crun : purgés de `dahlia`
 
 Commandes de validation :
 

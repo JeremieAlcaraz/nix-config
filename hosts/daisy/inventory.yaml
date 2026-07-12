@@ -131,8 +131,10 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Visual inspiration and moodboard app restored from former poppy"
-    runtime: "podman inside dedicated LXC CT"
-    image: "host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2"
+    runtime: "native Node.js systemd service inside dedicated LXC CT"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/inspiration.git"
+    source_ref: "2e754230ee897ce9c8f65b086f3a40ff47a1df18"
+    podman: "purged from zinnia by #507"
     resources:
       cores: 1
       memory: "1024MB"
@@ -161,8 +163,10 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Prompt and image library app restored from former poppy"
-    runtime: "podman inside dedicated LXC CT"
-    image: "host.tailnet.example/jeremiealcaraz/imagia:v0.1.9@sha256:553884e29cd9d41f927566a38dc0f5ce59e3d0c96963c4fb2cdff40e9b76750b"
+    runtime: "native Node.js systemd service inside dedicated LXC CT"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/imagia.git"
+    source_ref: "f1d372b995d274458a4ad5f666816637c0c54769"
+    podman: "purged from dahlia by #507"
     resources:
       cores: 1
       memory: "1024MB"

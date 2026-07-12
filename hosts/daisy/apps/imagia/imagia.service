@@ -1,5 +1,5 @@
 [Unit]
-Description=Imagia application container
+Description=Imagia native Node runtime
 After=network-online.target tailscaled.service
 Wants=network-online.target tailscaled.service
 
@@ -7,12 +7,11 @@ Wants=network-online.target tailscaled.service
 Restart=always
 RestartSec=5
 TimeoutStartSec=120
-WorkingDirectory=/opt/daisy-apps/imagia
+WorkingDirectory=/opt/daisy-apps/imagia/app
 EnvironmentFile=/opt/daisy-apps/imagia/.env
-ExecStartPre=-/usr/bin/podman rm -f imagia
+Environment=HOME=/root
 ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts host.tailnet.example >/dev/null && exit 0; sleep 2; done; echo "host.tailnet.example did not resolve via Tailscale DNS" >&2; exit 1'
-ExecStart=/usr/bin/podman run --name imagia --rm --network host --env-file /opt/daisy-apps/imagia/.env -v /opt/daisy-apps/imagia/.local:/app/.local:Z ${IMAGIA_IMAGE}
-ExecStop=/usr/bin/podman stop -t 20 imagia
+ExecStart=/usr/bin/npm exec -- tsx server/prod.ts
 
 [Install]
 WantedBy=multi-user.target

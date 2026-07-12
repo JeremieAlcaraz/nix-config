@@ -1,5 +1,5 @@
 [Unit]
-Description=Inspiration application container
+Description=Inspiration native Node runtime
 After=network-online.target tailscaled.service
 Wants=network-online.target tailscaled.service
 
@@ -7,12 +7,11 @@ Wants=network-online.target tailscaled.service
 Restart=always
 RestartSec=5
 TimeoutStartSec=120
-WorkingDirectory=/opt/daisy-apps/inspiration
+WorkingDirectory=/opt/daisy-apps/inspiration/app
 EnvironmentFile=/opt/daisy-apps/inspiration/.env
-ExecStartPre=-/usr/bin/podman rm -f inspiration-app
+Environment=HOME=/root
 ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts host.tailnet.example >/dev/null && exit 0; sleep 2; done; echo "host.tailnet.example did not resolve via Tailscale DNS" >&2; exit 1'
-ExecStart=/usr/bin/podman run --name inspiration-app --rm --network host --env-file /opt/daisy-apps/inspiration/.env -v /opt/daisy-apps/inspiration/assets:/app/assets:Z -v /opt/daisy-apps/inspiration/.local:/app/.local:Z ${INSPIRATION_IMAGE}
-ExecStop=/usr/bin/podman stop -t 20 inspiration-app
+ExecStart=/usr/bin/npm exec -- tsx server/prod.ts
 
 [Install]
 WantedBy=multi-user.target

@@ -11,18 +11,19 @@ Inspiration is a visual inspiration/moodboard app restored from former `poppy` o
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:inspiration` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
-- Image: `host.tailnet.example/jeremiealcaraz/inspiration:v0.4.12@sha256:d2ca71354258657b60251f39fc3b264a710dc0ac042a76f195a86ff809a0e0e2`
+- Runtime: native Node.js systemd service
+- Source: `inspiration` commit `2e754230ee897ce9c8f65b086f3a40ff47a1df18`
+- Runtime path: `/opt/daisy-apps/inspiration/app`
 - Local app port: `3005`
 
-The CT uses the flower hostname `zinnia`; the application name remains only the Tailscale service name `svc:inspiration`.
+The CT uses the flower hostname `zinnia`; the application name remains only the Tailscale service name `svc:inspiration`. #507 migrated this app from Podman to native Node.js and purged Podman/Buildah/crun from the CT.
 
 ## Data
 
 - Persistent path in CT: `/opt/daisy-apps/inspiration`
-- Container mounts:
-  - `/opt/daisy-apps/inspiration/assets -> /app/assets`
-  - `/opt/daisy-apps/inspiration/.local -> /app/.local`
+- Native runtime symlinks:
+  - `/opt/daisy-apps/inspiration/app/assets -> ../assets`
+  - `/opt/daisy-apps/inspiration/app/.local -> ../.local`
 - Restic repo: `rclone:gdrive_capsule:inspiration`
 - Restored snapshot: `e99e4ced`
 - Restored snapshot date: `2026-07-05T00:52:51Z`

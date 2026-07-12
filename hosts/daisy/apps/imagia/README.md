@@ -11,16 +11,17 @@ Imagia is a visual prompt/image library app restored from former `poppy` onto a 
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:imagia` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
-- Image: `host.tailnet.example/jeremiealcaraz/imagia:v0.1.9@sha256:553884e29cd9d41f927566a38dc0f5ce59e3d0c96963c4fb2cdff40e9b76750b`
+- Runtime: native Node.js systemd service
+- Source: `imagia` commit `f1d372b995d274458a4ad5f666816637c0c54769`
+- Runtime path: `/opt/daisy-apps/imagia/app`
 - Local app port: `3006`
 
-The CT uses the flower hostname `dahlia`; the application name remains only the Tailscale service name `svc:imagia`.
+The CT uses the flower hostname `dahlia`; the application name remains only the Tailscale service name `svc:imagia`. #507 migrated this app from Podman to native Node.js and purged Podman/Buildah/crun from the CT.
 
 ## Data
 
 - Persistent path in CT: `/opt/daisy-apps/imagia/.local`
-- Container mount: `/app/.local`
+- Native runtime symlink: `/opt/daisy-apps/imagia/app/.local -> ../.local`
 - Restic repo: `rclone:gdrive_capsule:imagia`
 - Restored snapshot: `9bfb269d`
 - Restored snapshot date: `2026-07-05T01:09:34Z`
