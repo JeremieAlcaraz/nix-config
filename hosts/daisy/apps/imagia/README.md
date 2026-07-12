@@ -69,6 +69,8 @@ Applied on 2026-07-10:
 From the repo:
 
 ```bash
+just daisy-native-node-deploy imagia dahlia       # dry-run redeploy plan
+just daisy-native-node-deploy imagia dahlia apply # rebuild/redeploy from release.conf
 just daisy-app-check imagia dahlia
 ```
 

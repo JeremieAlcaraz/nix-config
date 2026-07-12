@@ -73,6 +73,8 @@ Applied on 2026-07-09:
 From the repo:
 
 ```bash
+just daisy-native-node-deploy inspiration zinnia       # dry-run redeploy plan
+just daisy-native-node-deploy inspiration zinnia apply # rebuild/redeploy from release.conf
 just daisy-app-check inspiration zinnia
 ```
 

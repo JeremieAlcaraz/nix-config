@@ -1,0 +1,246 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: app-native-node-deploy.sh <app> <ct-host> [dry-run|apply]
+
+Deploy a Daisy native Node app from the source ref declared in
+hosts/daisy/apps/<app>/release.conf.
+
+The helper is intentionally infra-owned:
+- source repo/ref, runtime path, install/build commands, and persistent links are declared in release.conf;
+- CT-local .env files and persistent data are never copied from the repo;
+- app service/check/process-compose files are synced from infra before service restart.
+EOF
+}
+
+APP="${1:-}"
+CT_HOST="${2:-}"
+MODE="${3:-dry-run}"
+
+if [[ -z "${APP}" || -z "${CT_HOST}" ]]; then
+  usage >&2
+  exit 2
+fi
+
+if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
+  echo "Invalid app name: ${APP}. Use lowercase letters, numbers and dashes; start with a letter." >&2
+  exit 2
+fi
+
+case "${MODE}" in
+  dry-run|apply) ;;
+  *) echo "Invalid mode: ${MODE}. Use dry-run or apply." >&2; exit 2 ;;
+esac
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
+RELEASE_CONF="${APP_DIR}/release.conf"
+REMOTE_BASE="/opt/daisy-apps/${APP}"
+
+[[ -d "${APP_DIR}" ]] || { echo "Missing app directory: ${APP_DIR}" >&2; exit 1; }
+[[ -f "${RELEASE_CONF}" ]] || { echo "Missing release config: ${RELEASE_CONF}" >&2; exit 1; }
+
+# shellcheck source=/dev/null
+source "${RELEASE_CONF}"
+
+APP_UPPER="$(printf '%s' "${APP}" | tr '[:lower:]-' '[:upper:]_')"
+repo_var="${APP_UPPER}_SOURCE_REPO"
+ref_var="${APP_UPPER}_SOURCE_REF"
+rollback_var="${APP_UPPER}_IMAGE_ROLLBACK"
+
+SOURCE_REPO="${!repo_var:-${NATIVE_NODE_SOURCE_REPO:-}}"
+SOURCE_REF="${!ref_var:-${NATIVE_NODE_SOURCE_REF:-}}"
+ROLLBACK_IMAGE="${!rollback_var:-}"
+RUNTIME_PATH="${NATIVE_NODE_RUNTIME_PATH:-${REMOTE_BASE}/app}"
+SYSTEM_PACKAGES="${NATIVE_NODE_SYSTEM_PACKAGES:-nodejs npm git ca-certificates build-essential python3}"
+INSTALL_COMMAND="${NATIVE_NODE_INSTALL_COMMAND:-npm ci}"
+BUILD_COMMAND="${NATIVE_NODE_BUILD_COMMAND:-npm run build}"
+PERSISTENT_LINKS="${NATIVE_NODE_PERSISTENT_LINKS:-}"
+SERVICE_UNITS="${NATIVE_NODE_SERVICE_UNITS:-${APP}.service}"
+CHECK_COMMAND="${NATIVE_NODE_CHECK_COMMAND:-${REMOTE_BASE}/check.sh}"
+
+: "${SOURCE_REPO:?Missing ${repo_var} or NATIVE_NODE_SOURCE_REPO in ${RELEASE_CONF}}"
+: "${SOURCE_REF:?Missing ${ref_var} or NATIVE_NODE_SOURCE_REF in ${RELEASE_CONF}}"
+
+cat <<EOF
+Daisy native Node deploy plan
+  app:              ${APP}
+  ct_host:          ${CT_HOST}
+  mode:             ${MODE}
+  source_repo:      ${SOURCE_REPO}
+  source_ref:       ${SOURCE_REF}
+  remote_base:      ${REMOTE_BASE}
+  runtime_path:     ${RUNTIME_PATH}
+  system_packages:  ${SYSTEM_PACKAGES}
+  install_command:  ${INSTALL_COMMAND}
+  build_command:    ${BUILD_COMMAND}
+  persistent_links: ${PERSISTENT_LINKS:-<none>}
+  service_units:    ${SERVICE_UNITS}
+  check_command:    ${CHECK_COMMAND}
+  rollback_image:   ${ROLLBACK_IMAGE:-<none>}
+EOF
+
+if [[ "${MODE}" != "apply" ]]; then
+  cat <<EOF
+
+DRY RUN only. Apply explicitly with:
+  just daisy-native-node-deploy ${APP} ${CT_HOST} apply
+EOF
+  exit 0
+fi
+
+command -v git >/dev/null 2>&1 || { echo "git missing locally" >&2; exit 1; }
+command -v tar >/dev/null 2>&1 || { echo "tar missing locally" >&2; exit 1; }
+command -v scp >/dev/null 2>&1 || { echo "scp missing locally" >&2; exit 1; }
+
+workdir="$(mktemp -d)"
+cleanup() { rm -rf "${workdir}"; }
+trap cleanup EXIT
+
+src_dir="${workdir}/source"
+source_tar="${workdir}/${APP}-source.tgz"
+infra_tar="${workdir}/${APP}-infra.tgz"
+remote_source_tar="/tmp/${APP}-source-${SOURCE_REF}.tgz"
+remote_infra_tar="/tmp/${APP}-infra-${SOURCE_REF}.tgz"
+
+printf '[deploy] cloning %s at %s\n' "${SOURCE_REPO}" "${SOURCE_REF}"
+git clone --quiet "${SOURCE_REPO}" "${src_dir}"
+git -C "${src_dir}" checkout --quiet "${SOURCE_REF}"
+actual_ref="$(git -C "${src_dir}" rev-parse HEAD)"
+if [[ "${actual_ref}" != "${SOURCE_REF}" ]]; then
+  echo "Checked out ${actual_ref}, expected exact ref ${SOURCE_REF}" >&2
+  exit 1
+fi
+
+printf '[deploy] creating source artifact\n'
+COPYFILE_DISABLE=1 tar -C "${src_dir}" \
+  --exclude .git \
+  --exclude node_modules \
+  --exclude dist \
+  --exclude .cache \
+  --exclude .env \
+  --exclude '.env.*' \
+  -czf "${source_tar}" .
+
+printf '[deploy] creating infra app artifact\n'
+COPYFILE_DISABLE=1 tar -C "${APP_DIR}" \
+  --exclude .env \
+  --exclude '.env.*' \
+  -czf "${infra_tar}" .
+
+printf '[deploy] copying artifacts to %s\n' "${CT_HOST}"
+scp -q "${source_tar}" "root@${CT_HOST}:${remote_source_tar}"
+scp -q "${infra_tar}" "root@${CT_HOST}:${remote_infra_tar}"
+
+remote_script="${workdir}/remote.sh"
+cat > "${remote_script}" <<'REMOTE'
+set -euo pipefail
+
+log() { printf '[remote] %s\n' "$*"; }
+
+log "syncing infra files to ${REMOTE_BASE}"
+mkdir -p "${REMOTE_BASE}"
+tar -xzf "${REMOTE_INFRA_TAR}" -C "${REMOTE_BASE}"
+chmod +x "${REMOTE_BASE}/check.sh" 2>/dev/null || true
+
+if [[ -n "${SYSTEM_PACKAGES}" ]]; then
+  log "installing system packages: ${SYSTEM_PACKAGES}"
+  apt-get update >/dev/null
+  # shellcheck disable=SC2086
+  DEBIAN_FRONTEND=noninteractive apt-get install -y ${SYSTEM_PACKAGES} >/tmp/${APP}-native-node-apt.log 2>&1
+fi
+
+staging_path="${REMOTE_BASE}/.deploy-${APP}-$(date +%s)-$$"
+previous_path="${REMOTE_BASE}/.previous-app"
+
+log "preparing staging runtime path ${staging_path}"
+rm -rf "${staging_path}"
+mkdir -p "${staging_path}"
+tar -xzf "${REMOTE_SOURCE_TAR}" -C "${staging_path}"
+
+if [[ -n "${PERSISTENT_LINKS}" ]]; then
+  for link_spec in ${PERSISTENT_LINKS}; do
+    link_name="${link_spec%%:*}"
+    target_name="${link_spec#*:}"
+    if [[ -z "${link_name}" || -z "${target_name}" || ( "${link_name}" == "${target_name}" && "${link_spec}" != *:* ) ]]; then
+      echo "Invalid persistent link spec: ${link_spec}; expected <link>:<target-under-remote-base>" >&2
+      exit 1
+    fi
+    mkdir -p "${REMOTE_BASE}/${target_name}"
+    rm -rf "${staging_path}/${link_name}"
+    ln -s "../${target_name}" "${staging_path}/${link_name}"
+    log "linked ${staging_path}/${link_name} -> ../${target_name}"
+  done
+fi
+
+rollback_running_service() {
+  log "deploy failed; attempting to keep/restart currently installed service units"
+  systemctl daemon-reload || true
+  # shellcheck disable=SC2086
+  systemctl restart ${SERVICE_UNITS} || true
+}
+trap rollback_running_service ERR
+
+log "stopping services before dependency install to reduce memory pressure: ${SERVICE_UNITS}"
+# shellcheck disable=SC2086
+systemctl stop ${SERVICE_UNITS} || true
+
+log "install command: ${INSTALL_COMMAND}"
+(cd "${staging_path}" && bash -lc "${INSTALL_COMMAND}")
+
+if [[ -n "${BUILD_COMMAND}" ]]; then
+  log "build command: ${BUILD_COMMAND}"
+  (cd "${staging_path}" && bash -lc "${BUILD_COMMAND}")
+fi
+
+trap - ERR
+
+log "swapping ${staging_path} into ${RUNTIME_PATH}"
+rm -rf "${previous_path}"
+if [[ -e "${RUNTIME_PATH}" || -L "${RUNTIME_PATH}" ]]; then
+  mv "${RUNTIME_PATH}" "${previous_path}"
+fi
+mv "${staging_path}" "${RUNTIME_PATH}"
+
+log "installing systemd units: ${SERVICE_UNITS}"
+for unit in ${SERVICE_UNITS}; do
+  if [[ ! -f "${REMOTE_BASE}/${unit}" ]]; then
+    echo "Declared unit not found after infra sync: ${REMOTE_BASE}/${unit}" >&2
+    exit 1
+  fi
+  install -m 0644 "${REMOTE_BASE}/${unit}" "/etc/systemd/system/${unit}"
+done
+systemctl daemon-reload
+
+log "restarting services: ${SERVICE_UNITS}"
+# shellcheck disable=SC2086
+systemctl restart ${SERVICE_UNITS}
+sleep 5
+# shellcheck disable=SC2086
+systemctl is-active ${SERVICE_UNITS}
+
+log "running check: ${CHECK_COMMAND}"
+bash -lc "${CHECK_COMMAND}"
+
+rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}"
+log "deploy complete"
+REMOTE
+
+printf '[deploy] applying on remote host\n'
+remote_env=(
+  "APP=$(printf '%q' "${APP}")"
+  "REMOTE_BASE=$(printf '%q' "${REMOTE_BASE}")"
+  "RUNTIME_PATH=$(printf '%q' "${RUNTIME_PATH}")"
+  "SYSTEM_PACKAGES=$(printf '%q' "${SYSTEM_PACKAGES}")"
+  "INSTALL_COMMAND=$(printf '%q' "${INSTALL_COMMAND}")"
+  "BUILD_COMMAND=$(printf '%q' "${BUILD_COMMAND}")"
+  "PERSISTENT_LINKS=$(printf '%q' "${PERSISTENT_LINKS}")"
+  "SERVICE_UNITS=$(printf '%q' "${SERVICE_UNITS}")"
+  "CHECK_COMMAND=$(printf '%q' "${CHECK_COMMAND}")"
+  "REMOTE_SOURCE_TAR=$(printf '%q' "${remote_source_tar}")"
+  "REMOTE_INFRA_TAR=$(printf '%q' "${remote_infra_tar}")"
+)
+remote_cmd="${remote_env[*]} bash -s"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${remote_cmd}" < "${remote_script}"

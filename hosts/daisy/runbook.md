@@ -89,6 +89,15 @@ Appliquer explicitement vers un CT existant :
 just daisy-app-apply <app> <ct-host> apply
 ```
 
+Redéployer une app Node native Daisy depuis son `release.conf` déclaré :
+
+```bash
+just daisy-native-node-deploy <app> <ct-host>
+just daisy-native-node-deploy <app> <ct-host> apply
+```
+
+Le helper lit `hosts/daisy/apps/<app>/release.conf`, clone le repo source au commit exact, préserve `.env` et les chemins persistants du CT, installe les dépendances, build, applique les units systemd, redémarre et exécute `check.sh`. Il couvre notamment `documents/lily`, `inspiration/zinnia` et `imagia/dahlia`.
+
 Préparer une publication Tailscale en dry-run :
 
 ```bash

@@ -38,6 +38,8 @@ Documents Generator is restored from former `poppy` onto a dedicated lightweight
 ## Checks
 
 ```bash
+just daisy-native-node-deploy documents lily       # dry-run redeploy plan
+just daisy-native-node-deploy documents lily apply # rebuild/redeploy from release.conf
 just daisy-app-check documents lily
 just daisy-app-restic-status documents lily
 curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
