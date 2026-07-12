@@ -41,7 +41,7 @@ let
 
   backupWeeklyReport = pkgs.writeShellApplication {
     name = "backup-weekly-report";
-    runtimeInputs = with pkgs; [ coreutils curl jq gnused ];
+    runtimeInputs = with pkgs; [ coreutils curl gawk jq gnused ];
     text = builtins.readFile ./scripts/backup-weekly-report.sh;
   };
 in
