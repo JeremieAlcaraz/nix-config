@@ -407,6 +407,16 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | Content | `azalea` | `content-restic-backup.timer` | `03:50` + jitter | `/opt/daisy-apps/content/backup-source` | `rclone:gdrive_capsule:content` | `azalea` |
 | Documents | `lily` | `documents-restic-backup.timer` | `04:00` + jitter | `/opt/daisy-apps/documents/generated` | `rclone:gdrive_capsule:documents` | `lily` |
 
+Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
+
+Vérifier le collecteur :
+
+```bash
+ssh root@daisy 'systemctl status daisy-backup-status-metrics.timer daisy-backup-status-metrics.service --no-pager'
+ssh root@daisy 'grep -E "^daisy_backup_" /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head -30'
+ssh myosotis 'curl -fsS -G http://127.0.0.1:8428/api/v1/query --data-urlencode "query=daisy_backup_timer_active{host=\"daisy\"}" | jq .data.result'
+```
+
 Vérifier un timer et les snapshots récents :
 
 ```bash

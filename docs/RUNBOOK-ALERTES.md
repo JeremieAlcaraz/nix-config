@@ -658,7 +658,7 @@ Investiguer avec les logs et envisager un remplacement.
 | **Hosts couverts par alertes Grafana** | `dandelion`, `whitelily` |
 | **Backups applicatifs couverts par le rapport hebdo** | CT Daisy : `lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily` |
 | **Mécanisme alertes Grafana** | métriques `node_systemd_*` via Node Exporter |
-| **Mécanisme rapport CT Daisy** | SSH best-effort depuis `myosotis` vers les CTs pour lire `systemctl` |
+| **Mécanisme rapport CT Daisy** | collecteur `daisy-backup-status-metrics.timer` sur `daisy` → Node Exporter textfile → VictoriaMetrics |
 | **Seuil stale** | dernier déclenchement timer > 36h |
 | **Poppy** | hors monitoring tant que le remplacement PBS n'est pas terminé ; voir #486 |
 
@@ -751,14 +751,14 @@ ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-b
 | **Canaux** | email + Telegram |
 | **Host** | `myosotis` |
 
-Le rapport est généré depuis les métriques VictoriaMetrics, l'API Grafana locale, et un contrôle SSH best-effort vers les CT applicatifs Daisy. Il résume :
+Le rapport est généré depuis les métriques VictoriaMetrics et l'API Grafana locale. Les états des CT applicatifs Daisy sont produits par `daisy-backup-status-metrics.timer` sur `daisy`, exposés via le textfile collector Node Exporter, puis lus par `myosotis` dans VictoriaMetrics. Il résume :
 
 - alertes backup firing/actionables ;
 - alertes backup `NoData` actionables, sans compter les états `Normal (NoData)` comme actifs ;
 - services backup historiques en `failed` ;
 - timers backup historiques actifs ;
 - dernier déclenchement connu des timers historiques ;
-- état des timers restic Daisy/CT et dernier `LastTriggerUSec` systemd ;
+- état des timers restic Daisy/CT et âge du dernier déclenchement ;
 - disponibilité Node Exporter des hosts backup historiques ;
 - usage disque root des hosts backup historiques.
 
@@ -775,7 +775,17 @@ Le rapport est généré depuis les métriques VictoriaMetrics, l'API Grafana lo
    ```
 3. Ajouter l'entrée `app|host|timer|service|repo` dans `DAISY_BACKUPS` de `hosts/myosotis/scripts/backup-weekly-report.sh`.
 4. Mettre à jour la table `hosts/daisy/runbook.md` si le backup est nouveau.
-5. Tester le rapport avec `backup-weekly-report --stdout` sur `myosotis` avant déploiement email/Telegram.
+5. Si le backup est un nouveau CT/app, ajouter l'entrée correspondante dans `hosts/daisy/scripts/backup-status-metrics.sh`.
+6. Appliquer le collecteur sur `daisy` :
+   ```bash
+   ssh root@daisy 'cd /etc/nixos && ./hosts/daisy/scripts/install-backup-status-metrics.sh apply'
+   ```
+7. Vérifier les métriques :
+   ```bash
+   ssh root@daisy 'grep -E "^daisy_backup_" /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head'
+   ssh myosotis 'curl -fsS -G http://127.0.0.1:8428/api/v1/query --data-urlencode "query=daisy_backup_timer_active{host=\"daisy\"}" | jq .data.result'
+   ```
+8. Tester le rapport avec `backup-weekly-report --stdout` sur `myosotis` avant déploiement email/Telegram.
 
 ### Lancer un test sans envoyer
 

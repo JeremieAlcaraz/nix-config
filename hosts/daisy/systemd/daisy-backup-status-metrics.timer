@@ -1,0 +1,12 @@
+[Unit]
+Description=Refresh Daisy app backup status metrics
+
+[Timer]
+OnBootSec=2m
+OnUnitActiveSec=5m
+RandomizedDelaySec=30s
+Persistent=true
+Unit=daisy-backup-status-metrics.service
+
+[Install]
+WantedBy=timers.target

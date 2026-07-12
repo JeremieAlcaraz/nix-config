@@ -12,27 +12,12 @@ TELEGRAM_TOKEN_FILE="${TELEGRAM_TOKEN_FILE:-/run/secrets/telegram/bot_token}"
 TELEGRAM_CHAT_ID_FILE="${TELEGRAM_CHAT_ID_FILE:-/run/secrets/telegram/chat_id}"
 GRAFANA_PASSWORD_FILE="${GRAFANA_PASSWORD_FILE:-/run/secrets/grafana_admin_password}"
 
-# Source de vérité locale du rapport. Les alertes Grafana utilisent les métriques
-# VictoriaMetrics ; les CT Daisy ne les exposent pas encore tous, donc le rapport
-# les vérifie aussi par SSH best-effort pour éviter de les rendre invisibles.
+# Source de vérité locale des backups historiques exposés par Node Exporter.
+# Les backups applicatifs Daisy sont désormais exposés par le collecteur textfile
+# `daisy-backup-status-metrics` sur Daisy, puis scrapés par VictoriaMetrics.
 NODE_BACKUP_HOSTS_REGEX="dandelion|whitelily"
 NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"
 NODE_BACKUP_SERVICES_REGEX="gitea-backup.service|n8n-backup.service|backup-n8n-data.service"
-
-# Format: app|host|timer|service|repo
-DAISY_BACKUPS=$(cat <<'EOF'
-garage|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage
-memos|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos
-inspiration|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration
-imagia|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia
-brand|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand
-dashboard|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard
-twenty|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty
-oss|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss
-content|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content
-documents|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents
-EOF
-)
 
 usage() {
   cat <<'EOF'
@@ -78,30 +63,6 @@ ok_icon() {
     0|0.*|failed|inactive) printf '❌' ;;
     *) printf '❔' ;;
   esac
-}
-
-ssh_systemd_timer_status() {
-  local host="$1"
-  local timer="$2"
-  timeout 12 ssh \
-    -o BatchMode=yes \
-    -o ConnectTimeout=5 \
-    -o StrictHostKeyChecking=accept-new \
-    "root@${host}" \
-    "active=0; systemctl is-active --quiet '${timer}' && active=1; last=\$(systemctl show -p LastTriggerUSec --value '${timer}' 2>/dev/null || true); printf '%s\t%s\n' \"\$active\" \"\${last:-n/a}\"" \
-    2>/dev/null || true
-}
-
-ssh_systemd_service_failed() {
-  local host="$1"
-  local service="$2"
-  timeout 12 ssh \
-    -o BatchMode=yes \
-    -o ConnectTimeout=5 \
-    -o StrictHostKeyChecking=accept-new \
-    "root@${host}" \
-    "systemctl is-failed --quiet '${service}' && echo 1 || echo 0" \
-    2>/dev/null || true
 }
 
 REPORT_FILE="$(mktemp)"
@@ -196,26 +157,56 @@ timer_last_json="$(query_vm "${timer_last_query}")"
   echo
 } >> "${REPORT_FILE}"
 
-# Backups Daisy/CT : vérification directe SSH best-effort pour couvrir les CTs
-# qui ne sont pas encore dans VictoriaMetrics.
+# Backups Daisy/CT : métriques collectées localement sur Daisy via Node Exporter
+# textfile, puis lues depuis VictoriaMetrics.
+daisy_active_json="$(query_vm 'daisy_backup_timer_active{host="daisy"}')"
+daisy_failed_json="$(query_vm 'daisy_backup_service_failed{host="daisy"}')"
+daisy_check_json="$(query_vm 'daisy_backup_check_success{host="daisy"}')"
+daisy_age_json="$(query_vm 'time() - daisy_backup_timer_last_trigger_seconds{host="daisy"}')"
+
 {
   echo "Backups applicatifs Daisy / CT"
-  while IFS='|' read -r app host timer service repo; do
-    [[ -n "${app}" ]] || continue
-    status_line="$(ssh_systemd_timer_status "${host}" "${timer}")"
-    service_failed="$(ssh_systemd_service_failed "${host}" "${service}")"
-    if [[ -z "${status_line}" ]]; then
-      printf -- '- ⚠️ %s / %s : vérification SSH indisponible — timer=%s repo=%s\n' "${app}" "${host}" "${timer}" "${repo}"
-      continue
-    fi
-    IFS=$'\t' read -r active last_trigger <<<"${status_line}"
-    failed_suffix=""
-    if [[ "${service_failed}" == "1" ]]; then
-      failed_suffix=" service=${service} failed=1"
-    fi
-    printf -- '- %s %s / %s : timer=%s active=%s last_trigger=%s repo=%s%s\n' \
-      "$(ok_icon "${active}")" "${app}" "${host}" "${timer}" "${active}" "${last_trigger:-n/a}" "${repo}" "${failed_suffix}"
-  done <<<"${DAISY_BACKUPS}"
+  if [[ "$(jq '.data.result | length' <<<"${daisy_active_json}")" == "0" ]]; then
+    echo "- ⚠️ métriques Daisy indisponibles — vérifier daisy-backup-status-metrics.timer sur daisy"
+  else
+    jq -n -r \
+      --argjson active "$(jq '.data.result' <<<"${daisy_active_json}")" \
+      --argjson failed "$(jq '.data.result' <<<"${daisy_failed_json}")" \
+      --argjson check "$(jq '.data.result' <<<"${daisy_check_json}")" \
+      --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" '
+        def key: .metric.app + "|" + .metric.ct_host;
+        def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
+        (map_values($failed)) as $failed_map |
+        (map_values($check)) as $check_map |
+        (map_values($age)) as $age_map |
+        $active[] |
+        (key) as $k |
+        [
+          .metric.app,
+          .metric.ct_host,
+          .metric.timer,
+          .metric.service,
+          .metric.repo,
+          .value[1],
+          ($failed_map[$k] // "n/a"),
+          ($check_map[$k] // "n/a"),
+          ($age_map[$k] // "n/a")
+        ] | @tsv
+      ' | sort | while IFS=$'\t' read -r app ct_host timer service repo active failed check age; do
+        icon="$(ok_icon "${active}")"
+        if [[ "${check}" != "1" && "${check}" != "1.0" ]]; then
+          icon="⚠️"
+        elif [[ "${failed}" == "1" || "${failed}" == "1.0" ]]; then
+          icon="❌"
+        fi
+        failed_suffix=""
+        if [[ "${failed}" == "1" || "${failed}" == "1.0" ]]; then
+          failed_suffix=" service=${service} failed=${failed}"
+        fi
+        printf -- '- %s %s / %s : timer=%s active=%s last_trigger=il y a %s repo=%s check_success=%s%s\n' \
+          "${icon}" "${app}" "${ct_host}" "${timer}" "${active}" "$(human_age "${age}")" "${repo}" "${check}" "${failed_suffix}"
+      done
+  fi
   echo
 } >> "${REPORT_FILE}"
 

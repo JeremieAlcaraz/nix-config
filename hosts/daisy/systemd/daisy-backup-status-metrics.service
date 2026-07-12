@@ -1,0 +1,8 @@
+[Unit]
+Description=Expose Daisy app backup status metrics for Node Exporter
+Wants=prometheus-node-exporter.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/daisy-backup-status-metrics
