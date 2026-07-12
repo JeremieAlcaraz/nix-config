@@ -1,5 +1,5 @@
 [Unit]
-Description=Documents Generator container
+Description=Documents Generator native Node runtime
 After=network-online.target tailscaled.service
 Wants=network-online.target
 
@@ -7,11 +7,11 @@ Wants=network-online.target
 Restart=always
 RestartSec=5
 TimeoutStartSec=120
-WorkingDirectory=/opt/daisy-apps/documents
+WorkingDirectory=/opt/daisy-apps/documents/app
 EnvironmentFile=/opt/daisy-apps/documents/.env
-ExecStartPre=-/usr/bin/podman rm -f documents
-ExecStart=/usr/bin/podman run --name documents --rm --network host --env-file /opt/daisy-apps/documents/.env -v /opt/daisy-apps/documents/generated:/data/generated:Z ${DOCUMENTS_IMAGE}
-ExecStop=/usr/bin/podman stop -t 20 documents
+Environment=HOME=/root
+Environment=PLAYWRIGHT_BROWSERS_PATH=/opt/daisy-apps/documents/ms-playwright
+ExecStart=/usr/bin/npm run start
 
 [Install]
 WantedBy=multi-user.target

@@ -1,5 +1,5 @@
 [Unit]
-Description=Documents local proxy to container static IP
+Description=Documents local proxy to native Node service
 After=documents.service
 Requires=documents.service
 

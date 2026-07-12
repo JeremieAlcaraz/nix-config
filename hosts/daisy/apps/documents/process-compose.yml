@@ -1,6 +1,6 @@
 version: "0.5"
 
-# Documents runs as systemd-managed Podman+socat services in the CT.
+# Documents runs as a systemd-managed native Node service in the CT.
 processes:
   documents:
     command: "systemctl restart documents.service documents-proxy.service"
