@@ -41,7 +41,7 @@ let
 
   backupWeeklyReport = pkgs.writeShellApplication {
     name = "backup-weekly-report";
-    runtimeInputs = with pkgs; [ coreutils curl jq gnused ];
+    runtimeInputs = with pkgs; [ coreutils curl jq gnused openssh ];
     text = builtins.readFile ./scripts/backup-weekly-report.sh;
   };
 in
@@ -636,7 +636,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|imagia-restic-backup.service|memos-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host=~"dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -685,7 +685,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|brand-restic-backup.timer|oss-restic-backup.timer|memos-restic-backup.timer|inspiration-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host=~"dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -734,7 +734,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|brand-restic-backup.timer|oss-restic-backup.timer|memos-restic-backup.timer|inspiration-restic-backup.timer|restic-prune.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -784,7 +784,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''(absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="garage-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="twenty-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="imagia-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="memos-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="brand-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="oss-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="inspiration-restic-backup.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="restic-prune.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1) or (absent(node_systemd_unit_state{host="poppy",name="restic-snapshots-metrics.timer",state="active"}) and on(host) up{job="node",host="poppy"} == 1)'';
+                  expr = ''(absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1)'';
                   instant = true;
                   refId = "A";
                 };

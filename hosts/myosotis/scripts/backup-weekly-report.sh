@@ -12,6 +12,28 @@ TELEGRAM_TOKEN_FILE="${TELEGRAM_TOKEN_FILE:-/run/secrets/telegram/bot_token}"
 TELEGRAM_CHAT_ID_FILE="${TELEGRAM_CHAT_ID_FILE:-/run/secrets/telegram/chat_id}"
 GRAFANA_PASSWORD_FILE="${GRAFANA_PASSWORD_FILE:-/run/secrets/grafana_admin_password}"
 
+# Source de vérité locale du rapport. Les alertes Grafana utilisent les métriques
+# VictoriaMetrics ; les CT Daisy ne les exposent pas encore tous, donc le rapport
+# les vérifie aussi par SSH best-effort pour éviter de les rendre invisibles.
+NODE_BACKUP_HOSTS_REGEX="dandelion|whitelily"
+NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"
+NODE_BACKUP_SERVICES_REGEX="gitea-backup.service|n8n-backup.service|backup-n8n-data.service"
+
+# Format: app|host|timer|service|repo
+DAISY_BACKUPS=$(cat <<'EOF'
+garage|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage
+memos|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos
+inspiration|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration
+imagia|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia
+brand|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand
+dashboard|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard
+twenty|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty
+oss|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss
+content|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content
+documents|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents
+EOF
+)
+
 usage() {
   cat <<'EOF'
 Usage: backup-weekly-report [--send|--stdout]
@@ -52,10 +74,34 @@ human_age() {
 
 ok_icon() {
   case "$1" in
-    1|1.*) printf '✅' ;;
-    0|0.*) printf '❌' ;;
+    1|1.*|active) printf '✅' ;;
+    0|0.*|failed|inactive) printf '❌' ;;
     *) printf '❔' ;;
   esac
+}
+
+ssh_systemd_timer_status() {
+  local host="$1"
+  local timer="$2"
+  timeout 12 ssh \
+    -o BatchMode=yes \
+    -o ConnectTimeout=5 \
+    -o StrictHostKeyChecking=accept-new \
+    "root@${host}" \
+    "active=0; systemctl is-active --quiet '${timer}' && active=1; last=\$(systemctl show -p LastTriggerUSec --value '${timer}' 2>/dev/null || true); printf '%s\t%s\n' \"\$active\" \"\${last:-n/a}\"" \
+    2>/dev/null || true
+}
+
+ssh_systemd_service_failed() {
+  local host="$1"
+  local service="$2"
+  timeout 12 ssh \
+    -o BatchMode=yes \
+    -o ConnectTimeout=5 \
+    -o StrictHostKeyChecking=accept-new \
+    "root@${host}" \
+    "systemctl is-failed --quiet '${service}' && echo 1 || echo 0" \
+    2>/dev/null || true
 }
 
 REPORT_FILE="$(mktemp)"
@@ -71,51 +117,63 @@ week="$(date '+%G-W%V')"
   echo
 } > "${REPORT_FILE}"
 
-# Résumé des alertes backup Grafana actuellement actives.
+# Résumé des alertes backup Grafana actuellement actives. Grafana peut renvoyer
+# des états libellés "Normal (NoData)" : ils ne sont plus comptés comme alertes
+# actives, et seuls les NoData non-Normal restent listés comme actionables.
 backup_alerts_json="[]"
 if [[ -r "${GRAFANA_PASSWORD_FILE}" ]]; then
   grafana_password="$(<"${GRAFANA_PASSWORD_FILE}")"
   backup_alerts_json="$(curl -fsS -u "admin:${grafana_password}" \
     "${GRAFANA_URL}/api/prometheus/grafana/api/v1/alerts" \
-    | jq '[.data.alerts[]? | select(.labels.area == "backup" and .state != "Normal") | {alertname:.labels.alertname, state, host:.labels.host, name:.labels.name}]')"
+    | jq '[.data.alerts[]? | select(.labels.area == "backup") | {alertname:.labels.alertname, state, host:.labels.host, name:.labels.name, repo:.labels.repo}]')"
 fi
-backup_alerts_count="$(jq 'length' <<<"${backup_alerts_json}")"
+backup_firing_count="$(jq '[.[] | select((.state | startswith("Normal")) | not)] | length' <<<"${backup_alerts_json}")"
+backup_nodata_count="$(jq '[.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not))] | length' <<<"${backup_alerts_json}")"
 
 {
   echo "Résumé"
-  echo "- Alertes backup actives : ${backup_alerts_count}"
+  echo "- Alertes backup firing/actionables : ${backup_firing_count}"
+  echo "- Alertes backup en NoData non comptées comme actives : ${backup_nodata_count}"
   echo
 } >> "${REPORT_FILE}"
 
-if (( backup_alerts_count > 0 )); then
+if (( backup_firing_count > 0 )); then
   {
     echo "Alertes backup actives"
-    jq -r '.[] | "- [\(.state)] \(.alertname) — host=\(.host // "n/a") unit=\(.name // "n/a")"' <<<"${backup_alerts_json}"
+    jq -r '.[] | select((.state | startswith("Normal")) | not) | "- [\(.state)] \(.alertname) — host=\(.host // "n/a") unit=\(.name // "n/a") repo=\(.repo // "n/a")"' <<<"${backup_alerts_json}"
     echo
   } >> "${REPORT_FILE}"
 fi
 
-# Services backup/prune failed.
-failed_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service|garage-restic-backup.service|twenty-restic-backup.service|imagia-restic-backup.service|memos-restic-backup.service|restic-prune.service|restic-snapshots-metrics.service",state="failed"}'
+if (( backup_nodata_count > 0 )); then
+  {
+    echo "Alertes backup NoData à examiner"
+    jq -r '.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not)) | "- [\(.state)] \(.alertname) — host=\(.host // "n/a") unit=\(.name // "n/a") repo=\(.repo // "n/a")"' <<<"${backup_alerts_json}"
+    echo
+  } >> "${REPORT_FILE}"
+fi
+
+# Services backup historiques exposés par Node Exporter.
+failed_query="node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_SERVICES_REGEX}\",state=\"failed\"}"
 failed_json="$(query_vm "${failed_query}")"
 failed_count="$(jq '[.data.result[]? | select(.value[1] | tonumber > 0.5)] | length' <<<"${failed_json}")"
 
 {
-  echo "Services backup/prune failed"
+  echo "Services backup historiques en failed"
   if [[ "${failed_count}" == "0" ]]; then
-    echo "- ✅ Aucun service backup/prune en failed"
+    echo "- ✅ Aucun service backup historique en failed"
   else
     jq -r '.data.result[]? | select(.value[1] | tonumber > 0.5) | "- ❌ \(.metric.host) / \(.metric.name)"' <<<"${failed_json}"
   fi
   echo
 } >> "${REPORT_FILE}"
 
-# Timers actifs.
-timer_active_query='node_systemd_unit_state{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|brand-restic-backup.timer|oss-restic-backup.timer|memos-restic-backup.timer|inspiration-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer",state="active"}'
+# Timers historiques exposés par Node Exporter.
+timer_active_query="node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\",state=\"active\"}"
 timer_active_json="$(query_vm "${timer_active_query}")"
 
 {
-  echo "Timers backup/prune"
+  echo "Timers backup historiques"
   jq -r '.data.result[]? | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${timer_active_json}" \
     | sort \
     | while IFS=$'\t' read -r host name value; do
@@ -124,12 +182,12 @@ timer_active_json="$(query_vm "${timer_active_query}")"
   echo
 } >> "${REPORT_FILE}"
 
-# Dernier déclenchement des timers.
-timer_last_query='time() - node_systemd_timer_last_trigger_seconds{host=~"poppy|dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer|garage-restic-backup.timer|twenty-restic-backup.timer|imagia-restic-backup.timer|brand-restic-backup.timer|oss-restic-backup.timer|memos-restic-backup.timer|inspiration-restic-backup.timer|restic-prune.timer|restic-snapshots-metrics.timer"}'
+# Dernier déclenchement des timers historiques.
+timer_last_query="time() - node_systemd_timer_last_trigger_seconds{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\"}"
 timer_last_json="$(query_vm "${timer_last_query}")"
 
 {
-  echo "Dernier déclenchement connu"
+  echo "Dernier déclenchement connu — backups historiques"
   jq -r '.data.result[]? | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${timer_last_json}" \
     | sort \
     | while IFS=$'\t' read -r host name age; do
@@ -138,30 +196,64 @@ timer_last_json="$(query_vm "${timer_last_query}")"
   echo
 } >> "${REPORT_FILE}"
 
-# Santé des repos Restic Poppy, y compris les repos de migration inspiration et imagia.
-restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
-restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
+# Backups Daisy/CT : vérification directe SSH best-effort pour couvrir les CTs
+# qui ne sont pas encore dans VictoriaMetrics.
 {
-  echo "Snapshots Restic Poppy"
-  jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_count_json}" \
-    | sort \
-    | while IFS=$'\t' read -r repo count; do
-        printf -- '- %s : %s snapshots\n' "${repo}" "${count}"
-      done
-  echo
-  echo "Collecte snapshots Restic Poppy"
-  jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_success_json}" \
-    | sort \
-    | while IFS=$'\t' read -r repo value; do
-        printf -- '- %s %s scrape_success=%s\n' "$(ok_icon "${value}")" "${repo}" "${value}"
-      done
+  echo "Backups applicatifs Daisy / CT"
+  while IFS='|' read -r app host timer service repo; do
+    [[ -n "${app}" ]] || continue
+    status_line="$(ssh_systemd_timer_status "${host}" "${timer}")"
+    service_failed="$(ssh_systemd_service_failed "${host}" "${service}")"
+    if [[ -z "${status_line}" ]]; then
+      printf -- '- ⚠️ %s / %s : vérification SSH indisponible — timer=%s repo=%s\n' "${app}" "${host}" "${timer}" "${repo}"
+      continue
+    fi
+    IFS=$'\t' read -r active last_trigger <<<"${status_line}"
+    failed_suffix=""
+    if [[ "${service_failed}" == "1" ]]; then
+      failed_suffix=" service=${service} failed=1"
+    fi
+    printf -- '- %s %s / %s : timer=%s active=%s last_trigger=%s repo=%s%s\n' \
+      "$(ok_icon "${active}")" "${app}" "${host}" "${timer}" "${active}" "${last_trigger:-n/a}" "${repo}" "${failed_suffix}"
+  done <<<"${DAISY_BACKUPS}"
   echo
 } >> "${REPORT_FILE}"
 
-# Disponibilité des hosts backup.
-up_json="$(query_vm 'up{job="node",host=~"poppy|dandelion|whitelily"}')"
+# Poppy a été retiré des cibles monitorées pendant le remplacement PBS. Ne pas
+# afficher de sections Restic vides/noisy tant qu'il n'est pas re-déclaré.
+poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
+poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
+if (( poppy_up_count > 0 )); then
+  restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
+  restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
+  {
+    echo "Snapshots Restic Poppy"
+    jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_count_json}" \
+      | sort \
+      | while IFS=$'\t' read -r repo count; do
+          printf -- '- %s : %s snapshots\n' "${repo}" "${count}"
+        done
+    echo
+    echo "Collecte snapshots Restic Poppy"
+    jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_success_json}" \
+      | sort \
+      | while IFS=$'\t' read -r repo value; do
+          printf -- '- %s %s scrape_success=%s\n' "$(ok_icon "${value}")" "${repo}" "${value}"
+        done
+    echo
+  } >> "${REPORT_FILE}"
+else
+  {
+    echo "Snapshots Restic Poppy"
+    echo "- ℹ️ Poppy est hors monitoring Node Exporter ; les anciens checks Restic Poppy sont suspendus dans ce rapport. Voir issue #486 pour la réactivation."
+    echo
+  } >> "${REPORT_FILE}"
+fi
+
+# Disponibilité des hosts backup historiques.
+up_json="$(query_vm "up{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\"}")"
 {
-  echo "Disponibilité monitoring"
+  echo "Disponibilité monitoring — hosts backup historiques"
   jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${up_json}" \
     | sort \
     | while IFS=$'\t' read -r host value; do
@@ -170,10 +262,10 @@ up_json="$(query_vm 'up{job="node",host=~"poppy|dandelion|whitelily"}')"
   echo
 } >> "${REPORT_FILE}"
 
-# Disque root pour les hosts backup.
-disk_json="$(query_vm '100 - (node_filesystem_avail_bytes{job="node",host=~"poppy|dandelion|whitelily",mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{job="node",host=~"poppy|dandelion|whitelily",mountpoint="/",fstype!~"tmpfs|overlay"}) * 100')"
+# Disque root pour les hosts backup historiques.
+disk_json="$(query_vm "100 - (node_filesystem_avail_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}) * 100")"
 {
-  echo "Disque root"
+  echo "Disque root — hosts backup historiques"
   jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${disk_json}" \
     | sort \
     | while IFS=$'\t' read -r host value; do

@@ -655,11 +655,12 @@ Investiguer avec les logs et envisager un remplacement.
 | | |
 |---|---|
 | **Severite** | critical (email + Telegram) |
-| **Hosts couverts** | `poppy`, `dandelion`, `whitelily` |
-| **Mécanisme** | métriques `node_systemd_*` + `restic_snapshots_count` via Node Exporter |
+| **Hosts couverts par alertes Grafana** | `dandelion`, `whitelily` |
+| **Backups applicatifs couverts par le rapport hebdo** | CT Daisy : `lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily` |
+| **Mécanisme alertes Grafana** | métriques `node_systemd_*` via Node Exporter |
+| **Mécanisme rapport CT Daisy** | SSH best-effort depuis `myosotis` vers les CTs pour lire `systemctl` |
 | **Seuil stale** | dernier déclenchement timer > 36h |
-| **Seuil Restic** | plus de 8 snapshots sur un repo Poppy, collecte snapshots en échec pendant 15 minutes, ou dernier run collecteur > 36h |
-| **Repos Poppy surveillés** | `garage`, `twenty`, `imagia`, `memos`, `inspiration` |
+| **Poppy** | hors monitoring tant que le remplacement PBS n'est pas terminé ; voir #486 |
 
 Les alertes de métriques manquantes sont corrélées avec `up{job="node"}` quand
 c'est possible : si le host est injoignable, traiter d'abord l'alerte `Host
@@ -703,13 +704,17 @@ ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-page
 ssh whitelily 'journalctl -u n8n-backup.service -n 120 --no-pager'
 ssh whitelily 'journalctl -u backup-n8n-data.service -n 120 --no-pager'
 
-# poppy / Restic apps
-ssh poppy 'systemctl status restic-prune.timer restic-prune.service --no-pager'
-ssh poppy 'systemctl status restic-snapshots-metrics.timer restic-snapshots-metrics.service --no-pager'
-ssh poppy 'journalctl -u restic-prune.service -n 120 --no-pager'
-ssh poppy 'journalctl -u restic-snapshots-metrics.service -n 120 --no-pager'
-ssh poppy 'systemctl list-units --failed --no-pager | grep -E "backup|restic" || true'
-ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count || true'
+# Daisy / CT applicatifs
+ssh root@lotus 'systemctl status garage-restic-backup.timer garage-restic-backup.service --no-pager'
+ssh root@violet 'systemctl status memos-restic-backup.timer memos-restic-backup.service --no-pager'
+ssh root@zinnia 'systemctl status inspiration-restic-backup.timer inspiration-restic-backup.service --no-pager'
+ssh root@dahlia 'systemctl status imagia-restic-backup.timer imagia-restic-backup.service --no-pager'
+ssh root@peony 'systemctl status brand-restic-backup.timer brand-restic-backup.service --no-pager'
+ssh root@freesia 'systemctl status dashboard-restic-backup.timer dashboard-restic-backup.service --no-pager'
+ssh root@gardenia 'systemctl status twenty-restic-backup.timer twenty-restic-backup.service --no-pager'
+ssh root@cosmos 'systemctl status oss-restic-backup.timer oss-restic-backup.service --no-pager'
+ssh root@azalea 'systemctl status content-restic-backup.timer content-restic-backup.service --no-pager'
+ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-backup.service --no-pager'
 ```
 
 ### Causes frequentes
@@ -746,14 +751,31 @@ ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep restic_snapshots_count
 | **Canaux** | email + Telegram |
 | **Host** | `myosotis` |
 
-Le rapport est généré depuis les métriques VictoriaMetrics et l'API Grafana locales. Il résume :
+Le rapport est généré depuis les métriques VictoriaMetrics, l'API Grafana locale, et un contrôle SSH best-effort vers les CT applicatifs Daisy. Il résume :
 
-- alertes backup actives ;
-- services backup/prune en `failed` ;
-- timers backup/prune actifs ;
-- dernier déclenchement connu des timers ;
-- disponibilité Node Exporter des hosts backup ;
-- usage disque root des hosts backup.
+- alertes backup firing/actionables ;
+- alertes backup `NoData` actionables, sans compter les états `Normal (NoData)` comme actifs ;
+- services backup historiques en `failed` ;
+- timers backup historiques actifs ;
+- dernier déclenchement connu des timers historiques ;
+- état des timers restic Daisy/CT et dernier `LastTriggerUSec` systemd ;
+- disponibilité Node Exporter des hosts backup historiques ;
+- usage disque root des hosts backup historiques.
+
+### Ajouter un backup applicatif Daisy au rapport
+
+1. Créer/installer le timer dans le CT avec le helper Daisy, par exemple :
+   ```bash
+   just daisy-app-restic-install <app> <ct-host> <source> rclone:gdrive_capsule:<repo> '<schedule>' apply
+   ```
+2. Vérifier manuellement :
+   ```bash
+   just daisy-app-restic-status <app> <ct-host>
+   ssh root@<ct-host> 'systemctl status <app>-restic-backup.timer <app>-restic-backup.service --no-pager'
+   ```
+3. Ajouter l'entrée `app|host|timer|service|repo` dans `DAISY_BACKUPS` de `hosts/myosotis/scripts/backup-weekly-report.sh`.
+4. Mettre à jour la table `hosts/daisy/runbook.md` si le backup est nouveau.
+5. Tester le rapport avec `backup-weekly-report --stdout` sur `myosotis` avant déploiement email/Telegram.
 
 ### Lancer un test sans envoyer
 
