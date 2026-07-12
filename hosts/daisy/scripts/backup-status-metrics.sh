@@ -5,18 +5,21 @@ TEXTFILE_DIR="${TEXTFILE_DIR:-/var/lib/prometheus/node-exporter}"
 METRICS_FILE="${METRICS_FILE:-${TEXTFILE_DIR}/daisy_backup_status.prom}"
 LOG_FILE="${LOG_FILE:-/var/log/daisy-backup-status-metrics.log}"
 
-# Format: app|ctid|ct_host|timer|service|repo
+# Format: app|ctid|ct_host|timer|service|repo|expected_state
+# expected_state:
+# - active: backup timer is expected to be active and inspectable.
+# - paused: app/CT is intentionally stopped; report as paused, not as incident.
 BACKUPS=$(cat <<'EOF'
-garage|120|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage
-memos|121|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos
-inspiration|122|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration
-imagia|123|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia
-brand|124|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand
-dashboard|125|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard
-twenty|126|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty
-oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss
-content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content
-documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents
+garage|120|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage|active
+memos|121|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos|active
+inspiration|122|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration|active
+imagia|123|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia|active
+brand|124|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand|active
+dashboard|125|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard|active
+twenty|126|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty|paused
+oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss|active
+content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content|active
+documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents|active
 EOF
 )
 
@@ -53,21 +56,37 @@ trap 'rm -f "${tmp}"' EXIT
   echo '# TYPE daisy_backup_timer_last_trigger_seconds gauge'
   echo '# HELP daisy_backup_check_success Whether the Daisy host collector could inspect the backup units in the LXC container.'
   echo '# TYPE daisy_backup_check_success gauge'
+  echo '# HELP daisy_backup_paused Whether the Daisy app backup is intentionally paused.'
+  echo '# TYPE daisy_backup_paused gauge'
+  echo '# HELP daisy_backup_expected_active Whether the Daisy app backup timer is expected to be active.'
+  echo '# TYPE daisy_backup_expected_active gauge'
   echo '# HELP daisy_backup_status_collector_last_run_seconds Unix timestamp of the last Daisy backup status collector run.'
   echo '# TYPE daisy_backup_status_collector_last_run_seconds gauge'
 
-  while IFS='|' read -r app ctid ct_host timer service repo; do
+  while IFS='|' read -r app ctid ct_host timer service repo expected_state; do
     [[ -n "${app}" ]] || continue
-    labels="app=\"$(label_escape "${app}")\",ctid=\"$(label_escape "${ctid}")\",ct_host=\"$(label_escape "${ct_host}")\",timer=\"$(label_escape "${timer}")\",service=\"$(label_escape "${service}")\",repo=\"$(label_escape "${repo}")\""
+    expected_state="${expected_state:-active}"
+    labels="app=\"$(label_escape "${app}")\",ctid=\"$(label_escape "${ctid}")\",ct_host=\"$(label_escape "${ct_host}")\",timer=\"$(label_escape "${timer}")\",service=\"$(label_escape "${service}")\",repo=\"$(label_escape "${repo}")\",expected_state=\"$(label_escape "${expected_state}")\""
 
     check_success=1
     timer_active=0
     service_failed=0
     last_trigger_seconds=0
+    paused=0
+    expected_active=1
+
+    if [[ "${expected_state}" == "paused" ]]; then
+      paused=1
+      expected_active=0
+    fi
 
     if ! timeout 10 lxc-info -n "${ctid}" -sH 2>/dev/null | grep -qx 'RUNNING'; then
-      check_success=0
-      log "WARN ctid=${ctid} app=${app} is not running or lxc-info failed"
+      if [[ "${expected_state}" == "paused" ]]; then
+        log "INFO ctid=${ctid} app=${app} is intentionally paused"
+      else
+        check_success=0
+        log "WARN ctid=${ctid} app=${app} is not running or lxc-info failed"
+      fi
     else
       if lxc_systemctl_quiet "${ctid}" is-active --quiet "${timer}"; then
         timer_active=1
@@ -89,6 +108,8 @@ trap 'rm -f "${tmp}"' EXIT
     printf 'daisy_backup_service_failed{%s} %s\n' "${labels}" "${service_failed}"
     printf 'daisy_backup_timer_last_trigger_seconds{%s} %s\n' "${labels}" "${last_trigger_seconds}"
     printf 'daisy_backup_check_success{%s} %s\n' "${labels}" "${check_success}"
+    printf 'daisy_backup_paused{%s} %s\n' "${labels}" "${paused}"
+    printf 'daisy_backup_expected_active{%s} %s\n' "${labels}" "${expected_active}"
   done <<<"${BACKUPS}"
 
   printf 'daisy_backup_status_collector_last_run_seconds %s\n' "$(date +%s)"

@@ -765,6 +765,7 @@ Il résume :
 - services backup historiques en `failed` ;
 - timers backup historiques actifs ;
 - état des timers restic Daisy/CT et âge du dernier déclenchement ;
+- backups Daisy volontairement en pause, affichés comme conformes et non comme incidents ;
 - notes opérationnelles, dont Poppy hors monitoring tant que #486 n'est pas traité.
 
 ### Ajouter un backup applicatif Daisy au rapport
@@ -778,19 +779,20 @@ Il résume :
    just daisy-app-restic-status <app> <ct-host>
    ssh root@<ct-host> 'systemctl status <app>-restic-backup.timer <app>-restic-backup.service --no-pager'
    ```
-3. Ajouter l'entrée `app|host|timer|service|repo` dans `DAISY_BACKUPS` de `hosts/myosotis/scripts/backup-weekly-report.sh`.
-4. Mettre à jour la table `hosts/daisy/runbook.md` si le backup est nouveau.
-5. Si le backup est un nouveau CT/app, ajouter l'entrée correspondante dans `hosts/daisy/scripts/backup-status-metrics.sh`.
-6. Appliquer le collecteur sur `daisy` :
+3. Mettre à jour la table `hosts/daisy/runbook.md` si le backup est nouveau.
+4. Ajouter l'entrée correspondante dans `hosts/daisy/scripts/backup-status-metrics.sh` au format `app|ctid|ct_host|timer|service|repo|expected_state`.
+   - utiliser `active` quand le timer doit être actif ;
+   - utiliser `paused` quand l'app/CT est volontairement arrêté et ne doit pas déclencher d'alerte.
+5. Appliquer le collecteur sur `daisy` :
    ```bash
    ssh root@daisy 'cd /etc/nixos && ./hosts/daisy/scripts/install-backup-status-metrics.sh apply'
    ```
-7. Vérifier les métriques :
+6. Vérifier les métriques :
    ```bash
    ssh root@daisy 'grep -E "^daisy_backup_" /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head'
    ssh myosotis 'curl -fsS -G http://127.0.0.1:8428/api/v1/query --data-urlencode "query=daisy_backup_timer_active{host=\"daisy\"}" | jq .data.result'
    ```
-8. Tester le rapport avec `backup-weekly-report --stdout` sur `myosotis` avant déploiement email/Telegram.
+7. Tester le rapport avec `backup-weekly-report --stdout` sur `myosotis` avant déploiement email/Telegram.
 
 ### Lancer un test sans envoyer
 

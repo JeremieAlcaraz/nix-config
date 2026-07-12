@@ -81,7 +81,7 @@ status_icon() {
     ok) printf '✅' ;;
     warning) printf '⚠️' ;;
     critical) printf '❌' ;;
-    info) printf 'ℹ️' ;;
+    info) printf '⏸️' ;;
     *) printf '•' ;;
   esac
 }
@@ -177,6 +177,7 @@ historical_inactive=$((historical_total - historical_active))
 daisy_active_json="$(query_vm 'daisy_backup_timer_active{host="daisy"}')"
 daisy_failed_json="$(query_vm 'daisy_backup_service_failed{host="daisy"}')"
 daisy_check_json="$(query_vm 'daisy_backup_check_success{host="daisy"}')"
+daisy_paused_json="$(query_vm 'daisy_backup_paused{host="daisy"}')"
 daisy_age_json="$(query_vm 'time() - daisy_backup_timer_last_trigger_seconds{host="daisy"}')"
 
 daisy_metric_count="$(jq '.data.result | length' <<<"${daisy_active_json}")"
@@ -185,11 +186,13 @@ if (( daisy_metric_count > 0 )); then
     --argjson active "$(jq '.data.result' <<<"${daisy_active_json}")" \
     --argjson failed "$(jq '.data.result' <<<"${daisy_failed_json}")" \
     --argjson check "$(jq '.data.result' <<<"${daisy_check_json}")" \
+    --argjson paused "$(jq '.data.result' <<<"${daisy_paused_json}")" \
     --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" '
       def key: .metric.app + "|" + .metric.ct_host;
       def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
       (map_values($failed)) as $failed_map |
       (map_values($check)) as $check_map |
+      (map_values($paused)) as $paused_map |
       (map_values($age)) as $age_map |
       $active[]? |
       (key) as $k |
@@ -202,6 +205,7 @@ if (( daisy_metric_count > 0 )); then
         .value[1],
         ($failed_map[$k] // "n/a"),
         ($check_map[$k] // "n/a"),
+        ($paused_map[$k] // "0"),
         ($age_map[$k] // "n/a")
       ] | @tsv
     ' | sort >"${DAISY_ROWS}"
@@ -209,9 +213,9 @@ else
   : >"${DAISY_ROWS}"
 fi
 
-awk -F '\t' '($6 != "1" && $6 != "1.0") || ($7 == "1" || $7 == "1.0") || ($8 != "1" && $8 != "1.0") {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
+awk -F '\t' '($9 != "1" && $9 != "1.0") && (($6 != "1" && $6 != "1.0") || ($7 == "1" || $7 == "1.0") || ($8 != "1" && $8 != "1.0")) {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
 daisy_total="$(wc -l <"${DAISY_ROWS}" | tr -d ' ')"
-daisy_ok="$(awk -F '\t' '($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0") {n++} END {print n+0}' "${DAISY_ROWS}")"
+daisy_ok="$(awk -F '\t' '(($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0")) || ($9 == "1" || $9 == "1.0") {n++} END {print n+0}' "${DAISY_ROWS}")"
 daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 
 # Poppy is intentionally scoped out while not monitored.
@@ -235,7 +239,7 @@ fi
 case "${overall}" in
   ok)
     overall_label="OK"
-    overall_sentence="Tous les backups attendus sont verts. Aucune action requise."
+    overall_sentence="Tous les backups attendus sont conformes. Aucune action requise."
     ;;
   warning)
     overall_label="À surveiller"
@@ -259,7 +263,7 @@ esac
   printf -- '- Services backup en échec : %s\n' "${failed_count}"
   printf -- '- Timers historiques actifs : %s/%s\n' "${historical_active}" "${historical_total}"
   if (( daisy_metric_count > 0 )); then
-    printf -- '- Backups Daisy OK : %s/%s\n' "${daisy_ok}" "${daisy_total}"
+    printf -- '- Backups Daisy conformes : %s/%s\n' "${daisy_ok}" "${daisy_total}"
   else
     printf -- '- Backups Daisy : métriques indisponibles\n'
   fi
@@ -282,7 +286,7 @@ esac
     if (( daisy_metric_count == 0 )); then
       echo '- ⚠️ Métriques Daisy indisponibles : vérifier daisy-backup-status-metrics.timer sur daisy'
     elif (( daisy_problem_count > 0 )); then
-      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
         printf -- '- ❌ Daisy %s / %s : active=%s failed=%s check=%s dernier=%s\n' "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "$(daisy_age_label "${check}" "${age}")"
       done <"${DAISY_PROBLEM_ROWS}"
     fi
@@ -298,11 +302,18 @@ esac
   if (( daisy_metric_count == 0 )); then
     echo '- ⚠️ métriques Daisy indisponibles'
   else
-    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
       row_status="ok"
-      if ! is_one "${check}"; then row_status="warning"; fi
-      if ! is_one "${active}" || is_one "${failed}"; then row_status="critical"; fi
-      printf -- '- %s %-16s %-9s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "$(daisy_age_label "${check}" "${age}")"
+      age_label="$(daisy_age_label "${check}" "${age}")"
+      if is_one "${paused}"; then
+        row_status="info"
+        age_label="en pause"
+      elif ! is_one "${check}"; then
+        row_status="warning"
+      elif ! is_one "${active}" || is_one "${failed}"; then
+        row_status="critical"
+      fi
+      printf -- '- %s %-16s %-9s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}"
     done <"${DAISY_ROWS}"
   fi
   printf '\n'
@@ -360,6 +371,7 @@ esac
     .pill.ok { background:#eaf8ef; color:#176b35; }
     .pill.warning { background:#fff7e6; color:#9a5b00; }
     .pill.critical { background:#fdecec; color:#a32323; }
+    .pill.info { background:#eef4ff; color:#2457d6; }
     .attention { margin:0; padding-left:20px; }
     .attention li { margin:7px 0; }
     .note { background:#f8fafc; border:1px solid #edf0f5; border-radius:14px; padding:12px 14px; color:#475467; }
@@ -379,7 +391,7 @@ esac
         <div class="metric"><strong>$(html_escape "${backup_firing_count}")</strong><span>alertes actionables</span></div>
         <div class="metric"><strong>$(html_escape "${failed_count}")</strong><span>services en échec</span></div>
         <div class="metric"><strong>$(html_escape "${historical_active}/${historical_total}")</strong><span>timers historiques actifs</span></div>
-        <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy OK</span></div>
+        <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy conformes</span></div>
       </div>
 
       <h2>À traiter</h2>
@@ -403,7 +415,7 @@ EOF
     if (( daisy_metric_count == 0 )); then
       echo '        <li>⚠️ Métriques Daisy indisponibles : vérifier <code>daisy-backup-status-metrics.timer</code>.</li>'
     elif (( daisy_problem_count > 0 )); then
-      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
         printf '        <li>❌ Daisy <strong>%s</strong> / %s : active=%s failed=%s check=%s dernier=%s</li>\n' \
           "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${check}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
       done <"${DAISY_PROBLEM_ROWS}"
@@ -426,13 +438,15 @@ EOF
   if (( daisy_metric_count == 0 )); then
     echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Métriques Daisy indisponibles</td></tr>'
   else
-    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
       row_status="ok"
       row_label="OK"
-      if ! is_one "${check}"; then row_status="warning"; row_label="Check KO"; fi
-      if ! is_one "${active}" || is_one "${failed}"; then row_status="critical"; row_label="Action"; fi
+      age_label="$(daisy_age_label "${check}" "${age}")"
+      if is_one "${paused}"; then row_status="info"; row_label="Pause"; age_label="volontairement en pause"; fi
+      if ! is_one "${check}" && ! is_one "${paused}"; then row_status="warning"; row_label="Check KO"; fi
+      if ! is_one "${active}" && ! is_one "${paused}" || is_one "${failed}"; then row_status="critical"; row_label="Action"; fi
       printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
-        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")"
     done <"${DAISY_ROWS}"
   fi
 

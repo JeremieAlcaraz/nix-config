@@ -420,6 +420,8 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 
 Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
 
+`Twenty` / `gardenia` est volontairement en pause : CT arrêté à la demande de l'utilisateur, `expected_state="paused"` dans le collecteur. Ne pas redémarrer CT 126 sans demande explicite.
+
 Vérifier le collecteur :
 
 ```bash
