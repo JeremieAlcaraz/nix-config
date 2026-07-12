@@ -10,16 +10,18 @@ Documents Generator is restored from former `poppy` onto a dedicated lightweight
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:documents` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT, with local `socat` proxy
-- Local app port: `3013` -> app `3006` on host network
-- Current image: `host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2`
+- Runtime: native Node.js systemd service, with local `socat` proxy
+- Local app port: `3013` -> native app `127.0.0.1:3006`
+- Source: `documents-generator` commit `335a4d6c2bc9c3ce0a62523ac8825d6d0402eb28`
+- Runtime path: `/opt/daisy-apps/documents/app`
+- Playwright browsers: `/opt/daisy-apps/documents/ms-playwright`
 
-The temporary local image patch has been replaced by a registry-pinned immutable image built on the native Tulip large runner.
+#506 replaced the Podman runtime with native Node.js on `lily` and purged Podman/Buildah/crun from the CT. The #498 registry-pinned image remains recorded in `release.conf` only as rollback reference.
 
 ## Data
 
 - Generated artifacts: `/opt/daisy-apps/documents/generated`
-- Container mount: `/data/generated`
+- Native env: `GENERATED_ARTIFACTS_DIR=/opt/daisy-apps/documents/generated`
 - `GEMINI_API_KEY` is intentionally blank in the restored production env.
 
 ## Backups

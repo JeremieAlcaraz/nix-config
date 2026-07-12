@@ -348,10 +348,14 @@ Documents Generator est restauré depuis `poppy` dans un CT dédié.
 - Service public : `svc:documents` / `https://host.tailnet.example/`
 - Data : `/opt/daisy-apps/documents/generated`
 - Restic repo : `rclone:gdrive_capsule:documents`
-- Image actuelle : `host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2`
-- Runtime réseau : Podman `--network host`, proxy local `127.0.0.1:3013 -> 127.0.0.1:3006`
+- Runtime : Node.js natif sous systemd
+- Source : `documents-generator` commit `335a4d6c2bc9c3ce0a62523ac8825d6d0402eb28`
+- Chemin runtime : `/opt/daisy-apps/documents/app`
+- Runtime réseau : proxy local `127.0.0.1:3013 -> 127.0.0.1:3006`
+- Playwright browsers : `/opt/daisy-apps/documents/ms-playwright`
+- Podman/Buildah/crun : purgés de `lily`
 
-#498 a remplacé l'image locale temporaire par une image registry corrigée, construite avec Buildah sur le runner natif `daisy-large-runner`.
+#498 a remplacé l'image locale temporaire par une image registry corrigée. #506 a ensuite migré `lily` vers un runtime Node.js natif et supprimé le runtime conteneur de ce CT.
 
 Commandes de validation :
 

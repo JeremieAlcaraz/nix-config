@@ -350,9 +350,10 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Documents Generator restored from former poppy"
-    runtime: "podman inside dedicated LXC CT with host network and local socat proxy"
-    image: "host.tailnet.example/jeremiealcaraz/documents-generator:main@sha256:fab9e401a291be039d98d64eeaad76cd347df653eff7b195f58cc7986a19a0d2"
-    image_followup: "#498 replaced the temporary local patch with this fixed registry-pinned image"
+    runtime: "native Node.js systemd service inside dedicated LXC CT with local socat proxy"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/documents-generator.git"
+    source_ref: "335a4d6c2bc9c3ce0a62523ac8825d6d0402eb28"
+    podman: "purged from lily by #506"
     resources:
       cores: 1
       memory: "1024MB"
@@ -360,7 +361,7 @@ apps:
       disk: "16GB local-zfs"
     ports:
       web: 3013
-      container_web: 3006
+      app_local: 3006
     data_path: "/opt/daisy-apps/documents/generated"
     restic_repo: "rclone:gdrive_capsule:documents"
     backup:
