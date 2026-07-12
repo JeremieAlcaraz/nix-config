@@ -4,6 +4,7 @@ set -euo pipefail
 MODE="${1:---send}"
 VM_URL="${VM_URL:-http://127.0.0.1:8428}"
 GRAFANA_URL="${GRAFANA_URL:-http://127.0.0.1:3000}"
+GRAFANA_PUBLIC_URL="${GRAFANA_PUBLIC_URL:-https://host.tailnet.example}"
 
 GMAIL_FROM_FILE="${GMAIL_FROM_FILE:-/run/secrets/gmail/from}"
 GMAIL_TO_FILE="${GMAIL_TO_FILE:-/run/secrets/gmail/to}"
@@ -13,7 +14,7 @@ TELEGRAM_CHAT_ID_FILE="${TELEGRAM_CHAT_ID_FILE:-/run/secrets/telegram/chat_id}"
 GRAFANA_PASSWORD_FILE="${GRAFANA_PASSWORD_FILE:-/run/secrets/grafana_admin_password}"
 
 # Source de vérité locale des backups historiques exposés par Node Exporter.
-# Les backups applicatifs Daisy sont désormais exposés par le collecteur textfile
+# Les backups applicatifs Daisy sont exposés par le collecteur textfile
 # `daisy-backup-status-metrics` sur Daisy, puis scrapés par VictoriaMetrics.
 NODE_BACKUP_HOSTS_REGEX="dandelion|whitelily"
 NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"
@@ -23,8 +24,8 @@ usage() {
   cat <<'EOF'
 Usage: backup-weekly-report [--send|--stdout]
 
-  --stdout  Génère le rapport sur stdout, sans envoyer.
-  --send    Génère puis envoie par email et Telegram (défaut).
+  --stdout  Génère le rapport texte sur stdout, sans envoyer.
+  --send    Génère puis envoie par email HTML+texte et Telegram texte (défaut).
 EOF
 }
 
@@ -41,7 +42,7 @@ query_vm() {
 
 human_age() {
   local seconds="${1%.*}"
-  if [[ -z "${seconds}" || ! "${seconds}" =~ ^[0-9]+$ ]]; then
+  if [[ -z "${seconds}" || ! "${seconds}" =~ ^-?[0-9]+$ || "${seconds}" -lt 0 ]]; then
     echo "n/a"
     return
   fi
@@ -57,30 +58,86 @@ human_age() {
   fi
 }
 
-ok_icon() {
+daisy_age_label() {
+  local check="$1"
+  local age="${2%.*}"
+  if [[ "${check}" != "1" && "${check}" != "1.0" ]]; then
+    echo "n/a"
+    return
+  fi
+  if [[ -z "${age}" || ! "${age}" =~ ^[0-9]+$ || "${age}" -gt 315360000 ]]; then
+    echo "n/a"
+    return
+  fi
+  human_age "${age}"
+}
+
+is_one() {
+  [[ "$1" == "1" || "$1" == "1.0" || "$1" == "1.00" ]]
+}
+
+status_icon() {
   case "$1" in
-    1|1.*|active) printf '✅' ;;
-    0|0.*|failed|inactive) printf '❌' ;;
-    *) printf '❔' ;;
+    ok) printf '✅' ;;
+    warning) printf '⚠️' ;;
+    critical) printf '❌' ;;
+    info) printf 'ℹ️' ;;
+    *) printf '•' ;;
   esac
 }
 
-REPORT_FILE="$(mktemp)"
-EMAIL_FILE="$(mktemp)"
-trap 'rm -f "${REPORT_FILE}" "${EMAIL_FILE}"' EXIT
+html_escape() {
+  local s="$1"
+  s="${s//&/&amp;}"
+  s="${s//</&lt;}"
+  s="${s//>/&gt;}"
+  s="${s//\"/&quot;}"
+  printf '%s' "${s}"
+}
+
+friendly_app() {
+  case "$1" in
+    garage) printf 'Garage / S3' ;;
+    memos) printf 'Memos' ;;
+    inspiration) printf 'Inspiration' ;;
+    imagia) printf 'Imagia' ;;
+    brand) printf 'Brand' ;;
+    dashboard) printf 'Dashboard' ;;
+    twenty) printf 'Twenty CRM' ;;
+    oss) printf 'OSS Observatory' ;;
+    content) printf 'Content' ;;
+    documents) printf 'Documents' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+friendly_unit() {
+  case "$1" in
+    gitea-backup.timer|gitea-backup.service) printf 'Gitea' ;;
+    n8n-backup.timer|n8n-backup.service) printf 'n8n workflows' ;;
+    backup-n8n-data.timer|backup-n8n-data.service) printf 'n8n data' ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "${TMP_DIR}"' EXIT
+TEXT_REPORT_FILE="${TMP_DIR}/report.txt"
+HTML_REPORT_FILE="${TMP_DIR}/report.html"
+EMAIL_FILE="${TMP_DIR}/email.eml"
+HISTORICAL_ROWS="${TMP_DIR}/historical.tsv"
+HISTORICAL_FAILED_ROWS="${TMP_DIR}/historical_failed.tsv"
+DAISY_ROWS="${TMP_DIR}/daisy.tsv"
+DAISY_PROBLEM_ROWS="${TMP_DIR}/daisy_problems.tsv"
+ALERT_ROWS="${TMP_DIR}/alerts.tsv"
+NODATA_ROWS="${TMP_DIR}/nodata.tsv"
+DISK_ROWS="${TMP_DIR}/disk.tsv"
+UP_ROWS="${TMP_DIR}/up.tsv"
 
 now_iso="$(date '+%Y-%m-%d %H:%M:%S %Z')"
 week="$(date '+%G-W%V')"
 
-{
-  echo "Rapport backup infra — ${week}"
-  echo "Généré le ${now_iso} par myosotis"
-  echo
-} > "${REPORT_FILE}"
-
-# Résumé des alertes backup Grafana actuellement actives. Grafana peut renvoyer
-# des états libellés "Normal (NoData)" : ils ne sont plus comptés comme alertes
-# actives, et seuls les NoData non-Normal restent listés comme actionables.
+# Grafana alerts.
 backup_alerts_json="[]"
 if [[ -r "${GRAFANA_PASSWORD_FILE}" ]]; then
   grafana_password="$(<"${GRAFANA_PASSWORD_FILE}")"
@@ -90,184 +147,334 @@ if [[ -r "${GRAFANA_PASSWORD_FILE}" ]]; then
 fi
 backup_firing_count="$(jq '[.[] | select((.state | startswith("Normal")) | not)] | length' <<<"${backup_alerts_json}")"
 backup_nodata_count="$(jq '[.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not))] | length' <<<"${backup_alerts_json}")"
+jq -r '.[] | select((.state | startswith("Normal")) | not) | [.state, .alertname, (.host // "n/a"), (.name // "n/a"), (.repo // "n/a")] | @tsv' <<<"${backup_alerts_json}" >"${ALERT_ROWS}"
+jq -r '.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not)) | [.state, .alertname, (.host // "n/a"), (.name // "n/a"), (.repo // "n/a")] | @tsv' <<<"${backup_alerts_json}" >"${NODATA_ROWS}"
 
-{
-  echo "Résumé"
-  echo "- Alertes backup firing/actionables : ${backup_firing_count}"
-  echo "- Alertes backup en NoData non comptées comme actives : ${backup_nodata_count}"
-  echo
-} >> "${REPORT_FILE}"
-
-if (( backup_firing_count > 0 )); then
-  {
-    echo "Alertes backup actives"
-    jq -r '.[] | select((.state | startswith("Normal")) | not) | "- [\(.state)] \(.alertname) — host=\(.host // "n/a") unit=\(.name // "n/a") repo=\(.repo // "n/a")"' <<<"${backup_alerts_json}"
-    echo
-  } >> "${REPORT_FILE}"
-fi
-
-if (( backup_nodata_count > 0 )); then
-  {
-    echo "Alertes backup NoData à examiner"
-    jq -r '.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not)) | "- [\(.state)] \(.alertname) — host=\(.host // "n/a") unit=\(.name // "n/a") repo=\(.repo // "n/a")"' <<<"${backup_alerts_json}"
-    echo
-  } >> "${REPORT_FILE}"
-fi
-
-# Services backup historiques exposés par Node Exporter.
-failed_query="node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_SERVICES_REGEX}\",state=\"failed\"}"
-failed_json="$(query_vm "${failed_query}")"
+# Historical services/timers.
+failed_json="$(query_vm "node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_SERVICES_REGEX}\",state=\"failed\"}")"
 failed_count="$(jq '[.data.result[]? | select(.value[1] | tonumber > 0.5)] | length' <<<"${failed_json}")"
+jq -r '.data.result[]? | select(.value[1] | tonumber > 0.5) | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${failed_json}" | sort >"${HISTORICAL_FAILED_ROWS}"
 
-{
-  echo "Services backup historiques en failed"
-  if [[ "${failed_count}" == "0" ]]; then
-    echo "- ✅ Aucun service backup historique en failed"
-  else
-    jq -r '.data.result[]? | select(.value[1] | tonumber > 0.5) | "- ❌ \(.metric.host) / \(.metric.name)"' <<<"${failed_json}"
-  fi
-  echo
-} >> "${REPORT_FILE}"
+timer_active_json="$(query_vm "node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\",state=\"active\"}")"
+timer_last_json="$(query_vm "time() - node_systemd_timer_last_trigger_seconds{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\"}")"
 
-# Timers historiques exposés par Node Exporter.
-timer_active_query="node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\",state=\"active\"}"
-timer_active_json="$(query_vm "${timer_active_query}")"
+jq -n -r \
+  --argjson active "$(jq '.data.result' <<<"${timer_active_json}")" \
+  --argjson age "$(jq '.data.result' <<<"${timer_last_json}")" '
+    def key: .metric.host + "|" + .metric.name;
+    def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
+    (map_values($age)) as $age_map |
+    $active[]? |
+    (key) as $k |
+    [.metric.host, .metric.name, .value[1], ($age_map[$k] // "n/a")] | @tsv
+  ' | sort >"${HISTORICAL_ROWS}"
 
-{
-  echo "Timers backup historiques"
-  jq -r '.data.result[]? | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${timer_active_json}" \
-    | sort \
-    | while IFS=$'\t' read -r host name value; do
-        printf -- '- %s %s / %s active=%s\n' "$(ok_icon "${value}")" "${host}" "${name}" "${value}"
-      done
-  echo
-} >> "${REPORT_FILE}"
+historical_total="$(wc -l <"${HISTORICAL_ROWS}" | tr -d ' ')"
+historical_active="$(awk -F '\t' '$3 == "1" || $3 == "1.0" {n++} END {print n+0}' "${HISTORICAL_ROWS}")"
+historical_inactive=$((historical_total - historical_active))
 
-# Dernier déclenchement des timers historiques.
-timer_last_query="time() - node_systemd_timer_last_trigger_seconds{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\"}"
-timer_last_json="$(query_vm "${timer_last_query}")"
-
-{
-  echo "Dernier déclenchement connu — backups historiques"
-  jq -r '.data.result[]? | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${timer_last_json}" \
-    | sort \
-    | while IFS=$'\t' read -r host name age; do
-        printf -- '- %s / %s : il y a %s\n' "${host}" "${name}" "$(human_age "${age}")"
-      done
-  echo
-} >> "${REPORT_FILE}"
-
-# Backups Daisy/CT : métriques collectées localement sur Daisy via Node Exporter
-# textfile, puis lues depuis VictoriaMetrics.
+# Daisy app metrics.
 daisy_active_json="$(query_vm 'daisy_backup_timer_active{host="daisy"}')"
 daisy_failed_json="$(query_vm 'daisy_backup_service_failed{host="daisy"}')"
 daisy_check_json="$(query_vm 'daisy_backup_check_success{host="daisy"}')"
 daisy_age_json="$(query_vm 'time() - daisy_backup_timer_last_trigger_seconds{host="daisy"}')"
 
-{
-  echo "Backups applicatifs Daisy / CT"
-  if [[ "$(jq '.data.result | length' <<<"${daisy_active_json}")" == "0" ]]; then
-    echo "- ⚠️ métriques Daisy indisponibles — vérifier daisy-backup-status-metrics.timer sur daisy"
-  else
-    jq -n -r \
-      --argjson active "$(jq '.data.result' <<<"${daisy_active_json}")" \
-      --argjson failed "$(jq '.data.result' <<<"${daisy_failed_json}")" \
-      --argjson check "$(jq '.data.result' <<<"${daisy_check_json}")" \
-      --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" '
-        def key: .metric.app + "|" + .metric.ct_host;
-        def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
-        (map_values($failed)) as $failed_map |
-        (map_values($check)) as $check_map |
-        (map_values($age)) as $age_map |
-        $active[] |
-        (key) as $k |
-        [
-          .metric.app,
-          .metric.ct_host,
-          .metric.timer,
-          .metric.service,
-          .metric.repo,
-          .value[1],
-          ($failed_map[$k] // "n/a"),
-          ($check_map[$k] // "n/a"),
-          ($age_map[$k] // "n/a")
-        ] | @tsv
-      ' | sort | while IFS=$'\t' read -r app ct_host timer service repo active failed check age; do
-        icon="$(ok_icon "${active}")"
-        if [[ "${check}" != "1" && "${check}" != "1.0" ]]; then
-          icon="⚠️"
-        elif [[ "${failed}" == "1" || "${failed}" == "1.0" ]]; then
-          icon="❌"
-        fi
-        failed_suffix=""
-        if [[ "${failed}" == "1" || "${failed}" == "1.0" ]]; then
-          failed_suffix=" service=${service} failed=${failed}"
-        fi
-        printf -- '- %s %s / %s : timer=%s active=%s last_trigger=il y a %s repo=%s check_success=%s%s\n' \
-          "${icon}" "${app}" "${ct_host}" "${timer}" "${active}" "$(human_age "${age}")" "${repo}" "${check}" "${failed_suffix}"
-      done
-  fi
-  echo
-} >> "${REPORT_FILE}"
-
-# Poppy a été retiré des cibles monitorées pendant le remplacement PBS. Ne pas
-# afficher de sections Restic vides/noisy tant qu'il n'est pas re-déclaré.
-poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
-poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
-if (( poppy_up_count > 0 )); then
-  restic_count_json="$(query_vm 'restic_snapshots_count{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
-  restic_success_json="$(query_vm 'restic_snapshots_scrape_success{host="poppy",repo=~"garage|twenty|imagia|brand|oss|memos|inspiration"}')"
-  {
-    echo "Snapshots Restic Poppy"
-    jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_count_json}" \
-      | sort \
-      | while IFS=$'\t' read -r repo count; do
-          printf -- '- %s : %s snapshots\n' "${repo}" "${count}"
-        done
-    echo
-    echo "Collecte snapshots Restic Poppy"
-    jq -r '.data.result[]? | [.metric.repo, .value[1]] | @tsv' <<<"${restic_success_json}" \
-      | sort \
-      | while IFS=$'\t' read -r repo value; do
-          printf -- '- %s %s scrape_success=%s\n' "$(ok_icon "${value}")" "${repo}" "${value}"
-        done
-    echo
-  } >> "${REPORT_FILE}"
+daisy_metric_count="$(jq '.data.result | length' <<<"${daisy_active_json}")"
+if (( daisy_metric_count > 0 )); then
+  jq -n -r \
+    --argjson active "$(jq '.data.result' <<<"${daisy_active_json}")" \
+    --argjson failed "$(jq '.data.result' <<<"${daisy_failed_json}")" \
+    --argjson check "$(jq '.data.result' <<<"${daisy_check_json}")" \
+    --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" '
+      def key: .metric.app + "|" + .metric.ct_host;
+      def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
+      (map_values($failed)) as $failed_map |
+      (map_values($check)) as $check_map |
+      (map_values($age)) as $age_map |
+      $active[]? |
+      (key) as $k |
+      [
+        .metric.app,
+        .metric.ct_host,
+        .metric.timer,
+        .metric.service,
+        .metric.repo,
+        .value[1],
+        ($failed_map[$k] // "n/a"),
+        ($check_map[$k] // "n/a"),
+        ($age_map[$k] // "n/a")
+      ] | @tsv
+    ' | sort >"${DAISY_ROWS}"
 else
-  {
-    echo "Snapshots Restic Poppy"
-    echo "- ℹ️ Poppy est hors monitoring Node Exporter ; les anciens checks Restic Poppy sont suspendus dans ce rapport. Voir issue #486 pour la réactivation."
-    echo
-  } >> "${REPORT_FILE}"
+  : >"${DAISY_ROWS}"
 fi
 
-# Disponibilité des hosts backup historiques.
-up_json="$(query_vm "up{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\"}")"
-{
-  echo "Disponibilité monitoring — hosts backup historiques"
-  jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${up_json}" \
-    | sort \
-    | while IFS=$'\t' read -r host value; do
-        printf -- '- %s %s node_exporter=%s\n' "$(ok_icon "${value}")" "${host}" "${value}"
-      done
-  echo
-} >> "${REPORT_FILE}"
+awk -F '\t' '($6 != "1" && $6 != "1.0") || ($7 == "1" || $7 == "1.0") || ($8 != "1" && $8 != "1.0") {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
+daisy_total="$(wc -l <"${DAISY_ROWS}" | tr -d ' ')"
+daisy_ok="$(awk -F '\t' '($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0") {n++} END {print n+0}' "${DAISY_ROWS}")"
+daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 
-# Disque root pour les hosts backup historiques.
+# Poppy is intentionally scoped out while not monitored.
+poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
+poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
+
+# Monitoring availability and disk usage for historical hosts.
+up_json="$(query_vm "up{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\"}")"
+jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${up_json}" | sort >"${UP_ROWS}"
+
 disk_json="$(query_vm "100 - (node_filesystem_avail_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}) * 100")"
+jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${disk_json}" | sort >"${DISK_ROWS}"
+
+# Overall status.
+overall="ok"
+if (( backup_firing_count > 0 || failed_count > 0 || historical_inactive > 0 || daisy_problem_count > 0 )); then
+  overall="critical"
+elif (( backup_nodata_count > 0 || daisy_metric_count == 0 )); then
+  overall="warning"
+fi
+case "${overall}" in
+  ok)
+    overall_label="OK"
+    overall_sentence="Tous les backups attendus sont verts. Aucune action requise."
+    ;;
+  warning)
+    overall_label="À surveiller"
+    overall_sentence="Aucune panne backup confirmée, mais certaines données de monitoring sont incomplètes."
+    ;;
+  critical)
+    overall_label="Action requise"
+    overall_sentence="Une ou plusieurs vérifications backup demandent une intervention."
+    ;;
+esac
+
+# Plain-text report for stdout and Telegram.
 {
-  echo "Disque root — hosts backup historiques"
-  jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${disk_json}" \
-    | sort \
-    | while IFS=$'\t' read -r host value; do
-        printf -- '- %s : %.1f%% utilisés\n' "${host}" "${value}"
-      done
-  echo
-  echo "Runbook : docs/RUNBOOK-ALERTES.md"
-} >> "${REPORT_FILE}"
+  printf 'Rapport backup infra — %s\n' "${week}"
+  printf 'Généré le %s par myosotis\n\n' "${now_iso}"
+  printf '%s Statut global : %s\n' "$(status_icon "${overall}")" "${overall_label}"
+  printf '%s\n\n' "${overall_sentence}"
+
+  echo 'Résumé'
+  printf -- '- Alertes actionables : %s\n' "${backup_firing_count}"
+  printf -- '- Services backup en échec : %s\n' "${failed_count}"
+  printf -- '- Timers historiques actifs : %s/%s\n' "${historical_active}" "${historical_total}"
+  if (( daisy_metric_count > 0 )); then
+    printf -- '- Backups Daisy OK : %s/%s\n' "${daisy_ok}" "${daisy_total}"
+  else
+    printf -- '- Backups Daisy : métriques indisponibles\n'
+  fi
+  printf '\n'
+
+  echo 'À traiter'
+  if [[ "${overall}" == "ok" ]]; then
+    echo '- Rien à signaler ✅'
+  else
+    if (( backup_firing_count > 0 )); then
+      while IFS=$'\t' read -r state alert host unit repo; do
+        printf -- '- ❌ Alerte %s : %s (%s / %s / %s)\n' "${state}" "${alert}" "${host}" "${unit}" "${repo}"
+      done <"${ALERT_ROWS}"
+    fi
+    if (( failed_count > 0 )); then
+      while IFS=$'\t' read -r host unit _value; do
+        printf -- '- ❌ Service en échec : %s / %s\n' "${host}" "${unit}"
+      done <"${HISTORICAL_FAILED_ROWS}"
+    fi
+    if (( daisy_metric_count == 0 )); then
+      echo '- ⚠️ Métriques Daisy indisponibles : vérifier daisy-backup-status-metrics.timer sur daisy'
+    elif (( daisy_problem_count > 0 )); then
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+        printf -- '- ❌ Daisy %s / %s : active=%s failed=%s check=%s dernier=%s\n' "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "$(daisy_age_label "${check}" "${age}")"
+      done <"${DAISY_PROBLEM_ROWS}"
+    fi
+    if (( backup_nodata_count > 0 )); then
+      while IFS=$'\t' read -r state alert host unit repo; do
+        printf -- '- ⚠️ NoData : %s (%s / %s / %s / %s)\n' "${alert}" "${state}" "${host}" "${unit}" "${repo}"
+      done <"${NODATA_ROWS}"
+    fi
+  fi
+  printf '\n'
+
+  echo 'Backups récents — Daisy'
+  if (( daisy_metric_count == 0 )); then
+    echo '- ⚠️ métriques Daisy indisponibles'
+  else
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+      row_status="ok"
+      if ! is_one "${check}"; then row_status="warning"; fi
+      if ! is_one "${active}" || is_one "${failed}"; then row_status="critical"; fi
+      printf -- '- %s %-16s %-9s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "$(daisy_age_label "${check}" "${age}")"
+    done <"${DAISY_ROWS}"
+  fi
+  printf '\n'
+
+  echo 'Backups récents — historiques'
+  if (( historical_total == 0 )); then
+    echo '- ⚠️ aucun timer historique exposé par Node Exporter'
+  else
+    while IFS=$'\t' read -r host unit active age; do
+      row_status="ok"
+      is_one "${active}" || row_status="critical"
+      printf -- '- %s %-14s %-9s il y a %s\n' "$(status_icon "${row_status}")" "$(friendly_unit "${unit}")" "${host}" "$(human_age "${age}")"
+    done <"${HISTORICAL_ROWS}"
+  fi
+  printf '\n'
+
+  echo 'Notes'
+  if (( poppy_up_count > 0 )); then
+    echo '- Poppy expose de nouveau Node Exporter : réévaluer les checks Restic Poppy (#486).'
+  else
+    echo '- Poppy Restic est volontairement suspendu tant que Poppy est hors monitoring (#486).'
+  fi
+  echo "- Runbook : docs/RUNBOOK-ALERTES.md"
+  echo "- Grafana : ${GRAFANA_PUBLIC_URL}"
+} >"${TEXT_REPORT_FILE}"
+
+# HTML report for email.
+{
+  cat <<EOF
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin:0; padding:0; background:#f6f7fb; color:#172033; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; }
+    .wrap { max-width:760px; margin:0 auto; padding:24px; }
+    .card { background:#ffffff; border:1px solid #e6e8ef; border-radius:18px; padding:22px; box-shadow:0 1px 3px rgba(20,30,50,.05); }
+    h1 { margin:0 0 4px; font-size:22px; line-height:1.25; }
+    h2 { margin:24px 0 10px; font-size:16px; }
+    p { line-height:1.45; }
+    .muted { color:#667085; font-size:13px; }
+    .status { display:inline-block; margin:18px 0 8px; padding:10px 14px; border-radius:999px; font-weight:700; }
+    .status.ok { background:#eaf8ef; color:#176b35; }
+    .status.warning { background:#fff7e6; color:#9a5b00; }
+    .status.critical { background:#fdecec; color:#a32323; }
+    .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:18px 0; }
+    .metric { background:#f8fafc; border:1px solid #edf0f5; border-radius:14px; padding:12px; }
+    .metric strong { display:block; font-size:22px; line-height:1; margin-bottom:6px; }
+    .metric span { color:#667085; font-size:12px; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th { text-align:left; color:#667085; font-size:12px; font-weight:600; padding:9px 8px; border-bottom:1px solid #edf0f5; }
+    td { padding:10px 8px; border-bottom:1px solid #f0f2f6; font-size:14px; }
+    tr:last-child td { border-bottom:none; }
+    .pill { display:inline-block; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+    .pill.ok { background:#eaf8ef; color:#176b35; }
+    .pill.warning { background:#fff7e6; color:#9a5b00; }
+    .pill.critical { background:#fdecec; color:#a32323; }
+    .attention { margin:0; padding-left:20px; }
+    .attention li { margin:7px 0; }
+    .note { background:#f8fafc; border:1px solid #edf0f5; border-radius:14px; padding:12px 14px; color:#475467; }
+    a { color:#2457d6; text-decoration:none; }
+    @media (max-width:640px) { .wrap{padding:12px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))} table{font-size:13px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Rapport backup infra — $(html_escape "${week}")</h1>
+      <div class="muted">Généré le $(html_escape "${now_iso}") par myosotis</div>
+      <div class="status ${overall}">$(status_icon "${overall}") Statut global : $(html_escape "${overall_label}")</div>
+      <p>$(html_escape "${overall_sentence}")</p>
+
+      <div class="summary">
+        <div class="metric"><strong>$(html_escape "${backup_firing_count}")</strong><span>alertes actionables</span></div>
+        <div class="metric"><strong>$(html_escape "${failed_count}")</strong><span>services en échec</span></div>
+        <div class="metric"><strong>$(html_escape "${historical_active}/${historical_total}")</strong><span>timers historiques actifs</span></div>
+        <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy OK</span></div>
+      </div>
+
+      <h2>À traiter</h2>
+EOF
+
+  if [[ "${overall}" == "ok" ]]; then
+    echo '      <div class="note">✅ Rien à signaler.</div>'
+  else
+    echo '      <ul class="attention">'
+    if (( backup_firing_count > 0 )); then
+      while IFS=$'\t' read -r state alert host unit repo; do
+        printf '        <li>❌ Alerte <strong>%s</strong> — %s <span class="muted">(%s / %s / %s)</span></li>\n' \
+          "$(html_escape "${state}")" "$(html_escape "${alert}")" "$(html_escape "${host}")" "$(html_escape "${unit}")" "$(html_escape "${repo}")"
+      done <"${ALERT_ROWS}"
+    fi
+    if (( failed_count > 0 )); then
+      while IFS=$'\t' read -r host unit _value; do
+        printf '        <li>❌ Service en échec : <strong>%s</strong> sur %s</li>\n' "$(html_escape "${unit}")" "$(html_escape "${host}")"
+      done <"${HISTORICAL_FAILED_ROWS}"
+    fi
+    if (( daisy_metric_count == 0 )); then
+      echo '        <li>⚠️ Métriques Daisy indisponibles : vérifier <code>daisy-backup-status-metrics.timer</code>.</li>'
+    elif (( daisy_problem_count > 0 )); then
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+        printf '        <li>❌ Daisy <strong>%s</strong> / %s : active=%s failed=%s check=%s dernier=%s</li>\n' \
+          "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${check}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
+      done <"${DAISY_PROBLEM_ROWS}"
+    fi
+    if (( backup_nodata_count > 0 )); then
+      while IFS=$'\t' read -r state alert host unit repo; do
+        printf '        <li>⚠️ NoData : %s <span class="muted">(%s / %s / %s / %s)</span></li>\n' \
+          "$(html_escape "${alert}")" "$(html_escape "${state}")" "$(html_escape "${host}")" "$(html_escape "${unit}")" "$(html_escape "${repo}")"
+      done <"${NODATA_ROWS}"
+    fi
+    echo '      </ul>'
+  fi
+
+  cat <<'EOF'
+      <h2>Backups récents — Daisy</h2>
+      <table>
+        <thead><tr><th>Statut</th><th>Application</th><th>CT</th><th>Dernier run</th></tr></thead>
+        <tbody>
+EOF
+  if (( daisy_metric_count == 0 )); then
+    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Métriques Daisy indisponibles</td></tr>'
+  else
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check age; do
+      row_status="ok"
+      row_label="OK"
+      if ! is_one "${check}"; then row_status="warning"; row_label="Check KO"; fi
+      if ! is_one "${active}" || is_one "${failed}"; then row_status="critical"; row_label="Action"; fi
+      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
+    done <"${DAISY_ROWS}"
+  fi
+
+  cat <<'EOF'
+        </tbody>
+      </table>
+
+      <h2>Backups récents — historiques</h2>
+      <table>
+        <thead><tr><th>Statut</th><th>Backup</th><th>Host</th><th>Dernier run</th></tr></thead>
+        <tbody>
+EOF
+  if (( historical_total == 0 )); then
+    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Aucun timer historique exposé</td></tr>'
+  else
+    while IFS=$'\t' read -r host unit active age; do
+      row_status="ok"
+      row_label="OK"
+      if ! is_one "${active}"; then row_status="critical"; row_label="Inactif"; fi
+      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>il y a %s</td></tr>\n' \
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_unit "${unit}")")" "$(html_escape "${host}")" "$(html_escape "$(human_age "${age}")")"
+    done <"${HISTORICAL_ROWS}"
+  fi
+
+  cat <<EOF
+        </tbody>
+      </table>
+
+      <h2>Notes</h2>
+      <div class="note">
+        <p>$(if (( poppy_up_count > 0 )); then html_escape "Poppy expose de nouveau Node Exporter : réévaluer les checks Restic Poppy (#486)."; else html_escape "Poppy Restic est volontairement suspendu tant que Poppy est hors monitoring (#486)."; fi)</p>
+        <p>Runbook : <code>docs/RUNBOOK-ALERTES.md</code><br>Grafana : <a href="$(html_escape "${GRAFANA_PUBLIC_URL}")">$(html_escape "${GRAFANA_PUBLIC_URL}")</a></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+EOF
+} >"${HTML_REPORT_FILE}"
 
 if [[ "${MODE}" == "--stdout" ]]; then
-  cat "${REPORT_FILE}"
+  cat "${TEXT_REPORT_FILE}"
   exit 0
 fi
 
@@ -280,15 +487,29 @@ gmail_to="$(<"${GMAIL_TO_FILE}")"
 gmail_password="$(<"${GMAIL_PASSWORD_FILE}")"
 telegram_token="$(<"${TELEGRAM_TOKEN_FILE}")"
 telegram_chat_id="$(<"${TELEGRAM_CHAT_ID_FILE}")"
+boundary="backup-report-$(date +%s)-$$"
 
 {
-  echo "Subject: Rapport backup infra — ${week}"
+  echo "Subject: $(status_icon "${overall}") Rapport backup infra — ${week} — ${overall_label}"
   echo "From: ${gmail_from}"
   echo "To: ${gmail_to}"
-  echo "Content-Type: text/plain; charset=UTF-8"
+  echo "MIME-Version: 1.0"
+  echo "Content-Type: multipart/alternative; boundary=\"${boundary}\""
   echo
-  cat "${REPORT_FILE}"
-} > "${EMAIL_FILE}"
+  echo "--${boundary}"
+  echo "Content-Type: text/plain; charset=UTF-8"
+  echo "Content-Transfer-Encoding: 8bit"
+  echo
+  cat "${TEXT_REPORT_FILE}"
+  echo
+  echo "--${boundary}"
+  echo "Content-Type: text/html; charset=UTF-8"
+  echo "Content-Transfer-Encoding: 8bit"
+  echo
+  cat "${HTML_REPORT_FILE}"
+  echo
+  echo "--${boundary}--"
+} >"${EMAIL_FILE}"
 
 curl -fsS --url "smtp://smtp.gmail.com:587" \
   --ssl-reqd \
@@ -299,6 +520,6 @@ curl -fsS --url "smtp://smtp.gmail.com:587" \
 
 curl -fsS -X POST "https://api.telegram.org/bot${telegram_token}/sendMessage" \
   --data-urlencode "chat_id=${telegram_chat_id}" \
-  --data-urlencode "text=$(cat "${REPORT_FILE}")" >/dev/null
+  --data-urlencode "text=$(cat "${TEXT_REPORT_FILE}")" >/dev/null
 
-echo "Rapport backup hebdomadaire envoyé par email et Telegram."
+echo "Rapport backup hebdomadaire envoyé par email HTML et Telegram."

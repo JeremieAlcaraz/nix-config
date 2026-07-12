@@ -751,16 +751,21 @@ ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-b
 | **Canaux** | email + Telegram |
 | **Host** | `myosotis` |
 
-Le rapport est généré depuis les métriques VictoriaMetrics et l'API Grafana locale. Les états des CT applicatifs Daisy sont produits par `daisy-backup-status-metrics.timer` sur `daisy`, exposés via le textfile collector Node Exporter, puis lus par `myosotis` dans VictoriaMetrics. Il résume :
+Le rapport est généré depuis les métriques VictoriaMetrics et l'API Grafana locale. Les états des CT applicatifs Daisy sont produits par `daisy-backup-status-metrics.timer` sur `daisy`, exposés via le textfile collector Node Exporter, puis lus par `myosotis` dans VictoriaMetrics.
 
+Le mail est envoyé en `multipart/alternative` avec :
+
+- une version HTML lisible dans Gmail, structurée autour d'un statut global, d'un résumé court et de tableaux ;
+- une version texte concise utilisée aussi pour Telegram et `backup-weekly-report --stdout`.
+
+Il résume :
+
+- statut global `OK`, `À surveiller` ou `Action requise` ;
 - alertes backup firing/actionables ;
-- alertes backup `NoData` actionables, sans compter les états `Normal (NoData)` comme actifs ;
 - services backup historiques en `failed` ;
 - timers backup historiques actifs ;
-- dernier déclenchement connu des timers historiques ;
 - état des timers restic Daisy/CT et âge du dernier déclenchement ;
-- disponibilité Node Exporter des hosts backup historiques ;
-- usage disque root des hosts backup historiques.
+- notes opérationnelles, dont Poppy hors monitoring tant que #486 n'est pas traité.
 
 ### Ajouter un backup applicatif Daisy au rapport
 
