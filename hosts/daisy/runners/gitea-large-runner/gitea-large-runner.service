@@ -8,8 +8,10 @@ ConditionPathExists=/root/runners/gitea-large-runner/runner.env
 [Service]
 Type=simple
 WorkingDirectory=/root/runners/gitea-large-runner
+Environment=HOME=/root
 EnvironmentFile=/root/runners/gitea-large-runner/runner.env
 
+ExecStartPre=/usr/bin/mkdir -p /root/runners/gitea-large-runner/work
 ExecStartPre=/root/runners/gitea-large-runner/check-memory-available.sh
 ExecStartPre=/usr/bin/test -x /usr/local/bin/act_runner
 ExecStartPre=/usr/bin/test -s /root/runners/gitea-large-runner/runner.env
