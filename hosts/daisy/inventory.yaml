@@ -374,7 +374,7 @@ apps:
     tailscale_cutover: "svc:documents -> lily CT applied"
 runners:
   gitea_large_runner:
-    status: "blocked_pending_daisy_reboot"
+    status: "running"
     ctid: 130
     ct_hostname: "tulip"
     tailscale_ip: "192.0.2.20"
@@ -383,6 +383,9 @@ runners:
     runner_name: "daisy-large-runner"
     workflow_label: "large-runner"
     executor: "host mode inside dedicated LXC CT"
+    podman_removed: true
+    buildah_available: true
+    smoke_run: "infra actions run 4489 succeeded on daisy-large-runner"
     resources:
       cores: 4
       memory: "12288MB"
@@ -392,7 +395,7 @@ runners:
       capacity: 1
       min_available_memory: "6GiB before service start"
       avoid_nested_oci_runner: true
-      note: "Containerized act_runner in this unprivileged CT reproduced crun D-state; use native act_runner host mode only. Daisy reboot required before apply."
+      note: "Containerized act_runner in this unprivileged CT reproduced crun D-state; use native act_runner host mode only."
 monitoring:
   config_nix_monitored_host: true
   node_exporter:
