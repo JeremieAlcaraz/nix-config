@@ -1,7 +1,7 @@
 [Unit]
 Description=Brand application container
 After=network-online.target tailscaled.service brand-pocketbase.service
-Wants=network-online.target brand-pocketbase.service
+Wants=network-online.target tailscaled.service brand-pocketbase.service
 
 [Service]
 Restart=always
@@ -10,6 +10,7 @@ TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/brand
 EnvironmentFile=/opt/daisy-apps/brand/.env
 ExecStartPre=-/usr/bin/podman rm -f brand-app
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts host.tailnet.example >/dev/null && exit 0; sleep 2; done; echo "host.tailnet.example did not resolve via Tailscale DNS" >&2; exit 1'
 ExecStart=/usr/bin/podman run --name brand-app --rm --network host --env-file /opt/daisy-apps/brand/.env -v /opt/daisy-apps/brand/.local:/app/.local:Z ${BRAND_IMAGE}
 ExecStop=/usr/bin/podman stop -t 20 brand-app
 

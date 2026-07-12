@@ -1,7 +1,7 @@
 [Unit]
 Description=Imagia application container
 After=network-online.target tailscaled.service
-Wants=network-online.target
+Wants=network-online.target tailscaled.service
 
 [Service]
 Restart=always
@@ -10,6 +10,7 @@ TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/imagia
 EnvironmentFile=/opt/daisy-apps/imagia/.env
 ExecStartPre=-/usr/bin/podman rm -f imagia
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts host.tailnet.example >/dev/null && exit 0; sleep 2; done; echo "host.tailnet.example did not resolve via Tailscale DNS" >&2; exit 1'
 ExecStart=/usr/bin/podman run --name imagia --rm --network host --env-file /opt/daisy-apps/imagia/.env -v /opt/daisy-apps/imagia/.local:/app/.local:Z ${IMAGIA_IMAGE}
 ExecStop=/usr/bin/podman stop -t 20 imagia
 
