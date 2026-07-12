@@ -14,6 +14,8 @@ Dedicated native `act_runner` for opt-in heavy Gitea Actions jobs.
 - CT cap: `12 GiB` RAM / low swap, so a runaway build mostly hurts `tulip`, not `daisy`
 - Runtime: native `act_runner` binary in the dedicated CT
 - Gitea URL from Tulip: `http://host.tailnet.example:3000`
+- Podman: removed after native runner validation
+- Smoke validation: infra Actions run `4489`, job `smoke`, runner `daisy-large-runner`
 
 ## Why host mode
 
@@ -37,11 +39,7 @@ Gitea's official act_runner docs state that host mode runs jobs directly on the 
 - Config: `/root/runners/gitea-large-runner/config.yaml`
 - Binary: `/usr/local/bin/act_runner`
 
-## Install / apply after Daisy reboot
-
-A Daisy reboot is required before applying this because the rejected nested-container attempt left `crun` and CT tasks in D-state.
-
-After reboot:
+## Install / apply
 
 ```bash
 scp -r hosts/daisy/runners/gitea-large-runner root@tulip:/root/runners/
@@ -52,6 +50,8 @@ ssh root@tulip 'install -m 0644 /root/runners/gitea-large-runner/gitea-large-run
 ssh root@tulip 'systemctl daemon-reload && systemctl enable --now gitea-large-runner.service'
 ```
 
+After validation, Podman can stay absent from `tulip`. Do not reinstall Podman/Docker for this runner.
+
 ## Operations
 
 ```bash
@@ -59,6 +59,7 @@ ssh root@tulip 'systemctl status gitea-large-runner.service --no-pager -l'
 ssh root@tulip 'journalctl -u gitea-large-runner.service -n 120 --no-pager'
 ssh root@tulip '/root/runners/gitea-large-runner/check-memory-available.sh'
 ssh root@tulip 'pgrep -af act_runner'
+ssh root@tulip 'command -v podman || echo podman_absent'
 ```
 
 Disable quickly:
