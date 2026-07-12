@@ -6,6 +6,8 @@ processes:
   dashboard:
     command: >-
       podman run --name dashboard --rm --network host
+      --dns 192.0.2.20
+      --dns-search host.tailnet.example
       --env-file /opt/daisy-apps/dashboard/.env
       -v /opt/daisy-apps/dashboard/appdata:/appdata:Z
       ${DASHBOARD_IMAGE}
