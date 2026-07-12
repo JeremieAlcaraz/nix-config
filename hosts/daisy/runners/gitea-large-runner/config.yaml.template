@@ -18,4 +18,4 @@ container:
 host:
   # Use an absolute, pre-created working directory for host-mode jobs. Leaving
   # this implicit produced relative .cache/act paths under systemd.
-  workdir_parent: root/runners/gitea-large-runner/work
+  workdir_parent: /root/runners/gitea-large-runner/work
