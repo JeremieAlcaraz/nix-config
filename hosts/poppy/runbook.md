@@ -512,7 +512,7 @@ Ressources actives:
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
 - Garage thumbnails: convention `s3://<bucket>/_thumbs/<object-key>.webp`, maintained by `garage-thumbnail-worker` in the Garage compose stack with the dedicated Garage key `thumbnail-worker`; manual backfill remains available via `/root/apps/garage/garage-thumbnail-backfill.sh`;
-- URL assets Tailnet: `https://host.tailnet.example/<object-key>`;
+- URL assets Tailnet historique, désormais servi par Daisy/Lotus : `https://host.tailnet.example/<object-key>`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
 - Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
 
@@ -523,6 +523,7 @@ ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-app$"'
 ssh poppy 'podman ps --format "{{.Names}}" | grep -q "^brand-pocketbase$"'
 ssh poppy 'podman exec garage /garage bucket list | grep -q "^brand$"'
 curl -fsS -L https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -o /tmp/brand-thumb.webp && file /tmp/brand-thumb.webp
+ssh lotus 'tailscale serve status --json | jq -e '\''.Services["svc:brand-assets"].Web["host.tailnet.example:443"].Handlers["/"].Proxy == "http://127.0.0.1:3902"'\'' >/dev/null'
 ```
 
 Thumbnail worker:
@@ -554,7 +555,7 @@ Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis
 Ressources actives:
 - Garage: bucket `j12z-assets`, clé `j12z-assets-app`;
 - Tailscale assets Tailnet: `https://host.tailnet.example/<object-key>`;
-- Tailscale: `svc:j12z-assets -> poppy:3902`;
+- Tailscale: `svc:j12z-assets -> root@lotus:3902` depuis #497 ; anciennement `poppy:3902`;
 - Garage website: `bucket website --allow j12z-assets`;
 - Garage thumbnails: inclus dans `GARAGE_THUMBNAIL_BUCKETS` du `garage-thumbnail-worker`;
 - Restic Garage: les objets du bucket `j12z-assets` sont sauvegardés par `garage-restic-backup.timer` via `/root/apps/garage/data`.
@@ -563,7 +564,8 @@ Validation:
 ```bash
 ssh poppy 'podman exec garage /garage bucket list | grep -q "^j12z-assets$"'
 ssh poppy 'podman exec garage /garage key info j12z-assets-app >/dev/null'
-ssh poppy 'tailscale serve status --json | jq -e '\''.Services["svc:j12z-assets"].Web["host.tailnet.example:443"].Handlers["/"].Proxy == "http://127.0.0.1:3902"'\'' >/dev/null'
+ssh lotus 'tailscale serve status --json | jq -e '\''.Services["svc:j12z-assets"].Web["host.tailnet.example:443"].Handlers["/"].Proxy == "http://127.0.0.1:3902"'\'' >/dev/null'
+curl -fsS -L https://host.tailnet.example/blog/love-coins/cover.webp -o /tmp/j12z-cover.webp && file /tmp/j12z-cover.webp
 ssh poppy 'podman exec garage-thumbnail-worker env | grep -q "^GARAGE_THUMBNAIL_BUCKETS=.*j12z-assets"'
 ssh poppy 'systemctl is-active garage-restic-backup.timer'
 ```

@@ -119,13 +119,13 @@
     },
     {
       "name": "brand-assets",
-      "host": "poppy",
+      "host": "root@lotus",
       "port": 3902,
       "autoApproveTag": "tag:newmachine"
     },
     {
       "name": "j12z-assets",
-      "host": "poppy",
+      "host": "root@lotus",
       "port": 3902,
       "autoApproveTag": "tag:newmachine"
     },

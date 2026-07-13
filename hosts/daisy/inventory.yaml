@@ -93,7 +93,7 @@ apps:
         - "tts-models"
     restored_snapshot: "e8af85ac"
     restored_snapshot_date: "2026-07-06T12:39:26Z"
-    tailscale_cutover: "svc:s3 -> lotus CT applied; svc:garage retired"
+    tailscale_cutover: "svc:s3 -> lotus:3900 applied; svc:garage retired; svc:brand-assets and svc:j12z-assets -> lotus:3902 applied for bucket website compatibility"
   memos:
     status: "running"
     ctid: 121

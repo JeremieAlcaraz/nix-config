@@ -106,14 +106,23 @@ Validated:
 
 Applied on 2026-07-09:
 
-- canonical service: `svc:s3 -> root@lotus:3900`;
-- public URL: `https://host.tailnet.example/`;
+- canonical S3 API service: `svc:s3 -> root@lotus:3900`;
+- public S3 API URL: `https://host.tailnet.example/`;
 - `svc:garage` was retired from the declared services because `s3` is the stable functional name and `garage` is only the implementation.
+
+Asset website compatibility aliases were cut over from dead `poppy:3902` to Lotus on 2026-07-13:
+
+- `svc:brand-assets -> root@lotus:3902` for Garage bucket alias `brand-assets`;
+- `svc:j12z-assets -> root@lotus:3902` for Garage bucket `j12z-assets`.
+
+These aliases remain because Garage website access is hostname-based and some generated/static consumers still use `https://host.tailnet.example/...`. Prefer `svc:s3` for S3 API clients, but keep the website hostnames for public object reads.
 
 Smoke result:
 
 ```text
 https://host.tailnet.example/ -> HTTP 403
+https://host.tailnet.example/blog/love-coins/cover.webp -> HTTP 200
+https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -> HTTP 200
 ```
 
 HTTP 403 is expected for an unauthenticated root S3 request and proves Garage is reachable through Tailscale Serve.

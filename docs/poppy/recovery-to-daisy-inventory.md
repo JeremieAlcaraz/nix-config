@@ -44,7 +44,7 @@ Observed during the audit:
 | Content service | `svc:content -> azalea:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer; restored declaration in `hosts/daisy/apps/content/` | Git-backed `j12z-content`; generated serve root/state under `/opt/daisy-apps/content`; automatic Daisy timer `content-restic-backup.timer` on `azalea` | **Restored on `daisy` CT 128 `azalea`; `svc:content` cut over; publish timer and backups enabled** | P2 | #493 |
 | Documents service | `svc:documents -> lily:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE`; restored declaration in `hosts/daisy/apps/documents/` now runs native Node.js | Generated artifacts under `/opt/daisy-apps/documents/generated`; automatic Daisy timer `documents-restic-backup.timer` on `lily` | **Restored on `daisy` CT 129 `lily`; `svc:documents` cut over; #498 published fixed registry image; #506 migrated runtime to native Node and purged Podman from Lily** | P2 | #494/#498/#506 |
 | Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | **Do not restore now. Keep this inventory as historical recovery documentation in case MimiFit needs it later.** | Retired | Document only |
-| Asset aliases | `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902` | `hosts/poppy/apps/s3-proxy/`, `Caddyfile`, Garage buckets | Garage object data is already restored through Garage/S3 on `lotus`; aliases were only convenience/proxy names | **Prefer not to rebuild. Migrate/point consumers to canonical `svc:s3` instead, then retire these aliases.** | Cleanup | #497 |
+| Asset aliases | former `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902`; now `root@lotus:3902` | Garage bucket website endpoint and bucket aliases (`brand-assets`, `j12z-assets`) | Garage object data is restored through Garage/S3 on `lotus`; `j12zdotcom` generated content still consumes `https://host.tailnet.example/...`, so bucket-website hostnames remain justified | **Cut over to Daisy/Lotus. Canonical S3 API remains `svc:s3`; website asset aliases are compatibility endpoints on Lotus, not Poppy.** | Done | #497 |
 | High-capacity Gitea runner | label `large-runner`, former runner name `poppy-large-runner`; target runner `daisy-large-runner` on `tulip` | `hosts/poppy/runners/gitea-large-runner/`; Daisy native target in `hosts/daisy/runners/gitea-large-runner/` | Runner state under `/root/runners/gitea-large-runner`; registration secret not in repo | Recreate on dedicated Daisy CT `tulip` with native `act_runner:host`; do not use nested Podman runner in LXC; blocked pending Daisy reboot after D-state safety stop | P2 | #499 |
 | Poppy apply/deploy machinery | `just poppy-dry-run`, `just poppy-apply`, `scripts/poppy/apply-from-magnolia.sh` | `hosts/poppy/bootstrap/apply-remote.sh`, `hosts/poppy/systemd/*`, `hosts/poppy/apps/*` | Repo is source of truth; secrets via SOPS | Do not reuse as-is for `daisy`; extract patterns into app-CT deployment model | P1 | #466 |
 | Node monitoring | `poppy:9100` | Debian package `prometheus-node-exporter`; `config.nix` monitored host | no durable app data | Replace with per-node/CT monitoring as services are rebuilt | P2 | #466/#467 |
@@ -66,12 +66,12 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:oss-ops` | `root@cosmos:8788` | ops/admin companion for OSS; restored safely in #496 |
 | `svc:garage` | retired | overlaps with canonical `svc:s3`; do not restore unless a real consumer appears |
 | `svc:content` | `root@azalea:3011` | restored and cut over in #493 |
-| `svc:brand-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
-| `svc:j12z-assets` | `poppy:3902` | cleanup tracked in #497; do not rebuild if possible; replace consumers with canonical `svc:s3` |
+| `svc:brand-assets` | `root@lotus:3902` | bucket website compatibility endpoint for the Garage `brand-assets` alias; cut over in #497 |
+| `svc:j12z-assets` | `root@lotus:3902` | bucket website compatibility endpoint required by generated `j12zdotcom` content; cut over in #497 |
 | `svc:dashboard` | `root@freesia:7575` | restored and cut over in #489; mode `tls-terminated-tcp` |
 | `svc:documents` | `root@lily:3013` | restored and cut over in #494; image registry cleanup in #498 |
 
-Do not change active replacement entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover. For entries now marked “do not restore” (`mimifit-resolver`, `brand-assets`, `j12z-assets`), keep the historical declaration here, but prefer retiring/cleaning the Tailnet service entry instead of rebuilding the old Poppy proxy.
+Do not change active replacement entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover. `brand-assets` and `j12z-assets` are no longer Poppy services: #497 moved them to Lotus because Garage bucket website access is hostname-based and `j12zdotcom` still has generated `j12z-assets` URLs. `mimifit-resolver` remains historical only.
 
 ## Backup and restore sources
 
@@ -103,7 +103,7 @@ Important restore ordering:
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Twenty, Inspiration, and Imagia restored |
 | Wave 3 | Brand, Dashboard, OSS | Brand, Dashboard, OSS UI, and OSS ops bridge restored; Mimifit resolver intentionally not restored |
 | Wave 4 | Content, Documents | Content and Documents restored on dedicated Daisy CTs |
-| Cleanup | `brand-assets`, `j12z-assets`, `mimifit-resolver` | Prefer canonical `svc:s3` for assets and keep Mimifit resolver only as historical documentation |
+| Cleanup | `mimifit-resolver` | Asset aliases were cut over to Lotus in #497; keep Mimifit resolver only as historical documentation |
 
 ## Open decisions for the next issue
 

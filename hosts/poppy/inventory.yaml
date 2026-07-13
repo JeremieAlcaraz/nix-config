@@ -192,6 +192,7 @@ apps:
         - "j12z-content stores metadata such as asset keys and alt text; j12zdotcom consumes exported URLs."
         - "Objects live under /root/apps/garage/data and are covered by garage-restic-backup.timer."
         - "Thumbnail worker includes j12z-assets in GARAGE_THUMBNAIL_BUCKETS."
+        - "As of #497, public svc:j12z-assets is served from Daisy/Lotus on port 3902; this Poppy entry is historical."
     oss:
       status: "canonical"
       path: "/root/apps/oss"
