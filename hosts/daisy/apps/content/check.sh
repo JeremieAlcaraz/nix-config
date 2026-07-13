@@ -27,7 +27,7 @@ esac
 
 systemctl is-active --quiet content.service
 test -x /opt/daisy-apps/content/bin/kiwifs
-/opt/daisy-apps/content/bin/kiwifs --version | grep -q 'v0.20.1-content-runtime.10'
+/opt/daisy-apps/content/bin/kiwifs --version | grep -q 'j12zcontent-ce7530a'
 systemctl is-active --quiet content-publish.timer
 
 echo "OK: Content returned tree=${tree_code} root=${root_code}"
