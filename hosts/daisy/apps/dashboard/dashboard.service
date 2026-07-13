@@ -9,6 +9,7 @@ RestartSec=5
 TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/dashboard
 EnvironmentFile=/opt/daisy-apps/dashboard/.env
+EnvironmentFile=/opt/daisy-apps/dashboard/release.conf
 ExecStartPre=-/usr/bin/podman rm -f dashboard
 ExecStart=/usr/bin/podman run --name dashboard --rm --network host --dns 192.0.2.20 --dns-search host.tailnet.example --env-file /opt/daisy-apps/dashboard/.env -v /opt/daisy-apps/dashboard/appdata:/appdata:Z ${DASHBOARD_IMAGE}
 ExecStop=/usr/bin/podman stop -t 20 dashboard
