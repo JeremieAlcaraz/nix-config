@@ -280,9 +280,12 @@ Dashboard est restauré depuis `poppy` dans un CT dédié.
 - CT hostname : `freesia`
 - Tailscale node : `freesia`
 - Runtime : Podman dans le CT, exception Homarr isolée
+- Image : `ghcr.io/homarr-labs/homarr:v1.70.0@sha256:ff8b6a48b8efb81f485a20142fb4952c1a983a85f4664b29403b103dfd2f5608`
+- Rollback image : `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
 - Data : `/opt/daisy-apps/dashboard/appdata`
 - Restic repo : `rclone:gdrive_capsule:dashboard`
 - Snapshot restauré : `229491a2`
+- Snapshot pré-upgrade #525 : `c225aebb`
 
 Commandes de validation :
 

@@ -12,7 +12,8 @@ Dashboard is the Homarr-style operational dashboard restored from former `poppy`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:dashboard` / `https://host.tailnet.example/`
 - Runtime: rootful Podman inside the CT; kept as an explicit Homarr containerized exception after #509
-- Image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
+- Image: `ghcr.io/homarr-labs/homarr:v1.70.0@sha256:ff8b6a48b8efb81f485a20142fb4952c1a983a85f4664b29403b103dfd2f5608`
+- Rollback image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
 - Local app port: `7575`
 
 The CT uses the flower hostname `freesia`; the application name remains only the Tailscale service name `svc:dashboard`.
@@ -30,6 +31,8 @@ Rationale:
 
 Decision: keep Homarr as a pinned containerized exception for now. Revisit only if Homarr documents a first-class Linux/native install path or if the dashboard is replaced by a simpler native app.
 
+#525 upgraded the accepted exception from the restored custom image to upstream Homarr `v1.70.0`, pinned by the linux/amd64 manifest digest. The side-by-side preflight ran the new image against a copy of `/opt/daisy-apps/dashboard/appdata` before the production restart.
+
 ## Data
 
 - Persistent path in CT: `/opt/daisy-apps/dashboard/appdata`
@@ -37,6 +40,7 @@ Decision: keep Homarr as a pinned containerized exception for now. Revisit only 
 - Restic repo: `rclone:gdrive_capsule:dashboard`
 - Restored snapshot: `229491a2`
 - Restored snapshot date: `2026-07-05T01:21:54Z`
+- Pre-upgrade backup snapshot before #525: `c225aebb` from `2026-07-13T09:35:31Z`
 - Former source path: `/root/apps/dashboard/appdata`
 
 Secrets live only on the CT in `/opt/daisy-apps/dashboard/.env` and are not committed.

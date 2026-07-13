@@ -230,7 +230,8 @@ apps:
     tailscale_dns: "host.tailnet.example"
     role: "Operational dashboard restored from former poppy"
     runtime: "podman inside dedicated LXC CT; explicit Homarr containerized exception from #509"
-    image: "host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817"
+    image: "ghcr.io/homarr-labs/homarr:v1.70.0@sha256:ff8b6a48b8efb81f485a20142fb4952c1a983a85f4664b29403b103dfd2f5608"
+    rollback_image: "host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817"
     resources:
       cores: 1
       memory: "1024MB"
@@ -246,7 +247,7 @@ apps:
       schedule_utc: "03:20 + RandomizedDelaySec=5m"
       source: "/opt/daisy-apps/dashboard/appdata"
       snapshot_host: "freesia"
-      latest_verified_snapshot: "c713a64f"
+      latest_verified_snapshot: "c225aebb"
       excludes_env_files: true
     restored_snapshot: "229491a2"
     restored_snapshot_date: "2026-07-05T01:21:54Z"
