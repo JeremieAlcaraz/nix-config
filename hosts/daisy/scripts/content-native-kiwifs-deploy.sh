@@ -62,6 +62,7 @@ EOF
 fi
 
 command -v git >/dev/null 2>&1 || { echo "missing git" >&2; exit 1; }
+command -v just >/dev/null 2>&1 || { echo "missing just" >&2; exit 1; }
 command -v go >/dev/null 2>&1 || { echo "missing go" >&2; exit 1; }
 command -v scp >/dev/null 2>&1 || { echo "missing scp" >&2; exit 1; }
 
@@ -69,21 +70,17 @@ workdir="$(mktemp -d)"
 cleanup() { rm -rf "${workdir}"; }
 trap cleanup EXIT
 
-src="${workdir}/kiwifs"
-binary="${workdir}/kiwifs-linux-amd64"
+src="${workdir}/j12zcontent"
+binary="${src}/dist/kiwifs/kiwifs-linux-amd64"
 
 echo "[deploy] cloning ${CONTENT_SOURCE_REPO} at ${CONTENT_SOURCE_REF}"
 git clone --quiet "${CONTENT_SOURCE_REPO}" "${src}"
 git -C "${src}" checkout --quiet "${CONTENT_SOURCE_REF}"
 
-echo "[deploy] restoring pinned UI dist from source archive"
-rm -rf "${src}/ui/dist"
-tar -xzf "${src}/ui-dist.tar.gz" -C "${src}/ui"
-
-echo "[deploy] building linux/amd64 KiwiFS binary"
+echo "[deploy] building linux/amd64 KiwiFS binary from j12zcontent build contract"
 (
   cd "${src}"
-  CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags "-s -w -buildid= -X main.version=${CONTENT_SOURCE_TAG}" -o "${binary}" .
+  KIWIFS_VERSION="${CONTENT_SOURCE_TAG}" just kiwi-build-native
 )
 actual_sha="$(shasum -a 256 "${binary}" | awk '{print $1}')"
 if [[ "${actual_sha}" != "${CONTENT_BINARY_SHA256_LINUX_AMD64}" ]]; then

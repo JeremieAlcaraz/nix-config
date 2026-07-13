@@ -333,10 +333,10 @@ apps:
     tailscale_dns: "host.tailnet.example"
     role: "J12Z Content KiwiFS service restored from former poppy"
     runtime: "native KiwiFS linux/amd64 binary with native content-publish timer; legacy proxy is a placeholder after #528"
-    source_repo: "https://host.tailnet.example/jeremiealcaraz/kiwifs.git"
-    source_ref: "61df7c0de9040a5881dbf3d45d779996bd5d7c91"
-    source_tag: "v0.20.1-content-runtime.10"
-    binary_sha256_linux_amd64: "7fa5cec48d4dc515c26261fcbf260007ff1b58fc2a64cbbbb3d84a69f491369d"
+    source_repo: "gitea@dandelion:jeremiealcaraz/j12zcontent.git"
+    source_ref: "ce7530ac3c7654550e00f8024b196bc0ade18908"
+    source_tag: "j12zcontent-ce7530a"
+    binary_sha256_linux_amd64: "b936f8acc33e15bf3d57a1ae29599e2a7279ddbfa6202e30ae4351ca784decc2"
     rollback_image: "host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb"
     podman: "purged from azalea by #528"
     resources:
@@ -350,7 +350,7 @@ apps:
     data_path: "/opt/daisy-apps/content"
     canonical_checkout: "/opt/daisy-apps/content/knowledge"
     published_tree: "/opt/daisy-apps/content/serve-root"
-    published_head: "d3ad6f2c71ba"
+    published_head: "ce7530ac3c76"
     restic_repo: "rclone:gdrive_capsule:content"
     backup:
       enabled: true
@@ -359,7 +359,7 @@ apps:
       source: "/opt/daisy-apps/content/backup-source"
       pre_backup: "/opt/daisy-apps/content/prepare-backup-source.sh"
       snapshot_host: "azalea"
-      latest_verified_snapshot: "d1c6f8e9"
+      latest_verified_snapshot: "36dbac5e"
       excludes_env_files: true
     tailscale_cutover: "svc:content -> azalea CT applied"
   documents:
