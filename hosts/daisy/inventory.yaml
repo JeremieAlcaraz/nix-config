@@ -195,8 +195,11 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Brand identity app restored from former poppy"
-    runtime: "podman inside dedicated LXC CT"
-    image: "host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740"
+    runtime: "native Node.js app plus native PocketBase binary"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/brand.git"
+    source_ref: "828af0e2a12f040f3f22663da08f10eecdc0f108"
+    pocketbase_version: "0.38.1"
+    rollback_image: "host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740"
     resources:
       cores: 1
       memory: "1024MB"
@@ -213,7 +216,7 @@ apps:
       schedule_utc: "03:15 + RandomizedDelaySec=5m"
       source: "/opt/daisy-apps/brand"
       snapshot_host: "peony"
-      latest_verified_snapshot: "1896cc6d"
+      latest_verified_snapshot: "10460620"
       excludes_env_files: true
     restored_snapshot: "aa12edfe"
     restored_snapshot_date: "2026-07-06T09:53:57Z"

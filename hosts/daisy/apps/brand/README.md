@@ -11,9 +11,11 @@ Brand is restored from former `poppy` onto a dedicated lightweight LXC CT on `da
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:brand` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
-- Image: `host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740`
-- PocketBase image: `ghcr.io/muchobien/pocketbase:0.38.1`
+- Runtime: native Node.js app plus native PocketBase binary
+- Source: `brand` commit `828af0e2a12f040f3f22663da08f10eecdc0f108`
+- Runtime path: `/opt/daisy-apps/brand/app`
+- Rollback image reference: `host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740`
+- PocketBase binary: `0.38.1` at `/opt/daisy-apps/brand/app/.bin/pocketbase`
 - Local app port: `3006`
 - Local PocketBase port: `8090`
 
@@ -22,8 +24,8 @@ The CT uses the flower hostname `peony`; the application name remains only the T
 ## Data
 
 - Persistent path in CT: `/opt/daisy-apps/brand`
-- App mount: `/opt/daisy-apps/brand/.local -> /app/.local`
-- PocketBase mounts:
+- App persistent link: `/opt/daisy-apps/brand/app/.local -> ../.local`
+- PocketBase data paths:
   - `/opt/daisy-apps/brand/pocketbase/pb_data -> /pb/pb_data`
   - `/opt/daisy-apps/brand/pocketbase/pb_migrations -> /pb/pb_migrations`
   - `/opt/daisy-apps/brand/pocketbase/pb_hooks -> /pb/pb_hooks`
@@ -83,6 +85,7 @@ Inside or via SSH to the CT:
 
 ```bash
 systemctl is-active brand-pocketbase.service brand.service
+systemctl cat brand-pocketbase.service brand.service | grep ExecStart
 curl -s -o /dev/null -w 'pb=%{http_code}\n' http://127.0.0.1:8090/api/health
 curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:3006/api/health
 curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:3006/
@@ -96,3 +99,5 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 ```
 
 Expected result: `http=200 verify=0`.
+
+Podman/Buildah/crun were purged from `peony` after the native migration; steady-state Brand runtime no longer depends on a container runtime inside the CT.

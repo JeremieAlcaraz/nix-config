@@ -244,7 +244,9 @@ Brand est restauré depuis `poppy` dans un CT dédié.
 - CTID : `124`
 - CT hostname : `peony`
 - Tailscale node : `peony`
-- Runtime : Podman dans le CT
+- Runtime : Node.js natif + binaire PocketBase natif
+- Source : `brand` commit `828af0e2a12f040f3f22663da08f10eecdc0f108`
+- Runtime path : `/opt/daisy-apps/brand/app`
 - Data : `/opt/daisy-apps/brand`
 - Restic repo : `rclone:gdrive_capsule:brand`
 - Snapshot restauré : `aa12edfe`
@@ -253,6 +255,8 @@ Commandes de validation :
 
 ```bash
 just daisy-app-check brand peony
+just daisy-app-restic-status brand peony
+ssh root@peony 'systemctl is-active brand-pocketbase.service brand.service; command -v podman || true'
 curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
 ```
 
