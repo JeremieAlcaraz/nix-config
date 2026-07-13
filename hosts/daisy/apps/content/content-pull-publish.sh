@@ -9,21 +9,6 @@ REPO_URL="${CONTENT_REPO_URL:-https://host.tailnet.example/jeremiealcaraz/j12z-c
 BRANCH="${CONTENT_BRANCH:-main}"
 RESTART_SERVICE="${CONTENT_RESTART_SERVICE:-0}"
 SERVICE_NAME="${CONTENT_SERVICE_NAME:-content.service}"
-EDITORIAL_PATHS=(
-  index.md
-  README.md
-  SCHEMA.md
-  audiences
-  brand
-  campaigns
-  content
-  decisions
-  events
-  offers
-  pages
-  templates
-  topics
-)
 TECHNICAL_PATHS=(
   AGENTS.md
   justfile
@@ -95,12 +80,6 @@ IGNORE_FILE="${CHECKOUT_DIR}/.kiwiignore"
 if [[ ! -f "${IGNORE_FILE}" ]]; then
   fail "validated checkout is missing .kiwiignore policy: ${IGNORE_FILE}"
 fi
-for path in "${EDITORIAL_PATHS[@]}"; do
-  if [[ ! -e "${CHECKOUT_DIR}/${path}" ]]; then
-    fail "validated checkout is missing editorial path for serve-root: ${path}"
-  fi
-done
-
 tmp_serve_root="${SERVE_ROOT_DIR}.tmp.$$"
 rm -rf "${tmp_serve_root}"
 mkdir -p "${tmp_serve_root}"
