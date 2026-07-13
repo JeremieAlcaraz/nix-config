@@ -286,12 +286,14 @@ Dashboard est restauré depuis `poppy` dans un CT dédié.
 - Restic repo : `rclone:gdrive_capsule:dashboard`
 - Snapshot restauré : `229491a2`
 - Snapshot pré-upgrade #525 : `c225aebb`
+- Source image déclarative : `/opt/daisy-apps/dashboard/release.conf`; ne pas remettre `DASHBOARD_IMAGE` dans `/opt/daisy-apps/dashboard/.env`
 
 Commandes de validation :
 
 ```bash
 just daisy-app-check dashboard freesia
 curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+ssh root@freesia "podman ps --format '{{.Names}} {{.Image}}'"
 ```
 
 Résultat attendu : `http=200` ou `http=307`, `verify=0`.

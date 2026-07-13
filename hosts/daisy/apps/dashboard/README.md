@@ -43,7 +43,7 @@ Decision: keep Homarr as a pinned containerized exception for now. Revisit only 
 - Pre-upgrade backup snapshot before #525: `c225aebb` from `2026-07-13T09:35:31Z`
 - Former source path: `/root/apps/dashboard/appdata`
 
-Secrets live only on the CT in `/opt/daisy-apps/dashboard/.env` and are not committed.
+Secrets and app runtime variables live only on the CT in `/opt/daisy-apps/dashboard/.env` and are not committed. The non-secret image reference lives in `/opt/daisy-apps/dashboard/release.conf`; keep `DASHBOARD_IMAGE` out of `.env` so systemd and process-compose have a single source of truth.
 
 ## Backups
 
@@ -92,6 +92,8 @@ Inside or via SSH to the CT:
 systemctl is-active dashboard.service
 curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:7575/api/health/live
 curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:7575/
+curl -s -L http://127.0.0.1:7575/ | grep -i 'Log in to your account\|Login'
+podman inspect dashboard --format '{{range .Config.Env}}{{println .}}{{end}}' | grep '^DASHBOARD_IMAGE=' && echo 'unexpected stale image env'
 tailscale status --self
 ```
 
@@ -102,3 +104,5 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 ```
 
 Expected result: HTTP `200` or redirect (`30x`), TLS `verify=0`.
+
+Authenticated board smoke is intentionally not automated in this repo because Dashboard credentials are secret and may require a browser/session workflow. When credentials are available through the established secret workflow, manually verify that logging in renders the home board after image upgrades.
