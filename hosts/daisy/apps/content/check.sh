@@ -25,8 +25,9 @@ case "${root_code}" in
     ;;
 esac
 
-podman inspect -f '{{.State.Status}}' content | grep -q '^running$'
-systemctl is-active --quiet content-proxy.service
+systemctl is-active --quiet content.service
+test -x /opt/daisy-apps/content/bin/kiwifs
+/opt/daisy-apps/content/bin/kiwifs --version | grep -q 'v0.20.1-content-runtime.10'
 systemctl is-active --quiet content-publish.timer
 
 echo "OK: Content returned tree=${tree_code} root=${root_code}"

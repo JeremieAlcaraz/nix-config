@@ -58,6 +58,12 @@ rsync -az --delete --no-owner --no-group \
   --exclude 'pb_data/' \
   --exclude 'storage/' \
   --exclude 'uploads/' \
+  --exclude 'knowledge/' \
+  --exclude 'serve-root/' \
+  --exclude 'kiwi-state/' \
+  --exclude 'surreal/' \
+  --exclude 'backup-source/' \
+  --exclude 'bin/' \
   --exclude 'restic-backup.env' \
   --exclude 'restic-excludes.txt' \
   "${APP_DIR}/" "root@${CT_HOST}:${REMOTE_DIR}/"
@@ -74,6 +80,12 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "
     ! -name 'pb_data' \
     ! -name 'storage' \
     ! -name 'uploads' \
+    ! -name 'knowledge' \
+    ! -name 'serve-root' \
+    ! -name 'kiwi-state' \
+    ! -name 'surreal' \
+    ! -name 'backup-source' \
+    ! -name 'bin' \
     ! -name 'restic-backup.env' \
     ! -name 'restic-excludes.txt' \
     -exec chown root:root {} +

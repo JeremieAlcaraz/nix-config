@@ -1,9 +1,9 @@
 version: "0.5"
 
-# Content runs as systemd-managed Podman+socat services in the CT.
+# Content runs as native systemd services in the dedicated azalea CT.
 processes:
   content:
-    command: "systemctl restart content.service content-proxy.service"
+    command: "systemctl restart content.service"
     working_dir: "/opt/daisy-apps/content"
     availability:
       restart: "no"
@@ -14,3 +14,8 @@ processes:
         path: "/api/kiwi/tree"
       initial_delay_seconds: 10
       period_seconds: 10
+  content-publish:
+    command: "systemctl start content-publish.service"
+    working_dir: "/opt/daisy-apps/content"
+    availability:
+      restart: "no"

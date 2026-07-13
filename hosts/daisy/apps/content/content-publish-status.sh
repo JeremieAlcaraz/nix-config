@@ -90,12 +90,9 @@ if [[ "${serve_root_exists}" == "1" ]]; then
     fi
   done
   missing=0
-  for path in index.md audiences brand campaigns content events offers pages templates topics; do
-    if [[ ! -e "${SERVE_ROOT_DIR}/${path}" ]]; then
-      missing=1
-      break
-    fi
-  done
+  if [[ ! -e "${SERVE_ROOT_DIR}/index.md" ]]; then
+    missing=1
+  fi
   if [[ "${leak}" == "0" && "${missing}" == "0" ]]; then
     serve_root_filtered=1
   else

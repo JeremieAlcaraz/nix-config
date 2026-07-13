@@ -133,6 +133,9 @@ daisy-app-apply app ct_host='' mode='dry-run':
 daisy-native-node-deploy app ct_host mode='dry-run':
 	./hosts/daisy/scripts/app-native-node-deploy.sh "{{app}}" "{{ct_host}}" "{{mode}}"
 
+daisy-content-native-deploy ct_host mode='dry-run':
+	./hosts/daisy/scripts/content-native-kiwifs-deploy.sh "{{ct_host}}" "{{mode}}"
+
 daisy-app-logs app ct_host unit='':
 	./hosts/daisy/scripts/app-logs.sh "{{app}}" "{{ct_host}}" "{{unit}}"
 

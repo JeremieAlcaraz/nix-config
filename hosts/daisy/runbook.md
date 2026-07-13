@@ -356,8 +356,10 @@ Content est restauré depuis `poppy` dans un CT dédié.
 - CTID : `128`
 - CT hostname : `azalea`
 - Tailscale node : `azalea`
-- Runtime : Podman dans le CT, avec proxy local `socat`
-- Native feasibility : #510 a confirmé que KiwiFS est migrable en tâche dédiée #528, avec attention aux dépendances runtime et au publish flow
+- Runtime : KiwiFS natif (`linux/amd64`) + systemd ; `content-proxy.service` n'est plus qu'un placeholder de compatibilité
+- Source KiwiFS : `kiwifs@61df7c0de9040a5881dbf3d45d779996bd5d7c91` / `v0.20.1-content-runtime.10`
+- Binaire SHA-256 : `7fa5cec48d4dc515c26261fcbf260007ff1b58fc2a64cbbbb3d84a69f491369d`
+- Podman/Buildah/crun : purgés de `azalea` par #528
 - Service public : `svc:content` / `https://host.tailnet.example/`
 - Data : `/opt/daisy-apps/content`
 - Canonical checkout : `/opt/daisy-apps/content/knowledge`
@@ -365,11 +367,12 @@ Content est restauré depuis `poppy` dans un CT dédié.
 - Published head : `d3ad6f2c71ba`
 - Restic repo : `rclone:gdrive_capsule:content`
 
-`content-publish.timer` pull `j12z-content`, lance `just validate`, puis reconstruit `serve-root` toutes les 10 minutes.
+`content-publish.timer` pull `j12z-content`, lance `just validate`, puis reconstruit `serve-root` toutes les 10 minutes. #528 a aussi assoupli la liste des chemins éditoriaux requis pour suivre la structure actuelle du repo source plutôt que l'ancienne taxonomie fixe.
 
 Commandes de validation :
 
 ```bash
+just daisy-content-native-deploy azalea
 just daisy-app-check content azalea
 ssh root@azalea '/opt/daisy-apps/content/scripts/content-publish-status.sh'
 curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/

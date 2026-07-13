@@ -27,7 +27,7 @@ This does **not** mean every service must be migrated away from containers. A se
 Some Daisy services are still under evaluation and should not be treated as accepted long-term exceptions yet:
 
 - `cosmos` / OSS UI: migrated to native Node.js + PocketBase in #527; the native ops bridge was preserved and Podman/Buildah/crun were purged.
-- `azalea` / Content-KiwiFS: #510 found native migration is feasible but non-trivial due to KiwiFS runtime tooling and publish-state requirements; execution is split to #528.
+- `azalea` / Content-KiwiFS: migrated to native KiwiFS binary in #528; Podman/Buildah/crun were purged after the publish flow and public endpoints validated.
 - `violet` / Memos: currently restored and healthy in Podman; evaluate separately if desired after higher-priority Daisy runtime work.
 
 ## Twenty migration strategy

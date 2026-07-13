@@ -1,5 +1,5 @@
 [Unit]
-Description=J12Z Content KiwiFS container
+Description=J12Z Content KiwiFS native service
 After=network-online.target tailscaled.service
 Wants=network-online.target
 
@@ -9,10 +9,16 @@ RestartSec=5
 TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/content
 EnvironmentFile=/opt/daisy-apps/content/.env
-ExecStartPre=-/usr/bin/podman rm -f content
-ExecStartPre=-/usr/bin/podman network create --subnet 10.89.31.0/24 contentnet
-ExecStart=/usr/bin/podman run --name content --rm --network contentnet --ip 10.89.31.10 --env-file /opt/daisy-apps/content/.env -e KIWIFS_ROOT=/data/knowledge -e KIWIFS_HOST=0.0.0.0 -e KIWIFS_PORT=3334 -e KIWIFS_SEARCH=sqlite -e CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0 -v /opt/daisy-apps/content/serve-root:/data/knowledge:ro -v /opt/daisy-apps/content/kiwi-state:/data/knowledge/.kiwi:Z -v /opt/daisy-apps/content/surreal:/data/surreal:Z ${CONTENT_IMAGE}
-ExecStop=/usr/bin/podman stop -t 20 content
+Environment=KIWIFS_ROOT=/opt/daisy-apps/content/serve-root
+Environment=KIWIFS_HOST=127.0.0.1
+Environment=KIWIFS_PORT=3011
+Environment=KIWIFS_SEARCH=sqlite
+Environment=CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0
+Environment=CHROME_PATH=/usr/bin/chromium
+Environment=PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ExecStartPre=/usr/bin/test -x /opt/daisy-apps/content/bin/kiwifs
+ExecStartPre=/usr/bin/test -f /opt/daisy-apps/content/serve-root/index.md
+ExecStart=/opt/daisy-apps/content/bin/kiwifs serve --root /opt/daisy-apps/content/serve-root --host 127.0.0.1 --port 3011 --search sqlite
 
 [Install]
 WantedBy=multi-user.target
