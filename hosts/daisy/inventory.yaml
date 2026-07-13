@@ -295,8 +295,13 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "OSS Observatory UI and ops bridge restored from former poppy"
-    runtime: "UI in podman inside dedicated LXC CT with local socat proxy; ops bridge as native Node.js systemd service using CT-local Tailscale SSH; #510 split native UI migration to #527"
-    image: "host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890"
+    runtime: "native Node.js plus native PocketBase UI service; native Node.js ops bridge using CT-local Tailscale SSH"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/oss-observatory.git"
+    source_ref: "0f875cce44a50edc279742626a35621b9b66838a"
+    pocketbase_version: "0.38.1"
+    pocketbase_archive_sha256_linux_amd64: "aef37fd0dac37885aa5d2523ca246e50a6c8e2917156ad14a896531d3d50bd2c"
+    rollback_image: "host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890"
+    podman: "purged from cosmos by #527"
     resources:
       cores: 2
       memory: "2048MB"

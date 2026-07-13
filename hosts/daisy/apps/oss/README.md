@@ -12,19 +12,20 @@ OSS Observatory UI is restored from former `poppy` onto a dedicated lightweight 
 - Tailscale DNS observed: `host.tailnet.example`
 - Public UI service: `svc:oss` / `https://host.tailnet.example/`
 - Public ops service: `svc:oss-ops` / `https://host.tailnet.example/`
-- UI runtime: rootful Podman inside the CT
+- UI runtime: native Node.js + PocketBase systemd service inside the CT
 - Ops runtime: native Node.js systemd service inside the CT, using CT-local Tailscale SSH
-- Local UI port: `3010` -> container `8090`
+- Local UI port: `3010`
 - Local ops port: `8788`
-- Image/source: `host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890`
+- Source: `oss-observatory` commit `0f875cce44a50edc279742626a35621b9b66838a`
+- Rollback image: `host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890`
 
 The CT uses the flower hostname `cosmos`; the application name remains only the Tailscale service name `svc:oss`.
 
 ## Native feasibility decision
 
-#510 evaluated the mixed Cosmos runtime and kept the current service state unchanged. The OSS UI is a good native migration candidate because the app already has a production Node/PocketBase runtime (`scripts/start-production.mjs` in the source repo), while the ops bridge is already native and should be preserved.
+#510 evaluated the mixed Cosmos runtime and kept the service state unchanged. #527 then migrated the OSS UI to the native production Node/PocketBase runtime (`scripts/start-production.mjs` in the source repo), while preserving the already-native `oss-ops.service`.
 
-The migration is split to #527 because it must keep the safe native `oss-ops.service` path and must not reintroduce the former Podman sidecar that bind-mounted Tailscale/SSH into a container.
+The safe `oss-ops.service` path must remain native and must not reintroduce the former Podman sidecar that bind-mounted Tailscale/SSH into a container.
 
 ## Important safety note
 
@@ -41,7 +42,7 @@ The former `oss-ops` Podman sidecar is **not** launched. Replaying the old compo
 ## Data
 
 - Persistent path in CT: `/opt/daisy-apps/oss/data`
-- Container mount: `/data`
+- PocketBase data dir: `/opt/daisy-apps/oss/data/pb_data`
 - Restic repo: `rclone:gdrive_capsule:oss`
 - Restored snapshot: `b5518d8c`
 - Restored snapshot date: `2026-07-06T09:55:00Z`
@@ -77,8 +78,8 @@ just daisy-app-check oss cosmos
 Inside or via SSH to the CT:
 
 ```bash
-systemctl is-active oss.service
-podman ps
+systemctl is-active oss.service oss-ops.service
+/opt/daisy-apps/oss/app/.bin/pocketbase --version
 curl -s -o /dev/null -w 'health=%{http_code}\n' http://127.0.0.1:3010/api/health
 curl -s -o /dev/null -w 'local=%{http_code}\n' http://127.0.0.1:3010/
 curl -s -o /dev/null -w 'ops=%{http_code}\n' http://127.0.0.1:8788/health
@@ -95,3 +96,5 @@ curl -s https://host.tailnet.example/aster/status | jq '.ok, .status'
 ```
 
 Expected result: HTTP `200`, TLS `verify=0`; `/aster/status` returns `ok: true`.
+
+Podman/Buildah/crun were purged from `cosmos` after the native UI migration; steady-state OSS runtime no longer depends on a container runtime inside the CT.

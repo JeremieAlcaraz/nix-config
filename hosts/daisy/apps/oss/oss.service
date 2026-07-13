@@ -1,5 +1,5 @@
 [Unit]
-Description=OSS Observatory UI container
+Description=OSS Observatory UI native service
 After=network-online.target tailscaled.service
 Wants=network-online.target
 
@@ -7,12 +7,18 @@ Wants=network-online.target
 Restart=always
 RestartSec=5
 TimeoutStartSec=120
-WorkingDirectory=/opt/daisy-apps/oss
+WorkingDirectory=/opt/daisy-apps/oss/app
 EnvironmentFile=/opt/daisy-apps/oss/.env
-ExecStartPre=-/usr/bin/podman rm -f oss
-ExecStartPre=-/usr/bin/podman network create --subnet 10.89.30.0/24 ossnet
-ExecStart=/usr/bin/podman run --name oss --rm --network ossnet --ip 10.89.30.10 --env-file /opt/daisy-apps/oss/.env -v /opt/daisy-apps/oss/data:/data:Z ${OSS_IMAGE}
-ExecStop=/usr/bin/podman stop -t 20 oss
+Environment=NODE_ENV=production
+Environment=POCKETBASE_BINARY=/opt/daisy-apps/oss/app/.bin/pocketbase
+Environment=POCKETBASE_DATA_DIR=/opt/daisy-apps/oss/data/pb_data
+Environment=POCKETBASE_PUBLIC_DIR=/opt/daisy-apps/oss/app/dist
+Environment=POCKETBASE_HTTP=127.0.0.1:3010
+Environment=POCKETBASE_SKIP_SEED=1
+Environment=OSS_OBSERVATORY_ASTER_OPS_URL=https://host.tailnet.example
+ExecStartPre=/usr/bin/test -x /opt/daisy-apps/oss/app/.bin/pocketbase
+ExecStartPre=/usr/bin/test -d /opt/daisy-apps/oss/app/dist
+ExecStart=/usr/bin/bash -lc 'export POCKETBASE_BINARY=/opt/daisy-apps/oss/app/.bin/pocketbase POCKETBASE_DATA_DIR=/opt/daisy-apps/oss/data/pb_data POCKETBASE_PUBLIC_DIR=/opt/daisy-apps/oss/app/dist POCKETBASE_HTTP=127.0.0.1:3010 OSS_OBSERVATORY_ASTER_OPS_URL=https://host.tailnet.example; exec /usr/bin/npm run start:prod'
 
 [Install]
 WantedBy=multi-user.target

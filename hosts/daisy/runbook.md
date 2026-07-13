@@ -328,13 +328,15 @@ OSS Observatory UI est restauré depuis `poppy` dans un CT dédié.
 - CTID : `127`
 - CT hostname : `cosmos`
 - Tailscale node : `cosmos`
-- Runtime : Podman dans le CT, avec proxy local `socat`; ops bridge déjà natif
-- Native feasibility : #510 a confirmé que l'UI est migrable en tâche dédiée #527, sans relancer l'ancien sidecar Podman dangereux
+- Runtime : UI Node.js natif + PocketBase natif ; ops bridge Node.js natif
+- Source : `oss-observatory` commit `0f875cce44a50edc279742626a35621b9b66838a`
+- Runtime path : `/opt/daisy-apps/oss/app`
 - Data : `/opt/daisy-apps/oss/data`
+- Podman/Buildah/crun : purgés de `cosmos` par #527
 - Restic repo : `rclone:gdrive_capsule:oss`
 - Snapshot restauré : `b5518d8c`
 
-`svc:oss` et `svc:oss-ops` sont restaurés. `svc:oss-ops` n'utilise pas l'ancien sidecar Podman : l'ancien montage du socket Tailscale et de `/root/.ssh` dans Podman a déclenché un blocage kernel/crun sur Daisy et ne doit pas être relancé tel quel. La version restaurée est un service Node.js natif dans le CT `cosmos`, avec Tailscale SSH local au CT.
+`svc:oss` et `svc:oss-ops` sont restaurés. `svc:oss-ops` n'utilise pas l'ancien sidecar Podman : l'ancien montage du socket Tailscale et de `/root/.ssh` dans Podman a déclenché un blocage kernel/crun sur Daisy et ne doit pas être relancé tel quel. Depuis #527, l'UI et l'ops bridge sont tous les deux des services Node.js natifs dans le CT `cosmos`; l'ops bridge utilise Tailscale SSH local au CT.
 
 Commandes de validation :
 
