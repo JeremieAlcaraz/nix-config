@@ -189,6 +189,12 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Résultat attendu : `http=200 verify=0`.
 
+## Tailscale DNS preflight for asset apps
+
+Les apps qui dépendent de Garage via `host.tailnet.example` utilisent le helper partagé `/opt/daisy-apps/_shared/wait-tailscale-dns.sh`. Le helper attend la résolution MagicDNS et redémarre une seule fois le `tailscaled` local du CT si `/etc/resolv.conf` est resté sur le DNS LAN après reboot/déploiement. Il ne fait ni reset ni re-auth Tailscale.
+
+Services concernés : Inspiration, Imagia et Brand.
+
 ## Inspiration
 
 Inspiration est restauré depuis `poppy` dans un CT dédié.

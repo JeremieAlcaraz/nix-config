@@ -102,8 +102,10 @@ trap cleanup EXIT
 src_dir="${workdir}/source"
 source_tar="${workdir}/${APP}-source.tgz"
 infra_tar="${workdir}/${APP}-infra.tgz"
+shared_tar="${workdir}/daisy-apps-shared.tgz"
 remote_source_tar="/tmp/${APP}-source-${SOURCE_REF}.tgz"
 remote_infra_tar="/tmp/${APP}-infra-${SOURCE_REF}.tgz"
+remote_shared_tar="/tmp/daisy-apps-shared-${SOURCE_REF}.tgz"
 
 printf '[deploy] cloning %s at %s\n' "${SOURCE_REPO}" "${SOURCE_REF}"
 git clone --quiet "${SOURCE_REPO}" "${src_dir}"
@@ -130,9 +132,17 @@ COPYFILE_DISABLE=1 tar -C "${APP_DIR}" \
   --exclude '.env.*' \
   -czf "${infra_tar}" .
 
+if [[ -d "${ROOT}/hosts/daisy/apps/_shared" ]]; then
+  printf '[deploy] creating shared Daisy app artifact\n'
+  COPYFILE_DISABLE=1 tar -C "${ROOT}/hosts/daisy/apps/_shared" -czf "${shared_tar}" .
+else
+  tar -C "${workdir}" -czf "${shared_tar}" --files-from /dev/null
+fi
+
 printf '[deploy] copying artifacts to %s\n' "${CT_HOST}"
 scp -q "${source_tar}" "root@${CT_HOST}:${remote_source_tar}"
 scp -q "${infra_tar}" "root@${CT_HOST}:${remote_infra_tar}"
+scp -q "${shared_tar}" "root@${CT_HOST}:${remote_shared_tar}"
 
 remote_script="${workdir}/remote.sh"
 cat > "${remote_script}" <<'REMOTE'
@@ -143,11 +153,17 @@ log() { printf '[remote] %s\n' "$*"; }
 lock_path="/run/daisy-native-node-deploy-${APP}.lock"
 exec 9>"${lock_path}"
 if ! flock -n 9; then
-  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" || true
+  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" "${REMOTE_SHARED_TAR}" || true
   echo "Another native Node deploy is already running for ${APP} (${lock_path})" >&2
   exit 75
 fi
 log "acquired deploy lock ${lock_path}"
+
+log "syncing shared Daisy app files to /opt/daisy-apps/_shared"
+mkdir -p /opt/daisy-apps/_shared
+tar --no-same-owner -xzf "${REMOTE_SHARED_TAR}" -C /opt/daisy-apps/_shared
+find /opt/daisy-apps/_shared -xdev -exec chown -h root:root {} +
+find /opt/daisy-apps/_shared -type f -name '*.sh' -exec chmod +x {} +
 
 log "syncing infra files to ${REMOTE_BASE}"
 mkdir -p "${REMOTE_BASE}"
@@ -268,7 +284,7 @@ post_swap_rollback() {
   sleep 5
   # shellcheck disable=SC2086
   systemctl is-active ${SERVICE_UNITS} || true
-  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" || true
+  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" "${REMOTE_SHARED_TAR}" || true
   exit "${status}"
 }
 trap post_swap_rollback ERR
@@ -294,7 +310,7 @@ log "running check: ${CHECK_COMMAND}"
 bash -lc "${CHECK_COMMAND}"
 
 trap - ERR
-rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}"
+rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" "${REMOTE_SHARED_TAR}"
 rm -rf "${unit_backup_dir}"
 log "deploy complete"
 REMOTE
@@ -312,6 +328,7 @@ remote_env=(
   "CHECK_COMMAND=$(printf '%q' "${CHECK_COMMAND}")"
   "REMOTE_SOURCE_TAR=$(printf '%q' "${remote_source_tar}")"
   "REMOTE_INFRA_TAR=$(printf '%q' "${remote_infra_tar}")"
+  "REMOTE_SHARED_TAR=$(printf '%q' "${remote_shared_tar}")"
 )
 remote_cmd="${remote_env[*]} bash -s"
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${remote_cmd}" < "${remote_script}"
