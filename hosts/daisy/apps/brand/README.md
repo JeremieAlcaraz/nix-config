@@ -12,10 +12,11 @@ Brand is restored from former `poppy` onto a dedicated lightweight LXC CT on `da
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:brand` / `https://host.tailnet.example/`
 - Runtime: native Node.js app plus native PocketBase binary
-- Source: `brand` commit `828af0e2a12f040f3f22663da08f10eecdc0f108`
+- Source: `brand` commit `10aec5b9e447f9665d3de0a2cb77126a62a6d8ce`
 - Runtime path: `/opt/daisy-apps/brand/app`
 - Rollback image reference: `host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740`
 - PocketBase binary: `0.38.1` at `/opt/daisy-apps/brand/app/.bin/pocketbase`
+- PocketBase archive verification: `scripts/install-pocketbase.mjs` verifies the pinned upstream release checksum before unzip
 - Local app port: `3006`
 - Local PocketBase port: `8090`
 

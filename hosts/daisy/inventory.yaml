@@ -197,8 +197,9 @@ apps:
     role: "Brand identity app restored from former poppy"
     runtime: "native Node.js app plus native PocketBase binary"
     source_repo: "https://host.tailnet.example/jeremiealcaraz/brand.git"
-    source_ref: "828af0e2a12f040f3f22663da08f10eecdc0f108"
+    source_ref: "10aec5b9e447f9665d3de0a2cb77126a62a6d8ce"
     pocketbase_version: "0.38.1"
+    pocketbase_archive_sha256_linux_amd64: "aef37fd0dac37885aa5d2523ca246e50a6c8e2917156ad14a896531d3d50bd2c"
     rollback_image: "host.tailnet.example/jeremiealcaraz/brand:v0.1.1@sha256:b6f7c98ac0d864a45f0912aee545abbaae0942accff522248d3032dbe7d97740"
     resources:
       cores: 1
