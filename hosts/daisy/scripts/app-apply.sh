@@ -5,7 +5,8 @@ usage() {
   cat <<'EOF'
 Usage: app-apply.sh <app> [ct-host] [dry-run|apply]
 
-Default mode is dry-run. This helper only syncs repo app files to an already-created CT.
+Default mode is dry-run. This helper only syncs repo app declaration files to an already-created CT.
+It preserves remote secrets, backup env files, and common persistent data directories.
 It does not create CTs, install packages, start services, or change Tailscale.
 EOF
 }
@@ -47,8 +48,34 @@ fi
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "mkdir -p '${REMOTE_DIR}'"
 
-rsync -az --delete \
+rsync -az --delete --no-owner --no-group \
   --exclude '.env' \
+  --exclude '.env.local' \
+  --exclude '.env.production' \
+  --exclude '.env.development' \
+  --exclude 'appdata/' \
+  --exclude 'data/' \
+  --exclude 'pb_data/' \
+  --exclude 'storage/' \
+  --exclude 'uploads/' \
+  --exclude 'restic-backup.env' \
+  --exclude 'restic-excludes.txt' \
   "${APP_DIR}/" "root@${CT_HOST}:${REMOTE_DIR}/"
 
-ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod +x '${REMOTE_DIR}/check.sh' || true; ls -la '${REMOTE_DIR}'"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "
+  chmod +x '${REMOTE_DIR}/check.sh' || true
+  find '${REMOTE_DIR}' -maxdepth 1 \
+    ! -name '.env' \
+    ! -name '.env.local' \
+    ! -name '.env.production' \
+    ! -name '.env.development' \
+    ! -name 'appdata' \
+    ! -name 'data' \
+    ! -name 'pb_data' \
+    ! -name 'storage' \
+    ! -name 'uploads' \
+    ! -name 'restic-backup.env' \
+    ! -name 'restic-excludes.txt' \
+    -exec chown root:root {} +
+  ls -la '${REMOTE_DIR}'
+"

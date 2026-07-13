@@ -78,7 +78,7 @@ just daisy-app-logs <app> <ct-host> [unit]
 just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]
 ```
 
-Les commandes de mutation sont en dry-run par défaut quand c'est pertinent. Elles ne créent pas de CT automatiquement.
+Les commandes de mutation sont en dry-run par défaut quand c'est pertinent. Elles ne créent pas de CT automatiquement. `daisy-app-apply` synchronise les fichiers déclaratifs du repo en préservant les secrets, les répertoires de données persistantes courants et les fichiers d'environnement restic distants.
 
 ## Source de vérité
 

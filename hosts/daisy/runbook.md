@@ -89,6 +89,8 @@ Appliquer explicitement vers un CT existant :
 just daisy-app-apply <app> <ct-host> apply
 ```
 
+Cette sync ne doit porter que les fichiers déclaratifs du repo. Le helper préserve `.env`, les répertoires de données persistantes courants (`appdata/`, `data/`, etc.) et les fichiers restic distants.
+
 Redéployer une app Node native Daisy depuis son `release.conf` déclaré :
 
 ```bash
@@ -272,10 +274,12 @@ Résultat attendu : `http=200 verify=0`.
 
 Dashboard est restauré depuis `poppy` dans un CT dédié.
 
+#509 a évalué Homarr et conserve ce runtime comme exception containerisée explicite : la documentation officielle Homarr recommande Docker/Compose, et les artefacts tarball demanderaient de reconstruire localement l'orchestration de l'entrypoint conteneur.
+
 - CTID : `125`
 - CT hostname : `freesia`
 - Tailscale node : `freesia`
-- Runtime : Podman dans le CT
+- Runtime : Podman dans le CT, exception Homarr isolée
 - Data : `/opt/daisy-apps/dashboard/appdata`
 - Restic repo : `rclone:gdrive_capsule:dashboard`
 - Snapshot restauré : `229491a2`

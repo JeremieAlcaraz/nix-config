@@ -66,6 +66,8 @@ Apply to an already-created CT only when explicitly ready:
 just daisy-app-apply <app> <ct-host> apply
 ```
 
+The apply helper syncs repository declaration files only. It preserves remote `.env`, common persistent data directories such as `appdata/` and `data/`, and restic backup env/exclude files.
+
 Check a local app declaration:
 
 ```bash

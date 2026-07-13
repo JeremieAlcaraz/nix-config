@@ -229,7 +229,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Operational dashboard restored from former poppy"
-    runtime: "podman inside dedicated LXC CT"
+    runtime: "podman inside dedicated LXC CT; explicit Homarr containerized exception from #509"
     image: "host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817"
     resources:
       cores: 1

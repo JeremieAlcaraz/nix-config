@@ -11,11 +11,24 @@ Dashboard is the Homarr-style operational dashboard restored from former `poppy`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:dashboard` / `https://host.tailnet.example/`
-- Runtime: rootful Podman inside the CT, matching the former containerized `poppy` deployment
+- Runtime: rootful Podman inside the CT; kept as an explicit Homarr containerized exception after #509
 - Image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
 - Local app port: `7575`
 
 The CT uses the flower hostname `freesia`; the application name remains only the Tailscale service name `svc:dashboard`.
+
+## Native runtime decision
+
+#509 evaluated Homarr native feasibility and kept Dashboard containerized on purpose.
+
+Rationale:
+
+- The current official Homarr installation documentation recommends Docker/Docker Compose as the supported installation path.
+- The published release tarballs are useful build artifacts, but running them directly requires reconstructing the container entrypoint: Node 24, nginx, Redis, SQLite migrations, `/appdata` layout, generated `AUTH_SECRET`, and nginx templating.
+- That would replace one well-known upstream container contract with a locally maintained, reverse-engineered runtime contract.
+- The service is isolated in the dedicated flower CT `freesia`; no other Daisy app shares this container runtime.
+
+Decision: keep Homarr as a pinned containerized exception for now. Revisit only if Homarr documents a first-class Linux/native install path or if the dashboard is replaced by a simpler native app.
 
 ## Data
 
