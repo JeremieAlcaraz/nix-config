@@ -8,6 +8,7 @@ This directory contains repository declarations for applications intended to run
 - Do not run app workloads directly on the `daisy` PVE host.
 - Prefer `process-compose` inside the CT when possible.
 - Use Podman or nerdctl only when already declared or technically required.
+- Keep accepted containerized exceptions documented in `docs/daisy/containerized-runtime-exceptions.md`.
 - Publish Tailscale services only through the repo golden path.
 
 ## Commands

@@ -11,12 +11,16 @@ Twenty CRM is restored from former `poppy` onto a dedicated lightweight LXC CT o
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:twenty` / `https://host.tailnet.example/`
-- Runtime: rootful Podman + `podman-compose` inside the CT
+- Runtime: rootful Podman + `podman-compose` inside the CT; migration deferred to a dedicated Twenty task
 - Internal app IP/port: `10.89.20.10:3000`
 - Local proxy: `twenty-proxy.service` exposes `127.0.0.1:3000` for Tailscale Serve
 - Public/local app port: `3000`
 
 The CT uses the flower hostname `gardenia`; the application name remains only the Tailscale service name `svc:twenty`.
+
+## Runtime decision
+
+Twenty remains containerized for now. It is a stateful multi-service CRM stack with Postgres, Redis, server/worker behavior, persistent volumes, and transaction-safe backup requirements. Migrating it away from Podman is intentionally not part of broad Daisy cleanup; it needs a separate migration issue with database dump/restore, server local-storage handling, rollback, and extended validation. See `docs/daisy/containerized-runtime-exceptions.md`.
 
 ## Images
 

@@ -144,7 +144,7 @@ Garage est le premier service restauré depuis `poppy`.
 
 - CTID : `120`
 - CT hostname : `lotus`
-- Runtime : Podman dans le CT
+- Runtime : Podman dans le CT, exception stockage fondationnelle documentée dans `docs/daisy/containerized-runtime-exceptions.md`
 - Data : `/opt/daisy-apps/garage/data`
 - Restic repo : `rclone:gdrive_capsule:garage`
 
@@ -160,7 +160,7 @@ just daisy-garage-check
 
 État validé : `garage.service` actif, bucket list OK, snapshot restic `e8af85ac` restauré.
 
-Tailscale : `svc:s3` est basculé vers le CT `garage`; `svc:garage` est retiré car redondant.
+Tailscale : `svc:s3` est basculé vers le CT `lotus`; `svc:garage` est retiré car redondant. Les alias publics `svc:brand-assets` et `svc:j12z-assets` restent sur le port web Garage `3902` pour compatibilité bucket-hostname.
 
 Validation externe attendue :
 
@@ -297,10 +297,12 @@ Résultat attendu : `http=200` ou `http=307`, `verify=0`.
 
 Twenty est restauré depuis `poppy` dans un CT dédié.
 
+#511 conserve Twenty comme migration dédiée à part : le stack combine Postgres, Redis, serveur/worker, volumes persistants et backup transactionnel. Ne pas le traiter comme un simple cleanup Podman.
+
 - CTID : `126`
 - CT hostname : `gardenia`
 - Tailscale node : `gardenia`
-- Runtime : Podman Compose dans le CT
+- Runtime : Podman Compose dans le CT, migration native différée
 - Data : volumes Podman sous `/var/lib/containers/storage/volumes`
 - Restic repo : `rclone:gdrive_capsule:twenty`
 - Snapshot restauré : `94a13f1f`

@@ -10,7 +10,7 @@ Garage is the S3-compatible object store restored from former `poppy` and hosted
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
-- Runtime: rootful Podman inside the CT, because Garage was already declared as a containerized service on `poppy`
+- Runtime: rootful Podman inside the CT; accepted containerized exception documented in `docs/daisy/containerized-runtime-exceptions.md`
 - Image: `docker.io/dxflrs/garage:v2.2.0`
 - Persistent path: `/opt/daisy-apps/garage/data`
 - Config path: `/opt/daisy-apps/garage/garage-prod.toml`
@@ -24,6 +24,10 @@ Garage is the S3-compatible object store restored from former `poppy` and hosted
 | 3902 | S3 web endpoint |
 | 3903 | Admin API |
 | 3904 | K2V API |
+
+## Runtime decision
+
+Garage remains containerized for now because it is foundational S3/object-storage infrastructure for Daisy apps and public asset aliases. Its restore is healthy and isolated in the dedicated flower CT `lotus`; native migration should be a dedicated storage task with explicit S3 API, website endpoint, bucket compatibility, backup, and rollback validation.
 
 ## Restore source
 

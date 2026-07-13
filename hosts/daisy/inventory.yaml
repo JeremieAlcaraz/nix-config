@@ -60,7 +60,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "S3-compatible object storage restored from former poppy"
-    runtime: "podman inside dedicated LXC CT"
+    runtime: "podman inside dedicated LXC CT; foundational storage exception documented by #511"
     image: "docker.io/dxflrs/garage:v2.2.0"
     resources:
       cores: 1
@@ -259,7 +259,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "Twenty CRM restored from former poppy"
-    runtime: "podman-compose inside dedicated LXC CT with local socat proxy"
+    runtime: "podman-compose inside dedicated LXC CT with local socat proxy; dedicated migration deferred by #511"
     image: "docker.io/twentycrm/twenty:v1.18.1@sha256:eecaa506a4158833160f164b89a5c0a1c47dc347e74832339884fe26aeae17dd"
     resources:
       cores: 2
