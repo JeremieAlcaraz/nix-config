@@ -20,6 +20,12 @@ OSS Observatory UI is restored from former `poppy` onto a dedicated lightweight 
 
 The CT uses the flower hostname `cosmos`; the application name remains only the Tailscale service name `svc:oss`.
 
+## Native feasibility decision
+
+#510 evaluated the mixed Cosmos runtime and kept the current service state unchanged. The OSS UI is a good native migration candidate because the app already has a production Node/PocketBase runtime (`scripts/start-production.mjs` in the source repo), while the ops bridge is already native and should be preserved.
+
+The migration is split to #527 because it must keep the safe native `oss-ops.service` path and must not reintroduce the former Podman sidecar that bind-mounted Tailscale/SSH into a container.
+
 ## Important safety note
 
 The former `oss-ops` Podman sidecar is **not** launched. Replaying the old compose triggered a `crun` D-state / RCU stall on `daisy` and required a physical power cycle.

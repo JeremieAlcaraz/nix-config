@@ -295,7 +295,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "OSS Observatory UI and ops bridge restored from former poppy"
-    runtime: "UI in podman inside dedicated LXC CT with local socat proxy; ops bridge as native Node.js systemd service using CT-local Tailscale SSH"
+    runtime: "UI in podman inside dedicated LXC CT with local socat proxy; ops bridge as native Node.js systemd service using CT-local Tailscale SSH; #510 split native UI migration to #527"
     image: "host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890"
     resources:
       cores: 2
@@ -327,7 +327,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "J12Z Content KiwiFS service restored from former poppy"
-    runtime: "podman inside dedicated LXC CT with local socat proxy and content-publish timer"
+    runtime: "podman inside dedicated LXC CT with local socat proxy and content-publish timer; #510 split native KiwiFS migration to #528"
     image: "host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb"
     resources:
       cores: 1

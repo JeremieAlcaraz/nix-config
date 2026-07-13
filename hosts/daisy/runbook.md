@@ -328,7 +328,8 @@ OSS Observatory UI est restauré depuis `poppy` dans un CT dédié.
 - CTID : `127`
 - CT hostname : `cosmos`
 - Tailscale node : `cosmos`
-- Runtime : Podman dans le CT, avec proxy local `socat`
+- Runtime : Podman dans le CT, avec proxy local `socat`; ops bridge déjà natif
+- Native feasibility : #510 a confirmé que l'UI est migrable en tâche dédiée #527, sans relancer l'ancien sidecar Podman dangereux
 - Data : `/opt/daisy-apps/oss/data`
 - Restic repo : `rclone:gdrive_capsule:oss`
 - Snapshot restauré : `b5518d8c`
@@ -354,6 +355,7 @@ Content est restauré depuis `poppy` dans un CT dédié.
 - CT hostname : `azalea`
 - Tailscale node : `azalea`
 - Runtime : Podman dans le CT, avec proxy local `socat`
+- Native feasibility : #510 a confirmé que KiwiFS est migrable en tâche dédiée #528, avec attention aux dépendances runtime et au publish flow
 - Service public : `svc:content` / `https://host.tailnet.example/`
 - Data : `/opt/daisy-apps/content`
 - Canonical checkout : `/opt/daisy-apps/content/knowledge`

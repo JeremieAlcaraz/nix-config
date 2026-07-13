@@ -17,6 +17,12 @@ J12Z Content is restored from former `poppy` onto a dedicated lightweight LXC CT
 
 The CT uses the flower hostname `azalea`; the application name remains only the Tailscale service name `svc:content`.
 
+## Native feasibility decision
+
+#510 evaluated Content/KiwiFS and kept the current service state unchanged. Native migration looks feasible because KiwiFS is a Go app with native build/release configuration, but it should be a dedicated task: the current container also includes runtime tools such as `git`, `pandoc`, `node/npm`, `python3/pip`, `chromium`, `marp-cli`, and `mkdocs`, and the existing publish flow/state directories must be preserved.
+
+The migration is split to #528.
+
 ## Data model
 
 - Canonical content source: `https://host.tailnet.example/jeremiealcaraz/j12z-content.git`
