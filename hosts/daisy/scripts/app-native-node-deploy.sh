@@ -140,6 +140,15 @@ set -euo pipefail
 
 log() { printf '[remote] %s\n' "$*"; }
 
+lock_path="/run/daisy-native-node-deploy-${APP}.lock"
+exec 9>"${lock_path}"
+if ! flock -n 9; then
+  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" || true
+  echo "Another native Node deploy is already running for ${APP} (${lock_path})" >&2
+  exit 75
+fi
+log "acquired deploy lock ${lock_path}"
+
 log "syncing infra files to ${REMOTE_BASE}"
 mkdir -p "${REMOTE_BASE}"
 tar -xzf "${REMOTE_INFRA_TAR}" -C "${REMOTE_BASE}"
@@ -154,6 +163,18 @@ fi
 
 staging_path="${REMOTE_BASE}/.deploy-${APP}-$(date +%s)-$$"
 previous_path="${REMOTE_BASE}/.previous-app"
+unit_backup_dir="${REMOTE_BASE}/.previous-units"
+
+pre_swap_failure() {
+  local status=$?
+  log "deploy failed before runtime swap; cleaning staging and restarting currently installed service units"
+  rm -rf "${staging_path}" || true
+  systemctl daemon-reload || true
+  # shellcheck disable=SC2086
+  systemctl restart ${SERVICE_UNITS} || true
+  exit "${status}"
+}
+trap pre_swap_failure ERR
 
 log "preparing staging runtime path ${staging_path}"
 rm -rf "${staging_path}"
@@ -175,14 +196,6 @@ if [[ -n "${PERSISTENT_LINKS}" ]]; then
   done
 fi
 
-rollback_running_service() {
-  log "deploy failed; attempting to keep/restart currently installed service units"
-  systemctl daemon-reload || true
-  # shellcheck disable=SC2086
-  systemctl restart ${SERVICE_UNITS} || true
-}
-trap rollback_running_service ERR
-
 log "stopping services before dependency install to reduce memory pressure: ${SERVICE_UNITS}"
 # shellcheck disable=SC2086
 systemctl stop ${SERVICE_UNITS} || true
@@ -197,12 +210,57 @@ fi
 
 trap - ERR
 
+log "backing up current runtime and systemd units"
+rm -rf "${previous_path}" "${unit_backup_dir}"
+mkdir -p "${unit_backup_dir}"
+for unit in ${SERVICE_UNITS}; do
+  if [[ -f "/etc/systemd/system/${unit}" ]]; then
+    cp -a "/etc/systemd/system/${unit}" "${unit_backup_dir}/${unit}"
+  fi
+done
+
 log "swapping ${staging_path} into ${RUNTIME_PATH}"
-rm -rf "${previous_path}"
 if [[ -e "${RUNTIME_PATH}" || -L "${RUNTIME_PATH}" ]]; then
   mv "${RUNTIME_PATH}" "${previous_path}"
 fi
 mv "${staging_path}" "${RUNTIME_PATH}"
+
+post_swap_rollback() {
+  local status=$?
+  local failed_path="${REMOTE_BASE}/.failed-app-$(date +%s)"
+  log "deploy failed after runtime swap; rolling back to ${previous_path}"
+  # shellcheck disable=SC2086
+  systemctl stop ${SERVICE_UNITS} || true
+
+  for unit in ${SERVICE_UNITS}; do
+    if [[ -f "${unit_backup_dir}/${unit}" ]]; then
+      install -m 0644 "${unit_backup_dir}/${unit}" "/etc/systemd/system/${unit}"
+    fi
+  done
+  systemctl daemon-reload || true
+
+  if [[ -e "${RUNTIME_PATH}" || -L "${RUNTIME_PATH}" ]]; then
+    rm -rf "${failed_path}"
+    mv "${RUNTIME_PATH}" "${failed_path}"
+    log "moved failed runtime to ${failed_path}"
+  fi
+
+  if [[ -e "${previous_path}" || -L "${previous_path}" ]]; then
+    mv "${previous_path}" "${RUNTIME_PATH}"
+    log "restored previous runtime to ${RUNTIME_PATH}"
+  else
+    log "no previous runtime was available to restore"
+  fi
+
+  # shellcheck disable=SC2086
+  systemctl restart ${SERVICE_UNITS} || true
+  sleep 5
+  # shellcheck disable=SC2086
+  systemctl is-active ${SERVICE_UNITS} || true
+  rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" || true
+  exit "${status}"
+}
+trap post_swap_rollback ERR
 
 log "installing systemd units: ${SERVICE_UNITS}"
 for unit in ${SERVICE_UNITS}; do
@@ -224,7 +282,9 @@ systemctl is-active ${SERVICE_UNITS}
 log "running check: ${CHECK_COMMAND}"
 bash -lc "${CHECK_COMMAND}"
 
+trap - ERR
 rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}"
+rm -rf "${unit_backup_dir}"
 log "deploy complete"
 REMOTE
 
