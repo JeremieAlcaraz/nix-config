@@ -1,0 +1,66 @@
+# === Node / JS / TS ===
+node_modules
+dist
+.next
+.nuxt
+.output
+.vercel
+.netlify
+coverage
+.turbo
+.parcel-cache
+
+# === Bun ===
+bun.lockb
+
+# === Rust ===
+target
+
+# === Python ===
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# === Go ===
+vendor
+
+# === Nix ===
+result
+result-*
+
+# === Astro ===
+.astro
+
+# === Build outputs génériques ===
+build
+out
+tmp
+temp
+
+# === Caches ===
+.cache
+.sass-cache
+
+# === macOS ===
+.DS_Store
+.Spotlight-V100
+.Trashes
+
+# === Logs ===
+*.log
+logs
+
+# === Editors ===
+.idea
+*.swp
+*.swo
+
+# === Secrets (ne pas sauvegarder en clair) ===
+.env
+.env.local
+.env.*.local

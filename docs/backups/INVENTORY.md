@@ -17,6 +17,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
+| `marigold` | Essentials (`~/c`, `~/tries`, branding) | `restic` via launchd | quotidien `14:00` | `rclone:gdrive_backup:marigold-essentials` | 7 daily / 4 weekly / 12 monthly | 7/4/12 | OK, snapshot validé `a560e04e` | source de vérité dans `hosts/marigold/backups/marigold-essentials/` |
 | `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
 | `daisy/lotus` | Garage S3 | `restic` | quotidien `01:20 UTC` + jitter | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, restored from poppy; includes `tts-models` bucket | source canonique actuelle |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | ancienne référence pré-migration |

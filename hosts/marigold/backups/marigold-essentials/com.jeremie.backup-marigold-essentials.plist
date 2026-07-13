@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+
+  <key>Label</key>
+  <string>com.jeremie.backup-marigold-essentials</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>~/infra/hosts/marigold/backups/marigold-essentials/backup.sh</string>
+    <string>--prune</string>
+  </array>
+
+  <!-- Lancer à 14h00 chaque jour -->
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>14</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+
+  <!-- Variables d'environnement -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>HOME</key>
+    <string>~</string>
+    <key>RESTIC_PASSWORD_FILE</key>
+    <string>~/infra/hosts/marigold/backups/marigold-essentials/.env.password</string>
+    <key>RESTIC_REPOSITORY</key>
+    <string>rclone:gdrive_backup:marigold-essentials</string>
+    <key>BACKUP_SOURCES</key>
+    <string>~/c:~/tries:~/Documents/branding</string>
+    <key>BACKUP_IGNORE_FILE</key>
+    <string>~/infra/hosts/marigold/backups/marigold-essentials/.restic-ignore</string>
+    <key>BACKUP_TAG</key>
+    <string>marigold-essentials</string>
+    <key>BACKUP_LOG_DIR</key>
+    <string>~/.local/log/backup-marigold-essentials</string>
+  </dict>
+
+  <!-- Logs -->
+  <key>StandardOutPath</key>
+  <string>~/.local/log/backup-marigold-essentials/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>~/.local/log/backup-marigold-essentials/launchd-error.log</string>
+
+  <!-- Ne pas redémarrer en cas d'échec -->
+  <key>RunAtLoad</key>
+  <false/>
+
+</dict>
+</plist>

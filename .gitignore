@@ -79,3 +79,6 @@ result
 # Orchid local phone secrets and generated Android build artifacts
 hosts/orchid/.secrets/
 hosts/orchid/.work/
+
+# Local marigold backup runtime secret extracted from .env; never version.
+hosts/marigold/backups/marigold-essentials/.env.password
