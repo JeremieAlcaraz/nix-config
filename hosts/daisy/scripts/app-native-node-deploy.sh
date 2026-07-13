@@ -151,7 +151,16 @@ log "acquired deploy lock ${lock_path}"
 
 log "syncing infra files to ${REMOTE_BASE}"
 mkdir -p "${REMOTE_BASE}"
-tar -xzf "${REMOTE_INFRA_TAR}" -C "${REMOTE_BASE}"
+chown root:root "${REMOTE_BASE}"
+tar --no-same-owner -xzf "${REMOTE_INFRA_TAR}" -C "${REMOTE_BASE}"
+while IFS= read -r entry; do
+  clean_entry="${entry#./}"
+  [[ -z "${clean_entry}" || "${clean_entry}" == "." ]] && continue
+  target_path="${REMOTE_BASE}/${clean_entry}"
+  if [[ -e "${target_path}" || -L "${target_path}" ]]; then
+    chown -h root:root "${target_path}" || true
+  fi
+done < <(tar -tzf "${REMOTE_INFRA_TAR}")
 chmod +x "${REMOTE_BASE}/check.sh" 2>/dev/null || true
 
 if [[ -n "${SYSTEM_PACKAGES}" ]]; then
@@ -179,7 +188,8 @@ trap pre_swap_failure ERR
 log "preparing staging runtime path ${staging_path}"
 rm -rf "${staging_path}"
 mkdir -p "${staging_path}"
-tar -xzf "${REMOTE_SOURCE_TAR}" -C "${staging_path}"
+tar --no-same-owner -xzf "${REMOTE_SOURCE_TAR}" -C "${staging_path}"
+find "${staging_path}" -xdev -exec chown -h root:root {} +
 
 if [[ -n "${PERSISTENT_LINKS}" ]]; then
   for link_spec in ${PERSISTENT_LINKS}; do
@@ -222,6 +232,7 @@ done
 log "swapping ${staging_path} into ${RUNTIME_PATH}"
 if [[ -e "${RUNTIME_PATH}" || -L "${RUNTIME_PATH}" ]]; then
   mv "${RUNTIME_PATH}" "${previous_path}"
+  find "${previous_path}" -xdev -exec chown -h root:root {} +
 fi
 mv "${staging_path}" "${RUNTIME_PATH}"
 
