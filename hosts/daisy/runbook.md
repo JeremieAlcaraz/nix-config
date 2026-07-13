@@ -197,7 +197,7 @@ Inspiration est restauré depuis `poppy` dans un CT dédié.
 - CT hostname : `zinnia`
 - Tailscale node : `zinnia`
 - Runtime : Node.js natif sous systemd
-- Source : `inspiration` commit `2e754230ee897ce9c8f65b086f3a40ff47a1df18`
+- Source : `inspiration` commit `3e86fed40cc35743707d83c8fe1088e914a481fc`
 - Chemin runtime : `/opt/daisy-apps/inspiration/app`
 - Data : `/opt/daisy-apps/inspiration`
 - Restic repo : `rclone:gdrive_capsule:inspiration`
@@ -221,7 +221,7 @@ Imagia est restauré depuis `poppy` dans un CT dédié.
 - CT hostname : `dahlia`
 - Tailscale node : `dahlia`
 - Runtime : Node.js natif sous systemd
-- Source : `imagia` commit `f1d372b995d274458a4ad5f666816637c0c54769`
+- Source : `imagia` commit `072fa908fd9f29523ea84b3a03ddbc09be2283ab`
 - Chemin runtime : `/opt/daisy-apps/imagia/app`
 - Data : `/opt/daisy-apps/imagia/.local`
 - Restic repo : `rclone:gdrive_capsule:imagia`

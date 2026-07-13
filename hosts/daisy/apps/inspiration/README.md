@@ -12,7 +12,7 @@ Inspiration is a visual inspiration/moodboard app restored from former `poppy` o
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:inspiration` / `https://host.tailnet.example/`
 - Runtime: native Node.js systemd service
-- Source: `inspiration` commit `2e754230ee897ce9c8f65b086f3a40ff47a1df18`
+- Source: `inspiration` commit `3e86fed40cc35743707d83c8fe1088e914a481fc`
 - Runtime path: `/opt/daisy-apps/inspiration/app`
 - Local app port: `3005`
 

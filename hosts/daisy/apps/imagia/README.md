@@ -12,7 +12,7 @@ Imagia is a visual prompt/image library app restored from former `poppy` onto a 
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:imagia` / `https://host.tailnet.example/`
 - Runtime: native Node.js systemd service
-- Source: `imagia` commit `f1d372b995d274458a4ad5f666816637c0c54769`
+- Source: `imagia` commit `072fa908fd9f29523ea84b3a03ddbc09be2283ab`
 - Runtime path: `/opt/daisy-apps/imagia/app`
 - Local app port: `3006`
 
