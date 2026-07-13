@@ -64,3 +64,5 @@ logs
 .env
 .env.local
 .env.*.local
+.env.password
+.env.*
