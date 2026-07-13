@@ -1,5 +1,5 @@
 [Unit]
-Description=Brand PocketBase container
+Description=Brand PocketBase native service
 After=network-online.target
 Wants=network-online.target
 
@@ -7,11 +7,10 @@ Wants=network-online.target
 Restart=always
 RestartSec=5
 TimeoutStartSec=120
-WorkingDirectory=/opt/daisy-apps/brand
+WorkingDirectory=/opt/daisy-apps/brand/app
 EnvironmentFile=/opt/daisy-apps/brand/.env
-ExecStartPre=-/usr/bin/podman rm -f brand-pocketbase
-ExecStart=/usr/bin/podman run --name brand-pocketbase --rm --network host -v /opt/daisy-apps/brand/pocketbase/pb_data:/pb/pb_data:Z -v /opt/daisy-apps/brand/pocketbase/pb_migrations:/pb/pb_migrations:Z -v /opt/daisy-apps/brand/pocketbase/pb_hooks:/pb/pb_hooks:Z ghcr.io/muchobien/pocketbase:${POCKETBASE_VERSION} serve --http=0.0.0.0:8090 --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations --hooksDir=/pb/pb_hooks --automigrate=false
-ExecStop=/usr/bin/podman stop -t 20 brand-pocketbase
+ExecStartPre=/usr/bin/test -x /opt/daisy-apps/brand/app/.bin/pocketbase
+ExecStart=/opt/daisy-apps/brand/app/.bin/pocketbase serve --http=127.0.0.1:8090 --dir=/opt/daisy-apps/brand/pocketbase/pb_data --migrationsDir=/opt/daisy-apps/brand/pocketbase/pb_migrations --hooksDir=/opt/daisy-apps/brand/pocketbase/pb_hooks --automigrate=false
 
 [Install]
 WantedBy=multi-user.target

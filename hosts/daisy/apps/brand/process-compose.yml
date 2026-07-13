@@ -1,30 +1,27 @@
 version: "0.5"
 
-# Brand currently runs as systemd-managed Podman containers in the CT
-# because the former poppy deployment was already containerized.
+# Reference process-compose topology for Brand's native runtime on Peony.
+# systemd is the production supervisor; this file documents the equivalent
+# foreground commands for local debugging inside the CT.
+
 processes:
-  pocketbase:
+  brand-pocketbase:
+    working_dir: /opt/daisy-apps/brand/app
     command: >-
-      podman run --name brand-pocketbase --rm --network host
-      -v /opt/daisy-apps/brand/pocketbase/pb_data:/pb/pb_data:Z
-      -v /opt/daisy-apps/brand/pocketbase/pb_migrations:/pb/pb_migrations:Z
-      -v /opt/daisy-apps/brand/pocketbase/pb_hooks:/pb/pb_hooks:Z
-      ghcr.io/muchobien/pocketbase:${POCKETBASE_VERSION}
-      serve --http=0.0.0.0:8090 --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations --hooksDir=/pb/pb_hooks --automigrate=false
+      /opt/daisy-apps/brand/app/.bin/pocketbase serve
+      --http=127.0.0.1:8090
+      --dir=/opt/daisy-apps/brand/pocketbase/pb_data
+      --migrationsDir=/opt/daisy-apps/brand/pocketbase/pb_migrations
+      --hooksDir=/opt/daisy-apps/brand/pocketbase/pb_hooks
+      --automigrate=false
     availability:
-      restart: "on_failure"
+      restart: "always"
+
   brand:
-    command: >-
-      podman run --name brand-app --rm --network host
-      --env-file /opt/daisy-apps/brand/.env
-      -v /opt/daisy-apps/brand/.local:/app/.local:Z
-      ${BRAND_IMAGE}
+    working_dir: /opt/daisy-apps/brand/app
+    command: /usr/bin/node /opt/daisy-apps/brand/app/server/prod.mjs
+    depends_on:
+      brand-pocketbase:
+        condition: process_started
     availability:
-      restart: "on_failure"
-    readiness_probe:
-      http_get:
-        host: "127.0.0.1"
-        port: 3006
-        path: "/api/health"
-      initial_delay_seconds: 5
-      period_seconds: 10
+      restart: "always"
