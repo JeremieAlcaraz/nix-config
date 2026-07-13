@@ -1,7 +1,7 @@
 version: "0.5"
 
-# OSS UI currently runs as a systemd-managed Podman container in the CT.
-# The former oss-ops sidecar is intentionally not launched here; see #496.
+# OSS Observatory now runs as native systemd services in the dedicated cosmos CT.
+# The former Podman ops sidecar must not be reintroduced.
 processes:
   oss:
     command: "systemctl restart oss.service"
@@ -13,5 +13,17 @@ processes:
         host: "127.0.0.1"
         port: 3010
         path: "/api/health"
+      initial_delay_seconds: 10
+      period_seconds: 10
+  oss-ops:
+    command: "systemctl restart oss-ops.service"
+    working_dir: "/opt/daisy-apps/oss"
+    availability:
+      restart: "no"
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 8788
+        path: "/health"
       initial_delay_seconds: 10
       period_seconds: 10

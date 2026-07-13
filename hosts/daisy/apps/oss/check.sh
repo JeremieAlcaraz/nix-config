@@ -24,7 +24,10 @@ case "${root_code}" in
     ;;
 esac
 
-podman inspect -f '{{.State.Status}}' oss | grep -q '^running$'
+systemctl is-active --quiet oss.service
+if [[ -x /opt/daisy-apps/oss/app/.bin/pocketbase ]]; then
+  /opt/daisy-apps/oss/app/.bin/pocketbase --version | grep -q '0.38.1'
+fi
 
 if systemctl is-enabled --quiet oss-ops.service 2>/dev/null; then
   echo "Checking OSS Observatory ops bridge: http://127.0.0.1:8788/health"
