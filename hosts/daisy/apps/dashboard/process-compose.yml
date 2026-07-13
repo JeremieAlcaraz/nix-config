@@ -1,7 +1,10 @@
 version: "0.5"
 
-# Dashboard currently runs as a systemd-managed Podman container in the CT
-# because the former poppy deployment was already containerized.
+# Dashboard remains a systemd-managed Podman container in the dedicated
+# freesia CT. #509 evaluated Homarr native feasibility and kept this as an
+# explicit exception because upstream documents Docker/Compose as the supported
+# install path and the release tarballs would require recreating container
+# entrypoint orchestration locally.
 processes:
   dashboard:
     command: >-
