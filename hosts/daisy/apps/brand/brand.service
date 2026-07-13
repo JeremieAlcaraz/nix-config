@@ -9,7 +9,7 @@ RestartSec=5
 TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/brand/app
 EnvironmentFile=/opt/daisy-apps/brand/.env
-ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do getent hosts host.tailnet.example >/dev/null && exit 0; sleep 2; done; echo "host.tailnet.example did not resolve via Tailscale DNS" >&2; exit 1'
+ExecStartPre=/opt/daisy-apps/_shared/wait-tailscale-dns.sh host.tailnet.example
 ExecStart=/usr/bin/node /opt/daisy-apps/brand/app/server/prod.mjs
 
 [Install]
