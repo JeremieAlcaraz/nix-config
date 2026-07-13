@@ -80,5 +80,6 @@ result
 hosts/orchid/.secrets/
 hosts/orchid/.work/
 
-# Local marigold backup runtime secret extracted from .env; never version.
-hosts/marigold/backups/marigold-essentials/.env.password
+# Marigold backup runtime env is intentionally versioned in this private infra repo.
+!hosts/marigold/backups/marigold-essentials/.env
+!hosts/marigold/backups/marigold-essentials/.env.password

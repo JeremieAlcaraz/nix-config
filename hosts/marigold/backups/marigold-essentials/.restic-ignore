@@ -59,10 +59,3 @@ logs
 .idea
 *.swp
 *.swo
-
-# === Secrets (ne pas sauvegarder en clair) ===
-.env
-.env.local
-.env.*.local
-.env.password
-.env.*
