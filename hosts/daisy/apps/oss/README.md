@@ -23,7 +23,7 @@ The CT uses the flower hostname `cosmos`; the application name remains only the 
 
 ## Native feasibility decision
 
-#510 evaluated the mixed Cosmos runtime and kept the service state unchanged. #527 then migrated the OSS UI to the native production Node/PocketBase runtime (`scripts/start-production.mjs` in the source repo), while preserving the already-native `oss-ops.service`.
+#510 evaluated the mixed Cosmos runtime and kept the service state unchanged. #527 then migrated the OSS UI to the native production Node/PocketBase runtime (`scripts/start-production.mjs` in the source repo), while preserving the already-native `oss-ops.service`. #529 normalized `oss.service` so systemd owns the production environment via `Environment=`/`EnvironmentFile=` and starts `npm run start:prod` directly without a shell export wrapper.
 
 The safe `oss-ops.service` path must remain native and must not reintroduce the former Podman sidecar that bind-mounted Tailscale/SSH into a container.
 
