@@ -37,10 +37,18 @@ fail() {
   exit 1
 }
 
+preflight_tailnet_dns() {
+  if [[ -x /opt/daisy-apps/_shared/wait-tailscale-dns.sh ]]; then
+    /opt/daisy-apps/_shared/wait-tailscale-dns.sh host.tailnet.example
+  fi
+}
+
 command -v git >/dev/null 2>&1 || fail "missing git"
 command -v just >/dev/null 2>&1 || fail "missing just"
 command -v python3 >/dev/null 2>&1 || fail "missing python3"
 command -v rsync >/dev/null 2>&1 || fail "missing rsync"
+
+preflight_tailnet_dns
 
 mkdir -p "${APP_DIR}" "${SURREAL_DIR}"
 

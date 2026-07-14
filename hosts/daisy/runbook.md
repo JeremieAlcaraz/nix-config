@@ -367,7 +367,7 @@ Content est restauré depuis `poppy` dans un CT dédié.
 - Published head : `ce7530ac3c76`
 - Restic repo : `rclone:gdrive_capsule:content`
 
-`content-publish.timer` pull `j12zcontent`, lance `just validate`, puis reconstruit `serve-root` toutes les 10 minutes. #528 a aussi assoupli la liste des chemins éditoriaux requis pour suivre la structure actuelle du repo source plutôt que l'ancienne taxonomie fixe.
+`content-publish.timer` pull `j12zcontent`, lance `just validate`, puis reconstruit `serve-root` toutes les 10 minutes. Les scripts de publish/status préflightent MagicDNS pour `host.tailnet.example` et `host.tailnet.example` via `/opt/daisy-apps/_shared/wait-tailscale-dns.sh`; ce helper peut uniquement redémarrer le `tailscaled` local une fois si la résolution est stale. #528 a aussi assoupli la liste des chemins éditoriaux requis pour suivre la structure actuelle du repo source plutôt que l'ancienne taxonomie fixe.
 
 Commandes de validation :
 

@@ -65,6 +65,7 @@ command -v git >/dev/null 2>&1 || { echo "missing git" >&2; exit 1; }
 command -v just >/dev/null 2>&1 || { echo "missing just" >&2; exit 1; }
 command -v go >/dev/null 2>&1 || { echo "missing go" >&2; exit 1; }
 command -v scp >/dev/null 2>&1 || { echo "missing scp" >&2; exit 1; }
+command -v tar >/dev/null 2>&1 || { echo "missing tar" >&2; exit 1; }
 
 workdir="$(mktemp -d)"
 cleanup() { rm -rf "${workdir}"; }
@@ -72,6 +73,14 @@ trap cleanup EXIT
 
 src="${workdir}/j12zcontent"
 binary="${src}/dist/kiwifs/kiwifs-linux-amd64"
+shared_tar="${workdir}/daisy-apps-shared.tgz"
+remote_shared_tar="/tmp/daisy-apps-shared-content-${CONTENT_SOURCE_TAG}.tgz"
+
+if [[ -d "${ROOT}/hosts/daisy/apps/_shared" ]]; then
+  COPYFILE_DISABLE=1 tar --no-xattrs -C "${ROOT}/hosts/daisy/apps/_shared" -czf "${shared_tar}" .
+else
+  tar -czf "${shared_tar}" --files-from /dev/null
+fi
 
 echo "[deploy] cloning ${CONTENT_SOURCE_REPO} at ${CONTENT_SOURCE_REF}"
 git clone --quiet "${CONTENT_SOURCE_REPO}" "${src}"
@@ -91,11 +100,12 @@ fi
 echo "[deploy] syncing app declaration"
 "${ROOT}/hosts/daisy/scripts/app-apply.sh" content "${CT_HOST}" apply
 
-echo "[deploy] copying verified binary"
+echo "[deploy] copying verified binary and shared helpers"
 scp "${binary}" "root@${CT_HOST}:/tmp/kiwifs-${CONTENT_SOURCE_TAG}"
+scp "${shared_tar}" "root@${CT_HOST}:${remote_shared_tar}"
 
 ssh "root@${CT_HOST}" \
-  "CONTENT_SOURCE_TAG='${CONTENT_SOURCE_TAG}' CONTENT_BINARY_SHA256_LINUX_AMD64='${CONTENT_BINARY_SHA256_LINUX_AMD64}' SYSTEM_PACKAGES='${SYSTEM_PACKAGES}' NPM_GLOBAL_PACKAGES='${NPM_GLOBAL_PACKAGES}' PIP_PACKAGES='${PIP_PACKAGES}' bash -s" <<'REMOTE'
+  "CONTENT_SOURCE_TAG='${CONTENT_SOURCE_TAG}' CONTENT_BINARY_SHA256_LINUX_AMD64='${CONTENT_BINARY_SHA256_LINUX_AMD64}' SYSTEM_PACKAGES='${SYSTEM_PACKAGES}' NPM_GLOBAL_PACKAGES='${NPM_GLOBAL_PACKAGES}' PIP_PACKAGES='${PIP_PACKAGES}' REMOTE_SHARED_TAR='${remote_shared_tar}' bash -s" <<'REMOTE'
 set -euo pipefail
 log() { printf '[remote] %s\n' "$*"; }
 
@@ -108,6 +118,12 @@ fi
 if [[ -n "${PIP_PACKAGES}" ]]; then
   pip3 install --break-system-packages --no-cache-dir ${PIP_PACKAGES} >/tmp/content-native-pip.log 2>&1
 fi
+
+log "syncing shared Daisy app helpers"
+install -d -m 0755 -o root -g root /opt/daisy-apps/_shared
+tar --no-same-owner -xzf "${REMOTE_SHARED_TAR}" -C /opt/daisy-apps/_shared
+find /opt/daisy-apps/_shared -xdev -exec chown -h root:root {} +
+find /opt/daisy-apps/_shared -type f -name '*.sh' -exec chmod 0755 {} +
 
 log "installing verified KiwiFS binary"
 install -d -m 0755 -o root -g root /opt/daisy-apps/content/bin

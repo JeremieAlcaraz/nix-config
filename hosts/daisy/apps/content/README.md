@@ -30,7 +30,7 @@ just daisy-content-native-deploy azalea apply
 
 #510 evaluated Content/KiwiFS and split native migration to #528 because the container included runtime tools and the publish flow/state directories needed careful preservation.
 
-#528 migrated Content/KiwiFS to a native `linux/amd64` KiwiFS binary. #531 repointed the reproducible native build to the active `j12zcontent` source and #533 build contract (`just kiwi-build-native`) instead of the archived standalone KiwiFS repo. The CT keeps explicit runtime tools (`git`, `pandoc`, `node/npm`, `python3/pip`, `chromium`, `marp-cli`, and `mkdocs`) for parity with the former content runtime image.
+#528 migrated Content/KiwiFS to a native `linux/amd64` KiwiFS binary. #531 repointed the reproducible native build to the active `j12zcontent` source and #533 build contract (`just kiwi-build-native`) instead of the archived standalone KiwiFS repo. #536 added a Tailscale DNS preflight for publish/status flows so stale MagicDNS is repaired by one local `tailscaled` restart only. The CT keeps explicit runtime tools (`git`, `pandoc`, `node/npm`, `python3/pip`, `chromium`, `marp-cli`, and `mkdocs`) for parity with the former content runtime image.
 
 ## Data model
 
@@ -41,7 +41,7 @@ just daisy-content-native-deploy azalea apply
 - Derived/rebuildable state: `/opt/daisy-apps/content/surreal`
 - Published head verified after j12zcontent repoint: `ce7530ac3c76`
 
-`content-publish.service` pulls `j12zcontent`, runs `just validate`, and rebuilds `serve-root` from the repo `.kiwiignore` policy. `content-publish.timer` refreshes every 10 minutes. #528 removed the old fixed editorial-directory gate from the publish script so the filtered serve root can follow the current source repo layout while still preventing technical path leakage.
+`content-publish.service` pulls `j12zcontent`, runs `just validate`, and rebuilds `serve-root` from the repo `.kiwiignore` policy. `content-publish.timer` refreshes every 10 minutes. Publish and status scripts preflight Tailscale DNS for `host.tailnet.example` and `host.tailnet.example` via `/opt/daisy-apps/_shared/wait-tailscale-dns.sh`; the helper may restart only the local `tailscaled` service once when MagicDNS is stale. #528 removed the old fixed editorial-directory gate from the publish script so the filtered serve root can follow the current source repo layout while still preventing technical path leakage.
 
 ## Backups
 
