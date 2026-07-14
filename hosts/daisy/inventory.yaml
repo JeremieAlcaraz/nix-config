@@ -332,7 +332,7 @@ apps:
     tailscale_ip: "192.0.2.20"
     tailscale_dns: "host.tailnet.example"
     role: "J12Z Content KiwiFS service restored from former poppy"
-    runtime: "native KiwiFS linux/amd64 binary with native content-publish timer; legacy proxy is a placeholder after #528"
+    runtime: "native KiwiFS linux/amd64 binary with native content-publish timer; no local proxy after #537"
     source_repo: "gitea@dandelion:jeremiealcaraz/j12zcontent.git"
     source_ref: "ce7530ac3c7654550e00f8024b196bc0ade18908"
     source_tag: "j12zcontent-ce7530a"

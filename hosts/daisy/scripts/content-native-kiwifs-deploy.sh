@@ -133,7 +133,11 @@ ln -sfn "kiwifs-${CONTENT_SOURCE_TAG}" /opt/daisy-apps/content/bin/kiwifs
 
 log "installing systemd units and helper scripts"
 install -m 0644 -o root -g root /opt/daisy-apps/content/content.service /etc/systemd/system/content.service
-install -m 0644 -o root -g root /opt/daisy-apps/content/content-proxy.service /etc/systemd/system/content-proxy.service
+rm -f /opt/daisy-apps/content/content-proxy.service
+if systemctl list-unit-files content-proxy.service >/dev/null 2>&1 || [[ -e /etc/systemd/system/content-proxy.service ]]; then
+  systemctl disable --now content-proxy.service >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/content-proxy.service
+fi
 install -m 0644 -o root -g root /opt/daisy-apps/content/content-publish.service /etc/systemd/system/content-publish.service
 install -m 0644 -o root -g root /opt/daisy-apps/content/content-publish.timer /etc/systemd/system/content-publish.timer
 install -d -m 0755 -o root -g root /opt/daisy-apps/content/scripts
@@ -145,11 +149,10 @@ chown root:root /opt/daisy-apps/content/prepare-backup-source.sh
 
 log "restarting native Content services"
 systemctl daemon-reload
-systemctl reset-failed content.service content-proxy.service content-publish.service || true
+systemctl reset-failed content.service content-publish.service || true
 systemctl enable content.service content-publish.timer >/dev/null
 systemctl restart content.service
 systemctl restart content-publish.timer
-systemctl start content-proxy.service
 sleep 3
 /opt/daisy-apps/content/check.sh
 REMOTE

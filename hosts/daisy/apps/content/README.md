@@ -84,4 +84,4 @@ curl -s -o /dev/null -w 'tree=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Expected result: HTTP `200`, TLS `verify=0`.
 
-Podman/Buildah/crun were purged from `azalea` after the native migration validated. The old `content-proxy.service` is retained only as a compatibility placeholder because KiwiFS now binds `127.0.0.1:3011` directly.
+Podman/Buildah/crun were purged from `azalea` after the native migration validated. The old `content-proxy.service` placeholder was retired by #537 because KiwiFS binds `127.0.0.1:3011` directly.

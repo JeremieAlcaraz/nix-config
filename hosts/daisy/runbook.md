@@ -356,7 +356,7 @@ Content est restauré depuis `poppy` dans un CT dédié.
 - CTID : `128`
 - CT hostname : `azalea`
 - Tailscale node : `azalea`
-- Runtime : KiwiFS natif (`linux/amd64`) + systemd ; `content-proxy.service` n'est plus qu'un placeholder de compatibilité
+- Runtime : KiwiFS natif (`linux/amd64`) + systemd ; `content-proxy.service` a été retiré, KiwiFS expose directement `127.0.0.1:3011`
 - Source KiwiFS : `j12zcontent@ce7530ac3c7654550e00f8024b196bc0ade18908` / `j12zcontent-ce7530a`
 - Binaire SHA-256 : `b936f8acc33e15bf3d57a1ae29599e2a7279ddbfa6202e30ae4351ca784decc2`
 - Podman/Buildah/crun : purgés de `azalea` par #528
