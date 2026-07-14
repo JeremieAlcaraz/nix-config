@@ -28,6 +28,14 @@ json_string() {
   python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1"
 }
 
+preflight_tailnet_dns() {
+  if [[ -x /opt/daisy-apps/_shared/wait-tailscale-dns.sh ]]; then
+    /opt/daisy-apps/_shared/wait-tailscale-dns.sh host.tailnet.example host.tailnet.example
+  fi
+}
+
+preflight_tailnet_dns || true
+
 ok=1
 errors=()
 service_active=0
