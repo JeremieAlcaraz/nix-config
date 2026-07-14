@@ -25,6 +25,18 @@ case "${root_code}" in
 esac
 
 systemctl is-active --quiet oss.service
+if systemctl is-active --quiet oss-proxy.service 2>/dev/null; then
+  echo "oss-proxy.service should be retired, but is still active" >&2
+  exit 1
+fi
+if systemctl is-enabled --quiet oss-proxy.service 2>/dev/null; then
+  echo "oss-proxy.service should be retired, but is still enabled" >&2
+  exit 1
+fi
+if [[ -e /etc/systemd/system/oss-proxy.service || -e /opt/daisy-apps/oss/oss-proxy.service ]]; then
+  echo "oss-proxy.service should be retired, but unit files still exist" >&2
+  exit 1
+fi
 if [[ -x /opt/daisy-apps/oss/app/.bin/pocketbase ]]; then
   /opt/daisy-apps/oss/app/.bin/pocketbase --version | grep -q '0.38.1'
 fi
