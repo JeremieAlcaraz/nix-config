@@ -337,7 +337,7 @@ apps:
     source_ref: "ce7530ac3c7654550e00f8024b196bc0ade18908"
     source_tag: "j12zcontent-ce7530a"
     binary_sha256_linux_amd64: "b936f8acc33e15bf3d57a1ae29599e2a7279ddbfa6202e30ae4351ca784decc2"
-    rollback_image: "host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb"
+    legacy_container_rollback_image: "host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb"
     podman: "purged from azalea by #528"
     resources:
       cores: 1

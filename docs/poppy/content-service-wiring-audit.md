@@ -93,9 +93,9 @@ hosts/poppy/inventory.yaml
 .gitea/workflows/poppy-auto-deploy-release.yml
 ```
 
-## Current runtime image
+## Historical Poppy runtime image
 
-Current pinned image in `hosts/poppy/apps/content/release.conf`:
+Historical pinned image from the former Poppy container runtime in `hosts/poppy/apps/content/release.conf`:
 
 ```txt
 CONTENT_IMAGE=host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb
@@ -107,7 +107,7 @@ Rollback image retained in `release.conf` comments:
 host.tailnet.example/jeremiealcaraz/j12z-content-os:main@sha256:6ec433621f11b5180d82b0a910632190aebf6349b7c09279e53a654450ac0207
 ```
 
-The old `j12z-content-os` image lineage is no longer the active production runtime, but it should not be purged casually because it remains the documented rollback reference.
+The old standalone `jeremiealcaraz/kiwifs` and `j12z-content-os` image lineages are no longer active production sources. Active KiwiFS/Content work lives in `j12zcontent`; these image references remain historical rollback/audit context only and should not be used for new Daisy native builds.
 
 ## Production service contract preserved
 

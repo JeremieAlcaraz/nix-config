@@ -15,7 +15,7 @@ J12Z Content is restored from former `poppy` onto a dedicated lightweight LXC CT
 - Local app port: `3011`
 - KiwiFS source: `j12zcontent@ce7530ac3c7654550e00f8024b196bc0ade18908` / `j12zcontent-ce7530a`
 - Native binary SHA-256 (`linux/amd64`): `b936f8acc33e15bf3d57a1ae29599e2a7279ddbfa6202e30ae4351ca784decc2`
-- Emergency rollback image from former container runtime: `host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb`
+- Legacy emergency rollback image from the former container runtime only: `host.tailnet.example/jeremiealcaraz/kiwifs:v0.20.1-content-runtime.10@sha256:6852f966734820d0ebebc24e0f278e78ad21e32c16db4c77b900ea9151520ffb`
 
 The CT uses the flower hostname `azalea`; the application name remains only the Tailscale service name `svc:content`.
 
