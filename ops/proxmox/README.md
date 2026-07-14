@@ -5,6 +5,7 @@ Runbooks transverses pour les opérations Proxmox. Les définitions propres à u
 Inventaires transverses :
 
 - [`crocus-lxc-inventory.md`](./crocus-lxc-inventory.md) — état observé des conteneurs LXC hébergés par `crocus`, mapping vers noms de fleurs et lifecycle.
+- [`crocus-guest-tags.md`](./crocus-guest-tags.md) — taxonomie et tags colorés appliqués à chaque CT, VM et template de `crocus`.
 
 Validation globale read-only avant opérations risquées, notamment avant un rename CT/Tailscale :
 
