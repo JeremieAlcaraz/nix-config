@@ -59,6 +59,7 @@ INSTALL_COMMAND="${NATIVE_NODE_INSTALL_COMMAND:-npm ci}"
 BUILD_COMMAND="${NATIVE_NODE_BUILD_COMMAND:-npm run build}"
 PERSISTENT_LINKS="${NATIVE_NODE_PERSISTENT_LINKS:-}"
 SERVICE_UNITS="${NATIVE_NODE_SERVICE_UNITS:-${APP}.service}"
+RETIRED_SERVICE_UNITS="${NATIVE_NODE_RETIRED_SERVICE_UNITS:-}"
 CHECK_COMMAND="${NATIVE_NODE_CHECK_COMMAND:-${REMOTE_BASE}/check.sh}"
 
 : "${SOURCE_REPO:?Missing ${repo_var} or NATIVE_NODE_SOURCE_REPO in ${RELEASE_CONF}}"
@@ -78,6 +79,7 @@ Daisy native Node deploy plan
   build_command:    ${BUILD_COMMAND}
   persistent_links: ${PERSISTENT_LINKS:-<none>}
   service_units:    ${SERVICE_UNITS}
+  retired_units:    ${RETIRED_SERVICE_UNITS:-<none>}
   check_command:    ${CHECK_COMMAND}
   rollback_image:   ${ROLLBACK_IMAGE:-<none>}
 EOF
@@ -178,6 +180,17 @@ while IFS= read -r entry; do
   fi
 done < <(tar -tzf "${REMOTE_INFRA_TAR}")
 chmod +x "${REMOTE_BASE}/check.sh" 2>/dev/null || true
+
+if [[ -n "${RETIRED_SERVICE_UNITS}" ]]; then
+  log "retiring obsolete systemd units: ${RETIRED_SERVICE_UNITS}"
+  for unit in ${RETIRED_SERVICE_UNITS}; do
+    systemctl stop "${unit}" 2>/dev/null || true
+    systemctl disable "${unit}" 2>/dev/null || true
+    rm -f "/etc/systemd/system/${unit}" "${REMOTE_BASE}/${unit}"
+  done
+  systemctl daemon-reload || true
+  systemctl reset-failed ${RETIRED_SERVICE_UNITS} 2>/dev/null || true
+fi
 
 if [[ -n "${SYSTEM_PACKAGES}" ]]; then
   log "installing system packages: ${SYSTEM_PACKAGES}"
@@ -325,6 +338,7 @@ remote_env=(
   "BUILD_COMMAND=$(printf '%q' "${BUILD_COMMAND}")"
   "PERSISTENT_LINKS=$(printf '%q' "${PERSISTENT_LINKS}")"
   "SERVICE_UNITS=$(printf '%q' "${SERVICE_UNITS}")"
+  "RETIRED_SERVICE_UNITS=$(printf '%q' "${RETIRED_SERVICE_UNITS}")"
   "CHECK_COMMAND=$(printf '%q' "${CHECK_COMMAND}")"
   "REMOTE_SOURCE_TAR=$(printf '%q' "${remote_source_tar}")"
   "REMOTE_INFRA_TAR=$(printf '%q' "${remote_infra_tar}")"
