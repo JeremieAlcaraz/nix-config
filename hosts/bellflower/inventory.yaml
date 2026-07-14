@@ -1,0 +1,27 @@
+host: bellflower
+legacy_names:
+  - tmp-gmessages-bridge
+role: Matrix Google Messages bridge
+lifecycle: production
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 116
+  template_id: 106
+network:
+  tailscale:
+    expected_hostname: bellflower
+    current_hostname: bellflower
+runtime:
+  services:
+    - tuwunel
+    - mautrix-gmessages
+  listeners:
+    - 127.0.0.1:8008
+    - 29336
+    - 8443
+    - 8444
+    - 8448

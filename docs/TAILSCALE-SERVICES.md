@@ -13,7 +13,7 @@ just ts-service-add <service> <host> <port> [tag] [mode]
 
 ```bash
 just ts-service-add immich poppy 2283
-just ts-service-add matrix root@matrix-core 8443 tag:newmachine https-insecure
+just ts-service-add matrix root@larkspur 8443 tag:newmachine https-insecure
 ```
 
 ## Ce que la commande fait automatiquement

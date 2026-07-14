@@ -1,6 +1,6 @@
 # Inventaire LXC — crocus
 
-Dernière inspection : 2026-05-25 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config`, `pct exec`, `pct mount`/`pct unmount` pour les CT arrêtés.
+Dernière inspection : 2026-07-14 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config`, `pct exec`, `pct mount`/`pct unmount` pour les CT arrêtés. Les CT 116–119 ont été renommés dans Proxmox, l'OS et Tailscale ; leurs tags et ceux de tous les guests Crocus sont documentés dans [`crocus-guest-tags.md`](./crocus-guest-tags.md).
 
 Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` avant leur déclaration complète sous `hosts/<flower>/` et avant tout renommage Proxmox/OS/Tailscale.
 
@@ -15,6 +15,10 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | 113 | `hyacinth` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
 | 114 | `camellia` | `camellia` | running | `production` | Backoffice privé j12z | Sert `admin.jeremiealcaraz.com` et proxy `/api/*` vers `mimosa`. Déjà aligné avec la convention fleurs. |
 | 115 | `clover` | `clover` | running | `production` | CLIProxyAPI / Codex proxy | Expose un proxy CLIProxyAPI via Tailscale Serve pour usages Codex. |
+| 116 | `bellflower` | `bellflower` | running | `production` | Matrix Google Messages bridge | Anciennement `tmp-gmessages-bridge`; porte l'intégration Google Messages. |
+| 117 | `fuchsia` | `fuchsia` | running | `production` | Matrix Meta bridge | Anciennement `tmp-meta-bridge`; porte l'intégration Meta. |
+| 118 | `larkspur` | `larkspur` | running | `production` | Matrix homeserver | Anciennement `matrix-core`; porte le service Tailscale `svc:matrix`. |
+| 119 | `carnation` | `carnation` | running | `production` | Matrix Instagram bridge | Anciennement `tmp-instagram-bridge`; porte l'intégration Instagram. |
 
 ## Convention cible
 
@@ -218,6 +222,10 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | 113 | `hyacinth` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
 | 114 | `camellia` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://admin.jeremiealcaraz.com` |
 | 115 | `clover` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
+| 116 | `bellflower` | DHCP | `192.0.2.20` | `host.tailnet.example` | Google Messages bridge / Matrix ports |
+| 117 | `fuchsia` | DHCP | `192.0.2.20` | `host.tailnet.example` | Meta bridge / Matrix ports |
+| 118 | `larkspur` | DHCP | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
+| 119 | `carnation` | DHCP | `192.0.2.20` | `host.tailnet.example` | Instagram bridge / Matrix port |
 
 ## Recommandations pour les issues suivantes
 

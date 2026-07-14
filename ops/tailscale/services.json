@@ -150,7 +150,7 @@
     },
     {
       "name": "matrix",
-      "host": "root@matrix-core",
+      "host": "root@larkspur",
       "port": 8443,
       "autoApproveTag": "tag:newmachine",
       "mode": "https-insecure"

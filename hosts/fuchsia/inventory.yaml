@@ -1,0 +1,24 @@
+host: fuchsia
+legacy_names:
+  - tmp-meta-bridge
+role: Matrix Meta bridge
+lifecycle: production
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 117
+  template_id: 106
+network:
+  tailscale:
+    expected_hostname: fuchsia
+    current_hostname: fuchsia
+runtime:
+  services:
+    - tuwunel
+    - mautrix-meta
+  listeners:
+    - 127.0.0.1:8008
+    - 29319

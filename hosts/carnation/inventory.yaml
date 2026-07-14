@@ -1,0 +1,22 @@
+host: carnation
+legacy_names:
+  - tmp-instagram-bridge
+role: Matrix Instagram bridge
+lifecycle: production
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 119
+  template_id: 106
+network:
+  tailscale:
+    expected_hostname: carnation
+    current_hostname: carnation
+runtime:
+  services:
+    - mautrix-meta
+  listeners:
+    - 29320

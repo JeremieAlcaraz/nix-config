@@ -1,0 +1,30 @@
+host: larkspur
+legacy_names:
+  - matrix-core
+role: Matrix homeserver and federation endpoint
+lifecycle: production
+status: running
+platform:
+  type: proxmox-lxc
+  provider: pve-ct-provider
+  provider_repo: ~/code/pve-ct-provider
+  proxmox_node: crocus
+  ctid: 118
+  template_id: 106
+network:
+  tailscale:
+    expected_hostname: larkspur
+    current_hostname: larkspur
+runtime:
+  services:
+    - tuwunel
+    - nginx
+  listeners:
+    - 8008
+    - 8080
+    - 8443
+    - 8448
+  tailscale_service:
+    name: matrix
+    port: 8443
+    mode: https-insecure
