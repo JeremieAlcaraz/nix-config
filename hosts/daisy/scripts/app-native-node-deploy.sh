@@ -63,12 +63,18 @@ RETIRED_SERVICE_UNITS="${NATIVE_NODE_RETIRED_SERVICE_UNITS:-}"
 CHECK_COMMAND="${NATIVE_NODE_CHECK_COMMAND:-${REMOTE_BASE}/check.sh}"
 
 validate_retired_service_units() {
-  local unit
-  for unit in ${RETIRED_SERVICE_UNITS}; do
-    if [[ ! "${unit}" =~ ^[A-Za-z0-9_.@-]+\.service$ ]]; then
-      echo "Invalid retired systemd unit '${unit}' in ${RELEASE_CONF}; use basename-only *.service values" >&2
+  local retired_unit active_unit
+  for retired_unit in ${RETIRED_SERVICE_UNITS}; do
+    if [[ ! "${retired_unit}" =~ ^[A-Za-z0-9_.@-]+\.service$ ]]; then
+      echo "Invalid retired systemd unit '${retired_unit}' in ${RELEASE_CONF}; use basename-only *.service values" >&2
       exit 2
     fi
+    for active_unit in ${SERVICE_UNITS}; do
+      if [[ "${retired_unit}" == "${active_unit}" ]]; then
+        echo "Invalid native service declaration in ${RELEASE_CONF}: '${retired_unit}' is both active and retired" >&2
+        exit 2
+      fi
+    done
   done
 }
 
