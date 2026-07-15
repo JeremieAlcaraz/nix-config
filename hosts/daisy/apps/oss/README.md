@@ -48,7 +48,7 @@ The former `oss-ops` Podman sidecar is **not** launched. Replaying the old compo
 - Restored snapshot date: `2026-07-06T09:55:00Z`
 - Former source path: `/root/apps/oss/data`
 
-Secrets live only on the CT in `/opt/daisy-apps/oss/.env` and are not committed.
+Secrets live only on the CT in `/opt/daisy-apps/oss/.env` and are not committed. The app check validates only the non-secret PocketBase runtime keys in that CT-local env file (`POCKETBASE_HTTP`, `POCKETBASE_DATA_DIR`, and `POCKETBASE_PUBLIC_DIR`) so old container-era values such as `0.0.0.0:8090`, `/data/pb_data`, or `/app/dist` cannot silently return.
 
 ## Backups
 
