@@ -101,4 +101,6 @@ curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https:
 
 Expected result: `http=200 verify=0`.
 
+`check.sh` also makes read-only requests for the Brand `items` and `tags` collections through `http://127.0.0.1:3006/pb/...`; it validates the PocketBase list-response shape without requiring any fixed seed count.
+
 Podman/Buildah/crun were purged from `peony` after the native migration; steady-state Brand runtime no longer depends on a container runtime inside the CT.
