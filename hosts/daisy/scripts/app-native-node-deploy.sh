@@ -125,6 +125,8 @@ shared_tar="${workdir}/daisy-apps-shared.tgz"
 remote_source_tar="/tmp/${APP}-source-${SOURCE_REF}.tgz"
 remote_infra_tar="/tmp/${APP}-infra-${SOURCE_REF}.tgz"
 remote_shared_tar="/tmp/daisy-apps-shared-${SOURCE_REF}.tgz"
+remote_deploy_marker="${REMOTE_BASE}/.last-native-node-deploy"
+deploy_id="${SOURCE_REF}-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 
 printf '[deploy] cloning %s at %s\n' "${SOURCE_REPO}" "${SOURCE_REF}"
 git clone --quiet "${SOURCE_REPO}" "${src_dir}"
@@ -342,6 +344,9 @@ bash -lc "${CHECK_COMMAND}"
 trap - ERR
 rm -f "${REMOTE_SOURCE_TAR}" "${REMOTE_INFRA_TAR}" "${REMOTE_SHARED_TAR}"
 rm -rf "${unit_backup_dir}"
+printf '%s\n' "${DEPLOY_ID}" > "${REMOTE_DEPLOY_MARKER}.tmp"
+mv "${REMOTE_DEPLOY_MARKER}.tmp" "${REMOTE_DEPLOY_MARKER}"
+log "recorded successful deploy ${DEPLOY_ID}"
 log "deploy complete"
 REMOTE
 
@@ -360,6 +365,40 @@ remote_env=(
   "REMOTE_SOURCE_TAR=$(printf '%q' "${remote_source_tar}")"
   "REMOTE_INFRA_TAR=$(printf '%q' "${remote_infra_tar}")"
   "REMOTE_SHARED_TAR=$(printf '%q' "${remote_shared_tar}")"
+  "REMOTE_DEPLOY_MARKER=$(printf '%q' "${remote_deploy_marker}")"
+  "DEPLOY_ID=$(printf '%q' "${deploy_id}")"
 )
 remote_cmd="${remote_env[*]} bash -s"
-ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${remote_cmd}" < "${remote_script}"
+
+if ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${remote_cmd}" < "${remote_script}"; then
+  exit 0
+else
+  ssh_status=$?
+fi
+
+# A closed SSH transport can occur after the remote deployment finished. Never
+# infer success from it: reconnect and require both this deployment's marker and
+# the configured remote check to pass.
+if [[ "${ssh_status}" -ne 255 ]]; then
+  exit "${ssh_status}"
+fi
+
+printf -v marker_q '%q' "${remote_deploy_marker}"
+printf -v deploy_id_q '%q' "${deploy_id}"
+printf -v check_command_q '%q' "${CHECK_COMMAND}"
+verify_command="test -r ${marker_q} && test \"\$(cat ${marker_q})\" = ${deploy_id_q} && bash -lc ${check_command_q}"
+
+echo "[deploy] SSH transport closed; verifying remote completion for ${deploy_id}" >&2
+for attempt in 1 2 3; do
+  if ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${verify_command}"; then
+    echo "[deploy] remote completion verified after SSH transport loss" >&2
+    exit 0
+  fi
+  if [[ "${attempt}" -lt 3 ]]; then
+    sleep 2
+  fi
+done
+
+echo "[deploy] outcome unknown: SSH transport closed and remote completion could not be verified." >&2
+echo "[deploy] Do not blindly retry. Verify with: just daisy-app-check ${APP} ${CT_HOST}" >&2
+exit 75
