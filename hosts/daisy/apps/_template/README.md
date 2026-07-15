@@ -21,6 +21,12 @@ Describe what this app/service does and whether it is restored from `poppy`, new
 - Restore command:
   - TODO
 
+## Native Node deployment notes
+
+When using `just daisy-native-node-deploy`, declare non-secret source/runtime settings in `release.conf`.
+
+If this app replaces an old placeholder/proxy unit, use `NATIVE_NODE_RETIRED_SERVICE_UNITS` with basename-only `*.service` values. The deploy helper will stop, disable, and remove those obsolete units during `apply` without requiring the retired unit files to stay in this directory.
+
 ## Checks
 
 ```bash

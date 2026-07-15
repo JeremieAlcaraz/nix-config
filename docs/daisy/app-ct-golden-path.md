@@ -68,6 +68,8 @@ just daisy-app-apply <app> <ct-host> apply
 
 The apply helper syncs repository declaration files only. It preserves remote `.env`, common persistent data directories such as `appdata/` and `data/`, and restic backup env/exclude files.
 
+For native Node apps, `hosts/daisy/apps/<app>/release.conf` can also declare `NATIVE_NODE_RETIRED_SERVICE_UNITS` when a migration intentionally removes old no-op proxy or placeholder units. Use only basename `*.service` values, for example `old-app-proxy.service`; the native deploy helper rejects paths or non-service names before it stops, disables, and removes matching unit files from the CT.
+
 Check a local app declaration:
 
 ```bash

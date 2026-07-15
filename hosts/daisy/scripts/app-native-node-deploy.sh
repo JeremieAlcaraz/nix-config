@@ -62,8 +62,19 @@ SERVICE_UNITS="${NATIVE_NODE_SERVICE_UNITS:-${APP}.service}"
 RETIRED_SERVICE_UNITS="${NATIVE_NODE_RETIRED_SERVICE_UNITS:-}"
 CHECK_COMMAND="${NATIVE_NODE_CHECK_COMMAND:-${REMOTE_BASE}/check.sh}"
 
+validate_retired_service_units() {
+  local unit
+  for unit in ${RETIRED_SERVICE_UNITS}; do
+    if [[ ! "${unit}" =~ ^[A-Za-z0-9_.@-]+\.service$ ]]; then
+      echo "Invalid retired systemd unit '${unit}' in ${RELEASE_CONF}; use basename-only *.service values" >&2
+      exit 2
+    fi
+  done
+}
+
 : "${SOURCE_REPO:?Missing ${repo_var} or NATIVE_NODE_SOURCE_REPO in ${RELEASE_CONF}}"
 : "${SOURCE_REF:?Missing ${ref_var} or NATIVE_NODE_SOURCE_REF in ${RELEASE_CONF}}"
+validate_retired_service_units
 
 cat <<EOF
 Daisy native Node deploy plan
