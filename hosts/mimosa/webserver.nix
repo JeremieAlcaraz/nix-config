@@ -176,6 +176,7 @@ NTFY_ENABLED=false
 NTFY_TOPIC_PREFIX=j12z-prod
 CAPTCHA_ENABLED=false
 EVENT_REMINDERS_CRON_ENABLED=false
+EVENT_POST_EVENT_H1_AUTOMATION_ENABLED=false
 EOF
         chown j12zdotcom:j12zdotcom ${runtimeEnvFile}
         chmod 0640 ${runtimeEnvFile}
