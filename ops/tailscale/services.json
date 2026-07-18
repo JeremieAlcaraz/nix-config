@@ -1,6 +1,7 @@
 {
   "removedServices": [
     "garage",
+    "mimifit-resolver",
     "vikunja"
   ],
   "directGrants": [
@@ -48,12 +49,6 @@
       "name": "twenty",
       "host": "root@gardenia",
       "port": 3000,
-      "autoApproveTag": "tag:newmachine"
-    },
-    {
-      "name": "mimifit-resolver",
-      "host": "poppy",
-      "port": 8787,
       "autoApproveTag": "tag:newmachine"
     },
     {

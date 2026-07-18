@@ -26,7 +26,7 @@ Observed during the audit:
 - Proxmox nodes online: `muscari`, `crocus`, `daisy`, `iris`.
 - `daisy` is online, ZFS-backed, and ready as an application target.
 - `pbs-poppy` is still present as cluster storage but inactive on nodes, including `daisy` and `muscari`.
-- `ops/tailscale/services.json` still has multiple `svc:*` entries pointing to `poppy`.
+- `ops/tailscale/services.json` has no active `svc:*` entry pointing to `poppy`; retired services are tracked in `removedServices` or historical documentation.
 
 ## Responsibility matrix
 
@@ -43,7 +43,7 @@ Observed during the audit:
 | OSS Observatory | `svc:oss -> cosmos:3010`, `svc:oss-ops -> cosmos:8788` | `hosts/poppy/apps/oss/`, `oss.service`, pinned `OSS_IMAGE`; restored declaration in `hosts/daisy/apps/oss/` | `/opt/daisy-apps/oss/data`; restic `rclone:gdrive_capsule:oss`; automatic Daisy timer `oss-restic-backup.timer` on `cosmos` | **UI restored on `daisy` CT 127 `cosmos`; `svc:oss` cut over; `svc:oss-ops` restored as native CT service after old sidecar caused crun/kernel hang** | P2 | #492/#496 |
 | Content service | `svc:content -> azalea:3011` | `hosts/poppy/apps/content/`, `content.service`, publish scripts/timer; restored declaration in `hosts/daisy/apps/content/` | Git-backed `j12z-content`; generated serve root/state under `/opt/daisy-apps/content`; automatic Daisy timer `content-restic-backup.timer` on `azalea` | **Restored on `daisy` CT 128 `azalea`; `svc:content` cut over; publish timer and backups enabled** | P2 | #493 |
 | Documents service | `svc:documents -> lily:3013` | `hosts/poppy/apps/documents/`, `documents.service`, pinned `DOCUMENTS_IMAGE`; restored declaration in `hosts/daisy/apps/documents/` now runs native Node.js | Generated artifacts under `/opt/daisy-apps/documents/generated`; automatic Daisy timer `documents-restic-backup.timer` on `lily` | **Restored on `daisy` CT 129 `lily`; `svc:documents` cut over; #498 published fixed registry image; #506 migrated runtime to native Node and purged Podman from Lily** | P2 | #494/#498/#506 |
-| Mimifit signed URL resolver | `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | **Do not restore now. Keep this inventory as historical recovery documentation in case MimiFit needs it later.** | Retired | Document only |
+| Mimifit signed URL resolver | former `svc:mimifit-resolver -> poppy:8787` | `hosts/poppy/apps/mimifit-signed-url-resolver/`, `mimifit-signed-url-resolver.service` | Stateless resolver for Garage bucket access; secrets/env from templates | **Retired from the active service registry; keep this inventory as historical recovery documentation in case MimiFit needs it later.** | Retired | Document only |
 | Asset aliases | former `svc:brand-assets -> poppy:3902`, `svc:j12z-assets -> poppy:3902`; now `root@lotus:3902` | Garage bucket website endpoint and bucket aliases (`brand-assets`, `j12z-assets`) | Garage object data is restored through Garage/S3 on `lotus`; `j12zdotcom` generated content still consumes `https://host.tailnet.example/...`, so bucket-website hostnames remain justified | **Cut over to Daisy/Lotus. Canonical S3 API remains `svc:s3`; website asset aliases are compatibility endpoints on Lotus, not Poppy.** | Done | #497 |
 | High-capacity Gitea runner | label `large-runner`, former runner name `poppy-large-runner`; target runner `daisy-large-runner` on `tulip` | `hosts/poppy/runners/gitea-large-runner/`; Daisy native target in `hosts/daisy/runners/gitea-large-runner/` | Runner state under `/root/runners/gitea-large-runner`; registration secret not in repo | Recreate on dedicated Daisy CT `tulip` with native `act_runner:host`; do not use nested Podman runner in LXC; blocked pending Daisy reboot after D-state safety stop | P2 | #499 |
 | Poppy apply/deploy machinery | `just poppy-dry-run`, `just poppy-apply`, `scripts/poppy/apply-from-magnolia.sh` | `hosts/poppy/bootstrap/apply-remote.sh`, `hosts/poppy/systemd/*`, `hosts/poppy/apps/*` | Repo is source of truth; secrets via SOPS | Do not reuse as-is for `daisy`; extract patterns into app-CT deployment model | P1 | #466 |
@@ -57,7 +57,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | --- | --- | --- |
 | `svc:memos` | `root@violet:5230` | restored and cut over in #480/#481 |
 | `svc:twenty` | `root@gardenia:3000` | restored and cut over in #491 |
-| `svc:mimifit-resolver` | `poppy:8787` | **do not restore now**; historical declaration only |
+| `svc:mimifit-resolver` | retired | removed from the active service registry; historical documentation only |
 | `svc:inspiration` | `root@zinnia:3005` | restored and cut over in #483 |
 | `svc:imagia` | `root@dahlia:3006` | restored and cut over in #487 |
 | `svc:s3` | `root@lotus:3900` | canonical Garage/S3 endpoint restored in #476/#478 |
@@ -71,7 +71,7 @@ Read-only audit from `ops/tailscale/services.json`:
 | `svc:dashboard` | `root@freesia:7575` | restored and cut over in #489; mode `tls-terminated-tcp` |
 | `svc:documents` | `root@lily:3013` | restored and cut over in #494; image registry cleanup in #498 |
 
-Do not change active replacement entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover. `brand-assets` and `j12z-assets` are no longer Poppy services: #497 moved them to Lotus because Garage bucket website access is hostname-based and `j12zdotcom` still has generated `j12z-assets` URLs. `mimifit-resolver` remains historical only.
+Do not change active replacement entries until the corresponding replacement service is live and smoke-tested. Use the repository Tailscale golden path (`just ts-service-add ...`) for each cutover. `brand-assets` and `j12z-assets` are no longer Poppy services: #497 moved them to Lotus because Garage bucket website access is hostname-based and `j12zdotcom` still has generated `j12z-assets` URLs. `mimifit-resolver` is tombstoned in `removedServices` and remains historical documentation only.
 
 ## Backup and restore sources
 
@@ -103,7 +103,7 @@ Important restore ordering:
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Twenty, Inspiration, and Imagia restored |
 | Wave 3 | Brand, Dashboard, OSS | Brand, Dashboard, OSS UI, and OSS ops bridge restored; Mimifit resolver intentionally not restored |
 | Wave 4 | Content, Documents | Content and Documents restored on dedicated Daisy CTs |
-| Cleanup | `mimifit-resolver` | Asset aliases were cut over to Lotus in #497; keep Mimifit resolver only as historical documentation |
+| Cleanup | `mimifit-resolver` | Asset aliases were cut over to Lotus in #497; Mimifit resolver is retired from the active registry and kept only as historical documentation |
 
 ## Open decisions for the next issue
 
