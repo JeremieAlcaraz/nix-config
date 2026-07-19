@@ -34,6 +34,10 @@ REMOTE_SHARED="/opt/daisy-apps/_shared"
 REMOTE_APP="/opt/daisy-apps/${APP}"
 SERVICE="${APP}-restic-backup.service"
 TIMER="${APP}-restic-backup.timer"
+RETRY_COUNT=3
+RETRY_DELAY="15m"
+START_LIMIT_INTERVAL="2h"
+START_LIMIT_BURST=$((RETRY_COUNT + 1))
 RESTIC_HOST="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" 'hostname -s')"
 
 if [[ "${MODE}" != "apply" ]]; then
@@ -45,6 +49,7 @@ Source: ${SOURCE}
 Repo: ${REPO}
 Restic host: ${RESTIC_HOST}
 Schedule: ${SCHEDULE} (+ RandomizedDelaySec=5m)
+Retry policy: ${RETRY_COUNT} retries every ${RETRY_DELAY} (start limit: ${START_LIMIT_BURST} attempts per ${START_LIMIT_INTERVAL})
 Service: ${SERVICE}
 Timer: ${TIMER}
 
@@ -83,11 +88,15 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "cat > /etc/systemd/
 Description=Restic backup for Daisy app ${APP}
 Wants=network-online.target
 After=network-online.target
+StartLimitIntervalSec=${START_LIMIT_INTERVAL}
+StartLimitBurst=${START_LIMIT_BURST}
 
 [Service]
 Type=oneshot
 EnvironmentFile=${REMOTE_APP}/restic-backup.env
 ExecStart=${REMOTE_SHARED}/restic-backup.sh
+Restart=on-failure
+RestartSec=${RETRY_DELAY}
 EOF
 cat > /etc/systemd/system/${TIMER} <<EOF
 [Unit]
