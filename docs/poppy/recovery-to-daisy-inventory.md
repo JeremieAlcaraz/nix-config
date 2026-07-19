@@ -8,7 +8,7 @@ Date: 2026-07-08
 
 `poppy` is dead. This document inventories the responsibilities that were declared for `poppy` so they can be intentionally restored, rebuilt, retired, or postponed before moving work to `daisy`.
 
-This is an audit document only. It does not move workloads, change Tailscale services, change PBS storage, or delete `pbs-poppy`.
+This is an audit document only. Runtime cutovers were completed separately; the dead `pbs-poppy` cluster storage and backup job were removed under #472.
 
 ## Target operating model
 
@@ -17,7 +17,7 @@ This is an audit document only. It does not move workloads, change Tailscale ser
 - Inside CTs, prefer `process-compose` when possible.
 - Use Podman/nerdctl only when already declared or technically required.
 - Do not install application workloads directly on the `daisy` PVE host.
-- Temporary PBS target is `muscari`, not `daisy`.
+- No temporary PBS target is planned; `muscari` remains a Proxmox VE node.
 
 ## Current infrastructure facts
 
@@ -25,14 +25,14 @@ Observed during the audit:
 
 - Proxmox nodes online: `muscari`, `crocus`, `daisy`, `iris`.
 - `daisy` is online, ZFS-backed, and ready as an application target.
-- `pbs-poppy` is still present as cluster storage but inactive on nodes, including `daisy` and `muscari`.
+- `pbs-poppy` has been removed from cluster storage, and its obsolete all-VM backup job has been deleted.
 - `ops/tailscale/services.json` has no active `svc:*` entry pointing to `poppy`; retired services are tracked in `removedServices` or historical documentation.
 
 ## Responsibility matrix
 
 | Responsibility | Former endpoint / port | Declared runtime source | Data / backup source | Target recommendation | Priority | Next action |
 | --- | --- | --- | --- | --- | --- | --- |
-| PBS datastore `capsule` | `pbs-poppy`, old `poppy:8007` / `192.0.2.10:8007` | `hosts/poppy/README.md`, `hosts/poppy/inventory.yaml`, `hosts/poppy/scripts/sync-capsule.sh` | PBS datastore `/backup-disk`; Google Drive sync `gdrive_capsule:proxmox` | Do **not** move to `daisy`; rebuild temporary PBS on `muscari` | P0 | #471 then #472/#473 |
+| PBS datastore `capsule` | former `pbs-poppy`, old `poppy:8007` / `192.0.2.10:8007` | `hosts/poppy/README.md`, `hosts/poppy/inventory.yaml`, `hosts/poppy/scripts/sync-capsule.sh` | Historical PBS datastore `/backup-disk`; former Google Drive sync `gdrive_capsule:proxmox` | **Retired without replacement PBS; recovery now uses declarative rebuilds and application/data backups** | Retired | #472/#473/#474 |
 | Garage S3 | `svc:s3 -> poppy:3900`, former `svc:garage -> poppy:3900`, admin `3903` | `hosts/poppy/apps/garage/`, `garage.service`, `garage-bootstrap.sh` | `/opt/daisy-apps/garage/data`; restic `rclone:gdrive_capsule:garage`; automatic Daisy timer `garage-restic-backup.timer` on `lotus` | **Restored on `daisy` CT 120 `lotus`; `svc:s3` cut over; `svc:garage` retired; backups re-enabled** | P0 | #476/#478/#481/#484 |
 | Memos | `svc:memos -> poppy:5230` | `hosts/poppy/apps/memos/`, `memos.service`, pinned `MEMOS_IMAGE` | `/opt/daisy-apps/memos/data`; restic `rclone:gdrive_capsule:memos`; automatic Daisy timer `memos-restic-backup.timer` on `violet` | **Restored on `daisy` CT 121 `violet`; `svc:memos` cut over; backups re-enabled** | P1 | #480/#481/#484 |
 | Twenty | `svc:twenty -> gardenia:3000` | `hosts/poppy/apps/twenty/`, `twenty.service`; restored declaration in `hosts/daisy/apps/twenty/` | Transaction-safe backup source `/opt/daisy-apps/twenty/backup-source` built from PostgreSQL dump plus server local-storage; restic `rclone:gdrive_capsule:twenty`; automatic Daisy timer `twenty-restic-backup.timer` on `gardenia`; Garage bucket `twenty` | **Restored on `daisy` CT 126 `gardenia`; `svc:twenty` cut over; backups re-enabled and hardened** | P1 | #491/#495 |
@@ -98,7 +98,7 @@ Important restore ordering:
 
 | Wave | Scope | Why |
 | --- | --- | --- |
-| Wave 0 | PBS replacement on `muscari`; keep separate from Daisy app work | Backups must be trusted before aggressive migrations |
+| Wave 0 | Retire dead `pbs-poppy` references without replacement | Declarative and application backups must be validated through restore tests |
 | Wave 1 | Garage/S3 and minimum S3 aliases | Many apps depend on Garage buckets |
 | Wave 2 | Core user-facing apps: Memos, Twenty, Inspiration, Imagia | Memos, Twenty, Inspiration, and Imagia restored |
 | Wave 3 | Brand, Dashboard, OSS | Brand, Dashboard, OSS UI, and OSS ops bridge restored; Mimifit resolver intentionally not restored |
@@ -124,6 +124,6 @@ These should be answered in #466 before implementation:
 - Listed `hosts/poppy/systemd/*` units.
 - Listed `hosts/poppy/scripts/*` and `hosts/poppy/scripts/restic/*`.
 - Inspected `ops/tailscale/services.json` for targets still pointing at `poppy`.
-- Confirmed via Proxmox API that `daisy` is online and `pbs-poppy` is inactive.
+- Confirmed via Proxmox API that `daisy` is online; #472 later removed the dead `pbs-poppy` storage and backup job.
 
 No secrets were read or copied into this document.

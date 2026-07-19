@@ -660,7 +660,7 @@ Investiguer avec les logs et envisager un remplacement.
 | **Mécanisme alertes Grafana** | métriques `node_systemd_*` via Node Exporter |
 | **Mécanisme rapport CT Daisy** | collecteur `daisy-backup-status-metrics.timer` sur `daisy` → Node Exporter textfile → VictoriaMetrics |
 | **Seuil stale** | dernier déclenchement timer > 36h |
-| **Poppy** | hors monitoring tant que le remplacement PBS n'est pas terminé ; voir #486 |
+| **Poppy** | hôte retiré ; aucun PBS de remplacement n'est attendu et aucune métrique ne doit être scrapée |
 
 Les alertes de métriques manquantes sont corrélées avec `up{job="node"}` quand
 c'est possible : si le host est injoignable, traiter d'abord l'alerte `Host

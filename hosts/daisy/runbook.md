@@ -22,7 +22,7 @@ Validation attendue :
 - PVE 9.x répond ;
 - `local-zfs` est `active` ;
 - pool `rpool` est `ONLINE` ;
-- `pbs-poppy` peut rester `inactive` tant que le PBS temporaire `muscari` n'est pas configuré ;
+- aucun storage PBS mort ou attendu ne doit apparaître ; `pbs-poppy` a été retiré sans remplacement ;
 - `prometheus-node-exporter` est `active` et écoute sur `:9100`.
 
 ## Monitoring reproductible
@@ -517,4 +517,4 @@ Les secrets restic/rclone restent dans les CTs (`/root/.config/restic/password`,
 
 - `daisy` a été réinstallé en ZFS avant tout workload.
 - `local-zfs` est actif et expose ~1 TB.
-- `pbs-poppy` est encore une référence cluster morte et sera traité dans le workstream PBS `muscari`.
+- `pbs-poppy` et son ancien job de backup ont été retirés ; `muscari` reste un node PVE et ne doit pas être converti en PBS sans nouvelle décision explicite.

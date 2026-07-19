@@ -23,7 +23,7 @@ Stratégie cible :
 - dans les CT, préférer `process-compose` quand possible ;
 - utiliser Podman ou nerdctl seulement en seconde intention, ou quand c'est déjà le modèle déclaré/nécessaire.
 
-PBS n'est pas le rôle de `daisy` : le PBS temporaire cible est `muscari` après drainage des VMs.
+PBS n'est pas le rôle de `daisy` et aucun PBS temporaire n'est prévu : `muscari` reste un node PVE.
 
 ## Identité machine validée
 
@@ -51,7 +51,7 @@ Installation cible retenue : ZFS single-disk.
 
 `local-zfs` est actif sur `daisy`; le problème initial où seule une racine ~100 GB était visible venait d'une installation LVM-thin et a été corrigé par réinstallation ZFS.
 
-`pbs-poppy` reste visible côté cluster mais inactif parce que `poppy` est mort. Ne pas le traiter dans le scope `daisy`; il sera remplacé pendant la conversion temporaire de `muscari` en PBS.
+`pbs-poppy` a été retiré du cluster avec son ancien job de backup. Aucun PBS de remplacement n'est prévu : `muscari` reste un node Proxmox VE et la reprise repose sur les backups applicatifs, Restic et les reconstructions déclaratives.
 
 ## Monitoring
 

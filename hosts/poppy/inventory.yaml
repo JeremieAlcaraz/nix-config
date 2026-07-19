@@ -9,7 +9,7 @@ recovery:
   temporary_pbs_target: "muscari"
   notes:
     - "Do not move Tailscale services until replacements are restored and smoke-tested."
-    - "Do not configure PBS on daisy; muscari is the temporary PBS target."
+    - "No replacement PBS is planned; muscari remains a Proxmox VE node."
 os:
   distro: "Debian GNU/Linux 13 (trixie)"
   kernel: "6.17.2-1-pve"
