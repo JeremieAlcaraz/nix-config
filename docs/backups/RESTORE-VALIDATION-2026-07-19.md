@@ -15,7 +15,7 @@ All restores were isolated and temporary. No production data path, database, VM,
 | Daisy Restic repositories | Pass with one contract follow-up | All ten repositories were read and restored; Documents restored an intentionally/possibly empty tree pending #573 |
 | Gitea archive and PostgreSQL | Pass with local-retention bug | Remote SHA256, outer/nested archives and database restore passed; local retention is broken in #572 |
 | Whitelily application/PostgreSQL | Pass | Latest migration archive checksum, extraction and isolated DB restore passed |
-| NixOS declarations | Partial pass | Six production host closures built on Magnolia; disposable machine reconstruction remains under #568 |
+| NixOS declarations and disposable VM | Pass | Six production closures built on Magnolia; a disposable Mimosa bootstrap VM built and reached the NixOS login prompt |
 | SOPS/age | Pass | All 13 encrypted YAML files decrypted successfully without logging values |
 
 ## Daisy Restic validation
@@ -127,7 +127,16 @@ The following production system closures built successfully in one Magnolia invo
 
 Total build/evaluation time: 622 seconds.
 
-This proves current declarations and dependencies can produce system closures using the house cache-first builder. It does not yet prove a complete installation onto a disposable blank VM; that remaining drill is tracked by #568.
+A disposable VM artifact was then built from `nixosConfigurations.mimosa-bootstrap.config.system.build.vm` on Magnolia:
+
+- VM artifact build: 196 seconds;
+- isolated QCOW2 disk created under `/tmp`;
+- VM booted through QEMU without KVM acceleration;
+- serial console reached `Welcome to NixOS 24.11` and the `mimosa login:` prompt;
+- VM process was stopped by the validation timeout after reaching the login prompt;
+- temporary disk, console logs, worktrees and build logs were removed.
+
+This proves that the declared bootstrap configuration can be assembled into a disposable bootable NixOS machine. Boot under software TCG took several minutes because Magnolia does not expose KVM to this validation process; a real Proxmox VM is expected to boot faster.
 
 ## SOPS and recovery dependencies
 
@@ -151,7 +160,6 @@ Result: 13/13 files accessible with the current recovery key context.
 
 ## Follow-ups
 
-- #568 — complete a disposable NixOS installation/reconstruction drill.
 - #572 — fix Gitea local retention and notification ordering.
 - #573 — decide whether Documents' empty generated-data backup is expected.
 
@@ -160,4 +168,5 @@ Result: 13/13 files accessible with the current recovery key context.
 - Temporary Restic restore directories removed from all CTs used for validation.
 - Temporary PostgreSQL databases removed from Dandelion and Whitelily.
 - Temporary extracted SQL/data directories removed.
+- Temporary Magnolia VM disk, logs and detached worktrees removed.
 - Production services were not stopped or modified.
