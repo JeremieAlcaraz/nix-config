@@ -18,7 +18,7 @@ in
     ./hardware-configuration.nix
     ./gitea-runner.nix
     ./gitea-backup.nix  # Module de backup automatisé Gitea
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/dandelion.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/dandelion/dandelion.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
     ../../modules/monitoring/node-exporter.nix

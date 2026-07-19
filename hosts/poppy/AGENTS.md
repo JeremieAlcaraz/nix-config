@@ -41,7 +41,7 @@ Poppy est le serveur **Proxmox Backup Server** sous Debian 13, hébergé sur le 
 │   └── memos-backup.timer
 ├── bootstrap/
 │   └── apply-remote.sh       # script installation idempotent (sur poppy)
-├── secrets/                   # secrets/poppy.yaml (SOPS, chiffré)
+├── secrets/                   # secrets/poppy/poppy.yaml (SOPS, chiffré)
 └── runbook.md                # documentation ops
 ```
 
@@ -77,7 +77,7 @@ just poppy-check      # vérifier l'état
 ### Comment ça marche
 
 1. `scripts/poppy/apply-from-magnolia.sh` (sur Marigold) :
-   - Lit `secrets/poppy.yaml` (SOPS) → décrypte secrets
+   - Lit `secrets/poppy/poppy.yaml` (SOPS) → décrypte secrets
    - Génère les `.env` depuis les templates (placeholders remplacés par secrets)
    - SCP tous les fichiers vers `/var/lib/poppy-deploy/` sur poppy
 

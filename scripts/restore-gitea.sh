@@ -17,7 +17,7 @@ NC='\033[0m'
 
 # Configuration
 TEMP_DIR="/tmp/gitea-restore-$(date +%s)"
-SECRETS_FILE="secrets/dandelion.yaml"
+SECRETS_FILE="secrets/dandelion/dandelion.yaml"
 RESTORE_PATH="/var/lib/gitea"
 DB_NAME="gitea"
 DB_USER="gitea"
@@ -53,7 +53,7 @@ if [[ ! -f "$SECRETS_FILE" ]]; then
     elif [[ -f "/etc/nixos/$SECRETS_FILE" ]]; then
         SECRETS_FILE="/etc/nixos/$SECRETS_FILE"
     else
-        error "Fichier secrets/dandelion.yaml introuvable."
+        error "Fichier secrets/dandelion/dandelion.yaml introuvable."
     fi
 fi
 

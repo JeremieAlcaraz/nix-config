@@ -17,7 +17,7 @@ NC='\033[0m'
 
 # Configuration
 TEMP_DIR="/tmp/n8n-restore-$(date +%s)"
-SECRETS_FILE="secrets/whitelily.yaml"
+SECRETS_FILE="secrets/whitelily/whitelily.yaml"
 RESTORE_PATH="/var/lib/n8n"
 DB_NAME="n8n"
 DB_USER="n8n"
@@ -47,7 +47,7 @@ if [[ ! -f "$SECRETS_FILE" ]]; then
     elif [[ -f "/etc/nixos/$SECRETS_FILE" ]]; then
         SECRETS_FILE="/etc/nixos/$SECRETS_FILE"
     else
-        error "Fichier secrets/whitelily.yaml introuvable."
+        error "Fichier secrets/whitelily/whitelily.yaml introuvable."
     fi
 fi
 

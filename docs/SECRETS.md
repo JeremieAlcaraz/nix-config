@@ -125,17 +125,17 @@ Le fichier `.sops.yaml` définit qui peut déchiffrer quoi.
 ```yaml
 # .sops.yaml
 creation_rules:
-  - path_regex: secrets/mimosa\.yaml$
+  - path_regex: secrets/mimosa/mimosa\.yaml$
     key_groups:
       - age:
           - &shared age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Votre clé publique
 
-  - path_regex: secrets/magnolia\.yaml$
+  - path_regex: secrets/magnolia/magnolia\.yaml$
     key_groups:
       - age:
           - &shared age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Même clé
 
-  - path_regex: secrets/whitelily\.yaml$
+  - path_regex: secrets/whitelily/whitelily\.yaml$
     key_groups:
       - age:
           - &shared age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Même clé
@@ -149,13 +149,13 @@ Remplacez `age1xxx...` par votre vraie clé publique.
 
 ```bash
 # 1. Copier le template
-cp secrets/mimosa.yaml.example secrets/mimosa.yaml
+cp secrets/mimosa/mimosa.yaml.example secrets/mimosa/mimosa.yaml
 
 # 2. Configurer sops pour utiliser votre clé
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
 
 # 3. Éditer et chiffrer avec sops
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 ```
 
 Un éditeur s'ouvre (nano ou vim). Le fichier contient :
@@ -178,7 +178,7 @@ python3 -c "import crypt; print(crypt.crypt('VotreMotDePasse', crypt.mksalt(cryp
 
 ```bash
 # Le fichier doit contenir "sops:" et "mac:"
-cat secrets/mimosa.yaml | grep "sops:"
+cat secrets/mimosa/mimosa.yaml | grep "sops:"
 
 # Vous devez voir du contenu chiffré
 # Si c'est le cas : ✅ succès !
@@ -188,10 +188,10 @@ cat secrets/mimosa.yaml | grep "sops:"
 
 ```bash
 # Ajouter explicitement (car .gitignore bloque les .yaml par sécurité)
-git add -f secrets/mimosa.yaml
+git add -f secrets/mimosa/mimosa.yaml
 
 # Vérifier qu'il est bien chiffré avant de committer !
-cat secrets/mimosa.yaml | grep "sops:"
+cat secrets/mimosa/mimosa.yaml | grep "sops:"
 
 # Committer
 git commit -m "🔒 Add encrypted secrets for mimosa"
@@ -251,8 +251,8 @@ Ajoutez dans votre `~/.zshrc` ou `~/.bashrc` sur votre Mac :
 alias sops-edit='SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt sops'
 
 # Éditer les secrets rapidement
-alias sops-mimosa='sops-edit ~/path/to/infra/secrets/mimosa.yaml'
-alias sops-magnolia='sops-edit ~/path/to/infra/secrets/magnolia.yaml'
+alias sops-mimosa='sops-edit ~/path/to/infra/secrets/mimosa/mimosa.yaml'
+alias sops-magnolia='sops-edit ~/path/to/infra/secrets/magnolia/magnolia.yaml'
 ```
 
 Utilisation :
@@ -311,13 +311,13 @@ La clé ressemble à : `age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 ```yaml
 # .sops.yaml
 creation_rules:
-  - path_regex: secrets/mimosa\.yaml$
+  - path_regex: secrets/mimosa/mimosa\.yaml$
     key_groups:
       - age:
           - &mimosa age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Clé réelle de mimosa
           - &admin age1yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy  # Votre clé perso (optionnel)
 
-  - path_regex: secrets/magnolia\.yaml$
+  - path_regex: secrets/magnolia/magnolia\.yaml$
     key_groups:
       - age:
           - &magnolia age1zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz  # Clé réelle de magnolia
@@ -338,10 +338,10 @@ grep "public key:" ~/.config/sops/age/key.txt
 
 ```bash
 # 1. Copier le template
-cp secrets/mimosa.yaml.example secrets/mimosa.yaml
+cp secrets/mimosa/mimosa.yaml.example secrets/mimosa/mimosa.yaml
 
 # 2. Éditer avec sops (chiffre automatiquement)
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 ```
 
 Dans l'éditeur sops, ajoutez vos secrets :
@@ -357,14 +357,14 @@ Sauvegardez et quittez (`:wq` dans vim).
 
 ```bash
 # Vérifier que le fichier est chiffré
-cat secrets/mimosa.yaml
+cat secrets/mimosa/mimosa.yaml
 # Devrait contenir "sops:" et des données chiffrées
 
 # Vérifier qu'on peut le déchiffrer
-sops -d secrets/mimosa.yaml
+sops -d secrets/mimosa/mimosa.yaml
 
 # Committer le fichier chiffré
-git add -f secrets/mimosa.yaml
+git add -f secrets/mimosa/mimosa.yaml
 git commit -m "🔒 Add encrypted secrets for mimosa"
 git push
 ```
@@ -390,7 +390,7 @@ Si vous devez changer la clé d'un hôte (par exemple après une réinstallation
 3. Re-chiffrez les secrets :
 
 ```bash
-sops updatekeys secrets/mimosa.yaml
+sops updatekeys secrets/mimosa/mimosa.yaml
 ```
 
 ---
@@ -465,7 +465,7 @@ users.users.jeremie = {
 
   # Configuration sops
   sops = {
-    defaultSopsFile = ../../secrets/mimosa.yaml;
+    defaultSopsFile = ../../secrets/mimosa/mimosa.yaml;
     age = {
       keyFile = "/var/lib/sops-nix/key.txt";
     };
@@ -501,11 +501,11 @@ users.users.jeremie = {
 python3 -c "import crypt; print(crypt.crypt('VotreMotDePasseSecurise', crypt.mksalt(crypt.METHOD_SHA512)))"
 
 # 2. Créer le fichier secrets
-cp secrets/mimosa.yaml.example secrets/mimosa.yaml
+cp secrets/mimosa/mimosa.yaml.example secrets/mimosa/mimosa.yaml
 
 # 3. Éditer avec sops
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 ```
 
 Dans l'éditeur, ajoutez :
@@ -520,10 +520,10 @@ Sauvegardez et quittez.
 
 ```bash
 # Vérifier le chiffrement
-cat secrets/mimosa.yaml | grep "sops:"
+cat secrets/mimosa/mimosa.yaml | grep "sops:"
 
 # Committer
-git add -f secrets/mimosa.yaml
+git add -f secrets/mimosa/mimosa.yaml
 git commit -m "🔒 Add encrypted password hash for jeremie"
 git push
 
@@ -539,11 +539,11 @@ python3 -c "import crypt; print(crypt.crypt('NouveauMotDePasse', crypt.mksalt(cr
 
 # 2. Éditer le secret
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 # Remplacer la valeur de jeremie-password-hash
 
 # 3. Committer et redéployer
-git add secrets/mimosa.yaml
+git add secrets/mimosa/mimosa.yaml
 git commit -m "🔒 Update password hash for jeremie"
 git push
 
@@ -605,7 +605,7 @@ users.users.jeremie = {
 ```bash
 # 1. Éditer le fichier chiffré
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 
 # 2. Ajouter le secret (ex: api-key: ma-clé-secrète)
 # Sauvegarder et quitter
@@ -623,7 +623,7 @@ services.mon-service = {
 };
 
 # 5. Commit et déployer
-git add secrets/mimosa.yaml hosts/mimosa/configuration.nix
+git add secrets/mimosa/mimosa.yaml hosts/mimosa/configuration.nix
 git commit -m "🔒 Add API key for mon-service"
 git push
 
@@ -635,12 +635,12 @@ ssh root@mimosa "cd /etc/nixos && git pull && nixos-rebuild switch --flake .#mim
 ```bash
 # 1. Éditer
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 
 # 2. Modifier et sauvegarder
 
 # 3. Commit et déployer
-git add secrets/mimosa.yaml
+git add secrets/mimosa/mimosa.yaml
 git commit -m "🔒 Update secrets"
 git push
 
@@ -650,23 +650,24 @@ ssh root@mimosa "cd /etc/nixos && git pull && nixos-rebuild switch --flake .#mim
 ## Ajouter un nouvel hôte
 
 ```bash
-# 1. Créer le template
-cp secrets/mimosa.yaml.example secrets/nouveau-host.yaml
+# 1. Créer le dossier et le template
+mkdir -p secrets/nouveau-host
+cp secrets/mimosa/mimosa.yaml.example secrets/nouveau-host/nouveau-host.yaml
 
 # 2. Récupérer la clé publique du nouvel hôte
 ssh root@nouveau-host "cat /var/lib/sops-nix/key.pub"
 
 # 3. Ajouter dans .sops.yaml
-# - path_regex: secrets/nouveau-host\.yaml$
+# - path_regex: secrets/nouveau-host/nouveau-host\.yaml$
 #   key_groups:
 #     - age:
 #         - &nouveau-host age1zzzzz...
 
 # 4. Éditer et chiffrer les secrets
-sops secrets/nouveau-host.yaml
+sops secrets/nouveau-host/nouveau-host.yaml
 
 # 5. Commit
-git add -f secrets/nouveau-host.yaml .sops.yaml
+git add -f secrets/nouveau-host/nouveau-host.yaml .sops.yaml
 git commit -m "🔒 Add secrets for nouveau-host"
 git push
 ```
@@ -693,7 +694,7 @@ ssh root@mimosa "chmod 600 /var/lib/sops-nix/key.txt"
 ssh root@mimosa "nixos-rebuild switch --flake /etc/nixos#mimosa"
 ```
 
-## Erreur : "file 'secrets/mimosa.yaml' not found"
+## Erreur : "file 'secrets/mimosa/mimosa.yaml' not found"
 
 **Cause** : Le fichier de secrets n'a pas été créé ou committé.
 
@@ -702,12 +703,12 @@ ssh root@mimosa "nixos-rebuild switch --flake /etc/nixos#mimosa"
 ```bash
 # Sur votre Mac
 cd /path/to/infra
-cp secrets/mimosa.yaml.example secrets/mimosa.yaml
+cp secrets/mimosa/mimosa.yaml.example secrets/mimosa/mimosa.yaml
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 # Sauvegarder et quitter
 
-git add -f secrets/mimosa.yaml
+git add -f secrets/mimosa/mimosa.yaml
 git commit -m "🔒 Add encrypted secrets"
 git push
 ```
@@ -735,7 +736,7 @@ cat /var/lib/sops-nix/key.pub
 **Solution** : Re-chiffrer avec les bonnes clés
 
 ```bash
-sops updatekeys secrets/mimosa.yaml
+sops updatekeys secrets/mimosa/mimosa.yaml
 ```
 
 ## Je ne peux plus me connecter après le redéploiement
@@ -780,7 +781,7 @@ export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
 echo 'export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt' >> ~/.zshrc
 
 # Réessayer
-sops secrets/mimosa.yaml
+sops secrets/mimosa/mimosa.yaml
 ```
 
 ## Erreur de déchiffrement avec plusieurs clés
@@ -794,12 +795,12 @@ sops secrets/mimosa.yaml
 vim .sops.yaml
 
 # Re-chiffrer tous les secrets
-sops updatekeys secrets/mimosa.yaml
-sops updatekeys secrets/magnolia.yaml
-sops updatekeys secrets/whitelily.yaml
+sops updatekeys secrets/mimosa/mimosa.yaml
+sops updatekeys secrets/magnolia/magnolia.yaml
+sops updatekeys secrets/whitelily/whitelily.yaml
 
 # Commit
-git add secrets/*.yaml
+git add secrets/*/*.yaml secrets/common.yaml
 git commit -m "🔒 Re-encrypt secrets with updated keys"
 git push
 ```
@@ -808,7 +809,7 @@ git push
 
 ```bash
 # Doit contenir "sops:" et "mac:"
-cat secrets/mimosa.yaml | grep "sops:"
+cat secrets/mimosa/mimosa.yaml | grep "sops:"
 
 # Si vous voyez du texte en clair, le fichier n'est PAS chiffré !
 # Ne JAMAIS committer un fichier non chiffré !

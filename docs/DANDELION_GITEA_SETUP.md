@@ -72,13 +72,13 @@ Utilisateur (via Tailscale) → http://dandelion:3000 → Gitea → PostgreSQL
 1. **Créer le fichier de secrets**:
    ```bash
    cd /etc/nixos
-   cp secrets/dandelion.yaml.example secrets/dandelion.yaml
+   cp secrets/dandelion/dandelion.yaml.example secrets/dandelion/dandelion.yaml
    ```
 
 2. **Éditer les secrets avec SOPS**:
    ```bash
    export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-   sops secrets/dandelion.yaml
+   sops secrets/dandelion/dandelion.yaml
    ```
 
 3. **Remplacer les valeurs**:
@@ -94,13 +94,13 @@ Utilisateur (via Tailscale) → http://dandelion:3000 → Gitea → PostgreSQL
    # Sauvegarder dans sops (Ctrl+S puis :wq)
 
    # Vérifier que c'est chiffré
-   cat secrets/dandelion.yaml | grep "sops:"
+   cat secrets/dandelion/dandelion.yaml | grep "sops:"
    # Devrait afficher des lignes avec "sops: ..."
    ```
 
 5. **Committer les secrets chiffrés**:
    ```bash
-   git add -f secrets/dandelion.yaml
+   git add -f secrets/dandelion/dandelion.yaml
    git commit -m "🔒 Add encrypted secrets for dandelion"
    git push
    ```
@@ -186,7 +186,7 @@ Utilisateur (via Tailscale) → http://dandelion:3000 → Gitea → PostgreSQL
    - Aller sur: `http://dandelion:3000`
    - Se connecter avec:
      - Username: `admin`
-     - Password: (celui configuré dans secrets/dandelion.yaml)
+     - Password: (celui configuré dans secrets/dandelion/dandelion.yaml)
 
 ---
 

@@ -12,6 +12,7 @@ _factory/
 
 # 2. On autorise explicitement les fichiers chiffrés SOPS qu'on veut versionner
 !secrets/*.yaml
+!secrets/*/*.yaml
 !secrets/*.json
 !.sops.yaml
 # 2.1. On autorise les fichiers de config Navi (pas de secrets)

@@ -163,7 +163,7 @@ graph TB
   **depends_on:** `T08`
   **test:** `ssh myosotis` OK
   **commit:** -
-  **note:** 1er essai echoue (secrets/myosotis.yaml manquant), retry OK apres ajout du fichier
+  **note:** 1er essai echoue (secrets/myosotis/myosotis.yaml manquant), retry OK apres ajout du fichier
 
 - [x] **T10** Generer `hardware-configuration.nix` et le committer
   **depends_on:** `T09`

@@ -19,7 +19,7 @@ just orchid-smoke --simulate-termux-failure
 `hosts/orchid/scripts/smoke.sh` checks, in order:
 
 1. Render the sops-backed local Android env:
-   - source: `secrets/orchid.yaml`
+   - source: `secrets/orchid/orchid.yaml`
    - target: `hosts/orchid/.secrets/android.env`
 2. Tailscale sees Orchid as `orchid` and can ping it through MagicDNS, with `192.0.2.20` as fallback.
 3. ADB works over Tailscale at `orchid:5555`, with `192.0.2.20:5555` as fallback.

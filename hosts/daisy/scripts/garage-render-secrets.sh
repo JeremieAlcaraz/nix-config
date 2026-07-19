@@ -4,7 +4,7 @@ set -euo pipefail
 DAISY_HOST="${DAISY_HOST:-daisy}"
 CTID="${GARAGE_CTID:-120}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SECRETS_FILE="${ROOT}/secrets/poppy.yaml"
+SECRETS_FILE="${ROOT}/secrets/poppy/poppy.yaml"
 TEMPLATE="${ROOT}/hosts/daisy/apps/garage/garage-prod.toml.template"
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "${TMP_DIR}"; }

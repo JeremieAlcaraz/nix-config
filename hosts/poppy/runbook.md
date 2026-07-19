@@ -352,7 +352,7 @@ Ne pas faire ce rollback a la main sauf urgence; preferer modifier ce repo puis 
 ## Bootstrap depuis magnolia (SOPS + SSH)
 
 Prerequis:
-- `secrets/poppy.yaml` present et chiffre SOPS.
+- `secrets/poppy/poppy.yaml` present et chiffre SOPS.
 - acces SSH `root@poppy` fonctionnel.
 - outils locaux: `sops`, `yq`, `ssh`, `scp`.
 
@@ -366,7 +366,7 @@ Commandes:
    - optionnel: `just poppy-tail-sync-log`
 
 Ce que fait l'apply:
-- decrypte localement `secrets/poppy.yaml` en temporaire securise,
+- decrypte localement `secrets/poppy/poppy.yaml` en temporaire securise,
 - genere `rclone.conf` + `sync-capsule.sh` + ligne cron,
 - genere les `.env` depuis templates + secrets SOPS,
 - pousse compose/systemd/scripts via staging `/var/lib/poppy-deploy`,
@@ -706,7 +706,7 @@ ssh poppy '''TOKEN=$(grep ^RESOLVER_BEARER_TOKEN= /root/apps/mimifit-signed-url-
 ```
 
 ### Rotation secrets / convergence
-1. Mettre à jour `secrets/poppy.yaml` via `sops` sous `apps.mimifit.*`.
+1. Mettre à jour `secrets/poppy/poppy.yaml` via `sops` sous `apps.mimifit.*`.
 2. Appliquer depuis ce dépôt: `just poppy-apply`.
 3. Vérifier: `just poppy-check`.
 4. Si le service Tailscale doit être recréé: `just ts-service-add mimifit-resolver poppy 8787`.

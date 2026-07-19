@@ -81,7 +81,7 @@ Exemple:
 
 ## Sécurité et credentials registry
 
-- Credentials registry privée stockés dans `secrets/poppy.yaml` (SOPS).
+- Credentials registry privée stockés dans `secrets/poppy/poppy.yaml` (SOPS).
 - Déploiement credentials via `poppy-apply` (pas de login manuel persistant non tracé).
 - Rotation token: mettre à jour SOPS puis `just poppy-apply`.
 

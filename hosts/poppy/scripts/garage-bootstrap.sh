@@ -25,7 +25,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
   ${GARAGE_CLI} key create memos-app 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
   echo "                  apps.memos.garage_access_key_id"
   echo "                  apps.memos.garage_secret_access_key"
   echo ""
@@ -49,7 +49,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
   ${GARAGE_CLI} key create twenty-app 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
   echo "                  apps.twenty.garage_access_key_id"
   echo "                  apps.twenty.garage_secret_access_key"
   echo ""
@@ -73,7 +73,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
   ${GARAGE_CLI} key create mimifit-resolver 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
   echo "                  apps.mimifit.garage_access_key_id"
   echo "                  apps.mimifit.garage_secret_access_key"
   echo ""
@@ -97,7 +97,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
   ${GARAGE_CLI} key create inspiration-app 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
   echo "                  apps.inspiration.garage_access_key_id"
   echo "                  apps.inspiration.garage_secret_access_key"
   echo ""
@@ -121,7 +121,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
   ${GARAGE_CLI} key create imagia-app 2>&1 | tee /dev/stderr
   echo ""
   echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-  echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+  echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
   echo "                  apps.imagia.garage_access_key_id"
   echo "                  apps.imagia.garage_secret_access_key"
   echo ""
@@ -154,7 +154,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
     ${GARAGE_CLI} key create brand-app 2>&1 | tee /dev/stderr
     echo ""
     echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
     echo "                  apps.brand.garage_access_key_id"
     echo "                  apps.brand.garage_secret_access_key"
     echo ""
@@ -188,7 +188,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
     ${GARAGE_CLI} key create j12z-assets-app 2>&1 | tee /dev/stderr
     echo ""
     echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
     echo "                  apps.j12z_assets.garage_access_key_id"
     echo "                  apps.j12z_assets.garage_secret_access_key"
     echo ""
@@ -218,7 +218,7 @@ if [[ "${KEY_EXISTS}" -eq 0 ]]; then
     ${GARAGE_CLI} key create stt-models-app 2>&1 | tee /dev/stderr
     echo ""
     echo "[ACTION REQUIRED] Copy the Access Key ID and Secret Access Key above"
-    echo "                  and add them to secrets/poppy.yaml (SOPS) under:"
+    echo "                  and add them to secrets/poppy/poppy.yaml (SOPS) under:"
     echo "                  apps.stt_models.garage_access_key_id"
     echo "                  apps.stt_models.garage_secret_access_key"
     echo ""

@@ -48,7 +48,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/myosotis.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/myosotis/myosotis.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix
     ../../modules/monitoring/node-exporter.nix

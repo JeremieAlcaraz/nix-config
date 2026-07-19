@@ -276,7 +276,7 @@ generate_magnolia_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_magnolia_secrets "secrets/magnolia.yaml"
+        parse_existing_magnolia_secrets "secrets/magnolia/magnolia.yaml"
     fi
 
     # Mot de passe jeremie
@@ -325,7 +325,7 @@ generate_mimosa_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_mimosa_secrets "secrets/mimosa.yaml"
+        parse_existing_mimosa_secrets "secrets/mimosa/mimosa.yaml"
     fi
 
     # Mot de passe jeremie
@@ -428,7 +428,7 @@ generate_dandelion_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_dandelion_secrets "secrets/dandelion.yaml"
+        parse_existing_dandelion_secrets "secrets/dandelion/dandelion.yaml"
     fi
 
     # Mot de passe jeremie
@@ -502,7 +502,7 @@ generate_whitelily_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_whitelily_secrets "secrets/whitelily.yaml"
+        parse_existing_whitelily_secrets "secrets/whitelily/whitelily.yaml"
     fi
 
     # Mot de passe jeremie
@@ -718,7 +718,7 @@ generate_whitelily_secrets() {
             read -p "Appuyez sur Entrée pour continuer..."
         else
             warning "Auto-update GitHub non configuré"
-            echo "Vous pourrez l'ajouter plus tard avec: sops secrets/whitelily.yaml"
+            echo "Vous pourrez l'ajouter plus tard avec: sops secrets/whitelily/whitelily.yaml"
             GITHUB_TOKEN="PLACEHOLDER_GITHUB_TOKEN_DISABLED"
         fi
     else
@@ -846,7 +846,7 @@ main() {
     fi
 
     # Définir le chemin du fichier de secrets
-    SECRETS_FILE="secrets/${HOST}.yaml"
+    SECRETS_FILE="secrets/${HOST}/${HOST}.yaml"
 
     # Variables pour le mode de mise à jour
     UPDATE_MODE="full"
@@ -1009,7 +1009,7 @@ main() {
 
     info "Prochaines étapes :"
     echo "1. Vérifiez le fichier : $SECRETS_FILE"
-    echo "2. Commitez les changements : git add secrets/${HOST}.yaml && git commit"
+    echo "2. Commitez les changements : git add secrets/${HOST}/${HOST}.yaml && git commit"
     echo "3. Déployez sur l'host : nixos-rebuild switch --flake .#${HOST}"
     echo ""
 }

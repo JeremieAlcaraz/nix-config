@@ -2,7 +2,7 @@
 
 ## Objectif
 
-Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` via SSH, avec secrets gérés dans `secrets/poppy.yaml` (SOPS), sans exposition en clair dans les logs ni dans git.
+Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` via SSH, avec secrets gérés dans `secrets/poppy/poppy.yaml` (SOPS), sans exposition en clair dans les logs ni dans git.
 
 ## Contraintes de sécurité
 
@@ -22,12 +22,12 @@ Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` v
 
 ## B0 - Design et périmètre
 
-- [x] **B01** Définir le format de `secrets/poppy.yaml` (clé par clé)
+- [x] **B01** Définir le format de `secrets/poppy/poppy.yaml` (clé par clé)
       **depends_on:** `-`
-      **test:** `test -f secrets/poppy.yaml.example`
+      **test:** `test -f secrets/poppy/poppy.yaml.example`
       **commit:** `docs(secrets): define poppy secret schema`
 
-- [x] **B02** Ajouter la règle `.sops.yaml` pour `secrets/poppy.yaml`
+- [x] **B02** Ajouter la règle `.sops.yaml` pour `secrets/poppy/poppy.yaml`
       **depends_on:** `B01`
       **test:** `rg -n "secrets/poppy\\.yaml" .sops.yaml`
       **commit:** `chore(sops): add poppy encryption rule`
@@ -36,14 +36,14 @@ Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` v
 
 ## B1 - Fichiers secrets (repo)
 
-- [x] **B03** Créer `secrets/poppy.yaml.example` (placeholders uniquement)
+- [x] **B03** Créer `secrets/poppy/poppy.yaml.example` (placeholders uniquement)
       **depends_on:** `B01`
-      **test:** `rg -n "<REDACTED>|<FILL_ME>" secrets/poppy.yaml.example`
+      **test:** `rg -n "<REDACTED>|<FILL_ME>" secrets/poppy/poppy.yaml.example`
       **commit:** `feat(secrets): add poppy example secrets file`
 
-- [x] **B04** Créer `secrets/poppy.yaml` chiffré via SOPS
+- [x] **B04** Créer `secrets/poppy/poppy.yaml` chiffré via SOPS
       **depends_on:** `B02,B03`
-      **test:** `test -f secrets/poppy.yaml && rg -n "sops:" secrets/poppy.yaml`
+      **test:** `test -f secrets/poppy/poppy.yaml && rg -n "sops:" secrets/poppy/poppy.yaml`
       **commit:** `feat(secrets): add encrypted poppy secrets`
       **note:** la création se fait sans imprimer les valeurs; édition interactive `sops` seulement.
 
@@ -77,9 +77,9 @@ Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` v
       **commit:** `-`
       **note:** interdiction de `cat rclone.conf` brut; extraction ciblée/masquée uniquement.
 
-- [x] **B09** Injecter les valeurs dans `secrets/poppy.yaml` via `sops` (édition locale chiffrée)
+- [x] **B09** Injecter les valeurs dans `secrets/poppy/poppy.yaml` via `sops` (édition locale chiffrée)
       **depends_on:** `B08`
-      **test:** `sops -d secrets/poppy.yaml | yq e '.rclone.gdrive_capsule.root_folder_id' -`
+      **test:** `sops -d secrets/poppy/poppy.yaml | yq e '.rclone.gdrive_capsule.root_folder_id' -`
       **commit:** `chore(secrets): populate poppy encrypted secrets`
       **note:** la validation affiche uniquement des champs non sensibles.
 
@@ -120,7 +120,7 @@ Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` v
 
 ## Checklist de recette
 
-- [x] `secrets/poppy.yaml` existe et est chiffré SOPS.
+- [x] `secrets/poppy/poppy.yaml` existe et est chiffré SOPS.
 - [x] Aucun secret en clair dans git diff ni logs.
 - [x] `just poppy-apply` pousse et applique la config sur `poppy`.
 - [x] `root_folder_id` attendu est présent côté poppy.
@@ -130,7 +130,7 @@ Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` v
 
 ---
 
-## Données prévues dans `secrets/poppy.yaml`
+## Données prévues dans `secrets/poppy/poppy.yaml`
 
 - `poppy.ssh_host` (ex: `root@poppy`)
 - `rclone.gdrive.client_id`

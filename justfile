@@ -25,7 +25,7 @@ check-hm-scope:
 build-iso:
 	cd iso && ./build-iso.sh
 
-packer-acacia-render-vars secrets_file='secrets/acacia.yaml':
+packer-acacia-render-vars secrets_file='secrets/acacia/acacia.yaml':
 	./hosts/acacia/packer/scripts/render-pkrvars-from-sops.sh {{secrets_file}} hosts/acacia/packer/acacia.pkrvars.hcl
 
 packer-acacia-init:
@@ -37,14 +37,14 @@ packer-acacia-validate:
 packer-acacia-build:
 	cd hosts/acacia/packer && packer build -var-file=acacia.pkrvars.hcl .
 
-packer-acacia-build-from-sops secrets_file='secrets/acacia.yaml':
+packer-acacia-build-from-sops secrets_file='secrets/acacia/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	@just packer-acacia-init
 	@just packer-acacia-validate
 	@just packer-acacia-build
 
 # Build fail-fast from crocus so preseed HTTP server is always reachable by the VM
-packer-acacia-build-on-crocus secrets_file='secrets/acacia.yaml':
+packer-acacia-build-on-crocus secrets_file='secrets/acacia/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/infra/
 	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \
@@ -52,7 +52,7 @@ packer-acacia-build-on-crocus secrets_file='secrets/acacia.yaml':
 	  cd /root/c/infra/hosts/acacia/packer; packer init .; packer validate -var-file=acacia.pkrvars.hcl .; timeout 600 packer build -timestamp-ui -var-file=acacia.pkrvars.hcl .'
 
 # Build debug with detailed logs + immediate triage output (no blind waiting)
-packer-acacia-build-debug-on-crocus secrets_file='secrets/acacia.yaml':
+packer-acacia-build-debug-on-crocus secrets_file='secrets/acacia/acacia.yaml':
 	@just packer-acacia-render-vars {{secrets_file}}
 	rsync -az --delete --exclude '.git' --exclude 'result*' --exclude '.DS_Store' ./ crocus:/root/c/infra/
 	ssh crocus 'set -euo pipefail; export PATH="/root/.local/bin:$PATH"; qm stop 9100 >/dev/null 2>&1 || true; qm destroy 9100 --purge >/dev/null 2>&1 || true; \

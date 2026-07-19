@@ -139,7 +139,7 @@ in
     ];
 
     sops.secrets."j12zdotcom-prod-env" = {
-      sopsFile = ../../secrets/mimosa.yaml;
+      sopsFile = ../../secrets/mimosa/mimosa.yaml;
       owner = "j12zdotcom";
       group = "j12zdotcom";
       mode = "0440";

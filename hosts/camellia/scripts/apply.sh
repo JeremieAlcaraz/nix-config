@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HOST_DIR="${ROOT_DIR}/hosts/camellia"
-SECRETS_FILE="${CAMELLIA_SECRETS_FILE:-${ROOT_DIR}/secrets/camellia.yaml}"
+SECRETS_FILE="${CAMELLIA_SECRETS_FILE:-${ROOT_DIR}/secrets/camellia/camellia.yaml}"
 TS_IP="${CAMELLIA_TS_IP:-192.0.2.20}"
 SSH_TARGET="root@${TS_IP}"
 DOMAIN="${CAMELLIA_DOMAIN:-admin.jeremiealcaraz.com}"

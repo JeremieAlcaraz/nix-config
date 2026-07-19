@@ -2,7 +2,7 @@
 set -euo pipefail
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-SECRETS_FILE="${ORCHID_SOPS_SECRETS_FILE:-$ORCHID_DIR/../../secrets/orchid.yaml}"
+SECRETS_FILE="${ORCHID_SOPS_SECRETS_FILE:-$ORCHID_DIR/../../secrets/orchid/orchid.yaml}"
 ENV_FILE="${ORCHID_ANDROID_ENV_FILE:-$ORCHID_DIR/.secrets/android.env}"
 
 usage() {

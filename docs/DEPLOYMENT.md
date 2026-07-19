@@ -449,7 +449,7 @@ Pour activer les mises à jour automatiques de n8n via GitHub Actions :
 ```bash
 # Sur votre Mac
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/whitelily.yaml
+sops secrets/whitelily/whitelily.yaml
 
 # Ajouter ou modifier :
 # github:
@@ -618,7 +618,7 @@ curl -I http://localhost:5678
 ```
 
 **Causes fréquentes :**
-1. Token Cloudflare invalide → Vérifier dans secrets/whitelily.yaml
+1. Token Cloudflare invalide → Vérifier dans secrets/whitelily/whitelily.yaml
 2. Tunnel non actif sur Cloudflare Dashboard → Vérifier sur https://one.dash.cloudflare.com
 3. DNS pas configuré → Vérifier les CNAME dans Cloudflare DNS
 
@@ -650,7 +650,7 @@ python3 -c "import crypt; print(crypt.crypt('NouveauMotDePasse', crypt.mksalt(cr
 2. Éditer le secret :
 ```bash
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/whitelily.yaml
+sops secrets/whitelily/whitelily.yaml
 # Modifier n8n.password
 ```
 

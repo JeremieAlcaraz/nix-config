@@ -520,14 +520,14 @@ fi
 # Si des secrets existent déjà dans le repo, les utiliser
 # Note: mimosa-bootstrap utilise les secrets de mimosa
 SECRETS_HOST="${HOST_DIR}"
-SECRETS_PATH="/mnt/etc/nixos/secrets/${SECRETS_HOST}.yaml"
+SECRETS_PATH="/mnt/etc/nixos/secrets/${SECRETS_HOST}/${SECRETS_HOST}.yaml"
 if [[ -f "$SECRETS_PATH" ]] && grep -q "sops:" "$SECRETS_PATH" 2>/dev/null; then
     info "Secrets existants trouvés dans le repo (chiffrés)"
     info "Vous pourrez les mettre à jour plus tard avec manage-secrets.sh"
 else
     # Sinon, copier le fichier d'exemple comme placeholder
-    if [[ -f "/mnt/etc/nixos/secrets/${SECRETS_HOST}.yaml.example" ]]; then
-        cp "/mnt/etc/nixos/secrets/${SECRETS_HOST}.yaml.example" "$SECRETS_PATH"
+    if [[ -f "/mnt/etc/nixos/secrets/${SECRETS_HOST}/${SECRETS_HOST}.yaml.example" ]]; then
+        cp "/mnt/etc/nixos/secrets/${SECRETS_HOST}/${SECRETS_HOST}.yaml.example" "$SECRETS_PATH"
         info "Fichier d'exemple copié (contient des placeholders)"
     else
         warning "Aucun fichier de secrets trouvé pour ${SECRETS_HOST}"

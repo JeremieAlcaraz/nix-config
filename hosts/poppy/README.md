@@ -99,13 +99,13 @@ Ce dossier reste la source historique pour documenter la reprise vers `daisy` et
 - Scripts et units deployes: `hosts/poppy/scripts/`, `hosts/poppy/systemd/`, `hosts/poppy/bootstrap/apply-remote.sh`.
 - Orchestration depuis Marigold: `scripts/poppy/apply-from-magnolia.sh` via `just poppy-apply`.
 - Runbooks incident/restore: `hosts/poppy/runbook.md`, `hosts/poppy/BREAK_GLASS.md`, `hosts/poppy/URGENT_RESTORE.md`.
-- Secrets: `secrets/poppy.yaml` via SOPS (jamais en clair dans git).
+- Secrets: `secrets/poppy/poppy.yaml` via SOPS (jamais en clair dans git).
 
 ### Prerequis avant reinstall
 
 1. Confirmer le media PBS exact. Etat actuel connu: PBS `4.1.x` sur Debian 13, ISO precise encore a renseigner.
 2. Avoir acces SSH/Tailscale a la nouvelle machine sous le nom `poppy`.
-3. Avoir acces SOPS/age pour dechiffrer `secrets/poppy.yaml` et `secrets/common.yaml`.
+3. Avoir acces SOPS/age pour dechiffrer `secrets/poppy/poppy.yaml` et `secrets/common.yaml`.
 4. Avoir les donnees restaurables:
    - PBS datastore `capsule` / `/backup-disk` depuis Drive si necessaire;
    - repos Restic applicatifs (`garage`, `memos`, `inspiration`, `imagia`, `twenty`);

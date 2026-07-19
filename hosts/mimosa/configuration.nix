@@ -8,7 +8,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/mimosa.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/mimosa/mimosa.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
     ../../modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
