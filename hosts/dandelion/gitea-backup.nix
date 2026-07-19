@@ -11,6 +11,12 @@ with lib;
 let
   cfg = config.services.gitea-backup;
 
+  localCleanupScript = pkgs.writeShellApplication {
+    name = "gitea-backup-cleanup-local";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ./scripts/gitea-backup-cleanup-local.sh;
+  };
+
   # Script de backup principal
   backupScript = pkgs.writeShellScript "gitea-backup-automated.sh" ''
     set -euo pipefail
@@ -43,6 +49,7 @@ let
     BACKUP_HASH="''${BACKUP_ARCHIVE}.sha256"
     STATUS="success"
     ERROR_MESSAGE=""
+    ARCHIVE_SIZE="N/A"
     START_TIME=$(${pkgs.coreutils}/bin/date +%s)
 
     # ----------------------------------------------------------------
@@ -73,10 +80,7 @@ let
         fi
 
         local duration=$(($(${pkgs.coreutils}/bin/date +%s) - START_TIME))
-        local archive_size="N/A"
-        if [ -f "$BACKUP_DIR/$BACKUP_ARCHIVE" ]; then
-            archive_size=$(${pkgs.coreutils}/bin/ls -lh "$BACKUP_DIR/$BACKUP_ARCHIVE" | ${pkgs.gawk}/bin/awk '{print $5}')
-        fi
+        local archive_size="''${ARCHIVE_SIZE:-N/A}"
 
         ${pkgs.coreutils}/bin/cat > /tmp/slack_payload.json << EOF
     {
@@ -258,7 +262,7 @@ let
             send_slack_notification "failed"
         else
             local duration=$(($(${pkgs.coreutils}/bin/date +%s) - START_TIME))
-            local archive_size=$(${pkgs.coreutils}/bin/ls -lh "$BACKUP_DIR/$BACKUP_ARCHIVE" | ${pkgs.gawk}/bin/awk '{print $5}')
+            local archive_size="''${ARCHIVE_SIZE:-N/A}"
             local gdrive_url="https://drive.google.com/drive/folders/''${GDRIVE_FOLDER_ID}"
 
             log_to_notion "success" "''${gdrive_url}" "''${archive_size}" "''${duration}"
@@ -691,10 +695,9 @@ let
 
     cd "$BACKUP_DIR"
 
-    # Nettoyage local
-    ${pkgs.coreutils}/bin/ls -t gitea_backup_*.tar.gz 2>/dev/null | ${pkgs.coreutils}/bin/tail -n +$((${toString cfg.retentionLocal} + 1)) | ${pkgs.findutils}/bin/xargs -r ${pkgs.coreutils}/bin/rm -f
-    ${pkgs.coreutils}/bin/ls -t gitea_backup_*.tar.gz.sha256 2>/dev/null | ${pkgs.coreutils}/bin/tail -n +$((${toString cfg.retentionLocal} + 1)) | ${pkgs.findutils}/bin/xargs -r ${pkgs.coreutils}/bin/rm -f
-    ${pkgs.coreutils}/bin/rm -rf gitea_backup_* 2>/dev/null || true
+    # Nettoyage local: conserver les archives et checksums par paire, puis
+    # supprimer uniquement les répertoires de staging orphelins.
+    ${localCleanupScript}/bin/gitea-backup-cleanup-local "$BACKUP_DIR" ${toString cfg.retentionLocal}
 
     # Nettoyage GDrive
     ${pkgs.rclone}/bin/rclone delete "''${RCLONE_REMOTE}:''${GDRIVE_BACKUP_FOLDER}/" \
