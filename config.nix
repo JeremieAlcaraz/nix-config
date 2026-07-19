@@ -88,11 +88,11 @@
       };
     };
     poppy = {
-      role = "Proxmox Backup Server - Noeud backup dedie (PBS + sync Google Drive)";
+      role = "Retired host - historical Proxmox Backup Server reference";
       os = "debian";
       managed = false;
       tailscaleIp = "192.0.2.20";
-      services = [ "proxmox-backup-server" "rclone-sync" ];
+      services = [ ];
     };
 
     # --- VMs NixOS (gérées par flake.nix) ---
@@ -162,8 +162,7 @@
     # Hosts monitorés par VictoriaMetrics (scrape métriques Node Exporter)
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
-    # `poppy` is intentionally excluded while the old PBS node is offline.
-    # Re-add it when the replacement/new PBS is online and node_exporter is reachable.
+    # `poppy` is retired and intentionally excluded; there is no active replacement PBS.
     monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "daisy" ];
   };
 }

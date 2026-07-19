@@ -31,7 +31,7 @@ storage:
     available_observed: "~957GiB"
   notes:
     - "Initial LVM-thin install was replaced by ZFS reinstall before workloads were placed."
-    - "pbs-poppy remains inactive cluster storage until the Muscari temporary PBS migration replaces it."
+    - "No PBS storage is active; pbs-poppy was removed and Muscari remains a Proxmox VE node."
 workload_policy:
   preferred_for_new_services: true
   isolation: "dedicated lightweight LXC CT per important app/service"

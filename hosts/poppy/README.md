@@ -6,7 +6,7 @@
 
 `poppy` n'est **pas** un hôte NixOS et n'est **pas** piloté par `nixos-rebuild`.
 
-Ce dossier reste la source historique pour préparer la reprise vers `daisy` et `muscari` :
+Ce dossier reste la source historique pour documenter la reprise vers `daisy` et l'ancien fonctionnement PBS :
 - documentation système et réseau,
 - scripts d'exploitation,
 - templates de configuration,
@@ -18,12 +18,13 @@ Ce dossier reste la source historique pour préparer la reprise vers `daisy` et 
 - Ce dépôt **déploie** la configuration applicative/ops de `poppy` via `just poppy-apply`.
 - Les secrets ne sont pas commités en clair (SOPS).
 
-## Plan de reprise
+## État de reprise
 
 - Inventaire de reprise : `docs/poppy/recovery-to-daisy-inventory.md`.
 - Cible applicative : `daisy`, avec CT LXC dédiés et légers.
-- Cible PBS temporaire : `muscari`, après drainage de ses VMs.
-- Les services Tailscale `svc:*` pointant encore vers `poppy` ne doivent pas être changés avant qu'un remplacement soit restauré et smoke-testé.
+- Aucun PBS de remplacement n'est prévu ; `muscari` reste un node Proxmox VE.
+- Le storage cluster `pbs-poppy`, son job all-VM et les services Tailscale actifs vers Poppy ont été retirés.
+- La reprise repose sur les backups applicatifs, Restic hors site et les reconstructions déclaratives.
 
 ## Identite machine (etat historique releve)
 

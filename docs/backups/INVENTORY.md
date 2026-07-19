@@ -76,9 +76,11 @@ Action recommandée :
 2. Vérifier après le prochain run que les objets Drive de plus de 7 jours sont supprimés.
 3. En amélioration future, envisager une migration vers `restic` pour conserver plus d'historique avec déduplication.
 
-### `poppy` — Restic apps et PBS
+### `poppy` — historique Restic apps et PBS retiré
 
-Sources déclaratives :
+> État historique uniquement : `poppy` est hors service, le storage cluster `pbs-poppy` et son job all-VM ont été retirés, et les apps actives ont migré vers les CT Daisy.
+
+Sources déclaratives historiques :
 
 - `hosts/poppy/BACKUP_MATRIX.md`
 - `hosts/poppy/scripts/restic/*.sh`

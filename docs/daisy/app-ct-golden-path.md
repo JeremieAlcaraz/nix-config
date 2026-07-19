@@ -113,4 +113,4 @@ For each former `poppy` app:
 - This golden path does not create Proxmox CTs automatically yet.
 - It does not restore Garage or any application data.
 - It does not modify `ops/tailscale/services.json` unless `apply` is explicitly requested on the service helper.
-- It does not configure PBS; temporary PBS remains a later `muscari` workstream.
+- It does not configure PBS; no temporary PBS is planned and `muscari` remains a PVE node.
