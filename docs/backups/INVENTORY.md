@@ -12,6 +12,9 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 - Rétention locale par défaut : **7 backups** ou **7 jours** selon le mécanisme.
 - Pour garder plus d'historique, préférer `restic` avec déduplication et règles explicites plutôt que des archives full quotidiennes.
 - Toute exception doit être documentée dans ce fichier avec un motif clair.
+- Les CT Daisy utilisent un client OAuth Google Drive dédié, déclaré dans `secrets/daisy/daisy.yaml`, et non le client public rclone.
+- Le runtime rclone Daisy est épinglé sur la release officielle `v1.74.4`; le paquet Debian reste disponible comme rollback.
+- Les appels Drive Daisy utilisent `pacer_min_sleep=200ms` et `pacer_burst=1` pour limiter les pointes sous le quota du projet dédié.
 
 ## Vue synthétique
 

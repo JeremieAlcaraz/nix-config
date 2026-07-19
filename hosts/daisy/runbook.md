@@ -509,6 +509,33 @@ just daisy-app-restic-install memos violet /opt/daisy-apps/memos/data rclone:gdr
 
 Les secrets restic/rclone restent dans les CTs (`/root/.config/restic/password`, `/root/.config/rclone/rclone.conf`) et ne sont pas commités. Le helper installe aussi un fichier d'exclusions pour éviter de sauvegarder les `.env` locaux.
 
+### Client OAuth Google Drive et runtime rclone
+
+Les backups Daisy utilisent un projet Google Cloud et un client OAuth Desktop dédiés à l'infrastructure, afin de ne pas dépendre du client public rclone, fortement partagé et moins performant. La documentation rclone recommande explicitement un client propre pour les usages réguliers. Les valeurs sensibles sont déclarées uniquement dans `secrets/daisy/daisy.yaml`, chiffré avec SOPS ; `secrets/daisy/daisy.yaml.example` documente le schéma sans secret.
+
+Le choix retenu est un client OAuth dédié commun aux CT Daisy actifs : le quota Google observé est `defaultPerMinutePerProject`, donc multiplier les clients dans le même projet n'isolerait pas ce quota. Les fenêtres de backup sont déjà décalées et rclone est limité à un burst de 1 appel avec `pacer_min_sleep=200ms`, soit au plus 5 appels/s par processus.
+
+Le runtime est épinglé sur l'archive officielle rclone `v1.74.4`, vérifiée par SHA-256, puis installée dans `/usr/local/bin/rclone`. Le rollout sauvegarde tout binaire préexistant à cet emplacement ; lorsqu'il n'y en avait pas, le rollback supprime la version épinglée et réactive naturellement le paquet Debian conservé dans `/usr/bin/rclone`.
+
+Flux de rollout :
+
+```bash
+# Audit sans afficher les tokens
+just daisy-restic-rclone all audit
+
+# Plan et canary azalea/content
+just daisy-restic-rclone canary dry-run
+just daisy-restic-rclone canary apply
+
+# Après validation du canary uniquement
+just daisy-restic-rclone all apply
+
+# Rollback ciblé : ancienne config + état précédent du binaire
+just daisy-restic-rclone azalea rollback
+```
+
+Le script sauvegarde une seule fois la configuration historique dans `/root/.config/rclone/rclone.conf.pre-daisy-oauth`, teste la lecture et l'écriture Drive, puis vérifie `restic snapshots`. `gardenia` est absent de l'allowlist et ne peut pas être ciblé.
+
 ## Avant de migrer ou créer un service
 
 1. Compléter l'inventaire ex-`poppy`.

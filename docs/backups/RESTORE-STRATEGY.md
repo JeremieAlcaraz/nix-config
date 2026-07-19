@@ -56,6 +56,22 @@ ssh whitelily 'sudo journalctl -u backup-n8n-data.service -n 80 --no-pager'
 ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
 ```
 
+### Restic / Daisy
+
+Les accès aux repos `gdrive_capsule:<app>` sont déployés depuis le secret SOPS `secrets/daisy/daisy.yaml`. Auditer sans exposer les tokens :
+
+```bash
+just daisy-restic-rclone all audit
+```
+
+En cas d'échec après rotation OAuth ou mise à jour rclone, restaurer la configuration précédente et revenir au paquet Debian avec :
+
+```bash
+just daisy-restic-rclone <ct-host> rollback
+```
+
+Le rollback restaure `/root/.config/rclone/rclone.conf.pre-daisy-oauth`, remet le binaire rclone préexistant ou supprime la version épinglée lorsqu'il n'y en avait pas, puis vérifie l'accès rclone et la lecture des snapshots Restic. Il ne restaure aucune donnée applicative.
+
 ### Restic / Poppy
 
 Utiliser le flux déclaré depuis ce repo, pas de manipulation Tailscale ad-hoc sur `poppy`.
