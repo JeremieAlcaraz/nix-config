@@ -2,7 +2,7 @@
 
 Dernière mise à jour : 2026-07-19.
 
-Validation runtime la plus récente : [`RESTORE-VALIDATION-2026-07-19.md`](./RESTORE-VALIDATION-2026-07-19.md). Les anciennes lignes Poppy ci-dessous restent historiques et seront consolidées dans #474.
+Validation runtime la plus récente : [`RESTORE-VALIDATION-2026-07-19.md`](./RESTORE-VALIDATION-2026-07-19.md). Elle couvre l'intégrité des composants ; les validations applicatives de bout en bout restent suivies dans #473 et #576–#580. Les anciennes lignes Poppy ci-dessous restent historiques et seront consolidées dans #474.
 
 Ce document clôture la stratégie de l'epic #209 : réduire la rétention Google Drive à 7 jours, fiabiliser les prunes Restic, alerter automatiquement, puis rendre les restores critiques vérifiables.
 
