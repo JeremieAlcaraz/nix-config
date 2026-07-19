@@ -8,15 +8,17 @@ Validate the recovery mechanisms that replace full PBS snapshots: Daisy Restic r
 
 All restores were isolated and temporary. No production data path, database, VM, CT, or running service was overwritten.
 
+The durations below are observed component timings, not end-to-end RTOs. They exclude some operator, provisioning, service-startup and application-validation time. Repository or archive readability is also distinct from complete application recoverability.
+
 ## Summary
 
 | Recovery class | Result | Notes |
 | --- | --- | --- |
-| Daisy Restic repositories | Pass with one contract follow-up | All ten repositories were read and restored; Documents restored an intentionally/possibly empty tree pending #573 |
-| Gitea archive and PostgreSQL | Pass with local-retention bug | Remote SHA256, outer/nested archives and database restore passed; local retention is broken in #572 |
-| Whitelily application/PostgreSQL | Pass | Latest migration archive checksum, extraction and isolated DB restore passed |
-| NixOS declarations and disposable VM | Pass | Six production closures built on Magnolia; a disposable Mimosa bootstrap VM built and reached the NixOS login prompt |
-| SOPS/age | Pass | All 13 encrypted YAML files decrypted successfully without logging values |
+| Daisy Restic repositories | Component pass | All ten repositories were read and restored; application-level recovery remains in #576 and the Documents contract in #573 |
+| Gitea archive and PostgreSQL | Component pass with bug | Remote SHA256, archives and database import passed; isolated service startup remains in #577 and local retention is broken in #572 |
+| Whitelily archive/PostgreSQL | Component pass | Checksum, extraction and database import passed; isolated service startup remains in #577 |
+| NixOS closures and VM boot | Component pass | Six production closures built and a Mimosa VM closure reached login; blank-machine installation remains in #578 |
+| SOPS/age with current key | Component pass | All 14 encrypted YAML files decrypt with the active Marigold key; independent key recovery remains in #579 |
 
 ## Daisy Restic validation
 
@@ -64,6 +66,8 @@ Restored SQLite/PocketBase files were checked with `PRAGMA integrity_check`:
 
 Finding: the latest Documents snapshot is valid but contains 0 B of file data. Follow-up: #573.
 
+These checks prove repository accessibility and selected-file integrity. They do not prove that every application can start and serve correct data from its restored state; that acceptance gap is tracked by #576.
+
 ## Gitea restore validation
 
 Validated remote archive: `gitea_backup_20260719_020501.tar.gz`.
@@ -98,6 +102,8 @@ The nested `gitea_data.tar.gz` was streamed and fully listed:
 
 Finding: `/var/backups/gitea` is empty immediately after successful upload despite `retentionLocal = 7`, and notification logs show an `ls` error for the deleted archive. Follow-up: #572.
 
+The database and archive were not started together as an isolated Gitea service, so filesystem/database coherence and application health remain to be validated in #577.
+
 ## Whitelily restore validation
 
 Latest migration archive: `n8n_migration_20260719_000216.tar.gz`.
@@ -110,7 +116,7 @@ Latest migration archive: `n8n_migration_20260719_000216.tar.gz`.
 - workflow rows: 159
 - temporary database and extracted data removed afterward
 
-The two active backup timers report success. Their overlap should remain documented, but the migration archive is independently restorable.
+The two active backup timers report success. Their overlap should remain documented, but the migration archive is independently readable and its database import succeeds. Service startup and workflow loading against the restored state remain to be validated in #577.
 
 ## NixOS reconstruction validation
 
@@ -136,7 +142,7 @@ A disposable VM artifact was then built from `nixosConfigurations.mimosa-bootstr
 - VM process was stopped by the validation timeout after reaching the login prompt;
 - temporary disk, console logs, worktrees and build logs were removed.
 
-This proves that the declared bootstrap configuration can be assembled into a disposable bootable NixOS machine. Boot under software TCG took several minutes because Magnolia does not expose KVM to this validation process; a real Proxmox VM is expected to boot faster.
+This proves that the declared bootstrap closure can boot through the NixOS VM harness. The harness mounts the builder's Nix store, so it does not prove installation onto an empty disk after total host loss; that drill remains in #578. Boot under software TCG took several minutes because Magnolia does not expose KVM to this validation process.
 
 ## SOPS and recovery dependencies
 
@@ -145,6 +151,7 @@ The following encrypted files were decrypted to `/dev/null` successfully from Ma
 - `acacia.yaml`
 - `camellia.yaml`
 - `common.yaml`
+- `daisy.yaml`
 - `dandelion.yaml`
 - `hawthorn.yaml`
 - `magnolia.yaml`
@@ -156,12 +163,17 @@ The following encrypted files were decrypted to `/dev/null` successfully from Ma
 - `poppy.yaml`
 - `whitelily.yaml`
 
-Result: 13/13 files accessible with the current recovery key context.
+Result: 14/14 files accessible with the current Marigold recovery key context. This does not prove that the age key can itself be recovered independently after losing Marigold; that drill remains in #579.
 
 ## Follow-ups
 
 - #572 — fix Gitea local retention and notification ordering.
 - #573 — decide whether Documents' empty generated-data backup is expected.
+- #576 — validate application-level recovery for stateful Daisy services.
+- #577 — boot isolated Gitea and Whitelily services from restored data.
+- #578 — validate installation onto a blank machine from `infra`.
+- #579 — validate independent recovery of the SOPS age key.
+- #580 — automate repeatable non-destructive restore drills.
 
 ## Cleanup performed
 
