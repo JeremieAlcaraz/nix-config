@@ -3,7 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/magnolia.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/magnolia/magnolia.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
     ../../modules/home-manager/nix-serve.nix

@@ -39,7 +39,7 @@ Sur Proxmox `crocus`:
 
 ## Configuration déclarative via SOPS (recommandé)
 
-1) Ajouter les clés `acacia.packer.*` dans `secrets/acacia.yaml` (SOPS chiffré).
+1) Ajouter les clés `acacia.packer.*` dans `secrets/acacia/acacia.yaml` (SOPS chiffré).
 
 2) Générer le fichier local `acacia.pkrvars.hcl` depuis SOPS:
 
@@ -50,7 +50,7 @@ just packer-acacia-render-vars
 Ou explicitement:
 
 ```bash
-./hosts/acacia/packer/scripts/render-pkrvars-from-sops.sh secrets/acacia.yaml hosts/acacia/packer/acacia.pkrvars.hcl
+./hosts/acacia/packer/scripts/render-pkrvars-from-sops.sh secrets/acacia/acacia.yaml hosts/acacia/packer/acacia.pkrvars.hcl
 ```
 
 Ne jamais commiter `acacia.pkrvars.hcl`.
