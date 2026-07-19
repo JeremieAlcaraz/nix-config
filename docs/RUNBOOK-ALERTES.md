@@ -717,6 +717,25 @@ ssh root@azalea 'systemctl status content-restic-backup.timer content-restic-bac
 ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-backup.service --no-pager'
 ```
 
+### Retries automatiques Daisy
+
+Les services `*-restic-backup.service` des CT Daisy actifs réessaient automatiquement trois fois après l'échec initial, avec un délai de 15 minutes. La limite est de quatre démarrages sur deux heures. Pendant l'attente systemd `auto-restart`, le collecteur garde `daisy_backup_service_failed=1` afin que le rapport ne repasse pas prématurément au vert.
+
+Contrôler l'état et le compteur avec :
+
+```bash
+just daisy-app-restic-status <app> <ct-host>
+ssh root@<ct-host> 'systemctl show <app>-restic-backup.service -p ActiveState -p SubState -p Result -p NRestarts'
+```
+
+Après épuisement des retries, corriger la cause puis réinitialiser explicitement la limite avant une relance immédiate :
+
+```bash
+ssh root@<ct-host> 'systemctl reset-failed <app>-restic-backup.service && systemctl start <app>-restic-backup.service'
+```
+
+Sans intervention, le timer quotidien suivant pourra de nouveau lancer le service une fois la fenêtre de deux heures expirée.
+
 ### Causes frequentes
 
 - Secret ou remote Drive/rclone indisponible.
@@ -730,9 +749,9 @@ ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-b
 
 1. Lire les logs de l'unité en alerte.
 2. Corriger la cause racine.
-3. Relancer uniquement le service nécessaire si c'est sûr :
+3. Relancer uniquement le service nécessaire si c'est sûr. Pour un service Daisy ayant épuisé ses retries, utiliser d'abord `reset-failed` :
    ```bash
-   ssh <host> 'sudo systemctl start <unit>.service'
+   ssh <host> 'sudo systemctl reset-failed <unit>.service && sudo systemctl start <unit>.service'
    ```
 4. Si l'alerte concerne `restic_snapshots_count`, vérifier le prune central puis le nombre de snapshots par repo.
 5. Si l'alerte concerne `restic_snapshots_scrape_success` ou `restic_snapshots_metrics_last_run_seconds`, vérifier `restic-snapshots-metrics.service` et les erreurs rclone/restic dans `/var/log/restic-snapshots-metrics.log`.

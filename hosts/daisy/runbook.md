@@ -457,6 +457,8 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 
 Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
 
+Chaque service Restic actif effectue au maximum trois retries après l'essai initial, espacés de 15 minutes. La limite systemd autorise quatre démarrages sur une fenêtre de deux heures : après quatre échecs, le service reste en échec jusqu'au prochain timer quotidien ou à une intervention explicite. Le collecteur conserve `daisy_backup_service_failed=1` pendant l'état `auto-restart`, jusqu'à la réussite d'un retry.
+
 `Twenty` / `gardenia` est volontairement en pause : CT arrêté à la demande de l'utilisateur, `expected_state="paused"` dans le collecteur. Ne pas redémarrer CT 126 sans demande explicite.
 
 Vérifier le collecteur :
@@ -484,6 +486,8 @@ just daisy-app-restic-status documents lily
 
 Lancer un backup manuel :
 
+Si le service a épuisé ses retries dans les deux dernières heures, réinitialiser d'abord son compteur d'échec avec `systemctl reset-failed <service>`. Ne faire cela qu'après avoir diagnostiqué la cause racine.
+
 ```bash
 ssh root@lotus 'systemctl start garage-restic-backup.service'
 ssh root@violet 'systemctl start memos-restic-backup.service'
@@ -491,7 +495,7 @@ ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
 ssh root@dahlia 'systemctl start imagia-restic-backup.service'
 ssh root@peony 'systemctl start brand-restic-backup.service'
 ssh root@freesia 'systemctl start dashboard-restic-backup.service'
-ssh root@gardenia 'systemctl start twenty-restic-backup.service'
+# gardenia / Twenty est volontairement en pause : ne pas le démarrer sans demande explicite.
 ssh root@cosmos 'systemctl start oss-restic-backup.service'
 ssh root@azalea 'systemctl start content-restic-backup.service'
 ssh root@lily 'systemctl start documents-restic-backup.service'

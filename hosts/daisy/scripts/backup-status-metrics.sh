@@ -92,7 +92,12 @@ trap 'rm -f "${tmp}"' EXIT
         timer_active=1
       fi
 
-      if lxc_systemctl_quiet "${ctid}" is-failed --quiet "${service}"; then
+      service_result="$(lxc_systemctl_value "${ctid}" show -p Result --value "${service}" | head -n1)"
+      if lxc_systemctl_quiet "${ctid}" is-failed --quiet "${service}" \
+        || [[ -n "${service_result}" && "${service_result}" != "success" ]]; then
+        # Restart=on-failure transitions through activating/auto-restart, where
+        # is-failed is false even though the latest attempt failed. Keep the
+        # backup non-compliant until a retry completes successfully.
         service_failed=1
       fi
 
