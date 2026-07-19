@@ -135,6 +135,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
 | Documents | 129 | `lily` | `lily` | `https://host.tailnet.example/` | running |
 | Gitea large runner | 130 | `tulip` | `tulip` | n/a | running |
+| Calendar worker | 131 | `primrose` | `primrose` | none | running |
 
 Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`, `svc:documents`).
 
@@ -437,6 +438,45 @@ ssh root@tulip 'journalctl -u gitea-large-runner.service -n 120 --no-pager'
 ssh root@tulip '/root/runners/gitea-large-runner/check-memory-available.sh'
 ssh root@tulip 'command -v podman || echo podman_absent'
 ```
+
+## Calendar worker
+
+`cal-worker` remplace le workflow n8n désactivé `BGYXTssGDB8rHpFW` pour créer ou déplacer un bloc `😎 Decompress` après les événements Google Meet.
+
+- CTID : `131`
+- CT hostname : `primrose`
+- Tailscale node : `primrose`
+- Runtime : binaire Go natif statique sous systemd
+- Service : `cal-worker.service`
+- État : `/var/lib/cal-worker/cal-worker.sqlite3`
+- Secrets : `/etc/cal-worker/cal-worker.env`, rendus depuis `secrets/daisy/daisy.yaml`
+- Réseau : aucun port public et aucun service `svc:*`; accès sortant Google Calendar uniquement
+- Docker/Podman/nerdctl : absents
+
+Déploiement et vérification :
+
+```bash
+just daisy-cal-worker-deploy primrose
+just daisy-cal-worker-secrets primrose false
+just daisy-cal-worker-deploy primrose apply
+just daisy-cal-worker-secrets primrose false apply
+just daisy-app-check cal-worker primrose
+```
+
+Après la baseline sans écriture :
+
+```bash
+just daisy-cal-worker-secrets primrose true apply
+just daisy-app-check cal-worker primrose
+```
+
+Rollback immédiat :
+
+```bash
+ssh root@primrose 'systemctl disable --now cal-worker.service'
+```
+
+Ne jamais réactiver n8n pendant que le writer Go est actif. La base SQLite est reconstructible avec une baseline scenario-disabled ; le helper `prepare-backup-source.sh` produit aussi une copie SQLite cohérente pour snapshot manuel ou future intégration Restic.
 
 ## Backups restic des CT applicatifs
 

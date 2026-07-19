@@ -27,4 +27,10 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "${SSH_TARGET}" 'set -euo pipefail
   echo "== monitoring =="
   systemctl is-active prometheus-node-exporter
   ss -ltnp | grep :9100
+  echo
+  echo "== primrose calendar worker CT =="
+  pct status 131 | grep -q "status: running"
+  pct config 131 | grep -qx "hostname: primrose"
+  pct config 131 | grep -q "tags: .*cal-worker"
+  echo "primrose CT running"
 '

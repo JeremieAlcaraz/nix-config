@@ -1,0 +1,46 @@
+[Unit]
+Description=Google Calendar automation worker
+Documentation=https://host.tailnet.example/jeremiealcaraz/cal-worker
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=cal-worker
+Group=cal-worker
+WorkingDirectory=/var/lib/cal-worker
+EnvironmentFile=/etc/cal-worker/cal-worker.env
+ExecStart=/usr/local/bin/cal-worker
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=30s
+TimeoutStopSec=30s
+StateDirectory=cal-worker
+StateDirectoryMode=0750
+UMask=0027
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/cal-worker
+
+[Install]
+WantedBy=multi-user.target

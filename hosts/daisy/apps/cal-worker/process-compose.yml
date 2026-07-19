@@ -1,0 +1,6 @@
+# Intentionally unused.
+# cal-worker is a single native Go binary supervised directly by systemd.
+# This placeholder keeps the Daisy app declaration shape compatible with the
+# shared validation helper without introducing a second process supervisor.
+version: "0.5"
+processes: {}

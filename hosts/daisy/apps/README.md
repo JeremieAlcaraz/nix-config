@@ -54,6 +54,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | OSS Observatory | `cosmos` | `svc:oss` / `https://host.tailnet.example/` | running |
 | Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | running |
 | Documents | `lily` | `svc:documents` / `https://host.tailnet.example/` | running |
+| cal-worker | `primrose` | none — outbound Calendar worker | running |
 
 ## Template
 

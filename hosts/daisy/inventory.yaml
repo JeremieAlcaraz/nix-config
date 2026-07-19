@@ -392,6 +392,30 @@ apps:
       latest_verified_snapshot: "e0982cbb"
       excludes_env_files: true
     tailscale_cutover: "svc:documents -> lily CT applied"
+  cal_worker:
+    status: "running"
+    ctid: 131
+    ct_hostname: "primrose"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Native Go Google Calendar automation worker replacing the disabled n8n scenario"
+    runtime: "static linux/amd64 Go binary managed by systemd; no OCI runtime"
+    source_repo: "https://host.tailnet.example/jeremiealcaraz/cal-worker.git"
+    source_ref: "5683765d7c3e298073ef90cbd663a6596deb5ba9"
+    resources:
+      cores: 1
+      memory: "512MB"
+      swap: "512MB"
+      disk: "8GB local-zfs"
+    ports: {}
+    data_path: "/var/lib/cal-worker"
+    backup:
+      enabled: false
+      policy: "SQLite state is reconstructible through a safe disabled-scenario baseline; a consistent .backup helper is declared for manual snapshots and future Restic integration."
+      source: "/opt/daisy-apps/cal-worker/backup-source"
+    public_service: "none; background worker with outbound Google Calendar API access only"
+    n8n_replacement: "BGYXTssGDB8rHpFW disabled"
 runners:
   gitea_large_runner:
     status: "running"

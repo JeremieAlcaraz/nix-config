@@ -139,6 +139,12 @@ daisy-content-native-deploy ct_host mode='dry-run':
 daisy-app-logs app ct_host unit='':
 	./hosts/daisy/scripts/app-logs.sh "{{app}}" "{{ct_host}}" "{{unit}}"
 
+daisy-cal-worker-deploy ct_host='primrose' mode='dry-run':
+	./hosts/daisy/scripts/cal-worker-deploy.sh "{{ct_host}}" "{{mode}}"
+
+daisy-cal-worker-secrets ct_host='primrose' scenario_enabled='false' mode='dry-run':
+	./hosts/daisy/scripts/cal-worker-render-secrets.sh "{{ct_host}}" "{{scenario_enabled}}" "{{mode}}"
+
 daisy-app-restic-install app ct_host source repo schedule mode='dry-run':
 	./hosts/daisy/scripts/app-restic-install.sh "{{app}}" "{{ct_host}}" "{{source}}" "{{repo}}" "{{schedule}}" "{{mode}}"
 
