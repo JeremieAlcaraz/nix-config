@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ATOMIC_SOPS_WRITER="${SCRIPT_DIR}/secrets/write-sops-manifest.py"
 
 # Script de gestion des secrets sops-nix
 # Usage: ./manage-secrets.sh [magnolia|mimosa|whitelily|dandelion]
@@ -776,30 +780,25 @@ EOF
     fi
 }
 
-# Chiffrer les secrets avec sops
+# Chiffrer et installer atomiquement un manifest sans exposer le plaintext
+# au chemin final. Le helper valide le candidat avant os.replace().
 encrypt_secrets() {
-    local secrets_file="$1"
-    local host="$2"
+    local plaintext_file="$1"
+    local secrets_file="$2"
 
-    step "Chiffrement des secrets avec sops"
+    step "Chiffrement atomique des secrets avec sops"
 
-    # Vérifier que le fichier existe
-    if [[ ! -f "$secrets_file" ]]; then
-        error "Fichier de secrets non trouvé : $secrets_file"
+    if [[ ! -f "$plaintext_file" ]]; then
+        error "Source temporaire de secrets introuvable"
+    fi
+    if [[ ! -x "$ATOMIC_SOPS_WRITER" ]]; then
+        error "Helper de chiffrement atomique introuvable : $ATOMIC_SOPS_WRITER"
     fi
 
-    # Chiffrer in-place
-    info "Chiffrement en cours..."
-    sops -e -i "$secrets_file"
-
-    # Vérifier que c'est bien chiffré
-    if grep -q "sops:" "$secrets_file"; then
-        info "Secrets chiffrés avec succès"
-        echo ""
-        info "Fichier de secrets : $secrets_file"
-    else
-        error "Échec du chiffrement des secrets"
-    fi
+    info "Chiffrement et validation en cours..."
+    "$ATOMIC_SOPS_WRITER" --source "$plaintext_file" --target "$secrets_file"
+    info "Secrets chiffrés et installés atomiquement"
+    info "Fichier de secrets : $secrets_file"
 }
 
 # Menu principal
@@ -996,12 +995,10 @@ main() {
             ;;
     esac
 
-    # Copier le fichier temporaire vers le fichier final
-    cp "$temp_file" "$SECRETS_FILE"
-    info "Secrets générés"
+    info "Secrets générés dans un fichier temporaire sécurisé"
 
-    # Chiffrer les secrets
-    encrypt_secrets "$SECRETS_FILE" "$HOST"
+    # Chiffrer, valider puis remplacer atomiquement le manifest final.
+    encrypt_secrets "$temp_file" "$SECRETS_FILE"
 
     echo ""
     echo -e "${CYAN}╔════════════════════════════════════════════════════╗${NC}"

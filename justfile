@@ -52,6 +52,9 @@ host-secrets-migrate mode='dry-run':
 secret-layout-test:
 	./tests/inventory/test-secret-layout.sh
 
+secret-atomic-write-test:
+	./tests/secrets/test-atomic-secret-write.sh
+
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 

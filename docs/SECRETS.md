@@ -98,6 +98,22 @@ just secret-layout-test
 
 Le migrateur refuse les manifests non-SOPS, les propriétaires sans `hosts/<name>/`, les fichiers inconnus et les cibles existantes. Il ne déchiffre, n'affiche, ne tourne et ne déploie aucune valeur.
 
+## Écriture atomique des manifests
+
+`scripts/manage-secrets.sh` ne copie jamais le plaintext vers le chemin final. Il génère les valeurs dans un fichier temporaire mode `0600`, puis délègue à `scripts/secrets/write-sops-manifest.py` :
+
+1. création d'un staging mode `0700` sur le même filesystem que la cible ;
+2. chiffrement SOPS vers un candidat mode `0600`, avec `--filename-override` pour appliquer la règle du chemin final ;
+3. validation des metadata puis `sops decrypt <candidat> >/dev/null` ;
+4. remplacement atomique avec `os.replace()` seulement après validation ;
+5. suppression systématique du staging.
+
+Une erreur de clé, de configuration, de validation ou une interruption laisse l'ancien manifest byte-identique. Pour tester le contrat sans vraie valeur :
+
+```bash
+just secret-atomic-write-test
+```
+
 ## 📦 Deux approches
 
 | Approche | Avantages | Inconvénients | Cas d'usage |
