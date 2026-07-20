@@ -231,6 +231,13 @@ clover-apply:
 clover-check:
 	./hosts/clover/scripts/check.sh
 
+# ── anemone: private MimiFit PocketBase host CT ────────────────────
+anemone-provision:
+	./hosts/anemone/scripts/provision.sh
+
+anemone-check:
+	./hosts/anemone/scripts/check.sh
+
 # ── crocus LXC fleet validation ────────────────────────────────────
 crocus-lxc-check:
 	./ops/proxmox/check-crocus-lxc.sh

@@ -36,6 +36,7 @@ Les tags sont des valeurs Proxmox séparées par des points-virgules. Le set eff
 | 118 | `larkspur` | `crocus;ct;production;larkspur;matrix` |
 | 119 | `carnation` | `crocus;ct;production;carnation;bridge;instagram;matrix` |
 | 131 | `template-ubuntu2404-ssh-from-mac-ready` | `crocus;vm;template;ubuntu` |
+| 132 | `anemone` | `crocus;ct;production;anemone;pocketbase` |
 | 133 | `acacia` | `crocus;vm;production;acacia;dev` |
 
 ## Changement
