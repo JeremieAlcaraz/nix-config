@@ -7,6 +7,10 @@ Inventaires transverses :
 - [`crocus-lxc-inventory.md`](./crocus-lxc-inventory.md) — état observé des conteneurs LXC hébergés par `crocus`, mapping vers noms de fleurs et lifecycle.
 - [`crocus-guest-tags.md`](./crocus-guest-tags.md) — taxonomie et tags colorés appliqués à chaque CT, VM et template de `crocus`.
 
+Outillage host-centric local-only :
+
+- [`lxc-app-host/`](./lxc-app-host/) — scaffold v1, move local des déclarations Daisy, check de layout et helpers runtime partagés. Toutes les mutations sont locales au repo et explicitement opt-in.
+
 Validation globale read-only avant opérations risquées, notamment avant un rename CT/Tailscale :
 
 ```bash
