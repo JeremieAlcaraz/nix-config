@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCHEMA="$ROOT_DIR/schemas/host-inventory/v1.schema.json"
+EXAMPLES_DIR="$ROOT_DIR/docs/inventory/examples"
+
+for command in uvx yq jq; do
+  command -v "$command" >/dev/null 2>&1 || {
+    echo "missing required command: $command" >&2
+    exit 1
+  }
+done
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+examples=()
+while IFS= read -r example; do
+  examples+=("$example")
+done < <(find "$EXAMPLES_DIR" -maxdepth 1 -type f -name '*.yaml' | sort)
+
+uvx check-jsonschema --check-metaschema "$SCHEMA"
+uvx check-jsonschema --schemafile "$SCHEMA" "${examples[@]}"
+
+yq -o=json "$EXAMPLES_DIR/proxmox-lxc.yaml" > "$tmp_dir/lxc.json"
+yq -o=json "$EXAMPLES_DIR/proxmox-qemu.yaml" > "$tmp_dir/qemu.json"
+yq -o=json "$EXAMPLES_DIR/physical.yaml" > "$tmp_dir/physical.json"
+yq -o=json "$EXAMPLES_DIR/template.yaml" > "$tmp_dir/template.json"
+
+rejected=0
+
+expect_invalid() {
+  local name="$1"
+  local base="$2"
+  local filter="$3"
+  local candidate="$tmp_dir/$name.json"
+
+  jq "$filter" "$base" > "$candidate"
+  if uvx check-jsonschema --schemafile "$SCHEMA" "$candidate" >/dev/null 2>&1; then
+    echo "expected invalid fixture to be rejected: $name" >&2
+    exit 1
+  fi
+  rejected=$((rejected + 1))
+}
+
+expect_invalid repo-root-traversal "$tmp_dir/lxc.json" \
+  '.spec.management.check.entrypoint = "repo://../escape.sh"'
+expect_invalid repo-nested-traversal "$tmp_dir/lxc.json" \
+  '.spec.management.check.entrypoint = "repo://scripts/../escape.sh"'
+expect_invalid relative-root-traversal "$tmp_dir/lxc.json" \
+  '.spec.management.check.entrypoint = "../escape.sh"'
+expect_invalid relative-nested-traversal "$tmp_dir/lxc.json" \
+  '.spec.management.check.entrypoint = "scripts/../escape.sh"'
+expect_invalid absolute-entrypoint "$tmp_dir/lxc.json" \
+  '.spec.management.check.entrypoint = "/tmp/escape.sh"'
+expect_invalid nixos-darwin-prefix "$tmp_dir/qemu.json" \
+  '.spec.os.configuration.flake_attribute = "darwinConfigurations.marigold"'
+expect_invalid nixos-darwin-family "$tmp_dir/qemu.json" \
+  '.spec.os.family = "darwin" | .spec.os.distribution = "macos"'
+expect_invalid darwin-nixos-prefix "$tmp_dir/physical.json" \
+  '.spec.os.configuration.flake_attribute = "nixosConfigurations.magnolia"'
+expect_invalid darwin-linux-family "$tmp_dir/physical.json" \
+  '.spec.os.family = "linux" | .spec.os.distribution = "nixos"'
+expect_invalid tailscale-access-without-name "$tmp_dir/lxc.json" \
+  'del(.spec.identity.tailscale_name)'
+expect_invalid active-template-environment "$tmp_dir/template.json" \
+  '.metadata.environment = "production"'
+expect_invalid mutating-check "$tmp_dir/lxc.json" \
+  '.spec.management.check.read_only = false'
+expect_invalid shell-env-command "$tmp_dir/lxc.json" \
+  '.spec.management.apply.command = "TOKEN=secret just anemone-apply"'
+expect_invalid lxc-without-ctid "$tmp_dir/lxc.json" \
+  'del(.spec.placement.ctid)'
+
+printf 'host inventory schema v1: %d positive examples valid, %d negative cases rejected\n' \
+  "${#examples[@]}" "$rejected"
