@@ -48,9 +48,21 @@ if (( age < 0 || age > 600 )); then
   exit 1
 fi
 
-if journalctl -u "${SERVICE}" --since '-10 minutes' --no-pager | grep -q 'cal-worker poll failed'; then
+for table in scheduled_deliveries scheduled_job_runs; do
+  sqlite3 "${STATE}" "SELECT 1 FROM ${table} LIMIT 1;" >/dev/null || {
+    echo "missing or unreadable SQLite table: ${table}" >&2
+    exit 1
+  }
+done
+
+recent_logs="$(journalctl -u "${SERVICE}" --since '-10 minutes' --no-pager)"
+if grep -q 'cal-worker poll failed' <<<"${recent_logs}"; then
   echo "recent Calendar poll failure found in journal" >&2
   exit 1
 fi
+if grep -q 'daily reminder job failed' <<<"${recent_logs}"; then
+  echo "recent daily reminder failure found in journal" >&2
+  exit 1
+fi
 
-echo "OK: native cal-worker active, checksum valid, state fresh (${age}s), no OCI runtime"
+echo "OK: native cal-worker active, checksum valid, state fresh (${age}s), scheduled-job schema ready, no OCI runtime"

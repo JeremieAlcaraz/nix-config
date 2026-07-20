@@ -2,7 +2,7 @@
 
 ## Role
 
-`cal-worker` replaces the disabled n8n Google Calendar workflow with a small native Go polling service. It creates or moves a marked `😎 Decompress` block after Google Meet events and removes that block when the source Meet is deleted. It runs in the dedicated flower CT `primrose` on the Proxmox node `daisy`.
+`cal-worker` replaces personal n8n Calendar automations with a small native Go service. It creates or moves a marked `😎 Decompress` block after Google Meet events, removes that block when the source Meet is deleted, and can run the daily attendee reminder job with recipient-level delivery idempotency. It runs in the dedicated flower CT `primrose` on the Proxmox node `daisy`.
 
 ## Runtime
 
@@ -24,21 +24,35 @@ Dry-run by default:
 
 ```bash
 just daisy-cal-worker-deploy primrose
-just daisy-cal-worker-secrets primrose false
+just daisy-cal-worker-secrets primrose false disabled
 ```
 
 Apply the binary/service, then establish the safe baseline with the scenario disabled:
 
 ```bash
-just daisy-cal-worker-secrets primrose false apply
+just daisy-cal-worker-secrets primrose false disabled apply
 just daisy-cal-worker-deploy primrose apply
 ```
 
 After baseline and checks, enable the validated scenario:
 
 ```bash
-just daisy-cal-worker-secrets primrose true apply
+just daisy-cal-worker-secrets primrose true disabled apply
 ```
+
+Enable daily reminders in redacted dry-run without Gmail credentials:
+
+```bash
+just daisy-cal-worker-secrets primrose true dry-run apply
+```
+
+Only after dedicated Gmail consent and a controlled-send approval, enable Gmail apply mode:
+
+```bash
+just daisy-cal-worker-secrets primrose true apply apply
+```
+
+`disabled`, `dry-run`, and `apply` are deliberately explicit so Calendar polling can remain active while Gmail delivery is stopped or validated.
 
 ## Checks and logs
 
@@ -51,7 +65,7 @@ The check verifies systemd state, release checksum, non-root execution, SQLite s
 
 ## Secrets
 
-Calendar OAuth values are stored only in the SOPS-encrypted `secrets/daisy/daisy.yaml`. `cal-worker-render-secrets.sh` decrypts into a restrictive temporary directory on Marigold, transfers a mode-`0600` environment file, and removes staging files through traps.
+Calendar OAuth values and the dedicated Gmail refresh token are stored only in the SOPS-encrypted `secrets/daisy/daisy.yaml`. Gmail uses the minimal `gmail.send` scope and is rendered only in reminder apply mode. `cal-worker-render-secrets.sh` decrypts into a restrictive temporary directory on Marigold, transfers a mode-`0600` environment file, and removes staging files through traps.
 
 ## Backup and restore
 
