@@ -127,7 +127,7 @@ The `.ts.net` website aliases are tailnet compatibility endpoints, not public In
 https://assets.jeremiealcaraz.com/<object-key>
 ```
 
-A dedicated locally managed Cloudflare tunnel terminates on Hawthorn. Hawthorn proxies to `lotus:3902` and preserves `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. The former `https://jeremiealcaraz.com/media/<object-key>` route remains temporary compatibility until j12zcontent #74 and j12zdotcom #1207 are complete. See `hosts/hawthorn/README.md` and infra issues #601/#603.
+A dedicated locally managed Cloudflare tunnel terminates on Hawthorn. Hawthorn proxies to `lotus:3902` and preserves `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. The former `https://jeremiealcaraz.com/media/<object-key>` compatibility route was removed after j12zcontent #74 and j12zdotcom #1207 migrated to the canonical hostname. See `hosts/hawthorn/README.md` and infra issues #601/#603.
 
 Smoke expectations:
 

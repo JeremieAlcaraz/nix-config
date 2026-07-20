@@ -52,12 +52,6 @@ let
 
   # Routage public final : Core owns /api/* and Stripe webhook; Astro owns UI/BFF.
   appRouting = ''
-    # Public editorial media. handle_path strips /media before forwarding the
-    # canonical Garage object key (for example /media/blog/... -> /blog/...).
-    handle_path /media/* {
-      ${editorialAssetsProxy}
-    }
-
     # Gateway health check
     handle /health {
       respond "OK" 200

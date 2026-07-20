@@ -54,19 +54,9 @@ Dry-run puis application DNS :
 
 Le script vérifie l'identité du tunnel avant toute mutation et utilise `cloudflared tunnel route dns --overwrite-dns` uniquement pour `assets.jeremiealcaraz.com`.
 
-## Route temporaire `/media`
+## Compatibilité interne
 
-La route suivante reste disponible pendant la migration des exports et du site :
-
-```text
-https://jeremiealcaraz.com/media/<object-key>
-```
-
-Elle ne constitue plus l'origine canonique. Elle sera retirée après :
-
-1. migration de `j12zcontent` (#74) ;
-2. synchronisation et déploiement de `j12zdotcom` (#1207) ;
-3. vérification qu'aucun export public ou code applicatif ne référence `/media` comme base média.
+La route temporaire `https://jeremiealcaraz.com/media/<object-key>` créée par #601 a été retirée après la migration de `j12zcontent` (#74) et le déploiement de `j12zdotcom` (#1207). Elle ne constitue plus une seconde origine publique.
 
 L'endpoint Tailscale suivant reste un alias interne de compatibilité :
 
@@ -129,7 +119,7 @@ Ne pas builder Hawthorn depuis Marigold.
 
 1. Supprimer le CNAME avec `cloudflared tunnel route dns` ou via l'API Cloudflare contrôlée.
 2. Revenir au commit Hawthorn précédent et redéployer avec le workflow cache-first.
-3. La route temporaire `/media` continue de servir les médias pendant le rollback.
+3. Si un rollback applicatif temporaire l'exige, restaurer explicitement la route `/media` depuis le commit #601 plutôt que maintenir deux origines en permanence.
 4. Conserver `svc:j12z-assets -> lotus:3902` : il n'est pas modifié par le tunnel public.
 
 Le rollback ne touche ni les objets Garage, ni les clés d'objet, ni les backups.
