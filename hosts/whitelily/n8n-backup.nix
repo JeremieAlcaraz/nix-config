@@ -645,34 +645,34 @@ in {
     # Déclarer les secrets sops (ils existent déjà, on les référence juste)
     sops.secrets = {
       "google_drive/client_id" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "google_drive/client_secret" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "google_drive/token" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "google_drive/folder_id" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "notion/api_token" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "notion/database_id" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "gmail/from" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "gmail/to" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "gmail/app_password" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
       "slack/webhook_url" = {
-        sopsFile = ../../secrets/whitelily/whitelily.yaml;
+        sopsFile = ../../hosts/whitelily/secrets/whitelily.yaml;
       };
     };
     

@@ -26,7 +26,7 @@ poppy (PBS Debian)
 - Donnees: `/root/apps/garage/data`
 - Systemd: `garage.service` (demarre avant les apps)
 - Buckets: `memos` (attachments memos), `inspiration` (assets inspiration), `twenty` (storage Twenty), `mimifit-media` (media MimiFit), `imagia`, `brand`
-- Secrets Garage: dans `secrets/poppy/poppy.yaml` (SOPS, section `apps.garage`)
+- Secrets Garage: dans `hosts/poppy/secrets/poppy.yaml` (SOPS, section `apps.garage`)
 - Scripts:
   - `garage-bootstrap.sh` (creation buckets + cles, idempotent)
   - `memos-storage-init.sh` (config S3 memos via API + migration DB->S3)

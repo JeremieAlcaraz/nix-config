@@ -779,34 +779,34 @@ in {
     # Déclarer les secrets sops
     sops.secrets = {
       "google_drive/client_id" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "google_drive/client_secret" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "google_drive/token" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "google_drive/folder_id" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "notion/api_token" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "notion/database_id_gitea" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "gmail/from" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "gmail/to" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "gmail/app_password" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
       "slack/webhook_url" = {
-        sopsFile = ../../secrets/dandelion/dandelion.yaml;
+        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
       };
     };
 

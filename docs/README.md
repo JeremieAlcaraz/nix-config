@@ -157,10 +157,10 @@ Voir [DEPLOYMENT.md](./DEPLOYMENT.md) pour le workflow complet.
 ```bash
 # Éditer un secret chiffré
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa/mimosa.yaml
+sops hosts/mimosa/secrets/mimosa.yaml
 
 # Commit et déployer
-git add secrets/mimosa/mimosa.yaml
+git add hosts/mimosa/secrets/mimosa.yaml
 git commit -m "🔒 Update secrets"
 git push
 

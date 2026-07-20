@@ -39,6 +39,8 @@ hosts/anemone/
 │   ├── provision.sh
 │   ├── apply.sh
 │   └── check.sh
+├── secrets/
+│   └── anemone.yaml.example
 └── services/
     └── mimifit/
 ```
@@ -90,6 +92,8 @@ just host-check <host>
 ```
 
 Provision and apply scripts receive `dry-run` by default. Apply must be passed explicitly after the generated safe placeholders are replaced.
+
+The scaffold creates only a safe host-local `.yaml.example`. Create the real encrypted manifest with SOPS under `hosts/<host>/secrets/` and update the inventory only when secrets become required.
 
 ## Shared runtime helpers
 

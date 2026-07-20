@@ -4,7 +4,7 @@ set -euo pipefail
 DAISY_HOST="${DAISY_HOST:-daisy}"
 CTID="${GARAGE_CTID:-120}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SECRETS_FILE="${ROOT}/secrets/poppy/poppy.yaml"
+SECRETS_FILE="${ROOT}/hosts/poppy/secrets/poppy.yaml"
 BUCKET="tts-models"
 KEY_NAME="tts-models-app"
 
@@ -27,7 +27,7 @@ SECRET_ACCESS_KEY="$(yq -r '.apps.tts_models.garage_secret_access_key // ""' "${
 CONFIGURED_BUCKET="$(yq -r '.apps.tts_models.garage_bucket // ""' "${TMP_DIR}/poppy.yaml")"
 
 if [[ "${CONFIGURED_BUCKET}" != "${BUCKET}" ]]; then
-  echo "[ERROR] secrets/poppy/poppy.yaml apps.tts_models.garage_bucket must be ${BUCKET}, got: ${CONFIGURED_BUCKET:-<empty>}" >&2
+  echo "[ERROR] hosts/poppy/secrets/poppy.yaml apps.tts_models.garage_bucket must be ${BUCKET}, got: ${CONFIGURED_BUCKET:-<empty>}" >&2
   exit 1
 fi
 

@@ -78,9 +78,9 @@ fi
 # GESTION DES PERMISSIONS
 # ============================================================================
 
-# Vérifier si on peut écrire dans le répertoire secrets
+# Vérifier si on peut écrire dans le tree hosts
 check_write_permissions() {
-    local test_file="secrets/.write_test_$$"
+    local test_file="hosts/.write_test_$$"
 
     if touch "$test_file" 2>/dev/null; then
         rm -f "$test_file"
@@ -91,8 +91,8 @@ check_write_permissions() {
 }
 
 # Si on ne peut pas écrire et qu'on n'est pas déjà root, relancer avec sudo
-if [[ -d "secrets" ]] && ! check_write_permissions && [[ $EUID -ne 0 ]] && [[ -z "${SUDO_WRAPPED:-}" ]]; then
-    echo -e "${YELLOW}⚙️  Permissions requises pour écrire dans secrets/. Relancement avec sudo...${NC}"
+if [[ -d "hosts" ]] && ! check_write_permissions && [[ $EUID -ne 0 ]] && [[ -z "${SUDO_WRAPPED:-}" ]]; then
+    echo -e "${YELLOW}⚙️  Permissions requises pour écrire dans hosts/. Relancement avec sudo...${NC}"
     echo ""
     export SUDO_WRAPPED=1
     exec sudo -E bash "$0" "$@"
@@ -276,7 +276,7 @@ generate_magnolia_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_magnolia_secrets "secrets/magnolia/magnolia.yaml"
+        parse_existing_magnolia_secrets "hosts/magnolia/secrets/magnolia.yaml"
     fi
 
     # Mot de passe jeremie
@@ -325,7 +325,7 @@ generate_mimosa_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_mimosa_secrets "secrets/mimosa/mimosa.yaml"
+        parse_existing_mimosa_secrets "hosts/mimosa/secrets/mimosa.yaml"
     fi
 
     # Mot de passe jeremie
@@ -428,7 +428,7 @@ generate_dandelion_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_dandelion_secrets "secrets/dandelion/dandelion.yaml"
+        parse_existing_dandelion_secrets "hosts/dandelion/secrets/dandelion.yaml"
     fi
 
     # Mot de passe jeremie
@@ -502,7 +502,7 @@ generate_whitelily_secrets() {
 
     # Si mode selective, charger les secrets existants
     if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_whitelily_secrets "secrets/whitelily/whitelily.yaml"
+        parse_existing_whitelily_secrets "hosts/whitelily/secrets/whitelily.yaml"
     fi
 
     # Mot de passe jeremie
@@ -718,7 +718,7 @@ generate_whitelily_secrets() {
             read -p "Appuyez sur Entrée pour continuer..."
         else
             warning "Auto-update GitHub non configuré"
-            echo "Vous pourrez l'ajouter plus tard avec: sops secrets/whitelily/whitelily.yaml"
+            echo "Vous pourrez l'ajouter plus tard avec: sops hosts/whitelily/secrets/whitelily.yaml"
             GITHUB_TOKEN="PLACEHOLDER_GITHUB_TOKEN_DISABLED"
         fi
     else
@@ -845,8 +845,10 @@ main() {
         error "Host invalide. Utilisez 'magnolia', 'mimosa', 'whitelily' ou 'dandelion'"
     fi
 
-    # Définir le chemin du fichier de secrets
-    SECRETS_FILE="secrets/${HOST}/${HOST}.yaml"
+    # Définir le chemin colocalisé du fichier de secrets
+    SECRETS_DIR="hosts/${HOST}/secrets"
+    SECRETS_FILE="${SECRETS_DIR}/${HOST}.yaml"
+    mkdir -p "$SECRETS_DIR"
 
     # Variables pour le mode de mise à jour
     UPDATE_MODE="full"
@@ -1009,7 +1011,7 @@ main() {
 
     info "Prochaines étapes :"
     echo "1. Vérifiez le fichier : $SECRETS_FILE"
-    echo "2. Commitez les changements : git add secrets/${HOST}/${HOST}.yaml && git commit"
+    echo "2. Commitez les changements : git add hosts/${HOST}/secrets/${HOST}.yaml && git commit"
     echo "3. Déployez sur l'host : nixos-rebuild switch --flake .#${HOST}"
     echo ""
 }

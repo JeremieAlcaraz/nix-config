@@ -5,7 +5,7 @@
     ./hardware-configuration.nix
     ./n8n.nix
     ./n8n-backup.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/whitelily/whitelily.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/whitelily/secrets/whitelily.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
     ../../modules/monitoring/node-exporter.nix

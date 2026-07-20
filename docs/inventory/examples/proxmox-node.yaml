@@ -44,7 +44,7 @@ spec:
   secrets:
     required: true
     provider: sops
-    manifest: repo://secrets/daisy/daisy.yaml
+    manifest: repo://hosts/daisy/secrets/daisy.yaml
 
   management:
     controller: marigold

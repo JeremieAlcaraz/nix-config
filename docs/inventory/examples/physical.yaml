@@ -42,7 +42,7 @@ spec:
   secrets:
     required: true
     provider: sops
-    manifest: repo://secrets/marigold/marigold.yaml
+    manifest: repo://hosts/marigold/secrets/marigold.yaml
 
   management:
     controller: marigold

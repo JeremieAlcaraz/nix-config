@@ -67,7 +67,7 @@ The check verifies systemd state, release checksum, non-root execution, SQLite s
 
 ## Secrets
 
-Calendar OAuth values and the dedicated Gmail refresh token are stored only in the SOPS-encrypted `secrets/daisy/daisy.yaml`. Gmail uses the minimal `gmail.send` scope and is rendered only in reminder apply mode. `cal-worker-render-secrets.sh` decrypts into a restrictive temporary directory on Marigold, transfers a mode-`0600` environment file, and removes staging files through traps.
+Calendar OAuth values and the dedicated Gmail refresh token are stored only in the SOPS-encrypted `hosts/daisy/secrets/daisy.yaml`. Gmail uses the minimal `gmail.send` scope and is rendered only in reminder apply mode. `cal-worker-render-secrets.sh` decrypts into a restrictive temporary directory on Marigold, transfers a mode-`0600` environment file, and removes staging files through traps.
 
 ## Backup and restore
 

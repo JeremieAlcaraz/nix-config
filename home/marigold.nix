@@ -830,7 +830,7 @@ in
 
   # === SOPS (secrets) ===
   sops = {
-    defaultSopsFile = ../secrets/marigold/marigold.yaml;
+    defaultSopsFile = ../hosts/marigold/secrets/marigold.yaml;
     age.keyFile = "${config.home.homeDirectory}/.config/sops/age/key.txt";
     secrets = {
       ssh_id_ed25519 = {

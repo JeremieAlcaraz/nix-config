@@ -113,9 +113,10 @@ EOF
     "hosts/$HOST/runbook.md" \
     "hosts/$HOST/scripts/provision.sh" \
     "hosts/$HOST/scripts/apply.sh" \
-    "hosts/$HOST/scripts/check.sh"
+    "hosts/$HOST/scripts/check.sh" \
+    "hosts/$HOST/secrets/$HOST.yaml.example"
   if [[ "$SERVICE_MODE" == "template" ]]; then
-    printf '  create:     %s\n' "hosts/$HOST/services/$WORKLOAD/{README.md,process-compose.yml,.env.template,release.conf,check.sh}"
+    printf '  create:     %s\n' "hosts/$HOST/services/$WORKLOAD/{README.md,process-compose.yml,.env.template,release.conf,check.sh,secrets/$WORKLOAD.yaml.example}"
   else
     printf '  create:     %s\n' "hosts/$HOST/services/ (empty; intended for a following migration move)"
   fi
@@ -124,7 +125,7 @@ EOF
 print_plan
 [[ "$MODE" == "apply" ]] || exit 0
 
-mkdir -p "$HOST_DIR/scripts" "$HOST_DIR/services"
+mkdir -p "$HOST_DIR/scripts" "$HOST_DIR/services" "$HOST_DIR/secrets"
 
 render_host() {
   local source="$1" destination="$2"
@@ -155,16 +156,18 @@ render_host "$HOST_TEMPLATE/runbook.md" "$HOST_DIR/runbook.md"
 render_host "$HOST_TEMPLATE/scripts/provision.sh" "$HOST_DIR/scripts/provision.sh"
 render_host "$HOST_TEMPLATE/scripts/apply.sh" "$HOST_DIR/scripts/apply.sh"
 render_host "$HOST_TEMPLATE/scripts/check.sh" "$HOST_DIR/scripts/check.sh"
+render_host "$HOST_TEMPLATE/secrets.yaml.example" "$HOST_DIR/secrets/$HOST.yaml.example"
 chmod +x "$HOST_DIR/scripts/"*.sh
 
 if [[ "$SERVICE_MODE" == "template" ]]; then
   SERVICE_DIR="$HOST_DIR/services/$WORKLOAD"
-  mkdir -p "$SERVICE_DIR"
+  mkdir -p "$SERVICE_DIR/secrets"
   render_service "$SERVICE_TEMPLATE/README.md" "$SERVICE_DIR/README.md"
   render_service "$SERVICE_TEMPLATE/process-compose.yml" "$SERVICE_DIR/process-compose.yml"
   render_service "$SERVICE_TEMPLATE/.env.template" "$SERVICE_DIR/.env.template"
   render_service "$SERVICE_TEMPLATE/release.conf" "$SERVICE_DIR/release.conf"
   render_service "$SERVICE_TEMPLATE/check.sh" "$SERVICE_DIR/check.sh"
+  render_service "$SERVICE_TEMPLATE/secrets.yaml.example" "$SERVICE_DIR/secrets/$WORKLOAD.yaml.example"
   chmod +x "$SERVICE_DIR/check.sh"
 fi
 

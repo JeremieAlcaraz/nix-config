@@ -320,7 +320,7 @@ R : Manuellement. Tu pourrais créer un script qui génère un `.env` depuis `co
 R : Les workflows utilisent les valeurs par défaut (fallback dans le YAML).
 
 **Q : Est-ce que les secrets doivent être dans config.nix ?**
-R : NON ! Les secrets vont dans `secrets/<host>/<host>.yaml` (sops-nix) et dans les **Secrets** (pas Variables) de Gitea/GitHub.
+R : NON ! Les secrets vont dans `hosts/<host>/secrets/<host>.yaml` (sops-nix), ou à côté du workload sous `services/<workload>/secrets/`, et dans les **Secrets** (pas Variables) de Gitea/GitHub.
 
 ## Prochaines étapes
 

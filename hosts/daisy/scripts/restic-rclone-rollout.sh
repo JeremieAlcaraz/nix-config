@@ -20,7 +20,7 @@ EOF
 TARGET="${1:-canary}"
 MODE="${2:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/secrets/daisy/daisy.yaml}"
+SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/hosts/daisy/secrets/daisy.yaml}"
 
 RCLONE_VERSION="1.74.4"
 RCLONE_ARCHIVE="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
@@ -125,7 +125,7 @@ prepare_artifacts() {
   command -v jq >/dev/null
   [[ -f "${SECRETS_FILE}" ]] || {
     echo "Missing encrypted Daisy secrets file: ${SECRETS_FILE}" >&2
-    echo "Create it from secrets/daisy/daisy.yaml.example before apply." >&2
+    echo "Create it from hosts/daisy/secrets/daisy.yaml.example before apply." >&2
     exit 1
   }
 

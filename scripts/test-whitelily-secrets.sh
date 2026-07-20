@@ -6,7 +6,7 @@ cd ~/Dev/_programmation/_production/_services/infra
 echo "🧪 Test des secrets whitelily depuis Marigold..."
 
 # Extraire tout le fichier déchiffré une seule fois
-SECRETS_YAML=$(sops -d secrets/whitelily/whitelily.yaml)
+SECRETS_YAML=$(sops -d hosts/whitelily/secrets/whitelily.yaml)
 
 # Parser les secrets
 CLIENT_ID=$(echo "$SECRETS_YAML" | yq -r '.google_drive.client_id' 2>/dev/null || echo "")
@@ -50,7 +50,7 @@ echo ""
 
 # Vérifier que les secrets critiques ne sont pas vides
 if [[ -z "$TOKEN_JSON" ]]; then
-  echo "❌ TOKEN est vide! Vérifie secrets/whitelily/whitelily.yaml"
+  echo "❌ TOKEN est vide! Vérifie hosts/whitelily/secrets/whitelily.yaml"
   exit 1
 fi
 if [[ -z "$NOTION_TOKEN" ]]; then

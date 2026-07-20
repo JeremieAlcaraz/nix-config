@@ -25,7 +25,7 @@ fi
 [[ "${MODE}" == "dry-run" || "${MODE}" == "apply" ]] || { usage >&2; exit 2; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/secrets/daisy/daisy.yaml}"
+SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/hosts/daisy/secrets/daisy.yaml}"
 
 cat <<EOF
 cal-worker secret deployment

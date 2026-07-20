@@ -266,6 +266,7 @@ class Validator:
                 else:
                     proxmox_ids[proxmox_identity] = inventory
 
+            self._validate_secret_manifest_ownership(inventory)
             self._validate_paths(inventory)
             self._validate_just_commands(inventory)
 
@@ -367,6 +368,53 @@ class Validator:
                 inventory.path,
                 f"template source_node={source_node!r}, expected {placement.get('hypervisor')!r}",
             )
+
+    def _validate_secret_manifest_ownership(self, inventory: Inventory) -> None:
+        manifest = inventory.data.get("spec", {}).get("secrets", {}).get("manifest")
+        if not manifest:
+            return
+
+        provider = inventory.data.get("spec", {}).get("secrets", {}).get("provider")
+        resolved = resolve_reference(self.root, inventory.path.parent, manifest)
+        if provider == "sops" and resolved and resolved.is_file():
+            try:
+                encrypted = any(
+                    line.startswith("sops:")
+                    for line in resolved.read_text(encoding="utf-8").splitlines()
+                )
+            except UnicodeDecodeError:
+                encrypted = False
+            if not encrypted:
+                self.add(
+                    "FAIL",
+                    "SECRET_MANIFEST_PLAINTEXT",
+                    inventory.path,
+                    f"SOPS manifest {manifest!r} has no top-level sops metadata",
+                )
+
+        if manifest == "repo://secrets/common.yaml":
+            return
+
+        if manifest.startswith("repo://"):
+            repo_relative = manifest[len("repo://") :]
+        else:
+            repo_relative = f"hosts/{inventory.name}/{manifest}"
+
+        host_prefix = f"hosts/{inventory.name}/"
+        allowed_host_prefix = f"{host_prefix}secrets/"
+        workload_pattern = re.compile(
+            rf"^{re.escape(host_prefix)}services/[^/]+/secrets/[^/]+$"
+        )
+        if repo_relative.startswith(allowed_host_prefix) or workload_pattern.match(repo_relative):
+            return
+
+        self.add(
+            "FAIL",
+            "SECRET_MANIFEST_OWNERSHIP",
+            inventory.path,
+            "spec.secrets.manifest must be colocated under the owning host/workload "
+            "or reference repo://secrets/common.yaml",
+        )
 
     def _validate_paths(self, inventory: Inventory) -> None:
         for label, value in inventory_path_references(inventory.data):

@@ -62,7 +62,7 @@ Contraintes:
   **gain:** Le flake reconnaît hawthorn comme target de build
 
 - [ ] **T06** Valider le build complet de hawthorn
-  **depends_on:** `T10` ⚠️ **BLOQUÉ** : nécessite secrets/hawthorn/hawthorn.yaml (P2 doit être faite avant)
+  **depends_on:** `T10` ⚠️ **BLOQUÉ** : nécessite hosts/hawthorn/secrets/hawthorn.yaml (P2 doit être faite avant)
   **test:** `nix build .#nixosConfigurations.hawthorn.config.system.build.toplevel` réussit (exit 0)
   **commit:** `-` (pas de changement, juste validation)
   **gain:** Garantie que la config NixOS est syntaxiquement valide
@@ -86,15 +86,15 @@ Contraintes:
   **commit:** `feat(secrets): add hawthorn sops rule`
   **gain:** Activation du chiffrement sops pour hawthorn
 
-- [ ] **T09** Copier `secrets/mimosa/mimosa.yaml` vers `secrets/hawthorn/hawthorn.yaml`
+- [ ] **T09** Copier `hosts/mimosa/secrets/mimosa.yaml` vers `hosts/hawthorn/secrets/hawthorn.yaml`
   **depends_on:** `T08`
-  **test:** `ls -la secrets/hawthorn/hawthorn.yaml` affiche le fichier, `diff secrets/mimosa/mimosa.yaml secrets/hawthorn/hawthorn.yaml` retourne 0
+  **test:** `ls -la hosts/hawthorn/secrets/hawthorn.yaml` affiche le fichier, `diff hosts/mimosa/secrets/mimosa.yaml hosts/hawthorn/secrets/hawthorn.yaml` retourne 0
   **commit:** `feat(secrets): copy mimosa secrets to hawthorn`
   **gain:** Réutilisation des secrets existants (même user, même tunnel Cloudflare)
 
 - [ ] **T10** Valider que `hawthorn.yaml` peut être déchiffré avec sops
   **depends_on:** `T09`
-  **test:** `sops -d secrets/hawthorn/hawthorn.yaml | yq '.cloudflare-tunnel-token'` affiche le token (non vide)
+  **test:** `sops -d hosts/hawthorn/secrets/hawthorn.yaml | yq '.cloudflare-tunnel-token'` affiche le token (non vide)
   **commit:** `-` (validation uniquement)
   **gain:** Assurance que le fichier est correctement chiffré et déchiffrable
 

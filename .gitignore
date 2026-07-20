@@ -10,12 +10,14 @@ _factory/
 *.pkrvars.hcl
 *.auto.pkrvars.hcl
 
-# 2. On autorise explicitement les fichiers chiffrés SOPS qu'on veut versionner
-!secrets/*.yaml
-!secrets/*/*.yaml
-!secrets/*.json
-# Raw Google OAuth client exports are local inputs only; never version them.
-secrets/daisy/*.json
+# 2. On autorise explicitement les fichiers chiffrés SOPS qu'on veut versionner.
+# Les secrets propres aux machines/workloads sont colocalisés sous hosts/.
+!hosts/*/secrets/*.yaml
+!hosts/*/services/*/secrets/*.yaml
+!secrets/common.yaml
+!ops/secrets/templates/*.yaml
+# Raw OAuth exports and other local inputs are never versioned.
+hosts/*/secrets/local/
 !.sops.yaml
 # 2.1. On autorise les fichiers de config Navi (pas de secrets)
 !modules/dotfiles/navi/*.yaml
@@ -27,6 +29,7 @@ secrets/daisy/*.json
 # 2.4. On autorise les inventaires déclaratifs non-secrets des hosts first-class
 !hosts/*/inventory.yaml
 !ops/proxmox/lxc-app-host/templates/host/inventory.yaml
+!ops/proxmox/qemu-host/templates/inventory.yaml
 # 2.5. Secrets locaux du worker aster: jamais versionnés
 hosts/aster/.secrets/
 hosts/aster/secrets.local.md

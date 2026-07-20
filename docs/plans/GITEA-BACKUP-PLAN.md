@@ -200,7 +200,7 @@ in {
 
 ## 🔐 Secrets sops nécessaires
 
-### Dans `secrets/dandelion/dandelion.yaml` :
+### Dans `hosts/dandelion/secrets/dandelion.yaml` :
 
 ```yaml
 # Déjà existants (réutilisés)
@@ -276,7 +276,7 @@ sudo /var/backups/gitea/gitea_backup_XXXXXX/restore_script.sh
 ## ✅ Prochaines étapes
 
 1. **Créer** `hosts/dandelion/gitea-backup.nix` avec le module complet
-2. **Ajouter** les secrets manquants dans `secrets/dandelion/dandelion.yaml`
+2. **Ajouter** les secrets manquants dans `hosts/dandelion/secrets/dandelion.yaml`
 3. **Tester** un backup manuel sur dandelion
 4. **Valider** le script de restauration sur une VM de test
 5. **Activer** le timer automatique

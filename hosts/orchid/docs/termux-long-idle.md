@@ -107,7 +107,7 @@ When `RUN_COMMAND` is blocked, the helper falls back to the ADB UI channel:
 Android prevents UI typing through the keyguard. Orchid stores the PIN in encrypted sops YAML:
 
 ```text
-secrets/orchid/orchid.yaml
+hosts/orchid/secrets/orchid.yaml
 ```
 
 Render the local ignored runtime env file when needed:

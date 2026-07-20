@@ -12,6 +12,10 @@ Describe what this app/service does and whether it is restored from `poppy`, new
 - Local port: `APP_PORT`
 - Tailscale service: `svc:APP_NAME` when published
 
+## Secrets
+
+`secrets/APP_NAME.yaml.example` contains placeholders only. Create the real workload manifest explicitly with SOPS at `services/APP_NAME/secrets/APP_NAME.yaml`; never commit a plaintext copy.
+
 ## Data
 
 - Persistent paths:

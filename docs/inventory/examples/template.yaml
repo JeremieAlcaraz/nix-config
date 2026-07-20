@@ -48,7 +48,7 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: secrets-manifest.md
+    manifest: secrets/seedling.yaml
 
   management:
     controller: marigold

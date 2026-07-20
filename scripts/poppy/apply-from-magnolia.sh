@@ -8,7 +8,7 @@ if [[ "${MODE}" != "apply" && "${MODE}" != "dry-run" ]]; then
 fi
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SECRETS_FILE="${REPO_ROOT}/secrets/poppy/poppy.yaml"
+SECRETS_FILE="${REPO_ROOT}/hosts/poppy/secrets/poppy.yaml"
 REMOTE_APPLY="${REPO_ROOT}/hosts/poppy/bootstrap/apply-remote.sh"
 
 # ── App sources ─────────────────────────────────────────────

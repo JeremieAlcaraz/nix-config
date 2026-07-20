@@ -60,7 +60,7 @@ ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgres
 
 ### Restic / Daisy
 
-Les accès aux repos `gdrive_capsule:<app>` sont déployés depuis le secret SOPS `secrets/daisy/daisy.yaml`. Auditer sans exposer les tokens :
+Les accès aux repos `gdrive_capsule:<app>` sont déployés depuis le secret SOPS `hosts/daisy/secrets/daisy.yaml`. Auditer sans exposer les tokens :
 
 ```bash
 just daisy-restic-rclone all audit

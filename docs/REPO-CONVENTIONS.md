@@ -41,7 +41,7 @@ hosts/<host>/
 ## Règle pour les secrets
 
 - Ne jamais versionner de secrets en clair.
-- Utiliser `secrets/<host>/<host>.yaml` chiffrés SOPS pour les secrets durables propres à un hôte.
+- Utiliser `hosts/<host>/secrets/<host>.yaml` chiffré SOPS pour les secrets durables propres à un hôte, et `hosts/<host>/services/<workload>/secrets/` pour les secrets propres à un workload.
 - Utiliser des variables d’environnement ou fichiers locaux ignorés pour les tokens temporaires Packer/Tailscale.
 
 ## Convention Acacia

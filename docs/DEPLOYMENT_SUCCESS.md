@@ -172,7 +172,7 @@ Cette version v1.0.0 a résolu plusieurs problèmes critiques:
 ### Fichiers clés
 - **Config webserver:** `hosts/mimosa/webserver.nix`
 - **Script déploiement:** `scripts/deploy-j12zdotcom.sh`
-- **Secrets:** `secrets/mimosa/mimosa.yaml` (chiffré SOPS)
+- **Secrets:** `hosts/mimosa/secrets/mimosa.yaml` (chiffré SOPS)
 - **Flake principal:** `flake.nix`
 
 ---

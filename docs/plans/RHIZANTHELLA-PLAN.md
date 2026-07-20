@@ -166,7 +166,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./bknd.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/rhizanthella/rhizanthella.yaml; })
+    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/rhizanthella/secrets/rhizanthella.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix
   ];
@@ -230,7 +230,7 @@ in
 }
 ```
 
-### 5. `secrets/rhizanthella/rhizanthella.yaml`
+### 5. `hosts/rhizanthella/secrets/rhizanthella.yaml`
 
 Copie de `dandelion.yaml` avec ajout de:
 ```yaml
@@ -292,7 +292,7 @@ Ajouter après dandelion (~ligne 44):
 
 ```yaml
   # Secrets pour l'hôte rhizanthella (VM bknd)
-  - path_regex: secrets/rhizanthella/rhizanthella\.yaml$
+  - path_regex: hosts/rhizanthella/secrets/rhizanthella\.yaml$
     key_groups:
       - age:
           - *shared
@@ -325,7 +325,7 @@ tailscale = {
 
 ### Phase 3 : Secrets
 - [x] Modifier `.sops.yaml` - ajouter règle rhizanthella
-- [x] Créer `secrets/rhizanthella/rhizanthella.yaml` (copie de `secrets/dandelion/dandelion.yaml` + bknd/db_password)
+- [x] Créer `hosts/rhizanthella/secrets/rhizanthella.yaml` (copie de `hosts/dandelion/secrets/dandelion.yaml` + bknd/db_password)
 
 ### Phase 4 : Script d'installation
 - [x] Modifier `scripts/install-nixos.sh` - menu interactif (option 6)
@@ -372,7 +372,7 @@ nix build .#nixosConfigurations.rhizanthella.config.system.build.toplevel
 |--------|--------|
 | **Image bknd** | Build depuis `github.com/bknd-io/bknd#main:docker` |
 | **Port** | 1337 (HTTP + Admin UI) |
-| **Secrets** | `secrets/rhizanthella/rhizanthella.yaml` |
+| **Secrets** | `hosts/rhizanthella/secrets/rhizanthella.yaml` |
 | **PostgreSQL** | Connection via `127.0.0.1:5432` (network=host) |
 | **Backup** | PostgreSQL dump quotidien dans `/var/backup/postgresql` |
 

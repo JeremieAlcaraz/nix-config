@@ -459,7 +459,7 @@ ssh root@tulip 'command -v podman || echo podman_absent'
 - Runtime : binaire Go natif statique sous systemd
 - Service : `cal-worker.service`
 - État : `/var/lib/cal-worker/cal-worker.sqlite3`
-- Secrets : `/etc/cal-worker/cal-worker.env`, rendus depuis `secrets/daisy/daisy.yaml`
+- Secrets : `/etc/cal-worker/cal-worker.env`, rendus depuis `hosts/daisy/secrets/daisy.yaml`
 - Réseau : aucun port public et aucun service `svc:*`; accès sortant Google Calendar uniquement
 - Docker/Podman/nerdctl : absents
 
@@ -561,7 +561,7 @@ Les secrets restic/rclone restent dans les CTs (`/root/.config/restic/password`,
 
 ### Client OAuth Google Drive et runtime rclone
 
-Les backups Daisy utilisent un projet Google Cloud et un client OAuth Desktop dédiés à l'infrastructure, afin de ne pas dépendre du client public rclone, fortement partagé et moins performant. La documentation rclone recommande explicitement un client propre pour les usages réguliers. Les valeurs sensibles sont déclarées uniquement dans `secrets/daisy/daisy.yaml`, chiffré avec SOPS ; `secrets/daisy/daisy.yaml.example` documente le schéma sans secret.
+Les backups Daisy utilisent un projet Google Cloud et un client OAuth Desktop dédiés à l'infrastructure, afin de ne pas dépendre du client public rclone, fortement partagé et moins performant. La documentation rclone recommande explicitement un client propre pour les usages réguliers. Les valeurs sensibles sont déclarées uniquement dans `hosts/daisy/secrets/daisy.yaml`, chiffré avec SOPS ; `hosts/daisy/secrets/daisy.yaml.example` documente le schéma sans secret.
 
 Le choix retenu est un client OAuth dédié commun aux CT Daisy actifs : le quota Google observé est `defaultPerMinutePerProject`, donc multiplier les clients dans le même projet n'isolerait pas ce quota. Les fenêtres de backup sont déjà décalées et rclone est limité à un burst de 1 appel avec `pacer_min_sleep=200ms`, soit au plus 5 appels/s par processus.
 

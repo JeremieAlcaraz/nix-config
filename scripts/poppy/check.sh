@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-SECRETS_FILE="${REPO_ROOT}/secrets/poppy/poppy.yaml"
+SECRETS_FILE="${REPO_ROOT}/hosts/poppy/secrets/poppy.yaml"
 VERIFY_SCRIPT="${REPO_ROOT}/hosts/poppy/scripts/verify-drive-target.sh"
 
 INSPIRATION_ENV_TPL="${REPO_ROOT}/hosts/poppy/apps/inspiration/.env.template"

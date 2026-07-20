@@ -372,7 +372,7 @@ none
 secrets:
   required: true
   provider: sops
-  manifest: repo://secrets/anemone/anemone.yaml
+  manifest: repo://hosts/anemone/services/mimifit/secrets/mimifit.yaml
 ```
 
 L'inventaire référence uniquement la source ou le manifeste. Il ne contient jamais :
@@ -392,7 +392,7 @@ runtime-env
 none
 ```
 
-Le scan sémantique des noms sensibles sera ajouté au validateur #586. Le schéma bloque déjà les propriétés non déclarées et les commandes shell libres.
+Le validateur impose la colocalisation : un manifest propre au host doit rester sous `hosts/<name>/secrets/`, et un manifest propre à un workload sous `hosts/<name>/services/<workload>/secrets/`. Seul `repo://secrets/common.yaml` est autorisé hors du tree du propriétaire pour des valeurs réellement partagées. Le schéma bloque également les propriétés non déclarées et les commandes shell libres.
 
 ## Références de chemins
 
@@ -411,7 +411,7 @@ Ces chemins sont résolus depuis `hosts/<name>/`.
 ### Chemin relatif à la racine du repo
 
 ```yaml
-manifest: repo://secrets/anemone/anemone.yaml
+manifest: repo://hosts/anemone/secrets/anemone.yaml
 entrypoint: repo://scripts/rebuild-all.sh
 ```
 

@@ -29,7 +29,7 @@ La règle SSH correspondante est synchronisée depuis `ops/tailscale/services.js
 
 - `POPPY_SSH_KEY_B64` (recommandé): clé privée SSH autorisée sur `poppy`, encodée en base64
 - `POPPY_SSH_KEY` (fallback): clé privée SSH en texte brut
-- `SOPS_AGE_KEY`: clé age permettant de déchiffrer `secrets/poppy/poppy.yaml`
+- `SOPS_AGE_KEY`: clé age permettant de déchiffrer `hosts/poppy/secrets/poppy.yaml`
 - `POPPY_SSH_KNOWN_HOSTS` (optionnel): contenu known_hosts pour `poppy`
 
 Pour générer une clé CI dédiée:

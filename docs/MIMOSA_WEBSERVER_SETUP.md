@@ -79,9 +79,9 @@ Sur ta **machine de développement** (magnolia), crée/vérifie les secrets:
 ```bash
 cd /home/jeremie/infra
 
-# Vérifier que le token Cloudflare est dans secrets/mimosa/mimosa.yaml
+# Vérifier que le token Cloudflare est dans hosts/mimosa/secrets/mimosa.yaml
 export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops secrets/mimosa/mimosa.yaml
+sops hosts/mimosa/secrets/mimosa.yaml
 
 # Le fichier doit contenir:
 cloudflare-tunnel-token: eyJhIjoiOWRm...  # Ton token (184 caractères)
@@ -229,7 +229,7 @@ j12zdotcom = stdenv.mkDerivation {
    ```bash
    cd /home/jeremie/infra
    export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-   sops secrets/mimosa/mimosa.yaml  # Vérifier que cloudflare-tunnel-token existe
+   sops hosts/mimosa/secrets/mimosa.yaml  # Vérifier que cloudflare-tunnel-token existe
    ```
 
 2. **Vérifier la configuration:**
@@ -265,7 +265,7 @@ j12zdotcom = stdenv.mkDerivation {
    scp magnolia:~/.config/sops/age/key.txt ~/.config/sops/age/key.txt
 
    # Option 2: Utiliser la clé SSH host (déjà configuré dans SOPS)
-   # Les clés SSH de mimosa sont déjà autorisées dans secrets/mimosa/mimosa.yaml
+   # Les clés SSH de mimosa sont déjà autorisées dans hosts/mimosa/secrets/mimosa.yaml
    ```
 
 3. **Builder et déployer le site:**

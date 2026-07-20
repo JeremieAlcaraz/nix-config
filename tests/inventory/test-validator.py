@@ -62,7 +62,7 @@ def prepare_valid_fleet(root: Path) -> None:
         "magnolia": ["configuration.nix", "scripts/check.sh", "README.md"],
         "daisy": ["scripts/check-host.sh", "runbook.md"],
         "marigold": ["configuration.nix", "scripts/check.sh", "README.md", "backups/marigold-essentials/.keep"],
-        "seedling": ["scripts/check.sh", "runbook.md", "secrets-manifest.md"],
+        "seedling": ["scripts/check.sh", "runbook.md"],
         "orchid": ["scripts/setup-wizard.sh", "scripts/check.sh", "README.md"],
     }
     for host, relative_paths in host_paths.items():
@@ -70,10 +70,15 @@ def prepare_valid_fleet(root: Path) -> None:
             write(root / "hosts" / host / relative_path)
 
     for relative_path in [
-        "secrets/anemone/anemone.yaml",
-        "secrets/magnolia/magnolia.yaml",
-        "secrets/daisy/daisy.yaml",
-        "secrets/marigold/marigold.yaml",
+        "hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+        "hosts/magnolia/secrets/magnolia.yaml",
+        "hosts/daisy/secrets/daisy.yaml",
+        "hosts/marigold/secrets/marigold.yaml",
+        "hosts/seedling/secrets/seedling.yaml",
+    ]:
+        write(root / relative_path, "sops:\n  mac: ENC[fixture]\n")
+
+    for relative_path in [
         "scripts/rebuild-all.sh",
         "docs/backups/MARIGOLD-ESSENTIALS.md",
     ]:
@@ -177,6 +182,45 @@ def main() -> int:
         path.write_text(path.read_text().replace("pocketbase: 8090", "pocketbase: 8090\n        token: 8091", 1))
         assert_result(run_validator(inline_secret), 1, "INLINE_SECRET_KEY")
 
+        legacy_secret_path = scenario(valid, "legacy-secret-path")
+        path = legacy_secret_path / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "repo://hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+                "repo://secrets/anemone/anemone.yaml",
+            )
+        )
+        write(legacy_secret_path / "secrets/anemone/anemone.yaml")
+        assert_result(run_validator(legacy_secret_path), 1, "SECRET_MANIFEST_OWNERSHIP")
+
+        cross_host_secret = scenario(valid, "cross-host-secret")
+        path = cross_host_secret / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "repo://hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+                "repo://hosts/magnolia/secrets/magnolia.yaml",
+            )
+        )
+        assert_result(run_validator(cross_host_secret), 1, "SECRET_MANIFEST_OWNERSHIP")
+
+        shared_secret = scenario(valid, "shared-secret")
+        path = shared_secret / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "repo://hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+                "repo://secrets/common.yaml",
+            )
+        )
+        write(shared_secret / "secrets/common.yaml", "sops:\n  mac: ENC[fixture]\n")
+        assert_result(run_validator(shared_secret), 0, "SUMMARY v1=6 legacy=0 ok=6 warn=0 fail=0")
+
+        plaintext_secret = scenario(valid, "plaintext-secret")
+        write(
+            plaintext_secret / "hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+            "api_token: plaintext\n",
+        )
+        assert_result(run_validator(plaintext_secret), 1, "SECRET_MANIFEST_PLAINTEXT")
+
         schema_invalid = scenario(valid, "schema-invalid")
         path = schema_invalid / "hosts/anemone/inventory.yaml"
         path.write_text(path.read_text().replace("lifecycle: active", "lifecycle: unknown", 1))
@@ -194,7 +238,7 @@ def main() -> int:
         assert_result(run_validator(nested), 0, "WARN NESTED_INVENTORY")
         assert_result(run_validator(nested, strict=True), 1, "FAIL NESTED_INVENTORY")
 
-    print("inventory validator tests: valid fleet and 14 invalid/compatibility scenarios passed")
+    print("inventory validator tests: valid fleet and 18 invalid/compatibility scenarios passed")
     return 0
 
 

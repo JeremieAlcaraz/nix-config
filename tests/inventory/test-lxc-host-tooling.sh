@@ -38,6 +38,8 @@ chmod +x "$tmp/hosts/daisy/apps/mimifit/check.sh"
 
 [[ -f "$tmp/hosts/anemone/inventory.yaml" ]]
 [[ -x "$tmp/hosts/anemone/scripts/provision.sh" ]]
+[[ -f "$tmp/hosts/anemone/secrets/anemone.yaml.example" ]]
+[[ ! -e "$tmp/hosts/anemone/secrets/anemone.yaml" ]]
 [[ ! -e "$tmp/hosts/anemone/services/mimifit" ]]
 
 "$MIGRATE" --root "$tmp" --host anemone --app mimifit --mode dry-run >/dev/null
@@ -70,6 +72,10 @@ fi
   --service template \
   --mode apply >/dev/null
 "$CHECK" --root "$tmp" --host violet >/dev/null
+[[ -f "$tmp/hosts/violet/secrets/violet.yaml.example" ]]
+[[ -f "$tmp/hosts/violet/services/memos/secrets/memos.yaml.example" ]]
+[[ ! -e "$tmp/hosts/violet/secrets/violet.yaml" ]]
+[[ ! -e "$tmp/hosts/violet/services/memos/secrets/memos.yaml" ]]
 
 mkdir -p "$tmp/hosts/daisy/apps/secretapp"
 printf 'do-not-move\n' > "$tmp/hosts/daisy/apps/secretapp/.env"
