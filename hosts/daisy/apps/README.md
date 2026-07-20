@@ -57,7 +57,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | running |
 | Documents | `lily` | `svc:documents` / `https://host.tailnet.example/` | running |
 | cal-worker | `primrose` | none — outbound Calendar worker | running |
-| MimiFit | `anemone` | none — private PocketBase host not deployed yet | base host ready |
+| MimiFit | `anemone` | none — private PocketBase host not deployed yet | promoted to `hosts/anemone/` |
+
+Anemone is the first host-centric migration pilot. Its canonical machine and workload declarations now live under `hosts/anemone/`; this legacy Daisy apps index keeps only the operational overview during the staged fleet migration.
 
 ## Template
 

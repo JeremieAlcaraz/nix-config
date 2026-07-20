@@ -43,6 +43,9 @@ lxc-host-layout-check host level='local':
 lxc-host-tooling-test:
 	./tests/inventory/test-lxc-host-tooling.sh
 
+anemone-inventory-test:
+	./tests/inventory/test-anemone-promotion.sh
+
 host-provision host mode='dry-run':
 	./hosts/{{host}}/scripts/provision.sh {{mode}}
 
@@ -157,11 +160,21 @@ daisy-app-new app port:
 daisy-app-check app ct_host='':
 	./hosts/daisy/scripts/app-check.sh "{{app}}" "{{ct_host}}"
 
-daisy-mimifit-provision:
-	./hosts/daisy/apps/mimifit/provision.sh
+# Anemone / MimiFit first-class host. Historical Daisy names remain aliases.
+anemone-provision mode='dry-run':
+	./hosts/anemone/scripts/provision.sh "{{mode}}"
+
+anemone-apply mode='dry-run':
+	./hosts/anemone/scripts/apply.sh "{{mode}}"
+
+anemone-check:
+	./hosts/anemone/scripts/check.sh
+
+daisy-mimifit-provision mode='dry-run':
+	@just anemone-provision "{{mode}}"
 
 daisy-mimifit-host-check:
-	./hosts/daisy/apps/mimifit/host-check.sh
+	@just anemone-check
 
 daisy-app-apply app ct_host='' mode='dry-run':
 	./hosts/daisy/scripts/app-apply.sh "{{app}}" "{{ct_host}}" "{{mode}}"

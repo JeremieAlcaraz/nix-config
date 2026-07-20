@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+MODE="${1:-dry-run}"
 CTID="${MIMIFIT_CTID:-132}"
 CT_NAME="${MIMIFIT_CT_NAME:-anemone}"
 SOURCE_NODE="${MIMIFIT_SOURCE_NODE:-crocus}"
@@ -11,7 +12,34 @@ CORES="${MIMIFIT_CORES:-2}"
 WAIT_TS_TIMEOUT="${MIMIFIT_WAIT_TS_TIMEOUT:-240}"
 TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase}"
 
-log() { printf '[daisy-mimifit-provision] %s\n' "$*"; }
+log() { printf '[anemone-provision] %s\n' "$*"; }
+
+case "$MODE" in
+  dry-run)
+    cat <<EOF
+DRY RUN: converge Anemone base LXC host
+  CTID:          $CTID
+  hostname:      $CT_NAME
+  source node:   $SOURCE_NODE
+  target node:   $TARGET_NODE
+  resources:     ${CORES} cores, ${MEMORY_MB} MiB RAM, 2048 MiB swap
+  provider:      $PROVIDER_DIR
+  tags:          $TAGS
+
+Apply would inspect CT132, create it from Seedling only if absent, migrate the
+empty/base CT from Crocus only when required, converge its Proxmox settings,
+and wait for Tailscale SSH. It would not install PocketBase or touch app data.
+
+No Proxmox, SSH, Tailscale, service or data mutation was performed.
+EOF
+    exit 0
+    ;;
+  apply) ;;
+  *)
+    echo "Usage: provision.sh [dry-run|apply]" >&2
+    exit 2
+    ;;
+esac
 
 resource="$({ ssh "root@$TARGET_NODE" 'pvesh get /cluster/resources --type vm --output-format json'; } | python3 -c '
 import json, sys
@@ -29,7 +57,7 @@ if [[ -n "${current_name:-}" && "$current_name" != "$CT_NAME" ]]; then
 fi
 
 if [[ -z "${current_node:-}" ]]; then
-  log "CT $CTID is absent; creating a full clone from seedling on $SOURCE_NODE"
+  log "CT $CTID is absent; creating a full clone from Seedling on $SOURCE_NODE"
   (
     cd "$PROVIDER_DIR"
     just check-syntax
@@ -55,9 +83,9 @@ else
   log "CT $CTID already runs on $TARGET_NODE"
 fi
 
-log "converging Daisy CT configuration"
+log "converging Anemone CT configuration"
 ssh "root@$TARGET_NODE" \
-  "pct set '$CTID' --cores '$CORES' --memory '$MEMORY_MB' --swap 2048 --onboot 1 --tags '$TAGS' --description 'MimiFit PocketBase host; declarative source: ~/code/infra/hosts/daisy/apps/mimifit; native systemd runtime only; no Docker/Podman/OCI' >/dev/null"
+  "pct set '$CTID' --cores '$CORES' --memory '$MEMORY_MB' --swap 2048 --onboot 1 --tags '$TAGS' --description 'MimiFit PocketBase host; declarative source: ~/code/infra/hosts/anemone; native systemd runtime only; no Docker/Podman/OCI' >/dev/null"
 
 if ! ssh "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: running'"; then
   ssh "root@$TARGET_NODE" "pct start '$CTID'"
@@ -70,4 +98,4 @@ until tailscale ssh "root@$CT_NAME" true >/dev/null 2>&1; do
   sleep 3
 done
 
-log "base host is on $TARGET_NODE; run just daisy-mimifit-host-check"
+log "base host is on $TARGET_NODE; run just anemone-check"

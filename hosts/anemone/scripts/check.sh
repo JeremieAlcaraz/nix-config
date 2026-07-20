@@ -7,10 +7,10 @@ PROXMOX_NODE="${MIMIFIT_PROXMOX_NODE:-daisy}"
 TAILSCALE_TARGET="${MIMIFIT_TAILSCALE_TARGET:-$CT_NAME}"
 EXPECTED_TAILSCALE_IP="${MIMIFIT_TAILSCALE_IP:-192.0.2.20}"
 
-log() { printf '[daisy-mimifit-host-check] %s\n' "$*"; }
+log() { printf '[anemone-check] %s\n' "$*"; }
 guest_sh() { tailscale ssh "root@$TAILSCALE_TARGET" "sh -lc $(printf '%q' "$1")"; }
 
-log "checking CT placement on Daisy"
+log "checking CT placement on Daisy for first-class host Anemone"
 ssh "root@$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
 config="$(ssh "root@$PROXMOX_NODE" "pct config '$CTID'")"
 grep -qx "hostname: $CT_NAME" <<<"$config"
