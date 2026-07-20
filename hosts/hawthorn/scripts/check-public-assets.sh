@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PUBLIC_ORIGIN="${ASSETS_PUBLIC_ORIGIN:-https://jeremiealcaraz.com/media}"
+PUBLIC_ORIGIN="${ASSETS_PUBLIC_ORIGIN:-https://assets.jeremiealcaraz.com}"
 ASSET_PATH="${ASSETS_SMOKE_PATH:-/blog/productivite-douce/cover.webp}"
 PUBLIC_URL="${PUBLIC_ORIGIN%/}${ASSET_PATH}"
 PUBLIC_HOST="${PUBLIC_ORIGIN#https://}"
