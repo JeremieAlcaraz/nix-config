@@ -46,11 +46,13 @@ Enable daily reminders in redacted dry-run without Gmail credentials:
 just daisy-cal-worker-secrets primrose true dry-run apply
 ```
 
-Only after dedicated Gmail consent and a controlled-send approval, enable Gmail apply mode:
+After dedicated Gmail consent and a controlled-send approval, enable Gmail apply mode:
 
 ```bash
 just daisy-cal-worker-secrets primrose true apply apply
 ```
+
+Gmail apply mode was validated on 20 July 2026: the redacted dry-run matched the retained n8n counts, exactly one approved test message was sent, service restart caused no resend, and the controlled Calendar event was removed. Production currently runs with decompression and daily reminders enabled while the source n8n workflows remain disabled.
 
 `disabled`, `dry-run`, and `apply` are deliberately explicit so Calendar polling can remain active while Gmail delivery is stopped or validated.
 
