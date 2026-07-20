@@ -119,14 +119,23 @@ Asset website compatibility aliases were cut over from dead `poppy:3902` to Lotu
 - `svc:brand-assets -> root@lotus:3902` for Garage bucket alias `brand-assets`;
 - `svc:j12z-assets -> root@lotus:3902` for Garage bucket `j12z-assets`.
 
-These aliases remain because Garage website access is hostname-based and some generated/static consumers still use `https://host.tailnet.example/...`. Prefer `svc:s3` for S3 API clients, but keep the website hostnames for public object reads.
+These aliases remain because Garage website access is hostname-based and some generated/static consumers still use `https://host.tailnet.example/...`. Prefer `svc:s3` for authenticated S3 API clients.
 
-Smoke result:
+The `.ts.net` website aliases are tailnet compatibility endpoints, not public Internet origins: public DNS resolvers do not publish their MagicDNS records. J12Z editorial assets are exposed publicly through Hawthorn at:
 
 ```text
-https://host.tailnet.example/ -> HTTP 403
-https://host.tailnet.example/blog/love-coins/cover.webp -> HTTP 200
-https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -> HTTP 200
+https://assets.jeremiealcaraz.com/<object-key>
 ```
 
-HTTP 403 is expected for an unauthenticated root S3 request and proves Garage is reachable through Tailscale Serve.
+Hawthorn proxies to `lotus:3902` while preserving `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. See `hosts/hawthorn/README.md` and infra issue #601.
+
+Smoke expectations:
+
+```text
+https://host.tailnet.example/ -> HTTP 403 inside the tailnet
+https://host.tailnet.example/blog/love-coins/cover.webp -> HTTP 200 inside the tailnet
+https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -> HTTP 200 inside the tailnet
+https://assets.jeremiealcaraz.com/blog/love-coins/cover.webp -> HTTP 200 from the public Internet
+```
+
+HTTP 403 on the unauthenticated S3 root proves API reachability. Public editorial delivery must be validated separately through the Hawthorn hostname.
