@@ -3,7 +3,8 @@ kind: proxmox-qemu
 
 metadata:
   name: magnolia
-  lifecycle: production
+  lifecycle: active
+  environment: production
   description: NixOS build server and binary cache
   owner: jeremiealcaraz
 
@@ -11,7 +12,7 @@ spec:
   placement:
     cluster: homelab
     hypervisor: muscari
-    provider: nixos-rebuild
+    platform: proxmox
     vmid: 100
     clone: none
     storage: local-lvm
@@ -22,6 +23,14 @@ spec:
     memory_mb: 4096
     disk_gb: 232
     storage: local-lvm
+
+  os:
+    family: linux
+    distribution: nixos
+    configuration:
+      mode: nixos-flake
+      source: configuration.nix
+      flake_attribute: nixosConfigurations.magnolia
 
   identity:
     hostname: magnolia
@@ -34,7 +43,7 @@ spec:
   workloads:
     - name: nix-cache
       source: configuration.nix
-      runtime: nixos
+      runtime: nixos-service
       ports:
         http: 5000
 
@@ -53,12 +62,14 @@ spec:
     apply:
       entrypoint: repo://scripts/rebuild-all.sh
       command: just rebuild-all
+      provider: nixos-rebuild
       supports_dry_run: false
       idempotent: true
       requires_confirmation: true
     check:
       entrypoint: scripts/check.sh
       command: just magnolia-check
+      provider: shell-scripts
       read_only: true
     reconstruction:
       runbook: README.md

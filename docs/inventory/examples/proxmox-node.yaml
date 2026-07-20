@@ -3,14 +3,15 @@ kind: proxmox-node
 
 metadata:
   name: daisy
-  lifecycle: production
+  lifecycle: active
+  environment: production
   description: Preferred Proxmox application node
   owner: jeremiealcaraz
 
 spec:
   placement:
     cluster: homelab
-    provider: proxmox-ve
+    platform: proxmox
     location: home
 
   resources:
@@ -19,6 +20,13 @@ spec:
     memory_mb: 32768
     disk_gb: 1024
     storage: local-zfs
+
+  os:
+    family: linux
+    distribution: proxmox-ve
+    release: "9"
+    configuration:
+      mode: external
 
   identity:
     hostname: daisy
@@ -43,6 +51,7 @@ spec:
     check:
       entrypoint: scripts/check-host.sh
       command: just daisy-check
+      provider: shell-scripts
       read_only: true
     reconstruction:
       runbook: runbook.md

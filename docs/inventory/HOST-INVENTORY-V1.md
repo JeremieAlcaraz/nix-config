@@ -17,7 +17,7 @@ hosts/<name>/
 └── services/
 ```
 
-`inventory.yaml` décrit l'identité stable, le placement, les ressources désirées, les workloads et les entrypoints de gestion. Il ne remplace ni la configuration NixOS, ni les scripts, ni les runbooks : il les relie dans un contrat commun et validable.
+`inventory.yaml` décrit l'identité stable, le placement, l'OS, les ressources désirées, les workloads et les entrypoints de gestion. Il ne remplace ni la configuration NixOS, ni les scripts, ni les runbooks : il les relie dans un contrat commun et validable.
 
 Le contrat v1 est identifié par :
 
@@ -61,9 +61,9 @@ Les champs racine inconnus sont interdits.
 | Kind | Usage | Placement attendu |
 |---|---|---|
 | `physical` | ordinateur ou serveur physique géré directement | pas de parent obligatoire |
-| `proxmox-node` | node physique membre du cluster Proxmox | `cluster` et `provider`, sans hyperviseur parent |
-| `proxmox-qemu` | VM QEMU/KVM | `cluster`, `hypervisor`, `provider`, `vmid` |
-| `proxmox-lxc` | conteneur LXC | `cluster`, `hypervisor`, `provider`, `ctid` |
+| `proxmox-node` | node physique membre du cluster Proxmox | `cluster` et `platform`, sans hyperviseur parent |
+| `proxmox-qemu` | VM QEMU/KVM | `cluster`, `hypervisor`, `platform`, `vmid` |
+| `proxmox-lxc` | conteneur LXC | `cluster`, `hypervisor`, `platform`, `ctid` |
 | `template` | template QEMU ou LXC | `guest_type` et identifiant correspondant |
 | `external-device` | appareil géré partiellement, par exemple Orchid | pas de ressources ou placement obligatoires |
 
@@ -76,7 +76,8 @@ Exemple :
 ```yaml
 metadata:
   name: anemone
-  lifecycle: production
+  lifecycle: active
+  environment: production
   description: Private native PocketBase host for MimiFit
   owner: jeremiealcaraz
   legacy_names: []
@@ -97,24 +98,29 @@ metadata:
 Valeurs autorisées :
 
 ```text
-production
-development
-lab
-sandbox
+active
 template
 archived
 retired
 missing
 ```
 
-Le lifecycle est une intention durable. Ce n'est pas l'état d'alimentation courant.
+Le lifecycle décrit la place de la machine dans son cycle de vie. Ce n'est pas l'état d'alimentation courant.
 
-Exemples :
+### `metadata.environment`
 
-- `production` : host attendu et exploité ;
-- `template` : objet source de clones, normalement arrêté ;
-- `retired` : machine volontairement retirée, conservée pour l'historique ;
-- `missing` : machine déclarée mais absente du runtime, comme Foxglove au moment de l'audit.
+Valeurs autorisées :
+
+```text
+production
+development
+lab
+sandbox
+personal
+none
+```
+
+`environment` décrit l'usage. Les deux dimensions restent séparées : Anemone est `active` + `production`, Seedling est `template` + `none`, et Poppy est `retired` + `none`.
 
 ## Spec
 
@@ -122,6 +128,7 @@ Exemples :
 
 ```yaml
 spec:
+  os: {}
   identity: {}
   access: {}
   management: {}
@@ -137,7 +144,7 @@ Les ressources et le placement sont requis selon le kind.
 placement:
   cluster: homelab
   hypervisor: daisy
-  provider: pve-ct-provider
+  platform: proxmox
   ctid: 132
   template:
     host: seedling
@@ -155,7 +162,7 @@ Un `proxmox-lxc` exige `ctid` et interdit `vmid`.
 placement:
   cluster: homelab
   hypervisor: muscari
-  provider: nixos-rebuild
+  platform: proxmox
   vmid: 100
   clone: none
   storage: local-lvm
@@ -168,7 +175,7 @@ Un `proxmox-qemu` exige `vmid` et interdit `ctid`.
 ```yaml
 placement:
   cluster: homelab
-  provider: proxmox-ve
+  platform: proxmox
   location: home
 ```
 
@@ -184,7 +191,7 @@ spec:
   placement:
     cluster: homelab
     hypervisor: crocus
-    provider: pve-ct-provider
+    platform: proxmox
     guest_type: lxc
     ctid: 106
 ```
@@ -214,6 +221,54 @@ unknown
 ```
 
 Ces données décrivent la configuration désirée ou la capacité stable. Les mesures live comme la RAM utilisée ou l'espace disponible n'appartiennent pas à l'inventaire.
+
+## Système d'exploitation
+
+L'OS est distinct du support d'exécution. Une VM NixOS reste `kind: proxmox-qemu` : `spec.os` indique qu'elle exécute NixOS.
+
+```yaml
+os:
+  family: linux
+  distribution: nixos
+  configuration:
+    mode: nixos-flake
+    source: configuration.nix
+    flake_attribute: nixosConfigurations.magnolia
+```
+
+Familles v1 :
+
+```text
+linux
+darwin
+android
+ios
+other
+```
+
+Modes de configuration :
+
+```text
+nixos-flake
+nix-darwin-flake
+scripts
+image
+external
+```
+
+Les modes Nix exigent `source` et `flake_attribute`. Le mode `scripts` exige un chemin source. `image` et `external` restent volontairement minimaux.
+
+Exemple Debian géré par scripts :
+
+```yaml
+os:
+  family: linux
+  distribution: debian
+  release: "12"
+  configuration:
+    mode: scripts
+    source: scripts/apply.sh
+```
 
 ## Identité
 
@@ -269,8 +324,8 @@ native-systemd
 process-compose
 podman
 nerdctl
-nixos
-nix-darwin
+nixos-service
+nix-darwin-service
 external
 none
 ```
@@ -383,6 +438,7 @@ management:
   provisioning:
     entrypoint: scripts/provision.sh
     command: just anemone-provision
+    provider: pve-ct-provider
     supports_dry_run: true
     idempotent: true
     requires_confirmation: true
@@ -390,6 +446,7 @@ management:
   apply:
     entrypoint: scripts/apply.sh
     command: just anemone-apply
+    provider: shell-scripts
     supports_dry_run: true
     idempotent: true
     requires_confirmation: true
@@ -397,6 +454,7 @@ management:
   check:
     entrypoint: scripts/check.sh
     command: just anemone-check
+    provider: shell-scripts
     read_only: true
 
   reconstruction:
@@ -416,11 +474,13 @@ management:
 
 ### Provisioning
 
-Crée ou converge la frontière machine : VM/LXC, ressources, réseau, disque et template.
+Crée ou converge la frontière machine : VM/LXC, ressources, réseau, disque et template. Son `provider` décrit l'outil d'exécution, par exemple `pve-ct-provider`.
 
 ### Apply
 
-Converge le contenu d'une machine existante : paquets, fichiers, unités systemd, permissions et configuration applicative.
+Converge le contenu d'une machine existante : paquets, fichiers, unités systemd, permissions et configuration applicative. Son `provider` peut être `nixos-rebuild`, `darwin-rebuild` ou `shell-scripts`.
+
+`placement.platform` et `management.*.provider` ont des responsabilités différentes : la première valeur décrit le support (`proxmox`), la seconde l'outil utilisé pour converger.
 
 ### Check
 
@@ -477,10 +537,12 @@ command: just host-check anemone
 
 ```yaml
 metadata:
-  lifecycle: production
+  lifecycle: active
+  environment: production
 
 spec:
   placement:
+    platform: proxmox
     hypervisor: daisy
     ctid: 132
 ```
@@ -506,6 +568,8 @@ Un futur champ comme `desired_power_state` pourra être ajouté dans une version
 - types et valeurs autorisées ;
 - champs obligatoires ;
 - propriétés inconnues ;
+- séparation lifecycle/environment ;
+- OS et mode de configuration ;
 - contraintes LXC/QEMU/template ;
 - chemins absolus ou traversées `..` ;
 - forme des commandes `just` ;

@@ -55,7 +55,7 @@
                 "required": [
                   "cluster",
                   "hypervisor",
-                  "provider",
+                  "platform",
                   "ctid"
                 ],
                 "not": {
@@ -101,7 +101,7 @@
                 "required": [
                   "cluster",
                   "hypervisor",
-                  "provider",
+                  "platform",
                   "vmid"
                 ],
                 "not": {
@@ -146,7 +146,7 @@
               "placement": {
                 "required": [
                   "cluster",
-                  "provider"
+                  "platform"
                 ],
                 "not": {
                   "anyOf": [
@@ -234,7 +234,7 @@
                 "required": [
                   "cluster",
                   "hypervisor",
-                  "provider",
+                  "platform",
                   "guest_type"
                 ]
               },
@@ -372,6 +372,7 @@
       "required": [
         "name",
         "lifecycle",
+        "environment",
         "description"
       ],
       "properties": {
@@ -380,14 +381,21 @@
         },
         "lifecycle": {
           "enum": [
-            "production",
-            "development",
-            "lab",
-            "sandbox",
+            "active",
             "template",
             "archived",
             "retired",
             "missing"
+          ]
+        },
+        "environment": {
+          "enum": [
+            "production",
+            "development",
+            "lab",
+            "sandbox",
+            "personal",
+            "none"
           ]
         },
         "description": {
@@ -420,6 +428,7 @@
     "spec": {
       "type": "object",
       "required": [
+        "os",
         "identity",
         "access",
         "management"
@@ -430,6 +439,9 @@
         },
         "resources": {
           "$ref": "#/$defs/resources"
+        },
+        "os": {
+          "$ref": "#/$defs/os"
         },
         "identity": {
           "$ref": "#/$defs/identity"
@@ -469,9 +481,8 @@
         "hypervisor": {
           "$ref": "#/$defs/hostName"
         },
-        "provider": {
-          "type": "string",
-          "minLength": 1
+        "platform": {
+          "const": "proxmox"
         },
         "ctid": {
           "type": "integer",
@@ -597,6 +608,99 @@
       },
       "additionalProperties": false
     },
+    "os": {
+      "type": "object",
+      "required": [
+        "family",
+        "distribution",
+        "configuration"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "linux",
+            "darwin",
+            "android",
+            "ios",
+            "other"
+          ]
+        },
+        "distribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1
+        },
+        "configuration": {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "enum": [
+                "nixos-flake",
+                "nix-darwin-flake",
+                "scripts",
+                "image",
+                "external"
+              ]
+            },
+            "source": {
+              "$ref": "#/$defs/pathReference"
+            },
+            "flake_attribute": {
+              "type": "string",
+              "pattern": "^(nixosConfigurations|darwinConfigurations)\\.[a-z][a-z0-9-]*$"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "enum": [
+                      "nixos-flake",
+                      "nix-darwin-flake"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "required": [
+                  "source",
+                  "flake_attribute"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "mode": {
+                    "const": "scripts"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              },
+              "then": {
+                "required": [
+                  "source"
+                ]
+              }
+            }
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "identity": {
       "type": "object",
       "required": [
@@ -667,8 +771,8 @@
             "process-compose",
             "podman",
             "nerdctl",
-            "nixos",
-            "nix-darwin",
+            "nixos-service",
+            "nix-darwin-service",
             "external",
             "none"
           ]
@@ -892,6 +996,11 @@
           "type": "string",
           "pattern": "^just [a-z0-9][a-z0-9:_-]*( [A-Za-z0-9._:/-]+)*$"
         },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
         "supports_dry_run": {
           "type": "boolean"
         }
@@ -917,7 +1026,8 @@
             },
             "requires_confirmation": {
               "type": "boolean"
-            }
+            },
+            "provider": true
           },
           "unevaluatedProperties": false
         }
@@ -939,7 +1049,8 @@
             "supports_dry_run": true,
             "read_only": {
               "const": true
-            }
+            },
+            "provider": true
           },
           "unevaluatedProperties": false
         }

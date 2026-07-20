@@ -3,11 +3,19 @@ kind: external-device
 
 metadata:
   name: orchid
-  lifecycle: lab
+  lifecycle: active
+  environment: personal
   description: Android device managed through documented infrastructure workflows
   owner: jeremiealcaraz
 
 spec:
+  os:
+    family: android
+    distribution: android
+    configuration:
+      mode: scripts
+      source: scripts/setup-wizard.sh
+
   identity:
     hostname: orchid
     tailscale_name: orchid
@@ -30,6 +38,7 @@ spec:
     check:
       entrypoint: scripts/check.sh
       command: just orchid-check
+      provider: shell-scripts
       read_only: true
     reconstruction:
       runbook: README.md

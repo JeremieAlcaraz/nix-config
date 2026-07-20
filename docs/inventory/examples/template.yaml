@@ -4,6 +4,7 @@ kind: template
 metadata:
   name: seedling
   lifecycle: template
+  environment: none
   description: Debian LXC template with Tailscale SSH bootstrap
   owner: jeremiealcaraz
 
@@ -11,7 +12,7 @@ spec:
   placement:
     cluster: homelab
     hypervisor: crocus
-    provider: pve-ct-provider
+    platform: proxmox
     guest_type: lxc
     ctid: 106
     storage: local-zfs
@@ -23,6 +24,13 @@ spec:
     swap_mb: 2048
     disk_gb: 100
     storage: local-zfs
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: image
 
   identity:
     hostname: seedling
@@ -47,6 +55,7 @@ spec:
     check:
       entrypoint: scripts/check.sh
       command: just seedling-check
+      provider: shell-scripts
       read_only: true
     reconstruction:
       runbook: runbook.md
