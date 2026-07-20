@@ -705,10 +705,10 @@ La capacité à déchiffrer depuis Marigold ne suffit pas à prouver une reprise
 | Emplacement | Rôle | Référence non sensible | État au 2026-07-19 |
 |---|---|---|---|
 | 1Password | Copie de récupération faisant autorité | compte `my.1password.eu`, coffre `Personal`, note `sops-age-key`, champ `notesPlain` | vérifiée par récupération isolée |
-| Proton Pass | Copie secondaire | référence exacte à confirmer manuellement | présence et correspondance à vérifier |
+| Proton Pass | Copie secondaire | entrée dédiée à la clé SOPS age | présence et récupération confirmées manuellement par le propriétaire le 2026-07-19 |
 | Marigold | Clé de travail quotidienne | `~/.config/sops/age/key.txt` | fonctionnelle, mais pas indépendante de Marigold |
 | Hôtes NixOS | Copie opérationnelle par hôte | `/var/lib/sops-nix/key.txt` | utile au runtime, pas considérée comme sauvegarde indépendante |
-| Google Drive | Aucun stockage approuvé | ne jamais déposer la clé privée en clair | non utilisé ; une copie éventuelle devrait être chiffrée par une clé indépendante |
+| Google Drive | Copie cloud chiffrée supplémentaire | dossier `backup` : `infrastructure-recovery.kdbx` et enveloppe `secret.txt.age` | workflow KeePassXC testé manuellement par le propriétaire le 2026-07-19 ; ne constitue pas une copie hors ligne |
 
 Ne jamais inscrire la clé privée, un extrait de la clé, un identifiant de session 1Password ou une valeur de secret dans ce tableau.
 
@@ -747,7 +747,7 @@ test ! -e "$RECOVERY_DIR"
 
 ## Vérification de la copie Proton Pass
 
-Cette vérification reste manuelle tant qu'aucune intégration CLI ciblée et auditée n'est disponible :
+Cette vérification a été effectuée manuellement par le propriétaire le 2026-07-19 et reste manuelle tant qu'aucune intégration CLI ciblée et auditée n'est disponible :
 
 1. confirmer la présence d'une entrée dédiée à la clé SOPS age ;
 2. copier sa valeur dans un fichier temporaire créé avec `umask 077` ;
@@ -756,7 +756,26 @@ Cette vérification reste manuelle tant qu'aucune intégration CLI ciblée et au
 5. vider le presse-papiers si celui-ci a été utilisé ;
 6. mettre à jour la date de vérification dans le tableau, sans ajouter de valeur sensible.
 
-Si la validation échoue, ne pas remplacer immédiatement la copie Proton Pass : comparer uniquement les clés publiques dérivées et confirmer quelle source est autoritaire avant toute rotation.
+Si une validation future échoue, ne pas remplacer immédiatement la copie Proton Pass : comparer uniquement les clés publiques dérivées et confirmer quelle source est autoritaire avant toute rotation.
+
+## Récupération depuis la copie KeePassXC Google Drive
+
+La copie Google Drive contient une base KeePassXC chiffrée et une enveloppe age distincte contenant son mot de passe. Les détails sensibles et l'indice de récupération sont consignés dans l'issue privée #597, pas dupliqués dans ce document.
+
+```bash
+set +x
+umask 077
+age -d -o secret.txt secret.txt.age
+chmod 600 secret.txt
+```
+
+Utiliser ensuite `secret.txt` pour ouvrir `infrastructure-recovery.kdbx`, récupérer temporairement la clé SOPS, puis exécuter le validateur 14/14. Après utilisation :
+
+```bash
+rm -f secret.txt
+```
+
+Cette copie protège les données au repos, mais les deux fichiers restent colocalisés chez le même fournisseur cloud. La fermeture de #597 acte l'acceptation de ce risque résiduel par le propriétaire ; aucune copie physique hors ligne n'a été déclarée.
 
 ---
 

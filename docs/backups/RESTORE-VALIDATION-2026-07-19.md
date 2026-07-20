@@ -171,7 +171,7 @@ The authoritative recovery copy was then retrieved through a targeted read of th
 - only filenames and pass/fail status were logged;
 - the temporary private identity and recovery directory were removed and verified absent.
 
-Result: independent 1Password recovery validated. Proton Pass and an additional offline escrow remain separate resilience improvements in #597.
+Result: independent 1Password recovery validated. The owner subsequently confirmed manual recovery from Proton Pass and from the encrypted KeePassXC/Google Drive copy documented in #597. The Drive copy is encrypted but remains cloud-colocated; no physical offline escrow was declared, and that residual risk was accepted when #597 was closed.
 
 ## Follow-ups
 
@@ -181,7 +181,6 @@ Result: independent 1Password recovery validated. Proton Pass and an additional 
 - #577 — boot isolated Gitea and Whitelily services from restored data.
 - #578 — validate installation onto a blank machine from `infra`.
 - #580 — automate repeatable non-destructive restore drills.
-- #597 — verify the Proton Pass copy and add an independent offline escrow.
 
 ## Cleanup performed
 
