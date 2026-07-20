@@ -4,6 +4,8 @@ Schema canonique : [`schemas/host-inventory/v1.schema.json`](../../schemas/host-
 
 Exemples : [`docs/inventory/examples/`](./examples/)
 
+Procédure agent réutilisable : `~/code/agents/skills/infra-host-inventory/SKILL.md`
+
 ## Objectif
 
 Chaque machine long-lived gérée par le dépôt doit devenir un host first-class :

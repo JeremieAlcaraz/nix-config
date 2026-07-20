@@ -2,7 +2,7 @@
 
 This directory is the repository-neutral home for scaffolding and moving dedicated application LXC declarations.
 
-It replaces Daisy-specific templates as the canonical source while keeping the historical Daisy entrypoints compatible during migration.
+It replaces Daisy-specific templates as the canonical source while keeping the historical Daisy entrypoints compatible during migration. Agents should follow `~/code/agents/skills/infra-host-inventory/SKILL.md` rather than inventing another flow.
 
 ## Safety contract
 
