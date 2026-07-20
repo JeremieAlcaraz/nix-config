@@ -4,6 +4,8 @@
 { config, lib, pkgs, ... }:
 
 let
+  assetsTunnelId = "aa22a1a7-dc06-4177-a079-ada855e25c6b";
+
   # Configuration commune pour tous les virtualHosts
   commonSecurityHeaders = ''
     X-Frame-Options "SAMEORIGIN"
@@ -28,26 +30,32 @@ let
     }
   '';
 
+  # Garage website routing is hostname-based. Both the temporary same-origin
+  # route and the canonical asset hostname reuse this proxy block.
+  editorialAssetsProxy = ''
+    @unsupportedMethod not method GET HEAD
+    respond @unsupportedMethod "Method Not Allowed" 405
+
+    reverse_proxy http://lotus:3902 {
+      header_up Host host.tailnet.example
+      header_down Access-Control-Allow-Origin "*"
+      header_down Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+
+      @missing status 404
+      handle_response @missing {
+        header Cache-Control "no-store"
+        header Content-Type "text/plain; charset=utf-8"
+        respond "Not Found" 404
+      }
+    }
+  '';
+
   # Routage public final : Core owns /api/* and Stripe webhook; Astro owns UI/BFF.
   appRouting = ''
     # Public editorial media. handle_path strips /media before forwarding the
     # canonical Garage object key (for example /media/blog/... -> /blog/...).
     handle_path /media/* {
-      @unsupportedMethod not method GET HEAD
-      respond @unsupportedMethod "Method Not Allowed" 405
-
-      reverse_proxy http://lotus:3902 {
-        header_up Host host.tailnet.example
-        header_down Access-Control-Allow-Origin "*"
-        header_down Cache-Control "public, max-age=300, stale-while-revalidate=86400"
-
-        @missing status 404
-        handle_response @missing {
-          header Cache-Control "no-store"
-          header Content-Type "text/plain; charset=utf-8"
-          respond "Not Found" 404
-        }
-      }
+      ${editorialAssetsProxy}
     }
 
     # Gateway health check
@@ -152,6 +160,25 @@ in
       '';
     };
 
+    # Canonical public origin for J12Z editorial media. A dedicated locally
+    # managed Cloudflare tunnel keeps this hostname fully reproducible in Git.
+    virtualHosts."http://assets.jeremiealcaraz.com" = {
+      extraConfig = ''
+        encode gzip zstd
+
+        header {
+          X-Content-Type-Options "nosniff"
+          Referrer-Policy "strict-origin-when-cross-origin"
+          Permissions-Policy "geolocation=(), microphone=(), camera=()"
+          -Server
+        }
+
+        ${mkLogConfig "/var/log/caddy/assets.jeremiealcaraz.com.log"}
+
+        ${editorialAssetsProxy}
+      '';
+    };
+
     # VirtualHost de test (preview hawthorn)
     virtualHosts."http://hawthorn-preview.jeremiealcaraz.com" = {
       extraConfig = ''
@@ -212,7 +239,34 @@ in
     mode = "0444";
   };
 
+  sops.secrets.cloudflare-assets-tunnel-credentials = {
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
+
   # Configuration Cloudflare Tunnel
+  systemd.services.cloudflared-assets = {
+    description = "Cloudflare Tunnel for assets.jeremiealcaraz.com";
+    after = [ "network-online.target" "caddy.service" ];
+    wants = [ "network-online.target" "caddy.service" ];
+    wantedBy = [ "multi-user.target" ];
+
+    serviceConfig = {
+      Type = "simple";
+      DynamicUser = true;
+      LoadCredential = "tunnel-credentials:${config.sops.secrets.cloudflare-assets-tunnel-credentials.path}";
+      ExecStart = "${pkgs.bash}/bin/bash -c 'exec ${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20242 run --credentials-file $CREDENTIALS_DIRECTORY/tunnel-credentials --url http://127.0.0.1:80 --http-host-header assets.jeremiealcaraz.com ${assetsTunnelId}'";
+      Restart = "on-failure";
+      RestartSec = "5s";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      ReadWritePaths = [];
+    };
+  };
+
   systemd.services.cloudflared = {
     description = "Cloudflare Tunnel";
     after = [ "network-online.target" ];

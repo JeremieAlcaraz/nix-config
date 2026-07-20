@@ -121,13 +121,13 @@ Asset website compatibility aliases were cut over from dead `poppy:3902` to Lotu
 
 These aliases remain because Garage website access is hostname-based and some generated/static consumers still use `https://host.tailnet.example/...`. Prefer `svc:s3` for authenticated S3 API clients.
 
-The `.ts.net` website aliases are tailnet compatibility endpoints, not public Internet origins: public DNS resolvers do not publish their MagicDNS records. J12Z editorial assets are exposed publicly through Hawthorn at:
+The `.ts.net` website aliases are tailnet compatibility endpoints, not public Internet origins: public DNS resolvers do not publish their MagicDNS records. The canonical public origin for J12Z editorial assets is:
 
 ```text
-https://jeremiealcaraz.com/media/<object-key>
+https://assets.jeremiealcaraz.com/<object-key>
 ```
 
-Hawthorn strips the `/media` prefix, proxies to `lotus:3902`, and preserves `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. See `hosts/hawthorn/README.md` and infra issue #601.
+A dedicated locally managed Cloudflare tunnel terminates on Hawthorn. Hawthorn proxies to `lotus:3902` and preserves `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. The former `https://jeremiealcaraz.com/media/<object-key>` route remains temporary compatibility until j12zcontent #74 and j12zdotcom #1207 are complete. See `hosts/hawthorn/README.md` and infra issues #601/#603.
 
 Smoke expectations:
 
@@ -135,7 +135,7 @@ Smoke expectations:
 https://host.tailnet.example/ -> HTTP 403 inside the tailnet
 https://host.tailnet.example/blog/love-coins/cover.webp -> HTTP 200 inside the tailnet
 https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -> HTTP 200 inside the tailnet
-https://jeremiealcaraz.com/media/blog/love-coins/cover.webp -> HTTP 200 from the public Internet
+https://assets.jeremiealcaraz.com/blog/love-coins/cover.webp -> HTTP 200 from the public Internet
 ```
 
 HTTP 403 on the unauthenticated S3 root proves API reachability. Public editorial delivery must be validated separately through the Hawthorn hostname.

@@ -1,63 +1,92 @@
 # Hawthorn
 
-Gateway centralisé pour les services web publics. Hawthorn exécute Caddy derrière un tunnel Cloudflare et reste le point d'entrée de `jeremiealcaraz.com`.
+Gateway centralisé pour les services web publics. Hawthorn exécute Caddy derrière Cloudflare Tunnel et reste le point d'entrée de `jeremiealcaraz.com`.
 
-## Origine publique des médias J12Z
+## Origine canonique des médias J12Z
 
 Les images éditoriales vivent dans le bucket Garage `j12z-assets`, servi depuis le CT Lotus sur le port website `3902`.
 
-Flux public :
+Origine publique canonique :
 
 ```text
-https://jeremiealcaraz.com/media/<object-key>
-  -> Cloudflare (DNS, TLS et proxy)
-  -> tunnel Hawthorn
-  -> Caddy handle_path /media/*
+https://assets.jeremiealcaraz.com/<object-key>
+```
+
+Flux :
+
+```text
+assets.jeremiealcaraz.com
+  -> tunnel Cloudflare local j12z-assets (aa22a1a7-dc06-4177-a079-ada855e25c6b)
+  -> cloudflared-assets sur Hawthorn
+  -> Caddy virtual host assets.jeremiealcaraz.com
   -> http://lotus:3902/<object-key>
      Host: host.tailnet.example
 ```
 
-`handle_path` retire le préfixe `/media` avant le proxy. Ainsi :
+Garage sélectionne le bucket website depuis le hostname. Hawthorn conserve donc le header `Host` de l'alias Garage tout en diffusant les médias sur un domaine public dédié.
+
+## Tunnel dédié et reproductibilité
+
+Le tunnel `j12z-assets` est un tunnel Cloudflare **localement géré**, distinct du tunnel distant `j12z-production` utilisé par le site principal.
+
+Cette séparation permet de versionner dans Git :
+
+- le service systemd `cloudflared-assets` ;
+- l'origine locale et le Host header ;
+- l'identifiant stable du tunnel ;
+- la route Caddy ;
+- les checks publics.
+
+Les credentials JSON du tunnel sont chiffrés dans :
 
 ```text
-https://jeremiealcaraz.com/media/blog/productivite-douce/cover.webp
+hosts/hawthorn/secrets/hawthorn.yaml
 ```
 
-sert l'objet Garage canonique :
+Ils sont installés en lecture seule par sops-nix. Le certificat d'administration `~/.cloudflared/cert.pem` reste uniquement sur le contrôleur et sert à gérer la route DNS ; il n'est pas copié sur Hawthorn.
+
+Dry-run puis application DNS :
+
+```bash
+./hosts/hawthorn/scripts/ensure-assets-origin.sh
+./hosts/hawthorn/scripts/ensure-assets-origin.sh apply
+```
+
+Le script vérifie l'identité du tunnel avant toute mutation et utilise `cloudflared tunnel route dns --overwrite-dns` uniquement pour `assets.jeremiealcaraz.com`.
+
+## Route temporaire `/media`
+
+La route suivante reste disponible pendant la migration des exports et du site :
 
 ```text
-blog/productivite-douce/cover.webp
+https://jeremiealcaraz.com/media/<object-key>
 ```
 
-Garage sélectionne le bucket website depuis le hostname. Hawthorn conserve donc le header `Host` de l'alias Garage tout en diffusant les médias sur l'origine publique existante du site.
+Elle ne constitue plus l'origine canonique. Elle sera retirée après :
 
-L'endpoint suivant reste un alias de compatibilité interne pendant la migration des consommateurs :
+1. migration de `j12zcontent` (#74) ;
+2. synchronisation et déploiement de `j12zdotcom` (#1207) ;
+3. vérification qu'aucun export public ou code applicatif ne référence `/media` comme base média.
+
+L'endpoint Tailscale suivant reste un alias interne de compatibilité :
 
 ```text
 https://host.tailnet.example/<object-key>
 ```
 
-Il ne doit plus être utilisé dans des exports destinés au web public : son DNS est fourni par MagicDNS et n'est pas publié sur Internet.
-
-## Pourquoi utiliser `/media`
-
-Le sous-domaine `assets.jeremiealcaraz.com` a été évalué pendant #601. Un CNAME Cloudflare vers le tunnel Hawthorn ne suffit pas avec la configuration distante actuelle du tunnel : Cloudflare répond 404 tant que le hostname n'est pas ajouté à la configuration Zero Trust du tunnel.
-
-La route same-origin `/media` :
-
-- réutilise le hostname public déjà déclaré et surveillé ;
-- évite une deuxième configuration DNS/tunnel et un nouveau point de panne ;
-- évite les restrictions navigateur public-vers-réseau-privé ;
-- conserve les clés d'objets Garage inchangées ;
-- se retire facilement sans toucher au stockage.
+Il ne doit jamais être utilisé dans des exports destinés au web public.
 
 ## Cache et méthodes
 
 Seules les méthodes `GET` et `HEAD` sont acceptées. Les autres reçoivent HTTP 405.
 
-Les réponses réussies utilisent une courte fraîcheur navigateur (`max-age=300`) et une fenêtre `stale-while-revalidate` d'un jour. Les clés éditoriales peuvent rester stables lorsqu'une cover est remplacée : elles ne sont donc pas marquées `immutable`.
+Les réponses réussies utilisent :
 
-Les réponses 404 sont envoyées avec `Cache-Control: no-store`.
+```text
+Cache-Control: public, max-age=300, stale-while-revalidate=86400
+```
+
+Les clés éditoriales peuvent rester stables lorsqu'une cover est remplacée : elles ne sont donc pas marquées `immutable`. Les réponses 404 utilisent `Cache-Control: no-store`.
 
 ## Vérifications
 
@@ -75,12 +104,12 @@ Le check :
 4. vérifie la signature RIFF/WebP et un corps non vide ;
 5. vérifie la présence d'une politique de cache publique.
 
-Vérification locale du routage depuis Hawthorn :
+Vérification locale du virtual host depuis Hawthorn :
 
 ```bash
 curl -fsSI \
-  -H 'Host: jeremiealcaraz.com' \
-  http://127.0.0.1/media/blog/productivite-douce/cover.webp
+  -H 'Host: assets.jeremiealcaraz.com' \
+  http://127.0.0.1/blog/productivite-douce/cover.webp
 ```
 
 ## Déploiement
@@ -90,13 +119,17 @@ Respecter le workflow cache-first du dépôt :
 1. commit et push sur `main` ;
 2. build de `nixosConfigurations.hawthorn` sur Magnolia ;
 3. switch sur Hawthorn depuis son checkout `/etc/nixos`, en substituant depuis le cache Magnolia ;
-4. exécuter le smoke public.
+4. vérifier `caddy` et `cloudflared-assets` ;
+5. appliquer la route DNS depuis le contrôleur ;
+6. exécuter le smoke public et le workflow Gitea.
 
 Ne pas builder Hawthorn depuis Marigold.
 
 ## Rollback
 
-1. Revenir au commit Hawthorn précédent et redéployer avec le workflow cache-first.
-2. Conserver `svc:j12z-assets -> lotus:3902` : cet endpoint n'est pas modifié par la route publique.
+1. Supprimer le CNAME avec `cloudflared tunnel route dns` ou via l'API Cloudflare contrôlée.
+2. Revenir au commit Hawthorn précédent et redéployer avec le workflow cache-first.
+3. La route temporaire `/media` continue de servir les médias pendant le rollback.
+4. Conserver `svc:j12z-assets -> lotus:3902` : il n'est pas modifié par le tunnel public.
 
 Le rollback ne touche ni les objets Garage, ni les clés d'objet, ni les backups.
