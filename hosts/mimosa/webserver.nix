@@ -6,7 +6,10 @@
 let
   cfg = config.mimosa.webserver;
 
-  sitePackage = j12zdotcom.packages.x86_64-linux.site;
+  telegramEventsChannelUrl = "https://t.me/jeremie_events";
+  sitePackage = j12zdotcom.packages.x86_64-linux.site.overrideAttrs (_: {
+    PUBLIC_TELEGRAM_EVENTS_CHANNEL_URL = telegramEventsChannelUrl;
+  });
   corePackage = j12zdotcom.packages.x86_64-linux.core-runtime;
 
   appRoot = "/var/lib/j12zdotcom";
@@ -168,7 +171,7 @@ DATABASE_USER=root
 BETTER_AUTH_URL=https://jeremiealcaraz.com
 PUBLIC_SITE_ORIGIN=https://jeremiealcaraz.com
 APP_PUBLIC_URL=https://jeremiealcaraz.com
-PUBLIC_TELEGRAM_EVENTS_CHANNEL_URL=https://t.me/jeremie_events
+PUBLIC_TELEGRAM_EVENTS_CHANNEL_URL=${telegramEventsChannelUrl}
 BETTER_AUTH_TRUSTED_ORIGINS=https://jeremiealcaraz.com,https://admin.jeremiealcaraz.com
 CORE_CORS_ALLOWED_ORIGINS=https://jeremiealcaraz.com,https://admin.jeremiealcaraz.com
 CORE_INTERNAL_BASE_URL=http://127.0.0.1:3000
