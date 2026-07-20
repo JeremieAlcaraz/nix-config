@@ -22,6 +22,15 @@ update-host-tsv:
 check-hm-scope:
 	./scripts/check-hm-scope.sh
 
+inventory-schema-check:
+	./scripts/inventory/check-schema-v1.sh
+
+inventory-validate *args='':
+	python3 ./scripts/inventory/validate-host-inventory.py {{args}}
+
+inventory-validator-test:
+	python3 ./tests/inventory/test-validator.py
+
 build-iso:
 	cd iso && ./build-iso.sh
 

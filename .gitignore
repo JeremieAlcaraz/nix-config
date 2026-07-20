@@ -75,6 +75,10 @@ modules/dotfiles/codex/sessions/
 modules/dotfiles/codex/shell_snapshots/
 modules/dotfiles/codex/skills/
 
+# Python bytecode
+**/__pycache__/
+*.pyc
+
 # Node.js dependencies
 **/node_modules/
 result

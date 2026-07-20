@@ -593,21 +593,59 @@ Le JSON Schema ne peut pas vérifier seul :
 
 Ces contrôles cross-file et live appartiennent respectivement à #586, #593 et #594.
 
-## Validation manuelle actuelle
+## Validation locale
 
-En attendant le validateur intégré de #586 :
+### Contrat JSON Schema
 
 ```bash
-uvx check-jsonschema \
-  --check-metaschema \
-  schemas/host-inventory/v1.schema.json
-
-uvx check-jsonschema \
-  --schemafile schemas/host-inventory/v1.schema.json \
-  docs/inventory/examples/*.yaml
+just inventory-schema-check
 ```
 
-`uvx` utilise ici `check-jsonschema` de manière éphémère ; aucun package Python n'est ajouté au repo.
+Cette commande valide le métaschéma, les six exemples positifs et quatorze régressions négatives. `uvx` utilise `check-jsonschema` de manière éphémère ; aucun package Python n'est ajouté au repo.
+
+### Inventaires du repository
+
+```bash
+just inventory-validate
+```
+
+Le validateur découvre uniquement les déclarations first-class `hosts/*/inventory.yaml`. Il applique :
+
+- le schéma v1 ;
+- l'égalité dossier / `metadata.name` ;
+- l'existence du controller de management ;
+- l'existence et le kind des hyperviseurs ;
+- l'unicité `(cluster, VMID/CTID)` ;
+- la cohérence des références de templates ;
+- l'existence des chemins host-relative et `repo://` ;
+- l'existence des targets `just` ;
+- l'unicité des pages Notion ;
+- le refus de clés sensibles inline.
+
+Les inventaires historiques et imbriqués produisent des warnings pendant la migration :
+
+```text
+WARN LEGACY_INVENTORY
+WARN NESTED_INVENTORY
+```
+
+Le mode strict les transforme en erreurs :
+
+```bash
+just inventory-validate --strict
+```
+
+Le validateur est read-only et ne contacte ni Proxmox, ni Tailscale, ni Notion.
+
+### Tests du validateur
+
+```bash
+just inventory-validator-test
+```
+
+Les tests construisent un fleet fixture temporaire de six kinds, puis vérifient les collisions d'identité, controllers ou parents invalides, templates absents, chemins et targets manquants, pages Notion dupliquées, clés sensibles et modes legacy/strict.
+
+Les fichiers `docs/inventory/examples/*.yaml` restent des exemples de forme. Ils ne subissent pas les checks d'existence cross-file et ne sont pas traités comme des hosts déployés.
 
 ## Exemples disponibles
 
