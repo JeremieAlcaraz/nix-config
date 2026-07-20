@@ -18,7 +18,7 @@ The durations below are observed component timings, not end-to-end RTOs. They ex
 | Gitea archive and PostgreSQL | Component pass with bug | Remote SHA256, archives and database import passed; isolated service startup remains in #577 and local retention is broken in #572 |
 | Whitelily archive/PostgreSQL | Component pass | Checksum, extraction and database import passed; isolated service startup remains in #577 |
 | NixOS closures and VM boot | Component pass | Six production closures built and a Mimosa VM closure reached login; blank-machine installation remains in #578 |
-| SOPS/age with current key | Component pass | All 14 encrypted YAML files decrypt with the active Marigold key; independent key recovery remains in #579 |
+| SOPS/age independent recovery | Pass | The authoritative 1Password copy was recovered into a clean temporary environment, matched `.sops.yaml`, and decrypted all 14 files |
 
 ## Daisy Restic validation
 
@@ -163,7 +163,15 @@ The following encrypted files were decrypted to `/dev/null` successfully from Ma
 - `poppy.yaml`
 - `whitelily.yaml`
 
-Result: 14/14 files accessible with the current Marigold recovery key context. This does not prove that the age key can itself be recovered independently after losing Marigold; that drill remains in #579.
+The authoritative recovery copy was then retrieved through a targeted read of the `sops-age-key` secure note in the `Personal` 1Password vault. In a clean temporary `HOME` with no inherited SOPS configuration:
+
+- decryption failed before the recovered identity was supplied;
+- the derived public recipient matched the shared recipient in `.sops.yaml`;
+- all 14 encrypted YAML files decrypted to `/dev/null`;
+- only filenames and pass/fail status were logged;
+- the temporary private identity and recovery directory were removed and verified absent.
+
+Result: independent 1Password recovery validated. Proton Pass and an additional offline escrow remain separate resilience improvements in #597.
 
 ## Follow-ups
 
@@ -172,8 +180,8 @@ Result: 14/14 files accessible with the current Marigold recovery key context. T
 - #576 — validate application-level recovery for stateful Daisy services.
 - #577 — boot isolated Gitea and Whitelily services from restored data.
 - #578 — validate installation onto a blank machine from `infra`.
-- #579 — validate independent recovery of the SOPS age key.
 - #580 — automate repeatable non-destructive restore drills.
+- #597 — verify the Proton Pass copy and add an independent offline escrow.
 
 ## Cleanup performed
 
@@ -181,4 +189,5 @@ Result: 14/14 files accessible with the current Marigold recovery key context. T
 - Temporary PostgreSQL databases removed from Dandelion and Whitelily.
 - Temporary extracted SQL/data directories removed.
 - Temporary Magnolia VM disk, logs and detached worktrees removed.
+- Temporary recovered age identity and isolated SOPS `HOME` removed.
 - Production services were not stopped or modified.

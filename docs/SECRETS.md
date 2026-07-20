@@ -674,6 +674,70 @@ git push
 
 ---
 
+# Récupération break-glass de la clé age
+
+La capacité à déchiffrer depuis Marigold ne suffit pas à prouver une reprise après perte complète de Marigold. La copie indépendante dans 1Password est la source de récupération faisant autorité.
+
+## Inventaire des emplacements
+
+| Emplacement | Rôle | Référence non sensible | État au 2026-07-19 |
+|---|---|---|---|
+| 1Password | Copie de récupération faisant autorité | compte `my.1password.eu`, coffre `Personal`, note `sops-age-key`, champ `notesPlain` | vérifiée par récupération isolée |
+| Proton Pass | Copie secondaire | référence exacte à confirmer manuellement | présence et correspondance à vérifier |
+| Marigold | Clé de travail quotidienne | `~/.config/sops/age/key.txt` | fonctionnelle, mais pas indépendante de Marigold |
+| Hôtes NixOS | Copie opérationnelle par hôte | `/var/lib/sops-nix/key.txt` | utile au runtime, pas considérée comme sauvegarde indépendante |
+| Google Drive | Aucun stockage approuvé | ne jamais déposer la clé privée en clair | non utilisé ; une copie éventuelle devrait être chiffrée par une clé indépendante |
+
+Ne jamais inscrire la clé privée, un extrait de la clé, un identifiant de session 1Password ou une valeur de secret dans ce tableau.
+
+## Validation non destructive depuis 1Password
+
+La procédure suivante utilise un `HOME` vierge, vérifie que la clé publique correspond à `.sops.yaml`, puis déchiffre les 14 fichiers vers `/dev/null`. Elle ne modifie aucun secret ni aucun hôte.
+
+```bash
+set +x
+umask 077
+RECOVERY_DIR="$(mktemp -d)"
+RECOVERY_KEY="$RECOVERY_DIR/key.txt"
+trap 'rm -rf "$RECOVERY_DIR"' EXIT
+
+op item get sops-age-key \
+  --account my.1password.eu \
+  --vault Personal \
+  --format json |
+  jq -r '.fields[] | select(.label == "notesPlain") | .value' > "$RECOVERY_KEY"
+
+chmod 600 "$RECOVERY_KEY"
+./scripts/validate-sops-recovery.sh --key-file "$RECOVERY_KEY"
+```
+
+Sortie attendue :
+
+```text
+PASS: recipient matched; clean environment rejected ambient access; decrypted 14/14 files
+```
+
+Le `trap` supprime le répertoire et la clé temporaires à la sortie. Vérifier ensuite si nécessaire :
+
+```bash
+test ! -e "$RECOVERY_DIR"
+```
+
+## Vérification de la copie Proton Pass
+
+Cette vérification reste manuelle tant qu'aucune intégration CLI ciblée et auditée n'est disponible :
+
+1. confirmer la présence d'une entrée dédiée à la clé SOPS age ;
+2. copier sa valeur dans un fichier temporaire créé avec `umask 077` ;
+3. lancer `scripts/validate-sops-recovery.sh --key-file <fichier-temporaire>` ;
+4. supprimer immédiatement le fichier temporaire ;
+5. vider le presse-papiers si celui-ci a été utilisé ;
+6. mettre à jour la date de vérification dans le tableau, sans ajouter de valeur sensible.
+
+Si la validation échoue, ne pas remplacer immédiatement la copie Proton Pass : comparer uniquement les clés publiques dérivées et confirmer quelle source est autoritaire avant toute rotation.
+
+---
+
 # Troubleshooting
 
 ## Erreur : "no keys could decrypt the data key"
