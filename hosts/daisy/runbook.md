@@ -441,7 +441,7 @@ ssh root@tulip 'command -v podman || echo podman_absent'
 
 ## Calendar worker
 
-`cal-worker` remplace le workflow n8n désactivé `BGYXTssGDB8rHpFW` pour créer ou déplacer un bloc `😎 Decompress` après les événements Google Meet.
+`cal-worker` remplace le workflow n8n désactivé `BGYXTssGDB8rHpFW` pour créer ou déplacer un bloc `😎 Decompress` après les événements Google Meet, puis supprimer ce bloc marqué lorsque le Meet source est supprimé.
 
 - CTID : `131`
 - CT hostname : `primrose`

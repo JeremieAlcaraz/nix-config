@@ -2,7 +2,7 @@
 
 ## Role
 
-`cal-worker` replaces the disabled n8n Google Calendar workflow with a small native Go polling service. It runs in the dedicated flower CT `primrose` on the Proxmox node `daisy`.
+`cal-worker` replaces the disabled n8n Google Calendar workflow with a small native Go polling service. It creates or moves a marked `😎 Decompress` block after Google Meet events and removes that block when the source Meet is deleted. It runs in the dedicated flower CT `primrose` on the Proxmox node `daisy`.
 
 ## Runtime
 
@@ -47,7 +47,7 @@ just daisy-app-check cal-worker primrose
 just daisy-app-logs cal-worker primrose cal-worker.service
 ```
 
-The check verifies systemd state, release checksum, non-root execution, SQLite sync freshness, absence of recent poll failures, and absence of Docker/Podman/nerdctl.
+The check verifies systemd state, release checksum, non-root execution, SQLite sync freshness, absence of recent poll failures, and absence of Docker/Podman/nerdctl. Cancellation cleanup is validated with a controlled Calendar lifecycle test before accepting a new release pin.
 
 ## Secrets
 
