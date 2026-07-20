@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CTID="${MIMIFIT_CTID:-132}"
+CT_NAME="${MIMIFIT_CT_NAME:-anemone}"
+SOURCE_NODE="${MIMIFIT_SOURCE_NODE:-crocus}"
+TARGET_NODE="${MIMIFIT_TARGET_NODE:-daisy}"
+PROVIDER_DIR="${MIMIFIT_PROVIDER_DIR:-$HOME/c/pve-ct-provider}"
+MEMORY_MB="${MIMIFIT_MEMORY_MB:-2048}"
+CORES="${MIMIFIT_CORES:-2}"
+WAIT_TS_TIMEOUT="${MIMIFIT_WAIT_TS_TIMEOUT:-240}"
+TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase}"
+
+log() { printf '[daisy-mimifit-provision] %s\n' "$*"; }
+
+resource="$({ ssh "root@$TARGET_NODE" 'pvesh get /cluster/resources --type vm --output-format json'; } | python3 -c '
+import json, sys
+ctid = int(sys.argv[1])
+for item in json.load(sys.stdin):
+    if int(item.get("vmid", -1)) == ctid:
+        print(item.get("node", ""), item.get("name", ""))
+        break
+' "$CTID")"
+read -r current_node current_name <<<"$resource"
+
+if [[ -n "${current_name:-}" && "$current_name" != "$CT_NAME" ]]; then
+  echo "refusing CTID $CTID: existing hostname is $current_name, expected $CT_NAME" >&2
+  exit 1
+fi
+
+if [[ -z "${current_node:-}" ]]; then
+  log "CT $CTID is absent; creating a full clone from seedling on $SOURCE_NODE"
+  (
+    cd "$PROVIDER_DIR"
+    just check-syntax
+    CTID="$CTID" \
+    CT_NAME="$CT_NAME" \
+    MEMORY_MB="$MEMORY_MB" \
+    CORES="$CORES" \
+    FULL_CLONE=1 \
+    WAIT_TS_TIMEOUT="$WAIT_TS_TIMEOUT" \
+    PROXMOX_NODE="$SOURCE_NODE" \
+    just ai-up
+  )
+  current_node="$SOURCE_NODE"
+fi
+
+if [[ "$current_node" == "$SOURCE_NODE" ]]; then
+  log "migrating empty/base CT $CTID from $SOURCE_NODE to $TARGET_NODE"
+  ssh "$SOURCE_NODE" "pct migrate '$CTID' '$TARGET_NODE' --restart 1"
+elif [[ "$current_node" != "$TARGET_NODE" ]]; then
+  echo "refusing to migrate CT $CTID from unexpected node $current_node" >&2
+  exit 1
+else
+  log "CT $CTID already runs on $TARGET_NODE"
+fi
+
+log "converging Daisy CT configuration"
+ssh "root@$TARGET_NODE" \
+  "pct set '$CTID' --cores '$CORES' --memory '$MEMORY_MB' --swap 2048 --onboot 1 --tags '$TAGS' --description 'MimiFit PocketBase host; declarative source: ~/code/infra/hosts/daisy/apps/mimifit; native systemd runtime only; no Docker/Podman/OCI' >/dev/null"
+
+if ! ssh "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: running'"; then
+  ssh "root@$TARGET_NODE" "pct start '$CTID'"
+fi
+
+log "waiting for Tailscale SSH"
+deadline=$((SECONDS + WAIT_TS_TIMEOUT))
+until tailscale ssh "root@$CT_NAME" true >/dev/null 2>&1; do
+  (( SECONDS < deadline )) || { echo "timed out waiting for Tailscale SSH to $CT_NAME" >&2; exit 1; }
+  sleep 3
+done
+
+log "base host is on $TARGET_NODE; run just daisy-mimifit-host-check"
