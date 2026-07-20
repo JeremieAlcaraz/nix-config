@@ -55,6 +55,7 @@ class Validator:
         self.strict = strict
         self.findings: list[Finding] = []
         self.inventories: list[Inventory] = []
+        self.declared_host_dirs: set[str] = set()
         self.just_targets = self._load_just_targets()
 
     def relative(self, path: Path) -> str:
@@ -102,6 +103,10 @@ class Validator:
         if not hosts_root.is_dir():
             self.add("FAIL", "HOSTS_ROOT_MISSING", hosts_root, "hosts directory does not exist")
             return
+
+        self.declared_host_dirs = {
+            path.name for path in hosts_root.iterdir() if path.is_dir()
+        }
 
         top_level = sorted(hosts_root.glob("*/inventory.yaml"))
         top_level_set = {path.resolve() for path in top_level}
@@ -268,11 +273,11 @@ class Validator:
             spec = inventory.data.get("spec", {})
             controller = spec.get("management", {}).get("controller")
             if controller and controller not in by_name:
-                self.add(
-                    "FAIL",
+                self._add_missing_relation(
+                    inventory,
+                    controller,
                     "CONTROLLER_NOT_FOUND",
-                    inventory.path,
-                    f"management controller {controller!r} has no v1 host inventory",
+                    "management controller",
                 )
 
             placement = spec.get("placement", {})
@@ -280,11 +285,11 @@ class Validator:
             if hypervisor:
                 parent = by_name.get(hypervisor)
                 if parent is None:
-                    self.add(
-                        "FAIL",
+                    self._add_missing_relation(
+                        inventory,
+                        hypervisor,
                         "PARENT_NOT_FOUND",
-                        inventory.path,
-                        f"hypervisor {hypervisor!r} has no v1 host inventory",
+                        "hypervisor",
                     )
                 elif parent.kind != "proxmox-node":
                     self.add(
@@ -298,14 +303,37 @@ class Validator:
             if template:
                 referenced = by_name.get(template.get("host", ""))
                 if referenced is None:
-                    self.add(
-                        "FAIL",
+                    self._add_missing_relation(
+                        inventory,
+                        template.get("host", ""),
                         "TEMPLATE_NOT_FOUND",
-                        inventory.path,
-                        f"template host {template.get('host')!r} has no v1 inventory",
+                        "template host",
                     )
                 else:
                     self._validate_template_reference(inventory, referenced, template)
+
+    def _add_missing_relation(
+        self,
+        inventory: Inventory,
+        name: str,
+        missing_code: str,
+        relation: str,
+    ) -> None:
+        if name in self.declared_host_dirs:
+            level = "FAIL" if self.strict else "WARN"
+            self.add(
+                level,
+                "UNMIGRATED_RELATION",
+                inventory.path,
+                f"{relation} {name!r} exists under hosts/ but has no valid v1 inventory",
+            )
+        else:
+            self.add(
+                "FAIL",
+                missing_code,
+                inventory.path,
+                f"{relation} {name!r} does not exist under hosts/",
+            )
 
     def _validate_template_reference(
         self,

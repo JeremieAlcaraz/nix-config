@@ -65,12 +65,16 @@ Installation cible retenue : ZFS single-disk.
 ## Golden path apps
 
 - Documentation : `docs/daisy/app-ct-golden-path.md`
-- Déclarations apps : `hosts/daisy/apps/`
-- Template : `hosts/daisy/apps/_template/`
+- Déclarations historiques en migration : `hosts/daisy/apps/`
+- Scaffold canonique : `ops/proxmox/lxc-app-host/`
+- Template de compatibilité : `hosts/daisy/apps/_template/`
 
 Commandes principales :
 
 ```bash
+just lxc-host-scaffold <host> <app> <ctid> daisy <port>
+just lxc-host-migrate-daisy-app <host> <app>
+just lxc-host-layout-check <host>
 just daisy-app-new <app> <port>
 just daisy-app-check <app> [ct-host]
 just daisy-app-apply <app> [ct-host] [dry-run|apply]

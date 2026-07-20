@@ -153,9 +153,10 @@ COPYFILE_DISABLE=1 tar -C "${APP_DIR}" \
   --exclude '.env.*' \
   -czf "${infra_tar}" .
 
-if [[ -d "${ROOT}/hosts/daisy/apps/_shared" ]]; then
-  printf '[deploy] creating shared Daisy app artifact\n'
-  COPYFILE_DISABLE=1 tar -C "${ROOT}/hosts/daisy/apps/_shared" -czf "${shared_tar}" .
+shared_dir="${ROOT}/ops/proxmox/lxc-app-host/shared"
+if [[ -d "${shared_dir}" ]]; then
+  printf '[deploy] creating shared LXC app host artifact\n'
+  COPYFILE_DISABLE=1 tar -C "${shared_dir}" -czf "${shared_tar}" .
 else
   tar -C "${workdir}" -czf "${shared_tar}" --files-from /dev/null
 fi

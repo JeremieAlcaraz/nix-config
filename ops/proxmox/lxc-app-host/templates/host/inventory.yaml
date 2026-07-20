@@ -1,0 +1,100 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: HOST_NAME
+  lifecycle: active
+  environment: production
+  description: Dedicated LXC host for WORKLOAD_NAME
+  owner: jeremiealcaraz
+  tags:
+    - HYPERVISOR_NAME
+    - WORKLOAD_NAME
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: HYPERVISOR_NAME
+    platform: proxmox
+    ctid: CTID
+    template:
+      host: TEMPLATE_HOST
+      ctid: TEMPLATE_CTID
+      source_node: TEMPLATE_NODE
+    clone: full
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: CPU_CORES
+    memory_mb: MEMORY_MB
+    swap_mb: SWAP_MB
+    disk_gb: DISK_GB
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: HOST_NAME
+    tailscale_name: HOST_NAME
+    tailscale_dns: HOST_host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: WORKLOAD_NAME
+      source: services/WORKLOAD_NAME
+      runtime: process-compose
+      ports:
+        app: APP_PORT
+      data_paths:
+        - /var/lib/WORKLOAD_NAME
+
+  backup:
+    required: true
+    configured: false
+
+  secrets:
+    required: false
+    provider: none
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision HOST_NAME
+      provider: pve-ct-provider
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply HOST_NAME
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check HOST_NAME
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      sequence:
+        - provision
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

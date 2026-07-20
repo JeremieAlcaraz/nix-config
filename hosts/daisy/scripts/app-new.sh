@@ -31,7 +31,7 @@ fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
-TEMPLATE_DIR="${ROOT}/hosts/daisy/apps/_template"
+TEMPLATE_DIR="${ROOT}/ops/proxmox/lxc-app-host/templates/service"
 
 if [[ -e "${APP_DIR}" && "${FORCE}" != "--force" ]]; then
   echo "Refusing to overwrite existing app directory: ${APP_DIR}" >&2

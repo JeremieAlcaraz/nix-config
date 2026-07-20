@@ -31,6 +31,27 @@ inventory-validate *args='':
 inventory-validator-test:
 	python3 ./tests/inventory/test-validator.py
 
+lxc-host-scaffold host workload ctid hypervisor port mode='dry-run' service='template':
+	./ops/proxmox/lxc-app-host/scaffold.sh --host {{host}} --workload {{workload}} --ctid {{ctid}} --hypervisor {{hypervisor}} --port {{port}} --mode {{mode}} --service {{service}}
+
+lxc-host-migrate-daisy-app host app mode='dry-run':
+	./ops/proxmox/lxc-app-host/migrate-daisy-app.sh --host {{host}} --app {{app}} --mode {{mode}}
+
+lxc-host-layout-check host level='local':
+	if [ "{{level}}" = "full" ]; then ./ops/proxmox/lxc-app-host/check-layout.sh --host {{host}} --full; else ./ops/proxmox/lxc-app-host/check-layout.sh --host {{host}}; fi
+
+lxc-host-tooling-test:
+	./tests/inventory/test-lxc-host-tooling.sh
+
+host-provision host mode='dry-run':
+	./hosts/{{host}}/scripts/provision.sh {{mode}}
+
+host-apply host mode='dry-run':
+	./hosts/{{host}}/scripts/apply.sh {{mode}}
+
+host-check host:
+	./hosts/{{host}}/scripts/check.sh
+
 build-iso:
 	cd iso && ./build-iso.sh
 

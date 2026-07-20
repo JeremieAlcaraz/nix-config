@@ -65,11 +65,21 @@ L'UI Proxmox directe peut afficher un avertissement de certificat autosigné. Ne
 
 Voir `docs/daisy/app-ct-golden-path.md`.
 
-Créer un scaffold local :
+Planifier puis créer un scaffold host-centric local :
 
 ```bash
-just daisy-app-new <app> <port>
+just lxc-host-scaffold <host> <app> <ctid> daisy <port>
+just lxc-host-scaffold <host> <app> <ctid> daisy <port> apply
 ```
+
+Pour une déclaration Daisy existante, utiliser `service=empty`, puis planifier le move local :
+
+```bash
+just lxc-host-scaffold <host> <app> <ctid> daisy <port> apply empty
+just lxc-host-migrate-daisy-app <host> <app>
+```
+
+La commande historique `just daisy-app-new <app> <port>` reste disponible pendant la migration.
 
 Valider une déclaration :
 

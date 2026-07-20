@@ -31,28 +31,55 @@ These are starting points. Measure before increasing.
 
 ## Repository layout
 
-Each Daisy app should start under:
+The target layout is host-centric:
 
 ```text
-hosts/daisy/apps/<app>/
+hosts/<flower>/
+├── inventory.yaml
 ├── README.md
-├── process-compose.yml
-├── .env.template
-├── release.conf        # optional, for immutable image handoff when relevant
-└── check.sh            # app-specific non-destructive smoke check
+├── runbook.md
+├── scripts/
+└── services/
+    └── <app>/
+        ├── README.md
+        ├── process-compose.yml
+        ├── .env.template
+        ├── release.conf
+        └── check.sh
 ```
 
-The `_template` directory is a human-readable scaffold, not a live app.
+The canonical templates and local-only migration helpers live under `ops/proxmox/lxc-app-host/`.
+
+Existing declarations under `hosts/daisy/apps/<app>/` remain compatible while they are promoted host by host. `hosts/daisy/apps/_template/` points to the canonical service template and is not a live app.
 
 ## Command flow
 
-Create or review a local app scaffold:
+Plan a first-class host scaffold without writing files:
+
+```bash
+just lxc-host-scaffold <host> <app> <ctid> daisy <port>
+```
+
+Create the local scaffold explicitly:
+
+```bash
+just lxc-host-scaffold <host> <app> <ctid> daisy <port> apply
+```
+
+For an existing nested Daisy declaration, create an empty service target and then plan its move:
+
+```bash
+just lxc-host-scaffold <host> <app> <ctid> daisy <port> apply empty
+just lxc-host-migrate-daisy-app <host> <app>
+```
+
+All of these operations are local-only. They do not create a Proxmox CT or contact Tailscale.
+
+The legacy command remains available during migration:
 
 ```bash
 just daisy-app-new <app> <port>
 ```
-
-This only writes repository files. It does not create a Proxmox CT.
 
 Dry-run deploy planning for an app:
 

@@ -629,7 +629,9 @@ WARN LEGACY_INVENTORY
 WARN NESTED_INVENTORY
 ```
 
-Le mode strict les transforme en erreurs :
+Un host v1 peut temporairement référencer un parent, controller ou template qui possède déjà un dossier `hosts/<name>/` mais pas encore d'inventaire v1. Le mode normal émet `WARN UNMIGRATED_RELATION` afin de permettre une migration host par host. Le mode strict exige que toute la relation soit v1.
+
+Le mode strict transforme ces warnings en erreurs :
 
 ```bash
 just inventory-validate --strict
@@ -643,7 +645,7 @@ Le validateur est read-only et ne contacte ni Proxmox, ni Tailscale, ni Notion.
 just inventory-validator-test
 ```
 
-Les tests construisent un fleet fixture temporaire de six kinds, puis vérifient les collisions d'identité, controllers ou parents invalides, templates absents, chemins et targets manquants, pages Notion dupliquées, clés sensibles et modes legacy/strict.
+Les tests construisent un fleet fixture temporaire de six kinds, puis vérifient les collisions d'identité, controllers ou parents invalides, relations temporairement non migrées, templates absents, chemins et targets manquants, pages Notion dupliquées, clés sensibles et modes legacy/strict.
 
 Les fichiers `docs/inventory/examples/*.yaml` restent des exemples de forme. Ils ne subissent pas les checks d'existence cross-file et ne sont pas traités comme des hosts déployés.
 

@@ -76,8 +76,9 @@ binary="${src}/dist/kiwifs/kiwifs-linux-amd64"
 shared_tar="${workdir}/daisy-apps-shared.tgz"
 remote_shared_tar="/tmp/daisy-apps-shared-content-${CONTENT_SOURCE_TAG}.tgz"
 
-if [[ -d "${ROOT}/hosts/daisy/apps/_shared" ]]; then
-  COPYFILE_DISABLE=1 tar --no-xattrs -C "${ROOT}/hosts/daisy/apps/_shared" -czf "${shared_tar}" .
+shared_dir="${ROOT}/ops/proxmox/lxc-app-host/shared"
+if [[ -d "${shared_dir}" ]]; then
+  COPYFILE_DISABLE=1 tar --no-xattrs -C "${shared_dir}" -czf "${shared_tar}" .
 else
   tar -czf "${shared_tar}" --files-from /dev/null
 fi

@@ -128,8 +128,14 @@ def main() -> int:
         assert_result(run_validator(folder_mismatch), 1, "FOLDER_NAME_MISMATCH")
 
         missing_parent = scenario(valid, "missing-parent")
-        (missing_parent / "hosts/daisy/inventory.yaml").unlink()
+        shutil.rmtree(missing_parent / "hosts/daisy")
         assert_result(run_validator(missing_parent), 1, "PARENT_NOT_FOUND")
+
+        staged_relations = scenario(valid, "staged-relations")
+        for host in ("daisy", "seedling", "marigold"):
+            (staged_relations / f"hosts/{host}/inventory.yaml").unlink()
+        assert_result(run_validator(staged_relations), 0, "WARN UNMIGRATED_RELATION")
+        assert_result(run_validator(staged_relations, strict=True), 1, "FAIL UNMIGRATED_RELATION")
 
         missing_controller = scenario(valid, "missing-controller")
         path = missing_controller / "hosts/anemone/inventory.yaml"
@@ -188,7 +194,7 @@ def main() -> int:
         assert_result(run_validator(nested), 0, "WARN NESTED_INVENTORY")
         assert_result(run_validator(nested, strict=True), 1, "FAIL NESTED_INVENTORY")
 
-    print("inventory validator tests: valid fleet and 13 invalid/compatibility scenarios passed")
+    print("inventory validator tests: valid fleet and 14 invalid/compatibility scenarios passed")
     return 0
 
 

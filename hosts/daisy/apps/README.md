@@ -1,6 +1,8 @@
 # Daisy apps
 
-This directory contains repository declarations for applications intended to run on `daisy` in dedicated lightweight LXC CTs.
+This directory contains the legacy nested declarations for applications currently running on `daisy` in dedicated lightweight LXC CTs.
+
+New hosts use `hosts/<flower>/services/<app>/`. The canonical scaffold and shared helpers live under `ops/proxmox/lxc-app-host/`; the commands below remain compatible until the staged migrations are complete.
 
 ## Policy
 
@@ -59,4 +61,4 @@ just daisy-service-add <service> <ct-host> <port> apply
 
 ## Template
 
-See `_template/` for the expected app declaration shape.
+`_template/` is a compatibility path pointing to the canonical service template under `ops/proxmox/lxc-app-host/templates/service/`.
