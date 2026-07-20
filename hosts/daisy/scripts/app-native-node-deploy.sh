@@ -5,8 +5,8 @@ usage() {
   cat <<'EOF'
 Usage: app-native-node-deploy.sh <app> <ct-host> [dry-run|apply]
 
-Deploy a Daisy native Node app from the source ref declared in
-hosts/daisy/apps/<app>/release.conf.
+Deploy a Daisy native Node app from the source ref declared in the owning
+hosts/<ct-host>/services/<app>/release.conf (legacy Daisy paths remain supported).
 
 The helper is intentionally infra-owned:
 - source repo/ref, runtime path, install/build commands, and persistent links are declared in release.conf;
@@ -35,7 +35,7 @@ case "${MODE}" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
+APP_DIR="$("${ROOT}/hosts/daisy/scripts/resolve-app-dir.sh" "${APP}" "${CT_HOST}")"
 RELEASE_CONF="${APP_DIR}/release.conf"
 REMOTE_BASE="/opt/daisy-apps/${APP}"
 

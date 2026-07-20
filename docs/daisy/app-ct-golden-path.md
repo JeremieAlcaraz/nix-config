@@ -95,7 +95,7 @@ just daisy-app-apply <app> <ct-host> apply
 
 The apply helper syncs repository declaration files only. It preserves remote `.env`, common persistent data directories such as `appdata/` and `data/`, and restic backup env/exclude files.
 
-For native Node apps, `hosts/daisy/apps/<app>/release.conf` can also declare `NATIVE_NODE_RETIRED_SERVICE_UNITS` when a migration intentionally removes old no-op proxy or placeholder units. Use only basename `*.service` values, for example `old-app-proxy.service`, and never list a retired unit in `NATIVE_NODE_SERVICE_UNITS`; the native deploy helper rejects paths, non-service names, and active/retired overlap before it stops, disables, and removes matching unit files from the CT.
+For native Node apps, `hosts/<ct-host>/services/<app>/release.conf` can also declare `NATIVE_NODE_RETIRED_SERVICE_UNITS` when a migration intentionally removes old no-op proxy or placeholder units. Use only basename `*.service` values, for example `old-app-proxy.service`, and never list a retired unit in `NATIVE_NODE_SERVICE_UNITS`; the native deploy helper rejects paths, non-service names, and active/retired overlap before it stops, disables, and removes matching unit files from the CT.
 
 Check a local app declaration:
 
@@ -127,7 +127,7 @@ For each former `poppy` app:
 
 1. Decide whether the service should be restored, retired, or postponed.
 2. Create a dedicated CT and record its hostname.
-3. Add a repo app scaffold under `hosts/daisy/apps/<app>/`.
+3. Add the workload under `hosts/<flower>/services/<app>/` using the first-class host scaffold.
 4. Restore data to the CT or rebuild from image/source.
 5. Run app-local smoke checks on the CT.
 6. Configure backup/restore for the CT/app.

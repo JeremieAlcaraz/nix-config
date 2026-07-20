@@ -58,6 +58,9 @@ secret-atomic-write-test:
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 
+daisy-simple-hosts-test:
+	./tests/inventory/test-daisy-simple-host-promotion.sh
+
 host-provision host mode='dry-run':
 	./hosts/{{host}}/scripts/provision.sh {{mode}}
 

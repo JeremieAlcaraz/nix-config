@@ -87,7 +87,8 @@ Les commandes de mutation sont en dry-run par défaut quand c'est pertinent. Ell
 ## Source de vérité
 
 - Inventaire global : `config.nix`
-- Inventaire local : `hosts/daisy/inventory.yaml`
+- Inventaire hyperviseur local : `hosts/daisy/inventory.yaml`
+- Inventaires des CT promus : `hosts/<flower>/inventory.yaml` avec workloads sous `hosts/<flower>/services/`
 - Runbook : `hosts/daisy/runbook.md`
 - Exceptions runtime containerisées : `docs/daisy/containerized-runtime-exceptions.md`
 - Golden path apps : `docs/daisy/app-ct-golden-path.md`

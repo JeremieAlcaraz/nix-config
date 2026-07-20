@@ -5,8 +5,9 @@ usage() {
   cat <<'EOF'
 Usage: content-native-kiwifs-deploy.sh <ct-host> [dry-run|apply]
 
-Build the pinned linux/amd64 KiwiFS binary declared in hosts/daisy/apps/content/release.conf,
-verify its SHA-256, sync the Content app declaration, and install/restart it on the target CT.
+Build the pinned linux/amd64 KiwiFS binary declared in the owning
+hosts/<ct-host>/services/content/release.conf, verify its SHA-256, sync the declaration,
+and install/restart it on the target CT.
 EOF
 }
 
@@ -24,7 +25,7 @@ if [[ "${MODE}" != "dry-run" && "${MODE}" != "apply" ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
+APP_DIR="$("${ROOT}/hosts/daisy/scripts/resolve-app-dir.sh" "${APP}" "${CT_HOST}")"
 RELEASE_CONF="${APP_DIR}/release.conf"
 [[ -f "${RELEASE_CONF}" ]] || { echo "Missing ${RELEASE_CONF}" >&2; exit 1; }
 # shellcheck disable=SC1090

@@ -1,0 +1,106 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: primrose
+  lifecycle: active
+  environment: production
+  description: Native Google Calendar automation worker
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - cal-worker
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    platform: proxmox
+    ctid: 131
+    template:
+      host: seedling
+      ctid: 106
+      source_node: crocus
+    clone: full
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 1
+    memory_mb: 512
+    swap_mb: 512
+    disk_gb: 8
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: primrose
+    tailscale_name: primrose
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: cal-worker
+      source: services/cal-worker
+      runtime: native-systemd
+      ports: {}
+      data_paths:
+        - /var/lib/cal-worker
+
+  backup:
+    required: true
+    configured: false
+    strategy: none
+
+  secrets:
+    required: true
+    provider: runtime-env
+    manifest: services/cal-worker/secrets/README.md
+
+  notion:
+    database: Machines
+    page_id: 3a245368-aa31-8159-9fc2-c0db21e8096c
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision primrose
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply primrose
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check primrose
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      restore_documentation: services/cal-worker/backup/README.md
+      sequence:
+        - provision
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

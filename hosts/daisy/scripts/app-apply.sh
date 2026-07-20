@@ -26,7 +26,7 @@ if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-APP_DIR="${ROOT}/hosts/daisy/apps/${APP}"
+APP_DIR="$("${ROOT}/hosts/daisy/scripts/resolve-app-dir.sh" "${APP}" "${CT_HOST}")"
 REMOTE_DIR="/opt/daisy-apps/${APP}"
 
 [[ -d "${APP_DIR}" ]] || { echo "Missing app directory: ${APP_DIR}" >&2; exit 1; }

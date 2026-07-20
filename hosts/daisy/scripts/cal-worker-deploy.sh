@@ -16,7 +16,7 @@ MODE="${2:-dry-run}"
 [[ "${MODE}" == "dry-run" || "${MODE}" == "apply" ]] || { usage >&2; exit 2; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-APP_DIR="${ROOT}/hosts/daisy/apps/cal-worker"
+APP_DIR="$("${ROOT}/hosts/daisy/scripts/resolve-app-dir.sh" "cal-worker" "${CT_HOST}")"
 # shellcheck disable=SC1091
 source "${APP_DIR}/release.conf"
 

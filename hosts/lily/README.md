@@ -1,0 +1,22 @@
+# Lily
+
+`lily` is the dedicated Daisy LXC host for `documents`.
+
+## Identity
+
+- Hypervisor: `daisy`
+- CTID: `129`
+- Runtime: Debian 12 LXC
+- Workload declaration: `services/documents/`
+- Tailscale service: `svc:documents` → `lily:3013`
+- Runtime data: `/opt/daisy-apps/documents/generated`
+
+## Safe commands
+
+```bash
+just host-provision lily       # dry-run placeholder
+just host-apply lily           # dry-run by default
+just host-check lily           # read-only remote check
+```
+
+The repository promotion does not change CT placement, runtime paths, services, data, Tailscale or Notion. See [`runbook.md`](./runbook.md).

@@ -108,7 +108,7 @@ just daisy-native-node-deploy <app> <ct-host>
 just daisy-native-node-deploy <app> <ct-host> apply
 ```
 
-Le helper lit `hosts/daisy/apps/<app>/release.conf`, clone le repo source au commit exact, préserve `.env` et les chemins persistants du CT, installe les dépendances, build, applique les units systemd, redémarre et exécute `check.sh`. Il couvre notamment `documents/lily`, `inspiration/zinnia` et `imagia/dahlia`.
+Le helper résout `hosts/<ct-host>/services/<app>/release.conf` avec fallback legacy, clone le repo source au commit exact, préserve `.env` et les chemins persistants du CT, installe les dépendances, build, applique les units systemd, redémarre et exécute `check.sh`. Il couvre notamment `documents/lily`, `inspiration/zinnia` et `imagia/dahlia`.
 
 Préparer une publication Tailscale en dry-run :
 
@@ -443,7 +443,7 @@ Validation #573 : le snapshot `de98383e` a sauvegardé un canari non sensible de
 - Buildah : disponible pour futurs workflows image en mode natif/chroot si nécessaire
 - Smoke validé : Gitea Actions run `4489`, job `smoke`, runner `daisy-large-runner`
 
-Important : ne pas relancer `act_runner` containerisé via Podman/Docker dans ce CT. Le test initial a reproduit le symptôme dangereux `crun` D-state / RCU stall côté `daisy`. Utiliser uniquement le service natif versionné sous `hosts/daisy/runners/gitea-large-runner/`.
+Important : ne pas relancer `act_runner` containerisé via Podman/Docker dans ce CT. Le test initial a reproduit le symptôme dangereux `crun` D-state / RCU stall côté `daisy`. Utiliser uniquement le service natif versionné sous `hosts/tulip/services/gitea-large-runner/`.
 
 Validation :
 

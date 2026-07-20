@@ -47,19 +47,19 @@ just daisy-service-add <service> <ct-host> <port> apply
 | App | CT | Public service | Status |
 | --- | --- | --- | --- |
 | Garage | `lotus` | `svc:s3` / `https://host.tailnet.example/` | running |
-| Memos | `violet` | `svc:memos` / `https://host.tailnet.example/` | running |
-| Inspiration | `zinnia` | `svc:inspiration` / `https://host.tailnet.example/` | running |
-| Imagia | `dahlia` | `svc:imagia` / `https://host.tailnet.example/` | running |
-| Brand | `peony` | `svc:brand` / `https://host.tailnet.example/` | running |
+| Memos | `violet` | `svc:memos` / `https://host.tailnet.example/` | promoted to `hosts/violet/` |
+| Inspiration | `zinnia` | `svc:inspiration` / `https://host.tailnet.example/` | promoted to `hosts/zinnia/` |
+| Imagia | `dahlia` | `svc:imagia` / `https://host.tailnet.example/` | promoted to `hosts/dahlia/` |
+| Brand | `peony` | `svc:brand` / `https://host.tailnet.example/` | promoted to `hosts/peony/` |
 | Dashboard | `freesia` | `svc:dashboard` / `https://host.tailnet.example/` | running |
 | Twenty | `gardenia` | `svc:twenty` / `https://host.tailnet.example/` | running |
-| OSS Observatory | `cosmos` | `svc:oss` / `https://host.tailnet.example/` | running |
-| Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | running |
-| Documents | `lily` | `svc:documents` / `https://host.tailnet.example/` | running |
-| cal-worker | `primrose` | none — outbound Calendar worker | running |
+| OSS Observatory | `cosmos` | `svc:oss` / `https://host.tailnet.example/` | promoted to `hosts/cosmos/` |
+| Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | promoted to `hosts/azalea/` |
+| Documents | `lily` | `svc:documents` / `https://host.tailnet.example/` | promoted to `hosts/lily/` |
+| cal-worker | `primrose` | none — outbound Calendar worker | promoted to `hosts/primrose/` |
 | MimiFit | `anemone` | none — private PocketBase host not deployed yet | promoted to `hosts/anemone/` |
 
-Anemone is the first host-centric migration pilot. Its canonical machine and workload declarations now live under `hosts/anemone/`; this legacy Daisy apps index keeps only the operational overview during the staged fleet migration.
+Anemone was the first host-centric migration pilot. The simple Daisy CT wave is now canonical under `hosts/violet/`, `hosts/zinnia/`, `hosts/dahlia/`, `hosts/peony/`, `hosts/cosmos/`, `hosts/azalea/`, `hosts/lily/`, `hosts/primrose/`, and `hosts/tulip/`. This legacy Daisy index keeps only the operational overview until the remaining stateful exceptions are promoted.
 
 ## Template
 

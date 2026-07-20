@@ -1,0 +1,109 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: zinnia
+  lifecycle: active
+  environment: production
+  description: Visual inspiration and moodboard service
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - inspiration
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    platform: proxmox
+    ctid: 122
+    template:
+      host: seedling
+      ctid: 106
+      source_node: crocus
+    clone: full
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 1
+    memory_mb: 1024
+    swap_mb: 512
+    disk_gb: 16
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: zinnia
+    tailscale_name: zinnia
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: inspiration
+      source: services/inspiration
+      runtime: native-systemd
+      ports:
+        web: 3005
+      data_paths:
+        - /opt/daisy-apps/inspiration
+
+  backup:
+    required: true
+    configured: true
+    strategy: restic
+    restore_runbook: services/inspiration/backup/README.md
+
+  secrets:
+    required: true
+    provider: runtime-env
+    manifest: services/inspiration/secrets/README.md
+
+  notion:
+    database: Machines
+    page_id: 39845368-aa31-818b-936d-f18e76934e8a
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision zinnia
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply zinnia
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check zinnia
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: true
+      restore_documentation: services/inspiration/backup/README.md
+      sequence:
+        - provision
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

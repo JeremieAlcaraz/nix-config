@@ -1,0 +1,28 @@
+[Unit]
+Description=Daisy native high-capacity Gitea Actions runner (large-runner)
+Documentation=https://docs.gitea.com/usage/actions/act-runner
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+ConditionPathExists=/root/runners/gitea-large-runner/runner.env
+
+[Service]
+Type=simple
+WorkingDirectory=/root/runners/gitea-large-runner
+Environment=HOME=/root
+EnvironmentFile=/root/runners/gitea-large-runner/runner.env
+
+ExecStartPre=/usr/bin/mkdir -p /root/runners/gitea-large-runner/work
+ExecStartPre=/root/runners/gitea-large-runner/check-memory-available.sh
+ExecStartPre=/usr/bin/test -x /usr/local/bin/act_runner
+ExecStartPre=/usr/bin/test -s /root/runners/gitea-large-runner/runner.env
+ExecStartPre=/usr/bin/grep -q '^GITEA_RUNNER_REGISTRATION_[T]OKEN=' /root/runners/gitea-large-runner/runner.env
+ExecStartPre=/bin/sh -c '! grep -q CHANGE_ME /root/runners/gitea-large-runner/runner.env'
+ExecStartPre=/bin/sh -c 'test -s /root/runners/gitea-large-runner/data/.runner || /usr/local/bin/act_runner --config /root/runners/gitea-large-runner/config.yaml register --no-interactive --instance "$GITEA_INSTANCE_URL" --token "$GITEA_RUNNER_REGISTRATION_TOKEN" --name "$GITEA_RUNNER_NAME" --labels "$GITEA_RUNNER_LABELS"'
+ExecStart=/usr/local/bin/act_runner --config /root/runners/gitea-large-runner/config.yaml daemon
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=5min
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=multi-user.target
