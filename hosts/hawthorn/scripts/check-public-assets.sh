@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PUBLIC_HOST="${ASSETS_PUBLIC_HOST:-assets.jeremiealcaraz.com}"
+PUBLIC_ORIGIN="${ASSETS_PUBLIC_ORIGIN:-https://jeremiealcaraz.com/media}"
 ASSET_PATH="${ASSETS_SMOKE_PATH:-/blog/productivite-douce/cover.webp}"
-PUBLIC_URL="https://${PUBLIC_HOST}${ASSET_PATH}"
+PUBLIC_URL="${PUBLIC_ORIGIN%/}${ASSET_PATH}"
+PUBLIC_HOST="${PUBLIC_ORIGIN#https://}"
+PUBLIC_HOST="${PUBLIC_HOST%%/*}"
 DOH_URL="https://cloudflare-dns.com/dns-query?name=${PUBLIC_HOST}&type=A"
 
 for command in curl jq; do

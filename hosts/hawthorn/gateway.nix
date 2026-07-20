@@ -30,6 +30,26 @@ let
 
   # Routage public final : Core owns /api/* and Stripe webhook; Astro owns UI/BFF.
   appRouting = ''
+    # Public editorial media. handle_path strips /media before forwarding the
+    # canonical Garage object key (for example /media/blog/... -> /blog/...).
+    handle_path /media/* {
+      @unsupportedMethod not method GET HEAD
+      respond @unsupportedMethod "Method Not Allowed" 405
+
+      reverse_proxy http://lotus:3902 {
+        header_up Host host.tailnet.example
+        header_down Access-Control-Allow-Origin "*"
+        header_down Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+
+        @missing status 404
+        handle_response @missing {
+          header Cache-Control "no-store"
+          header Content-Type "text/plain; charset=utf-8"
+          respond "Not Found" 404
+        }
+      }
+    }
+
     # Gateway health check
     handle /health {
       respond "OK" 200
@@ -92,27 +112,6 @@ let
     }
   '';
 
-  # Public editorial assets are stored in the Garage j12z-assets bucket. Garage
-  # website routing is hostname-based, so preserve the compatibility hostname
-  # while proxying directly to the Lotus website endpoint over Tailscale.
-  editorialAssetsRouting = ''
-    @unsupportedMethod not method GET HEAD
-    respond @unsupportedMethod "Method Not Allowed" 405
-
-    reverse_proxy http://lotus:3902 {
-      header_up Host host.tailnet.example
-      header_down Access-Control-Allow-Origin "*"
-      header_down Cache-Control "public, max-age=300, stale-while-revalidate=86400"
-
-      @missing status 404
-      handle_response @missing {
-        header Cache-Control "no-store"
-        header Content-Type "text/plain; charset=utf-8"
-        respond "Not Found" 404
-      }
-    }
-  '';
-
   # Routage simplifié pour accès direct via Tailscale (pas de restriction IP)
   # Si on accède via le hostname Tailscale, on est déjà authentifié
   tailscaleDirectRouting = appRouting;
@@ -150,25 +149,6 @@ in
 
         # Routage public vers site principal
         ${appRouting}
-      '';
-    };
-
-    # Origine publique des médias éditoriaux J12Z. Cloudflare termine TLS puis
-    # transmet en HTTP à Hawthorn; Lotus reste inaccessible directement depuis Internet.
-    virtualHosts."http://assets.jeremiealcaraz.com" = {
-      extraConfig = ''
-        encode gzip zstd
-
-        header {
-          X-Content-Type-Options "nosniff"
-          Referrer-Policy "strict-origin-when-cross-origin"
-          Permissions-Policy "geolocation=(), microphone=(), camera=()"
-          -Server
-        }
-
-        ${mkLogConfig "/var/log/caddy/assets.jeremiealcaraz.com.log"}
-
-        ${editorialAssetsRouting}
       '';
     };
 

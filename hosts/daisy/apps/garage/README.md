@@ -124,10 +124,10 @@ These aliases remain because Garage website access is hostname-based and some ge
 The `.ts.net` website aliases are tailnet compatibility endpoints, not public Internet origins: public DNS resolvers do not publish their MagicDNS records. J12Z editorial assets are exposed publicly through Hawthorn at:
 
 ```text
-https://assets.jeremiealcaraz.com/<object-key>
+https://jeremiealcaraz.com/media/<object-key>
 ```
 
-Hawthorn proxies to `lotus:3902` while preserving `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. See `hosts/hawthorn/README.md` and infra issue #601.
+Hawthorn strips the `/media` prefix, proxies to `lotus:3902`, and preserves `Host: host.tailnet.example`, which keeps Garage's hostname-based bucket selection intact. See `hosts/hawthorn/README.md` and infra issue #601.
 
 Smoke expectations:
 
@@ -135,7 +135,7 @@ Smoke expectations:
 https://host.tailnet.example/ -> HTTP 403 inside the tailnet
 https://host.tailnet.example/blog/love-coins/cover.webp -> HTTP 200 inside the tailnet
 https://host.tailnet.example/_thumbs/demo-assets/assets/cat-banner.png.webp -> HTTP 200 inside the tailnet
-https://assets.jeremiealcaraz.com/blog/love-coins/cover.webp -> HTTP 200 from the public Internet
+https://jeremiealcaraz.com/media/blog/love-coins/cover.webp -> HTTP 200 from the public Internet
 ```
 
 HTTP 403 on the unauthenticated S3 root proves API reachability. Public editorial delivery must be validated separately through the Hawthorn hostname.
