@@ -22,6 +22,9 @@ Documents Generator is restored from former `poppy` onto a dedicated lightweight
 
 - Generated artifacts: `/opt/daisy-apps/documents/generated`
 - Native env: `GENERATED_ARTIFACTS_DIR=/opt/daisy-apps/documents/generated`
+- Persistent contract: each generated artifact directory contains `document.pdf`, `metadata.json`, and optionally `cover.png`.
+- The `/generated` UI and `/api/generated` endpoint read this directory; generated PDFs and metadata must therefore survive redeploys and host reconstruction.
+- An empty directory is valid before the first document is generated. In that state, Restic creates a successful `0 B` snapshot; this means "no artifacts yet", not a missed backup.
 - `GEMINI_API_KEY` is intentionally blank in the restored production env.
 
 ## Backups
@@ -33,7 +36,8 @@ Documents Generator is restored from former `poppy` onto a dedicated lightweight
 - Repo: `rclone:gdrive_capsule:documents`
 - Snapshot host: `lily`
 - Tags: `documents`, `daisy`
-- Verified snapshot: `e0982cbb`
+- Verified snapshot: `de98383e`
+- Contract canary: issue #573 backed up and restored a non-sensitive file with a matching SHA-256, then removed both source and temporary restore.
 
 ## Checks
 
@@ -46,4 +50,4 @@ curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https:
 curl -s -o /dev/null -w 'health=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/api/health
 ```
 
-Expected result: HTTP `200`, TLS `verify=0`.
+Expected result: HTTP `200`, TLS `verify=0`. The app check also verifies that the configured persistent directory matches the API artifact count. It emits a warning, not a failure, when both are empty.

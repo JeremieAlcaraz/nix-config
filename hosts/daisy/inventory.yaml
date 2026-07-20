@@ -382,6 +382,7 @@ apps:
       web: 3013
       app_local: 3006
     data_path: "/opt/daisy-apps/documents/generated"
+    data_contract: "persistent generated PDFs, metadata.json, and optional cover.png; empty before first generation is valid"
     restic_repo: "rclone:gdrive_capsule:documents"
     backup:
       enabled: true
@@ -389,7 +390,9 @@ apps:
       schedule_utc: "04:00 + RandomizedDelaySec=5m"
       source: "/opt/daisy-apps/documents/generated"
       snapshot_host: "lily"
-      latest_verified_snapshot: "e0982cbb"
+      latest_verified_snapshot: "de98383e"
+      validation: "#573 non-sensitive canary restored with matching SHA-256; source and temporary restore removed"
+      empty_snapshot_policy: "0 B is expected only when /api/generated and metadata count are both zero"
       excludes_env_files: true
     tailscale_cutover: "svc:documents -> lily CT applied"
   cal_worker:

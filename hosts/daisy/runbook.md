@@ -401,6 +401,7 @@ Documents Generator est restauré depuis `poppy` dans un CT dédié.
 - Tailscale node : `lily`
 - Service public : `svc:documents` / `https://host.tailnet.example/`
 - Data : `/opt/daisy-apps/documents/generated`
+- Contrat persistant : un dossier par artefact avec `document.pdf`, `metadata.json` et éventuellement `cover.png`
 - Restic repo : `rclone:gdrive_capsule:documents`
 - Runtime : Node.js natif sous systemd
 - Source : `documents-generator` commit `335a4d6c2bc9c3ce0a62523ac8825d6d0402eb28`
@@ -419,7 +420,11 @@ curl -s -o /dev/null -w 'root=%{http_code} verify=%{ssl_verify_result}\n' https:
 curl -s -o /dev/null -w 'health=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/api/health
 ```
 
-Résultat attendu : `root=200 verify=0`, `health=200 verify=0`.
+Résultat attendu : `root=200 verify=0`, `health=200 verify=0`. Le check compare également le nombre d'artefacts retourné par `/api/generated` avec les fichiers `metadata.json` persistés.
+
+Un snapshot Documents de `0 B` est valide uniquement lorsque `/api/generated` retourne zéro artefact et que le répertoire persistant ne contient aucun `metadata.json`. Cela signifie qu'aucun document n'a encore été généré, pas que le timer a manqué son exécution.
+
+Validation #573 : le snapshot `de98383e` a sauvegardé un canari non sensible depuis le chemin canonique, puis l'a restauré vers `/tmp` avec un SHA-256 identique. Le canari source et la restauration temporaire ont été supprimés sans arrêter Documents.
 
 ## Gitea large runner
 
@@ -504,6 +509,8 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 | OSS Observatory | `cosmos` | `oss-restic-backup.timer` | `03:40` + jitter | `/opt/daisy-apps/oss/data` | `rclone:gdrive_capsule:oss` | `cosmos` |
 | Content | `azalea` | `content-restic-backup.timer` | `03:50` + jitter | `/opt/daisy-apps/content/backup-source` | `rclone:gdrive_capsule:content` | `azalea` |
 | Documents | `lily` | `documents-restic-backup.timer` | `04:00` + jitter | `/opt/daisy-apps/documents/generated` | `rclone:gdrive_capsule:documents` | `lily` |
+
+Pour Documents, un backup vide est cohérent tant qu'aucun artefact n'existe. Vérifier conjointement `just daisy-app-check documents lily` et la taille du dernier snapshot avant de conclure à un échec.
 
 Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
 

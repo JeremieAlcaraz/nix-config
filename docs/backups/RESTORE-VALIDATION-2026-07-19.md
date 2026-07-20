@@ -52,7 +52,7 @@ Each independent repository was opened from its off-site rclone remote. A file f
 | Twenty | `577f6808` | transaction-safe PostgreSQL schema dump | 120 s |
 | OSS | `d96dd7bb` | persisted status log | 38 s |
 | Content | `6adf9e42` | KiwiFS state configuration | 13 s |
-| Documents | `997e7703` | empty `generated/` directory tree | 17 s |
+| Documents | `de98383e` | non-sensitive canary restored with matching SHA-256 | backup 49 s; restore verified |
 
 ### Database integrity from Restic
 
@@ -64,7 +64,7 @@ Restored SQLite/PocketBase files were checked with `PRAGMA integrity_check`:
 - OSS `auxiliary.db`: `ok`
 - OSS `data.db`: `ok`
 
-Finding: the latest Documents snapshot is valid but contains 0 B of file data. Follow-up: #573.
+Documents persistence contract resolved in #573: generated PDFs, metadata and optional covers are durable data under `/opt/daisy-apps/documents/generated`. The production API and directory both contained zero artifacts, so the daily `0 B` snapshots were valid empty-state backups rather than missed executions. A non-sensitive canary was then backed up in snapshot `de98383e`, restored to `/tmp` with SHA-256 `845ce48fa06e9305f565cd5052dfc4b4a5bfc817d0bbe43a31fe9ec64a27219c`, and removed from both source and restore paths.
 
 These checks prove repository accessibility and selected-file integrity. They do not prove that every application can start and serve correct data from its restored state; that acceptance gap is tracked by #576.
 
@@ -176,7 +176,6 @@ Result: independent 1Password recovery validated. The owner subsequently confirm
 ## Follow-ups
 
 - #572 — fix Gitea local retention and notification ordering.
-- #573 — decide whether Documents' empty generated-data backup is expected.
 - #576 — validate application-level recovery for stateful Daisy services.
 - #577 — boot isolated Gitea and Whitelily services from restored data.
 - #578 — validate installation onto a blank machine from `infra`.
