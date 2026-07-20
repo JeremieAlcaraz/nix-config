@@ -221,6 +221,9 @@
             "properties": {
               "lifecycle": {
                 "const": "template"
+              },
+              "environment": {
+                "const": "none"
               }
             }
           },
@@ -354,7 +357,7 @@
     "relativePath": {
       "type": "string",
       "minLength": 1,
-      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+      "pattern": "^(?!/)(?!\\.\\.($|/))(?!.*\\/\\.\\.($|/))[A-Za-z0-9._/-]+$"
     },
     "pathReference": {
       "oneOf": [
@@ -363,7 +366,7 @@
         },
         {
           "type": "string",
-          "pattern": "^repo://(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+          "pattern": "^repo://(?!\\.\\.($|/))(?!.*\\/\\.\\.($|/))[A-Za-z0-9._/-]+$"
         }
       ]
     },
@@ -469,7 +472,37 @@
           "$ref": "#/$defs/management"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "access": {
+                "properties": {
+                  "ssh": {
+                    "const": "tailscale-only"
+                  }
+                },
+                "required": [
+                  "ssh"
+                ]
+              }
+            },
+            "required": [
+              "access"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identity": {
+                "required": [
+                  "tailscale_name"
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     "placement": {
       "type": "object",
@@ -699,7 +732,81 @@
           "additionalProperties": false
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "mode": {
+                    "const": "nixos-flake"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "family": {
+                "const": "linux"
+              },
+              "distribution": {
+                "const": "nixos"
+              },
+              "configuration": {
+                "properties": {
+                  "flake_attribute": {
+                    "pattern": "^nixosConfigurations\\.[a-z][a-z0-9-]*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "configuration": {
+                "properties": {
+                  "mode": {
+                    "const": "nix-darwin-flake"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              }
+            },
+            "required": [
+              "configuration"
+            ]
+          },
+          "then": {
+            "properties": {
+              "family": {
+                "const": "darwin"
+              },
+              "distribution": {
+                "const": "macos"
+              },
+              "configuration": {
+                "properties": {
+                  "flake_attribute": {
+                    "pattern": "^darwinConfigurations\\.[a-z][a-z0-9-]*$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "identity": {
       "type": "object",

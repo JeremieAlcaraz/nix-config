@@ -120,7 +120,7 @@ personal
 none
 ```
 
-`environment` décrit l'usage. Les deux dimensions restent séparées : Anemone est `active` + `production`, Seedling est `template` + `none`, et Poppy est `retired` + `none`.
+`environment` décrit l'usage. Les deux dimensions restent séparées : Anemone est `active` + `production`, Seedling est `template` + `none`, et Poppy est `retired` + `none`. Le schéma impose `environment: none` lorsque `kind: template`.
 
 ## Spec
 
@@ -256,7 +256,7 @@ image
 external
 ```
 
-Les modes Nix exigent `source` et `flake_attribute`. Le mode `scripts` exige un chemin source. `image` et `external` restent volontairement minimaux.
+Les modes Nix exigent `source` et `flake_attribute`. `nixos-flake` impose `family: linux`, `distribution: nixos` et un attribut `nixosConfigurations.*`. `nix-darwin-flake` impose `family: darwin`, `distribution: macos` et un attribut `darwinConfigurations.*`. Le mode `scripts` exige un chemin source. `image` et `external` restent volontairement minimaux.
 
 Exemple Debian géré par scripts :
 
@@ -300,7 +300,7 @@ disabled
 manual
 ```
 
-Ce champ exprime la frontière d'administration attendue. Il ne contient aucune clé ou credential.
+Ce champ exprime la frontière d'administration attendue. Il ne contient aucune clé ou credential. Lorsque `ssh: tailscale-only`, `identity.tailscale_name` est obligatoire afin que le host puisse être réconcilié.
 
 ## Workloads
 
@@ -413,7 +413,7 @@ manifest: repo://secrets/anemone/anemone.yaml
 entrypoint: repo://scripts/rebuild-all.sh
 ```
 
-Le préfixe `repo://` évite les chemins `../../` ambigus. Les chemins absolus et traversées `..` sont refusés.
+Le préfixe `repo://` évite les chemins `../../` ambigus. Les chemins absolus et toutes les traversées `..`, y compris `repo://../...`, sont refusés.
 
 ## Notion Machines
 
