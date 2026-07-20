@@ -1,0 +1,71 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-qemu
+
+metadata:
+  name: magnolia
+  lifecycle: production
+  description: NixOS build server and binary cache
+  owner: jeremiealcaraz
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: muscari
+    provider: nixos-rebuild
+    vmid: 100
+    clone: none
+    storage: local-lvm
+
+  resources:
+    architecture: amd64
+    cores: 4
+    memory_mb: 4096
+    disk_gb: 232
+    storage: local-lvm
+
+  identity:
+    hostname: magnolia
+    tailscale_name: magnolia
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+
+  workloads:
+    - name: nix-cache
+      source: configuration.nix
+      runtime: nixos
+      ports:
+        http: 5000
+
+  backup:
+    required: false
+    configured: false
+    strategy: declarative-rebuild
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://secrets/magnolia/magnolia.yaml
+
+  management:
+    controller: magnolia
+    apply:
+      entrypoint: repo://scripts/rebuild-all.sh
+      command: just rebuild-all
+      supports_dry_run: false
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just magnolia-check
+      read_only: true
+    reconstruction:
+      runbook: README.md
+      restore_required: false
+      sequence:
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

@@ -1,0 +1,54 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-node
+
+metadata:
+  name: daisy
+  lifecycle: production
+  description: Preferred Proxmox application node
+  owner: jeremiealcaraz
+
+spec:
+  placement:
+    cluster: homelab
+    provider: proxmox-ve
+    location: home
+
+  resources:
+    architecture: amd64
+    cores: 16
+    memory_mb: 32768
+    disk_gb: 1024
+    storage: local-zfs
+
+  identity:
+    hostname: daisy
+    tailscale_name: daisy
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+
+  backup:
+    required: false
+    configured: false
+    strategy: declarative-rebuild
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://secrets/daisy/daisy.yaml
+
+  management:
+    controller: marigold
+    check:
+      entrypoint: scripts/check-host.sh
+      command: just daisy-check
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      sequence:
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

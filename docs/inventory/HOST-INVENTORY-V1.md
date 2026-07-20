@@ -1,0 +1,573 @@
+# Host inventory contract v1
+
+Schema canonique : [`schemas/host-inventory/v1.schema.json`](../../schemas/host-inventory/v1.schema.json)
+
+Exemples : [`docs/inventory/examples/`](./examples/)
+
+## Objectif
+
+Chaque machine long-lived gérée par le dépôt doit devenir un host first-class :
+
+```text
+hosts/<name>/
+├── inventory.yaml
+├── README.md
+├── runbook.md
+├── scripts/
+└── services/
+```
+
+`inventory.yaml` décrit l'identité stable, le placement, les ressources désirées, les workloads et les entrypoints de gestion. Il ne remplace ni la configuration NixOS, ni les scripts, ni les runbooks : il les relie dans un contrat commun et validable.
+
+Le contrat v1 est identifié par :
+
+```yaml
+api_version: infra.jeremiealcaraz.com/v1
+```
+
+## Choix techniques
+
+Les inventaires restent en YAML pour être lisibles et faciles à maintenir. Leur structure est définie en JSON Schema Draft 2020-12.
+
+Le schéma utilise notamment :
+
+- `required` pour les champs obligatoires ;
+- `if` / `then` pour les contraintes propres à chaque `kind` ;
+- `additionalProperties: false` pour refuser les champs inconnus ;
+- `unevaluatedProperties: false` dans les opérations composées avec `allOf` ;
+- `$defs` et `$ref` pour les contrats réutilisables.
+
+Références officielles :
+
+- [JSON Schema Draft 2020-12](https://json-schema.org/draft/2020-12/json-schema-core)
+- [Conditional validation](https://json-schema.org/understanding-json-schema/reference/conditionals)
+- [Objects and unevaluated properties](https://json-schema.org/understanding-json-schema/reference/object#unevaluated-properties)
+
+## Racine du document
+
+Chaque inventaire possède exactement quatre propriétés racine :
+
+```yaml
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+metadata: {}
+spec: {}
+```
+
+Les champs racine inconnus sont interdits.
+
+## Kinds supportés
+
+| Kind | Usage | Placement attendu |
+|---|---|---|
+| `physical` | ordinateur ou serveur physique géré directement | pas de parent obligatoire |
+| `proxmox-node` | node physique membre du cluster Proxmox | `cluster` et `provider`, sans hyperviseur parent |
+| `proxmox-qemu` | VM QEMU/KVM | `cluster`, `hypervisor`, `provider`, `vmid` |
+| `proxmox-lxc` | conteneur LXC | `cluster`, `hypervisor`, `provider`, `ctid` |
+| `template` | template QEMU ou LXC | `guest_type` et identifiant correspondant |
+| `external-device` | appareil géré partiellement, par exemple Orchid | pas de ressources ou placement obligatoires |
+
+Les objets Proxmox sont identifiés par le cluster et leur VMID/CTID. Le nom seul n'est pas suffisant : les templates VMID 101 et 104 portent actuellement le même nom d'affichage `template-minimal-nixos`.
+
+## Metadata
+
+Exemple :
+
+```yaml
+metadata:
+  name: anemone
+  lifecycle: production
+  description: Private native PocketBase host for MimiFit
+  owner: jeremiealcaraz
+  legacy_names: []
+  tags:
+    - daisy
+    - pocketbase
+```
+
+### `metadata.name`
+
+- doit correspondre au nom canonique du host ;
+- utilise des minuscules ASCII, chiffres et tirets ;
+- doit à terme correspondre au dossier `hosts/<name>/`, au hostname et à l'identité Tailscale attendue ;
+- la vérification du nom de dossier appartient au validateur cross-file de #586.
+
+### `metadata.lifecycle`
+
+Valeurs autorisées :
+
+```text
+production
+development
+lab
+sandbox
+template
+archived
+retired
+missing
+```
+
+Le lifecycle est une intention durable. Ce n'est pas l'état d'alimentation courant.
+
+Exemples :
+
+- `production` : host attendu et exploité ;
+- `template` : objet source de clones, normalement arrêté ;
+- `retired` : machine volontairement retirée, conservée pour l'historique ;
+- `missing` : machine déclarée mais absente du runtime, comme Foxglove au moment de l'audit.
+
+## Spec
+
+`spec` exige pour tous les kinds :
+
+```yaml
+spec:
+  identity: {}
+  access: {}
+  management: {}
+```
+
+Les ressources et le placement sont requis selon le kind.
+
+## Placement
+
+### LXC
+
+```yaml
+placement:
+  cluster: homelab
+  hypervisor: daisy
+  provider: pve-ct-provider
+  ctid: 132
+  template:
+    host: seedling
+    ctid: 106
+    source_node: crocus
+  clone: full
+  storage: local-zfs
+```
+
+Un `proxmox-lxc` exige `ctid` et interdit `vmid`.
+
+### QEMU
+
+```yaml
+placement:
+  cluster: homelab
+  hypervisor: muscari
+  provider: nixos-rebuild
+  vmid: 100
+  clone: none
+  storage: local-lvm
+```
+
+Un `proxmox-qemu` exige `vmid` et interdit `ctid`.
+
+### Node Proxmox
+
+```yaml
+placement:
+  cluster: homelab
+  provider: proxmox-ve
+  location: home
+```
+
+Un node ne possède pas d'hyperviseur parent, de VMID ou de CTID.
+
+### Template
+
+```yaml
+kind: template
+metadata:
+  lifecycle: template
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: crocus
+    provider: pve-ct-provider
+    guest_type: lxc
+    ctid: 106
+```
+
+`guest_type: lxc` exige `ctid`. `guest_type: qemu` exige `vmid`. Les workloads d'un template doivent être vides.
+
+## Ressources
+
+```yaml
+resources:
+  architecture: amd64
+  cores: 2
+  memory_mb: 2048
+  swap_mb: 2048
+  disk_gb: 100
+  storage: local-zfs
+```
+
+`architecture` est toujours obligatoire lorsque `resources` est présent. Valeurs initiales :
+
+```text
+amd64
+arm64
+armv7
+x86
+unknown
+```
+
+Ces données décrivent la configuration désirée ou la capacité stable. Les mesures live comme la RAM utilisée ou l'espace disponible n'appartiennent pas à l'inventaire.
+
+## Identité
+
+```yaml
+identity:
+  hostname: anemone
+  tailscale_name: anemone
+  tailscale_dns: host.tailnet.example
+```
+
+L'inventaire enregistre les identités attendues, pas l'adresse IP observée. Les IP LAN, Tailscale, uptime et états online/offline seront produits par la réconciliation read-only de #593.
+
+## Accès
+
+```yaml
+access:
+  ssh: tailscale-only
+  administrators:
+    - jeremiealcaraz
+```
+
+Valeurs SSH autorisées :
+
+```text
+tailscale-only
+lan-only
+public-key-only
+disabled
+manual
+```
+
+Ce champ exprime la frontière d'administration attendue. Il ne contient aucune clé ou credential.
+
+## Workloads
+
+```yaml
+workloads:
+  - name: mimifit
+    source: services/mimifit
+    runtime: native-systemd
+    ports:
+      pocketbase: 8090
+    data_paths:
+      - /var/lib/mimifit
+```
+
+`source` est relatif au dossier du host et ne peut pas être absolu ou contenir `..`.
+
+Runtimes v1 :
+
+```text
+native-systemd
+process-compose
+podman
+nerdctl
+nixos
+nix-darwin
+external
+none
+```
+
+`data_paths` décrit les chemins persistants dans la machine. Il s'agit volontairement de chemins absolus runtime, contrairement aux chemins source du repo.
+
+## Backup
+
+```yaml
+backup:
+  required: true
+  configured: false
+```
+
+Un backup requis mais non encore configuré reste représentable. Cela rend le manque explicite sans fabriquer une fausse conformité.
+
+Quand `configured: true`, le schéma exige une stratégie et un runbook de restauration :
+
+```yaml
+backup:
+  required: true
+  configured: true
+  strategy: restic
+  source: backups/mimifit
+  restore_runbook: services/mimifit/backup/README.md
+```
+
+Stratégies initiales :
+
+```text
+restic
+native
+snapshot
+declarative-rebuild
+external
+none
+```
+
+## Secrets
+
+```yaml
+secrets:
+  required: true
+  provider: sops
+  manifest: repo://secrets/anemone/anemone.yaml
+```
+
+L'inventaire référence uniquement la source ou le manifeste. Il ne contient jamais :
+
+- token ;
+- mot de passe ;
+- auth key Tailscale ;
+- clé privée ;
+- valeur d'environnement sensible.
+
+Providers v1 :
+
+```text
+sops
+one-password
+runtime-env
+none
+```
+
+Le scan sémantique des noms sensibles sera ajouté au validateur #586. Le schéma bloque déjà les propriétés non déclarées et les commandes shell libres.
+
+## Références de chemins
+
+Deux formes sont autorisées.
+
+### Chemin relatif au host
+
+```yaml
+entrypoint: scripts/check.sh
+source: services/mimifit
+runbook: runbook.md
+```
+
+Ces chemins sont résolus depuis `hosts/<name>/`.
+
+### Chemin relatif à la racine du repo
+
+```yaml
+manifest: repo://secrets/anemone/anemone.yaml
+entrypoint: repo://scripts/rebuild-all.sh
+```
+
+Le préfixe `repo://` évite les chemins `../../` ambigus. Les chemins absolus et traversées `..` sont refusés.
+
+## Notion Machines
+
+```yaml
+notion:
+  database: Machines
+  page_id: 3a345368-aa31-8173-a17a-cdbaa97bee3b
+```
+
+`page_id` est l'identifiant stable. L'inventaire ne recopie pas les propriétés Notion comme IP, status ou parent : elles seront dérivées et synchronisées depuis Git dans #594.
+
+La suppression d'une page Notion ne sera jamais implicite.
+
+## Management et reproductibilité
+
+La reproductibilité fait partie du contrat d'inventaire. Une machine doit indiquer comment la vérifier et comment la reconstruire.
+
+```yaml
+management:
+  controller: marigold
+
+  provisioning:
+    entrypoint: scripts/provision.sh
+    command: just anemone-provision
+    supports_dry_run: true
+    idempotent: true
+    requires_confirmation: true
+
+  apply:
+    entrypoint: scripts/apply.sh
+    command: just anemone-apply
+    supports_dry_run: true
+    idempotent: true
+    requires_confirmation: true
+
+  check:
+    entrypoint: scripts/check.sh
+    command: just anemone-check
+    read_only: true
+
+  reconstruction:
+    runbook: runbook.md
+    restore_required: true
+    restore_documentation: services/mimifit/backup/README.md
+    sequence:
+      - provision
+      - apply
+      - restore
+      - check
+
+  destruction:
+    policy: explicit-user-approval
+    automated: false
+```
+
+### Provisioning
+
+Crée ou converge la frontière machine : VM/LXC, ressources, réseau, disque et template.
+
+### Apply
+
+Converge le contenu d'une machine existante : paquets, fichiers, unités systemd, permissions et configuration applicative.
+
+### Check
+
+Doit être read-only. Le schéma impose :
+
+```yaml
+read_only: true
+```
+
+### Reconstruction
+
+Décrit l'ordre nécessaire pour revenir d'une machine perdue à un service validé :
+
+```text
+provision → apply → restore → check
+```
+
+Si `restore_required: true`, le schéma exige :
+
+- `restore_documentation` ;
+- l'étape `restore` dans `sequence`.
+
+Toute séquence doit contenir `check`.
+
+### Destruction
+
+La destruction n'expose volontairement aucune commande exécutable :
+
+```yaml
+destruction:
+  policy: explicit-user-approval
+  automated: false
+```
+
+Le contrat interdit ainsi de présenter la suppression comme une étape normale de convergence.
+
+### Commandes autorisées
+
+`command` est une interface stable sous forme de target `just` :
+
+```yaml
+command: just anemone-check
+```
+
+Les affectations d'environnement, pipes, substitutions shell et commandes arbitraires ne passent pas le pattern v1. Les paramètres simples restent autorisés :
+
+```yaml
+command: just host-check anemone
+```
+
+## État désiré contre état observé
+
+### Dans l'inventaire
+
+```yaml
+metadata:
+  lifecycle: production
+
+spec:
+  placement:
+    hypervisor: daisy
+    ctid: 132
+```
+
+### Hors inventaire
+
+```yaml
+status: running
+current_ip: 192.0.2.10
+uptime: 123456
+memory_used_mb: 512
+available_observed: 957GiB
+```
+
+Ces observations vieillissent immédiatement. Elles doivent être générées depuis Proxmox, Tailscale et les checks plutôt que maintenues en double dans Git.
+
+Un futur champ comme `desired_power_state` pourra être ajouté dans une version compatible si un besoin déclaratif réel est confirmé. Il ne doit pas être confondu avec une observation.
+
+## Responsabilités du JSON Schema et du validateur
+
+### Vérifié par le schéma v1
+
+- types et valeurs autorisées ;
+- champs obligatoires ;
+- propriétés inconnues ;
+- contraintes LXC/QEMU/template ;
+- chemins absolus ou traversées `..` ;
+- forme des commandes `just` ;
+- check read-only ;
+- destruction non automatisée ;
+- documentation de restore obligatoire quand nécessaire.
+
+### Vérifié plus tard par #586
+
+Le JSON Schema ne peut pas vérifier seul :
+
+- que `metadata.name` correspond au dossier `hosts/<name>/` ;
+- que le parent/hyperviseur possède un inventaire ;
+- que `(cluster, VMID)` est unique ;
+- que les chemins référencés existent ;
+- que les targets `just` existent ;
+- que les scripts déclarés sont réellement read-only ou idempotents ;
+- que le page ID Notion est unique et accessible ;
+- qu'aucune valeur sensible n'est cachée dans une chaîne autorisée ;
+- que Proxmox et Tailscale correspondent à la spec.
+
+Ces contrôles cross-file et live appartiennent respectivement à #586, #593 et #594.
+
+## Validation manuelle actuelle
+
+En attendant le validateur intégré de #586 :
+
+```bash
+uvx check-jsonschema \
+  --check-metaschema \
+  schemas/host-inventory/v1.schema.json
+
+uvx check-jsonschema \
+  --schemafile schemas/host-inventory/v1.schema.json \
+  docs/inventory/examples/*.yaml
+```
+
+`uvx` utilise ici `check-jsonschema` de manière éphémère ; aucun package Python n'est ajouté au repo.
+
+## Exemples disponibles
+
+| Fichier | Kind représenté |
+|---|---|
+| `examples/proxmox-lxc.yaml` | Anemone |
+| `examples/proxmox-qemu.yaml` | Magnolia |
+| `examples/proxmox-node.yaml` | Daisy |
+| `examples/physical.yaml` | Marigold |
+| `examples/template.yaml` | Seedling |
+| `examples/external-device.yaml` | Orchid |
+
+Ces fichiers illustrent le contrat cible. Ils ne remplacent pas encore les inventaires historiques sous `hosts/`.
+
+## Compatibilité et migration
+
+Le schéma est ajouté parallèlement aux inventaires existants. #585 ne modifie aucun `hosts/*/inventory.yaml`.
+
+Ordre de migration :
+
+1. construire le validateur et les fixtures dans #586 ;
+2. ajouter les helpers de scaffold dans #587 ;
+3. migrer Anemone comme pilote dans #588 ;
+4. migrer les autres hosts par vagues ;
+5. retirer les anciens formats uniquement après validation complète.
+
+Une évolution compatible peut enrichir v1 sans casser les propriétés existantes. Une modification incompatible devra utiliser une nouvelle `api_version` et fournir une migration explicite.

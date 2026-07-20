@@ -1,0 +1,41 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: external-device
+
+metadata:
+  name: orchid
+  lifecycle: lab
+  description: Android device managed through documented infrastructure workflows
+  owner: jeremiealcaraz
+
+spec:
+  identity:
+    hostname: orchid
+    tailscale_name: orchid
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: manual
+
+  backup:
+    required: false
+    configured: false
+    strategy: external
+
+  secrets:
+    required: false
+    provider: none
+
+  management:
+    controller: marigold
+    check:
+      entrypoint: scripts/check.sh
+      command: just orchid-check
+      read_only: true
+    reconstruction:
+      runbook: README.md
+      restore_required: false
+      sequence:
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

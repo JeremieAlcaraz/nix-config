@@ -1,0 +1,1027 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infra.jeremiealcaraz.com/schemas/host-inventory/v1.schema.json",
+  "title": "Infra host inventory v1",
+  "description": "Declarative inventory contract for machines managed by the infra repository.",
+  "type": "object",
+  "required": [
+    "api_version",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "properties": {
+    "api_version": {
+      "const": "infra.jeremiealcaraz.com/v1"
+    },
+    "kind": {
+      "enum": [
+        "physical",
+        "proxmox-node",
+        "proxmox-qemu",
+        "proxmox-lxc",
+        "template",
+        "external-device"
+      ]
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "spec": {
+      "$ref": "#/$defs/spec"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "proxmox-lxc"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": [
+              "placement",
+              "resources"
+            ],
+            "properties": {
+              "placement": {
+                "required": [
+                  "cluster",
+                  "hypervisor",
+                  "provider",
+                  "ctid"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "vmid"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_type"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "proxmox-qemu"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": [
+              "placement",
+              "resources"
+            ],
+            "properties": {
+              "placement": {
+                "required": [
+                  "cluster",
+                  "hypervisor",
+                  "provider",
+                  "vmid"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "ctid"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_type"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "proxmox-node"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": [
+              "placement",
+              "resources"
+            ],
+            "properties": {
+              "placement": {
+                "required": [
+                  "cluster",
+                  "provider"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "hypervisor"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "ctid"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "vmid"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "guest_type"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "template"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "physical"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "required": [
+              "resources"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "template"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "lifecycle": {
+                "const": "template"
+              }
+            }
+          },
+          "spec": {
+            "required": [
+              "placement",
+              "resources"
+            ],
+            "properties": {
+              "placement": {
+                "required": [
+                  "cluster",
+                  "hypervisor",
+                  "provider",
+                  "guest_type"
+                ]
+              },
+              "workloads": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "template"
+          },
+          "spec": {
+            "properties": {
+              "placement": {
+                "properties": {
+                  "guest_type": {
+                    "const": "lxc"
+                  }
+                },
+                "required": [
+                  "guest_type"
+                ]
+              }
+            },
+            "required": [
+              "placement"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "spec"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "properties": {
+              "placement": {
+                "required": [
+                  "ctid"
+                ],
+                "not": {
+                  "required": [
+                    "vmid"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "template"
+          },
+          "spec": {
+            "properties": {
+              "placement": {
+                "properties": {
+                  "guest_type": {
+                    "const": "qemu"
+                  }
+                },
+                "required": [
+                  "guest_type"
+                ]
+              }
+            },
+            "required": [
+              "placement"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "spec"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "properties": {
+              "placement": {
+                "required": [
+                  "vmid"
+                ],
+                "not": {
+                  "required": [
+                    "ctid"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hostName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]*[a-z0-9]$"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+    },
+    "pathReference": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/relativePath"
+        },
+        {
+          "type": "string",
+          "pattern": "^repo://(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._/-]+$"
+        }
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "required": [
+        "name",
+        "lifecycle",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/hostName"
+        },
+        "lifecycle": {
+          "enum": [
+            "production",
+            "development",
+            "lab",
+            "sandbox",
+            "template",
+            "archived",
+            "retired",
+            "missing"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legacy_names": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hostName"
+          },
+          "uniqueItems": true
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9:_-]*$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "identity",
+        "access",
+        "management"
+      ],
+      "properties": {
+        "placement": {
+          "$ref": "#/$defs/placement"
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
+        "identity": {
+          "$ref": "#/$defs/identity"
+        },
+        "access": {
+          "$ref": "#/$defs/access"
+        },
+        "workloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/workload"
+          },
+          "uniqueItems": true
+        },
+        "backup": {
+          "$ref": "#/$defs/backup"
+        },
+        "secrets": {
+          "$ref": "#/$defs/secrets"
+        },
+        "notion": {
+          "$ref": "#/$defs/notion"
+        },
+        "management": {
+          "$ref": "#/$defs/management"
+        }
+      },
+      "additionalProperties": false
+    },
+    "placement": {
+      "type": "object",
+      "properties": {
+        "cluster": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hypervisor": {
+          "$ref": "#/$defs/hostName"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ctid": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 999999999
+        },
+        "vmid": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 999999999
+        },
+        "guest_type": {
+          "enum": [
+            "lxc",
+            "qemu"
+          ]
+        },
+        "template": {
+          "$ref": "#/$defs/templateRef"
+        },
+        "clone": {
+          "enum": [
+            "full",
+            "linked",
+            "none"
+          ]
+        },
+        "storage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "templateRef": {
+      "type": "object",
+      "required": [
+        "host"
+      ],
+      "properties": {
+        "host": {
+          "$ref": "#/$defs/hostName"
+        },
+        "ctid": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "vmid": {
+          "type": "integer",
+          "minimum": 100
+        },
+        "source_node": {
+          "$ref": "#/$defs/hostName"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "ctid"
+          ],
+          "not": {
+            "required": [
+              "vmid"
+            ]
+          }
+        },
+        {
+          "required": [
+            "vmid"
+          ],
+          "not": {
+            "required": [
+              "ctid"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "resources": {
+      "type": "object",
+      "required": [
+        "architecture"
+      ],
+      "properties": {
+        "architecture": {
+          "enum": [
+            "amd64",
+            "arm64",
+            "armv7",
+            "x86",
+            "unknown"
+          ]
+        },
+        "cores": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "memory_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "swap_mb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disk_gb": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "storage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cpu_model": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "identity": {
+      "type": "object",
+      "required": [
+        "hostname"
+      ],
+      "properties": {
+        "hostname": {
+          "$ref": "#/$defs/hostName"
+        },
+        "tailscale_name": {
+          "$ref": "#/$defs/hostName"
+        },
+        "tailscale_dns": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*[a-z0-9]\\.[A-Za-z0-9.-]+$"
+        },
+        "primary_domain": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]+$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "access": {
+      "type": "object",
+      "required": [
+        "ssh"
+      ],
+      "properties": {
+        "ssh": {
+          "enum": [
+            "tailscale-only",
+            "lan-only",
+            "public-key-only",
+            "disabled",
+            "manual"
+          ]
+        },
+        "administrators": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "workload": {
+      "type": "object",
+      "required": [
+        "name",
+        "source",
+        "runtime"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "source": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "runtime": {
+          "enum": [
+            "native-systemd",
+            "process-compose",
+            "podman",
+            "nerdctl",
+            "nixos",
+            "nix-darwin",
+            "external",
+            "none"
+          ]
+        },
+        "ports": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        },
+        "data_paths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^/[^\\n]+$"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "backup": {
+      "type": "object",
+      "required": [
+        "required",
+        "configured"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "strategy": {
+          "enum": [
+            "restic",
+            "native",
+            "snapshot",
+            "declarative-rebuild",
+            "external",
+            "none"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "restore_runbook": {
+          "$ref": "#/$defs/pathReference"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "configured": {
+                "const": true
+              }
+            },
+            "required": [
+              "configured"
+            ]
+          },
+          "then": {
+            "required": [
+              "strategy",
+              "restore_runbook"
+            ],
+            "properties": {
+              "strategy": {
+                "not": {
+                  "const": "none"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "secrets": {
+      "type": "object",
+      "required": [
+        "required",
+        "provider"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "provider": {
+          "enum": [
+            "sops",
+            "one-password",
+            "runtime-env",
+            "none"
+          ]
+        },
+        "manifest": {
+          "$ref": "#/$defs/pathReference"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "required": [
+              "manifest"
+            ],
+            "properties": {
+              "provider": {
+                "enum": [
+                  "sops",
+                  "one-password",
+                  "runtime-env"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "none"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "then": {
+            "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "not": {
+              "required": [
+                "manifest"
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "notion": {
+      "type": "object",
+      "required": [
+        "database",
+        "page_id"
+      ],
+      "properties": {
+        "database": {
+          "type": "string",
+          "minLength": 1
+        },
+        "page_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "management": {
+      "type": "object",
+      "required": [
+        "controller",
+        "check",
+        "reconstruction",
+        "destruction"
+      ],
+      "properties": {
+        "controller": {
+          "$ref": "#/$defs/hostName"
+        },
+        "provisioning": {
+          "$ref": "#/$defs/mutatingOperation"
+        },
+        "apply": {
+          "$ref": "#/$defs/mutatingOperation"
+        },
+        "check": {
+          "$ref": "#/$defs/checkOperation"
+        },
+        "reconstruction": {
+          "$ref": "#/$defs/reconstruction"
+        },
+        "destruction": {
+          "$ref": "#/$defs/destruction"
+        }
+      },
+      "additionalProperties": false
+    },
+    "operationBase": {
+      "type": "object",
+      "required": [
+        "entrypoint",
+        "command"
+      ],
+      "properties": {
+        "entrypoint": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "command": {
+          "type": "string",
+          "pattern": "^just [a-z0-9][a-z0-9:_-]*( [A-Za-z0-9._:/-]+)*$"
+        },
+        "supports_dry_run": {
+          "type": "boolean"
+        }
+      }
+    },
+    "mutatingOperation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/operationBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "idempotent",
+            "requires_confirmation"
+          ],
+          "properties": {
+            "entrypoint": true,
+            "command": true,
+            "supports_dry_run": true,
+            "idempotent": {
+              "type": "boolean"
+            },
+            "requires_confirmation": {
+              "type": "boolean"
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "checkOperation": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/operationBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "read_only"
+          ],
+          "properties": {
+            "entrypoint": true,
+            "command": true,
+            "supports_dry_run": true,
+            "read_only": {
+              "const": true
+            }
+          },
+          "unevaluatedProperties": false
+        }
+      ]
+    },
+    "reconstruction": {
+      "type": "object",
+      "required": [
+        "runbook",
+        "restore_required",
+        "sequence"
+      ],
+      "properties": {
+        "runbook": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "restore_required": {
+          "type": "boolean"
+        },
+        "restore_documentation": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "sequence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "provision",
+              "apply",
+              "restore",
+              "check"
+            ]
+          },
+          "uniqueItems": true,
+          "contains": {
+            "const": "check"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "restore_required": {
+                "const": true
+              }
+            },
+            "required": [
+              "restore_required"
+            ]
+          },
+          "then": {
+            "required": [
+              "restore_documentation"
+            ],
+            "properties": {
+              "sequence": {
+                "contains": {
+                  "const": "restore"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "destruction": {
+      "type": "object",
+      "required": [
+        "policy",
+        "automated"
+      ],
+      "properties": {
+        "policy": {
+          "const": "explicit-user-approval"
+        },
+        "automated": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

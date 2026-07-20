@@ -1,0 +1,65 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: physical
+
+metadata:
+  name: marigold
+  lifecycle: production
+  description: Primary macOS development workstation
+  owner: jeremiealcaraz
+
+spec:
+  resources:
+    architecture: arm64
+    cores: 8
+    memory_mb: 16384
+    disk_gb: 512
+    storage: apfs
+
+  identity:
+    hostname: marigold
+    tailscale_name: marigold
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+
+  workloads:
+    - name: workstation
+      source: configuration.nix
+      runtime: nix-darwin
+
+  backup:
+    required: true
+    configured: true
+    strategy: restic
+    source: backups/marigold-essentials
+    restore_runbook: repo://docs/backups/MARIGOLD-ESSENTIALS.md
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://secrets/marigold/marigold.yaml
+
+  management:
+    controller: marigold
+    apply:
+      entrypoint: configuration.nix
+      command: just marigold-apply
+      supports_dry_run: false
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just marigold-check
+      read_only: true
+    reconstruction:
+      runbook: README.md
+      restore_required: true
+      restore_documentation: repo://docs/backups/MARIGOLD-ESSENTIALS.md
+      sequence:
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

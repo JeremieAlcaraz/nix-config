@@ -1,0 +1,95 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: anemone
+  lifecycle: production
+  description: Private native PocketBase host for MimiFit
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - pocketbase
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    provider: pve-ct-provider
+    ctid: 132
+    template:
+      host: seedling
+      ctid: 106
+      source_node: crocus
+    clone: full
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 2
+    memory_mb: 2048
+    swap_mb: 2048
+    disk_gb: 100
+    storage: local-zfs
+
+  identity:
+    hostname: anemone
+    tailscale_name: anemone
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: mimifit
+      source: services/mimifit
+      runtime: native-systemd
+      ports:
+        pocketbase: 8090
+      data_paths:
+        - /var/lib/mimifit
+
+  backup:
+    required: true
+    configured: false
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://secrets/anemone/anemone.yaml
+
+  notion:
+    database: Machines
+    page_id: 3a345368-aa31-8173-a17a-cdbaa97bee3b
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just anemone-provision
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just anemone-apply
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just anemone-check
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: true
+      restore_documentation: services/mimifit/backup/README.md
+      sequence:
+        - provision
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false
