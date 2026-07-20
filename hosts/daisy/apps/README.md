@@ -55,6 +55,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Content | `azalea` | `svc:content` / `https://host.tailnet.example/` | running |
 | Documents | `lily` | `svc:documents` / `https://host.tailnet.example/` | running |
 | cal-worker | `primrose` | none — outbound Calendar worker | running |
+| MimiFit | `anemone` | none — private PocketBase host not deployed yet | base host ready |
 
 ## Template
 

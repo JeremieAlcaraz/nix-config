@@ -1,6 +1,6 @@
 # Inventaire LXC — crocus
 
-Dernière inspection : 2026-07-19 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config` et `pct exec`, complétée par le provisioning déclaré de `anemone` CT132. Les CT 116–119 ont été renommés dans Proxmox, l'OS et Tailscale ; leurs tags et ceux de tous les guests Crocus sont documentés dans [`crocus-guest-tags.md`](./crocus-guest-tags.md).
+Dernière inspection : 2026-07-19 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config` et `pct exec`. Cette inspection a notamment confirmé la dérive préexistante de `foxglove` CT109, déclaré arrêté mais absent de Proxmox. Les CT 116–119 ont été renommés dans Proxmox, l'OS et Tailscale ; leurs tags et ceux de tous les guests Crocus sont documentés dans [`crocus-guest-tags.md`](./crocus-guest-tags.md).
 
 Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` avant leur déclaration complète sous `hosts/<flower>/` et avant tout renommage Proxmox/OS/Tailscale.
 
@@ -19,7 +19,6 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | 117 | `fuchsia` | `fuchsia` | running | `production` | Matrix Meta bridge | Anciennement `tmp-meta-bridge`; porte l'intégration Meta. |
 | 118 | `larkspur` | `larkspur` | running | `production` | Matrix homeserver | Anciennement `matrix-core`; porte le service Tailscale `svc:matrix`. |
 | 119 | `carnation` | `carnation` | running | `production` | Matrix Instagram bridge | Anciennement `tmp-instagram-bridge`; porte l'intégration Instagram. |
-| 132 | `anemone` | `anemone` | running | `production` | Host privé PocketBase MimiFit | Full clone de `seedling`, déclaré sous `hosts/anemone/`; runtime PocketBase non encore déployé. |
 
 ## Convention cible
 
@@ -228,26 +227,6 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | 117 | `fuchsia` | DHCP | `192.0.2.20` | `host.tailnet.example` | Meta bridge / Matrix ports |
 | 118 | `larkspur` | DHCP | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
 | 119 | `carnation` | DHCP | `192.0.2.20` | `host.tailnet.example` | Instagram bridge / Matrix port |
-| 132 | `anemone` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Aucun runtime applicatif ; PocketBase `:8090` absent |
-
-### CT 132 — `anemone`
-
-- État : `running`, `onboot=1`.
-- Lifecycle : `production`.
-- Ressources : 2 cores, 2048 MiB RAM, 2048 MiB swap, rootfs 100 GiB.
-- Clone : full clone indépendant de `basevol-106-disk-0`.
-- IP LAN : `192.0.2.10`.
-- IP Tailscale : `192.0.2.20`.
-- MagicDNS : `host.tailnet.example`.
-- Tags : `crocus;ct;production;anemone;pocketbase`.
-- Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
-- Source déclarative : `hosts/anemone/`.
-- Entrée Notion Machines : `anemone 🟢`, VMID 132, parent `crocus`.
-- Services de base validés : SSH et Tailscale actifs, aucune unité systemd en échec.
-- Runtime applicatif : aucun ; PocketBase, son unité systemd et `pb_data` appartiennent aux issues suivantes.
-- Frontière : LXC Proxmox uniquement ; aucun Docker, Podman, containerd ou runtime OCI installé.
-
-Pourquoi il existe : fournir le host privé, reconstructible et isolé sur lequel PocketBase deviendra progressivement la source de vérité MimiFit après les validations de migration et de restauration.
 
 ## Recommandations pour les issues suivantes
 

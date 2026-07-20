@@ -1,5 +1,5 @@
 host: daisy
-updated_at: "2026-07-10"
+updated_at: "2026-07-19"
 role: "Proxmox VE application node"
 status: "online"
 os:
@@ -416,6 +416,27 @@ apps:
       source: "/opt/daisy-apps/cal-worker/backup-source"
     public_service: "none; background worker with outbound Google Calendar API access only"
     n8n_replacement: "BGYXTssGDB8rHpFW disabled"
+  mimifit:
+    status: "base-host-ready"
+    ctid: 132
+    ct_hostname: "anemone"
+    lan_ip: "192.0.2.10"
+    tailscale_ip: "192.0.2.20"
+    tailscale_dns: "host.tailnet.example"
+    role: "Private native PocketBase host for MimiFit"
+    runtime: "base Debian host only; native PocketBase systemd deployment pending; no OCI runtime"
+    resources:
+      cores: 2
+      memory: "2048MB"
+      swap: "2048MB"
+      disk: "100GB sparse full clone on local-zfs"
+    ports: {}
+    data_path: "/opt/daisy-apps/mimifit"
+    backup:
+      enabled: false
+      policy: "No application data exists yet; backup and restore must be declared before PocketBase cutover."
+    public_service: "none; no Tailscale Serve or svc:* publication"
+    declarative_source: "hosts/daisy/apps/mimifit"
 runners:
   gitea_large_runner:
     status: "running"

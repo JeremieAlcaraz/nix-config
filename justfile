@@ -127,6 +127,12 @@ daisy-app-new app port:
 daisy-app-check app ct_host='':
 	./hosts/daisy/scripts/app-check.sh "{{app}}" "{{ct_host}}"
 
+daisy-mimifit-provision:
+	./hosts/daisy/apps/mimifit/provision.sh
+
+daisy-mimifit-host-check:
+	./hosts/daisy/apps/mimifit/host-check.sh
+
 daisy-app-apply app ct_host='' mode='dry-run':
 	./hosts/daisy/scripts/app-apply.sh "{{app}}" "{{ct_host}}" "{{mode}}"
 
@@ -230,13 +236,6 @@ clover-apply:
 
 clover-check:
 	./hosts/clover/scripts/check.sh
-
-# ── anemone: private MimiFit PocketBase host CT ────────────────────
-anemone-provision:
-	./hosts/anemone/scripts/provision.sh
-
-anemone-check:
-	./hosts/anemone/scripts/check.sh
 
 # ── crocus LXC fleet validation ────────────────────────────────────
 crocus-lxc-check:
