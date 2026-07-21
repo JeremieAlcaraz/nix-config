@@ -40,7 +40,9 @@ The preflight refuses a running guest or a non-template. The apply renames and n
 
 ## Disposable clone smoke test
 
-Not part of normalization. A full clone must stay on Crocus because `local-zfs` is not shared. Creation, boot, inspection, shutdown, and deletion each require a separately reviewed plan; deletion requires explicit approval.
+A full-clone smoke test was explicitly approved and completed on disposable VMID 9104; the clone booted NixOS 24.11, answered through QEMU Guest Agent, shut down gracefully, and was fully deleted. See [`docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md`](../../docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md).
+
+The guest image still reports hostname `whitelily`. Any durable clone must run an identity-reset/provisioning path before use. Future full clones must stay on Crocus because `local-zfs` is not shared and require a separately reviewed creation/deletion plan.
 
 ## Rollback
 

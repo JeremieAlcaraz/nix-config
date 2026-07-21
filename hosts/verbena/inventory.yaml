@@ -34,7 +34,7 @@ spec:
   os:
     family: linux
     distribution: nixos
-    release: unknown
+    release: "24.11"
     configuration:
       mode: image
 
