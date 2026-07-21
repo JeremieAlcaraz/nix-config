@@ -23,5 +23,7 @@ if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
   exit 2
 fi
 
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+"$ROOT/hosts/daisy/scripts/resolve-app-dir.sh" "$APP" "$CT_HOST" >/dev/null
 UNIT="${UNIT:-${APP}.service}"
 ssh -t "root@${CT_HOST}" "journalctl -u '${UNIT}' -n 100 -f"
