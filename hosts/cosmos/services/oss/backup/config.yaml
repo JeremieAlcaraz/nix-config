@@ -1,0 +1,4 @@
+strategy: restic
+source: /opt/daisy-apps/oss/data
+repository: rclone:gdrive_capsule:oss
+schedule: "*-*-* 03:40:00"

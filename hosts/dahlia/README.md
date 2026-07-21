@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision dahlia       # dry-run placeholder
+just host-provision dahlia       # read-only provisioning plan
+just host-provision dahlia check # remote read-only LXC drift check
 just host-apply dahlia           # dry-run by default
 just host-check dahlia           # read-only remote check
 ```

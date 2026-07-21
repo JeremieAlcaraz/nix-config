@@ -7,4 +7,16 @@
 - Latest verified snapshot recorded during promotion: `36dbac5e`
 - Snapshot hostname: `azalea`
 
+- Machine-readable convergence: `config.yaml`
+
+On a fresh CT, provide `HOST_RESTIC_PASSWORD_FILE=/secure/restic-password` to `just host-apply azalea apply`. Existing password and rclone state are preserved by default; the apply path installs Restic, converges the pinned rclone configuration from SOPS, and enables the declared timer.
+
+Read-only snapshot listing and isolated extraction:
+
+```bash
+ssh root@azalea 'RESTIC_PASSWORD_FILE=/root/.config/restic/password restic snapshots --no-lock --repo rclone:gdrive_capsule:content --host azalea'
+ssh root@azalea 'rm -rf /tmp/content-restore && mkdir -p /tmp/content-restore && RESTIC_PASSWORD_FILE=/root/.config/restic/password restic restore latest --repo rclone:gdrive_capsule:content --host azalea --target /tmp/content-restore'
+# Validate /tmp/content-restore/opt/daisy-apps/content/backup-source before any production copy.
+```
+
 Before any restore, stop the affected workload explicitly, restore into a temporary path when possible, validate ownership and application integrity, then run `just host-check azalea`. This repository-only promotion does not execute a backup or restore.

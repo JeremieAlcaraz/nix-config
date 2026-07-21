@@ -30,6 +30,7 @@ hosts/*/secrets/local/
 !hosts/*/inventory.yaml
 !ops/proxmox/lxc-app-host/templates/host/inventory.yaml
 !ops/proxmox/qemu-host/templates/inventory.yaml
+!hosts/*/services/*/backup/config.yaml
 # 2.5. Secrets locaux du worker aster: jamais versionnés
 hosts/aster/.secrets/
 hosts/aster/secrets.local.md

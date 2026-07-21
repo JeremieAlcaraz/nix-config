@@ -262,9 +262,9 @@ Pacing: 200ms minimum sleep / burst 1 unless overridden in SOPS
 Rollback: restore rclone.conf.pre-daisy-oauth and the previous rclone binary state
 EOF
   for entry in "${TARGET_ENTRIES[@]}"; do
-    printf '\n== %s / %s ==\n' "${entry%%:*}" "${entry##*:}"
-    remote_audit "${entry%%:*}" "${entry##*:}"
+    printf '  - %s / %s\n' "${entry%%:*}" "${entry##*:}"
   done
+  echo "No SSH connection, secret decryption, download or remote mutation was performed."
   exit 0
 fi
 

@@ -1,0 +1,4 @@
+strategy: restic
+source: /opt/daisy-apps/inspiration
+repository: rclone:gdrive_capsule:inspiration
+schedule: "*-*-* 02:50:00"

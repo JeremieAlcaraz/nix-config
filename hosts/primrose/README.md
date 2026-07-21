@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision primrose       # dry-run placeholder
+just host-provision primrose       # read-only provisioning plan
+just host-provision primrose check # remote read-only LXC drift check
 just host-apply primrose           # dry-run by default
 just host-check primrose           # read-only remote check
 ```

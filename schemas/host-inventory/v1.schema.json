@@ -48,7 +48,8 @@
           "spec": {
             "required": [
               "placement",
-              "resources"
+              "resources",
+              "lxc"
             ],
             "properties": {
               "placement": {
@@ -57,6 +58,28 @@
                   "hypervisor",
                   "platform",
                   "ctid"
+                ],
+                "oneOf": [
+                  {
+                    "required": [
+                      "template"
+                    ],
+                    "not": {
+                      "required": [
+                        "os_template"
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "os_template"
+                    ],
+                    "not": {
+                      "required": [
+                        "template"
+                      ]
+                    }
+                  }
                 ],
                 "not": {
                   "anyOf": [
@@ -73,6 +96,31 @@
                   ]
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "not": {
+              "const": "proxmox-lxc"
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "not": {
+              "required": [
+                "lxc"
+              ]
             }
           }
         }
@@ -443,6 +491,9 @@
         "resources": {
           "$ref": "#/$defs/resources"
         },
+        "lxc": {
+          "$ref": "#/$defs/lxcConfig"
+        },
         "os": {
           "$ref": "#/$defs/os"
         },
@@ -536,6 +587,10 @@
         "template": {
           "$ref": "#/$defs/templateRef"
         },
+        "os_template": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9._-]+:vztmpl/[A-Za-z0-9._-]+\\.tar\\.(?:zst|gz|xz)$"
+        },
         "clone": {
           "enum": [
             "full",
@@ -552,7 +607,26 @@
           "minLength": 1
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "os_template"
+            ]
+          },
+          "then": {
+            "required": [
+              "clone"
+            ],
+            "properties": {
+              "clone": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      ]
     },
     "templateRef": {
       "type": "object",
@@ -597,6 +671,81 @@
           }
         }
       ],
+      "additionalProperties": false
+    },
+    "lxcConfig": {
+      "type": "object",
+      "required": [
+        "unprivileged",
+        "features",
+        "devices",
+        "network",
+        "onboot",
+        "protection",
+        "tags"
+      ],
+      "properties": {
+        "unprivileged": {
+          "type": "boolean"
+        },
+        "features": {
+          "type": "object",
+          "required": [
+            "nesting"
+          ],
+          "properties": {
+            "nesting": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "devices": {
+          "type": "object",
+          "required": [
+            "tun"
+          ],
+          "properties": {
+            "tun": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "network": {
+          "type": "object",
+          "required": [
+            "bridge",
+            "ipv4"
+          ],
+          "properties": {
+            "bridge": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._-]+$"
+            },
+            "ipv4": {
+              "type": "string",
+              "pattern": "^(?:dhcp|manual|[0-9]{1,3}(?:\\.[0-9]{1,3}){3}/[0-9]{1,2})$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "onboot": {
+          "type": "boolean"
+        },
+        "protection": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "uniqueItems": true
+        }
+      },
       "additionalProperties": false
     },
     "resources": {
@@ -933,6 +1082,9 @@
           "$ref": "#/$defs/pathReference"
         },
         "restore_runbook": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "configuration": {
           "$ref": "#/$defs/pathReference"
         }
       },

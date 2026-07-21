@@ -1,0 +1,4 @@
+strategy: restic
+source: /opt/daisy-apps/imagia/.local
+repository: rclone:gdrive_capsule:imagia
+schedule: "*-*-* 03:05:00"

@@ -221,6 +221,13 @@ def main() -> int:
         )
         assert_result(run_validator(plaintext_secret), 1, "SECRET_MANIFEST_PLAINTEXT")
 
+        management_placeholder = scenario(valid, "management-placeholder")
+        write(
+            management_placeholder / "hosts/anemone/scripts/provision.sh",
+            "#!/usr/bin/env bash\n# INFRA_PLACEHOLDER: provisioning\nexit 1\n",
+        )
+        assert_result(run_validator(management_placeholder), 1, "MANAGEMENT_PLACEHOLDER")
+
         schema_invalid = scenario(valid, "schema-invalid")
         path = schema_invalid / "hosts/anemone/inventory.yaml"
         path.write_text(path.read_text().replace("lifecycle: active", "lifecycle: unknown", 1))
@@ -238,7 +245,7 @@ def main() -> int:
         assert_result(run_validator(nested), 0, "WARN NESTED_INVENTORY")
         assert_result(run_validator(nested, strict=True), 1, "FAIL NESTED_INVENTORY")
 
-    print("inventory validator tests: valid fleet and 18 invalid/compatibility scenarios passed")
+    print("inventory validator tests: valid fleet and 19 invalid/compatibility scenarios passed")
     return 0
 
 

@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision azalea       # dry-run placeholder
+just host-provision azalea       # read-only provisioning plan
+just host-provision azalea check # remote read-only LXC drift check
 just host-apply azalea           # dry-run by default
 just host-check azalea           # read-only remote check
 ```

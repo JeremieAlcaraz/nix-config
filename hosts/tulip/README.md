@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision tulip       # dry-run placeholder
+just host-provision tulip       # read-only provisioning plan
+just host-provision tulip check # remote read-only LXC drift check
 just host-apply tulip           # dry-run by default
 just host-check tulip           # read-only remote check
 ```

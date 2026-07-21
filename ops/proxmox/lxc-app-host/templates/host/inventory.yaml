@@ -17,11 +17,8 @@ spec:
     hypervisor: HYPERVISOR_NAME
     platform: proxmox
     ctid: CTID
-    template:
-      host: TEMPLATE_HOST
-      ctid: TEMPLATE_CTID
-      source_node: TEMPLATE_NODE
-    clone: full
+    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    clone: none
     storage: local-zfs
 
   resources:
@@ -31,6 +28,22 @@ spec:
     swap_mb: SWAP_MB
     disk_gb: DISK_GB
     storage: local-zfs
+
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: true
+    protection: false
+    tags:
+      - HYPERVISOR_NAME
+      - WORKLOAD_NAME
+      - HOST_NAME
 
   os:
     family: linux

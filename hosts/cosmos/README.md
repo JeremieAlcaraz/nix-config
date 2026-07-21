@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision cosmos       # dry-run placeholder
+just host-provision cosmos       # read-only provisioning plan
+just host-provision cosmos check # remote read-only LXC drift check
 just host-apply cosmos           # dry-run by default
 just host-check cosmos           # read-only remote check
 ```

@@ -17,11 +17,8 @@ spec:
     hypervisor: daisy
     platform: proxmox
     ctid: 130
-    template:
-      host: seedling
-      ctid: 106
-      source_node: crocus
-    clone: full
+    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    clone: none
     storage: local-zfs
 
   resources:
@@ -31,6 +28,23 @@ spec:
     swap_mb: 1024
     disk_gb: 96
     storage: local-zfs
+
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: false
+    protection: false
+    tags:
+      - daisy
+      - gitea
+      - runner
+      - tulip
 
   os:
     family: linux
@@ -73,7 +87,7 @@ spec:
     provisioning:
       entrypoint: scripts/provision.sh
       command: just host-provision tulip
-      provider: shell-scripts
+      provider: pve-ct-provider
       supports_dry_run: true
       idempotent: true
       requires_confirmation: true
@@ -82,7 +96,7 @@ spec:
       command: just host-apply tulip
       provider: shell-scripts
       supports_dry_run: true
-      idempotent: false
+      idempotent: true
       requires_confirmation: true
     check:
       entrypoint: scripts/check.sh

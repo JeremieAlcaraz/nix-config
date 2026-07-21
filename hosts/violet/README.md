@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision violet       # dry-run placeholder
+just host-provision violet       # read-only provisioning plan
+just host-provision violet check # remote read-only LXC drift check
 just host-apply violet           # dry-run by default
 just host-check violet           # read-only remote check
 ```

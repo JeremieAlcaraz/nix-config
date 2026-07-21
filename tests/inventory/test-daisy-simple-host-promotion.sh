@@ -41,6 +41,10 @@ for row in "${rows[@]}"; do
   [[ "$(yq -r '.spec.workloads[0].name' "$base/inventory.yaml")" == "$app" ]]
   [[ "$(yq -r '.spec.workloads[0].source' "$base/inventory.yaml")" == "services/$app" ]]
   [[ "$(yq -r '.spec.workloads[0].runtime' "$base/inventory.yaml")" == "$runtime" ]]
+  [[ "$(yq -r '.spec.management.provisioning.provider' "$base/inventory.yaml")" == 'pve-ct-provider' ]]
+  if grep -q 'INFRA_PLACEHOLDER' "$base/scripts/provision.sh" "$base/scripts/apply.sh"; then
+    fail "active management entrypoint still contains a scaffold placeholder for $host"
+  fi
   [[ "$($RESOLVER "$app" "$host")" == "$service" ]]
   [[ "$($RESOLVER "$app")" == "$service" ]]
   for script in "$base/scripts/provision.sh" "$base/scripts/apply.sh" "$base/scripts/check.sh"; do

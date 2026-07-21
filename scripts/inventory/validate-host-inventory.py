@@ -268,6 +268,7 @@ class Validator:
 
             self._validate_secret_manifest_ownership(inventory)
             self._validate_paths(inventory)
+            self._validate_management_entrypoints(inventory)
             self._validate_just_commands(inventory)
 
         for inventory in inventories:
@@ -435,6 +436,30 @@ class Validator:
                     f"{label} points to missing {value!r}",
                 )
 
+    def _validate_management_entrypoints(self, inventory: Inventory) -> None:
+        if inventory.data.get("metadata", {}).get("lifecycle") != "active":
+            return
+        management = inventory.data.get("spec", {}).get("management", {})
+        for operation in ("provisioning", "apply"):
+            entrypoint = management.get(operation, {}).get("entrypoint")
+            if not entrypoint:
+                continue
+            resolved = resolve_reference(self.root, inventory.path.parent, entrypoint)
+            if not resolved or not resolved.is_file():
+                continue
+            try:
+                content = resolved.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            marker = f"INFRA_PLACEHOLDER: {operation}"
+            if marker in content:
+                self.add(
+                    "FAIL",
+                    "MANAGEMENT_PLACEHOLDER",
+                    inventory.path,
+                    f"active management.{operation} references scaffold placeholder {entrypoint!r}",
+                )
+
     def _validate_just_commands(self, inventory: Inventory) -> None:
         management = inventory.data.get("spec", {}).get("management", {})
         for operation in ("provisioning", "apply", "check"):
@@ -510,6 +535,10 @@ def inventory_path_references(data: dict[str, Any]) -> Iterable[tuple[str, str]]
     manifest = spec.get("secrets", {}).get("manifest")
     if manifest:
         yield "spec.secrets.manifest", manifest
+
+    backup_configuration = spec.get("backup", {}).get("configuration")
+    if backup_configuration:
+        yield "spec.backup.configuration", backup_configuration
 
     management = spec.get("management", {})
     for operation in ("provisioning", "apply", "check"):

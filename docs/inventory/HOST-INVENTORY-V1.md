@@ -156,7 +156,48 @@ placement:
   storage: local-zfs
 ```
 
-Un `proxmox-lxc` exige `ctid` et interdit `vmid`.
+Un `proxmox-lxc` exige `ctid` et interdit `vmid`. Il déclare exactement une source de création :
+
+- `template` pour un clone LXC existant, avec `clone: full|linked` ;
+- `os_template` pour une archive `vztmpl` node-local, avec `clone: none`.
+
+Pour les petits CT Daisy dont le disque est inférieur aux 100 Gio de Seedling, la reconstruction utilise une archive Debian versionnée afin d'éviter un faux contrat de clone impossible à réduire :
+
+```yaml
+placement:
+  cluster: homelab
+  hypervisor: daisy
+  platform: proxmox
+  ctid: 121
+  os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+  clone: none
+  storage: local-zfs
+```
+
+### Configuration LXC
+
+Un host `proxmox-lxc` déclare aussi les réglages nécessaires à une reconstruction fidèle :
+
+```yaml
+lxc:
+  unprivileged: true
+  features:
+    nesting: true
+  devices:
+    tun: true
+  network:
+    bridge: vmbr0
+    ipv4: dhcp
+  onboot: true
+  protection: false
+  tags:
+    - app
+    - daisy
+    - memos
+    - violet
+```
+
+`unprivileged`, le stockage/rootfs et le réseau sont vérifiés mais ne sont pas modifiés à chaud lorsqu'une correction risquerait de casser le CT. Le provisioning échoue alors avec une demande de reconstruction ou d'opération dédiée. Les ressources, features, tags, `onboot`, `protection` et le device tun sont convergés par l'entrypoint explicite.
 
 ### QEMU
 
@@ -353,7 +394,10 @@ backup:
   strategy: restic
   source: backups/mimifit
   restore_runbook: services/mimifit/backup/README.md
+  configuration: services/mimifit/backup/config.yaml
 ```
+
+`configuration` référence la déclaration machine-readable utilisée pour converger le backup. Pour les CT Daisy Restic, elle contient uniquement le chemin runtime, le nom du repository et le calendrier ; le mot de passe et les credentials rclone restent hors Git.
 
 Stratégies initiales :
 

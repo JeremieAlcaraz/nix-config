@@ -32,6 +32,24 @@ spec:
     disk_gb: 100
     storage: local-zfs
 
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: true
+    protection: false
+    tags:
+      - anemone
+      - ct
+      - daisy
+      - pocketbase
+      - production
+
   os:
     family: linux
     distribution: debian

@@ -41,6 +41,15 @@ Gitea's official act_runner docs state that host mode runs jobs directly on the 
 
 ## Install / apply
 
+Canonical dry-run and explicit apply:
+
+```bash
+just host-apply tulip
+HOST_RUNTIME_ENV_FILE=/secure/runner.env just host-apply tulip apply
+```
+
+The apply preserves `data/.runner` when present, installs the pinned binary and restarts the native service. Lower-level manual equivalent:
+
 ```bash
 scp -r hosts/tulip/services/gitea-large-runner root@tulip:/root/runners/
 ssh root@tulip 'cd /root/runners/gitea-large-runner && ./install-act-runner.sh'

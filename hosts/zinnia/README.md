@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision zinnia       # dry-run placeholder
+just host-provision zinnia       # read-only provisioning plan
+just host-provision zinnia check # remote read-only LXC drift check
 just host-apply zinnia           # dry-run by default
 just host-check zinnia           # read-only remote check
 ```

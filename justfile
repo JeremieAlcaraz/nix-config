@@ -61,6 +61,9 @@ anemone-inventory-test:
 daisy-simple-hosts-test:
 	./tests/inventory/test-daisy-simple-host-promotion.sh
 
+lxc-host-reconstruction-test:
+	./tests/inventory/test-lxc-host-reconstruction.sh
+
 host-provision host mode='dry-run':
 	./hosts/{{host}}/scripts/provision.sh {{mode}}
 

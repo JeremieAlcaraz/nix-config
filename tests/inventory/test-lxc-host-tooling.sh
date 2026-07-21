@@ -38,6 +38,8 @@ chmod +x "$tmp/hosts/daisy/apps/mimifit/check.sh"
 
 [[ -f "$tmp/hosts/anemone/inventory.yaml" ]]
 [[ -x "$tmp/hosts/anemone/scripts/provision.sh" ]]
+grep -q 'INFRA_PLACEHOLDER: provisioning' "$tmp/hosts/anemone/scripts/provision.sh"
+grep -q 'INFRA_PLACEHOLDER: apply' "$tmp/hosts/anemone/scripts/apply.sh"
 [[ -f "$tmp/hosts/anemone/secrets/anemone.yaml.example" ]]
 [[ ! -e "$tmp/hosts/anemone/secrets/anemone.yaml" ]]
 [[ ! -e "$tmp/hosts/anemone/services/mimifit" ]]

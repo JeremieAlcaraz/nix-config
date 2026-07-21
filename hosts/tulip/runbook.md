@@ -22,13 +22,17 @@ just host-check tulip
 ## Reconstruction sequence
 
 1. Confirm the old CT is absent or that destructive replacement has explicit approval.
-2. Review `just host-provision tulip`; it is deliberately dry-run/refuse-only until a rebuild is approved.
-3. Recreate unprivileged Debian 12 CT `130` on `daisy` from Seedling CT106 (`crocus` source), full clone on `local-zfs`.
-4. Apply `4` core(s), `12288 MB` RAM, `1024 MB` swap and `96 GB` root disk.
-5. Bootstrap Tailscale as `tulip` without changing the live identity while the current CT exists.
-6. Run `just host-apply tulip`, explicitly selecting `apply` only after reviewing its dry-run.
+2. Review the read-only plan with `just host-provision tulip`.
+3. When CT `130` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision tulip apply`. The provider creates an unprivileged Debian 12 CT directly on `daisy` from `debian-12-standard_12.12-1_amd64.tar.zst` with a `96 GB` `local-zfs` rootfs.
+4. Provisioning converges `4` core(s), `12288 MB` RAM, `1024 MB` swap, nesting, tun, network, tags, onboot and protection. Unsafe identity, rootfs or unprivileged drift is refused rather than changed in place.
+5. Review `just host-apply tulip`. On a fresh CT, provide only the required local secret files:
+
+- `HOST_RUNTIME_ENV_FILE=/secure/gitea-large-runner.env` when `/root/runners/gitea-large-runner/runner.env` is absent or intentionally replaced.
+
+6. Run `just host-apply tulip apply`; existing CT-local secret files and mutable data are preserved unless replacement is explicitly requested.
 7. Follow `services/gitea-large-runner/backup/README.md` for reconstruction limits.
 8. Run `just host-check tulip`.
+
 
 ## Repository-only rollback
 

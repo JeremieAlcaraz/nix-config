@@ -18,6 +18,11 @@ REPO="${4:-}"
 SCHEDULE="${5:-}"
 MODE="${6:-dry-run}"
 
+case "${MODE}" in
+  dry-run|apply) ;;
+  *) echo "Invalid mode: ${MODE}. Use dry-run or apply." >&2; exit 2 ;;
+esac
+
 if [[ -z "${APP}" || -z "${CT_HOST}" || -z "${SOURCE}" || -z "${REPO}" || -z "${SCHEDULE}" ]]; then
   usage >&2
   exit 2
@@ -38,7 +43,7 @@ RETRY_COUNT=3
 RETRY_DELAY="15m"
 START_LIMIT_INTERVAL="2h"
 START_LIMIT_BURST=$((RETRY_COUNT + 1))
-RESTIC_HOST="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" 'hostname -s')"
+RESTIC_HOST="${CT_HOST}"
 
 if [[ "${MODE}" != "apply" ]]; then
   cat <<EOF
@@ -59,7 +64,7 @@ EOF
   exit 0
 fi
 
-ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "mkdir -p '${REMOTE_SHARED}' '${REMOTE_APP}'"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "if ! command -v restic >/dev/null 2>&1; then export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic; fi; mkdir -p '${REMOTE_SHARED}' '${REMOTE_APP}'"
 scp -q "${BACKUP_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-backup.sh"
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod 0755 '${REMOTE_SHARED}/restic-backup.sh'"
 

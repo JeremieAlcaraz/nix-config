@@ -1,0 +1,4 @@
+strategy: restic
+source: /opt/daisy-apps/memos/data
+repository: rclone:gdrive_capsule:memos
+schedule: "*-*-* 02:00:00"
