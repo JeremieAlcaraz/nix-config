@@ -2,7 +2,7 @@
 
 This directory now contains compatibility helpers and templates only. Every named Daisy guest owns its declaration under `hosts/<flower>/services/<app>/`.
 
-The canonical scaffold and shared helpers live under `ops/proxmox/lxc-app-host/`; the commands below remain compatibility entrypoints while Daisy is slimmed to its hypervisor role.
+The canonical scaffold and shared helpers live under `ops/proxmox/lxc-app-host/`; the commands below remain compatibility entrypoints. Their app→host ownership is derived from first-class inventories by `scripts/inventory/derive-daisy-guest-index.py`.
 
 ## Policy
 
@@ -13,13 +13,24 @@ The canonical scaffold and shared helpers live under `ops/proxmox/lxc-app-host/`
 - Keep accepted containerized exceptions documented in `docs/daisy/containerized-runtime-exceptions.md`.
 - Publish Tailscale services only through the repo golden path.
 
-## Commands
-
-Create a local scaffold:
+## Fail-closed ownership
 
 ```bash
-just daisy-app-new <app> <port>
+just daisy-guest-index
 ```
+
+The resolver only indexes active `proxmox-lxc` inventories whose hypervisor is Daisy. A wrong explicit host, missing workload, absent source path, or duplicate workload owner is rejected before any SSH, SCP, rsync, secret decryption, or runtime mutation.
+
+## Commands
+
+Create or plan a first-class local host scaffold through the compatibility alias:
+
+```bash
+just daisy-app-new <app> <port> <host> <ctid>
+just daisy-app-new <app> <port> <host> <ctid> apply
+```
+
+The historical two-argument form now prints migration guidance and never creates `hosts/daisy/apps/<app>`.
 
 Check a declaration or remote CT:
 

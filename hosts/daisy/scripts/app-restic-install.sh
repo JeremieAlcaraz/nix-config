@@ -36,6 +36,7 @@ if [[ ! "${APP}" =~ ^[a-z][a-z0-9-]*$ ]]; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+"$ROOT/hosts/daisy/scripts/resolve-app-dir.sh" "$APP" "$CT_HOST" >/dev/null
 BACKUP_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-backup.sh"
 REMOTE_SHARED="/opt/daisy-apps/_shared"
 REMOTE_APP="/opt/daisy-apps/${APP}"

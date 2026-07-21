@@ -1,0 +1,10 @@
+garage|120|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage|active
+memos|121|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos|active
+inspiration|122|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration|active
+imagia|123|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia|active
+brand|124|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand|active
+dashboard|125|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard|active
+twenty|126|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty|paused
+oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss|active
+content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content|active
+documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents|active

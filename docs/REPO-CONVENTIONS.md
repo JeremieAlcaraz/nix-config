@@ -33,6 +33,9 @@ hosts/<host>/
 
 ## Règle pour Proxmox/Packer
 
+- Un node Proxmox décrit uniquement sa propre capacité et sa politique ; chaque guest nommé possède son propre `hosts/<guest>/inventory.yaml`.
+- Les relations hyperviseur→guest et workload→host sont dérivées des inventaires v1 (`spec.placement.hypervisor` et `spec.workloads`), jamais maintenues dans une table parallèle.
+- Pour Daisy, `just daisy-guest-index` est la vue canonique et tous les alias app/host doivent échouer avant accès distant en cas d'incohérence.
 - Si le build concerne un hôte précis, placer Packer sous `hosts/<host>/packer/`.
 - Si un script Packer/Proxmox est réutilisable par plusieurs hôtes, le factoriser plus tard sous `ops/proxmox/` ou `scripts/proxmox/`.
 - Les fichiers locaux contenant tokens/API credentials doivent rester ignorés (`*.pkrvars.hcl`, `*.auto.pkrvars.hcl`).

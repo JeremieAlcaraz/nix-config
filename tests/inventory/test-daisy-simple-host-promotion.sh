@@ -66,11 +66,9 @@ for app in memos inspiration imagia brand oss content documents cal-worker; do
 done
 [[ ! -e "$ROOT/hosts/daisy/runners/gitea-large-runner" ]] || fail "legacy runner directory remains"
 
-remaining_apps="$(yq -o=json "$ROOT/hosts/daisy/inventory.yaml" | jq -r '.apps | keys | sort | join(",")')"
-[[ -z "$remaining_apps" ]] || fail "Daisy inventory still owns app declarations: $remaining_apps"
-if yq -o=json "$ROOT/hosts/daisy/inventory.yaml" | jq -e 'has("runners")' >/dev/null; then
-  fail "Daisy inventory still owns runner declarations"
-fi
+[[ "$(yq -r '.api_version' "$ROOT/hosts/daisy/inventory.yaml")" == 'infra.jeremiealcaraz.com/v1' ]] || fail "Daisy inventory is not v1"
+[[ "$(yq -r '.kind' "$ROOT/hosts/daisy/inventory.yaml")" == 'proxmox-node' ]] || fail "Daisy inventory is not a Proxmox node"
+[[ "$(yq -r '.spec.workloads // [] | length' "$ROOT/hosts/daisy/inventory.yaml")" == 0 ]] || fail "Daisy inventory still owns workload declarations"
 
 active_paths=(
   "$ROOT/justfile"

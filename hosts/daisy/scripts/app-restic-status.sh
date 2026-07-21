@@ -17,6 +17,8 @@ if [[ -z "${APP}" || -z "${CT_HOST}" ]]; then
   usage >&2
   exit 2
 fi
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+"$ROOT/hosts/daisy/scripts/resolve-app-dir.sh" "$APP" "$CT_HOST" >/dev/null
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "set -euo pipefail
 HOSTNAME=\$(hostname -s)

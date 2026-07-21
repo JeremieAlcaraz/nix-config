@@ -25,6 +25,7 @@ fi
 [[ "${MODE}" == "dry-run" || "${MODE}" == "apply" ]] || { usage >&2; exit 2; }
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+"$ROOT/hosts/daisy/scripts/resolve-app-dir.sh" cal-worker "$CT_HOST" >/dev/null
 SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/hosts/daisy/secrets/daisy.yaml}"
 
 cat <<EOF

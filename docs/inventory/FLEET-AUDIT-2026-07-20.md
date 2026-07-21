@@ -61,7 +61,7 @@ Aucune action n'a été effectuée sur :
 
 ### Principaux constats
 
-1. **Le modèle Crocus et le modèle Daisy divergent.** Les LXC Crocus actifs sont des hosts first-class avec inventaire ; les 13 LXC Daisy sont imbriqués dans `hosts/daisy/inventory.yaml` et `hosts/daisy/apps/`.
+1. **Le modèle Crocus et le modèle Daisy divergeaient au moment de l'audit.** Ce constat historique a été résolu par #588, #589, #590 et #591 : les 13 guests Daisy sont first-class et l'index app→host est dérivé de leurs inventaires v1.
 2. **Anemone existe bien comme machine indépendante.** CT132 est running sur Daisy, online dans Tailscale et présent dans Notion, mais absent de `hosts/anemone/`.
 3. **Aucun guest QEMU actif n'a encore d'inventaire YAML v1-compatible.** Les sept guests actifs ont un dossier repo, mais pas de `inventory.yaml`.
 4. **Deux nodes Proxmox sont absents du tree.** `iris` et `muscari` existent live, dans Tailscale et Notion, mais pas sous `hosts/`.
@@ -332,7 +332,7 @@ tailscale_ip: 100.x.y.z
 available_observed: "~957GiB"
 ```
 
-Constat concret : `hosts/daisy/inventory.yaml` déclare Gardenia `status: running`, alors que le CT est stopped. Le schéma v1 doit donc réserver :
+Constat historique : `hosts/daisy/inventory.yaml` déclarait Gardenia `status: running`, alors que le CT était stopped. #590 a introduit `spec.lxc.expected_state: stopped` et #591 a converti Daisy en inventaire v1 d'hyperviseur sans état guest dupliqué. Le contrat réserve désormais :
 
 - `metadata.lifecycle` et `spec.*` à l'intention versionnée ;
 - un rapport généré à l'état live ;
@@ -342,7 +342,7 @@ Constat concret : `hosts/daisy/inventory.yaml` déclare Gardenia `status: runnin
 
 | Catégorie | Machines ou objets | Traitement prévu |
 |---|---|---|
-| nested au mauvais niveau | tous les CT Daisy | #588, #589, #590 |
+| nested au mauvais niveau | tous les CT Daisy | résolu par #588, #589, #590 et index finalisé par #591 |
 | hyperviseur absent du tree | `iris`, `muscari` | #592 |
 | host présent sans inventaire | QEMU actifs, Marigold, Orchid, Crocus | #592 |
 | objet spécial non classifié | templates 101/104, `ubuntu-vm-config` 111 | #592 |

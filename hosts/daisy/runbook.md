@@ -65,6 +65,15 @@ L'UI Proxmox directe peut afficher un avertissement de certificat autosigné. Ne
 
 Voir `docs/daisy/app-ct-golden-path.md`.
 
+Afficher l'index canonique dérivé des inventaires enfants :
+
+```bash
+just daisy-guest-index
+just daisy-guest-index tsv
+```
+
+Ne jamais ajouter une table app→host manuelle : un couple incohérent ou un doublon doit échouer avant toute connexion distante.
+
 Planifier puis créer un scaffold host-centric local :
 
 ```bash
@@ -79,7 +88,14 @@ just lxc-host-scaffold <host> <app> <ctid> daisy <port> apply empty
 just lxc-host-migrate-daisy-app <host> <app>
 ```
 
-La commande historique `just daisy-app-new <app> <port>` reste disponible pendant la migration.
+La commande historique est désormais un alias vers le scaffold host-centric et ne recrée jamais `hosts/daisy/apps/<app>` :
+
+```bash
+just daisy-app-new <app> <port> <host> <ctid>
+just daisy-app-new <app> <port> <host> <ctid> apply
+```
+
+La forme à deux arguments affiche seulement la marche à suivre.
 
 Valider une déclaration :
 
@@ -108,7 +124,7 @@ just daisy-native-node-deploy <app> <ct-host>
 just daisy-native-node-deploy <app> <ct-host> apply
 ```
 
-Le helper résout `hosts/<ct-host>/services/<app>/release.conf` avec fallback legacy, clone le repo source au commit exact, préserve `.env` et les chemins persistants du CT, installe les dépendances, build, applique les units systemd, redémarre et exécute `check.sh`. Il couvre notamment `documents/lily`, `inspiration/zinnia` et `imagia/dahlia`.
+Le helper valide le propriétaire depuis l'index puis résout `hosts/<ct-host>/services/<app>/release.conf`, clone le repo source au commit exact, préserve `.env` et les chemins persistants du CT, installe les dépendances, build, applique les units systemd, redémarre et exécute `check.sh`. Il couvre notamment `documents/lily`, `inspiration/zinnia` et `imagia/dahlia`.
 
 Préparer une publication Tailscale en dry-run :
 
@@ -514,7 +530,7 @@ Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CT
 
 Pour Documents, un backup vide est cohérent tant qu'aucun artefact n'existe. Vérifier conjointement `just daisy-app-check documents lily` et la taille du dernier snapshot avant de conclure à un échec.
 
-Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
+Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Son inventaire `/etc/daisy/backup-inventory.tsv` est installé depuis l'artefact généré `hosts/daisy/generated/backup-inventory.tsv`, dérivé des inventaires first-class et de leurs `backup/config.yaml`; aucune table CT/app n'est maintenue dans le collecteur. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
 
 Chaque service Restic actif effectue au maximum trois retries après l'essai initial, espacés de 15 minutes. La limite systemd autorise quatre démarrages sur une fenêtre de deux heures : après quatre échecs, le service reste en échec jusqu'au prochain timer quotidien ou à une intervention explicite. Le collecteur conserve `daisy_backup_service_failed=1` pendant l'état `auto-restart`, jusqu'à la réussite d'un retry.
 

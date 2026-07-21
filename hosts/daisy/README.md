@@ -69,25 +69,34 @@ Installation cible retenue : ZFS single-disk.
 - Scaffold canonique : `ops/proxmox/lxc-app-host/`
 - Template de compatibilité : `hosts/daisy/apps/_template/`
 
+L'index canonique guest/workload est dérivé des inventaires v1, sans table app→host maintenue à la main :
+
+```bash
+just daisy-guest-index
+just daisy-guest-index tsv
+```
+
 Commandes principales :
 
 ```bash
 just lxc-host-scaffold <host> <app> <ctid> daisy <port>
 just lxc-host-migrate-daisy-app <host> <app>
 just lxc-host-layout-check <host>
-just daisy-app-new <app> <port>
+just daisy-app-new <app> <port> <host> <ctid> [dry-run|apply]
 just daisy-app-check <app> [ct-host]
 just daisy-app-apply <app> [ct-host] [dry-run|apply]
 just daisy-app-logs <app> <ct-host> [unit]
 just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]
 ```
 
-Les commandes de mutation sont en dry-run par défaut. Les inventaires des guests sous `hosts/<flower>/` pilotent désormais la création/reconstruction explicite via `just host-provision`; `daisy-app-apply` reste un alias de synchronisation qui préserve secrets, données et fichiers Restic distants.
+Les commandes de mutation sont en dry-run par défaut. Les inventaires des guests sous `hosts/<flower>/` pilotent désormais la création/reconstruction explicite via `just host-provision`; `daisy-app-apply` reste un alias de synchronisation qui préserve secrets, données et fichiers Restic distants. Tous les helpers app valident le couple app/host depuis l'index avant SSH, SCP, rsync, déchiffrement ou mutation.
 
 ## Source de vérité
 
 - Inventaire global : `config.nix`
-- Inventaire hyperviseur local : `hosts/daisy/inventory.yaml`
+- Inventaire v1 de l'hyperviseur uniquement : `hosts/daisy/inventory.yaml`
+- Index guest/workload dérivé : `scripts/inventory/derive-daisy-guest-index.py`
+- Artefact backup dérivé et testé : `hosts/daisy/generated/backup-inventory.tsv`
 - Inventaires des CT promus : `hosts/<flower>/inventory.yaml` avec workloads sous `hosts/<flower>/services/`
 - Runbook : `hosts/daisy/runbook.md`
 - Exceptions runtime containerisées : `docs/daisy/containerized-runtime-exceptions.md`

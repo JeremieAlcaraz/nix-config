@@ -1,61 +1,69 @@
-host: daisy
-updated_at: "2026-07-19"
-role: "Proxmox VE application node"
-status: "online"
-os:
-  distro: "Debian / Proxmox VE"
-  pve_version: "pve-manager/9.1.1/42db4a6cf33dac83"
-  kernel: "6.17.2-1-pve"
-hardware:
-  cpu_model: "AMD Ryzen 7 7730U with Radeon Graphics"
-  cpu_threads: 16
-  ram: "32GB"
-  disk: "1TB NVMe"
-network:
-  tailscale_ip: "192.0.2.20"
-  tailscale_dns: "host.tailnet.example"
-proxmox:
-  cluster_node: true
-  role: "preferred application node"
-  ui_url: "https://host.tailnet.example:8006"
-storage:
-  layout: "single-disk ZFS"
-  pool: "rpool"
-  pool_health: "ONLINE"
-  primary_storage: "local-zfs"
-  local_zfs:
-    active: true
-    content:
-      - rootdir
-      - images
-    available_observed: "~957GiB"
-  notes:
-    - "Initial LVM-thin install was replaced by ZFS reinstall before workloads were placed."
-    - "No PBS storage is active; pbs-poppy was removed and Muscari remains a Proxmox VE node."
-workload_policy:
-  preferred_for_new_services: true
-  isolation: "dedicated lightweight LXC CT per important app/service"
-  host_level_apps: false
-  runtime_preference:
-    first: "process-compose inside CT when suitable"
-    second: "podman or nerdctl only when already declared or technically needed"
-  golden_path:
-    docs: "docs/daisy/app-ct-golden-path.md"
-    apps_root: "hosts/daisy/apps"
-    template: "hosts/daisy/apps/_template"
-    commands:
-      - "just daisy-app-new <app> <port>"
-      - "just daisy-app-check <app> [ct-host]"
-      - "just daisy-app-apply <app> [ct-host] [dry-run|apply]"
-      - "just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]"
-  notes:
-    - "Keep the PVE host clean; run apps in CTs, not directly on daisy."
-    - "Do not migrate workloads before ex-poppy inventory and explicit placement decisions."
-apps: {}
-monitoring:
-  config_nix_monitored_host: true
-  node_exporter:
-    installed: true
-    service_name: "prometheus-node-exporter"
-    endpoint: "http://daisy:9100/metrics"
-    status: "active"
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-node
+
+metadata:
+  name: daisy
+  lifecycle: active
+  environment: production
+  description: Preferred Proxmox application node for dedicated lightweight LXC guests
+  owner: jeremiealcaraz
+  tags:
+    - proxmox
+    - applications
+    - zfs
+
+spec:
+  placement:
+    cluster: homelab
+    platform: proxmox
+    location: home
+
+  resources:
+    architecture: amd64
+    cores: 16
+    memory_mb: 32768
+    disk_gb: 1024
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: proxmox-ve
+    release: "9"
+    configuration:
+      mode: external
+
+  identity:
+    hostname: daisy
+    tailscale_name: daisy
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  backup:
+    required: false
+    configured: false
+    strategy: declarative-rebuild
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://hosts/daisy/secrets/daisy.yaml
+
+  management:
+    controller: marigold
+    check:
+      entrypoint: scripts/check.sh
+      command: just daisy-check
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      sequence:
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

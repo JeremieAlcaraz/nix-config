@@ -799,9 +799,9 @@ Il résume :
    ssh root@<ct-host> 'systemctl status <app>-restic-backup.timer <app>-restic-backup.service --no-pager'
    ```
 3. Mettre à jour la table `hosts/daisy/runbook.md` si le backup est nouveau.
-4. Ajouter l'entrée correspondante dans `hosts/daisy/scripts/backup-status-metrics.sh` au format `app|ctid|ct_host|timer|service|repo|expected_state`.
-   - utiliser `active` quand le timer doit être actif ;
-   - utiliser `paused` quand l'app/CT est volontairement arrêté et ne doit pas déclencher d'alerte.
+4. Vérifier que l'inventaire du host déclare `spec.backup.configured: true`, son `configuration`, et le bon `spec.lxc.expected_state`. Le collecteur installe `/etc/daisy/backup-inventory.tsv` depuis l'artefact versionné `hosts/daisy/generated/backup-inventory.tsv`, généré depuis les inventaires first-class et les `backup/config.yaml` ; le test `just daisy-guest-index-test` refuse un artefact périmé. Ne pas ajouter de table statique dans le script.
+   - `expected_state: running` produit un backup `active` ;
+   - `expected_state: stopped` produit un backup `paused` sans alerte de CT arrêté.
 5. Appliquer le collecteur sur `daisy` :
    ```bash
    ssh root@daisy 'cd /etc/nixos && ./hosts/daisy/scripts/install-backup-status-metrics.sh apply'

@@ -4,24 +4,12 @@ set -euo pipefail
 TEXTFILE_DIR="${TEXTFILE_DIR:-/var/lib/prometheus/node-exporter}"
 METRICS_FILE="${METRICS_FILE:-${TEXTFILE_DIR}/daisy_backup_status.prom}"
 LOG_FILE="${LOG_FILE:-/var/log/daisy-backup-status-metrics.log}"
+BACKUP_INVENTORY_FILE="${BACKUP_INVENTORY_FILE:-/etc/daisy/backup-inventory.tsv}"
 
-# Format: app|ctid|ct_host|timer|service|repo|expected_state
-# expected_state:
-# - active: backup timer is expected to be active and inspectable.
-# - paused: app/CT is intentionally stopped; report as paused, not as incident.
-BACKUPS=$(cat <<'EOF'
-garage|120|lotus|garage-restic-backup.timer|garage-restic-backup.service|rclone:gdrive_capsule:garage|active
-memos|121|violet|memos-restic-backup.timer|memos-restic-backup.service|rclone:gdrive_capsule:memos|active
-inspiration|122|zinnia|inspiration-restic-backup.timer|inspiration-restic-backup.service|rclone:gdrive_capsule:inspiration|active
-imagia|123|dahlia|imagia-restic-backup.timer|imagia-restic-backup.service|rclone:gdrive_capsule:imagia|active
-brand|124|peony|brand-restic-backup.timer|brand-restic-backup.service|rclone:gdrive_capsule:brand|active
-dashboard|125|freesia|dashboard-restic-backup.timer|dashboard-restic-backup.service|rclone:gdrive_capsule:dashboard|active
-twenty|126|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclone:gdrive_capsule:twenty|paused
-oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss|active
-content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content|active
-documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents|active
-EOF
-)
+# Format: app|ctid|ct_host|timer|service|repo|expected_state.
+# The file is generated from first-class host inventories and versioned beside Daisy.
+[[ -s "$BACKUP_INVENTORY_FILE" ]] || { echo "Missing Daisy backup inventory: $BACKUP_INVENTORY_FILE" >&2; exit 1; }
+BACKUPS="$(cat "$BACKUP_INVENTORY_FILE")"
 
 log() {
   printf '%s %s\n' "$(date -Is)" "$*" >>"${LOG_FILE}"

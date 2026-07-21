@@ -6,7 +6,8 @@ usage() {
 Usage: app-native-node-deploy.sh <app> <ct-host> [dry-run|apply]
 
 Deploy a Daisy native Node app from the source ref declared in the owning
-hosts/<ct-host>/services/<app>/release.conf (legacy Daisy paths remain supported).
+hosts/<ct-host>/services/<app>/release.conf. Ownership is derived from the
+first-class Daisy guest inventories and mismatched app/host pairs fail closed.
 
 The helper is intentionally infra-owned:
 - source repo/ref, runtime path, install/build commands, and persistent links are declared in release.conf;
@@ -115,6 +116,7 @@ command -v tar >/dev/null 2>&1 || { echo "tar missing locally" >&2; exit 1; }
 command -v scp >/dev/null 2>&1 || { echo "scp missing locally" >&2; exit 1; }
 
 workdir="$(mktemp -d)"
+# shellcheck disable=SC2329 # Invoked indirectly by the EXIT trap.
 cleanup() { rm -rf "${workdir}"; }
 trap cleanup EXIT
 

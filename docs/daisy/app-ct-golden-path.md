@@ -50,7 +50,16 @@ hosts/<flower>/
 
 The canonical templates and local-only migration helpers live under `ops/proxmox/lxc-app-host/`.
 
-All named Daisy guests now own their declarations under `hosts/<flower>/services/<app>/`. Compatibility commands resolve those canonical paths fail-closed; `hosts/daisy/apps/_template/` points to the canonical service template and is not a live app.
+All named Daisy guests now own their declarations under `hosts/<flower>/services/<app>/`. Compatibility commands derive ownership from active v1 inventories through `scripts/inventory/derive-daisy-guest-index.py`; there is no hand-maintained app→host map or global directory fallback. `hosts/daisy/apps/_template/` points to the canonical service template and is not a live app.
+
+## Canonical guest index
+
+```bash
+just daisy-guest-index
+just daisy-guest-index tsv
+```
+
+Only active `proxmox-lxc` inventories with `spec.placement.hypervisor: daisy` are indexed. A mismatched explicit app/host pair and ambiguous workload ownership fail before remote access or secret handling.
 
 ## Command flow
 
@@ -75,11 +84,14 @@ just lxc-host-migrate-daisy-app <host> <app>
 
 All of these operations are local-only. They do not create a Proxmox CT or contact Tailscale.
 
-The legacy command remains available during migration:
+The historical command remains as a first-class scaffold alias and never recreates a nested Daisy app:
 
 ```bash
-just daisy-app-new <app> <port>
+just daisy-app-new <app> <port> <host> <ctid>
+just daisy-app-new <app> <port> <host> <ctid> apply
 ```
+
+The old two-argument form only prints guidance.
 
 Dry-run deploy planning for an app:
 

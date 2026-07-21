@@ -64,6 +64,9 @@ daisy-simple-hosts-test:
 daisy-stateful-hosts-test:
 	./tests/inventory/test-daisy-stateful-host-promotion.sh
 
+daisy-guest-index-test:
+	./tests/inventory/test-daisy-guest-index.sh
+
 lxc-host-reconstruction-test:
 	./tests/inventory/test-lxc-host-reconstruction.sh
 
@@ -172,11 +175,14 @@ crocus-proxmox-serve-off:
 daisy-check:
 	./hosts/daisy/scripts/check.sh
 
+daisy-guest-index format='json':
+	./scripts/inventory/derive-daisy-guest-index.py --format "{{format}}"
+
 daisy-bootstrap-monitoring:
 	./hosts/daisy/scripts/bootstrap-monitoring.sh
 
-daisy-app-new app port:
-	./hosts/daisy/scripts/app-new.sh "{{app}}" "{{port}}"
+daisy-app-new app port host='' ctid='' mode='dry-run':
+	./hosts/daisy/scripts/app-new.sh "{{app}}" "{{port}}" "{{host}}" "{{ctid}}" "{{mode}}"
 
 daisy-app-check app ct_host='':
 	./hosts/daisy/scripts/app-check.sh "{{app}}" "{{ct_host}}"

@@ -378,6 +378,8 @@ none
 
 `data_paths` décrit les chemins persistants dans la machine. Il s'agit volontairement de chemins absolus runtime, contrairement aux chemins source du repo.
 
+Les index transverses doivent être dérivés de ces champs. Par exemple, l'index Daisy sélectionne les inventaires `proxmox-lxc` actifs dont `spec.placement.hypervisor` vaut `daisy`, puis associe chaque `workloads[].name` à `metadata.name` et `workloads[].source`. Un doublon ou un chemin absent échoue fail-closed ; aucun mapping parallèle n'est versionné.
+
 ## Backup
 
 ```yaml

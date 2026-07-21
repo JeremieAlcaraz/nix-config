@@ -21,24 +21,21 @@ TARGET="${1:-canary}"
 MODE="${2:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SECRETS_FILE="${DAISY_SECRETS_FILE:-${ROOT}/hosts/daisy/secrets/daisy.yaml}"
+GUEST_INDEX_HELPER="${DAISY_GUEST_INDEX_HELPER:-$ROOT/scripts/inventory/derive-daisy-guest-index.py}"
 
 RCLONE_VERSION="1.74.4"
 RCLONE_ARCHIVE="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
 RCLONE_URL="https://downloads.rclone.org/v${RCLONE_VERSION}/${RCLONE_ARCHIVE}"
 RCLONE_SHA256="fe435e0c36228e7c2f116a8701f01127bb1f694005fc11d1f27186c8bca4115d"
 
-# Active backup CTs only. Gardenia/Twenty is intentionally absent.
-ACTIVE_TARGETS=(
-  "lotus:garage"
-  "violet:memos"
-  "zinnia:inspiration"
-  "dahlia:imagia"
-  "peony:brand"
-  "freesia:dashboard"
-  "cosmos:oss"
-  "azalea:content"
-  "lily:documents"
-)
+# Active backup CTs are derived from first-class inventories. Stopped hosts such
+# as Gardenia remain visible in the full guest index but are excluded here.
+[[ -x "$GUEST_INDEX_HELPER" ]] || { echo "missing Daisy guest index helper: $GUEST_INDEX_HELPER" >&2; exit 1; }
+active_target_output="$("$GUEST_INDEX_HELPER" --root "$ROOT" --hypervisor daisy --format active-backup-targets)"
+ACTIVE_TARGETS=()
+while IFS= read -r entry; do
+  [[ -n "$entry" ]] && ACTIVE_TARGETS+=("$entry")
+done <<<"$active_target_output"
 
 case "${MODE}" in
   audit|dry-run|apply|rollback) ;;
@@ -48,7 +45,17 @@ esac
 resolve_targets() {
   TARGET_ENTRIES=()
   case "${TARGET}" in
-    canary) TARGET_ENTRIES=("azalea:content") ;;
+    canary)
+      local entry
+      for entry in "${ACTIVE_TARGETS[@]}"; do
+        if [[ "$entry" == "azalea:content" ]]; then
+          TARGET_ENTRIES=("$entry")
+          return
+        fi
+      done
+      echo "Configured canary azalea/content is not an active Daisy backup target." >&2
+      exit 2
+      ;;
     all) TARGET_ENTRIES=("${ACTIVE_TARGETS[@]}") ;;
     gardenia|twenty)
       echo "Gardenia/Twenty is intentionally paused and cannot be targeted." >&2

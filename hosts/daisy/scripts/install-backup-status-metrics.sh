@@ -25,11 +25,15 @@ SCRIPT_SRC="${ROOT}/hosts/daisy/scripts/backup-status-metrics.sh"
 SERVICE_SRC="${ROOT}/hosts/daisy/systemd/daisy-backup-status-metrics.service"
 TIMER_SRC="${ROOT}/hosts/daisy/systemd/daisy-backup-status-metrics.timer"
 NODE_EXPORTER_DEFAULT_SRC="${ROOT}/hosts/daisy/config/prometheus-node-exporter.default"
+BACKUP_INVENTORY_SRC="${ROOT}/hosts/daisy/generated/backup-inventory.tsv"
+[[ -s "$BACKUP_INVENTORY_SRC" ]] || { echo "Derived Daisy backup inventory is empty; regenerate it from the first-class inventories" >&2; exit 1; }
 
 for path in "${SCRIPT_SRC}" "${SERVICE_SRC}" "${TIMER_SRC}" "${NODE_EXPORTER_DEFAULT_SRC}"; do
   [[ -f "${path}" ]] || { echo "Missing ${path}" >&2; exit 1; }
 done
 
+run mkdir mkdir -p /etc/daisy
+run install install -m 0644 "$BACKUP_INVENTORY_SRC" /etc/daisy/backup-inventory.tsv
 run install install -m 0755 "${SCRIPT_SRC}" /usr/local/sbin/daisy-backup-status-metrics
 run install install -m 0644 "${SERVICE_SRC}" /etc/systemd/system/daisy-backup-status-metrics.service
 run install install -m 0644 "${TIMER_SRC}" /etc/systemd/system/daisy-backup-status-metrics.timer
