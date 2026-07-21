@@ -89,7 +89,6 @@ Le projet utilise une stratégie **hybride** pour les remotes Git :
 |---------|---------------|------|--------|
 | **Marigold (Mac)** | `gitea@dandelion:...` | SSH | Peut push/pull (développement) |
 | **Magnolia** | `gitea@dandelion:...` | SSH | Peut push/pull (cache builder + déploiements) |
-| **Whitelily** | `http://192.0.2.20:3000/...` | HTTP | Pull uniquement (read-only) |
 | **Dandelion** | `http://dandelion:3000/...` | HTTP | Pull uniquement (self-update) |
 | **Mimosa** | `http://192.0.2.20:3000/...` | HTTP | Pull uniquement (read-only) |
 

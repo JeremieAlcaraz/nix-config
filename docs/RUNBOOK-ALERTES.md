@@ -19,7 +19,6 @@ magnolia (builder)  ─┐
 hawthorn (gateway)  ─┤
 mimosa (web)        ─┤── Node Exporter :9100 ──► VictoriaMetrics (myosotis:8428)
 dandelion (gitea)   ─┤── Promtail ──────────────► Loki (myosotis:3100)
-whitelily (n8n)     ─┤
 muscari (proxmox)   ─┤── Node Exporter :9100 (binaire statique)
 crocus (proxmox)    ─┘
 ```
@@ -35,7 +34,7 @@ crocus (proxmox)    ─┘
 
 ```bash
 # NixOS VMs (depuis magnolia ou Mac)
-ssh magnolia / hawthorn / mimosa / dandelion / whitelily / myosotis
+ssh magnolia / hawthorn / mimosa / dandelion / myosotis
 
 # Proxmox nodes (SSH en root)
 ssh root@muscari
@@ -233,7 +232,6 @@ Un pic court pendant le backup est attendu. Agir si :
 | myosotis | `/var/lib/grafana` | Base Grafana |
 | dandelion | `/var/lib/gitea` | Repos Git + base |
 | dandelion | `/var/backups/gitea` | Archives temporaires du backup Gitea |
-| whitelily | `/var/lib/n8n` | Workflows + base |
 
 #### Fichiers temporaires
 
@@ -257,7 +255,6 @@ sudo nix-collect-garbage
 # 2. Si PostgreSQL a crash
 sudo systemctl restart postgresql
 sudo systemctl restart gitea      # dandelion
-sudo systemctl restart n8n        # whitelily
 
 # 3. Verifier que les services sont repartis
 systemctl --failed
@@ -315,7 +312,6 @@ Les VMs ont 2 Go de RAM par defaut. Certains services sont gourmands :
 |---|---|---|
 | myosotis | VictoriaMetrics + Loki + Grafana | ~800 Mo |
 | dandelion | Gitea + PostgreSQL + Runner | ~600 Mo |
-| whitelily | n8n + PostgreSQL | ~400 Mo |
 | magnolia | Nix builds | Variable (peut exploser pendant un build) |
 
 **Resolution** : augmenter la RAM de la VM dans Proxmox :
@@ -474,8 +470,8 @@ qm list            # La VM est-elle running ?
 
 ```bash
 # 1. Se connecter au node Proxmox hebergeant la VM
-ssh root@muscari   # magnolia, mimosa, dandelion, hawthorn
-ssh root@crocus    # whitelily, myosotis
+ssh root@muscari
+ssh root@crocus    # myosotis
 
 # 2. Lister les VMs et leur statut
 qm list
@@ -556,8 +552,8 @@ ssh myosotis 'curl -fsS http://127.0.0.1:8428/api/v1/targets | jq -c '\'' .data.
 **CRITIQUE** : si muscari ou crocus est down, toutes les VMs hebergees sont aussi down.
 
 ```
-muscari heberge : magnolia, mimosa, dandelion, hawthorn
-crocus heberge  : whitelily, myosotis
+muscari heberge notamment : magnolia, dandelion
+crocus heberge notamment  : hawthorn, myosotis
 ```
 
 ```bash
@@ -655,7 +651,7 @@ Investiguer avec les logs et envisager un remplacement.
 | | |
 |---|---|
 | **Severite** | critical (email + Telegram) |
-| **Hosts couverts par alertes Grafana** | `dandelion`, `whitelily` |
+| **Hosts couverts par alertes Grafana** | `dandelion` pour les unités historiques ; CT Daisy pour les backups applicatifs |
 | **Backups applicatifs couverts par le rapport hebdo** | CT Daisy : `lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily` |
 | **Mécanisme alertes Grafana** | métriques `node_systemd_*` via Node Exporter |
 | **Mécanisme rapport CT Daisy** | collecteur `daisy-backup-status-metrics.timer` sur `daisy` → Node Exporter textfile → VictoriaMetrics |
@@ -698,11 +694,6 @@ ssh <host> 'systemctl list-timers --all | grep -E "backup|restic"'
 # dandelion / Gitea
 ssh dandelion 'systemctl status gitea-backup.timer gitea-backup.service --no-pager'
 ssh dandelion 'journalctl -u gitea-backup.service -n 120 --no-pager'
-
-# whitelily / n8n
-ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
-ssh whitelily 'journalctl -u n8n-backup.service -n 120 --no-pager'
-ssh whitelily 'journalctl -u backup-n8n-data.service -n 120 --no-pager'
 
 # Daisy / CT applicatifs
 ssh root@lotus 'systemctl status garage-restic-backup.timer garage-restic-backup.service --no-pager'

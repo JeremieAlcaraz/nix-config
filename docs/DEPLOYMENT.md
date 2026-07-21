@@ -11,7 +11,6 @@ Guide complet pour créer, déployer et gérer des VMs NixOS de manière **100% 
    - [Créer un nouvel host](#créer-un-nouvel-host)
 3. [Déploiement de changements](#déploiement-de-changements)
 4. [Services](#services)
-   - [n8n (whitelily)](#n8n-whitelily)
 5. [Advanced](#advanced)
    - [Build ISO custom](#build-iso-custom)
 6. [Troubleshooting](#troubleshooting)
@@ -55,12 +54,10 @@ infra/
 │   │   ├── configuration.nix
 │   │   └── hardware-configuration.nix
 │   ├── mimosa/            # Serveur web
-│   └── whitelily/         # n8n production
 ├── modules/               # Modules NixOS réutilisables
 ├── secrets/               # Secrets chiffrés avec sops
 │   ├── magnolia.yaml.example
 │   ├── mimosa.yaml.example
-│   └── whitelily.yaml.example
 ├── scripts/               # Scripts d'installation et maintenance
 │   └── install-nixos.sh   # Installation automatique
 └── docs/                  # Documentation
@@ -85,7 +82,6 @@ Le **hostname de la VM** doit correspondre au **nom dans flake.nix** :
 |----------------------|------------------------|----------------|
 | `magnolia` | `--flake .#magnolia` | `hosts/magnolia/` |
 | `mimosa` | `--flake .#mimosa` | `hosts/mimosa/` |
-| `whitelily` | `--flake .#whitelily` | `hosts/whitelily/` |
 
 ---
 
@@ -284,7 +280,7 @@ git push
 
 ### Depuis la VM (déploiement)
 
-**Pour les nœuds follower (whitelily, mimosa, etc.)** :
+**Pour les nœuds follower (mimosa, etc.)** :
 
 ```bash
 # 1. Se connecter à la VM
@@ -340,328 +336,9 @@ sudo /nix/var/nix/profiles/system/bin/switch-to-configuration switch
 
 # Services
 
-## n8n (whitelily)
+## Service n8n retiré
 
-Guide complet pour déployer **whitelily**, une VM NixOS dédiée à n8n avec une architecture production-ready.
-
-### 🏗️ Architecture
-
-- **OS** : NixOS 24.11 (configuration 100% déclarative)
-- **Container** : Podman (OCI containers)
-- **Application** : n8n (version épinglée pour stabilité)
-- **Base de données** : PostgreSQL 16
-- **Reverse proxy** : Caddy (HTTP/2, compression automatique)
-- **Exposition** : Cloudflare Tunnel (zero trust, aucun port public ouvert)
-- **Secrets** : sops-nix avec clé age partagée
-- **Backups** : Automatiques quotidiens (DB + données)
-
-### ✨ Fonctionnalités
-
-- ✅ Zéro port public ouvert (firewall actif)
-- ✅ TLS automatique via Cloudflare
-- ✅ Authentification basique n8n
-- ✅ Chiffrement des credentials n8n
-- ✅ PostgreSQL avec optimisations
-- ✅ Backups automatiques quotidiens
-- ✅ Healthchecks toutes les 5 minutes
-- ✅ Logs rotatifs automatiques
-- ✅ Configuration reproductible à 100%
-
-### 🚀 Installation rapide (1 étape, 15 min)
-
-#### Prérequis
-
-- ✅ Serveur Proxmox avec ISO NixOS 24.11
-- ✅ Compte Cloudflare avec domaine
-- ✅ Clé age partagée (voir [SECRETS.md](./SECRETS.md))
-
-#### Installation automatique
-
-**1. Sur Proxmox** : Créer une VM nommée `whitelily`
-   - 2 CPU, 4GB RAM, 32GB disque
-   - Boot sur ISO NixOS 24.11
-
-**2. Dans la console VM** :
-```bash
-# Télécharger et lancer le script all-in-one
-curl -L https://raw.githubusercontent.com/JeremieAlcaraz/infra/main/scripts/install-nixos.sh -o install.sh
-chmod +x install.sh
-sudo ./install.sh whitelily
-```
-
-**3. Suivre l'assistant interactif** :
-
-Le script va te demander :
-- Branche git (défaut: `main`)
-- Confirmation effacement disque
-- Mot de passe SSH pour `jeremie`
-- Nom d'utilisateur n8n (défaut: `admin`)
-- Domaine (ex: `n8n.votredomaine.com`)
-- Token Cloudflare Tunnel (la chaîne qui commence par "eyJ...")
-
-Le script fait ensuite **TOUT automatiquement** :
-- ✅ Partitionne et formate le disque
-- ✅ Génère `hardware-configuration.nix`
-- ✅ Clone la configuration
-- ✅ Génère tous les secrets n8n (mot de passe, encryption key, JWT secret)
-- ✅ Chiffre les secrets avec sops
-- ✅ Installe NixOS
-- ✅ Éteint la VM
-
-**4. Sur Proxmox** : Détacher l'ISO et redémarrer
-```bash
-qm set <VMID> --ide2 none
-qm start <VMID>
-```
-
-**C'est terminé ! 🎉**
-
-Accéder à n8n : `https://n8n.votredomaine.com`
-
-Les credentials ont été affichées pendant l'installation.
-
-### 📝 Note importante
-
-Le script affiche **toutes les credentials générées** avant de continuer :
-- Domaine n8n
-- Utilisateur n8n
-- Mot de passe n8n
-- Clé de chiffrement n8n (à sauvegarder dans 1Password/Bitwarden !)
-
-**Sauvegardez ces informations** avant que le script ne continue.
-
-### 🔧 Configuration GitHub Token (Auto-updates)
-
-Pour activer les mises à jour automatiques de n8n via GitHub Actions :
-
-#### 1. Créer un Personal Access Token GitHub
-
-1. Aller sur : **https://github.com/settings/tokens/new**
-2. Configurer :
-   - **Note** : `n8n auto-update workflow`
-   - **Expiration** : `No expiration` ou `1 year`
-   - **Scopes** : Cocher uniquement `repo` (Full control)
-3. Cliquer **Generate token**
-4. **⚠️ COPIER IMMÉDIATEMENT** le token (commence par `ghp_...`)
-
-#### 2. Ajouter le token dans sops
-
-```bash
-# Sur votre Mac
-export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops hosts/whitelily/secrets/whitelily.yaml
-
-# Ajouter ou modifier :
-# github:
-#   token: "ghp_votre_token_ici"
-
-# Sauvegarder et quitter
-```
-
-#### 3. Ajouter le token dans GitHub Secrets
-
-1. Aller dans votre repository sur GitHub
-2. **Settings** → **Secrets and variables** → **Actions**
-3. Cliquer **New repository secret**
-4. Créer :
-   - **Name** : `N8N_UPDATE_TOKEN`
-   - **Secret** : Coller le token (commence par `ghp_...`)
-5. Cliquer **Add secret**
-
-#### 4. Workflow d'auto-update
-
-Une fois configuré, le workflow GitHub Actions :
-1. ✅ Vérifie quotidiennement Docker Hub pour `n8n:next`
-2. ✅ Détecte les nouvelles versions
-3. ✅ Crée automatiquement une branche `update/n8n-next-XXX`
-4. ✅ Crée une Pull Request avec les changements
-5. ✅ Vous reviewez et mergez manuellement
-
-#### Troubleshooting GitHub Token
-
-**Erreur `403 Forbidden` ou `Resource not accessible`**
-
-Causes possibles :
-1. Token expiré → Vérifier sur https://github.com/settings/tokens
-2. Permissions insuffisantes → Vérifier que `repo` est coché
-3. Token non configuré dans GitHub Secrets → Vérifier dans Settings → Secrets
-4. Token révoqué → Créer un nouveau token
-
-**Tester la validité du token :**
-```bash
-curl -H "Authorization: token ghp_votre_token" https://api.github.com/user
-
-# Si erreur 401 : token invalide ou révoqué
-# Si erreur 403 : permissions insuffisantes
-# Si succès (200) : le token fonctionne
-```
-
-### 🔄 Maintenance
-
-#### Vérifier l'état des services
-
-```bash
-# Statut n8n
-sudo systemctl status podman-n8n
-
-# Statut PostgreSQL
-sudo systemctl status postgresql
-
-# Statut Cloudflare Tunnel
-sudo systemctl status cloudflared-tunnel-n8n
-
-# Statut Caddy
-sudo systemctl status caddy
-```
-
-#### Consulter les logs
-
-```bash
-# Logs n8n
-sudo journalctl -u podman-n8n -f
-
-# Logs PostgreSQL
-sudo journalctl -u postgresql -f
-
-# Logs Cloudflare
-sudo journalctl -u cloudflared-tunnel-n8n -f
-
-# Logs Caddy
-sudo journalctl -u caddy -f
-```
-
-#### Redémarrer les services
-
-```bash
-# Redémarrer n8n
-sudo systemctl restart podman-n8n
-
-# Redémarrer PostgreSQL
-sudo systemctl restart postgresql
-
-# Redémarrer Cloudflare Tunnel
-sudo systemctl restart cloudflared-tunnel-n8n
-
-# Redémarrer Caddy
-sudo systemctl restart caddy
-```
-
-#### Mettre à jour n8n manuellement
-
-```bash
-# Éditer la configuration
-vim /etc/nixos/hosts/whitelily/configuration.nix
-
-# Changer la version
-# image = "docker.io/n8nio/n8n:1.XX.X";
-
-# Redéployer
-sudo nixos-rebuild switch --flake /etc/nixos#whitelily
-```
-
-### 💾 Backup et restauration
-
-#### Backups automatiques
-
-Les backups PostgreSQL sont automatiques et quotidiens :
-- **Localisation** : `/var/backup/postgresql/`
-- **Format** : `n8n_backup_YYYY-MM-DD_HH-MM-SS.sql`
-- **Rétention** : 7 jours (configurable)
-
-#### Backup manuel
-
-```bash
-# Backup PostgreSQL
-sudo -u postgres pg_dump n8n > /tmp/n8n_backup_$(date +%Y-%m-%d).sql
-
-# Backup données n8n (workflows, credentials)
-sudo podman exec n8n-container n8n export:workflow --all --output=/tmp/n8n_workflows.json
-```
-
-#### Restauration
-
-```bash
-# Restaurer PostgreSQL
-sudo systemctl stop podman-n8n
-sudo -u postgres psql -d n8n < /var/backup/postgresql/n8n_backup_YYYY-MM-DD.sql
-sudo systemctl start podman-n8n
-
-# Restaurer workflows
-sudo podman exec n8n-container n8n import:workflow --input=/tmp/n8n_workflows.json
-```
-
-### 🐛 Troubleshooting n8n
-
-#### n8n ne démarre pas
-
-**Vérifier les logs :**
-```bash
-sudo journalctl -u podman-n8n -n 100
-```
-
-**Causes fréquentes :**
-1. PostgreSQL pas démarré → `sudo systemctl start postgresql`
-2. Secret non déchiffré → Vérifier `/run/secrets/` et [SECRETS.md](./SECRETS.md)
-3. Port déjà utilisé → `sudo ss -tlnp | grep 5678`
-
-#### n8n injoignable via Cloudflare
-
-**Vérifier Cloudflare Tunnel :**
-```bash
-sudo journalctl -u cloudflared-tunnel-n8n -f
-```
-
-**Vérifier Caddy :**
-```bash
-sudo systemctl status caddy
-curl -I http://localhost:5678
-```
-
-**Causes fréquentes :**
-1. Token Cloudflare invalide → Vérifier dans hosts/whitelily/secrets/whitelily.yaml
-2. Tunnel non actif sur Cloudflare Dashboard → Vérifier sur https://one.dash.cloudflare.com
-3. DNS pas configuré → Vérifier les CNAME dans Cloudflare DNS
-
-#### PostgreSQL connection refused
-
-**Vérifier PostgreSQL :**
-```bash
-sudo systemctl status postgresql
-sudo -u postgres psql -c "\l"
-```
-
-**Recréer la base :**
-```bash
-sudo systemctl stop podman-n8n
-sudo -u postgres psql -c "DROP DATABASE IF EXISTS n8n;"
-sudo -u postgres psql -c "CREATE DATABASE n8n OWNER n8n;"
-sudo systemctl start podman-n8n
-```
-
-#### Credentials n8n ne fonctionnent pas
-
-**Réinitialiser le mot de passe :**
-
-1. Générer un nouveau hash :
-```bash
-python3 -c "import crypt; print(crypt.crypt('NouveauMotDePasse', crypt.mksalt(crypt.METHOD_SHA512)))"
-```
-
-2. Éditer le secret :
-```bash
-export SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt
-sops hosts/whitelily/secrets/whitelily.yaml
-# Modifier n8n.password
-```
-
-3. Redéployer :
-```bash
-ssh root@whitelily "cd /etc/nixos && git pull && nixos-rebuild switch --flake .#whitelily"
-```
-
----
-
-# Advanced
+La VM Whitelily et son service n8n ont été déprovisionnés dans #609. Les preuves de restauration sont conservées sous `hosts/whitelily/` jusqu’à la revue de rétention du 2026-10-20.
 
 ## Build ISO custom
 
@@ -839,7 +516,7 @@ sudo reboot
 
 **Cause** : Modifications locales ou branche différente.
 
-**Solution pour nœuds follower (whitelily, etc.)** :
+**Solution pour les nœuds follower** :
 
 Les nœuds follower ne doivent jamais modifier la configuration localement. Utilisez la mise à jour forcée :
 

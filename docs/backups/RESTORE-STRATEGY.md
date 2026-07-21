@@ -19,7 +19,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | Host | Donnée critique | Backup | Restore recommandé | Validation non destructive |
 |---|---|---|---|---|
 | `dandelion` | Gitea PostgreSQL + `/var/lib/gitea` + config + clés SSH | `gitea-backup.timer` vers `gdrive:gitea` | `scripts/restore-gitea.sh` ou script inclus dans l'archive | timer actif, derniers logs OK, intégrité SHA256 d'une archive |
-| `whitelily` | n8n DB + données locales | `n8n-backup.timer`, `backup-n8n-data.timer`, `services.postgresqlBackup` | restore manuel DB + données selon rôle du mécanisme | timers actifs, logs OK, archives locales présentes |
+| `whitelily` (retirée) | archive n8n DB + données | archive finale Google Drive + manifest SOPS conservé | restauration isolée uniquement | checksum, extraction et import DB validés le 2026-07-21 |
 | `daisy/lotus` | Garage S3 | `garage-restic-backup.timer` | `just daisy-garage-restore apply` avant de restaurer les consommateurs S3 | snapshots Restic lisibles; `just daisy-garage-check` OK |
 | `poppy` | Garage S3 | `garage-restic-backup.timer` | ancienne référence pré-migration | snapshots Restic lisibles |
 | `poppy` | Memos | `memos-restic-backup.timer` | `just --justfile hosts/poppy/justfile restore-stack app=memos` | snapshots Restic lisibles |
@@ -48,15 +48,9 @@ Vérifier l'intégrité d'une archive locale si présente :
 ssh dandelion 'cd /var/backups/gitea && sudo sha256sum -c <archive>.tar.gz.sha256'
 ```
 
-### n8n / whitelily
+### Archive n8n / Whitelily retirée
 
-```bash
-ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
-ssh whitelily 'systemctl list-timers n8n-backup.timer backup-n8n-data.timer --all --no-pager'
-ssh whitelily 'sudo journalctl -u n8n-backup.service -n 80 --no-pager'
-ssh whitelily 'sudo journalctl -u backup-n8n-data.service -n 80 --no-pager'
-ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
-```
+Il n'existe plus de contrôle runtime Whitelily. La dernière archive et sa clé de chiffrement sont conservées selon `hosts/whitelily/BACKUP_RESTORE.md` jusqu'à la revue du 2026-10-20.
 
 ### Restic / Daisy
 
@@ -130,33 +124,14 @@ just --justfile hosts/poppy/justfile smoke-all
 
 Ne lancer ce smoke qu'avec accord explicite : il crée des canaries, déclenche des backups, restaure les dernières snapshots et redémarre plusieurs services.
 
-### n8n
+### Archive n8n retirée
 
-Les mécanismes n8n ont des rôles complémentaires :
-
-- `n8n-backup.timer` : archive migration complète vers Google Drive, avec DB PostgreSQL `n8n`.
-- `backup-n8n-data.timer` : archive locale de `/var/lib/n8n`.
-- `services.postgresqlBackup` : dumps DB vers `/var/backup/postgresql`.
-
-Restore recommandé en incident :
-
-1. Arrêter `n8n.service`.
-2. Restaurer la DB depuis le dump le plus récent disponible.
-3. Restaurer `/var/lib/n8n` depuis l'archive locale si nécessaire.
-4. Redémarrer `n8n.service` et vérifier l'UI / les workflows.
-
-Commandes de départ :
-
-```bash
-ssh whitelily 'sudo systemctl stop n8n.service'
-ssh whitelily 'sudo ls -lh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
-ssh whitelily 'sudo systemctl start n8n.service'
-```
+La restauration de Whitelily n'est plus une opération de production. Le dernier dump a été importé dans un PostgreSQL local temporaire le 2026-07-21, sans réutiliser de port ni de données de production. Voir `hosts/whitelily/BACKUP_RESTORE.md`.
 
 ## Validation effectuée le 2026-05-26
 
 - `dandelion` : `gitea-backup.timer` actif ; derniers runs `gitea-backup.service` terminés avec succès.
-- `whitelily` : `n8n-backup.timer` et `backup-n8n-data.timer` actifs ; derniers services terminés avec succès.
+- `whitelily` : retirée le 2026-07-21 ; archive finale validée et conservée jusqu’à la revue du 2026-10-20.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 
 ## Suivi restant

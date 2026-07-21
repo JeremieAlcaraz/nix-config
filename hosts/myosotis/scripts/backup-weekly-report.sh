@@ -16,9 +16,9 @@ GRAFANA_PASSWORD_FILE="${GRAFANA_PASSWORD_FILE:-/run/secrets/grafana_admin_passw
 # Source de vérité locale des backups historiques exposés par Node Exporter.
 # Les backups applicatifs Daisy sont exposés par le collecteur textfile
 # `daisy-backup-status-metrics` sur Daisy, puis scrapés par VictoriaMetrics.
-NODE_BACKUP_HOSTS_REGEX="dandelion|whitelily"
-NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"
-NODE_BACKUP_SERVICES_REGEX="gitea-backup.service|n8n-backup.service|backup-n8n-data.service"
+NODE_BACKUP_HOSTS_REGEX="dandelion"
+NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer"
+NODE_BACKUP_SERVICES_REGEX="gitea-backup.service"
 
 usage() {
   cat <<'EOF'
@@ -114,8 +114,6 @@ friendly_app() {
 friendly_unit() {
   case "$1" in
     gitea-backup.timer|gitea-backup.service) printf 'Gitea' ;;
-    n8n-backup.timer|n8n-backup.service) printf 'n8n workflows' ;;
-    backup-n8n-data.timer|backup-n8n-data.service) printf 'n8n data' ;;
     *) printf '%s' "$1" ;;
   esac
 }

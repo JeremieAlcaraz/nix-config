@@ -1,5 +1,7 @@
 # Audit de la flotte infra — 2026-07-20
 
+> Mise à jour du 2026-07-21 : Whitelily a ensuite été arrêtée puis déprovisionnée dans #609. Les lignes ci-dessous décrivent l'état observé au moment de l'audit et restent conservées comme preuve historique.
+
 Issue : [#584 — Audit the managed machine fleet and record inventory gaps](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/584)
 
 Epic : [#583 — Standardize declarative host inventory across the infra fleet](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/583)
@@ -101,6 +103,8 @@ Aucune action n'a été effectuée sur :
 Les guests QEMU actifs sont présents dans le tree, généralement via `configuration.nix` ou Packer, mais aucun ne possède encore le contrat d'inventaire commun. `acacia` ne possède ni `README.md` top-level ni inventaire : sa documentation est actuellement limitée à `hosts/acacia/packer/`.
 
 Les deux templates live s'appellent tous les deux `template-minimal-nixos`, ce qui implique que l'identité canonique devra inclure le parent ou une autre clé stable en plus du nom d'affichage.
+
+> Résolution #599 : les identités canoniques retenues sont `edelweiss` pour Muscari/VMID 101 et `verbena` pour Crocus/VMID 104. Les inventaires first-class existent sous `hosts/edelweiss/` et `hosts/verbena/`; le rôle commun est porté par le tag `nixos-minimal-template`, sans champ alias `runtime_name`. L'apply explicitement approuvé a été exécuté le 2026-07-21 : les deux objets Proxmox portent désormais ces noms, restent stopped avec `template: 1`, bootent sur `scsi0;net0` et n'ont plus d'ISO attachée. Le tableau ci-dessus conserve l'observation historique de l'audit initial.
 
 ## LXC Crocus
 
@@ -320,6 +324,8 @@ Aucune commande Tailscale n'a été exécutée sur un host distant et aucune ide
 | faible | `seedling` est type `server` avec status template | normaliser le type template/LXC |
 
 Les deux entrées `nixos-minimal-iso` utilisent en outre VMID 102, déjà attribué à `whitelily` dans le cluster. Cela confirme que l'unicité doit être validée par couple `(scope Proxmox, VMID)` et non par VMID Notion seul.
+
+La cible préparée par #599 réutilise ces deux pages stables : page `28d45368-aa31-805d-af91-ccd7cff4a000` → `edelweiss` / Muscari / VMID 101, et page `2f145368-aa31-8085-a972-e023be3f80a0` → `verbena` / Crocus / VMID 104. La synchronisation Notion reste une mutation séparée sous #594 ; aucune page n'est modifiée par le workflow de normalisation Proxmox.
 
 ## État désiré et état observé
 

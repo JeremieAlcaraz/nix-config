@@ -56,7 +56,7 @@ Ce script va :
   1. Synchroniser le repo depuis Gitea (origin)
   2. Mettre à jour nixpkgs-unstable (si --update-unstable)
   3. Mettre à jour j12zdotcom (sauf si --skip-site)
-  4. Builder mimosa, whitelily, dandelion, hawthorn, myosotis pour le cache
+  4. Builder mimosa, dandelion, hawthorn et myosotis pour le cache
   5. Builder et appliquer la config magnolia
   6. Commit et push le flake.lock (si modifié)
 
@@ -161,15 +161,6 @@ else
 fi
 
 echo ""
-echo -e "${BLUE}📦 Building whitelily...${NC}"
-if nix build .#nixosConfigurations.whitelily.config.system.build.toplevel; then
-    log_success "Whitelily built!"
-else
-    log_error "Whitelily build failed!"
-    exit 1
-fi
-
-echo ""
 echo -e "${BLUE}📦 Building dandelion...${NC}"
 if nix build .#nixosConfigurations.dandelion.config.system.build.toplevel; then
     log_success "Dandelion built!"
@@ -231,7 +222,6 @@ log_header "✅ ALL DONE!"
 echo -e "${GREEN}📊 Cache Status:${NC}"
 echo "  • Magnolia:  ${GREEN}✓${NC} Applied + Cached"
 echo "  • Mimosa:    ${GREEN}✓${NC} Cached"
-echo "  • Whitelily: ${GREEN}✓${NC} Cached"
 echo "  • Dandelion: ${GREEN}✓${NC} Cached"
 echo "  • Hawthorn:  ${GREEN}✓${NC} Cached"
 echo "  • Myosotis:  ${GREEN}✓${NC} Cached"
@@ -250,6 +240,5 @@ echo "  Toutes les configurations sont disponibles via:"
 echo "  http://magnolia:5000 (ou via Tailscale)"
 echo ""
 echo -e "${CYAN}📝 Next Steps:${NC}"
-echo "  Les déploiements sur mimosa/whitelily seront ultra-rapides"
-echo "  car ils téléchargeront depuis le cache local ! 🚀"
+echo "  Les déploiements utiliseront le cache local Magnolia ! 🚀"
 echo ""

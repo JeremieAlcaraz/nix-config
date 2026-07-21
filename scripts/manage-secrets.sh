@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ATOMIC_SOPS_WRITER="${SCRIPT_DIR}/secrets/write-sops-manifest.py"
 
 # Script de gestion des secrets sops-nix
-# Usage: ./manage-secrets.sh [magnolia|mimosa|whitelily|dandelion]
+# Usage: ./manage-secrets.sh [magnolia|mimosa|dandelion]
 #
 # Ce script permet de :
 # - Créer des secrets pour un host
@@ -380,29 +380,6 @@ extract_existing_secret() {
     sops -d "$secrets_file" | grep -A100 "$key_path" | head -1 | sed 's/.*: //' | sed 's/"//g'
 }
 
-# Parser tous les secrets existants pour whitelily
-parse_existing_whitelily_secrets() {
-    local secrets_file="$1"
-
-    # Déchiffrer le fichier
-    info "Déchiffrement des secrets existants..."
-    local decrypted
-    if ! decrypted=$(sops -d "$secrets_file" 2>&1); then
-        error "Impossible de déchiffrer $secrets_file. Erreur: $decrypted"
-    fi
-
-    # Extraire chaque secret
-    EXISTING_JEREMIE_HASH=$(echo "$decrypted" | grep "jeremie-password-hash:" | sed 's/jeremie-password-hash: //' || echo "")
-    EXISTING_N8N_ENCRYPTION=$(echo "$decrypted" | grep "encryption_key:" | sed 's/.*encryption_key: "//' | sed 's/".*//' || echo "")
-    EXISTING_N8N_USER=$(echo "$decrypted" | grep "basic_user:" | sed 's/.*basic_user: "//' | sed 's/".*//' || echo "")
-    EXISTING_N8N_PASS=$(echo "$decrypted" | grep "basic_pass:" | sed 's/.*basic_pass: "//' | sed 's/".*//' || echo "")
-    EXISTING_DB_PASS=$(echo "$decrypted" | grep "db_password:" | sed 's/.*db_password: "//' | sed 's/".*//' || echo "")
-    EXISTING_CF_TOKEN=$(echo "$decrypted" | grep "cloudflared:" -A1 | grep "token:" | sed 's/.*token: "//' | sed 's/".*//' || echo "")
-    EXISTING_GH_TOKEN=$(echo "$decrypted" | grep "github:" -A1 | grep "token:" | sed 's/.*token: "//' | sed 's/".*//' || echo "")
-
-    info "Secrets existants chargés avec succès"
-}
-
 # Parser tous les secrets existants pour dandelion
 parse_existing_dandelion_secrets() {
     local secrets_file="$1"
@@ -495,291 +472,6 @@ EOF
     read -p "Appuyez sur Entrée pour continuer..."
 }
 
-# Générer les secrets pour whitelily
-generate_whitelily_secrets() {
-    local secrets_file="$1"
-    local update_mode="${2:-full}"  # full ou selective
-    local secret_to_update="${3:-}"
-
-    info "Configuration pour whitelily (n8n automation)"
-    echo ""
-
-    # Si mode selective, charger les secrets existants
-    if [[ "$update_mode" == "selective" ]]; then
-        parse_existing_whitelily_secrets "hosts/whitelily/secrets/whitelily.yaml"
-    fi
-
-    # Mot de passe jeremie
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "jeremie_password" ]]; then
-        prompt "Entrez le mot de passe pour l'utilisateur 'jeremie' (SSH) :"
-        JEREMIE_HASH=$(generate_password_hash)
-    else
-        JEREMIE_HASH="$EXISTING_JEREMIE_HASH"
-        info "Réutilisation du mot de passe jeremie existant"
-    fi
-
-    # Génération automatique des secrets n8n
-    echo ""
-
-    # N8N Encryption Key
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "n8n_encryption" ]]; then
-        echo ""
-        prompt "Voulez-vous créer une nouvelle clé d'encryption pour n8n ? (oui/non, défaut: oui):"
-        read -r create_new_key
-        create_new_key="${create_new_key:-oui}"
-
-        if [[ "$create_new_key" == "oui" ]]; then
-            info "Génération de la clé de chiffrement n8n..."
-            N8N_ENCRYPTION_KEY=$(openssl rand -hex 32)
-            warning "⚠️  IMPORTANT : Clé de chiffrement n8n"
-            echo "Cette clé chiffre TOUTES vos credentials n8n."
-            echo -e "${YELLOW}N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}${NC}"
-            echo "Sauvegardez-la dans un gestionnaire de mots de passe !"
-            echo ""
-            read -p "Appuyez sur Entrée une fois sauvegardée..."
-        else
-            echo ""
-            info "Veuillez fournir votre clé d'encryption n8n existante"
-            echo "La clé doit être une chaîne hexadécimale de 64 caractères (32 bytes)"
-            echo ""
-            prompt "Clé d'encryption n8n :"
-            read -r N8N_ENCRYPTION_KEY
-
-            if [[ -z "$N8N_ENCRYPTION_KEY" ]]; then
-                error "La clé d'encryption ne peut pas être vide"
-            fi
-
-            # Validation simple : vérifier que c'est bien une chaîne hexadécimale de 64 caractères
-            if [[ ! "$N8N_ENCRYPTION_KEY" =~ ^[0-9a-fA-F]{64}$ ]]; then
-                warning "⚠️  La clé fournie ne semble pas avoir le format attendu (64 caractères hexadécimaux)"
-                prompt "Voulez-vous continuer quand même ? (oui/non):"
-                read -r continue_anyway
-                if [[ "$continue_anyway" != "oui" ]]; then
-                    error "Opération annulée"
-                fi
-            fi
-
-            info "Clé d'encryption personnalisée configurée"
-        fi
-    else
-        N8N_ENCRYPTION_KEY="$EXISTING_N8N_ENCRYPTION"
-        info "Réutilisation de la clé de chiffrement n8n existante"
-    fi
-
-    # N8N User
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "n8n_user" ]]; then
-        echo ""
-        prompt "Nom d'utilisateur pour n8n (défaut: admin):"
-        read -r N8N_USER
-        N8N_USER="${N8N_USER:-admin}"
-    else
-        N8N_USER="$EXISTING_N8N_USER"
-        info "Réutilisation du nom d'utilisateur n8n existant: $N8N_USER"
-    fi
-
-    # N8N Password
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "n8n_password" ]]; then
-        echo ""
-        prompt "Voulez-vous créer un nouveau mot de passe pour n8n ? (oui/non, défaut: oui):"
-        read -r create_new_password
-        create_new_password="${create_new_password:-oui}"
-
-        if [[ "$create_new_password" == "oui" ]]; then
-            info "Génération du mot de passe n8n..."
-            N8N_BASIC_PASS=$(openssl rand -base64 24)
-            echo "Nouveau mot de passe n8n: ${N8N_BASIC_PASS}"
-        else
-            echo ""
-            info "Veuillez fournir votre mot de passe n8n existant"
-            echo ""
-            prompt "Mot de passe n8n :"
-            read -r N8N_BASIC_PASS
-
-            if [[ -z "$N8N_BASIC_PASS" ]]; then
-                error "Le mot de passe n8n ne peut pas être vide"
-            fi
-
-            info "Mot de passe n8n personnalisé configuré"
-        fi
-    else
-        N8N_BASIC_PASS="$EXISTING_N8N_PASS"
-        info "Réutilisation du mot de passe n8n existant"
-    fi
-
-    # DB Password
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "db_password" ]]; then
-        echo ""
-        prompt "Voulez-vous créer un nouveau mot de passe pour la base de données PostgreSQL ? (oui/non, défaut: oui):"
-        read -r create_new_db_password
-        create_new_db_password="${create_new_db_password:-oui}"
-
-        if [[ "$create_new_db_password" == "oui" ]]; then
-            info "Génération du mot de passe DB PostgreSQL..."
-            # Utiliser hex au lieu de base64 pour éviter les caractères spéciaux (+, /, =)
-            DB_PASSWORD=$(openssl rand -hex 32)
-            echo "Nouveau mot de passe DB: ${DB_PASSWORD}"
-        else
-            echo ""
-            info "Veuillez fournir votre mot de passe PostgreSQL existant"
-            echo ""
-            prompt "Mot de passe PostgreSQL :"
-            read -r DB_PASSWORD
-
-            if [[ -z "$DB_PASSWORD" ]]; then
-                error "Le mot de passe PostgreSQL ne peut pas être vide"
-            fi
-
-            info "Mot de passe PostgreSQL personnalisé configuré"
-        fi
-    else
-        DB_PASSWORD="$EXISTING_DB_PASS"
-        info "Réutilisation du mot de passe DB existant"
-    fi
-
-    # Domaine (demander si full mode ou si on change le domaine)
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "n8n_domain" ]]; then
-        echo ""
-        prompt "Domaine complet pour n8n (ex: n8n.votredomaine.com):"
-        read -r DOMAIN
-        [[ -z "$DOMAIN" ]] && error "Le domaine ne peut pas être vide"
-    else
-        # Tenter de récupérer le domaine depuis n8n.nix
-        if [[ -f "hosts/whitelily/n8n.nix" ]]; then
-            DOMAIN=$(grep 'domain = ' hosts/whitelily/n8n.nix | head -1 | sed 's/.*domain = "//' | sed 's/".*//')
-            info "Réutilisation du domaine existant: $DOMAIN"
-        else
-            prompt "Domaine complet pour n8n (ex: n8n.votredomaine.com):"
-            read -r DOMAIN
-            [[ -z "$DOMAIN" ]] && error "Le domaine ne peut pas être vide"
-        fi
-    fi
-
-    # Cloudflare Token
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "cloudflare_token" ]]; then
-        echo ""
-        info "Configuration Cloudflare Tunnel"
-        echo "1. Allez sur https://one.dash.cloudflare.com/"
-        echo "2. Zero Trust → Access → Tunnels"
-        echo "3. Créez un tunnel (ou utilisez un existant)"
-        echo "4. Configurez la route publique :"
-        echo "   - Public Hostname: ${DOMAIN}"
-        echo "   - Service: http://localhost:80"
-        echo "5. Copiez le TOKEN du tunnel (la longue chaîne qui commence par 'eyJ...')"
-        echo ""
-        prompt "Collez le token Cloudflare Tunnel :"
-        read -r CLOUDFLARED_TOKEN
-
-        if [[ -z "$CLOUDFLARED_TOKEN" ]]; then
-            error "Le token Cloudflare ne peut pas être vide"
-        fi
-    else
-        CLOUDFLARED_TOKEN="$EXISTING_CF_TOKEN"
-        info "Réutilisation du token Cloudflare existant"
-    fi
-
-    # Token GitHub pour auto-update
-    if [[ "$update_mode" == "full" ]] || [[ "$secret_to_update" == "github_token" ]]; then
-        echo ""
-        info "Configuration GitHub (pour mises à jour automatiques de n8n)"
-        echo "Le token GitHub permet au workflow d'automatiser les mises à jour de n8n:next."
-        echo ""
-        echo "📚 Documentation complète : docs/GITHUB-TOKEN-SETUP.md"
-        echo ""
-        echo "Résumé rapide :"
-        echo "1. Aller sur https://github.com/settings/tokens/new"
-        echo "2. Note: 'n8n auto-update workflow'"
-        echo "3. Expiration: 'No expiration' ou 1 an"
-        echo "4. Scope: ✅ repo (cocher TOUT le scope 'repo')"
-        echo "5. Generate token"
-        echo "6. Copier le token (commence par 'ghp_...')"
-        echo ""
-        prompt "Voulez-vous configurer l'auto-update GitHub ? (oui/non, défaut: non):"
-        read -r setup_github
-        setup_github="${setup_github:-non}"
-
-        if [[ "$setup_github" == "oui" ]]; then
-            prompt "Collez le token GitHub (ghp_...) :"
-            read -r GITHUB_TOKEN
-
-            if [[ -z "$GITHUB_TOKEN" ]]; then
-                warning "Token GitHub non fourni - fonctionnalité d'auto-update désactivée"
-                GITHUB_TOKEN="PLACEHOLDER_GITHUB_TOKEN_DISABLED"
-            elif [[ ! "$GITHUB_TOKEN" =~ ^ghp_ ]]; then
-                warning "Le token ne commence pas par 'ghp_' - vérifiez qu'il s'agit d'un Personal Access Token"
-                prompt "Voulez-vous continuer quand même ? (oui/non):"
-                read -r continue_anyway
-                if [[ "$continue_anyway" != "oui" ]]; then
-                    GITHUB_TOKEN="PLACEHOLDER_GITHUB_TOKEN_DISABLED"
-                fi
-            fi
-
-            echo ""
-            warning "⚠️  N'oubliez pas d'ajouter ce token dans GitHub Secrets !"
-            echo "Allez dans Settings → Secrets and variables → Actions → New repository secret"
-            echo "  - Name: N8N_UPDATE_TOKEN"
-            echo "  - Value: ${GITHUB_TOKEN}"
-            echo ""
-            read -p "Appuyez sur Entrée pour continuer..."
-        else
-            warning "Auto-update GitHub non configuré"
-            echo "Vous pourrez l'ajouter plus tard avec: sops hosts/whitelily/secrets/whitelily.yaml"
-            GITHUB_TOKEN="PLACEHOLDER_GITHUB_TOKEN_DISABLED"
-        fi
-    else
-        GITHUB_TOKEN="$EXISTING_GH_TOKEN"
-        if [[ "$GITHUB_TOKEN" == "PLACEHOLDER_GITHUB_TOKEN_DISABLED" ]]; then
-            info "Auto-update GitHub non configuré précédemment"
-        else
-            info "Réutilisation du token GitHub existant"
-        fi
-    fi
-
-    cat > "$secrets_file" <<EOF
-# Secrets pour whitelily (VM n8n automation)
-# Généré par manage-secrets.sh le $(date '+%Y-%m-%d %H:%M:%S')
-
-jeremie-password-hash: ${JEREMIE_HASH}
-
-n8n:
-  encryption_key: "${N8N_ENCRYPTION_KEY}"
-  basic_user: "${N8N_USER}"
-  basic_pass: "${N8N_BASIC_PASS}"
-  db_password: "${DB_PASSWORD}"
-
-cloudflared:
-  token: "${CLOUDFLARED_TOKEN}"
-
-github:
-  token: "${GITHUB_TOKEN}"
-EOF
-
-    # Sauvegarder le domaine pour référence
-    echo "$DOMAIN" > /tmp/whitelily-domain.txt
-
-    info "Résumé de la configuration n8n :"
-    echo "  • Domaine          : ${DOMAIN}"
-    echo "  • Utilisateur      : ${N8N_USER}"
-    echo "  • Mot de passe     : ${N8N_BASIC_PASS}"
-    echo "  • Clé chiffrement  : ${N8N_ENCRYPTION_KEY}"
-    echo ""
-    warning "Sauvegardez ces informations !"
-    echo ""
-    read -p "Appuyez sur Entrée pour continuer..."
-
-    # Mettre à jour le domaine dans n8n.nix si le fichier existe
-    if [[ -f "hosts/whitelily/n8n.nix" ]]; then
-        echo ""
-        prompt "Voulez-vous mettre à jour le domaine dans hosts/whitelily/n8n.nix ? (oui/non, défaut: oui):"
-        read -r update_domain
-        update_domain="${update_domain:-oui}"
-
-        if [[ "$update_domain" == "oui" ]]; then
-            sed_inplace "s|domain = \".*\";|domain = \"${DOMAIN}\";|" "hosts/whitelily/n8n.nix"
-            info "Domaine mis à jour dans n8n.nix : ${DOMAIN}"
-        fi
-    fi
-}
-
 # Chiffrer et installer atomiquement un manifest sans exposer le plaintext
 # au chemin final. Le helper valide le candidat avant os.replace().
 encrypt_secrets() {
@@ -821,18 +513,16 @@ main() {
         echo ""
         echo -e "${GREEN}1)${NC} ${YELLOW}magnolia${NC}  - Infrastructure Proxmox"
         echo -e "${GREEN}2)${NC} ${YELLOW}mimosa${NC}    - Serveur web (j12zdotcom)"
-        echo -e "${GREEN}3)${NC} ${YELLOW}whitelily${NC} - n8n automation"
-        echo -e "${GREEN}4)${NC} ${YELLOW}dandelion${NC} - Serveur Git Gitea"
+        echo -e "${GREEN}3)${NC} ${YELLOW}dandelion${NC} - Serveur Git Gitea"
         echo ""
-        prompt "Choisissez un host (1-4) :"
+        prompt "Choisissez un host (1-3) :"
         read -r choice
 
         case "$choice" in
             1) HOST="magnolia" ;;
             2) HOST="mimosa" ;;
-            3) HOST="whitelily" ;;
-            4) HOST="dandelion" ;;
-            *) error "Choix invalide. Utilisez 1, 2, 3 ou 4" ;;
+            3) HOST="dandelion" ;;
+            *) error "Choix invalide. Utilisez 1, 2 ou 3" ;;
         esac
 
         info "Host sélectionné : ${HOST}"
@@ -840,8 +530,8 @@ main() {
     fi
 
     # Vérifier que l'host est valide
-    if [[ "$HOST" != "magnolia" && "$HOST" != "mimosa" && "$HOST" != "whitelily" && "$HOST" != "dandelion" ]]; then
-        error "Host invalide. Utilisez 'magnolia', 'mimosa', 'whitelily' ou 'dandelion'"
+    if [[ "$HOST" != "magnolia" && "$HOST" != "mimosa" && "$HOST" != "dandelion" ]]; then
+        error "Host invalide. Utilisez 'magnolia', 'mimosa' ou 'dandelion'"
     fi
 
     # Définir le chemin colocalisé du fichier de secrets
@@ -886,41 +576,7 @@ main() {
                 echo -e "${BLUE}Quel secret souhaitez-vous changer pour ${HOST} ?${NC}"
                 echo ""
 
-                if [[ "$HOST" == "whitelily" ]]; then
-                    echo -e "${GREEN}1)${NC} Mot de passe utilisateur jeremie (SSH)"
-                    echo -e "${GREEN}2)${NC} Clé de chiffrement n8n (${RED}⚠️  CRITIQUE${NC})"
-                    echo -e "${GREEN}3)${NC} Nom d'utilisateur n8n (basic auth)"
-                    echo -e "${GREEN}4)${NC} Mot de passe n8n (basic auth)"
-                    echo -e "${GREEN}5)${NC} Mot de passe base de données PostgreSQL"
-                    echo -e "${GREEN}6)${NC} Token Cloudflare Tunnel"
-                    echo -e "${GREEN}7)${NC} Token GitHub (auto-update)"
-                    echo -e "${GREEN}8)${NC} Nom de domaine n8n"
-                    echo ""
-                    prompt "Votre choix (1-8) :"
-                    read -r secret_choice
-
-                    case "$secret_choice" in
-                        1) SECRET_TO_UPDATE="jeremie_password" ;;
-                        2)
-                            warning "⚠️  Attention : changer la clé de chiffrement n8n rendra TOUTES vos credentials n8n inaccessibles !"
-                            prompt "Êtes-vous sûr de vouloir continuer ? (oui/non) :"
-                            read -r confirm
-                            if [[ "$confirm" == "oui" ]]; then
-                                SECRET_TO_UPDATE="n8n_encryption"
-                            else
-                                info "Opération annulée"
-                                exit 0
-                            fi
-                            ;;
-                        3) SECRET_TO_UPDATE="n8n_user" ;;
-                        4) SECRET_TO_UPDATE="n8n_password" ;;
-                        5) SECRET_TO_UPDATE="db_password" ;;
-                        6) SECRET_TO_UPDATE="cloudflare_token" ;;
-                        7) SECRET_TO_UPDATE="github_token" ;;
-                        8) SECRET_TO_UPDATE="n8n_domain" ;;
-                        *) error "Choix invalide" ;;
-                    esac
-                elif [[ "$HOST" == "mimosa" ]]; then
+                if [[ "$HOST" == "mimosa" ]]; then
                     echo -e "${GREEN}1)${NC} Mot de passe utilisateur jeremie (SSH)"
                     echo -e "${GREEN}2)${NC} Token Cloudflare Tunnel"
                     echo ""
@@ -986,9 +642,6 @@ main() {
             ;;
         mimosa)
             generate_mimosa_secrets "$temp_file" "$UPDATE_MODE" "$SECRET_TO_UPDATE"
-            ;;
-        whitelily)
-            generate_whitelily_secrets "$temp_file" "$UPDATE_MODE" "$SECRET_TO_UPDATE"
             ;;
         dandelion)
             generate_dandelion_secrets "$temp_file" "$UPDATE_MODE" "$SECRET_TO_UPDATE"

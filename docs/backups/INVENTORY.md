@@ -33,9 +33,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | `poppy` | OSS Observatory canonique | `restic` | quotidien `03:25` | `rclone:gdrive_capsule:oss` | 6 snapshots | 7 daily | OK, timer actif, scrape success=1 | couvre PocketBase `/root/apps/oss/data` |
 | `poppy` | Prune restic central | `restic forget --prune` | quotidien `03:30` | repos restic Poppy | `KEEP_DAYS=7` | inclure tous les repos | OK | surveillé par alertes + métrique snapshots |
 | `poppy` | Métrique snapshots Restic | `restic snapshots --json` vers Node Exporter textfile | quotidien `04:45` | `restic_snapshots_count{repo=...}` | OK | repos Poppy exposés, dont `brand` et `oss` | OK, scrape success=1 | alerte si >8 snapshots |
-| `whitelily` | n8n migration backup | archive `.tar.gz` + hash, upload `rclone` | quotidien `00:00` | `gdrive:n8n` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | clarifier les doublons n8n |
-| `whitelily` | n8n data backup | archive locale | quotidien `daily` + délai 1h | `/var/backup/n8n` | 7 derniers fichiers | 7 fichiers | actif | clarifier avec backup principal |
-| `whitelily` | PostgreSQL n8n | `services.postgresqlBackup` | quotidien | `/var/backup/postgresql` | non audité ici | à documenter | actif déclaratif | clarifier doublons |
+| `whitelily` (retirée) | archive finale n8n | archive `.tar.gz` + hash | arrêtée | dossier Google Drive `n8n` | conservation jusqu'au 2026-10-20 minimum | revue explicite | checksum, extraction et import PostgreSQL validés le 2026-07-21 | ne pas supprimer la clé n8n avant les archives |
 | `myosotis` | Alerting infra | Grafana + VictoriaMetrics | continu | email + Telegram (+ Slack fallback) | n/a | email + Telegram | alertes + rapport hebdo provisionnés | surveiller premier run auto |
 
 ## Détails par host
@@ -144,49 +142,19 @@ Actions recommandées :
 1. Vérifier que tous les repos restent à 7 snapshots attendus.
 2. Ajouter les alertes de santé backup pour détecter automatiquement les futurs écarts.
 
-### `whitelily` — n8n
+### `whitelily` — archive n8n retirée
 
-Sources déclaratives :
+Whitelily a été déprovisionnée dans #609. Les timers, services et scrapes ne sont plus actifs.
 
-- `hosts/whitelily/n8n-backup.nix`
-- `hosts/whitelily/configuration.nix`
-- `hosts/whitelily/n8n.nix`
+Dernière archive contrôlée :
 
-Backup principal `n8n-backup` :
+- `n8n_migration_20260720_000046.tar.gz` dans le dossier Google Drive `n8n` ;
+- checksum SHA-256 valide ;
+- extraction valide ;
+- import PostgreSQL isolé valide avec 108 tables, 159 workflows et 143 exécutions ;
+- manifest SOPS conservé avec la clé de chiffrement jusqu'à la revue du 2026-10-20.
 
-- Service : `n8n-backup.service`
-- Timer : `n8n-backup.timer`
-- Planning : `*-*-* 00:00:00`
-- Répertoire local : `/var/backups/n8n`
-- Log : `/var/log/n8n-backup.log`
-- Destination Drive : `gdrive:n8n`
-- Rétention locale : `retentionLocal = 7`
-- Rétention Drive : `retentionGdrive = 7`
-
-Autres backups déclarés :
-
-- `backup-n8n-data.timer` : archive locale quotidienne de `/var/lib/n8n`, garde les 7 derniers fichiers.
-- `services.postgresqlBackup` : dump quotidien de la DB `n8n` vers `/var/backup/postgresql`.
-
-Mesures audit initial :
-
-- Disque root `whitelily` : **70%** utilisé.
-- `n8n-backup.timer` actif.
-- `backup-n8n-data.timer` actif.
-- Backups locaux observés : 7 archives récentes, environ 41 MiB chacune, total local 274M.
-- Derniers runs `n8n-backup.service` observés OK les 2026-05-22 et 2026-05-23.
-
-Risque :
-
-- Les trois mécanismes n8n doivent être clarifiés pour distinguer redondance volontaire et doublon inutile.
-- Les anciennes archives Drive restent présentes jusqu'au prochain run déployé du backup, qui exécutera le prune `rclone delete --min-age 7d`.
-
-Actions recommandées :
-
-1. Déployer la configuration sur `whitelily`.
-2. Vérifier après le prochain run que les objets Drive de plus de 7 jours sont supprimés.
-3. Documenter le rôle exact de `n8n-backup`, `backup-n8n-data` et `postgresqlBackup`.
-4. Supprimer ou conserver explicitement les doublons après validation restore.
+Le contrat d'archive est documenté dans `hosts/whitelily/BACKUP_RESTORE.md`.
 
 ### `myosotis` — Monitoring et alerting
 
@@ -235,13 +203,9 @@ ssh poppy 'curl -fsS http://127.0.0.1:9100/metrics | grep -E "restic_snapshots_c
 ssh poppy 'systemctl --failed --no-pager'
 ```
 
-### n8n / whitelily
+### Archive n8n retirée
 
-```bash
-ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
-ssh whitelily 'sudo journalctl -u n8n-backup.service -n 80 --no-pager'
-ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
-```
+Aucun check runtime Whitelily n'est attendu. Utiliser `hosts/whitelily/BACKUP_RESTORE.md` pour la conservation et les preuves de validation.
 
 ### Monitoring / myosotis
 

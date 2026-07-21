@@ -31,7 +31,6 @@ sudo ./install.sh <hostname>
 Remplacez `<hostname>` par le nom de votre VM. Exemples :
 - `magnolia` (infrastructure Proxmox)
 - `mimosa` (serveur web)
-- `whitelily` (n8n production)
 - Ou n'importe quel nom personnalisé
 
 **Le script va automatiquement :**
@@ -74,8 +73,8 @@ sudo nixos-rebuild switch --flake .#<hostname>
 **Gérer des secrets :**
 Voir [SECRETS.md](./SECRETS.md)
 
-**Déployer des services (n8n, etc.) :**
-Voir [DEPLOYMENT.md](./DEPLOYMENT.md) - Section Services
+**Déployer des services :**
+Voir [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ## 🔑 Informations de connexion
 
@@ -113,7 +112,6 @@ sudo ./install.sh <hostname>
 **Solution** : Vérifier les hostnames disponibles :
 - `magnolia`
 - `mimosa`
-- `whitelily`
 
 Ou créer un nouveau host (voir [DEPLOYMENT.md](./DEPLOYMENT.md) - Section "Créer un nouvel host")
 
@@ -161,24 +159,6 @@ sudo reboot
 ```
 
 Voir [DEPLOYMENT.md](./DEPLOYMENT.md) - Section "Clonage de VM" pour les détails.
-
-### Déployer whitelily (n8n) avec secrets
-
-Pour déployer whitelily avec tous les secrets générés automatiquement :
-
-```bash
-# Depuis l'ISO NixOS
-sudo ./install.sh whitelily
-```
-
-Le script va vous demander :
-- Token Cloudflare Tunnel
-- Domaine n8n
-- Utilisateur n8n
-
-Et générer automatiquement tous les secrets chiffrés.
-
-Voir [DEPLOYMENT.md](./DEPLOYMENT.md) - Section "Services > n8n" pour le guide complet.
 
 ---
 

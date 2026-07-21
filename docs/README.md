@@ -80,15 +80,7 @@ Tout ce qu'il faut savoir sur le déploiement et la gestion de VMs NixOS :
    - Tests et rollbacks
    - Troubleshooting
 
-4. **Services**
-   - **n8n (whitelily)** : Guide production complet
-     - Architecture NixOS + Podman + PostgreSQL + Caddy
-     - Installation automatisée
-     - Configuration GitHub Token pour auto-updates
-     - Maintenance et monitoring
-     - Backup et restauration
-
-5. **Advanced**
+4. **Advanced**
    - Build d'ISO custom avec console série
    - Utilisation dans Proxmox/NoVNC
 
@@ -117,9 +109,9 @@ Gestion sécurisée des secrets (mots de passe, tokens, clés API) :
 infra/
 ├── flake.nix              # Point d'entrée Nix Flakes
 ├── hosts/                 # Configurations par host
-│   ├── magnolia/          # Infrastructure Proxmox
+│   ├── magnolia/          # Builder et cache Nix
 │   ├── mimosa/            # Serveur web
-│   └── whitelily/         # n8n production
+│   └── myosotis/          # Observabilité
 ├── modules/               # Modules NixOS réutilisables
 ├── secrets/               # Secrets chiffrés avec sops
 ├── scripts/               # Scripts d'installation et maintenance

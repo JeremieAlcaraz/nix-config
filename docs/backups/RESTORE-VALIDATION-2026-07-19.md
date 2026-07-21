@@ -1,5 +1,7 @@
 # Infrastructure restore validation — 2026-07-19
 
+> Update 2026-07-21: Whitelily was subsequently decommissioned in #609. Its final 2026-07-20 archive was checksum-verified, extracted and imported into an isolated PostgreSQL instance; the original results below remain historical evidence.
+
 Issue: [#473](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/473)
 
 ## Goal

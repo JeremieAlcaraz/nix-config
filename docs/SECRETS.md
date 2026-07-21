@@ -184,10 +184,6 @@ creation_rules:
       - age:
           - &shared age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Même clé
 
-  - path_regex: hosts/whitelily/secrets/whitelily\.yaml$
-    key_groups:
-      - age:
-          - &shared age1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx  # Même clé
 ```
 
 Remplacez `age1xxx...` par votre vraie clé publique.
@@ -322,7 +318,6 @@ sops-mimosa  # Édite directement mimosa.yaml
 ```
 VM mimosa     → Clé age mimosa     → Déchiffre mimosa.yaml uniquement
 VM magnolia   → Clé age magnolia   → Déchiffre magnolia.yaml uniquement
-VM whitelily  → Clé age whitelily  → Déchiffre whitelily.yaml uniquement
 ```
 
 ## 🔑 Étape 1 : Déployer l'hôte une première fois
@@ -926,10 +921,9 @@ vim .sops.yaml
 # Re-chiffrer tous les secrets
 sops updatekeys hosts/mimosa/secrets/mimosa.yaml
 sops updatekeys hosts/magnolia/secrets/magnolia.yaml
-sops updatekeys hosts/whitelily/secrets/whitelily.yaml
 
 # Commit
-git add hosts/mimosa/secrets/mimosa.yaml hosts/magnolia/secrets/magnolia.yaml hosts/whitelily/secrets/whitelily.yaml
+git add hosts/mimosa/secrets/mimosa.yaml hosts/magnolia/secrets/magnolia.yaml
 git commit -m "🔒 Re-encrypt secrets with updated keys"
 git push
 ```

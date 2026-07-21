@@ -1,58 +1,47 @@
-# Backup / Restore n8n — whitelily
+# Archive de restauration n8n — Whitelily
 
-Ce document résume les mécanismes de backup n8n et les commandes de restore de départ. La stratégie globale est documentée dans `docs/backups/RESTORE-STRATEGY.md`.
+Whitelily est retirée de la flotte active. Ce document conserve uniquement le contrat d'archive nécessaire après son déprovisionnement.
 
-## Mécanismes
+## Dernière archive validée
 
-| Mécanisme | Timer / service | Destination | Rôle |
-|---|---|---|---|
-| Backup migration n8n | `n8n-backup.timer` / `n8n-backup.service` | local `/var/backups/n8n` + `gdrive:n8n` | archive complète orientée migration, avec dump PostgreSQL |
-| Backup data local | `backup-n8n-data.timer` / `backup-n8n-data.service` | `/var/backup/n8n` | archive locale de `/var/lib/n8n`, garde les 7 derniers fichiers |
-| Dump PostgreSQL | `services.postgresqlBackup` | `/var/backup/postgresql` | dump DB `n8n` géré par NixOS |
+| Élément | Valeur |
+|---|---|
+| Archive | `n8n_migration_20260720_000046.tar.gz` |
+| Destination | dossier Google Drive `n8n` |
+| Taille | 37 007 675 octets |
+| Checksum | fichier compagnon `.sha256`, validation réussie le 2026-07-21 |
+| Extraction | réussie le 2026-07-21 |
+| Dump PostgreSQL | `n8n_database_backup.sql`, 4 755 671 octets |
+| Import isolé | réussi le 2026-07-21 |
+| Contrôle applicatif DB | 108 tables, 159 workflows, 143 exécutions |
 
-## Checks non destructifs
+La validation a utilisé un cluster PostgreSQL local temporaire. Aucun port, fichier ou schéma de production n'a été modifié.
 
-```bash
-ssh whitelily 'systemctl status n8n-backup.timer backup-n8n-data.timer --no-pager'
-ssh whitelily 'systemctl list-timers n8n-backup.timer backup-n8n-data.timer --all --no-pager'
-ssh whitelily 'sudo journalctl -u n8n-backup.service -n 80 --no-pager'
-ssh whitelily 'sudo journalctl -u backup-n8n-data.service -n 80 --no-pager'
-ssh whitelily 'sudo du -sh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
-```
+## Données nécessaires à une restauration
 
-## Restore de départ en incident
+Une restauration exige ensemble :
 
-Le restore est destructif pour l'état courant de n8n : demander confirmation avant exécution.
+- le dump PostgreSQL ;
+- l'archive des données `/var/lib/n8n` ;
+- la clé `n8n/encryption_key` du manifest SOPS ;
+- une version de n8n compatible avec le schéma sauvegardé.
 
-1. Stopper n8n :
+L'archive contient aussi des fichiers de configuration sensibles. Elle doit rester privée et ne doit jamais être copiée dans Git, une issue ou des logs non protégés.
 
-```bash
-ssh whitelily 'sudo systemctl stop n8n.service'
-```
+## Politique de conservation
 
-2. Identifier les artefacts disponibles :
+Les archives Google Drive et `secrets/whitelily.yaml` sont conservées au minimum jusqu'au **2026-10-20**. À cette date, une décision explicite doit choisir entre :
 
-```bash
-ssh whitelily 'sudo ls -lh /var/backups/n8n /var/backup/n8n /var/backup/postgresql 2>/dev/null || true'
-```
+1. purge définitive des archives et du manifest ;
+2. conservation longue durée avec vérification périodique ;
+3. migration vers un coffre d'archives dédié.
 
-3. Restaurer la DB `n8n` depuis le dump choisi.
+La suppression de la VM, du tunnel et des credentials d'exécution ne doit pas supprimer le dossier d'archives avant cette revue.
 
-4. Restaurer `/var/lib/n8n` depuis l'archive locale si nécessaire.
+## Historique
 
-5. Redémarrer et vérifier :
+Les anciennes commandes de timers et services Whitelily ont été retirées parce que la machine n'est plus déployable. Les preuves détaillées antérieures restent dans :
 
-```bash
-ssh whitelily 'sudo systemctl start n8n.service'
-ssh whitelily 'systemctl status n8n.service --no-pager'
-```
-
-## Alerting et rapport
-
-`myosotis` alerte sur :
-
-- `n8n-backup.service` ou `backup-n8n-data.service` en failed ;
-- timers inactifs ;
-- timers non déclenchés depuis plus de 36h.
-
-Le rapport hebdomadaire `backup-weekly-report.timer` inclut `whitelily`.
+- `docs/backups/RESTORE-VALIDATION-2026-07-19.md` ;
+- `docs/backups/INVENTORY.md` ;
+- l'historique Git de `hosts/whitelily/`.

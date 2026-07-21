@@ -61,7 +61,7 @@
       os = "debian";
       managed = false;
       tailscaleIp = "192.0.2.20";
-      vms = [ "whitelily" "myosotis" ];
+      vms = [ "myosotis" ];
     };
     iris = {
       role = "Proxmox node 3 - Hyperviseur secondaire";
@@ -124,13 +124,6 @@
       tailscaleIp = "192.0.2.20";
       host = "muscari";
     };
-    whitelily = {
-      role = "n8n - Serveur d'automatisation";
-      os = "nixos";
-      managed = true;
-      tailscaleIp = "192.0.2.20";
-      host = "crocus";
-    };
     myosotis = {
       role = "Observabilite - Grafana, Loki, VictoriaMetrics";
       os = "nixos";
@@ -152,7 +145,6 @@
       daisy = "192.0.2.20";
       magnolia = "192.0.2.20";
       dandelion = "192.0.2.20";
-      whitelily = "192.0.2.20";
       mimosa = "192.0.2.20";
       hawthorn = "192.0.2.20";
       myosotis = "192.0.2.20";
@@ -163,6 +155,6 @@
     # Ajouter un host ici = automatiquement scrapé par myosotis
     # Utilise les hostnames MagicDNS (pas les IPs) pour la résilience
     # `poppy` is retired and intentionally excluded; there is no active replacement PBS.
-    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "whitelily" "muscari" "crocus" "iris" "daisy" ];
+    monitoredHosts = [ "magnolia" "hawthorn" "mimosa" "dandelion" "muscari" "crocus" "iris" "daisy" ];
   };
 }

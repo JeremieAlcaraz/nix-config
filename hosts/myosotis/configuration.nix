@@ -128,9 +128,6 @@ in
           - targets: ["dandelion:9187"]
             labels:
               host: "dandelion"
-          - targets: ["whitelily:9187"]
-            labels:
-              host: "whitelily"
   '';
 
   services.victoriametrics = {
@@ -636,7 +633,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host=~"dandelion|whitelily",name=~"gitea-backup.service|n8n-backup.service|backup-n8n-data.service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host="dandelion",name="gitea-backup.service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -685,7 +682,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host=~"dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -734,7 +731,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"dandelion|whitelily",name=~"gitea-backup.timer|n8n-backup.timer|backup-n8n-data.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host="dandelion",name="gitea-backup.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -784,7 +781,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''(absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="n8n-backup.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1) or (absent(node_systemd_unit_state{host="whitelily",name="backup-n8n-data.timer",state="active"}) and on(host) up{job="node",host="whitelily"} == 1)'';
+                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1'';
                   instant = true;
                   refId = "A";
                 };
