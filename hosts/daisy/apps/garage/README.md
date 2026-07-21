@@ -2,6 +2,8 @@
 
 Garage is the S3-compatible object store restored from former `poppy` and hosted in a dedicated lightweight LXC CT on `daisy`.
 
+The canonical role of every S3, tailnet website, and public asset hostname is defined in `docs/daisy/garage-endpoint-policy.md`. Update that policy before introducing another Garage endpoint or alias.
+
 ## Runtime
 
 - Proxmox node: `daisy`
@@ -27,7 +29,7 @@ Garage is the S3-compatible object store restored from former `poppy` and hosted
 
 ## Runtime decision
 
-Garage remains containerized for now because it is foundational S3/object-storage infrastructure for Daisy apps and public asset aliases. Its restore is healthy and isolated in the dedicated flower CT `lotus`; native migration should be a dedicated storage task with explicit S3 API, website endpoint, bucket compatibility, backup, and rollback validation.
+Garage remains containerized for now because it is foundational S3/object-storage infrastructure for Daisy apps, tailnet website endpoints, and the upstream of the J12Z public asset origin. Its restore is healthy and isolated in the dedicated flower CT `lotus`; native migration should be a dedicated storage task with explicit S3 API, website endpoint, bucket compatibility, backup, and rollback validation.
 
 ## Restore source
 
@@ -110,18 +112,18 @@ Validated:
 
 Applied on 2026-07-09:
 
-- canonical S3 API service: `svc:s3 -> root@lotus:3900`;
-- public S3 API URL: `https://host.tailnet.example/`;
+- canonical authenticated S3 API service: `svc:s3 -> root@lotus:3900`;
+- tailnet S3 API URL: `https://host.tailnet.example/`;
 - `svc:garage` was retired from the declared services because `s3` is the stable functional name and `garage` is only the implementation.
 
-Asset website compatibility aliases were cut over from dead `poppy:3902` to Lotus on 2026-07-13:
+Garage-native website endpoints were cut over from dead `poppy:3902` to Lotus on 2026-07-13:
 
-- `svc:brand-assets -> root@lotus:3902` for Garage bucket alias `brand-assets`;
-- `svc:j12z-assets -> root@lotus:3902` for Garage bucket `j12z-assets`.
+- `svc:brand-assets -> root@lotus:3902` selects the Garage bucket `brand` through alias `brand-assets`;
+- `svc:j12z-assets -> root@lotus:3902` selects the Garage bucket `j12z-assets`.
 
-These aliases remain because Garage website access is hostname-based and some generated/static consumers still use `https://host.tailnet.example/...`. Prefer `svc:s3` for authenticated S3 API clients.
+These are canonical read endpoints inside the tailnet. Tailscale membership provides network authentication, so object reads do not require S3 credentials. Use `svc:s3` instead for authenticated S3 API operations.
 
-The `.ts.net` website aliases are tailnet compatibility endpoints, not public Internet origins: public DNS resolvers do not publish their MagicDNS records. The canonical public origin for J12Z editorial assets is:
+The `.ts.net` website endpoints are not public Internet origins: public DNS resolvers do not publish their MagicDNS records. J12Z public exports no longer consume the internal hostname. Their canonical public origin is:
 
 ```text
 https://assets.jeremiealcaraz.com/<object-key>

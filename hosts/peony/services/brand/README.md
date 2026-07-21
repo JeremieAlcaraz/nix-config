@@ -10,7 +10,7 @@ Brand is restored from former `poppy` onto a dedicated lightweight LXC CT on `da
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
-- Public service: `svc:brand` / `https://host.tailnet.example/`
+- Tailnet service: `svc:brand` / `https://host.tailnet.example/`
 - Runtime: native Node.js app plus native PocketBase binary
 - Source: `brand` commit `10aec5b9e447f9665d3de0a2cb77126a62a6d8ce`
 - Runtime path: `/opt/daisy-apps/brand/app`
@@ -35,7 +35,10 @@ The CT uses the flower hostname `peony`; the application name remains only the T
 - Restored snapshot date: `2026-07-06T09:53:57Z`
 - Former source path: `/root/apps/brand`
 - Garage bucket: `brand`
-- Garage endpoint: `https://host.tailnet.example`
+- Authenticated Garage S3 API: `https://host.tailnet.example`
+- Credentialless tailnet website reads: `https://host.tailnet.example/<object-key>`
+
+Brand currently has no canonical Internet-public object origin. The application proxies object reads through `/api/storage/*` and creates signed links against the authenticated tailnet S3 API. Endpoint roles are defined in `docs/daisy/garage-endpoint-policy.md`.
 
 Secrets live only on the CT in `/opt/daisy-apps/brand/.env` and are not committed.
 
@@ -71,7 +74,7 @@ ssh root@peony 'systemctl start brand-restic-backup.service'
 Applied on 2026-07-10:
 
 - canonical service: `svc:brand -> root@peony:3006`;
-- public URL: `https://host.tailnet.example/`;
+- tailnet URL: `https://host.tailnet.example/`;
 - former `poppy:3009` target replaced in `ops/tailscale/services.json`.
 
 ## Checks

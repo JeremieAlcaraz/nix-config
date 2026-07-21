@@ -23,7 +23,9 @@ assets.jeremiealcaraz.com
      Host: host.tailnet.example
 ```
 
-Garage sélectionne le bucket website depuis le hostname. Hawthorn conserve donc le header `Host` de l'alias Garage tout en diffusant les médias sur un domaine public dédié.
+Garage sélectionne le bucket website depuis le hostname. Hawthorn conserve donc le header `Host` de l'endpoint Garage interne tout en diffusant les médias sur un domaine public dédié.
+
+La séparation entre API S3, endpoints website tailnet et origines publiques est définie dans `docs/daisy/garage-endpoint-policy.md`.
 
 ## Tunnel dédié et reproductibilité
 
@@ -58,7 +60,7 @@ Le script vérifie l'identité du tunnel avant toute mutation et utilise `cloudf
 
 La route temporaire `https://jeremiealcaraz.com/media/<object-key>` créée par #601 a été retirée après la migration de `j12zcontent` (#74) et le déploiement de `j12zdotcom` (#1207). Elle ne constitue plus une seconde origine publique.
 
-L'endpoint Tailscale suivant reste un alias interne de compatibilité :
+L'endpoint Tailscale suivant reste l'URL canonique de lecture interne du bucket J12Z et le sélecteur `Host` technique du proxy public :
 
 ```text
 https://host.tailnet.example/<object-key>
@@ -70,13 +72,13 @@ Il ne doit jamais être utilisé dans des exports destinés au web public.
 
 Seules les méthodes `GET` et `HEAD` sont acceptées. Les autres reçoivent HTTP 405.
 
-Les réponses réussies utilisent :
+Caddy déclare à l'origine :
 
 ```text
 Cache-Control: public, max-age=300, stale-while-revalidate=86400
 ```
 
-Les clés éditoriales peuvent rester stables lorsqu'une cover est remplacée : elles ne sont donc pas marquées `immutable`. Les réponses 404 utilisent `Cache-Control: no-store`.
+Cloudflare peut appliquer une durée publique effective différente ; un MISS public observé le 2026-07-20 renvoyait `max-age=14400`. Le contrat testé exige une policy `public`, un payload valide et `no-store` pour les réponses 404, sans figer le TTL CDN dans le smoke. Les clés éditoriales peuvent rester stables lorsqu'une cover est remplacée : elles ne sont donc pas marquées `immutable`.
 
 ## Vérifications
 

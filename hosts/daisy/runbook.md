@@ -132,7 +132,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 
 ## Services restaurés
 
-| App | CTID | CT hostname | Tailscale node | Public service | Status |
+| App | CTID | CT hostname | Tailscale node | Tailnet service | Status |
 | --- | ---: | --- | --- | --- | --- |
 | Garage / S3 | 120 | `lotus` | `lotus` | `https://host.tailnet.example/` | running |
 | Memos | 121 | `violet` | `violet` | `https://host.tailnet.example/` | running |
@@ -171,7 +171,7 @@ just daisy-garage-check
 
 État validé : `garage.service` actif, bucket list OK, snapshot restic `e8af85ac` restauré.
 
-Tailscale : `svc:s3` est basculé vers le CT `lotus`; `svc:garage` est retiré car redondant. Les alias publics `svc:brand-assets` et `svc:j12z-assets` restent sur le port web Garage `3902` pour compatibilité bucket-hostname.
+Tailscale : `svc:s3` est basculé vers le CT `lotus`; `svc:garage` est retiré car redondant. Les endpoints website tailnet `svc:brand-assets` et `svc:j12z-assets` restent sur le port Garage `3902` pour la sélection native des buckets par hostname. Voir `docs/daisy/garage-endpoint-policy.md` pour distinguer API S3, lecture tailnet et origine Internet.
 
 Validation externe attendue :
 

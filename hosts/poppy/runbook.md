@@ -512,7 +512,7 @@ Ressources actives:
 - port local: `poppy:3009`;
 - Garage: bucket `brand`, clé `brand-app`;
 - Garage thumbnails: convention `s3://<bucket>/_thumbs/<object-key>.webp`, maintained by `garage-thumbnail-worker` in the Garage compose stack with the dedicated Garage key `thumbnail-worker`; manual backfill remains available via `/root/apps/garage/garage-thumbnail-backfill.sh`;
-- URL assets Tailnet historique, désormais servi par Daisy/Lotus : `https://host.tailnet.example/<object-key>`;
+- endpoint website tailnet, désormais servi par Daisy/Lotus : `https://host.tailnet.example/<object-key>` ; son rôle canonique est défini dans `docs/daisy/garage-endpoint-policy.md`;
 - Restic app: `rclone:gdrive_capsule:brand`, `brand-restic-backup.timer`;
 - Restic Garage: les objets du bucket `brand` sont sauvegardés par `garage-restic-backup.timer`.
 
@@ -550,7 +550,7 @@ Règle: restore Garage first pour récupérer les assets du bucket `brand`, puis
 
 ## J12Z content assets
 
-`j12z-assets` est le bucket Garage canonique pour les images éditoriales de `j12z-content` et les URLs consommées par `j12zdotcom`.
+`j12z-assets` est le bucket Garage canonique pour les images éditoriales de `j12zcontent`. Les consommateurs publics utilisent désormais `https://assets.jeremiealcaraz.com`; voir `docs/daisy/garage-endpoint-policy.md`.
 
 Ressources actives:
 - Garage: bucket `j12z-assets`, clé `j12z-assets-app`;
