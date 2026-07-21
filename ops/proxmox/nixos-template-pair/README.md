@@ -34,3 +34,5 @@ The pair checker compares the semantic profile while intentionally ignoring node
 - canonical name, role/identity tags, stopped state, and `template: 1`.
 
 Disposable clone tests are intentionally separate because they create and delete Proxmox objects. They require explicit reviewed approval and must be full clones on the source node; Proxmox does not permit `qm clone --target` from non-shared source storage.
+
+The approved 2026-07-21 smoke tests passed on both nodes and were cleaned up completely. Evidence and the discovered guest-image identity limitation are recorded in [`docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md`](../../../docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md).
