@@ -1,0 +1,23 @@
+{
+  "_status": "stopped",
+  "agent": 1,
+  "bios": "ovmf",
+  "boot": "order=scsi0;net0",
+  "cores": 4,
+  "cpu": "x86-64-v2-AES",
+  "description": "Node-local NixOS minimal QEMU template paired across Crocus and Muscari.",
+  "efidisk0": "local-zfs:vm-104-disk-0,efitype=4m,format=raw,pre-enrolled-keys=1,size=528K",
+  "ide2": "none,media=cdrom",
+  "machine": "q35",
+  "memory": 4096,
+  "name": "verbena",
+  "net0": "virtio=BC:24:11:BB:BB:04,bridge=vmbr0,firewall=1",
+  "numa": 0,
+  "ostype": "l26",
+  "scsi0": "local-zfs:vm-104-disk-1,format=raw,serial=learnix-root,size=32G",
+  "scsihw": "virtio-scsi-single",
+  "serial0": "socket",
+  "sockets": 1,
+  "tags": "crocus;nixos;nixos-minimal-template;template;verbena;vm",
+  "template": 1
+}

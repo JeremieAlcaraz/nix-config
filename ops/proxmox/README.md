@@ -11,6 +11,7 @@ Outillage host-centric local-only :
 
 - [`lxc-app-host/`](./lxc-app-host/) — scaffold v1, move local des déclarations Daisy, check de layout et helpers runtime partagés.
 - [`qemu-host/`](./qemu-host/) — scaffold local-only d'une VM QEMU first-class avec scripts sûrs et template de secrets colocalisé.
+- [`nixos-template-pair/`](./nixos-template-pair/) — contrat, contrôle de dérive et normalisation explicite des templates QEMU NixOS node-local `edelweiss` et `verbena`.
 
 Les deux scaffolds créent uniquement `hosts/<host>/secrets/<host>.yaml.example`; le manifest chiffré doit être créé explicitement avec SOPS. Toutes les mutations sont locales au repo et explicitement opt-in.
 
