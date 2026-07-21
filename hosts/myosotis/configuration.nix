@@ -209,6 +209,10 @@ in
         admin_user = "admin";
         admin_password = "$__file{/run/secrets/grafana_admin_password}";
       };
+      analytics = {
+        reporting_enabled = false;
+        check_for_updates = false;
+      };
 
       # SMTP Gmail pour les alertes email
       smtp = {
