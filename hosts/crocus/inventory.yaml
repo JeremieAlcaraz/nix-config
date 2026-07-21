@@ -1,0 +1,79 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-node",
+  "metadata": {
+    "name": "crocus",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Proxmox node hosting QEMU VMs and service LXC containers",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "homelab",
+      "crocus",
+      "proxmox-node"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "platform": "proxmox",
+      "location": "home"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 16384,
+      "disk_gb": 450,
+      "storage": "local-zfs"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "proxmox-ve",
+      "release": "9.1",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "crocus",
+      "tailscale_name": "crocus",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": false,
+      "provider": "none"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

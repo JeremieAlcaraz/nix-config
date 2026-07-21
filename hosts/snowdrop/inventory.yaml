@@ -1,0 +1,92 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "snowdrop",
+    "lifecycle": "active",
+    "environment": "sandbox",
+    "description": "Stopped Ubuntu sandbox for dotfile and machine configuration experiments",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "ubuntu-vm-config"
+    ],
+    "tags": [
+      "crocus",
+      "sandbox",
+      "snowdrop",
+      "ubuntu",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "vmid": 111,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 4096,
+      "disk_gb": 40,
+      "storage": "local-zfs",
+      "cpu_model": "host"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "ubuntu",
+      "release": "24.04",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "snowdrop"
+    },
+    "access": {
+      "ssh": "lan-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "dotfiles-sandbox",
+        "source": ".",
+        "runtime": "external"
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": false,
+      "provider": "none"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

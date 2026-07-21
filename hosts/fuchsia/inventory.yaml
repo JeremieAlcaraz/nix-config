@@ -1,24 +1,133 @@
-host: fuchsia
-legacy_names:
-  - tmp-meta-bridge
-role: Matrix Meta bridge
-lifecycle: production
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 117
-  template_id: 106
-network:
-  tailscale:
-    expected_hostname: fuchsia
-    current_hostname: fuchsia
-runtime:
-  services:
-    - tuwunel
-    - mautrix-meta
-  listeners:
-    - 127.0.0.1:8008
-    - 29319
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "fuchsia",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Matrix Meta bridge",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "tmp-meta-bridge"
+    ],
+    "tags": [
+      "bridge",
+      "crocus",
+      "ct",
+      "fuchsia",
+      "matrix",
+      "meta",
+      "production"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 117,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 1,
+      "memory_mb": 1024,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "bridge",
+        "crocus",
+        "ct",
+        "fuchsia",
+        "matrix",
+        "meta",
+        "production"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "fuchsia",
+      "tailscale_name": "fuchsia",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "matrix-meta",
+        "source": ".",
+        "runtime": "native-systemd",
+        "ports": {
+          "homeserver": 8008,
+          "bridge": 29319
+        }
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/fuchsia.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "README.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

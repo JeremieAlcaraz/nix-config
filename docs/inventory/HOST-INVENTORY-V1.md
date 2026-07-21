@@ -692,14 +692,14 @@ Le validateur découvre uniquement les déclarations first-class `hosts/*/invent
 - l'unicité des pages Notion ;
 - le refus de clés sensibles inline.
 
-Les inventaires historiques et imbriqués produisent des warnings pendant la migration :
+Les inventaires historiques et imbriqués produisaient les warnings suivants pendant la période de compatibilité :
 
 ```text
 WARN LEGACY_INVENTORY
 WARN NESTED_INVENTORY
 ```
 
-Un host v1 peut temporairement référencer un parent, controller ou template qui possède déjà un dossier `hosts/<name>/` mais pas encore d'inventaire v1. Le mode normal émet `WARN UNMIGRATED_RELATION` afin de permettre une migration host par host. Le mode strict exige que toute la relation soit v1.
+Un host v1 peut temporairement référencer un parent, controller ou template qui possède déjà un dossier `hosts/<name>/` mais pas encore d'inventaire v1. Le mode normal émet `WARN UNMIGRATED_RELATION` afin de permettre une migration host par host. Le mode strict exige que toute la relation soit v1. Depuis #592, les 41 inventaires first-class passent le mode strict avec `legacy=0`, `warn=0` et `fail=0`.
 
 Le mode strict transforme ces warnings en erreurs :
 
@@ -730,18 +730,19 @@ Les fichiers `docs/inventory/examples/*.yaml` restent des exemples de forme. Ils
 | `examples/template.yaml` | Seedling |
 | `examples/external-device.yaml` | Orchid |
 
-Ces fichiers illustrent le contrat cible. Ils ne remplacent pas encore les inventaires historiques sous `hosts/`.
+Ces fichiers illustrent le contrat cible. Les inventaires déployés sous `hosts/` sont désormais tous au format v1 ; les exemples restent volontairement génériques.
 
 ## Compatibilité et migration
 
-Le schéma est ajouté parallèlement aux inventaires existants. #585 ne modifie aucun `hosts/*/inventory.yaml`.
+Le schéma a d'abord été ajouté parallèlement aux inventaires existants par #585, puis déployé progressivement.
 
-Ordre de migration :
+Ordre réalisé et restant :
 
 1. construire le validateur et les fixtures dans #586 ;
 2. ajouter les helpers de scaffold dans #587 ;
 3. migrer Anemone comme pilote dans #588 ;
-4. migrer les autres hosts par vagues ;
-5. retirer les anciens formats uniquement après validation complète.
+4. migrer Daisy puis les autres hosts par vagues ;
+5. supprimer le dernier format legacy dans #592 après validation stricte complète ;
+6. faire converger les dossiers vers le skeleton kind-aware dans #612 avant l'index global.
 
 Une évolution compatible peut enrichir v1 sans casser les propriétés existantes. Une modification incompatible devra utiliser une nouvelle `api_version` et fournir une migration explicite.

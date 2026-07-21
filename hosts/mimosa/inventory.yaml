@@ -1,0 +1,97 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "mimosa",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Primary NixOS web server for jeremiealcaraz.com",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "iris",
+      "mimosa",
+      "nixos",
+      "production",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "iris",
+      "platform": "proxmox",
+      "vmid": 103,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 8192,
+      "disk_gb": 32,
+      "storage": "local-zfs",
+      "cpu_model": "host"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "nixos-flake",
+        "source": "configuration.nix",
+        "flake_attribute": "nixosConfigurations.mimosa"
+      }
+    },
+    "identity": {
+      "hostname": "mimosa",
+      "tailscale_name": "mimosa",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "j12zdotcom",
+        "source": ".",
+        "runtime": "nixos-service",
+        "ports": {
+          "http": 3000
+        }
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/mimosa/secrets/mimosa.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

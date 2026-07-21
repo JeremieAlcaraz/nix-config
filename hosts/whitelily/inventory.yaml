@@ -1,0 +1,84 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "whitelily",
+    "lifecycle": "retired",
+    "environment": "none",
+    "description": "Retired NixOS n8n VM retained only for archive and restoration evidence",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "archive",
+      "muscari",
+      "nixos",
+      "retired",
+      "whitelily"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "muscari",
+      "platform": "proxmox",
+      "vmid": 102,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "storage": "local-zfs"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "whitelily"
+    },
+    "access": {
+      "ssh": "disabled",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [],
+    "backup": {
+      "required": true,
+      "configured": true,
+      "strategy": "external",
+      "source": "BACKUP_RESTORE.md",
+      "restore_runbook": "BACKUP_RESTORE.md"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/whitelily/secrets/whitelily.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "BACKUP_RESTORE.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "BACKUP_RESTORE.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "dandelion",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Self-hosted Gitea forge with PostgreSQL and runners",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "dandelion",
+      "gitea",
+      "muscari",
+      "nixos",
+      "production",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "muscari",
+      "platform": "proxmox",
+      "vmid": 105,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 4096,
+      "disk_gb": 104,
+      "storage": "local-zfs",
+      "cpu_model": "x86-64-v2-AES"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "nixos-flake",
+        "source": "configuration.nix",
+        "flake_attribute": "nixosConfigurations.dandelion"
+      }
+    },
+    "identity": {
+      "hostname": "dandelion",
+      "tailscale_name": "dandelion",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "gitea",
+        "source": ".",
+        "runtime": "nixos-service",
+        "ports": {
+          "http": 3000
+        },
+        "data_paths": [
+          "/var/lib/gitea"
+        ]
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": true,
+      "strategy": "native",
+      "configuration": "gitea-backup.nix",
+      "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/dandelion/secrets/dandelion.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "repo://docs/backups/RESTORE-STRATEGY.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

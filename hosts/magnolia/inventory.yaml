@@ -1,0 +1,97 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "magnolia",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "NixOS build server and binary cache",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "magnolia",
+      "muscari",
+      "nixos",
+      "production",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "muscari",
+      "platform": "proxmox",
+      "vmid": 100,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 4096,
+      "disk_gb": 232,
+      "storage": "local-zfs",
+      "cpu_model": "x86-64-v2-AES"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "nixos-flake",
+        "source": "configuration.nix",
+        "flake_attribute": "nixosConfigurations.magnolia"
+      }
+    },
+    "identity": {
+      "hostname": "magnolia",
+      "tailscale_name": "magnolia",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "nix-cache",
+        "source": ".",
+        "runtime": "nixos-service",
+        "ports": {
+          "http": 5000
+        }
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/magnolia/secrets/magnolia.yaml"
+    },
+    "management": {
+      "controller": "magnolia",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

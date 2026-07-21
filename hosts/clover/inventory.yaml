@@ -1,73 +1,134 @@
-host: clover
-legacy_names:
-  - cliproxy-codex
-role: CLIProxyAPI Codex proxy
-lifecycle: production
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 115
-  template_id: 106
-resources:
-  cores: 2
-  memory_mb: 2048
-  swap_mb: 2048
-  rootfs_gb: 100
-network:
-  lan_ipv4: 192.0.2.10
-  tailscale:
-    expected_hostname: clover
-    current_hostname: clover
-    current_ip: 192.0.2.20
-    magicdns: host.tailnet.example
-  tailscale_serve:
-    current_url: https://host.tailnet.example
-    upstream: http://127.0.0.1:9768
-    declarative_command: tailscale serve --yes --bg --https=443 http://127.0.0.1:9768
-runtime:
-  classification: production
-  service: cliproxyapi-codex
-  service_model: CLIProxyAPI managed by systemd and exposed through Tailscale Serve
-  binary: /usr/local/bin/cliproxyapi
-  command: /usr/local/bin/cliproxyapi -config /etc/cliproxyapi/config.yaml
-  listen:
-    - '*:9768'
-  paths:
-    config: /etc/cliproxyapi/config.yaml
-    auth_dir: /var/lib/cliproxyapi/auth
-    logs_dir: /var/lib/cliproxyapi/auth/logs
-  systemd_units:
-    - cliproxyapi-codex.service
-  secrets_policy:
-    runtime_only:
-      - /etc/cliproxyapi/config.yaml
-      - /var/lib/cliproxyapi/auth
-    repo_examples:
-      - hosts/clover/cliproxyapi.config.example.yml
-    rule: do not commit real API keys, remote-management secrets, or auth state
-  reconstruction:
-    provision: hosts/clover/scripts/provision.sh
-    apply: hosts/clover/scripts/apply.sh
-    check: hosts/clover/scripts/check.sh
-    notes:
-      - CT creation uses pve-ct-provider if CT115 is absent.
-      - apply.sh expects existing real /etc/cliproxyapi/config.yaml and auth state unless secrets are restored separately.
-      - Tailscale Serve is declaratively re-applied by apply.sh.
-  declared_files:
-    readme: hosts/clover/README.md
-    runbook: hosts/clover/runbook.md
-    inventory: hosts/clover/inventory.yaml
-    systemd_unit: hosts/clover/systemd/cliproxyapi-codex.service
-    config_example: hosts/clover/cliproxyapi.config.example.yml
-    provision_script: hosts/clover/scripts/provision.sh
-    apply_script: hosts/clover/scripts/apply.sh
-    check_script: hosts/clover/scripts/check.sh
-checks:
-  script: hosts/clover/scripts/check.sh
-  public_tailnet_url: https://host.tailnet.example
-  expected_root_body: CLI Proxy API Server
-  expected_service: cliproxyapi-codex.service
-  expected_port: 9768
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "clover",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "CLIProxyAPI Codex proxy exposed through Tailscale Serve",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "cliproxy-codex"
+    ],
+    "tags": [
+      "clover",
+      "codex",
+      "crocus",
+      "ct",
+      "production",
+      "proxy"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 115,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "full",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "clover",
+        "codex",
+        "crocus",
+        "ct",
+        "production",
+        "proxy"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "scripts",
+        "source": "scripts/apply.sh"
+      }
+    },
+    "identity": {
+      "hostname": "clover",
+      "tailscale_name": "clover",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "cliproxyapi",
+        "source": ".",
+        "runtime": "native-systemd",
+        "ports": {
+          "http": 9768
+        },
+        "data_paths": [
+          "/var/lib/cliproxyapi/auth"
+        ]
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/clover.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "scripts/check.sh",
+        "command": "just clover-check",
+        "provider": "shell-scripts",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "runbook.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

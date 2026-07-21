@@ -1,0 +1,83 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "external-device",
+  "metadata": {
+    "name": "orchid",
+    "lifecycle": "active",
+    "environment": "personal",
+    "description": "Nothing Phone 3a managed through Android Termux ADB and Tailscale workflows",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "android",
+      "external-device",
+      "orchid",
+      "personal"
+    ]
+  },
+  "spec": {
+    "resources": {
+      "architecture": "arm64"
+    },
+    "os": {
+      "family": "android",
+      "distribution": "android",
+      "configuration": {
+        "mode": "scripts",
+        "source": "scripts/setup-wizard.sh"
+      }
+    },
+    "identity": {
+      "hostname": "orchid",
+      "tailscale_name": "orchid",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "android-automation",
+        "source": ".",
+        "runtime": "external",
+        "ports": {
+          "ssh": 8022,
+          "adb": 5555,
+          "web": 9093
+        }
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "external"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/orchid/secrets/orchid.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "scripts/check.sh",
+        "command": "just orchid-check",
+        "provider": "shell-scripts",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

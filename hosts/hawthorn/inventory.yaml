@@ -1,0 +1,104 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "hawthorn",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "NixOS public gateway running Caddy and Cloudflare tunnels",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "crocus",
+      "gateway",
+      "hawthorn",
+      "nixos",
+      "production",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "vmid": 107,
+      "template": {
+        "host": "verbena",
+        "vmid": 104,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 4096,
+      "disk_gb": 32,
+      "storage": "local-zfs",
+      "cpu_model": "x86-64-v2-AES"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "nixos-flake",
+        "source": "configuration.nix",
+        "flake_attribute": "nixosConfigurations.hawthorn"
+      }
+    },
+    "identity": {
+      "hostname": "hawthorn",
+      "tailscale_name": "hawthorn",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "public-gateway",
+        "source": ".",
+        "runtime": "nixos-service",
+        "ports": {
+          "http": 80,
+          "https": 443
+        }
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/hawthorn/secrets/hawthorn.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

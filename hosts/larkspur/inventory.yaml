@@ -1,30 +1,131 @@
-host: larkspur
-legacy_names:
-  - matrix-core
-role: Matrix homeserver and federation endpoint
-lifecycle: production
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 118
-  template_id: 106
-network:
-  tailscale:
-    expected_hostname: larkspur
-    current_hostname: larkspur
-runtime:
-  services:
-    - tuwunel
-    - nginx
-  listeners:
-    - 8008
-    - 8080
-    - 8443
-    - 8448
-  tailscale_service:
-    name: matrix
-    port: 8443
-    mode: https-insecure
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "larkspur",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Matrix homeserver and federation endpoint",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "matrix-core"
+    ],
+    "tags": [
+      "crocus",
+      "ct",
+      "larkspur",
+      "matrix",
+      "production"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 118,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "crocus",
+        "ct",
+        "larkspur",
+        "matrix",
+        "production"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "larkspur",
+      "tailscale_name": "larkspur",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "matrix-core",
+        "source": ".",
+        "runtime": "native-systemd",
+        "ports": {
+          "client": 8008,
+          "http": 8080,
+          "https": 8443,
+          "federation": 8448
+        }
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/larkspur.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "README.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

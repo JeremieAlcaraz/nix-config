@@ -74,6 +74,8 @@ Aucune action n'a été effectuée sur :
 9. **Un ancien node Tailscale subsiste.** `tmp-gmessages-bridge` est offline depuis le 2026-07-05 et ne correspond plus à une ressource Proxmox actuelle.
 10. **`rhizanthella` est orphelin.** Notion le marque active avec parent Crocus, mais il est absent du repo, de Proxmox et de Tailscale.
 
+> Mise à jour #592 : les écarts d'inventaire statique décrits ci-dessous ont été normalisés en v1 le 2026-07-21. Le résultat, les classifications et les exceptions runtime sont consignés dans [`FLEET-NORMALIZATION-2026-07-21.md`](./FLEET-NORMALIZATION-2026-07-21.md). Les tableaux suivants restent l'observation historique de l'audit initial.
+
 ## Nodes Proxmox
 
 | Node | Proxmox | Tailscale | Notion | Repo | Inventaire | Décision proposée |

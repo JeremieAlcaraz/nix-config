@@ -1,22 +1,132 @@
-host: carnation
-legacy_names:
-  - tmp-instagram-bridge
-role: Matrix Instagram bridge
-lifecycle: production
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 119
-  template_id: 106
-network:
-  tailscale:
-    expected_hostname: carnation
-    current_hostname: carnation
-runtime:
-  services:
-    - mautrix-meta
-  listeners:
-    - 29320
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "carnation",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Matrix Instagram bridge",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "tmp-instagram-bridge"
+    ],
+    "tags": [
+      "bridge",
+      "carnation",
+      "crocus",
+      "ct",
+      "instagram",
+      "matrix",
+      "production"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 119,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 1,
+      "memory_mb": 1024,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "bridge",
+        "carnation",
+        "crocus",
+        "ct",
+        "instagram",
+        "matrix",
+        "production"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "carnation",
+      "tailscale_name": "carnation",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "matrix-instagram",
+        "source": ".",
+        "runtime": "native-systemd",
+        "ports": {
+          "bridge": 29320
+        }
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/carnation.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "README.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

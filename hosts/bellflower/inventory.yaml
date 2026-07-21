@@ -1,27 +1,134 @@
-host: bellflower
-legacy_names:
-  - tmp-gmessages-bridge
-role: Matrix Google Messages bridge
-lifecycle: production
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 116
-  template_id: 106
-network:
-  tailscale:
-    expected_hostname: bellflower
-    current_hostname: bellflower
-runtime:
-  services:
-    - tuwunel
-    - mautrix-gmessages
-  listeners:
-    - 127.0.0.1:8008
-    - 29336
-    - 8443
-    - 8444
-    - 8448
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "bellflower",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "Matrix Google Messages bridge",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "tmp-gmessages-bridge"
+    ],
+    "tags": [
+      "bellflower",
+      "bridge",
+      "crocus",
+      "ct",
+      "gmessages",
+      "matrix",
+      "production"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 116,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "bellflower",
+        "bridge",
+        "crocus",
+        "ct",
+        "gmessages",
+        "matrix",
+        "production"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "bellflower",
+      "tailscale_name": "bellflower",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "matrix-gmessages",
+        "source": ".",
+        "runtime": "native-systemd",
+        "ports": {
+          "homeserver": 8008,
+          "bridge": 29336,
+          "https": 8443
+        }
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/bellflower.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "README.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

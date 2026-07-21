@@ -1,0 +1,87 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "acacia",
+    "lifecycle": "active",
+    "environment": "development",
+    "description": "Ubuntu development VM built with Packer and cloud-init",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "acacia",
+      "crocus",
+      "development",
+      "ubuntu",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "vmid": 133,
+      "clone": "none",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 8192,
+      "disk_gb": 40,
+      "storage": "local-zfs",
+      "cpu_model": "host"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "ubuntu",
+      "release": "24.04",
+      "configuration": {
+        "mode": "scripts",
+        "source": "provision/create-acacia.sh"
+      }
+    },
+    "identity": {
+      "hostname": "acacia",
+      "tailscale_name": "acacia",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/acacia/secrets/acacia.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

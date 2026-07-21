@@ -1,56 +1,84 @@
-host: seedling
-legacy_names:
-  - debian-ct-template-tailscale-ready
-role: Debian LXC template with Tailscale SSH auto-join
-lifecycle: template
-status: stopped
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 106
-  template: true
-  rootfs: local-zfs:basevol-106-disk-0
-  clone_policy:
-    linked_clone: allowed for disposable/test hosts
-    full_clone: preferred for durable service hosts
-resources:
-  cores: 2
-  memory_mb: 2048
-  swap_mb: 2048
-  rootfs_gb: 100
-lxc:
-  unprivileged: true
-  features:
-    nesting: true
-  devices:
-    - /dev/net/tun
-network:
-  bridge: vmbr0
-  ip: dhcp
-  tailscale:
-    expected_hostname: seedling
-    current_hostname: null
-    current_ip: null
-    ssh_enabled: true
-runtime:
-  sensitive_paths:
-    - /etc/tailscale-template/authkey
-  identity_reset_expected:
-    - /etc/machine-id
-    - ssh host keys
-    - tailscale node identity
-  systemd_units:
-    - tailscale-template-autojoin.service
-    - ssh-hostkeys-firstboot.service
-  notes:
-    - Contains reusable Tailscale auto-join material; never commit or print auth key values.
-    - Keep stopped and marked as Proxmox template outside explicit maintenance windows.
-checks:
-  read_only_status: ssh crocus 'pct status 106; pct config 106'
-  clone_validation:
-    - hostname is unique and matches the target flower name
-    - tailscale status --self reports the clone identity
-    - tailscale ssh root@<clone> works
-    - machine-id and SSH host keys are clone-specific
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "template",
+  "metadata": {
+    "name": "seedling",
+    "lifecycle": "template",
+    "environment": "none",
+    "description": "Debian 13 LXC template with Tailscale SSH bootstrap",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "debian-ct-template-tailscale-ready"
+    ],
+    "tags": [
+      "crocus",
+      "ct",
+      "seedling",
+      "template"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "guest_type": "lxc",
+      "ctid": 106,
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "image"
+      }
+    },
+    "identity": {
+      "hostname": "seedling"
+    },
+    "access": {
+      "ssh": "disabled"
+    },
+    "workloads": [],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/seedling.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

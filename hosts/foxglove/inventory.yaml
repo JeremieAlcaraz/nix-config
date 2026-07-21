@@ -1,47 +1,124 @@
-host: foxglove
-legacy_names:
-  - surrealdb-poc
-role: SurrealDB proof of concept
-lifecycle: archived-poc
-status: stopped
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 109
-  template_id: 106
-resources:
-  cores: 2
-  memory_mb: 2048
-  swap_mb: 2048
-  rootfs_gb: 100
-network:
-  bridge: vmbr0
-  ip: dhcp
-  tailscale:
-    expected_hostname: foxglove
-    current_hostname: null
-    current_ip: null
-runtime:
-  service: surrealdb
-  archive_status: retained_stopped
-  retention_decision: keep for future manual testing; do not run as a service now
-  listen:
-    - 0.0.0.0:8000
-  data_paths:
-    - /var/lib/surrealdb/data.db
-  systemd_units:
-    - surrealdb.service
-  risks:
-    - Historical setup used weak root/root credentials; do not restart without hardening.
-    - Service is intentionally not declared or enabled from this repo while archived.
-  guardrails:
-    - Keep CT109 stopped outside an explicit future SurrealDB test task.
-    - Before any start, define temporary credentials, network exposure, backup/export plan, and teardown criteria.
-    - Do not expose SurrealDB on Tailscale or LAN until hardening is complete.
-checks:
-  archived_status: ssh crocus 'pct status 109; pct config 109 | grep -E "^(hostname|rootfs|parent|net0):"'
-  expected:
-    - status: stopped
-    - hostname: foxglove
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "foxglove",
+    "lifecycle": "missing",
+    "environment": "none",
+    "description": "Archived SurrealDB proof of concept; historical CTID 109 is absent from Proxmox",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "surrealdb-poc"
+    ],
+    "tags": [
+      "archive",
+      "crocus",
+      "ct",
+      "foxglove",
+      "poc"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 109,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "stopped",
+      "tags": [
+        "archive",
+        "crocus",
+        "ct",
+        "foxglove",
+        "poc"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "foxglove"
+    },
+    "access": {
+      "ssh": "disabled",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "surrealdb-poc",
+        "source": ".",
+        "runtime": "none",
+        "ports": {
+          "http": 8000
+        },
+        "data_paths": [
+          "/var/lib/surrealdb/data.db"
+        ]
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": false
+    },
+    "secrets": {
+      "required": false,
+      "provider": "none"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

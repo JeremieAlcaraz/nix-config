@@ -31,6 +31,9 @@ inventory-validate *args='':
 inventory-validator-test:
 	python3 ./tests/inventory/test-validator.py
 
+remaining-fleet-inventory-test:
+	./tests/inventory/test-remaining-fleet-normalization.sh
+
 lxc-host-scaffold host workload ctid hypervisor port mode='dry-run' service='template':
 	./ops/proxmox/lxc-app-host/scaffold.sh --host {{host}} --workload {{workload}} --ctid {{ctid}} --hypervisor {{hypervisor}} --port {{port}} --mode {{mode}} --service {{service}}
 

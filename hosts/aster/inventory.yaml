@@ -1,189 +1,126 @@
-host: aster
-legacy_names:
-  - ai-lxc
-role: Long-lived Tailscale worker for AI agents, browser automation, and future remote pi tasks
-lifecycle: sandbox
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 112
-  template_id: 106
-resources:
-  cores: 2
-  memory_mb: 2048
-  swap_mb: 2048
-  rootfs_gb: 100
-network:
-  lan_ipv4: 192.0.2.10
-  tailscale:
-    expected_hostname: aster
-    current_hostname: aster
-    current_ip: 192.0.2.20
-    magicdns: host.tailnet.example
-runtime:
-  classification: sandbox
-  worker_model:
-    machine_lifecycle: long-lived
-    task_lifecycle: ephemeral workspace per task
-    controller: marigold
-    artifact_collection: return explicit artifacts to marigold before cleanup
-    cleanup_required: true
-  required_baseline:
-    - tailscale
-    - chromium
-    - xvfb
-    - neovim
-    - tmux
-    - python3
-    - git
-    - ripgrep
-    - nodejs
-    - npm
-    - rsync
-    - curl
-    - tar
-    - unzip
-  pi_installation:
-    status: installed
-    source: marigold:~/code/pi-mono local release tarballs
-    build_command: npm run release:local -- --skip-check --skip-install --skip-bun-install
-    install_dir: /opt/pi
-    executable: /opt/pi/pi
-    node_runtime: /opt/node-v22.19.0-linux-x64
-    previous_install_dir: /opt/pi.previous
-    remote_release_staging: /tmp/pi-release-aster
-  runtime_sync:
-    status: synced
-    command: hosts/aster/scripts/sync-pi-runtime.sh
-    source: marigold:~/code/agents
-    policy: explicit bootstrap/update sync, not every task launch
-    destination: /srv/pi-worker/runtime/agents
-    synced_subtrees:
-      - harness/pi
-      - extensions
-      - mcp
-      - skills
-      - packages
-      - prompts
-      - subagents
-    settings_rewrite: replace marigold agents paths with /srv/pi-worker/runtime/agents
-    exclude_file: hosts/aster/pi-runtime-rsync.exclude
-    auth_sync:
-      source_auth: marigold:~/code/agents/harness/pi/auth.json
-      source_mcp_oauth: marigold:~/code/agents/harness/pi/mcp-oauth
-      destination: /etc/pi-worker/pi-harness
-      harness_auth_symlink: /srv/pi-worker/runtime/agents/harness/pi/auth.json
-      harness_mcp_oauth_symlink: /srv/pi-worker/runtime/agents/harness/pi/mcp-oauth
-      permissions:
-        directory: '0700'
-        auth_json: '0600'
-        mcp_oauth: go-rwx recursively
-  services:
-    required:
-      - ssh
-      - tailscaled
-    observed_not_required:
-      - avahi-daemon
-  secrets_policy:
-    posture: trusted worker; broad credentials are allowed when useful
-    durable_worker_secrets:
-      allowed: true
-      path_on_aster: /etc/pi-worker/worker.env
-      manifest_on_aster: /etc/pi-worker/secrets-manifest.md
-      requirement: document env name purpose revocation path and rotation procedure without values
-    temporary_task_secrets:
-      allowed: true
-      path_pattern: /srv/pi-worker/runs/<run-id>/.env
-      cleanup_required: true
-    artifact_rule:
-      default_collection: allowlist only
-      allowed_paths:
-        - artifacts/
-        - logs/safe-summary.*
-      deny_patterns:
-        - .env
-        - '*.env'
-        - '*.key'
-        - '*.pem'
-        - id_rsa*
-        - secrets*
-        - credentials*
-      scan_before_copy: true
-  task_orchestration:
-    status: available
-    command: hosts/aster/scripts/pi-task-run.sh
-    runs_dir: /srv/pi-worker/runs
-    local_collect_root: /tmp/aster-runs
-    execution: detached tmux session per run
-    first_use_case:
-      name: github-stars
-      source_project: ~/tries/2026-03-10-fetch-github-gold-stars
-      required_progress_cache: .cache/star-enrichment
-      start_command: just aster-github-stars-start
-      smoke_command: just aster-github-stars-smoke
-      token_source: marigold gh auth token
-      temporary_secret: /srv/pi-worker/runs/<run-id>/.env
-    commands:
-      list: hosts/aster/scripts/pi-task-run.sh list
-      status: hosts/aster/scripts/pi-task-run.sh status <run-id>
-      logs: hosts/aster/scripts/pi-task-run.sh logs <run-id>
-      resume: hosts/aster/scripts/pi-task-run.sh resume <run-id>
-      review: hosts/aster/scripts/pi-task-run.sh review <run-id>
-      collect: hosts/aster/scripts/pi-task-run.sh collect <run-id>
-      clean: hosts/aster/scripts/pi-task-run.sh clean <run-id>
-    collect_policy:
-      destination: /tmp/aster-runs/<run-id>
-      allowed_paths:
-        - logs/
-        - artifacts/
-        - work/.cache/star-enrichment/state.json
-        - work/.cache/star-enrichment/results.jsonl
-        - work/.cache/star-enrichment/errors.jsonl
-        - work/output/
-      deny_patterns:
-        - .env
-        - '*.env'
-        - '*.key'
-        - '*.pem'
-      symlink_policy: refuse collect if selected paths contain symlinks
-      scan_before_copy: true
-  declared_files:
-    bootstrap_prereqs: hosts/aster/scripts/bootstrap-prereqs.sh
-    install_pi_release: hosts/aster/scripts/install-pi-release.sh
-    sync_pi_runtime: hosts/aster/scripts/sync-pi-runtime.sh
-    sync_excludes: hosts/aster/pi-runtime-rsync.exclude
-    task_runner: hosts/aster/scripts/pi-task-run.sh
-    task_project_excludes: hosts/aster/pi-task-project.exclude
-    check_script: hosts/aster/scripts/check.sh
-    secrets_policy: hosts/aster/secrets-policy.md
-    worker_env_example: hosts/aster/pi-worker.env.example
-    secrets_manifest_example: hosts/aster/secrets-manifest.example.md
-checks:
-  script: hosts/aster/scripts/check.sh
-  required_tools:
-    - chromium
-    - Xvfb
-    - nvim
-    - tmux
-    - python3
-    - git
-    - rg
-    - node
-    - npm
-    - rsync
-    - curl
-    - tar
-    - unzip
-  pi:
-    - /opt/node-v22.19.0-linux-x64/bin/node --version
-    - /opt/pi/pi --help
-    - test -d /opt/pi/node_modules/@earendil-works/pi-coding-agent
-  runtime_sync:
-    - test -d /srv/pi-worker/runtime/agents/harness/pi
-    - test -L /srv/pi-worker/runtime/agents/harness/pi/auth.json
-    - test -L /srv/pi-worker/runtime/agents/harness/pi/mcp-oauth
-    - test -f /etc/pi-worker/pi-harness/auth.json
-    - PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=/tmp/aster-pi-check-sessions /opt/pi/pi --offline --list-models
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "aster",
+    "lifecycle": "active",
+    "environment": "sandbox",
+    "description": "Long-lived AI agent and browser automation worker",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "ai-lxc"
+    ],
+    "tags": [
+      "ai",
+      "aster",
+      "crocus",
+      "ct",
+      "sandbox"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 112,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "ai",
+        "aster",
+        "crocus",
+        "ct",
+        "sandbox"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "aster",
+      "tailscale_name": "aster",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "ai-worker",
+        "source": ".",
+        "runtime": "native-systemd",
+        "data_paths": [
+          "/srv/pi-worker"
+        ]
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/aster.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "scripts/check.sh",
+        "command": "just aster-check",
+        "provider": "shell-scripts",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

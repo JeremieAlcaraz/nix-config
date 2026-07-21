@@ -1,0 +1,104 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-qemu",
+  "metadata": {
+    "name": "myosotis",
+    "lifecycle": "active",
+    "environment": "production",
+    "description": "NixOS monitoring host for metrics logs dashboards and alerts",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "crocus",
+      "monitoring",
+      "myosotis",
+      "nixos",
+      "production",
+      "vm"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "vmid": 108,
+      "template": {
+        "host": "verbena",
+        "vmid": 104,
+        "source_node": "crocus"
+      },
+      "clone": "full",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 4,
+      "memory_mb": 4096,
+      "disk_gb": 32,
+      "storage": "local-zfs",
+      "cpu_model": "x86-64-v2-AES"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "nixos",
+      "release": "24.11",
+      "configuration": {
+        "mode": "nixos-flake",
+        "source": "configuration.nix",
+        "flake_attribute": "nixosConfigurations.myosotis"
+      }
+    },
+    "identity": {
+      "hostname": "myosotis",
+      "tailscale_name": "myosotis",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "monitoring",
+        "source": ".",
+        "runtime": "nixos-service",
+        "ports": {
+          "grafana": 3000,
+          "prometheus": 9090
+        }
+      }
+    ],
+    "backup": {
+      "required": false,
+      "configured": false,
+      "strategy": "declarative-rebuild"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/myosotis/secrets/myosotis.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "README.md",
+        "restore_required": false,
+        "sequence": [
+          "check"
+        ]
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

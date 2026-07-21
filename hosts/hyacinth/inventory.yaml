@@ -1,76 +1,134 @@
-host: hyacinth
-legacy_names:
-  - hermes-runner
-role: Hermes Agent gateway runner
-lifecycle: lab
-status: running
-platform:
-  type: proxmox-lxc
-  provider: pve-ct-provider
-  provider_repo: ~/code/pve-ct-provider
-  proxmox_node: crocus
-  ctid: 113
-  template_id: 106
-resources:
-  cores: 2
-  memory_mb: 2048
-  swap_mb: 2048
-  rootfs_gb: 100
-network:
-  lan_ipv4: 192.0.2.10
-  tailscale:
-    expected_hostname: hyacinth
-    current_hostname: hyacinth
-    current_ip: 192.0.2.20
-    magicdns: host.tailnet.example
-runtime:
-  classification: lab
-  service: hermes-gateway
-  service_model: Hermes Agent gateway managed by systemd
-  source_of_truth:
-    runtime: marigold:~/code/agents/harness/hermes-runtime
-    source: marigold:~/code/hermes-agent
-  remote_dir: /root/c/agents/harness/hermes-runtime
-  agent_dir: /root/c/hermes-agent
-  venv: /root/c/hermes-agent/venv
-  command: /root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
-  systemd_units:
-    - hermes-gateway.service
-  paths:
-    config: /root/c/agents/harness/hermes-runtime/config.yaml
-    auth: /root/c/agents/harness/hermes-runtime/auth.json
-    env: /root/c/agents/harness/hermes-runtime/.env
-    cron_state: /root/c/agents/harness/hermes-runtime/cron
-  secrets_policy:
-    runtime_only:
-      - /root/c/agents/harness/hermes-runtime/.env
-      - /root/c/agents/harness/hermes-runtime/auth.json
-      - /root/c/agents/harness/hermes-runtime/config.yaml
-    source: copied explicitly from marigold Hermes harness by sync-runtime.sh; Clover key is retrieved from CT115 by configure-clover-provider.sh
-    rule: do not commit secret values; sync them at apply time from marigold/runtime hosts
-  reconstruction:
-    provision: hosts/hyacinth/scripts/provision.sh
-    sync_runtime: hosts/hyacinth/scripts/sync-runtime.sh
-    apply: hosts/hyacinth/scripts/apply.sh
-    check: hosts/hyacinth/scripts/check.sh
-    notes:
-      - CT creation uses pve-ct-provider if CT113 is absent.
-      - Runtime source/auth/config are copied from marigold at apply time.
-      - Clover provider settings are declared in hosts/hyacinth/hermes-clover-provider.json; the API key stays runtime-only.
-      - Python venv is rebuilt only if missing.
-  declared_files:
-    readme: hosts/hyacinth/README.md
-    runbook: hosts/hyacinth/runbook.md
-    inventory: hosts/hyacinth/inventory.yaml
-    systemd_unit: hosts/hyacinth/systemd/hermes-gateway.service
-    runtime_excludes: hosts/hyacinth/hermes-runtime.exclude
-    clover_provider_declaration: hosts/hyacinth/hermes-clover-provider.json
-    provision_script: hosts/hyacinth/scripts/provision.sh
-    sync_runtime_script: hosts/hyacinth/scripts/sync-runtime.sh
-    configure_clover_provider_script: hosts/hyacinth/scripts/configure-clover-provider.sh
-    apply_script: hosts/hyacinth/scripts/apply.sh
-    check_script: hosts/hyacinth/scripts/check.sh
-checks:
-  script: hosts/hyacinth/scripts/check.sh
-  expected_service: hermes-gateway.service
-  expected_process: hermes_cli.main gateway run --replace
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "proxmox-lxc",
+  "metadata": {
+    "name": "hyacinth",
+    "lifecycle": "active",
+    "environment": "lab",
+    "description": "Hermes Agent gateway runner",
+    "owner": "jeremiealcaraz",
+    "legacy_names": [
+      "hermes-runner"
+    ],
+    "tags": [
+      "crocus",
+      "ct",
+      "hermes",
+      "hyacinth",
+      "lab",
+      "runner"
+    ]
+  },
+  "spec": {
+    "placement": {
+      "cluster": "homelab",
+      "hypervisor": "crocus",
+      "platform": "proxmox",
+      "ctid": 113,
+      "template": {
+        "host": "seedling",
+        "ctid": 106,
+        "source_node": "crocus"
+      },
+      "clone": "linked",
+      "storage": "local-zfs"
+    },
+    "resources": {
+      "architecture": "amd64",
+      "cores": 2,
+      "memory_mb": 2048,
+      "swap_mb": 2048,
+      "disk_gb": 100,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": true
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": false,
+      "protection": false,
+      "expected_state": "running",
+      "tags": [
+        "crocus",
+        "ct",
+        "hermes",
+        "hyacinth",
+        "lab",
+        "runner"
+      ]
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "scripts",
+        "source": "scripts/apply.sh"
+      }
+    },
+    "identity": {
+      "hostname": "hyacinth",
+      "tailscale_name": "hyacinth",
+      "tailscale_dns": "host.tailnet.example"
+    },
+    "access": {
+      "ssh": "tailscale-only",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [
+      {
+        "name": "hermes-gateway",
+        "source": ".",
+        "runtime": "native-systemd",
+        "data_paths": [
+          "/root/c/agents/harness/hermes-runtime"
+        ]
+      }
+    ],
+    "backup": {
+      "required": true,
+      "configured": true,
+      "strategy": "native",
+      "configuration": "scripts/backup-state.sh",
+      "restore_runbook": "runbook.md"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "runtime-env",
+      "manifest": "secrets/hyacinth.yaml.example",
+      "documentation": "secrets/README.md"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "scripts/check.sh",
+        "command": "just hyacinth-check",
+        "provider": "shell-scripts",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "runbook.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}

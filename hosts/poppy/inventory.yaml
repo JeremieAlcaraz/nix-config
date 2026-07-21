@@ -1,362 +1,74 @@
-host: poppy
-updated_at: "2026-07-08"
-status: "dead-hardware"
-role: "Former Proxmox Backup Server and application host"
-recovery:
-  inventory: "docs/poppy/recovery-to-daisy-inventory.md"
-  app_target: "daisy"
-  app_target_model: "dedicated lightweight LXC CTs, process-compose first where suitable"
-  temporary_pbs_target: "muscari"
-  notes:
-    - "Do not move Tailscale services until replacements are restored and smoke-tested."
-    - "No replacement PBS is planned; muscari remains a Proxmox VE node."
-os:
-  distro: "Debian GNU/Linux 13 (trixie)"
-  kernel: "6.17.2-1-pve"
-pbs:
-  package_version: "proxmox-backup-server 4.1.6-1"
-  runtime_version: "4.1.0"
-network:
-  tailscale_ip: "192.0.2.20"
-  tailscale_dns: "host.tailnet.example"
-  services:
-    s3:
-      public_url: "https://host.tailnet.example"
-      tailscale_service: "svc:s3"
-      local_endpoint: "http://127.0.0.1:3900"
-monitoring:
-  node_exporter:
-    installed: true
-    service_name: "prometheus-node-exporter"
-    endpoint: "http://127.0.0.1:9100/metrics"
-backup:
-  datastore:
-    name: "capsule"
-    path: "/backup-disk"
-  sync:
-    script: "/root/sync-capsule.sh"
-    cron: "0 4 * * *"
-    destination: "gdrive_capsule:proxmox"
-deployment:
-  source_of_truth_host: "marigold"
-  source_of_truth_path: "~/infra/hosts/poppy"
-  remote_stage_dir: "/var/lib/poppy-deploy"
-  legacy_backup_dir: "/root/.bak"
-apps:
-  root_path: "/root/apps"
-  runtime: "podman/podman-compose"
-  notes:
-    - "Le chemin /apps n'existe pas sur l'hote au moment de l'audit."
-  services:
-    memos:
-      path: "/root/apps/memos"
-      compose_file: "/root/apps/memos/compose.yml"
-      env_file: "/root/apps/memos/.env.s3"
-      exposed_ports:
-        - "5230:5230"
-      data_paths:
-        - "/root/apps/memos/data"
-      backup_paths:
-        - "/root/apps/memos/backups"
-      backup_scripts:
-        - "/root/apps/memos/scripts/backup.sh"
-        - "/root/apps/memos/scripts/upload-backups.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "memos-backup.timer"
-        service_unit: "memos-backup.service"
-        schedule: "daily 05:30"
-      backup_destination: "gdrive_capsule:memos"
-    inspiration:
-      path: "/root/apps/inspiration"
-      compose_file: "/root/apps/inspiration/compose.yml"
-      env_file: "/root/apps/inspiration/.env.prod"
-      service_unit: "inspiration.service"
-      exposed_ports:
-        - "3007:3005"
-      data_paths:
-        - "/root/apps/inspiration/assets"
-        - "/root/apps/inspiration/.local"
-      storage_backend: "garage-s3"
-      storage_bucket: "inspiration"
-      storage_endpoint: "http://host.containers.internal:3900"
-      backup_scripts:
-        - "/root/apps/restic/inspiration-restic-backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "inspiration-restic-backup.timer"
-        service_unit: "inspiration-restic-backup.service"
-        schedule: "daily 02:50"
-      backup_destination: "gdrive_capsule:inspiration"
-      backup_status: "canonical-active"
-    twenty:
-      path: "/root/apps/twenty"
-      compose_file: "/root/apps/twenty/compose.yml"
-      env_file: "/root/apps/twenty/.env"
-      containers:
-        - "twenty-server"
-        - "twenty-worker"
-        - "twenty-db"
-        - "twenty-redis"
-      exposed_ports:
-        - "3000:3000"
-        - "5432:5432"
-      data_paths:
-        - "/root/apps/twenty/data/volumes/twenty-db-data"
-        - "/root/apps/twenty/data/volumes/twenty-server-data"
-      storage_backend: "garage-s3"
-      storage_bucket: "twenty"
-      storage_endpoint: "http://host.containers.internal:3900"
-      backup_scripts:
-        - "/root/apps/twenty/scripts/backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "twenty-backup.timer"
-        service_unit: "twenty-backup.service"
-        schedule: "daily 03:00"
-      backup_destination: "gdrive_capsule:twenty"
-      notes:
-        - "pg_dump via podman exec twenty-db"
-        - "S3 sync via rclone garage_backup remote"
-        - "Latest dump overwrites dump-twenty.sql.gz on Drive (single file)"
-    imagia:
-      status: "canonical"
-      path: "/root/apps/imagia"
-      compose_file: "/root/apps/imagia/compose.yml"
-      env_file: "/root/apps/imagia/.env"
-      service_unit: "imagia.service"
-      exposed_ports:
-        - "3008:3006"
-      public_tailscale_service: "svc:imagia"
-      data_paths:
-        - "/root/apps/imagia/.local"
-      storage_backend: "garage-s3"
-      storage_bucket: "imagia"
-      storage_endpoint: "http://host.containers.internal:3900"
-      backup_scripts:
-        - "/root/apps/restic/imagia-restic-backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "imagia-restic-backup.timer"
-        service_unit: "imagia-restic-backup.service"
-        schedule: "daily 03:05"
-      backup_destination: "gdrive_capsule:imagia"
-      notes:
-        - "Canonical runtime for the former prompt-lib-img app."
-        - "S3 objects synced to twenty/s3-objects/"
-    brand:
-      status: "pre-cutover"
-      path: "/root/apps/brand"
-      compose_file: "/root/apps/brand/compose.yml"
-      env_file: "/root/apps/brand/.env"
-      service_unit: "brand.service"
-      containers:
-        - "brand-app"
-        - "brand-pocketbase"
-      exposed_ports:
-        - "3009:3006"
-      public_tailscale_service: "svc:brand"
-      public_url: "https://host.tailnet.example"
-      data_paths:
-        - "/root/apps/brand/pocketbase"
-        - "/root/apps/brand/.local"
-      storage_backend: "garage-s3"
-      storage_bucket: "brand"
-      storage_endpoint: "http://host.containers.internal:3900"
-      backup_scripts:
-        - "/root/apps/restic/brand-restic-backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "brand-restic-backup.timer"
-        service_unit: "brand-restic-backup.service"
-        schedule: "daily 03:15"
-      backup_destination: "gdrive_capsule:brand"
-      notes:
-        - "Tailscale service svc:brand routes to poppy:3009."
-        - "Garage bucket brand assets are covered by garage-restic-backup.timer."
-    j12z_assets:
-      status: "canonical-media-bucket"
-      storage_backend: "garage-s3"
-      storage_bucket: "j12z-assets"
-      storage_endpoint: "https://host.tailnet.example"
-      public_tailscale_service: "svc:j12z-assets"
-      public_url: "https://host.tailnet.example"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "garage-restic-backup.timer"
-        service_unit: "garage-restic-backup.service"
-        schedule: "daily"
-      backup_destination: "gdrive_capsule:garage"
-      notes:
-        - "Canonical binary store for j12z-content editorial media assets."
-        - "j12z-content stores metadata such as asset keys and alt text; j12zdotcom consumes exported URLs."
-        - "Objects live under /root/apps/garage/data and are covered by garage-restic-backup.timer."
-        - "Thumbnail worker includes j12z-assets in GARAGE_THUMBNAIL_BUCKETS."
-        - "As of #497, public svc:j12z-assets is served from Daisy/Lotus on port 3902; this Poppy entry is historical."
-    oss:
-      status: "canonical"
-      path: "/root/apps/oss"
-      compose_file: "/root/apps/oss/compose.yml"
-      env_file: "/root/apps/oss/.env"
-      service_unit: "oss.service"
-      containers:
-        - "oss"
-      exposed_ports:
-        - "3010:3006"
-      public_tailscale_service: "svc:oss"
-      public_url: "https://host.tailnet.example"
-      data_paths:
-        - "/root/apps/oss/data"
-      storage_backend: "local-pocketbase"
-      backup_scripts:
-        - "/root/apps/restic/oss-restic-backup.sh"
-      backup_scheduler:
-        type: "systemd-timer"
-        timer_unit: "oss-restic-backup.timer"
-        service_unit: "oss-restic-backup.service"
-        schedule: "daily 03:25"
-      backup_destination: "gdrive_capsule:oss"
-      notes:
-        - "Tailscale service svc:oss routes to poppy:3010."
-        - "Backup briefly stops oss.service to capture a consistent PocketBase/SQLite state."
-    content:
-      status: "planned-layout"
-      path: "/root/apps/content"
-      compose_file: "/root/apps/content/compose.yml"
-      env_file: "/root/apps/content/.env"
-      service_unit: "content.service"
-      release_conf: "hosts/poppy/apps/content/release.conf"
-      publish_service_unit: "content-publish.service"
-      publish_timer_unit: "content-publish.timer"
-      publish_script: "/root/apps/content/scripts/content-pull-publish.sh"
-      publish_status_script: "/root/apps/content/scripts/content-publish-status.sh"
-      trigger_publish_script: "/root/apps/content/scripts/content-trigger-publish.sh"
-      containers:
-        - "content"
-      exposed_ports:
-        - "3011:3334"
-      public_tailscale_service: "svc:content"
-      public_url: "https://host.tailnet.example"
-      data_paths:
-        - "/root/apps/content/knowledge"
-        - "/root/apps/content/serve-root"
-        - "/root/apps/content/kiwi-state"
-        - "/root/apps/content/surreal"
-      storage_backend: "git-backed-markdown"
-      notes:
-        - "Production service wiring lives in ~/code/infra under hosts/poppy/apps/content."
-        - "Canonical content checkout is j12z-content in /root/apps/content/knowledge; it is used for pull/validate/export and is not mounted directly into KiwiFS."
-        - "KiwiFS serves generated /root/apps/content/serve-root read-only at /data/knowledge so technical repo files are hidden from the browsing UI."
-        - "Runtime must fail fast when /data/knowledge/index.md is missing; production keeps CONTENT_OS_ALLOW_EMPTY_KNOWLEDGE=0."
-        - "KiwiFS runtime lock/search state is writable at /data/knowledge/.kiwi via /root/apps/content/kiwi-state while served Markdown remains read-only."
-        - "Derived SurrealDB state, if enabled later, is mounted separately at /data/surreal to avoid nested /data mounts."
-        - "content-publish.service clones/pulls j12z-content and runs just validate before publish."
-        - "content-publish.timer keeps the Poppy checkout and filtered serve-root close to origin/main so poppy-check does not drift after content commits."
-        - "content-trigger-publish.sh starts the publish service and emits JSON status via content-publish-status.sh for future UI/agent workflows."
-        - "CONTENT_IMAGE is pinned in hosts/poppy/apps/content/release.conf and rendered into /root/apps/content/.env by apply-from-magnolia.sh."
-        - "Port 3010 is occupied by oss, so content reserves 3011 for svc:content."
-        - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
-    documents:
-      status: "planned-layout"
-      path: "/root/apps/documents"
-      compose_file: "/root/apps/documents/compose.yml"
-      env_file: "/root/apps/documents/.env"
-      service_unit: "documents.service"
-      release_conf: "hosts/poppy/apps/documents/release.conf"
-      containers:
-        - "documents"
-      exposed_ports:
-        - "3013:3006"
-      public_tailscale_service: "svc:documents"
-      public_url: "https://host.tailnet.example"
-      data_paths:
-        - "/root/apps/documents/generated"
-      storage_backend: "local-generated-artifacts"
-      notes:
-        - "Runtime definition lives in ~/code/infra under hosts/poppy/apps/documents."
-        - "Port 3012 is occupied by dashboard, so Documents reserves host port 3013 for svc:documents."
-        - "Generated PDF artifacts are persisted via GENERATED_ARTIFACTS_DIR=/data/generated mounted from /root/apps/documents/generated."
-        - "DOCUMENTS_IMAGE is pinned in hosts/poppy/apps/documents/release.conf and rendered into /root/apps/documents/.env by apply-from-magnolia.sh."
-        - "Live Poppy apply and Tailscale serve wiring remain explicitly scoped future work."
-restic:
-  env_file: "/root/.config/restic/env"
-  prune_scheduler:
-    timer_unit: "restic-prune.timer"
-    service_unit: "restic-prune.service"
-    schedule: "daily 03:30"
-  repositories:
-    - app: "memos"
-      repo: "rclone:gdrive_capsule:memos"
-      latest_snapshot: "2026-04-16 21:03:01"
-      snapshot_id: "44db99c5"
-    - app: "inspiration"
-      repo: "rclone:gdrive_capsule:inspiration"
-      latest_snapshot: "2026-05-29 08:33:58"
-      snapshot_id: "a30837f7"
-      status: "canonical-active"
-    - app: "imagia"
-      repo: "rclone:gdrive_capsule:imagia"
-      latest_snapshot: "2026-05-31 17:02:56"
-      snapshot_id: "68a8f7e8"
-      status: "canonical"
-    - app: "twenty"
-      repo: "rclone:gdrive_capsule:twenty"
-      latest_snapshot: "2026-04-16 21:02:22"
-      snapshot_id: "f588f6f7"
-    - app: "brand"
-      repo: "rclone:gdrive_capsule:brand"
-      latest_snapshot: null
-      snapshot_id: null
-      status: "pending-first-run"
-    - app: "oss"
-      repo: "rclone:gdrive_capsule:oss"
-      latest_snapshot: null
-      snapshot_id: null
-      status: "pending-first-run"
-  backup_schedulers:
-    - app: "memos"
-      timer_unit: "memos-restic-backup.timer"
-      schedule: "daily 02:00"
-    - app: "inspiration"
-      timer_unit: "inspiration-restic-backup.timer"
-      schedule: "daily 02:50"
-    - app: "twenty"
-      timer_unit: "twenty-restic-backup.timer"
-      schedule: "daily 01:40"
-    - app: "imagia"
-      timer_unit: "imagia-restic-backup.timer"
-      schedule: "daily 03:05"
-      status: "canonical"
-    - app: "brand"
-      timer_unit: "brand-restic-backup.timer"
-      schedule: "daily 03:15"
-      status: "pending-first-run"
-    - app: "oss"
-      timer_unit: "oss-restic-backup.timer"
-      schedule: "daily 03:25"
-      status: "pending-first-run"
-  notes:
-    - "Canonical repositories initialized and seeded on 2026-04-16."
-    - "Per-app restic timers deployed and active as of 2026-04-16."
-
-legacy_backup_timers:
-  disabled:
-    - "memos-backup.timer"
-    - "memos-s3-backup.timer"
-    - "twenty-backup.timer"
-
-drive_layout_audit_2026_04_16:
-  canonical_goal: "gdrive_capsule:<app> (memos|inspiration|twenty|imagia|brand|oss), restic-only"
-  status: "canonical repos active; legacy duplicate repos removed from operational checks"
-
-backup_scripts_detected:
-  - "/root/sync-capsule.sh"
-  - "/root/apps/memos/scripts/backup.sh"
-  - "/root/apps/memos/scripts/upload-backups.sh"
-  - "/root/apps/memos/scripts/backup-s3.sh"
-  - "/root/apps/twenty/scripts/backup.sh"
-  - "/root/apps/restic/memos-restic-backup.sh"
-  - "/root/apps/restic/inspiration-restic-backup.sh"
-  - "/root/apps/restic/twenty-restic-backup.sh"
-  - "/root/apps/restic/brand-restic-backup.sh"
-  - "/root/apps/restic/oss-restic-backup.sh"
+{
+  "api_version": "infra.jeremiealcaraz.com/v1",
+  "kind": "physical",
+  "metadata": {
+    "name": "poppy",
+    "lifecycle": "retired",
+    "environment": "none",
+    "description": "Retired failed Proxmox Backup Server and former application host",
+    "owner": "jeremiealcaraz",
+    "tags": [
+      "archive",
+      "debian",
+      "poppy",
+      "retired"
+    ]
+  },
+  "spec": {
+    "resources": {
+      "architecture": "amd64"
+    },
+    "os": {
+      "family": "linux",
+      "distribution": "debian",
+      "release": "13",
+      "configuration": {
+        "mode": "external"
+      }
+    },
+    "identity": {
+      "hostname": "poppy"
+    },
+    "access": {
+      "ssh": "disabled",
+      "administrators": [
+        "jeremiealcaraz"
+      ]
+    },
+    "workloads": [],
+    "backup": {
+      "required": true,
+      "configured": true,
+      "strategy": "external",
+      "source": "repo://docs/poppy/recovery-to-daisy-inventory.md",
+      "restore_runbook": "runbook.md"
+    },
+    "secrets": {
+      "required": true,
+      "provider": "sops",
+      "manifest": "repo://hosts/poppy/secrets/poppy.yaml"
+    },
+    "management": {
+      "controller": "marigold",
+      "check": {
+        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
+        "command": "just inventory-validate",
+        "provider": "inventory-validator",
+        "read_only": true
+      },
+      "reconstruction": {
+        "runbook": "runbook.md",
+        "restore_required": true,
+        "sequence": [
+          "restore",
+          "check"
+        ],
+        "restore_documentation": "runbook.md"
+      },
+      "destruction": {
+        "policy": "explicit-user-approval",
+        "automated": false
+      }
+    }
+  }
+}
