@@ -9,7 +9,7 @@ Ce dossier n'est plus une configuration déployable :
 - la VM Proxmox, le tunnel Cloudflare et l'identité Tailscale ont vocation à être supprimés ;
 - les preuves historiques restent dans les documents datés du dépôt.
 
-Le manifest SOPS chiffré est temporairement conservé avec les archives afin de préserver la clé de chiffrement n8n et la capacité de restauration. Il ne doit pas être déchiffré dans des logs ou une issue.
+Le manifest SOPS chiffré est temporairement conservé avec les archives afin de préserver la clé de chiffrement n8n et la capacité de restauration. Tous les anciens credentials d'exécution en ont été retirés ; seule la branche `n8n.encryption_key` subsiste. Il ne doit pas être déchiffré dans des logs ou une issue.
 
 ## Conservation
 
