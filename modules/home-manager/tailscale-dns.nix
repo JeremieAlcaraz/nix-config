@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 # Configure systemd-resolved pour qu'il fonctionne correctement avec
 # MagicDNS de Tailscale, permettant la résolution des hostnames courts
-# (mimosa, whitelily, etc.) via le DNS Tailscale.
+# (mimosa, dandelion, etc.) via le DNS Tailscale.
 # ============================================================================
 
 { config, lib, pkgs, ... }:
