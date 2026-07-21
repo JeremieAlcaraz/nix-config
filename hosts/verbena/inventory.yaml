@@ -1,0 +1,84 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: template
+
+metadata:
+  name: verbena
+  lifecycle: template
+  environment: none
+  description: Crocus-local NixOS minimal QEMU template
+  owner: jeremiealcaraz
+  tags:
+    - crocus
+    - nixos
+    - nixos-minimal-template
+    - template
+    - verbena
+    - vm
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: crocus
+    platform: proxmox
+    guest_type: qemu
+    vmid: 104
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 4
+    memory_mb: 4096
+    disk_gb: 32
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: nixos
+    release: unknown
+    configuration:
+      mode: image
+
+  identity:
+    hostname: verbena
+
+  access:
+    ssh: disabled
+
+  workloads: []
+
+  backup:
+    required: false
+    configured: false
+    strategy: declarative-rebuild
+
+  secrets:
+    required: false
+    provider: none
+
+  notion:
+    database: Machines
+    page_id: 2f145368-aa31-8085-a972-e023be3f80a0
+
+  management:
+    controller: marigold
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just nixos-template-normalize verbena
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check verbena
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      sequence:
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

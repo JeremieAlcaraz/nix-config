@@ -1,0 +1,84 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: template
+
+metadata:
+  name: edelweiss
+  lifecycle: template
+  environment: none
+  description: Muscari-local NixOS minimal QEMU template
+  owner: jeremiealcaraz
+  tags:
+    - edelweiss
+    - muscari
+    - nixos
+    - nixos-minimal-template
+    - template
+    - vm
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: muscari
+    platform: proxmox
+    guest_type: qemu
+    vmid: 101
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 4
+    memory_mb: 4096
+    disk_gb: 32
+    storage: local-zfs
+
+  os:
+    family: linux
+    distribution: nixos
+    release: unknown
+    configuration:
+      mode: image
+
+  identity:
+    hostname: edelweiss
+
+  access:
+    ssh: disabled
+
+  workloads: []
+
+  backup:
+    required: false
+    configured: false
+    strategy: declarative-rebuild
+
+  secrets:
+    required: false
+    provider: none
+
+  notion:
+    database: Machines
+    page_id: 28d45368-aa31-805d-af91-ccd7cff4a000
+
+  management:
+    controller: marigold
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just nixos-template-normalize edelweiss
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check edelweiss
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: false
+      sequence:
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

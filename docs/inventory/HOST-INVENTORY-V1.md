@@ -69,7 +69,7 @@ Les champs racine inconnus sont interdits.
 | `template` | template QEMU ou LXC | `guest_type` et identifiant correspondant |
 | `external-device` | appareil géré partiellement, par exemple Orchid | pas de ressources ou placement obligatoires |
 
-Les objets Proxmox sont identifiés par le cluster et leur VMID/CTID. Le nom seul n'est pas suffisant : les templates VMID 101 et 104 portent actuellement le même nom d'affichage `template-minimal-nixos`.
+Les objets Proxmox sont identifiés par le cluster et leur VMID/CTID. Le nom seul n'est pas suffisant pour réconcilier un état legacy. La convention cible donne néanmoins à chaque objet durable une identité canonique unique : `edelweiss` pour Muscari/VMID 101 et `verbena` pour Crocus/VMID 104. Git, `metadata.name` et le nom Proxmox convergent vers cette identité ; le rôle commun reste dans les tags. Aucun champ générique `runtime_name` n'est ajouté.
 
 ## Metadata
 

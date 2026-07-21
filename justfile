@@ -46,6 +46,15 @@ lxc-host-tooling-test:
 qemu-host-scaffold host vmid hypervisor mode='dry-run' storage='local-lvm':
 	./ops/proxmox/qemu-host/scaffold.sh --host {{host}} --vmid {{vmid}} --hypervisor {{hypervisor}} --mode {{mode}} --storage {{storage}}
 
+nixos-template-normalize host mode='dry-run' confirm='':
+	if [ -n "{{confirm}}" ]; then ./ops/proxmox/nixos-template-pair/normalize.sh --host {{host}} {{mode}} --confirm {{confirm}}; else ./ops/proxmox/nixos-template-pair/normalize.sh --host {{host}} {{mode}}; fi
+
+nixos-template-pair-check:
+	./ops/proxmox/nixos-template-pair/check.py
+
+nixos-template-pair-test:
+	./tests/inventory/test-nixos-template-pair.sh
+
 secret-guardrails-check:
 	python3 ./scripts/inventory/validate-host-inventory.py
 	python3 ./scripts/secrets/check-secret-guardrails.py

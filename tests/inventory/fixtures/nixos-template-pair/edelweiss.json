@@ -1,0 +1,23 @@
+{
+  "_status": "stopped",
+  "agent": 1,
+  "bios": "ovmf",
+  "boot": "order=scsi0;net0",
+  "cores": 4,
+  "cpu": "x86-64-v2-AES",
+  "description": "Node-local NixOS minimal QEMU template paired across Crocus and Muscari.",
+  "efidisk0": "local-zfs:vm-101-disk-0,efitype=4m,pre-enrolled-keys=1,size=528K",
+  "ide2": "none,media=cdrom",
+  "machine": "q35",
+  "memory": 4096,
+  "name": "edelweiss",
+  "net0": "virtio=BC:24:11:AA:AA:01,bridge=vmbr0,firewall=1",
+  "numa": 0,
+  "ostype": "l26",
+  "scsi0": "local-zfs:vm-101-disk-1,serial=learnix-root,size=32G",
+  "scsihw": "virtio-scsi-single",
+  "serial0": "socket",
+  "sockets": 1,
+  "tags": "vm;edelweiss;nixos-minimal-template;muscari;template;nixos",
+  "template": 1
+}
