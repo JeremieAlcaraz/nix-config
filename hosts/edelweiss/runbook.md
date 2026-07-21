@@ -42,7 +42,9 @@ The preflight refuses a running guest or a non-template. The apply renames and n
 
 A full-clone smoke test was explicitly approved and completed on disposable VMID 9101; the clone booted NixOS 24.11, answered through QEMU Guest Agent, shut down gracefully, and was fully deleted. See [`docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md`](../../docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md).
 
-The guest image still reports hostname `whitelily`. Any durable clone must run an identity-reset/provisioning path before use. Future full clones must stay on Muscari because `local-zfs` is not shared and require a separately reviewed creation/deletion plan.
+After #611, the source image boots a neutral `nixos-template` profile with Tailscale disabled. Persistent Tailscale state, machine ID and SSH host keys are absent from the source. The template NIC carries `link_down=1`, so every clone starts offline.
+
+Before enabling a durable clone's NIC, apply its final NixOS configuration and hostname, confirm fresh machine/SSH identity generation, and verify that no retired Tailscale identity appears. Future full clones must stay on Muscari because `local-zfs` is not shared and require a separately reviewed creation/deletion plan.
 
 ## Rollback
 

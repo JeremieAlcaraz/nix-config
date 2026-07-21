@@ -54,6 +54,8 @@ nixos-template-normalize host mode='dry-run' confirm='':
 
 nixos-template-pair-check:
 	./ops/proxmox/nixos-template-pair/check.py
+	./ops/proxmox/nixos-template-pair/check-guest-identity.sh --host edelweiss
+	./ops/proxmox/nixos-template-pair/check-guest-identity.sh --host verbena
 
 nixos-template-pair-test:
 	./tests/inventory/test-nixos-template-pair.sh

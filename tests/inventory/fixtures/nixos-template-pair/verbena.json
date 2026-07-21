@@ -11,7 +11,7 @@
   "machine": "q35",
   "memory": 4096,
   "name": "verbena",
-  "net0": "virtio=BC:24:11:BB:BB:04,bridge=vmbr0,firewall=1",
+  "net0": "virtio=BC:24:11:BB:BB:04,bridge=vmbr0,firewall=1,link_down=1",
   "numa": 0,
   "ostype": "l26",
   "scsi0": "local-zfs:vm-104-disk-1,format=raw,serial=learnix-root,size=32G",

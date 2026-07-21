@@ -150,7 +150,7 @@ def errors(template: Template, config: dict[str, Any]) -> list[str]:
     net_head, net_options = option_map(config.get("net0"))
     if not net_head.startswith("virtio="):
         found.append(f"net0: expected virtio adapter, got {net_head!r}")
-    for key, expected in (("bridge", "vmbr0"), ("firewall", "1")):
+    for key, expected in (("bridge", "vmbr0"), ("firewall", "1"), ("link_down", "1")):
         if net_options.get(key) != expected:
             found.append(f"net0.{key}: actual={net_options.get(key)!r} expected={expected!r}")
 

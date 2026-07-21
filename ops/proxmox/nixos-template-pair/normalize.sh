@@ -19,7 +19,8 @@ done
 ROOT="${INFRA_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)}"
 INVENTORY="$ROOT/hosts/$HOST/inventory.yaml"
 CHECKER="$ROOT/ops/proxmox/nixos-template-pair/check.py"
-[[ -f "$INVENTORY" && -x "$CHECKER" ]] || { echo "missing inventory or checker for $HOST" >&2; exit 1; }
+IDENTITY_CHECKER="$ROOT/ops/proxmox/nixos-template-pair/check-guest-identity.sh"
+[[ -f "$INVENTORY" && -x "$CHECKER" && -x "$IDENTITY_CHECKER" ]] || { echo "missing inventory or checker for $HOST" >&2; exit 1; }
 NODE="$(yq -r '.spec.placement.hypervisor' "$INVENTORY")"
 VMID="$(yq -r '.spec.placement.vmid' "$INVENTORY")"
 TAGS="$(yq -r '.metadata.tags | sort | join(";")' "$INVENTORY")"
@@ -32,6 +33,7 @@ NixOS template normalization plan
   tags:           $TAGS
   boot:           scsi0;net0
   ide2:           none,media=cdrom
+  network guard:  link_down=1 until clone identity provisioning completes
   profile:        q35 + OVMF + QEMU agent + 4 cores + 4096 MiB
   disk policy:    preserve existing local-zfs volumes and content
 EOF
@@ -41,7 +43,8 @@ if [[ "$MODE" == dry-run ]]; then
   exit 0
 fi
 if [[ "$MODE" == check ]]; then
-  exec "$CHECKER" --root "$ROOT" --host "$HOST"
+  "$CHECKER" --root "$ROOT" --host "$HOST"
+  exec "$IDENTITY_CHECKER" --host "$HOST"
 fi
 [[ "$CONFIRM" == "$HOST" ]] || {
   echo "refusing apply: repeat with --confirm $HOST after reviewing the dry-run" >&2
@@ -86,14 +89,20 @@ status="$(ssh -o BatchMode=yes "root@$NODE" "qm status '$VMID'" | awk -F': ' '/^
 printf 'Captured pre-change config: %s\n' "$before"
 printf 'Captured pre-change config SHA-256: '
 shasum -a 256 "$before" | awk '{print $1}'
+NET0="$(jq -r '.net0' "$before")"
+if [[ ",$NET0," != *,link_down=1,* ]]; then
+  NET0="$NET0,link_down=1"
+fi
 
 # shellcheck disable=SC2029 # All interpolated values are validated repository declarations.
 ssh -o BatchMode=yes "root@$NODE" "set -euo pipefail
 qm set '$VMID' --name '$HOST'
 qm set '$VMID' --ide2 none,media=cdrom --boot 'order=scsi0;net0'
+qm set '$VMID' --net0 '$NET0'
 qm set '$VMID' --tags '$TAGS' --description '$DESCRIPTION'
 qm status '$VMID' | grep -q 'status: stopped'
 qm config '$VMID' | grep -qx 'template: 1'
 "
 "$CHECKER" --root "$ROOT" --host "$HOST"
+"$IDENTITY_CHECKER" --host "$HOST"
 printf 'Template normalized: %s (%s VMID %s)\n' "$HOST" "$NODE" "$VMID"

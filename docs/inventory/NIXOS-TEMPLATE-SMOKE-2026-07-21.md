@@ -37,3 +37,27 @@ Before turning a clone into a durable machine, the provisioning workflow must re
 - application data inherited from the image.
 
 The templates remain suitable as controlled source images only when the clone provisioning path performs that identity reset. This finding does not change their unique Proxmox identities (`edelweiss` and `verbena`).
+
+## Remediation and second smoke — issue #611
+
+Both templates were sanitized on 2026-07-21:
+
+- rebuilt to the neutral guest hostname `nixos-template`;
+- Tailscale disabled in the active NixOS generation;
+- persistent Tailscale state removed;
+- `/etc/machine-id` emptied for first-boot regeneration;
+- inherited SSH host keys and systemd random seed removed;
+- virtual NIC guarded with `link_down=1` while the source remains a stopped template.
+
+The source disks were protected by temporary node-local ZFS snapshots during the change. Those snapshots were deleted after successful validation because they retained the obsolete Whitelily identity and credentials.
+
+A second full-clone smoke used VMIDs 9101 and 9104. Both clones:
+
+- booted as `nixos-template`;
+- started QEMU Guest Agent successfully;
+- kept `enp6s18` disconnected by the inherited `link_down=1` guard;
+- had no `tailscaled.state` and no active Tailscale service;
+- generated a fresh machine ID on boot;
+- were shut down and deleted with no residual VM volumes.
+
+The Tailscale API was checked after cleanup: no `whitelily` or `nixos-template` device remained. Future clone provisioning must apply the final machine identity before explicitly enabling its NIC.
