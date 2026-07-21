@@ -90,7 +90,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/garage/secrets/README.md
+    manifest: services/garage/secrets/garage.yaml.example
+    documentation: services/garage/secrets/README.md
 
   management:
     controller: marigold

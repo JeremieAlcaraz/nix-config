@@ -88,15 +88,23 @@ hosts/<host>/services/<workload>/secrets/<workload>.yaml.example
 
 Les scaffolds créent uniquement les fichiers `.example`. Le manifest réel doit être créé explicitement avec `sops`; ne jamais copier un placeholder en clair puis le committer.
 
-Migration d'un ancien tree host-scoped :
+### Contrat des providers d'inventaire
+
+- `provider: sops` : `manifest` pointe vers un `.yaml`/`.yml` chiffré contenant les metadata SOPS. `repo://secrets/common.yaml` est le seul manifest partagé hors du propriétaire.
+- `provider: runtime-env` : `manifest` pointe vers un `.yaml.example` machine-readable décrivant les clés attendues, tandis que `documentation` pointe vers le README opérationnel. Le vrai `.env` reste hors Git et sur le host.
+- `provider: one-password` : même séparation déclaration `.yaml.example` / documentation `.md`; aucune valeur 1Password n'est stockée dans Git.
+- `provider: none` : aucun `manifest` ni `documentation`.
+
+Un manifest workload-local doit rester exactement sous le `source` d'un workload déclaré dans le même inventaire. Un dossier `services/<nom>/secrets/` simplement existant ne suffit pas.
+
+La migration one-shot de #602 est terminée et `migrate-host-secrets.py` est retiré. Les nouveaux secrets doivent être créés directement à leur emplacement canonique. Vérifier le contrat avec :
 
 ```bash
-just host-secrets-migrate          # dry-run
-just host-secrets-migrate apply    # git mv local + réécriture des références connues
+just secret-guardrails-check
 just secret-layout-test
 ```
 
-Le migrateur refuse les manifests non-SOPS, les propriétaires sans `hosts/<name>/`, les fichiers inconnus et les cibles existantes. Il ne déchiffre, n'affiche, ne tourne et ne déploie aucune valeur.
+Ces commandes ne déchiffrent jamais vers stdout et ne déploient, ne tournent ni ne modifient aucune valeur.
 
 ## Écriture atomique des manifests
 
@@ -921,7 +929,7 @@ sops updatekeys hosts/magnolia/secrets/magnolia.yaml
 sops updatekeys hosts/whitelily/secrets/whitelily.yaml
 
 # Commit
-git add secrets/*/*.yaml secrets/common.yaml
+git add hosts/mimosa/secrets/mimosa.yaml hosts/magnolia/secrets/magnolia.yaml hosts/whitelily/secrets/whitelily.yaml
 git commit -m "🔒 Re-encrypt secrets with updated keys"
 git push
 ```

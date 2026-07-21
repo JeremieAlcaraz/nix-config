@@ -84,7 +84,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/brand/secrets/README.md
+    manifest: services/brand/secrets/brand.yaml.example
+    documentation: services/brand/secrets/README.md
 
   notion:
     database: Machines

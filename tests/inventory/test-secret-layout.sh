@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-MIGRATE="$ROOT/scripts/secrets/migrate-host-secrets.py"
+GUARDRAILS="$ROOT/scripts/secrets/check-secret-guardrails.py"
 QEMU="$ROOT/ops/proxmox/qemu-host/scaffold.sh"
 SCHEMA="$ROOT/schemas/host-inventory/v1.schema.json"
 
@@ -12,7 +12,7 @@ for path in "$ROOT/secrets"/*; do
   [[ -e "$path" ]] || continue
   case "$(basename "$path")" in
     README.md|common.yaml) ;;
-    *) fail "unexpected root secret entry: ${path#$ROOT/}" ;;
+    *) fail "unexpected root secret entry: ${path#"$ROOT"/}" ;;
   esac
 done
 
@@ -49,10 +49,17 @@ fi
 
 case_dir="$(mktemp -d)"
 trap 'rm -rf "$case_dir"' EXIT
-mkdir -p "$case_dir/repo/hosts/demo" "$case_dir/repo/secrets/demo"
-printf 'sops:\n  mac: ENC[fixture]\n' > "$case_dir/repo/secrets/demo/demo.yaml"
-printf '# demo\n' > "$case_dir/repo/secrets/demo/demo.yaml.example"
-printf 'manifest: repo://secrets/demo/demo.yaml\n' > "$case_dir/repo/reference.txt"
+mkdir -p \
+  "$case_dir/repo/hosts/demo/secrets" \
+  "$case_dir/repo/hosts/demo/services/app/secrets" \
+  "$case_dir/repo/secrets" \
+  "$case_dir/repo/ops/secrets/templates"
+printf 'sops:\n  mac: ENC[fixture]\n' > "$case_dir/repo/hosts/demo/secrets/demo.yaml"
+printf 'app:\n  token: <RUNTIME>\n' > "$case_dir/repo/hosts/demo/services/app/secrets/app.yaml.example"
+printf 'sops:\n  mac: ENC[fixture]\n' > "$case_dir/repo/secrets/common.yaml"
+printf '# canonical root secrets\n' > "$case_dir/repo/secrets/README.md"
+printf 'sops:\n  mac: ENC[fixture]\n' > "$case_dir/repo/ops/secrets/templates/minimal.yaml"
+printf 'noop:\n\t@true\n' > "$case_dir/repo/justfile"
 (
   cd "$case_dir/repo"
   git init -q
@@ -60,14 +67,51 @@ printf 'manifest: repo://secrets/demo/demo.yaml\n' > "$case_dir/repo/reference.t
   git config user.name test
   git add .
   git -c core.hooksPath=/dev/null commit -qm fixture
-  "$MIGRATE" --root "$case_dir/repo" --mode dry-run >/dev/null
-  [[ -f secrets/demo/demo.yaml ]]
-  [[ ! -e hosts/demo/secrets/demo.yaml ]]
-  "$MIGRATE" --root "$case_dir/repo" --mode apply >/dev/null
-  [[ -f hosts/demo/secrets/demo.yaml ]]
-  [[ -f hosts/demo/secrets/demo.yaml.example ]]
-  [[ ! -e secrets/demo ]]
-  grep -q 'repo://hosts/demo/secrets/demo.yaml' reference.txt
+  "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null
+
+  printf 'token: plaintext\n' > hosts/demo/secrets/demo.yaml
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted a tracked plaintext secret"
+  fi
+  git checkout -q -- hosts/demo/secrets/demo.yaml
+
+  mkdir -p secrets/demo
+  printf 'sops:\n  mac: ENC[fixture]\n' > secrets/demo/demo.yaml
+  git add secrets/demo/demo.yaml
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted the retired root host-secret layout"
+  fi
+  git reset -q HEAD secrets/demo/demo.yaml
+  rm -rf secrets/demo
+
+  mkdir -p docs
+  printf '%s\n' 'git add secrets/*/*.yaml' > docs/stale.md
+  git add docs/stale.md
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted a legacy wildcard command"
+  fi
+  git reset -q HEAD docs/stale.md
+  rm -f docs/stale.md
+
+  printf '%s\n' 'manifest: repo://secrets/demo/demo.yaml' > docs/stale.md
+  git add docs/stale.md
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted an obsolete repo://secrets/<host> reference"
+  fi
+  git reset -q HEAD docs/stale.md
+  rm -f docs/stale.md
+
+  printf 'host-secrets-migrate:\n\t@true\n' > justfile
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted the retired migration recipe"
+  fi
+  git checkout -q -- justfile
+
+  mkdir -p scripts/secrets
+  : > scripts/secrets/migrate-host-secrets.py
+  if "$GUARDRAILS" --root "$case_dir/repo" --skip-decrypt >/dev/null 2>&1; then
+    fail "guardrail accepted the retired one-shot migrator"
+  fi
 )
 
 mkdir -p "$case_dir/qemu/hosts"
@@ -86,4 +130,4 @@ if "$case_dir/qemu/hosts/test-vm/scripts/provision.sh" apply >/dev/null 2>&1; th
   fail "generated QEMU provision apply unexpectedly succeeded"
 fi
 
-printf 'secret layout tests: colocation, SOPS decrypt, migration dry-run and CT/VM templates passed\n'
+printf 'secret layout tests: colocation, SOPS decrypt, retired migration guardrails and CT/VM templates passed\n'

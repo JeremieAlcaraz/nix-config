@@ -80,7 +80,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/gitea-large-runner/secrets/README.md
+    manifest: services/gitea-large-runner/secrets/gitea-large-runner.yaml.example
+    documentation: services/gitea-large-runner/secrets/README.md
 
   management:
     controller: marigold

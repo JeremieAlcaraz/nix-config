@@ -83,7 +83,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/inspiration/secrets/README.md
+    manifest: services/inspiration/secrets/inspiration.yaml.example
+    documentation: services/inspiration/secrets/README.md
 
   notion:
     database: Machines

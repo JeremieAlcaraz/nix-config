@@ -83,6 +83,12 @@ expect_invalid os-template-with-clone "$tmp_dir/lxc.json" \
   'del(.spec.placement.template) | .spec.placement.os_template = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst" | .spec.placement.clone = "full"'
 expect_invalid invalid-lxc-expected-state "$tmp_dir/lxc.json" \
   '.spec.lxc.expected_state = "paused"'
+expect_invalid runtime-env-readme-manifest "$tmp_dir/lxc.json" \
+  '.spec.secrets.provider = "runtime-env" | .spec.secrets.manifest = "services/mimifit/secrets/README.md" | .spec.secrets.documentation = "services/mimifit/secrets/README.md"'
+expect_invalid sops-example-manifest "$tmp_dir/lxc.json" \
+  '.spec.secrets.manifest = "services/mimifit/secrets/mimifit.yaml.example"'
+expect_invalid none-with-documentation "$tmp_dir/lxc.json" \
+  '.spec.secrets = {"required": false, "provider": "none", "documentation": "README.md"}'
 
 printf 'host inventory schema v1: %d positive examples valid, %d negative cases rejected\n' \
   "${#examples[@]}" "$rejected"

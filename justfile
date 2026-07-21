@@ -46,8 +46,9 @@ lxc-host-tooling-test:
 qemu-host-scaffold host vmid hypervisor mode='dry-run' storage='local-lvm':
 	./ops/proxmox/qemu-host/scaffold.sh --host {{host}} --vmid {{vmid}} --hypervisor {{hypervisor}} --mode {{mode}} --storage {{storage}}
 
-host-secrets-migrate mode='dry-run':
-	./scripts/secrets/migrate-host-secrets.py --mode {{mode}}
+secret-guardrails-check:
+	python3 ./scripts/inventory/validate-host-inventory.py
+	python3 ./scripts/secrets/check-secret-guardrails.py
 
 secret-layout-test:
 	./tests/inventory/test-secret-layout.sh

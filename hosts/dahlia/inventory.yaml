@@ -83,7 +83,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/imagia/secrets/README.md
+    manifest: services/imagia/secrets/imagia.yaml.example
+    documentation: services/imagia/secrets/README.md
 
   notion:
     database: Machines

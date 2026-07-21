@@ -62,12 +62,21 @@ def prepare_valid_fleet(root: Path) -> None:
         "magnolia": ["configuration.nix", "scripts/check.sh", "README.md"],
         "daisy": ["scripts/check-host.sh", "runbook.md"],
         "marigold": ["configuration.nix", "scripts/check.sh", "README.md", "backups/marigold-essentials/.keep"],
-        "seedling": ["scripts/check.sh", "runbook.md"],
+        "seedling": [
+            "scripts/check.sh",
+            "runbook.md",
+            "secrets/README.md",
+        ],
         "orchid": ["scripts/setup-wizard.sh", "scripts/check.sh", "README.md"],
     }
     for host, relative_paths in host_paths.items():
         for relative_path in relative_paths:
             write(root / "hosts" / host / relative_path)
+
+    write(
+        root / "hosts/seedling/secrets/seedling.yaml.example",
+        "runtime_env:\n  tailscale_auth_key: <RUNTIME>\n",
+    )
 
     for relative_path in [
         "hosts/anemone/services/mimifit/secrets/mimifit.yaml",
@@ -221,6 +230,69 @@ def main() -> int:
         )
         assert_result(run_validator(plaintext_secret), 1, "SECRET_MANIFEST_PLAINTEXT")
 
+        runtime_env = scenario(valid, "runtime-env")
+        path = runtime_env / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "provider: sops\n    manifest: repo://hosts/anemone/services/mimifit/secrets/mimifit.yaml",
+                "provider: runtime-env\n    manifest: services/mimifit/secrets/mimifit.yaml.example\n    documentation: services/mimifit/secrets/README.md",
+            )
+        )
+        write(runtime_env / "hosts/anemone/services/mimifit/secrets/mimifit.yaml.example", "mimifit:\n  token: <RUNTIME>\n")
+        write(runtime_env / "hosts/anemone/services/mimifit/secrets/README.md", "# Runtime secrets\n")
+        assert_result(run_validator(runtime_env), 0, "SUMMARY v1=6 legacy=0 ok=6 warn=0 fail=0")
+
+        host_runtime_env = scenario(runtime_env, "host-runtime-env")
+        path = host_runtime_env / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text()
+            .replace("services/mimifit/secrets/mimifit.yaml.example", "secrets/anemone.yaml.example")
+            .replace("services/mimifit/secrets/README.md", "secrets/README.md")
+        )
+        write(host_runtime_env / "hosts/anemone/secrets/anemone.yaml.example", "runtime_env:\n  token: <RUNTIME>\n")
+        write(host_runtime_env / "hosts/anemone/secrets/README.md", "# Host runtime secrets\n")
+        assert_result(run_validator(host_runtime_env), 0, "SUMMARY v1=6 legacy=0 ok=6 warn=0 fail=0")
+
+        runtime_readme = scenario(runtime_env, "runtime-readme")
+        path = runtime_readme / "hosts/anemone/inventory.yaml"
+        path.write_text(path.read_text().replace("mimifit.yaml.example", "README.md", 1))
+        assert_result(run_validator(runtime_readme), 1, "SCHEMA_INVALID")
+
+        undeclared_workload_secret = scenario(valid, "undeclared-workload-secret")
+        path = undeclared_workload_secret / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "services/mimifit/secrets/mimifit.yaml",
+                "services/unknown/secrets/unknown.yaml",
+            )
+        )
+        write(
+            undeclared_workload_secret / "hosts/anemone/services/unknown/secrets/unknown.yaml",
+            "sops:\n  mac: ENC[fixture]\n",
+        )
+        assert_result(run_validator(undeclared_workload_secret), 1, "SECRET_MANIFEST_OWNERSHIP")
+
+        undeclared_documentation = scenario(runtime_env, "undeclared-documentation")
+        path = undeclared_documentation / "hosts/anemone/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "services/mimifit/secrets/README.md",
+                "services/unknown/secrets/README.md",
+            )
+        )
+        write(undeclared_documentation / "hosts/anemone/services/unknown/secrets/README.md", "# Wrong owner\n")
+        assert_result(run_validator(undeclared_documentation), 1, "SECRET_DOCUMENTATION_OWNERSHIP")
+
+        sops_example = scenario(valid, "sops-example")
+        path = sops_example / "hosts/anemone/inventory.yaml"
+        path.write_text(path.read_text().replace("mimifit.yaml", "mimifit.yaml.example", 1))
+        write(sops_example / "hosts/anemone/services/mimifit/secrets/mimifit.yaml.example", "mimifit:\n  token: <SOPS>\n")
+        assert_result(run_validator(sops_example), 1, "SCHEMA_INVALID")
+
+        runtime_not_mapping = scenario(runtime_env, "runtime-not-mapping")
+        write(runtime_not_mapping / "hosts/anemone/services/mimifit/secrets/mimifit.yaml.example", "- invalid\n")
+        assert_result(run_validator(runtime_not_mapping), 1, "SECRET_MANIFEST_NOT_MACHINE_READABLE")
+
         management_placeholder = scenario(valid, "management-placeholder")
         write(
             management_placeholder / "hosts/anemone/scripts/provision.sh",
@@ -245,7 +317,7 @@ def main() -> int:
         assert_result(run_validator(nested), 0, "WARN NESTED_INVENTORY")
         assert_result(run_validator(nested, strict=True), 1, "FAIL NESTED_INVENTORY")
 
-    print("inventory validator tests: valid fleet and 19 invalid/compatibility scenarios passed")
+    print("inventory validator tests: valid fleet and 26 invalid/compatibility scenarios passed")
     return 0
 
 

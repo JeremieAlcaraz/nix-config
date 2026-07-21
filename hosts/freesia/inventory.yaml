@@ -85,7 +85,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/dashboard/secrets/README.md
+    manifest: services/dashboard/secrets/dashboard.yaml.example
+    documentation: services/dashboard/secrets/README.md
 
   management:
     controller: marigold

@@ -441,7 +441,26 @@ runtime-env
 none
 ```
 
-Le validateur impose la colocalisation : un manifest propre au host doit rester sous `hosts/<name>/secrets/`, et un manifest propre à un workload sous `hosts/<name>/services/<workload>/secrets/`. Seul `repo://secrets/common.yaml` est autorisé hors du tree du propriétaire pour des valeurs réellement partagées. Le schéma bloque également les propriétés non déclarées et les commandes shell libres.
+Le validateur impose la colocalisation : un manifest propre au host doit rester sous `hosts/<name>/secrets/`, et un manifest propre à un workload sous le `source` exact d'un workload déclaré, par exemple `hosts/<name>/services/<workload>/secrets/`. Un autre dossier `services/<nom>/secrets/` existant mais non déclaré est refusé. Seul un provider `sops` peut référencer `repo://secrets/common.yaml` hors du tree du propriétaire.
+
+Contrats provider-specific :
+
+```yaml
+# Secret chiffré durable
+secrets:
+  required: true
+  provider: sops
+  manifest: repo://hosts/daisy/secrets/daisy.yaml
+
+# Fichier runtime hors Git
+secrets:
+  required: true
+  provider: runtime-env
+  manifest: services/dashboard/secrets/dashboard.yaml.example
+  documentation: services/dashboard/secrets/README.md
+```
+
+Un README ne satisfait jamais `manifest`. `runtime-env` et `one-password` utilisent un `.yaml.example` machine-readable plus une documentation `.md`; `none` interdit les deux champs. Le schéma bloque également les propriétés non déclarées et les commandes shell libres.
 
 ## Références de chemins
 

@@ -87,7 +87,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/twenty/secrets/README.md
+    manifest: services/twenty/secrets/twenty.yaml.example
+    documentation: services/twenty/secrets/README.md
 
   management:
     controller: marigold

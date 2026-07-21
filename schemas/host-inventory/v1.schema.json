@@ -1143,6 +1143,10 @@
         },
         "manifest": {
           "$ref": "#/$defs/pathReference"
+        },
+        "documentation": {
+          "$ref": "#/$defs/pathReference",
+          "pattern": "\\.md$"
         }
       },
       "allOf": [
@@ -1175,6 +1179,25 @@
         {
           "if": {
             "properties": {
+              "required": {
+                "const": false
+              }
+            },
+            "required": [
+              "required"
+            ]
+          },
+          "then": {
+            "properties": {
+              "provider": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "provider": {
                 "const": "none"
               }
@@ -1190,9 +1213,75 @@
               }
             },
             "not": {
-              "required": [
-                "manifest"
+              "anyOf": [
+                {
+                  "required": [
+                    "manifest"
+                  ]
+                },
+                {
+                  "required": [
+                    "documentation"
+                  ]
+                }
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "sops"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "then": {
+            "required": [
+              "manifest"
+            ],
+            "properties": {
+              "required": {
+                "const": true
+              },
+              "manifest": {
+                "pattern": "\\.ya?ml$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "enum": [
+                  "runtime-env",
+                  "one-password"
+                ]
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "then": {
+            "required": [
+              "manifest",
+              "documentation"
+            ],
+            "properties": {
+              "required": {
+                "const": true
+              },
+              "manifest": {
+                "pattern": "\\.ya?ml\\.example$"
+              },
+              "documentation": {
+                "pattern": "\\.md$"
+              }
             }
           }
         }

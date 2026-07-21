@@ -371,51 +371,102 @@ class Validator:
             )
 
     def _validate_secret_manifest_ownership(self, inventory: Inventory) -> None:
-        manifest = inventory.data.get("spec", {}).get("secrets", {}).get("manifest")
-        if not manifest:
-            return
+        secrets = inventory.data.get("spec", {}).get("secrets", {})
+        provider = secrets.get("provider")
+        manifest = secrets.get("manifest")
+        documentation = secrets.get("documentation")
 
-        provider = inventory.data.get("spec", {}).get("secrets", {}).get("provider")
-        resolved = resolve_reference(self.root, inventory.path.parent, manifest)
-        if provider == "sops" and resolved and resolved.is_file():
-            try:
-                encrypted = any(
-                    line.startswith("sops:")
-                    for line in resolved.read_text(encoding="utf-8").splitlines()
-                )
-            except UnicodeDecodeError:
-                encrypted = False
-            if not encrypted:
+        def repo_relative(reference: str) -> str:
+            if reference.startswith("repo://"):
+                return reference[len("repo://") :]
+            return f"hosts/{inventory.name}/{reference}"
+
+        def owned(reference: str, *, allow_common: bool) -> bool:
+            relative = repo_relative(reference)
+            if allow_common and relative == "secrets/common.yaml":
+                return True
+            host_secret = re.compile(
+                rf"^hosts/{re.escape(inventory.name)}/secrets/[^/]+$"
+            )
+            if host_secret.match(relative):
+                return True
+            for workload in inventory.data.get("spec", {}).get("workloads", []):
+                source = workload.get("source")
+                if not isinstance(source, str):
+                    continue
+                prefix = f"hosts/{inventory.name}/{source}/secrets/"
+                if relative.startswith(prefix) and "/" not in relative[len(prefix) :]:
+                    return True
+            return False
+
+        for label, reference in (("manifest", manifest), ("documentation", documentation)):
+            if not isinstance(reference, str):
+                continue
+            if not owned(reference, allow_common=(label == "manifest" and provider == "sops")):
                 self.add(
                     "FAIL",
-                    "SECRET_MANIFEST_PLAINTEXT",
+                    "SECRET_MANIFEST_OWNERSHIP"
+                    if label == "manifest"
+                    else "SECRET_DOCUMENTATION_OWNERSHIP",
                     inventory.path,
-                    f"SOPS manifest {manifest!r} has no top-level sops metadata",
+                    f"spec.secrets.{label} must be colocated under the owning host or a "
+                    "declared workload source; only SOPS manifests may reference "
+                    "repo://secrets/common.yaml",
                 )
 
-        if manifest == "repo://secrets/common.yaml":
+        if not isinstance(manifest, str):
             return
+        resolved = resolve_reference(self.root, inventory.path.parent, manifest)
 
-        if manifest.startswith("repo://"):
-            repo_relative = manifest[len("repo://") :]
-        else:
-            repo_relative = f"hosts/{inventory.name}/{manifest}"
-
-        host_prefix = f"hosts/{inventory.name}/"
-        allowed_host_prefix = f"{host_prefix}secrets/"
-        workload_pattern = re.compile(
-            rf"^{re.escape(host_prefix)}services/[^/]+/secrets/[^/]+$"
-        )
-        if repo_relative.startswith(allowed_host_prefix) or workload_pattern.match(repo_relative):
-            return
-
-        self.add(
-            "FAIL",
-            "SECRET_MANIFEST_OWNERSHIP",
-            inventory.path,
-            "spec.secrets.manifest must be colocated under the owning host/workload "
-            "or reference repo://secrets/common.yaml",
-        )
+        if provider == "sops":
+            if manifest.endswith(".example") or not re.search(r"\.ya?ml$", manifest):
+                self.add(
+                    "FAIL",
+                    "SECRET_MANIFEST_PROVIDER_MISMATCH",
+                    inventory.path,
+                    f"SOPS manifest {manifest!r} must be an encrypted .yaml or .yml file",
+                )
+            if resolved and resolved.is_file():
+                try:
+                    encrypted = any(
+                        line.startswith("sops:")
+                        for line in resolved.read_text(encoding="utf-8").splitlines()
+                    )
+                except UnicodeDecodeError:
+                    encrypted = False
+                if not encrypted:
+                    self.add(
+                        "FAIL",
+                        "SECRET_MANIFEST_PLAINTEXT",
+                        inventory.path,
+                        f"SOPS manifest {manifest!r} has no top-level sops metadata",
+                    )
+        elif provider in {"runtime-env", "one-password"}:
+            if not re.search(r"\.ya?ml\.example$", manifest):
+                self.add(
+                    "FAIL",
+                    "SECRET_MANIFEST_PROVIDER_MISMATCH",
+                    inventory.path,
+                    f"{provider} manifest {manifest!r} must be a machine-readable .yaml.example",
+                )
+            if resolved and resolved.is_file() and re.search(r"\.ya?ml\.example$", manifest):
+                result = subprocess.run(
+                    ["yq", "-o=json", str(resolved)],
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                try:
+                    parsed = json.loads(result.stdout) if result.returncode == 0 else None
+                except json.JSONDecodeError:
+                    parsed = None
+                if not isinstance(parsed, dict) or not parsed:
+                    self.add(
+                        "FAIL",
+                        "SECRET_MANIFEST_NOT_MACHINE_READABLE",
+                        inventory.path,
+                        f"runtime secret declaration {manifest!r} must parse as a non-empty YAML mapping",
+                    )
 
     def _validate_paths(self, inventory: Inventory) -> None:
         for label, value in inventory_path_references(inventory.data):
@@ -532,9 +583,11 @@ def inventory_path_references(data: dict[str, Any]) -> Iterable[tuple[str, str]]
         if value:
             yield f"spec.backup.{key}", value
 
-    manifest = spec.get("secrets", {}).get("manifest")
-    if manifest:
-        yield "spec.secrets.manifest", manifest
+    secret_contract = spec.get("secrets", {})
+    for key in ("manifest", "documentation"):
+        value = secret_contract.get(key)
+        if value:
+            yield f"spec.secrets.{key}", value
 
     backup_configuration = spec.get("backup", {}).get("configuration")
     if backup_configuration:

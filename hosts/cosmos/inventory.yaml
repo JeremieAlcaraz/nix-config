@@ -85,7 +85,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/oss/secrets/README.md
+    manifest: services/oss/secrets/oss.yaml.example
+    documentation: services/oss/secrets/README.md
 
   notion:
     database: Machines

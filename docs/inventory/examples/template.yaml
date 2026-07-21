@@ -48,7 +48,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: secrets/seedling.yaml
+    manifest: secrets/seedling.yaml.example
+    documentation: secrets/README.md
 
   management:
     controller: marigold

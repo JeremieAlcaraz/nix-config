@@ -81,7 +81,8 @@ spec:
   secrets:
     required: true
     provider: runtime-env
-    manifest: services/cal-worker/secrets/README.md
+    manifest: services/cal-worker/secrets/cal-worker.yaml.example
+    documentation: services/cal-worker/secrets/README.md
 
   notion:
     database: Machines
