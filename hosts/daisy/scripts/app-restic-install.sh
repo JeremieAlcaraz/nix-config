@@ -6,6 +6,8 @@ usage() {
 Usage: app-restic-install.sh <app> <ct-host> <source> <repo> <schedule> [dry-run|apply]
 
 Installs a Daisy app restic backup service+timer into an existing CT.
+Set RESTIC_PRE_BACKUP to an absolute remote executable when a transactional
+snapshot preparation step must run before Restic.
 Example:
   ./hosts/daisy/scripts/app-restic-install.sh memos violet /opt/daisy-apps/memos/data rclone:gdrive_capsule:memos '*-*-* 02:00:00' apply
 EOF
@@ -44,6 +46,10 @@ RETRY_DELAY="15m"
 START_LIMIT_INTERVAL="2h"
 START_LIMIT_BURST=$((RETRY_COUNT + 1))
 RESTIC_HOST="${CT_HOST}"
+PRE_BACKUP="${RESTIC_PRE_BACKUP:-}"
+[[ -z "$PRE_BACKUP" || "$PRE_BACKUP" == /* ]] || { echo "RESTIC_PRE_BACKUP must be an absolute remote path" >&2; exit 2; }
+PRE_BACKUP_LINE=""
+[[ -z "$PRE_BACKUP" ]] || PRE_BACKUP_LINE="ExecStartPre=$PRE_BACKUP"
 
 if [[ "${MODE}" != "apply" ]]; then
   cat <<EOF
@@ -54,6 +60,7 @@ Source: ${SOURCE}
 Repo: ${REPO}
 Restic host: ${RESTIC_HOST}
 Schedule: ${SCHEDULE} (+ RandomizedDelaySec=5m)
+Pre-backup: ${PRE_BACKUP:-none}
 Retry policy: ${RETRY_COUNT} retries every ${RETRY_DELAY} (start limit: ${START_LIMIT_BURST} attempts per ${START_LIMIT_INTERVAL})
 Service: ${SERVICE}
 Timer: ${TIMER}
@@ -67,6 +74,12 @@ fi
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "if ! command -v restic >/dev/null 2>&1; then export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic; fi; mkdir -p '${REMOTE_SHARED}' '${REMOTE_APP}'"
 scp -q "${BACKUP_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-backup.sh"
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod 0755 '${REMOTE_SHARED}/restic-backup.sh'"
+if [[ -n "$PRE_BACKUP" ]]; then
+  ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "test -x '$PRE_BACKUP'" || {
+    echo "declared pre-backup executable is missing on $CT_HOST: $PRE_BACKUP" >&2
+    exit 1
+  }
+fi
 
 ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "cat > '${REMOTE_APP}/restic-excludes.txt' <<EOF
 .env
@@ -99,6 +112,7 @@ StartLimitBurst=${START_LIMIT_BURST}
 [Service]
 Type=oneshot
 EnvironmentFile=${REMOTE_APP}/restic-backup.env
+${PRE_BACKUP_LINE}
 ExecStart=${REMOTE_SHARED}/restic-backup.sh
 Restart=on-failure
 RestartSec=${RETRY_DELAY}

@@ -290,7 +290,7 @@ Dérives ou exceptions observées :
 
 | Nom | État | Observation |
 |---|---|---|
-| `gardenia` | offline depuis le 2026-07-12 | cohérent avec le CT Proxmox stopped, contraire au repo/Notion `running/active` |
+| `gardenia` | offline depuis le 2026-07-12 | cohérent avec le CT Proxmox stopped et désormais déclaré `expected_state: stopped`; la vue Notion reste à réconcilier par #594 |
 | `orchid` | offline | appareil mobile ; observation seulement |
 | `tmp-gmessages-bridge` | offline depuis le 2026-07-05 | identité legacy restante après renommage vers `bellflower` |
 

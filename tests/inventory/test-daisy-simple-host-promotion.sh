@@ -67,7 +67,7 @@ done
 [[ ! -e "$ROOT/hosts/daisy/runners/gitea-large-runner" ]] || fail "legacy runner directory remains"
 
 remaining_apps="$(yq -o=json "$ROOT/hosts/daisy/inventory.yaml" | jq -r '.apps | keys | sort | join(",")')"
-[[ "$remaining_apps" == 'dashboard,garage,twenty' ]] || fail "unexpected Daisy apps: $remaining_apps"
+[[ -z "$remaining_apps" ]] || fail "Daisy inventory still owns app declarations: $remaining_apps"
 if yq -o=json "$ROOT/hosts/daisy/inventory.yaml" | jq -e 'has("runners")' >/dev/null; then
   fail "Daisy inventory still owns runner declarations"
 fi

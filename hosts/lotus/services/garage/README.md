@@ -39,16 +39,18 @@ Garage remains containerized for now because it is foundational S3/object-storag
 
 ## Commands
 
-Bootstrap packages/service files on the CT:
+Plan the package/service bootstrap, then apply only with approval:
 
 ```bash
 just daisy-garage-bootstrap
+just daisy-garage-bootstrap apply
 ```
 
-Render and push secrets/config from SOPS:
+Plan secret rendering without decrypting, then apply only with approval:
 
 ```bash
 just daisy-garage-render-secrets
+just daisy-garage-render-secrets apply
 ```
 
 Restore from restic, dry-run by default:

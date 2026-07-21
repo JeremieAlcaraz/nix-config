@@ -1,6 +1,6 @@
-# Twenty on Daisy
+# Twenty on Gardenia
 
-Twenty CRM is restored from former `poppy` onto a dedicated lightweight LXC CT on `daisy`.
+Gardenia owns the Twenty CRM declaration restored from former `poppy` into Daisy CT126. The CT is intentionally stopped; this document records the preserved runtime and a future approved resume path.
 
 ## Runtime
 
@@ -43,7 +43,7 @@ Secrets live only on the CT in `/opt/daisy-apps/twenty/.env` and are not committ
 
 ## Backups
 
-Twenty is backed up automatically from the `gardenia` CT using a Daisy-managed restic timer:
+When Gardenia is running under an approved operation, Twenty is backed up by the declared Daisy-managed Restic timer. The timer is currently inactive because CT126 is intentionally stopped:
 
 - Service: `twenty-restic-backup.service`
 - Timer: `twenty-restic-backup.timer`
@@ -71,11 +71,14 @@ just daisy-app-restic-status twenty gardenia
 
 ## Checks
 
-From the repo:
+Normal read-only validation must not start Gardenia:
 
 ```bash
-just daisy-app-check twenty gardenia
+just host-provision gardenia check
+just host-check gardenia
 ```
+
+The following application checks are reserved for an explicitly approved resume:
 
 Inside or via SSH to the CT:
 

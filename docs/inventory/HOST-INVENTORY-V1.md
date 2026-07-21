@@ -190,6 +190,7 @@ lxc:
     ipv4: dhcp
   onboot: true
   protection: false
+  expected_state: running
   tags:
     - app
     - daisy
@@ -198,6 +199,8 @@ lxc:
 ```
 
 `unprivileged`, le stockage/rootfs et le réseau sont vérifiés mais ne sont pas modifiés à chaud lorsqu'une correction risquerait de casser le CT. Le provisioning échoue alors avec une demande de reconstruction ou d'opération dédiée. Les ressources, features, tags, `onboot`, `protection` et le device tun sont convergés par l'entrypoint explicite.
+
+`expected_state` vaut `running` par défaut lorsqu'il est absent. La valeur explicite `stopped` permet de modéliser un CT volontairement en pause : le mode `check` vérifie alors Proxmox sans contacter le nœud Tailscale hors ligne, et un `apply` explicite laisse le CT arrêté.
 
 ### QEMU
 

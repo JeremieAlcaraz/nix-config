@@ -14,7 +14,7 @@ SERVICES = ROOT / "ops/tailscale/services.json"
 GATEWAY = ROOT / "hosts/hawthorn/gateway.nix"
 BRAND_ENV = ROOT / "hosts/peony/services/brand/.env.template"
 LINKED_DOCS = (
-    ROOT / "hosts/daisy/apps/garage/README.md",
+    ROOT / "hosts/lotus/services/garage/README.md",
     ROOT / "hosts/hawthorn/README.md",
     ROOT / "hosts/peony/services/brand/README.md",
 )

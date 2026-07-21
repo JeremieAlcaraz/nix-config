@@ -32,7 +32,9 @@ command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
 SOURCE="$(yq -r '.source' "$CONFIG")"
 REPOSITORY="$(yq -r '.repository' "$CONFIG")"
 SCHEDULE="$(yq -r '.schedule' "$CONFIG")"
+PRE_BACKUP="$(yq -r '.pre_backup // ""' "$CONFIG")"
 [[ "$SOURCE" == /* ]] || { echo "backup source must be absolute" >&2; exit 1; }
+[[ -z "$PRE_BACKUP" || "$PRE_BACKUP" == /* ]] || { echo "pre_backup must be an absolute remote path" >&2; exit 1; }
 [[ "$REPOSITORY" == "rclone:gdrive_capsule:$WORKLOAD" ]] || { echo "unexpected backup repository: $REPOSITORY" >&2; exit 1; }
 [[ -n "$SCHEDULE" && "$SCHEDULE" != null ]] || { echo "missing backup schedule" >&2; exit 1; }
 
@@ -42,6 +44,7 @@ Restic convergence plan
   source:        $SOURCE
   repository:    $REPOSITORY
   schedule:      $SCHEDULE
+  pre-backup:    ${PRE_BACKUP:-none}
 EOF
 
 RUNTIME_FILE_SOURCE="${HOST_RESTIC_PASSWORD_FILE:-}" \
@@ -50,7 +53,8 @@ if [[ "$MODE" == apply ]]; then
   tailscale ssh "root@$HOST" 'if ! command -v restic >/dev/null 2>&1; then export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic; fi'
 fi
 "$ROLLOUT" "$HOST" "$MODE"
-"$INSTALL" "$WORKLOAD" "$HOST" "$SOURCE" "$REPOSITORY" "$SCHEDULE" "$MODE"
+RESTIC_PRE_BACKUP="$PRE_BACKUP" \
+  "$INSTALL" "$WORKLOAD" "$HOST" "$SOURCE" "$REPOSITORY" "$SCHEDULE" "$MODE"
 
 if [[ "$MODE" == apply ]]; then
   printf 'Restic configuration converged: %s / %s\n' "$HOST" "$WORKLOAD"

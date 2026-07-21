@@ -1,0 +1,5 @@
+source: /opt/daisy-apps/dashboard/appdata
+repository: rclone:gdrive_capsule:dashboard
+schedule: '*-*-* 03:20:00'
+snapshot_host: freesia
+excludes_env_files: true

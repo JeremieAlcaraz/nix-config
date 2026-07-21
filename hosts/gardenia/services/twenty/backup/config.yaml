@@ -1,0 +1,6 @@
+source: /opt/daisy-apps/twenty/backup-source
+repository: rclone:gdrive_capsule:twenty
+schedule: '*-*-* 03:30:00'
+pre_backup: /opt/daisy-apps/twenty/prepare-backup-source.sh
+snapshot_host: gardenia
+excludes_env_files: true

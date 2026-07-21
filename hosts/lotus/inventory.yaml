@@ -1,0 +1,127 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: lotus
+  lifecycle: active
+  environment: production
+  description: Foundational Garage S3 and bucket website storage host
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - garage
+    - storage
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    platform: proxmox
+    ctid: 120
+    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    clone: none
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 1
+    memory_mb: 1024
+    swap_mb: 512
+    disk_gb: 16
+    storage: local-zfs
+
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: true
+    protection: false
+    expected_state: running
+    tags:
+      - app
+      - daisy
+      - garage
+      - lotus
+      - s3
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: lotus
+    tailscale_name: lotus
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: garage
+      source: services/garage
+      runtime: podman
+      ports:
+        s3_api: 3900
+        rpc: 3901
+        web: 3902
+        admin: 3903
+        k2v: 3904
+      data_paths:
+        - /opt/daisy-apps/garage/data
+
+  backup:
+    required: true
+    configured: true
+    strategy: restic
+    restore_runbook: services/garage/backup/README.md
+    configuration: services/garage/backup/config.yaml
+
+  secrets:
+    required: true
+    provider: runtime-env
+    manifest: services/garage/secrets/README.md
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision lotus
+      provider: pve-ct-provider
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply lotus
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check lotus
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: true
+      restore_documentation: services/garage/backup/README.md
+      sequence:
+        - provision
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

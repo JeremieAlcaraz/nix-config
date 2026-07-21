@@ -61,6 +61,7 @@ TAILSCALE_NAME="$(q '.spec.identity.tailscale_name')"
 TAILSCALE_DNS="$(q '.spec.identity.tailscale_dns')"
 ONBOOT="$(bool01 '.spec.lxc.onboot')"
 PROTECTION="$(bool01 '.spec.lxc.protection')"
+EXPECTED_STATE="$(q '.spec.lxc.expected_state // "running"')"
 TAGS="$(yq -r '.spec.lxc.tags | join(";")' "$INVENTORY")"
 FEATURES="nesting=$NESTING"
 NET0="name=eth0,bridge=$BRIDGE,ip=$IPV4,type=veth"
@@ -80,7 +81,7 @@ LXC provisioning plan for $HOST
   resources:     $CORES cores, $MEMORY_MB MiB RAM, $SWAP_MB MiB swap
   isolation:     unprivileged=$UNPRIVILEGED features=$FEATURES tun=$TUN
   network:       $NET0
-  policy:        onboot=$ONBOOT protection=$PROTECTION
+  policy:        onboot=$ONBOOT protection=$PROTECTION expected_state=$EXPECTED_STATE
   tags:          $TAGS
   provider:      $PROVIDER_DIR
   Tailscale key: $([[ -n "$TAILSCALE_AUTHKEY_FILE" ]] && echo configured || echo required-only-if-absent)
@@ -200,13 +201,16 @@ if [[ "$MODE" == check ]]; then
     drift=1
   fi
   [[ "$drift" == 0 ]] || exit 1
-  ssh -o BatchMode=yes "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: running'" || { echo "CT $CTID is not running" >&2; exit 1; }
-  tailscale ssh "root@$TAILSCALE_TARGET" "test \"\$(hostname -s)\" = '$HOST'" >/dev/null
-  self_json="$(tailscale ssh "root@$TAILSCALE_TARGET" 'tailscale status --self --json')"
-  jq -e --arg name "$TAILSCALE_NAME" --arg dns "$TAILSCALE_DNS" \
-    '.Self.HostName == $name and ((.Self.DNSName | sub("\\.$"; "")) == $dns)' \
-    <<<"$self_json" >/dev/null || { echo "Tailscale identity drift" >&2; exit 1; }
-  printf 'LXC provisioning check OK: %s (CT %s on %s)\n' "$HOST" "$CTID" "$TARGET_NODE"
+  actual_state="$(ssh -o BatchMode=yes "root@$TARGET_NODE" "pct status '$CTID' | awk '{print \$2}'")"
+  [[ "$actual_state" == "$EXPECTED_STATE" ]] || { echo "power-state drift: actual=$actual_state expected=$EXPECTED_STATE" >&2; exit 1; }
+  if [[ "$EXPECTED_STATE" == running ]]; then
+    tailscale ssh "root@$TAILSCALE_TARGET" "test \"\$(hostname -s)\" = '$HOST'" >/dev/null
+    self_json="$(tailscale ssh "root@$TAILSCALE_TARGET" 'tailscale status --self --json')"
+    jq -e --arg name "$TAILSCALE_NAME" --arg dns "$TAILSCALE_DNS" \
+      '.Self.HostName == $name and ((.Self.DNSName | sub("\\.$"; "")) == $dns)' \
+      <<<"$self_json" >/dev/null || { echo "Tailscale identity drift" >&2; exit 1; }
+  fi
+  printf 'LXC provisioning check OK: %s (CT %s on %s, %s)\n' "$HOST" "$CTID" "$TARGET_NODE" "$EXPECTED_STATE"
   exit 0
 fi
 
@@ -225,21 +229,32 @@ elif jq -e 'any(.lxc[]?; (.[0] == "lxc.cgroup2.devices.allow" and .[1] == "c 10:
   exit 1
 fi
 
-if ! ssh -o BatchMode=yes "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: running'"; then
-  ssh -o BatchMode=yes "root@$TARGET_NODE" "pct start '$CTID'"
-fi
-
-deadline=$((SECONDS + WAIT_TS_TIMEOUT))
-until tailscale ssh "root@$TAILSCALE_TARGET" "test \"\$(hostname -s)\" = '$HOST'" >/dev/null 2>&1; do
-  (( SECONDS < deadline )) || { echo "timed out waiting for the expected Tailscale identity $HOST" >&2; exit 1; }
-  sleep 3
-done
-self_json="$(tailscale ssh "root@$TAILSCALE_TARGET" 'tailscale status --self --json')"
-jq -e --arg name "$TAILSCALE_NAME" --arg dns "$TAILSCALE_DNS" \
-  '.Self.HostName == $name and ((.Self.DNSName | sub("\\.$"; "")) == $dns)' \
-  <<<"$self_json" >/dev/null || {
-    echo "Tailscale identity drift: expected $TAILSCALE_NAME / $TAILSCALE_DNS" >&2
+current_state="$(ssh -o BatchMode=yes "root@$TARGET_NODE" "pct status '$CTID' | awk '{print \$2}'")"
+if [[ "$EXPECTED_STATE" == running ]]; then
+  if [[ "$current_state" != running ]]; then
+    ssh -o BatchMode=yes "root@$TARGET_NODE" "pct start '$CTID'"
+  fi
+  deadline=$((SECONDS + WAIT_TS_TIMEOUT))
+  until tailscale ssh "root@$TAILSCALE_TARGET" "test \"\$(hostname -s)\" = '$HOST'" >/dev/null 2>&1; do
+    (( SECONDS < deadline )) || { echo "timed out waiting for the expected Tailscale identity $HOST" >&2; exit 1; }
+    sleep 3
+  done
+  self_json="$(tailscale ssh "root@$TAILSCALE_TARGET" 'tailscale status --self --json')"
+  jq -e --arg name "$TAILSCALE_NAME" --arg dns "$TAILSCALE_DNS" \
+    '.Self.HostName == $name and ((.Self.DNSName | sub("\\.$"; "")) == $dns)' \
+    <<<"$self_json" >/dev/null || {
+      echo "Tailscale identity drift: expected $TAILSCALE_NAME / $TAILSCALE_DNS" >&2
+      exit 1
+    }
+else
+  if [[ "$current_state" == running ]]; then
+    # A newly created CT has already completed Tailscale bootstrap at this point.
+    ssh -o BatchMode=yes "root@$TARGET_NODE" "pct shutdown '$CTID' --timeout 60"
+  fi
+  ssh -o BatchMode=yes "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: stopped'" || {
+    echo "failed to converge CT $CTID to stopped" >&2
     exit 1
   }
+fi
 
-printf 'LXC provisioning converged: %s (CT %s on %s)\n' "$HOST" "$CTID" "$TARGET_NODE"
+printf 'LXC provisioning converged: %s (CT %s on %s, %s)\n' "$HOST" "$CTID" "$TARGET_NODE" "$EXPECTED_STATE"

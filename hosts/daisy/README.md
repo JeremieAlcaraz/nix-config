@@ -65,7 +65,7 @@ Installation cible retenue : ZFS single-disk.
 ## Golden path apps
 
 - Documentation : `docs/daisy/app-ct-golden-path.md`
-- Déclarations historiques en migration : `hosts/daisy/apps/`
+- Compatibilité et templates historiques : `hosts/daisy/apps/`
 - Scaffold canonique : `ops/proxmox/lxc-app-host/`
 - Template de compatibilité : `hosts/daisy/apps/_template/`
 
@@ -82,7 +82,7 @@ just daisy-app-logs <app> <ct-host> [unit]
 just daisy-service-add <service> <ct-host> <port> [dry-run|apply] [mode]
 ```
 
-Les commandes de mutation sont en dry-run par défaut quand c'est pertinent. Elles ne créent pas de CT automatiquement. `daisy-app-apply` synchronise les fichiers déclaratifs du repo en préservant les secrets, les répertoires de données persistantes courants et les fichiers d'environnement restic distants.
+Les commandes de mutation sont en dry-run par défaut. Les inventaires des guests sous `hosts/<flower>/` pilotent désormais la création/reconstruction explicite via `just host-provision`; `daisy-app-apply` reste un alias de synchronisation qui préserve secrets, données et fichiers Restic distants.
 
 ## Source de vérité
 

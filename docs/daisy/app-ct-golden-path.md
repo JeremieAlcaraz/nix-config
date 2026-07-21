@@ -50,7 +50,7 @@ hosts/<flower>/
 
 The canonical templates and local-only migration helpers live under `ops/proxmox/lxc-app-host/`.
 
-Existing declarations under `hosts/daisy/apps/<app>/` remain compatible while they are promoted host by host. `hosts/daisy/apps/_template/` points to the canonical service template and is not a live app.
+All named Daisy guests now own their declarations under `hosts/<flower>/services/<app>/`. Compatibility commands resolve those canonical paths fail-closed; `hosts/daisy/apps/_template/` points to the canonical service template and is not a live app.
 
 ## Command flow
 

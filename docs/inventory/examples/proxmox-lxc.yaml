@@ -43,6 +43,7 @@ spec:
       ipv4: dhcp
     onboot: true
     protection: false
+    expected_state: running
     tags:
       - anemone
       - ct

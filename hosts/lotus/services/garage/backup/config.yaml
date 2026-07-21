@@ -1,0 +1,5 @@
+source: /opt/daisy-apps/garage/data
+repository: rclone:gdrive_capsule:garage
+schedule: '*-*-* 01:20:00'
+snapshot_host: lotus
+excludes_env_files: true

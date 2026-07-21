@@ -22,14 +22,21 @@ case "$last" in
     if [[ "${FAKE_SCENARIO:-existing}" == absent ]]; then
       echo '[]'
     else
-      echo '[{"vmid":121,"node":"daisy","name":"violet"}]'
+      if [[ "${FAKE_EXPECTED_STATE:-running}" == stopped ]]; then
+        echo '[{"vmid":126,"node":"daisy","name":"gardenia"}]'
+      else
+        echo '[{"vmid":121,"node":"daisy","name":"violet"}]'
+      fi
     fi
     ;;
   *'/lxc/121/config'*)
     echo '{"hostname":"violet","ostype":"debian","arch":"amd64","unprivileged":1,"rootfs":"local-zfs:subvol-121-disk-0,size=16G","net0":"name=eth0,bridge=vmbr0,hwaddr=AA:BB:CC:DD:EE:FF,ip=dhcp,type=veth","cores":1,"memory":1024,"swap":512,"features":"nesting=1","onboot":1,"protection":0,"tags":"app;daisy;memos;violet","lxc":[["lxc.cgroup2.devices.allow","c 10:200 rwm"],["lxc.mount.entry","/dev/net/tun dev/net/tun none bind,create=file"]]}'
     ;;
+  *'/lxc/126/config'*)
+    echo '{"hostname":"gardenia","ostype":"debian","arch":"amd64","unprivileged":1,"rootfs":"local-zfs:subvol-126-disk-0,size=32G","net0":"name=eth0,bridge=vmbr0,hwaddr=AA:BB:CC:DD:EE:FF,ip=dhcp,type=veth","cores":2,"memory":4096,"swap":1024,"features":"nesting=1","onboot":0,"protection":0,"tags":"app;daisy;gardenia;twenty","lxc":[["lxc.cgroup2.devices.allow","c 10:200 rwm"],["lxc.mount.entry","/dev/net/tun dev/net/tun none bind,create=file"]]}'
+    ;;
   *'pveam list'*) echo 'local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst' ;;
-  *'pct status'*) echo 'status: running' ;;
+  *'pct status'*) echo "${FAKE_EXPECTED_STATE:-running}" ;;
   *'bash -s'*) cat >/dev/null ;;
   *'test -s '* ) [[ "${FAKE_RUNTIME_EXISTS:-0}" == 1 ]] ;;
   *) true ;;
@@ -64,7 +71,7 @@ EOF
 chmod +x "$tmp/bin/ssh" "$tmp/bin/tailscale" "$tmp/bin/just"
 
 # Every host dry-run must be completely offline, including app and backup plans.
-for host in violet zinnia dahlia peony cosmos azalea lily primrose tulip; do
+for host in violet zinnia dahlia peony cosmos azalea lily primrose tulip lotus freesia gardenia; do
   PATH="$tmp/bin:$PATH" FAKE_LOG="$log" "$ROOT/hosts/$host/scripts/provision.sh" dry-run >/dev/null
   PATH="$tmp/bin:$PATH" FAKE_LOG="$log" "$ROOT/hosts/$host/scripts/apply.sh" dry-run >/dev/null
 done
@@ -75,6 +82,13 @@ PATH="$tmp/bin:$PATH" FAKE_LOG="$log" LXC_PROVIDER_DIR="$tmp/provider" \
   "$PROVISION" --host violet check >/dev/null
 if grep -q 'pct set' "$log"; then
   echo "read-only provisioning check attempted convergence" >&2
+  exit 1
+fi
+: >"$log"
+PATH="$tmp/bin:$PATH" FAKE_LOG="$log" FAKE_EXPECTED_STATE=stopped LXC_PROVIDER_DIR="$tmp/provider" \
+  "$PROVISION" --host gardenia check >/dev/null
+if grep -q '^tailscale ' "$log"; then
+  echo "stopped-host provisioning check unexpectedly contacted Tailscale" >&2
   exit 1
 fi
 : >"$log"

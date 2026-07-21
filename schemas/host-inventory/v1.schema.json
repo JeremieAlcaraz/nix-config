@@ -736,6 +736,12 @@
         "protection": {
           "type": "boolean"
         },
+        "expected_state": {
+          "enum": [
+            "running",
+            "stopped"
+          ]
+        },
         "tags": {
           "type": "array",
           "minItems": 1,

@@ -4,6 +4,8 @@ Daisy's default direction is to run restored app workloads in dedicated lightwei
 
 This does **not** mean every service must be migrated away from containers. A service can remain containerized when containers are the upstream-supported contract, when the service is foundational, or when native migration would increase operational risk.
 
+The canonical declarations for the three stateful exceptions are now owned by `hosts/lotus/services/garage/`, `hosts/freesia/services/dashboard/`, and `hosts/gardenia/services/twenty/`. Daisy retains only hypervisor-level inventory and compatibility entrypoints.
+
 ## Rules
 
 - Keep the `daisy` Proxmox host clean: app workloads belong in dedicated CTs, never directly on the PVE host.

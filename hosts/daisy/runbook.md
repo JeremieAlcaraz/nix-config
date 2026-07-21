@@ -140,7 +140,7 @@ just daisy-service-add <service> <ct-host> <port> apply
 | Imagia | 123 | `dahlia` | `dahlia` | `https://host.tailnet.example/` | running |
 | Brand | 124 | `peony` | `peony` | `https://host.tailnet.example/` | running |
 | Dashboard | 125 | `freesia` | `freesia` | `https://host.tailnet.example/` | running |
-| Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | running |
+| Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | intentionally stopped |
 | OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
 | Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
 | Documents | 129 | `lily` | `lily` | `https://host.tailnet.example/` | running |
@@ -151,7 +151,7 @@ Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `pe
 
 ## Garage
 
-Garage est le premier service restauré depuis `poppy`.
+Garage est le premier service restauré depuis `poppy`. Sa déclaration canonique appartient désormais à `hosts/lotus/services/garage/` et ce chapitre reste un index opérationnel de compatibilité.
 
 - CTID : `120`
 - CT hostname : `lotus`
@@ -162,8 +162,10 @@ Garage est le premier service restauré depuis `poppy`.
 Commandes :
 
 ```bash
-just daisy-garage-bootstrap
-just daisy-garage-render-secrets
+just daisy-garage-bootstrap              # dry-run
+just daisy-garage-bootstrap apply
+just daisy-garage-render-secrets         # dry-run, aucun déchiffrement
+just daisy-garage-render-secrets apply
 just daisy-garage-restore        # dry-run
 just daisy-garage-restore apply  # restaure/écrase les données Garage dans le CT
 just daisy-garage-check
@@ -283,7 +285,7 @@ Résultat attendu : `http=200 verify=0`.
 
 ## Dashboard
 
-Dashboard est restauré depuis `poppy` dans un CT dédié.
+Dashboard est restauré depuis `poppy` dans un CT dédié. Sa déclaration canonique appartient à `hosts/freesia/services/dashboard/`.
 
 #509 a évalué Homarr et conserve ce runtime comme exception containerisée explicite : la documentation officielle Homarr recommande Docker/Compose, et les artefacts tarball demanderaient de reconstruire localement l'orchestration de l'entrypoint conteneur.
 
@@ -311,7 +313,7 @@ Résultat attendu : `http=200` ou `http=307`, `verify=0`.
 
 ## Twenty
 
-Twenty est restauré depuis `poppy` dans un CT dédié.
+Twenty est restauré depuis `poppy` dans un CT dédié. Sa déclaration canonique appartient à `hosts/gardenia/services/twenty/` et son état désiré actuel est `stopped`.
 
 #511 conserve Twenty comme migration dédiée à part : le stack combine Postgres, Redis, serveur/worker, volumes persistants et backup transactionnel. Ne pas le traiter comme un simple cleanup Podman.
 
@@ -323,14 +325,14 @@ Twenty est restauré depuis `poppy` dans un CT dédié.
 - Restic repo : `rclone:gdrive_capsule:twenty`
 - Snapshot restauré : `94a13f1f`
 
-Commandes de validation :
+Validation normale, sans démarrer le CT :
 
 ```bash
-just daisy-app-check twenty gardenia
-curl -s -o /dev/null -w 'http=%{http_code} verify=%{ssl_verify_result}\n' https://host.tailnet.example/
+just host-provision gardenia check
+just host-check gardenia
 ```
 
-Résultat attendu : `http=200 verify=0`.
+Ne pas exécuter le check applicatif distant ou le `curl` public tant que CT126 est volontairement arrêté. Une reprise de Twenty nécessite une approbation opérationnelle distincte et le runbook `hosts/gardenia/runbook.md`.
 
 ## OSS Observatory
 

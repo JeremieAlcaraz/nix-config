@@ -81,6 +81,8 @@ expect_invalid qemu-with-lxc-config "$tmp_dir/qemu.json" \
   '.spec.lxc = {"unprivileged": true, "features": {"nesting": true}, "devices": {"tun": true}, "network": {"bridge": "vmbr0", "ipv4": "dhcp"}, "onboot": false, "protection": false, "tags": ["invalid"]}'
 expect_invalid os-template-with-clone "$tmp_dir/lxc.json" \
   'del(.spec.placement.template) | .spec.placement.os_template = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst" | .spec.placement.clone = "full"'
+expect_invalid invalid-lxc-expected-state "$tmp_dir/lxc.json" \
+  '.spec.lxc.expected_state = "paused"'
 
 printf 'host inventory schema v1: %d positive examples valid, %d negative cases rejected\n' \
   "${#examples[@]}" "$rejected"

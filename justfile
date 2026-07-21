@@ -61,6 +61,9 @@ anemone-inventory-test:
 daisy-simple-hosts-test:
 	./tests/inventory/test-daisy-simple-host-promotion.sh
 
+daisy-stateful-hosts-test:
+	./tests/inventory/test-daisy-stateful-host-promotion.sh
+
 lxc-host-reconstruction-test:
 	./tests/inventory/test-lxc-host-reconstruction.sh
 
@@ -224,11 +227,11 @@ daisy-restic-rclone target='canary' mode='dry-run':
 daisy-service-add service ct_host port mode='dry-run' serve_mode='http':
 	./hosts/daisy/scripts/service-add.sh "{{service}}" "{{ct_host}}" "{{port}}" "{{mode}}" "{{serve_mode}}"
 
-daisy-garage-bootstrap:
-	./hosts/daisy/scripts/garage-bootstrap.sh
+daisy-garage-bootstrap mode='dry-run':
+	./hosts/daisy/scripts/garage-bootstrap.sh "{{mode}}"
 
-daisy-garage-render-secrets:
-	./hosts/daisy/scripts/garage-render-secrets.sh
+daisy-garage-render-secrets mode='dry-run':
+	./hosts/daisy/scripts/garage-render-secrets.sh "{{mode}}"
 
 daisy-garage-restore mode='dry-run':
 	./hosts/daisy/scripts/garage-restore.sh "{{mode}}"

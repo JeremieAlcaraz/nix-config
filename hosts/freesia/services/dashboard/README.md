@@ -1,6 +1,6 @@
-# Dashboard on Daisy
+# Dashboard on Freesia
 
-Dashboard is the Homarr-style operational dashboard restored from former `poppy` onto a dedicated lightweight LXC CT on `daisy`.
+Freesia owns the Homarr-style operational dashboard restored from former `poppy` into Daisy CT125.
 
 ## Runtime
 
