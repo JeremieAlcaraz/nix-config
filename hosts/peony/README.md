@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision peony       # dry-run placeholder
+just host-provision peony       # read-only provisioning plan
+just host-provision peony check # remote read-only LXC drift check
 just host-apply peony           # dry-run by default
 just host-check peony           # read-only remote check
 ```

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# INFRA_PLACEHOLDER: apply
 set -euo pipefail
 
 MODE="${1:-dry-run}"

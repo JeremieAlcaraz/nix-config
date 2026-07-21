@@ -14,7 +14,8 @@
 ## Safe commands
 
 ```bash
-just host-provision lily       # dry-run placeholder
+just host-provision lily       # read-only provisioning plan
+just host-provision lily check # remote read-only LXC drift check
 just host-apply lily           # dry-run by default
 just host-check lily           # read-only remote check
 ```

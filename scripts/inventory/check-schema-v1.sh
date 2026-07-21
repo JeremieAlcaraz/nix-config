@@ -27,6 +27,9 @@ yq -o=json "$EXAMPLES_DIR/proxmox-lxc.yaml" > "$tmp_dir/lxc.json"
 yq -o=json "$EXAMPLES_DIR/proxmox-qemu.yaml" > "$tmp_dir/qemu.json"
 yq -o=json "$EXAMPLES_DIR/physical.yaml" > "$tmp_dir/physical.json"
 yq -o=json "$EXAMPLES_DIR/template.yaml" > "$tmp_dir/template.json"
+jq 'del(.spec.placement.template) | .spec.placement.os_template = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst" | .spec.placement.clone = "none" | .spec.resources.disk_gb = 16' \
+  "$tmp_dir/lxc.json" > "$tmp_dir/lxc-ostemplate.json"
+uvx check-jsonschema --schemafile "$SCHEMA" "$tmp_dir/lxc-ostemplate.json"
 
 rejected=0
 
@@ -72,6 +75,12 @@ expect_invalid shell-env-command "$tmp_dir/lxc.json" \
   '.spec.management.apply.command = "TOKEN=secret just anemone-apply"'
 expect_invalid lxc-without-ctid "$tmp_dir/lxc.json" \
   'del(.spec.placement.ctid)'
+expect_invalid lxc-without-runtime-config "$tmp_dir/lxc.json" \
+  'del(.spec.lxc)'
+expect_invalid qemu-with-lxc-config "$tmp_dir/qemu.json" \
+  '.spec.lxc = {"unprivileged": true, "features": {"nesting": true}, "devices": {"tun": true}, "network": {"bridge": "vmbr0", "ipv4": "dhcp"}, "onboot": false, "protection": false, "tags": ["invalid"]}'
+expect_invalid os-template-with-clone "$tmp_dir/lxc.json" \
+  'del(.spec.placement.template) | .spec.placement.os_template = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst" | .spec.placement.clone = "full"'
 
 printf 'host inventory schema v1: %d positive examples valid, %d negative cases rejected\n' \
   "${#examples[@]}" "$rejected"
