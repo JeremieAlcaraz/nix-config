@@ -36,6 +36,17 @@ sudo SMOKE_DATABASE=gitea_restore_smoke_622 gitea-restic-restore-smoke
 
 Le smoke script supprime toujours le répertoire restauré et la base temporaire à la fin. Il refuse les noms de bases système et la base `gitea` de production.
 
+### Snapshot final pour la bascule LXC
+
+Le cutover VM → LXC exige un snapshot supplémentaire créé **après le gel des écritures**, immédiatement avant la restauration finale. Voir `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
+
+Le service quotidien actuel ne doit pas être utilisé tel quel pour cette étape : son trap redémarre Gitea, ce qui rouvrirait une fenêtre d'écritures après la copie finale. #624 devra fournir une unité ou un mode dédié avec ce contrat :
+
+- échec ou interruption → redémarrer Gitea sur la VM et annuler la bascule ;
+- succès → conserver Gitea arrêté et taguer le snapshot `gitea-cutover-final` ;
+- restaurer explicitement cet ID sur le LXC avant tout transfert d'identité ;
+- ne jamais démarrer simultanément VM et LXC avec l'identité canonique `dandelion`.
+
 ---
 
 ## 📦 Section 1 : Backup Gitea historique

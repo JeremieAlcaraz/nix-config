@@ -48,6 +48,28 @@ ssh dandelion 'systemctl is-active podman-gitea-runner.service || true'
 
 After explicit approval under #626, the former `/var/lib/containers` tree, two orphaned BuildKit scopes and their stale mounts were removed. About 27 GiB was reclaimed. A rollback now requires reverting the #626 removal commit, rebuilding Dandelion and downloading fresh runner images/caches; no application data is involved.
 
+## Identity-preserving LXC cutover
+
+The canonical cutover design is [`docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`](../../docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md), backed by `migration/cutover-contract.json`.
+
+Key operator rules:
+
+- the active inventory remains VM 105 until the real cutover is validated;
+- staging uses `dandelion-stage` and never advertises `svc:gitea`;
+- freeze writes, then create and restore a final `gitea-cutover-final` Restic snapshot;
+- the ordinary daily backup unit is insufficient unchanged because it restarts Gitea;
+- after the final snapshot, the VM remains stopped until success or rollback;
+- never bring VM and LXC online with the canonical Tailscale identity simultaneously;
+- after writes reopen on the LXC, rollback requires a new coherent snapshot back to the VM.
+
+Validate the repository-only contract with:
+
+```bash
+hosts/dandelion/tests/gitea-lxc-cutover-plan.sh
+```
+
+No Proxmox, Tailscale, data or Notion mutation belongs to #620.
+
 ## Recovery
 
 Recreate the VM/CT only with explicit approval, deploy the NixOS closure, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access.

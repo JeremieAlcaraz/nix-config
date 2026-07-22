@@ -1,0 +1,129 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/gitea-cutover/v1",
+  "issue": 620,
+  "scope": "repository-only-plan",
+  "canonical_identity": {
+    "name": "dandelion",
+    "tailscale_dns": "host.tailnet.example",
+    "service_vip": "svc:gitea",
+    "notion_page_id": "2c945368-aa31-804d-a0ad-cc809975a7f5"
+  },
+  "source": {
+    "kind": "proxmox-qemu",
+    "hypervisor": "muscari",
+    "vmid": 105,
+    "proxmox_name_before": "dandelion",
+    "proxmox_name_during_rollback": "dandelion-rollback-vm"
+  },
+  "target": {
+    "kind": "proxmox-lxc",
+    "hypervisor": "daisy",
+    "ctid": 134,
+    "staging_name": "dandelion-stage",
+    "final_name": "dandelion",
+    "cores": 2,
+    "memory_mb": 3072,
+    "swap_mb": 1024,
+    "disk_gb": 64,
+    "storage": "local-zfs",
+    "unprivileged": true,
+    "nested_container_runtime": false
+  },
+  "hard_invariants": [
+    "source_and_target_never_announce_canonical_identity_concurrently",
+    "source_vm_remains_intact_and_powered_off_during_rollback_window",
+    "target_never_advertises_service_vip_during_staging",
+    "final_snapshot_is_created_after_write_freeze",
+    "no_writes_resume_on_source_after_final_snapshot",
+    "identity_transfer_happens_only_after_snapshot_restore_validation",
+    "failed_snapshot_or_restore_restarts_source_without_identity_transfer",
+    "inventory_changes_in_place_only_after_target_validation",
+    "no_destructive_retirement_during_cutover"
+  ],
+  "gates": {
+    "backup": [
+      "three_automatic_restic_runs_successful",
+      "restic_check_successful",
+      "isolated_filesystem_restore_successful",
+      "isolated_postgresql_restore_successful"
+    ],
+    "runner": [
+      "tulip_ubuntu_latest_online",
+      "tulip_large_runner_online",
+      "dandelion_runner_removed",
+      "no_pending_jobs"
+    ],
+    "application": [
+      "staging_http_api_validated",
+      "staging_ssh_git_validated",
+      "staging_lfs_packages_attachments_validated",
+      "staging_external_effects_neutralized"
+    ],
+    "approval": [
+      "cutover_window_explicitly_approved",
+      "proxmox_mutations_explicitly_approved",
+      "tailscale_identity_transfer_explicitly_approved",
+      "notion_sync_explicitly_approved"
+    ]
+  },
+  "final_snapshot": {
+    "repository": "rclone:gdrive:gitea-restic",
+    "tag": "gitea-cutover-final",
+    "contents": [
+      "postgresql_custom_dump",
+      "/var/lib/gitea",
+      "non_secret_manifest",
+      "snapshot_id_evidence"
+    ],
+    "preflight_before_write_freeze": true,
+    "failure_action": "restart_source_gitea_and_abort",
+    "success_action": "keep_source_gitea_stopped",
+    "current_daily_service_is_not_sufficient_unchanged": true
+  },
+  "identity_transfer": {
+    "source_network_inactive_before_target_canonical_start": true,
+    "preserve_system_ssh_host_keys": true,
+    "preserve_tailscale_node_identity": true,
+    "tailscale_state_never_logged_or_committed": true,
+    "service_publication_flow": "just ts-service-add gitea dandelion 3000",
+    "serve_verification": "ssh dandelion 'tailscale serve status --json'"
+  },
+  "validation_before_reopening_writes": [
+    "snapshot_id_matches_restored_manifest",
+    "pg_restore_list_successful",
+    "postgresql_public_tables_present",
+    "repository_and_lfs_samples_match",
+    "gitea_http_version_successful",
+    "gitea_api_read_successful",
+    "ssh_clone_fetch_successful",
+    "only_target_tailscale_identity_online",
+    "service_vip_resolves_to_target"
+  ],
+  "rollback": {
+    "before_reopening_writes": [
+      "stop_target_gitea_and_tailscale",
+      "remove_target_service_advertisement",
+      "restore_source_proxmox_name",
+      "start_source_vm_tailscale_and_gitea",
+      "verify_canonical_identity_and_service_vip"
+    ],
+    "after_reopening_writes": [
+      "freeze_target_writes",
+      "create_new_coherent_restic_snapshot_from_target",
+      "stop_target_gitea_and_tailscale",
+      "restore_snapshot_to_source_vm",
+      "restore_source_proxmox_name",
+      "start_source_vm_tailscale_and_gitea",
+      "verify_no_committed_writes_were_lost"
+    ]
+  },
+  "out_of_scope": [
+    "create_or_start_lxc",
+    "stop_or_rename_vm",
+    "move_application_data",
+    "change_tailscale_state",
+    "publish_service_vip",
+    "change_notion",
+    "change_active_host_inventory_kind"
+  ]
+}

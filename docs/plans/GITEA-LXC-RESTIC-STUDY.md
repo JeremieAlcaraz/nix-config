@@ -137,25 +137,19 @@ PostgreSQL documents that `pg_dump` creates a consistent database export without
 
 ## Runner decision
 
-The standard runner must be separated before an LXC cutover.
+The runner prerequisite was completed by #626.
 
-Current registrations:
+Current registrations after the production cutover:
 
-| Runner | Status | Label |
+| Runner | Status | Labels |
 |---|---|---|
-| `dandelion-runner` | online | `ubuntu-latest` |
-| `daisy-large-runner` on Tulip | online | `large-runner` |
+| `daisy-large-runner` on Tulip | online | `large-runner`, `ubuntu-latest`, `standard-runner-canary` |
+| former `dandelion-runner` | offline and removed from NixOS | `ubuntu-latest` historical registration |
 | legacy Poppy runner | offline | `large-runner` |
 
-Tulip is intentionally a native host-mode runner. It does not provide the container-backed `ubuntu-latest` contract currently offered by Dandelion, and the repository contains workflows that explicitly request `ubuntu-latest`. Tulip's documentation also records kernel/`crun` failures from unsafe nested-container patterns in an unprivileged LXC.
+Tulip remains a native host-mode runner without Docker or Podman. OCI release workflows were migrated to rootful Buildah with `vfs` storage and `chroot` isolation. Production canaries validated both the real `ubuntu-latest` label and image builds, and approximately 27 GiB of former Podman state was removed from Dandelion.
 
-Therefore, simply deleting the Dandelion runner would break the standard runner contract. The follow-up design must choose one of:
-
-1. adapt all eligible workflows to Tulip host mode and provide required tools declaratively;
-2. create a dedicated standard runner VM with a container runtime;
-3. temporarily repurpose the former Dandelion VM as a runner after the forge cutover.
-
-Option 2 is the cleanest general contract. Option 1 is lighter but requires auditing workflows across all repositories. Option 3 is useful only as a rollback-friendly transition.
+The runner gate no longer blocks the LXC migration. The remaining pre-cutover gate is the automatic Restic observation and the staged restore validation.
 
 ## Restic target design
 
@@ -264,6 +258,8 @@ Start with a 3 GB LXC memory limit. Gitea and PostgreSQL steady state is well be
 
 ## Identity-preserving cutover contract
 
+The detailed and machine-readable contract is maintained in [`GITEA-LXC-IDENTITY-CUTOVER.md`](./GITEA-LXC-IDENTITY-CUTOVER.md) and `hosts/dandelion/migration/cutover-contract.json`.
+
 The final canonical name remains `dandelion`.
 
 During parallel validation, the replacement must use a temporary non-conflicting identity and must not advertise `svc:gitea`. At cutover:
@@ -329,8 +325,8 @@ The final `hosts/dandelion/inventory.yaml` should be updated in place from `prox
 
 ## Follow-up issue impact
 
-- #619 remains on hold only until Restic restore and standard-runner gates are ready; the LXC is now the approved target.
-- #620 remains useful for the identity-preserving cutover design.
+- #619 remains on hold until the Restic observation gate and staged restore are ready; the standard-runner gate is complete.
+- #620 defines the identity-preserving cutover in `GITEA-LXC-IDENTITY-CUTOVER.md`.
 - #622 should cover portable Restic only; PBS must be removed or explicitly deferred.
 - #623 remains the mandatory real restore validation.
 - #624 must include creation or validation of a standard `ubuntu-latest` runner, not only Tulip.

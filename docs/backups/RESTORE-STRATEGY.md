@@ -84,7 +84,7 @@ La commande peut solliciter Google Drive et rencontrer temporairement un rate-li
 
 ### Gitea
 
-Guide complet : `docs/GITEA-BACKUP-RESTORE.md`.
+Guide complet : `docs/GITEA-BACKUP-RESTORE.md`. Pour la migration VM → LXC, appliquer en plus le contrat de fraîcheur et d'identité de `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md` : snapshot final après gel des écritures, restauration explicite du même ID, puis transfert d'identité.
 
 Commande interactive recommandée sur `dandelion` :
 
