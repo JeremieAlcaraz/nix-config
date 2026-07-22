@@ -42,6 +42,8 @@ def main() -> None:
     assert by_host["calendula"]["blocker"] == "#615"
     assert by_host["anemone"]["blocker"] == "backup-required-unconfigured"
     assert by_host["foxglove"]["result"] == "N/A"
+    assert by_host["foxglove"]["lifecycle"] == "retired"
+    assert by_host["foxglove"]["evidence"] == ["hosts/foxglove/RETIREMENT.md"]
     assert by_host["marigold"]["mode"] == "read-only"
 
     with tempfile.TemporaryDirectory() as temp:

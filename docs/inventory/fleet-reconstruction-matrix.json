@@ -1027,16 +1027,18 @@
     {
       "backup": {
         "configured": false,
-        "required": true,
-        "strategy": null
+        "required": false,
+        "strategy": "none"
       },
       "blocker": null,
       "environment": "none",
-      "evidence": [],
+      "evidence": [
+        "hosts/foxglove/RETIREMENT.md"
+      ],
       "host": "foxglove",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
-      "lifecycle": "missing",
+      "lifecycle": "retired",
       "mode": "negative-contract",
       "production_object_id": 109,
       "result": "N/A",
@@ -1047,9 +1049,7 @@
       },
       "source": "hosts/foxglove/inventory.yaml",
       "storage": "local-zfs",
-      "workloads": [
-        "surrealdb-poc"
-      ]
+      "workloads": []
     },
     {
       "backup": {

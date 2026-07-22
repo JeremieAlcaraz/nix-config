@@ -3,9 +3,9 @@
   "kind": "proxmox-lxc",
   "metadata": {
     "name": "foxglove",
-    "lifecycle": "missing",
+    "lifecycle": "retired",
     "environment": "none",
-    "description": "Archived SurrealDB proof of concept; historical CTID 109 is absent from Proxmox",
+    "description": "Retired SurrealDB proof of concept; historical CTID 109 and its runtime resources are absent",
     "owner": "jeremiealcaraz",
     "legacy_names": [
       "surrealdb-poc"
@@ -15,7 +15,8 @@
       "crocus",
       "ct",
       "foxglove",
-      "poc"
+      "poc",
+      "retired"
     ]
   },
   "spec": {
@@ -59,7 +60,8 @@
         "crocus",
         "ct",
         "foxglove",
-        "poc"
+        "poc",
+        "retired"
       ]
     },
     "os": {
@@ -79,22 +81,11 @@
         "jeremiealcaraz"
       ]
     },
-    "workloads": [
-      {
-        "name": "surrealdb-poc",
-        "source": "services/surrealdb-poc",
-        "runtime": "none",
-        "ports": {
-          "http": 8000
-        },
-        "data_paths": [
-          "/var/lib/surrealdb/data.db"
-        ]
-      }
-    ],
+    "workloads": [],
     "backup": {
-      "required": true,
-      "configured": false
+      "required": false,
+      "configured": false,
+      "strategy": "none"
     },
     "secrets": {
       "required": false,

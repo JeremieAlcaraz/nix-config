@@ -56,6 +56,8 @@ def matrix_row(path: Path, data: dict[str, Any], policy: dict[str, Any]) -> dict
     elif backup_required and not backup_configured:
         blocker = policy.get("blocked_restore_hosts", {}).get(name, "backup-required-unconfigured")
         result = "BLOCKED"
+    override = policy.get("result_overrides", {}).get(name, {})
+    result = override.get("result", result)
     return {
         "host": name,
         "kind": data["kind"],
@@ -76,9 +78,9 @@ def matrix_row(path: Path, data: dict[str, Any], policy: dict[str, Any]) -> dict
             "provider": secrets.get("provider"),
             "manifest": secrets.get("manifest"),
         },
-        "blocker": blocker,
+        "blocker": override.get("blocker", blocker),
         "result": result,
-        "evidence": [],
+        "evidence": override.get("evidence", []),
         "source": path.as_posix(),
     }
 

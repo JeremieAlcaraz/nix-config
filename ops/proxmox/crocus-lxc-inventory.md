@@ -1,6 +1,6 @@
 # Inventaire LXC — crocus
 
-Dernière inspection : 2026-07-19 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config` et `pct exec`. Cette inspection a notamment confirmé la dérive préexistante de `foxglove` CT109, déclaré arrêté mais absent de Proxmox. Les CT 116–119 ont été renommés dans Proxmox, l'OS et Tailscale ; leurs tags et ceux de tous les guests Crocus sont documentés dans [`crocus-guest-tags.md`](./crocus-guest-tags.md).
+Inspection initiale : 2026-07-19 depuis `marigold` via commandes read-only `ssh crocus`, `pct list`, `pct config` et `pct exec`. Cette inspection a notamment confirmé que `foxglove` CT109 était absent de Proxmox. Le 2026-07-22, une seconde vérification a confirmé l'absence de configuration, rootfs et identité Tailscale ; l'utilisateur a approuvé son retirement définitif. Les CT 116–119 ont été renommés dans Proxmox, l'OS et Tailscale ; leurs tags et ceux de tous les guests Crocus sont documentés dans [`crocus-guest-tags.md`](./crocus-guest-tags.md).
 
 Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` avant leur déclaration complète sous `hosts/<flower>/` et avant tout renommage Proxmox/OS/Tailscale.
 
@@ -9,7 +9,7 @@ Objectif : capturer l'état réel des conteneurs LXC hébergés par `crocus` ava
 | CTID | Nom actuel | Nom cible proposé | État | Lifecycle | Rôle | Pourquoi il existe |
 |---:|---|---|---|---|---|---|
 | 106 | `seedling` | `seedling` | stopped, template | `template` | Template Debian LXC Tailscale-ready | Base sensible pour créer rapidement des clones LXC avec SSH, Tailscale et `/dev/net/tun`. |
-| 109 | absent (`foxglove` déclaré) | `foxglove` | missing | `archived-poc` | PoC SurrealDB | Dérive préexistante détectée le 2026-07-19 : CT109 absent de Proxmox alors que l'inventaire le déclare arrêté. |
+| 109 | absent (`foxglove` historique) | `foxglove` | absent | `retired` | Ancienne PoC SurrealDB | Retirement approuvé le 2026-07-22 après vérification de l'absence de configuration, rootfs et identité Tailscale. |
 | 110 | `calendula` | `calendula` | running | `production` | Daemon personnel de rappels | Planifie et envoie les rappels indépendamment de pi/Telegram, avec stockage SQLite persistant. |
 | 112 | `aster` | `aster` | running | `sandbox` | Sandbox AI/dev/browser | Environnement de test pour agents, navigateur headless ou automatisation légère. |
 | 113 | `hyacinth` | `hyacinth` | running | `production` / `lab` | Runner Hermes gateway | Fait tourner Hermes Agent en mode gateway pour messagerie distante. |
@@ -74,8 +74,8 @@ Notes :
 ### CT 109 — `foxglove`
 
 - État observé le 2026-07-19 : absent de `pct list` et sans configuration `nodes/crocus/lxc/109.conf`.
-- État déclaré restant : `stopped`; `just crocus-lxc-check` remonte donc volontairement cette dérive préexistante.
-- Lifecycle cible : `archived-poc`.
+- Vérification finale le 2026-07-22 : aucune configuration, aucun rootfs CT109 et aucune identité Tailscale Foxglove.
+- Lifecycle final : `retired`; aucune reconstruction prévue.
 - Ressources : 2 cores, 2048 MiB RAM, 2048 MiB swap, rootfs 100 GiB.
 - Réseau : DHCP sur `vmbr0`.
 - LXC : unprivileged, nesting activé, `/dev/net/tun` monté.
@@ -84,7 +84,7 @@ Notes :
 - Commande de service observée : SurrealDB bind `0.0.0.0:8000`, backend `surrealkv:///var/lib/surrealdb/data.db`.
 - Risque : l'historique indique une configuration initiale avec credentials faibles `root/root`; ne pas relancer tel quel sans durcissement.
 
-Pourquoi il existe : PoC SurrealDB créé pour expérimentation. Décision actuelle : le garder comme archive stoppée pour test futur, sans démarrage ni exposition réseau avant une tâche dédiée de hardening/test.
+Pourquoi la trace existe : préserver l'identité et le contexte de l'ancienne PoC SurrealDB. Décision finale : ne pas la reconstruire ; tout futur essai SurrealDB doit utiliser un nouveau host et de nouveaux credentials.
 
 ### CT 110 — `calendula`
 

@@ -12,6 +12,14 @@
     "fuchsia": "#615",
     "larkspur": "#615"
   },
+  "result_overrides": {
+    "foxglove": {
+      "result": "N/A",
+      "evidence": [
+        "hosts/foxglove/RETIREMENT.md"
+      ]
+    }
+  },
   "order": [
     "template-clone",
     "lxc-reconstruction",

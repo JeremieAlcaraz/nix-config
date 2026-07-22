@@ -50,7 +50,7 @@ assert_value acacia '.spec.os.distribution' ubuntu
 assert_value marigold '.kind' physical
 assert_value orchid '.kind' external-device
 assert_value poppy '.metadata.lifecycle' retired
-assert_value foxglove '.metadata.lifecycle' missing
+assert_value foxglove '.metadata.lifecycle' retired
 assert_value seedling '.kind' template
 assert_value seedling '.spec.os.release' 13
 

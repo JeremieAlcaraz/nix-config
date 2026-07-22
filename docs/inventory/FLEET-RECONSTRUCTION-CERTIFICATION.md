@@ -87,7 +87,7 @@ The following active hosts require backups but declare `configured: false`:
 | Larkspur | #615 |
 | Carnation | #615 |
 
-Foxglove, Poppy and Whitelily begin as `N/A` negative-contract rows because they are missing or retired.
+Foxglove, Poppy and Whitelily are `N/A` negative-contract rows because they are retired. Foxglove's final absence and deprovisioning evidence is recorded in `hosts/foxglove/RETIREMENT.md`; its former `missing` state was resolved by the explicit retirement decision on 2026-07-22.
 
 ## Live baseline observation
 

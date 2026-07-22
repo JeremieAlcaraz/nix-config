@@ -1,48 +1,28 @@
 # Runbook — foxglove
 
-`foxglove` / CT `109` is an archived SurrealDB proof of concept. It is intentionally stopped and retained for future testing.
+Foxglove is a retired SurrealDB proof of concept. Historical Crocus CTID `109` is absent and must not be recreated by routine automation.
 
-## Safe read-only inspection
+## Expected negative contract
 
-```bash
-ssh crocus 'pct status 109; pct config 109 | grep -E "^(hostname|rootfs|parent|net0):"'
-just crocus-lxc-check
-```
+- lifecycle: `retired`;
+- Proxmox CT configuration: absent;
+- Proxmox root volume for CTID 109: absent;
+- Tailscale identity containing `foxglove`: absent;
+- workload: none;
+- reconstruction: forbidden without a new issue and explicit user decision.
 
-Expected:
-
-- `status: stopped`;
-- `hostname: foxglove`;
-- rootfs retained on `local-zfs`;
-- no active Tailscale identity for this CT.
-
-## Archive policy
-
-Keep the CT stopped. Do not start it, mount secrets, or expose SurrealDB without a future dedicated test/hardening task.
-
-Rationale:
-
-- the user wants to test SurrealDB later;
-- the historical setup may have used weak `root/root` credentials;
-- the current task is archive classification, not service operation.
-
-## Future test checklist
-
-Before starting CT `109` for a SurrealDB test:
-
-1. Define purpose and expected test duration.
-2. Create or rotate temporary credentials; do not reuse weak historical credentials.
-3. Decide network exposure, ideally local-only first.
-4. Export or back up `/var/lib/surrealdb/data.db` if existing data matters.
-5. Start CT only for the maintenance/test window.
-6. Validate SurrealDB health locally.
-7. Decide after the test: re-archive stopped, delete after export, or declarativize properly.
-
-## Unsafe without explicit approval
+## Safe verification
 
 ```bash
-ssh crocus 'pct start 109'
-ssh crocus 'pct exec 109 -- systemctl start surrealdb.service'
+ssh crocus 'test ! -e /etc/pve/lxc/109.conf'
+ssh crocus 'pvesm list local-zfs --content rootdir | grep -qvE "(subvol|basevol)-109-disk"'
+tailscale status --json | jq '... verify no foxglove identity ...'
 ```
 
-These commands are examples of what **not** to run as part of routine checks.
+These checks are read-only. An absent object is success for this retired host.
+
+## Historical context
+
+The former workload was a SurrealDB proof of concept on port 8000, with a historical data path `/var/lib/surrealdb/data.db`. No runtime object or storage remains from which that data could be restored.
+
+See `RETIREMENT.md` for the evidence captured at final retirement.

@@ -584,12 +584,12 @@
     },
     {
       "ctid": 109,
-      "description": "Archived SurrealDB proof of concept; historical CTID 109 is absent from Proxmox",
+      "description": "Retired SurrealDB proof of concept; historical CTID 109 and its runtime resources are absent",
       "environment": "none",
       "hostname": "foxglove",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
-      "lifecycle": "missing",
+      "lifecycle": "retired",
       "name": "foxglove",
       "notion_page_id": "39845368-aa31-81d8-a8b5-c2bf0dbd6aad",
       "os": {
@@ -610,19 +610,7 @@
       "storage": "local-zfs",
       "tailscale_name": null,
       "vmid": null,
-      "workloads": [
-        {
-          "data_paths": [
-            "/var/lib/surrealdb/data.db"
-          ],
-          "name": "surrealdb-poc",
-          "ports": {
-            "http": 8000
-          },
-          "runtime": "none",
-          "source": "services/surrealdb-poc"
-        }
-      ]
+      "workloads": []
     },
     {
       "ctid": 125,
@@ -1568,5 +1556,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 30
+  "workload_count": 29
 }
