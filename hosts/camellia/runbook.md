@@ -67,3 +67,7 @@ Pour rollback manuel si nécessaire :
 ```bash
 tailscale ssh root@192.0.2.20 'cp /etc/caddy/Caddyfile.bak.<timestamp> /etc/caddy/Caddyfile && systemctl reload caddy'
 ```
+
+## Politique lifecycle Proxmox
+
+Camellia utilise `onboot: true` et `protection: true`. Au reboot de Crocus, Caddy peut démarrer avant Tailscale, Mimosa ou les endpoints externes ; ses checks doivent donc distinguer une dépendance temporairement indisponible d'un échec permanent. La convergence de ces deux flags ne redémarre ni le CT ni Caddy.

@@ -86,3 +86,7 @@ hosts/calendula/scripts/check.sh
 ```
 
 The service is considered unhealthy if systemd is inactive, port `8787` is not listening, the SQLite DB is missing, or `/health` does not report `ok: true`.
+
+## Proxmox lifecycle policy
+
+Calendula uses `onboot: true` and `protection: true`. A Crocus reboot may restore the CT before Tailscale or notification endpoints are ready; `reminderd` must tolerate temporary dependency failures without requiring a manual CT start. Changing these flags never implies a service restart. Use the shared lifecycle helper and preserve the emitted rollback evidence.

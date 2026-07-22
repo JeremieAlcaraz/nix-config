@@ -53,8 +53,8 @@
         "bridge": "vmbr0",
         "ipv4": "dhcp"
       },
-      "onboot": false,
-      "protection": false,
+      "onboot": true,
+      "protection": true,
       "expected_state": "running",
       "tags": [
         "clover",

@@ -70,6 +70,12 @@ lxc-host-tooling-test:
 lxc-host-creation-test:
 	python3 ./tests/inventory/test-lxc-host-creation-workflow.py
 
+lxc-lifecycle-flags host mode='dry-run' confirm='' evidence='':
+	./ops/proxmox/lxc-app-host/lifecycle-flags.py --host {{host}} {{mode}} $([ -n "{{confirm}}" ] && printf '%s' '--confirm {{confirm}}') $([ -n "{{evidence}}" ] && printf '%s' '--evidence {{evidence}}')
+
+lxc-lifecycle-flags-test:
+	python3 ./tests/inventory/test-lxc-lifecycle-flags.py
+
 qemu-host-scaffold host vmid hypervisor mode='dry-run' storage='local-lvm':
 	./ops/proxmox/qemu-host/scaffold.sh --host {{host}} --vmid {{vmid}} --hypervisor {{hypervisor}} --mode {{mode}} --storage {{storage}}
 

@@ -71,3 +71,7 @@ ssh crocus 'pct exec 115 -- systemctl restart cliproxyapi-codex.service'
 5. Run `just clover-check`.
 
 The repo intentionally does not contain real API keys, remote-management secrets, or provider auth state.
+
+## Proxmox lifecycle policy
+
+Clover uses `onboot: true` and `protection: true`. After a Crocus reboot, CLIProxyAPI may become active before Tailscale Serve or upstream providers are reachable; the service must recover without a manual CT start. Lifecycle flag convergence does not restart the CT or `cliproxyapi-codex.service`.

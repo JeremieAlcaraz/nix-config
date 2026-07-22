@@ -126,6 +126,20 @@ Host apply wrappers may use:
 
 The scaffold creates only a safe host-local `.yaml.example`. Create the real encrypted manifest with SOPS under `hosts/<host>/secrets/` and update the inventory only when secrets become required.
 
+## Crocus production lifecycle flags
+
+The reviewed production scope uses a dedicated fail-closed helper for `onboot` and `protection` only:
+
+```bash
+just lxc-lifecycle-flags calendula dry-run
+just lxc-lifecycle-flags calendula check
+just lxc-lifecycle-flags calendula apply calendula
+```
+
+Dry-run is offline, check is remote read-only, and apply requires the exact host confirmation. Before mutation, the helper records config/status evidence under `~/.local/state/infra/lxc-lifecycle-flags/`, prints its SHA-256 and emits an exact rollback command. It verifies that no configuration outside the two flags changed and that status/uptime prove no implicit restart.
+
+The scope is restricted to Calendula, Camellia, Clover, Bellflower, Fuchsia, Larkspur and Carnation. Aster, Hyacinth, Seedling and Foxglove cannot be targeted through this helper.
+
 ## Shared runtime helpers
 
 `shared/wait-tailscale-dns.sh` is the canonical source for the CT-local DNS preflight helper. Existing Daisy packaging scripts sync this canonical directory to `/opt/daisy-apps/_shared/` so current service unit paths remain unchanged.

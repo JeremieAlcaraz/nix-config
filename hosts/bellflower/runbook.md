@@ -13,3 +13,7 @@ The generic host check queries Proxmox only. The runtime is externally managed; 
 ## Operations and recovery
 
 Do not infer an apply procedure from this repository. Review the external runtime and host secrets before any service intervention. Recreate the CT from Seedling only under an explicitly approved reconstruction, then restore the external configuration and verify the listeners without exposing credentials.
+
+## Proxmox lifecycle policy
+
+Bellflower uses `onboot: true` and `protection: true`. Its bridge containers depend on network/Tailscale availability and the Matrix core hosted by Larkspur. Proxmox does not encode that service ordering here, so the bridge runtime must retry until Matrix is reachable. Lifecycle convergence changes only the two Proxmox flags and never restarts the CT or containers.
