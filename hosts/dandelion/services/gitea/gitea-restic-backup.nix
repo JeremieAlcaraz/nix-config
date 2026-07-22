@@ -13,6 +13,7 @@ let
       gnugrep
       gawk
       jq
+      nettools
       postgresql_16
       rclone
       restic
