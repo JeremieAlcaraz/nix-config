@@ -143,6 +143,7 @@
           inherit system;
           specialArgs = { inherit nixpkgs-unstable; cutover = false; };
           modules = [
+            sops-nix.nixosModules.sops
             ./hosts/dandelion-stage/configuration.nix
           ];
         };
@@ -152,6 +153,7 @@
           inherit system;
           specialArgs = { inherit nixpkgs-unstable; cutover = true; };
           modules = [
+            sops-nix.nixosModules.sops
             ./hosts/dandelion-stage/configuration.nix
           ];
         };

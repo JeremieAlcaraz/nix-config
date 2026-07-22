@@ -8,6 +8,7 @@ in
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
+    ../dandelion/services/gitea/gitea-restic-backup.nix
   ];
 
   system.stateVersion = "24.11";
@@ -70,8 +71,21 @@ in
 
   services.tailscale = {
     enable = true;
+    package = unstablePkgs.tailscale;
     useRoutingFeatures = "none";
     openFirewall = false;
+  };
+
+  systemd.services.lxc-network-udev-trigger = {
+    description = "Trigger the LXC veth udev event required by systemd-networkd";
+    after = [ "systemd-udevd.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      ${pkgs.systemd}/bin/udevadm trigger --action=add /sys/class/net/eth0
+      ${pkgs.systemd}/bin/networkctl reload
+      ${pkgs.systemd}/bin/networkctl reconfigure eth0
+    '';
   };
 
   services.postgresql = {
@@ -83,6 +97,9 @@ in
       ensureDBOwnership = true;
     }];
   };
+
+  sops.age.keyFile = "/var/lib/sops-nix/key.txt";
+  services.gitea-restic-backup.enable = cutover;
 
   services.gitea = {
     enable = true;
@@ -144,26 +161,25 @@ in
     outbound_mail_enabled=false
   '';
 
-  systemd.services = lib.optionalAttrs cutover {
-    tailscale-serve-gitea = {
-      description = "Expose Gitea through the canonical Tailscale service";
-      after = [ "tailscaled.service" "gitea.service" ];
-      wants = [ "tailscaled.service" "gitea.service" ];
-      wantedBy = [ "multi-user.target" ];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      script = ''
-        set -euo pipefail
-        for i in {1..60}; do
-          ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:3000/api/v1/version >/dev/null 2>&1 && break
-          sleep 2
-        done
-        ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:3000
-        ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --tcp=22 tcp://127.0.0.1:2222
-      '';
+  systemd.services.tailscale-serve-gitea = lib.mkIf cutover {
+    description = "Expose Gitea through the canonical Tailscale service";
+    after = [ "tailscaled.service" "gitea.service" ];
+    wants = [ "tailscaled.service" "gitea.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
     };
+    script = ''
+      set -euo pipefail
+      for i in {1..60}; do
+        ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:3000/api/v1/version >/dev/null 2>&1 && break
+        sleep 2
+      done
+      ${config.services.tailscale.package}/bin/tailscale serve advertise svc:gitea >/dev/null 2>&1 || true
+      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:3000
+      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --tcp=22 tcp://127.0.0.1:2222
+    '';
   };
 
   environment.systemPackages = with pkgs; [
