@@ -37,6 +37,18 @@ host-skeleton-check:
 host-skeleton-test:
 	python3 ./tests/inventory/test-host-skeleton.py
 
+fleet-index-generate:
+	python3 ./scripts/inventory/generate-fleet-index.py
+
+fleet-index-check:
+	python3 ./scripts/inventory/generate-fleet-index.py --check
+
+fleet-reconcile output_dir='':
+	if [ -n "{{output_dir}}" ]; then python3 ./scripts/inventory/reconcile-fleet.py --live --output-dir {{output_dir}}; else python3 ./scripts/inventory/reconcile-fleet.py --live; fi
+
+fleet-reconciliation-test:
+	python3 ./tests/inventory/test-fleet-index-reconciliation.py
+
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 

@@ -1,0 +1,17 @@
+{
+  "exceptions": [
+    {
+      "host": "snowdrop",
+      "check": "proxmox.name",
+      "actual": "ubuntu-vm-config",
+      "reason": "Runtime identity convergence is intentionally deferred until the read-only fleet reconciliation is reviewed.",
+      "issue": "#613"
+    },
+    {
+      "host": "snowdrop",
+      "check": "tailscale.identity",
+      "reason": "Snowdrop remains an external stopped sandbox until the explicitly approved identity-convergence workflow.",
+      "issue": "#613"
+    }
+  ]
+}

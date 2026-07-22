@@ -1,0 +1,1570 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
+  "host_count": 41,
+  "hosts": [
+    {
+      "ctid": null,
+      "description": "Ubuntu development VM built with Packer and cloud-init",
+      "environment": "development",
+      "hostname": "acacia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "acacia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "ubuntu",
+        "family": "linux",
+        "release": "24.04"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "host",
+        "disk_gb": 40,
+        "memory_mb": 8192,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "acacia",
+      "vmid": 133,
+      "workloads": []
+    },
+    {
+      "ctid": 132,
+      "description": "Private native PocketBase host for MimiFit",
+      "environment": "production",
+      "hostname": "anemone",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "anemone",
+      "notion_page_id": "3a345368-aa31-8173-a17a-cdbaa97bee3b",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "anemone",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/mimifit"
+          ],
+          "name": "mimifit",
+          "ports": {
+            "pocketbase": 8090
+          },
+          "runtime": "native-systemd",
+          "source": "services/mimifit"
+        }
+      ]
+    },
+    {
+      "ctid": 112,
+      "description": "Long-lived AI agent and browser automation worker",
+      "environment": "sandbox",
+      "hostname": "aster",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "aster",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "aster",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/pi-worker"
+          ],
+          "name": "ai-worker",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/ai-worker"
+        }
+      ]
+    },
+    {
+      "ctid": 128,
+      "description": "J12Z Content KiwiFS and publication service",
+      "environment": "production",
+      "hostname": "azalea",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "azalea",
+      "notion_page_id": "39a45368-aa31-814f-a8e2-c76c10894d52",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "azalea",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/content",
+            "/opt/daisy-apps/content/knowledge",
+            "/opt/daisy-apps/content/serve-root"
+          ],
+          "name": "content",
+          "ports": {
+            "web": 3011
+          },
+          "runtime": "native-systemd",
+          "source": "services/content"
+        }
+      ]
+    },
+    {
+      "ctid": 116,
+      "description": "Matrix Google Messages bridge",
+      "environment": "production",
+      "hostname": "bellflower",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "bellflower",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "bellflower",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "matrix-gmessages",
+          "ports": {
+            "bridge": 29336,
+            "homeserver": 8008,
+            "https": 8443
+          },
+          "runtime": "native-systemd",
+          "source": "services/matrix-gmessages"
+        }
+      ]
+    },
+    {
+      "ctid": 110,
+      "description": "Personal reminder daemon with SQLite state",
+      "environment": "production",
+      "hostname": "calendula",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "calendula",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 100,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "calendula",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/reminderd/reminders.sqlite"
+          ],
+          "name": "reminderd",
+          "ports": {
+            "http": 8787
+          },
+          "runtime": "native-systemd",
+          "source": "services/reminderd"
+        }
+      ]
+    },
+    {
+      "ctid": 114,
+      "description": "Private static administration frontend and API proxy",
+      "environment": "production",
+      "hostname": "camellia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "camellia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 100,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "camellia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/j12z-admin"
+          ],
+          "name": "j12z-admin",
+          "ports": {
+            "http": 80,
+            "https": 443
+          },
+          "runtime": "native-systemd",
+          "source": "services/j12z-admin"
+        }
+      ]
+    },
+    {
+      "ctid": 119,
+      "description": "Matrix Instagram bridge",
+      "environment": "production",
+      "hostname": "carnation",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "carnation",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 100,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "carnation",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "matrix-instagram",
+          "ports": {
+            "bridge": 29320
+          },
+          "runtime": "native-systemd",
+          "source": "services/matrix-instagram"
+        }
+      ]
+    },
+    {
+      "ctid": 115,
+      "description": "CLIProxyAPI Codex proxy exposed through Tailscale Serve",
+      "environment": "production",
+      "hostname": "clover",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "clover",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "clover",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/cliproxyapi/auth"
+          ],
+          "name": "cliproxyapi",
+          "ports": {
+            "http": 9768
+          },
+          "runtime": "native-systemd",
+          "source": "services/cliproxyapi"
+        }
+      ]
+    },
+    {
+      "ctid": 127,
+      "description": "OSS Observatory UI and operations bridge",
+      "environment": "production",
+      "hostname": "cosmos",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "cosmos",
+      "notion_page_id": "39a45368-aa31-8147-a156-e5f5a417a8b7",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 24,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "cosmos",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/oss/data"
+          ],
+          "name": "oss",
+          "ports": {
+            "ops": 8788,
+            "pocketbase": 8090,
+            "web": 3010
+          },
+          "runtime": "native-systemd",
+          "source": "services/oss"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Proxmox node hosting QEMU VMs and service LXC containers",
+      "environment": "production",
+      "hostname": "crocus",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "name": "crocus",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "proxmox-ve",
+        "family": "linux",
+        "release": "9.1"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "disk_gb": 450,
+        "memory_mb": 16384,
+        "storage": "local-zfs"
+      },
+      "storage": null,
+      "tailscale_name": "crocus",
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": 123,
+      "description": "Prompt and image library service",
+      "environment": "production",
+      "hostname": "dahlia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "dahlia",
+      "notion_page_id": "39945368-aa31-8165-ad84-fbca2e7bf00e",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "dahlia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/imagia/.local"
+          ],
+          "name": "imagia",
+          "ports": {
+            "web": 3006
+          },
+          "runtime": "native-systemd",
+          "source": "services/imagia"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Preferred Proxmox application node for dedicated lightweight LXC guests",
+      "environment": "production",
+      "hostname": "daisy",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "name": "daisy",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "proxmox-ve",
+        "family": "linux",
+        "release": "9"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 16,
+        "disk_gb": 1024,
+        "memory_mb": 32768,
+        "storage": "local-zfs"
+      },
+      "storage": null,
+      "tailscale_name": "daisy",
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": null,
+      "description": "Self-hosted Gitea forge with PostgreSQL and runners",
+      "environment": "production",
+      "hostname": "dandelion",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "dandelion",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "x86-64-v2-AES",
+        "disk_gb": 104,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "dandelion",
+      "vmid": 105,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/gitea"
+          ],
+          "name": "gitea",
+          "ports": {
+            "http": 3000
+          },
+          "runtime": "nixos-service",
+          "source": "services/gitea"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Muscari-local NixOS minimal QEMU template",
+      "environment": "none",
+      "hostname": "edelweiss",
+      "hypervisor": "muscari",
+      "kind": "template",
+      "lifecycle": "template",
+      "name": "edelweiss",
+      "notion_page_id": "28d45368-aa31-805d-af91-ccd7cff4a000",
+      "os": {
+        "configuration_mode": "image",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "disk_gb": 32,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": 101,
+      "workloads": []
+    },
+    {
+      "ctid": 109,
+      "description": "Archived SurrealDB proof of concept; historical CTID 109 is absent from Proxmox",
+      "environment": "none",
+      "hostname": "foxglove",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "missing",
+      "name": "foxglove",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/surrealdb/data.db"
+          ],
+          "name": "surrealdb-poc",
+          "ports": {
+            "http": 8000
+          },
+          "runtime": "none",
+          "source": "services/surrealdb-poc"
+        }
+      ]
+    },
+    {
+      "ctid": 125,
+      "description": "Homarr operational dashboard with an explicit containerized runtime exception",
+      "environment": "production",
+      "hostname": "freesia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "freesia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "freesia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/dashboard/appdata"
+          ],
+          "name": "dashboard",
+          "ports": {
+            "web": 7575
+          },
+          "runtime": "podman",
+          "source": "services/dashboard"
+        }
+      ]
+    },
+    {
+      "ctid": 117,
+      "description": "Matrix Meta bridge",
+      "environment": "production",
+      "hostname": "fuchsia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "fuchsia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 100,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "fuchsia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "matrix-meta",
+          "ports": {
+            "bridge": 29319,
+            "homeserver": 8008
+          },
+          "runtime": "native-systemd",
+          "source": "services/matrix-meta"
+        }
+      ]
+    },
+    {
+      "ctid": 126,
+      "description": "Intentionally paused Twenty CRM container stack",
+      "environment": "production",
+      "hostname": "gardenia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "gardenia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 32,
+        "memory_mb": 4096,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "gardenia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/containers/storage/volumes"
+          ],
+          "name": "twenty",
+          "ports": {
+            "postgres": 5432,
+            "redis": 6379,
+            "web": 3000
+          },
+          "runtime": "podman",
+          "source": "services/twenty"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "NixOS public gateway running Caddy and Cloudflare tunnels",
+      "environment": "production",
+      "hostname": "hawthorn",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "hawthorn",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "x86-64-v2-AES",
+        "disk_gb": 32,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "hawthorn",
+      "vmid": 107,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "public-gateway",
+          "ports": {
+            "http": 80,
+            "https": 443
+          },
+          "runtime": "nixos-service",
+          "source": "services/public-gateway"
+        }
+      ]
+    },
+    {
+      "ctid": 113,
+      "description": "Hermes Agent gateway runner",
+      "environment": "lab",
+      "hostname": "hyacinth",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "hyacinth",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "hyacinth",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/root/c/agents/harness/hermes-runtime"
+          ],
+          "name": "hermes-gateway",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/hermes-gateway"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Proxmox node hosting the Mimosa NixOS VM",
+      "environment": "production",
+      "hostname": "iris",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "name": "iris",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "proxmox-ve",
+        "family": "linux",
+        "release": "9.1"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 8,
+        "disk_gb": 455,
+        "memory_mb": 16384,
+        "storage": "local-zfs"
+      },
+      "storage": null,
+      "tailscale_name": "iris",
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": 118,
+      "description": "Matrix homeserver and federation endpoint",
+      "environment": "production",
+      "hostname": "larkspur",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "larkspur",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "larkspur",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "matrix-core",
+          "ports": {
+            "client": 8008,
+            "federation": 8448,
+            "http": 8080,
+            "https": 8443
+          },
+          "runtime": "native-systemd",
+          "source": "services/matrix-core"
+        }
+      ]
+    },
+    {
+      "ctid": 129,
+      "description": "Documents Generator service and generated artifacts",
+      "environment": "production",
+      "hostname": "lily",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "lily",
+      "notion_page_id": "39a45368-aa31-81e4-9ffa-ddb4d6366106",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "lily",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/documents/generated"
+          ],
+          "name": "documents",
+          "ports": {
+            "app_local": 3006,
+            "web": 3013
+          },
+          "runtime": "native-systemd",
+          "source": "services/documents"
+        }
+      ]
+    },
+    {
+      "ctid": 120,
+      "description": "Foundational Garage S3 and bucket website storage host",
+      "environment": "production",
+      "hostname": "lotus",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "lotus",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "lotus",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/garage/data"
+          ],
+          "name": "garage",
+          "ports": {
+            "admin": 3903,
+            "k2v": 3904,
+            "rpc": 3901,
+            "s3_api": 3900,
+            "web": 3902
+          },
+          "runtime": "podman",
+          "source": "services/garage"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "NixOS build server and binary cache",
+      "environment": "production",
+      "hostname": "magnolia",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "magnolia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "x86-64-v2-AES",
+        "disk_gb": 232,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "magnolia",
+      "vmid": 100,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "nix-cache",
+          "ports": {
+            "http": 5000
+          },
+          "runtime": "nixos-service",
+          "source": "services/nix-cache"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Primary macOS development workstation managed by nix-darwin",
+      "environment": "personal",
+      "hostname": "marigold",
+      "hypervisor": null,
+      "kind": "physical",
+      "lifecycle": "active",
+      "name": "marigold",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nix-darwin-flake",
+        "distribution": "macos",
+        "family": "darwin",
+        "release": null
+      },
+      "platform": null,
+      "resources": {
+        "architecture": "arm64",
+        "cores": 8,
+        "disk_gb": 228,
+        "memory_mb": 16384,
+        "storage": "apfs"
+      },
+      "storage": null,
+      "tailscale_name": "marigold",
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": null,
+      "description": "Primary NixOS web server for jeremiealcaraz.com",
+      "environment": "production",
+      "hostname": "mimosa",
+      "hypervisor": "iris",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "mimosa",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "host",
+        "disk_gb": 32,
+        "memory_mb": 8192,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "mimosa",
+      "vmid": 103,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "j12zdotcom",
+          "ports": {
+            "http": 3000
+          },
+          "runtime": "nixos-service",
+          "source": "services/j12zdotcom"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Proxmox node hosting Magnolia, Dandelion and the Edelweiss source image",
+      "environment": "production",
+      "hostname": "muscari",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "name": "muscari",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "proxmox-ve",
+        "family": "linux",
+        "release": "9.1"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "disk_gb": 436,
+        "memory_mb": 16384,
+        "storage": "local-zfs"
+      },
+      "storage": null,
+      "tailscale_name": "muscari",
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": null,
+      "description": "NixOS monitoring host for metrics logs dashboards and alerts",
+      "environment": "production",
+      "hostname": "myosotis",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "myosotis",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "x86-64-v2-AES",
+        "disk_gb": 32,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "myosotis",
+      "vmid": 108,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "monitoring",
+          "ports": {
+            "grafana": 3000,
+            "prometheus": 9090
+          },
+          "runtime": "nixos-service",
+          "source": "services/monitoring"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Nothing Phone 3a managed through Android Termux ADB and Tailscale workflows",
+      "environment": "personal",
+      "hostname": "orchid",
+      "hypervisor": null,
+      "kind": "external-device",
+      "lifecycle": "active",
+      "name": "orchid",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "android",
+        "family": "android",
+        "release": null
+      },
+      "platform": null,
+      "resources": {
+        "architecture": "arm64"
+      },
+      "storage": null,
+      "tailscale_name": "orchid",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "android-automation",
+          "ports": {
+            "adb": 5555,
+            "ssh": 8022,
+            "web": 9093
+          },
+          "runtime": "external",
+          "source": "services/android-automation"
+        }
+      ]
+    },
+    {
+      "ctid": 124,
+      "description": "Brand identity service with native PocketBase",
+      "environment": "production",
+      "hostname": "peony",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "peony",
+      "notion_page_id": "39945368-aa31-812c-9d66-dab6926159c8",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "peony",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/brand"
+          ],
+          "name": "brand",
+          "ports": {
+            "pocketbase": 8090,
+            "web": 3006
+          },
+          "runtime": "native-systemd",
+          "source": "services/brand"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Retired failed Proxmox Backup Server and former application host",
+      "environment": "none",
+      "hostname": "poppy",
+      "hypervisor": null,
+      "kind": "physical",
+      "lifecycle": "retired",
+      "name": "poppy",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": null,
+      "resources": {
+        "architecture": "amd64"
+      },
+      "storage": null,
+      "tailscale_name": null,
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": 131,
+      "description": "Native Google Calendar automation worker",
+      "environment": "production",
+      "hostname": "primrose",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "primrose",
+      "notion_page_id": "3a245368-aa31-8159-9fc2-c0db21e8096c",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 8,
+        "memory_mb": 512,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "primrose",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/cal-worker"
+          ],
+          "name": "cal-worker",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/cal-worker"
+        }
+      ]
+    },
+    {
+      "ctid": 106,
+      "description": "Debian 13 LXC template with Tailscale SSH bootstrap",
+      "environment": "none",
+      "hostname": "seedling",
+      "hypervisor": "crocus",
+      "kind": "template",
+      "lifecycle": "template",
+      "name": "seedling",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "image",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "13"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 100,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": null,
+      "workloads": []
+    },
+    {
+      "ctid": null,
+      "description": "Stopped Ubuntu sandbox for dotfile and machine configuration experiments",
+      "environment": "sandbox",
+      "hostname": "snowdrop",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "name": "snowdrop",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "ubuntu",
+        "family": "linux",
+        "release": "24.04"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "cpu_model": "host",
+        "disk_gb": 40,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": 111,
+      "workloads": [
+        {
+          "data_paths": [],
+          "name": "dotfiles-sandbox",
+          "ports": {},
+          "runtime": "external",
+          "source": "services/dotfiles-sandbox"
+        }
+      ]
+    },
+    {
+      "ctid": 130,
+      "description": "Native high-capacity Gitea Actions runner",
+      "environment": "production",
+      "hostname": "tulip",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "tulip",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "disk_gb": 96,
+        "memory_mb": 12288,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "tulip",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/root/runners/gitea-large-runner/data"
+          ],
+          "name": "gitea-large-runner",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/gitea-large-runner"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Crocus-local NixOS minimal QEMU template",
+      "environment": "none",
+      "hostname": "verbena",
+      "hypervisor": "crocus",
+      "kind": "template",
+      "lifecycle": "template",
+      "name": "verbena",
+      "notion_page_id": "2f145368-aa31-8085-a972-e023be3f80a0",
+      "os": {
+        "configuration_mode": "image",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "disk_gb": 32,
+        "memory_mb": 4096,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": 104,
+      "workloads": []
+    },
+    {
+      "ctid": 121,
+      "description": "Personal Memos notes service",
+      "environment": "production",
+      "hostname": "violet",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "violet",
+      "notion_page_id": "39845368-aa31-8149-8a99-f5a7d2340ca4",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "violet",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/memos/data"
+          ],
+          "name": "memos",
+          "ports": {
+            "web": 5230
+          },
+          "runtime": "podman",
+          "source": "services/memos"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Retired NixOS n8n VM retained only for archive and restoration evidence",
+      "environment": "none",
+      "hostname": "whitelily",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "retired",
+      "name": "whitelily",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "external",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": null,
+      "vmid": 102,
+      "workloads": []
+    },
+    {
+      "ctid": 122,
+      "description": "Visual inspiration and moodboard service",
+      "environment": "production",
+      "hostname": "zinnia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "zinnia",
+      "notion_page_id": "39845368-aa31-818b-936d-f18e76934e8a",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "zinnia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/inspiration"
+          ],
+          "name": "inspiration",
+          "ports": {
+            "web": 3005
+          },
+          "runtime": "native-systemd",
+          "source": "services/inspiration"
+        }
+      ]
+    }
+  ],
+  "source": "hosts/*/inventory.yaml",
+  "workload_count": 30
+}

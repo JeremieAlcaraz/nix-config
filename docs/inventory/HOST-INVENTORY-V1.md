@@ -719,6 +719,21 @@ Les tests construisent un fleet fixture temporaire de six kinds, puis vérifient
 
 Les fichiers `docs/inventory/examples/*.yaml` restent des exemples de forme. Ils ne subissent pas les checks d'existence cross-file et ne sont pas traités comme des hosts déployés.
 
+## Index et réconciliation de flotte
+
+Les vues globales sont dérivées, jamais maintenues comme une seconde source de vérité :
+
+```bash
+just fleet-index-generate       # écrit hosts/README.md et hosts/fleet.json
+just fleet-index-check          # vérifie une génération sans diff
+just fleet-reconciliation-test  # fixtures offline
+just fleet-reconcile            # Proxmox + Tailscale read-only
+```
+
+`hosts/fleet.json` contient uniquement des données désirées non secrètes issues des inventaires. Le rapport live est écrit hors Git sous `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-reconciliation/` par défaut.
+
+La réconciliation classe chaque constat en `OK`, `DRIFT`, `OBSERVED`, `ALLOWLISTED` ou `FAIL`. Les réglages critiques non modélisés restent `OBSERVED`; ils ne deviennent jamais implicitement désirés. Les exceptions exactes et motivées vivent dans `scripts/inventory/reconciliation-exceptions.json` et référencent une issue de suivi.
+
 ## Exemples disponibles
 
 | Fichier | Kind représenté |
