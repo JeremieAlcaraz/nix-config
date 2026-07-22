@@ -64,9 +64,18 @@ The Nix sandbox is disabled inside the already isolated unprivileged CT boundary
 - Until final cutover, `dandelion-runner` remains registered and online.
 - After cutover, re-enable `podman-gitea-runner.service` on Dandelion if a canary exposes a blocking incompatibility.
 
+## Production validation
+
+- Actions run `5589` validated the existing `large-runner` label on Tulip.
+- Actions run `5591` validated both the deterministic canary label and the real `ubuntu-latest` label on Tulip.
+- A real Brand `Containerfile` completed locally with Buildah `vfs/chroot`; the temporary image and workspace were removed afterward.
+- A later ordinary `poppy-auto-deploy-release` job completed successfully through `ubuntu-latest` on `daisy-large-runner`.
+- The Dandelion runner declaration was removed through the Magnolia cache-first deployment flow while Gitea, PostgreSQL and both backup timers remained active.
+- After explicit approval, two orphaned BuildKit scopes and their mounts were stopped before `/var/lib/containers` was deleted. Available root-disk space increased from about 21 GiB to 47 GiB, reclaiming approximately 27 GiB.
+
 ## Expected result
 
-- Gitea/PostgreSQL no longer share CPU, memory, I/O and 23.6 GiB of Podman state with Actions jobs.
+- Gitea/PostgreSQL no longer share CPU, memory, I/O and 27 GiB of Podman state with Actions jobs.
 - The future Dandelion LXC remains free of nested container runtimes.
 - Standard and heavy queues share one bounded, dedicated runner with capacity one.
 - OCI builds remain reproducible without a privileged daemon.

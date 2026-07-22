@@ -46,7 +46,7 @@ ssh root@tulip '/root/runners/gitea-large-runner/configure-standard-labels.sh ch
 ssh dandelion 'systemctl is-active podman-gitea-runner.service || true'
 ```
 
-The former `/var/lib/containers` data is intentionally retained until its measured deletion receives explicit approval. During that rollback window, switch Dandelion to its immediately previous NixOS generation or revert the #626 removal commit to restore the old runner declaration.
+After explicit approval under #626, the former `/var/lib/containers` tree, two orphaned BuildKit scopes and their stale mounts were removed. About 27 GiB was reclaimed. A rollback now requires reverting the #626 removal commit, rebuilding Dandelion and downloading fresh runner images/caches; no application data is involved.
 
 ## Recovery
 
