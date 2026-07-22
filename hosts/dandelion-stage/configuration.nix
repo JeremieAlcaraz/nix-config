@@ -19,6 +19,10 @@ in
   };
 
   networking.hostName = "dandelion-stage";
+  networking.useDHCP = false;
+  networking.interfaces.eth0.useDHCP = true;
+  systemd.network.wait-online.enable = false;
+
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 3000 2222 ];

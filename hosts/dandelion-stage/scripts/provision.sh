@@ -82,6 +82,9 @@ ssh -o BatchMode=yes "root@$NODE" "set -euo pipefail
   config='/etc/pve/lxc/${CTID}.conf'
   grep -Fxq 'lxc.cgroup2.devices.allow: c 10:200 rwm' \"\$config\" || echo 'lxc.cgroup2.devices.allow: c 10:200 rwm' >>\"\$config\"
   grep -Fxq 'lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file' \"\$config\" || echo 'lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file' >>\"\$config\"
+  grep -Fxq 'lxc.apparmor.profile: unconfined' \"\$config\" || echo 'lxc.apparmor.profile: unconfined' >>\"\$config\"
+  grep -Fxq 'lxc.cap.drop:' \"\$config\" || echo 'lxc.cap.drop:' >>\"\$config\"
+  grep -Fxq 'lxc.mount.auto: proc:rw sys:rw' \"\$config\" || echo 'lxc.mount.auto: proc:rw sys:rw' >>\"\$config\"
   pct start '$CTID'"
 
 for _ in $(seq 1 60); do
