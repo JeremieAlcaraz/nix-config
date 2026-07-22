@@ -16,7 +16,6 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ./services/gitea/gitea-runner.nix
     ./services/gitea/gitea-backup.nix  # Ancien pipeline conservé pendant le canary Restic
     ./services/gitea/gitea-restic-backup.nix
     (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/dandelion/secrets/dandelion.yaml; })
@@ -47,14 +46,6 @@ in
     size = 2048; # MiB
   }];
 
-  # All Podman containers land in machine.slice. Bound the whole slice so
-  # Actions/buildx containers spawned via the Podman socket cannot bypass the
-  # runner's own memory limit and starve Gitea/PostgreSQL.
-  systemd.slices."machine".sliceConfig = {
-    MemoryHigh = "1536M";
-    MemoryMax = "2G";
-  };
-
   # Configuration sops-nix pour la gestion des secrets
   sops = {
     age = {
@@ -66,7 +57,6 @@ in
     secrets = {
       # Secrets Gitea - accessible par l'utilisateur gitea
       "gitea/admin_password" = { owner = "gitea"; group = "gitea"; mode = "0400"; };
-      "gitea/runner_registration_token" = { owner = "root"; group = "root"; mode = "0400"; };
     };
   };
 
@@ -216,16 +206,6 @@ in
       22    # SSH (pour git push/pull via SSH)
       2222  # Gitea SSH server interne
     ];
-    # Autoriser le DNS interne des réseaux Podman (Gitea Actions)
-    # Note: iptables est utilisé sur dandelion, donc on injecte des règles dédiées.
-    extraCommands = ''
-      iptables -I nixos-fw -i podman+ -p udp --dport 53 -j nixos-fw-accept
-      iptables -I nixos-fw -i podman+ -p tcp --dport 53 -j nixos-fw-accept
-    '';
-    extraStopCommands = ''
-      iptables -D nixos-fw -i podman+ -p udp --dport 53 -j nixos-fw-accept || true
-      iptables -D nixos-fw -i podman+ -p tcp --dport 53 -j nixos-fw-accept || true
-    '';
   };
 
   # Paquets système essentiels

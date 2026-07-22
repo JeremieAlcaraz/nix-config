@@ -35,6 +35,19 @@ ssh dandelion 'sudo gitea-restic-restore-smoke'
 
 The backup preflights Google Drive before stopping Gitea and always attempts to restart the service through its exit trap. Prune and repository checks run in separate units outside Gitea downtime.
 
+## Actions runner isolation
+
+The standard `ubuntu-latest` queue and `large-runner` queue run on Tulip CT130 through the native `daisy-large-runner` registration. Dandelion no longer declares Podman, the local runner service or Podman-specific firewall rules.
+
+Read-only checks:
+
+```bash
+ssh root@tulip '/root/runners/gitea-large-runner/configure-standard-labels.sh check'
+ssh dandelion 'systemctl is-active podman-gitea-runner.service || true'
+```
+
+The former `/var/lib/containers` data is intentionally retained until its measured deletion receives explicit approval. During that rollback window, switch Dandelion to its immediately previous NixOS generation or revert the #626 removal commit to restore the old runner declaration.
+
 ## Recovery
 
 Recreate the VM/CT only with explicit approval, deploy the NixOS closure, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access.

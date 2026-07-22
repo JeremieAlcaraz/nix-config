@@ -513,7 +513,7 @@
     },
     {
       "ctid": null,
-      "description": "Self-hosted Gitea forge with PostgreSQL and runners",
+      "description": "Self-hosted Gitea forge with PostgreSQL; Actions runners are isolated on Tulip",
       "environment": "production",
       "hostname": "dandelion",
       "hypervisor": "muscari",

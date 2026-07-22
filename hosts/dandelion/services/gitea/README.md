@@ -1,6 +1,6 @@
 # Gitea
 
-Dandelion runs Gitea as a NixOS service. This directory owns the Gitea runner, backup modules, custom templates/assets and runner configuration. Persistent data lives under `/var/lib/gitea`; restoration follows the repository backup strategy.
+Dandelion runs Gitea and PostgreSQL as native NixOS services. Actions execution moved to the isolated Tulip host runner under issue #626, so this directory now owns only Gitea, backup modules and custom templates/assets. Persistent data lives under `/var/lib/gitea`; restoration follows the repository backup strategy.
 
 Backup ownership:
 

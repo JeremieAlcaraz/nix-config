@@ -5,7 +5,7 @@
     "name": "dandelion",
     "lifecycle": "active",
     "environment": "production",
-    "description": "Self-hosted Gitea forge with PostgreSQL and runners",
+    "description": "Self-hosted Gitea forge with PostgreSQL; Actions runners are isolated on Tulip",
     "owner": "jeremiealcaraz",
     "tags": [
       "dandelion",
