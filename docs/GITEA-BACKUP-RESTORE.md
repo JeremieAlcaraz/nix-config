@@ -8,7 +8,7 @@ Le pipeline cible est désormais `gitea-restic-backup.service`, déclaré dans `
 
 Configuration du canary :
 
-- timer quotidien Restic : 05:00 + jitter ;
+- timer quotidien Restic : 03:00 + jitter de 10 minutes, donc départ avant 03:10 ;
 - repository : `rclone:gdrive:gitea-restic` ;
 - snapshot cohérent unique : dump PostgreSQL custom + `/var/lib/gitea` + manifeste ;
 - rétention : 7 daily, 4 weekly, 6 monthly ;

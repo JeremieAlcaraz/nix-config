@@ -246,7 +246,7 @@ in
 
   services.gitea-restic-backup = {
     enable = true;
-    schedule = "*-*-* 05:00:00";
+    schedule = "*-*-* 03:00:00";
     repository = "rclone:gdrive:gitea-restic";
   };
 

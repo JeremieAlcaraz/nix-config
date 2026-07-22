@@ -21,7 +21,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
 | `marigold` | Essentials (`~/c`, `~/tries`, branding) | `restic` via launchd | quotidien `14:00` | `rclone:gdrive_backup:marigold-essentials` | 7 daily / 4 weekly / 12 monthly | 7/4/12 | OK, snapshot validé `a560e04e` | source de vérité dans `hosts/marigold/backups/marigold-essentials/` |
-| `dandelion` | Gitea | `pg_dump` + snapshot `restic` cohérent ; archive historique en canary parallèle | Restic `05:00` + jitter, historique `02:00` | `rclone:gdrive:gitea-restic` | 7 daily / 4 weekly / 6 monthly | 7/4/6 | canary issue #622, OAuth dédié validé sous #616 | garder l'ancien pipeline pendant trois runs Restic et un restore validé |
+| `dandelion` | Gitea | `pg_dump` + snapshot `restic` cohérent ; archive historique en canary parallèle | Restic `03:00` + jitter, historique `02:00` | `rclone:gdrive:gitea-restic` | 7 daily / 4 weekly / 6 monthly | 7/4/6 | canary issue #622, OAuth dédié validé sous #616 | garder l'ancien pipeline pendant trois runs Restic et un restore validé |
 | `daisy/lotus` | Garage S3 | `restic` | quotidien `01:20 UTC` + jitter | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, restored from poppy; includes `tts-models` bucket | source canonique actuelle |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | ancienne référence pré-migration |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
@@ -53,7 +53,7 @@ Configuration Restic :
 
 - Service : `gitea-restic-backup.service`
 - Timer : `gitea-restic-backup.timer`
-- Planning : `*-*-* 05:00:00` avec `RandomizedDelaySec=10min`
+- Planning : `*-*-* 03:00:00` avec `RandomizedDelaySec=10min` (départ au plus tard vers 03:10)
 - Repository : `rclone:gdrive:gitea-restic`
 - Snapshot : `/var/lib/gitea` + dump PostgreSQL custom + manifeste
 - Rétention : 7 daily / 4 weekly / 6 monthly

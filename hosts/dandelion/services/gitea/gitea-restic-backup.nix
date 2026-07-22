@@ -67,7 +67,7 @@ in
 
     schedule = lib.mkOption {
       type = lib.types.str;
-      default = "*-*-* 05:00:00";
+      default = "*-*-* 03:00:00";
       description = "Daily systemd calendar for the Restic canary backup";
     };
   };
