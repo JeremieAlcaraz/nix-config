@@ -1387,7 +1387,7 @@
     },
     {
       "ctid": 130,
-      "description": "Native high-capacity Gitea Actions runner",
+      "description": "Native Gitea Actions host runner for large-runner and ubuntu-latest",
       "environment": "production",
       "hostname": "tulip",
       "hypervisor": "daisy",
@@ -1399,7 +1399,7 @@
         "configuration_mode": "scripts",
         "distribution": "debian",
         "family": "linux",
-        "release": "12"
+        "release": "13"
       },
       "platform": "proxmox",
       "resources": {

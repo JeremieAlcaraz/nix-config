@@ -5,11 +5,12 @@ metadata:
   name: tulip
   lifecycle: active
   environment: production
-  description: Native high-capacity Gitea Actions runner
+  description: Native Gitea Actions host runner for large-runner and ubuntu-latest
   owner: jeremiealcaraz
   tags:
     - daisy
     - gitea-large-runner
+    - gitea-standard-runner
 
 spec:
   placement:
@@ -17,7 +18,7 @@ spec:
     hypervisor: daisy
     platform: proxmox
     ctid: 130
-    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_template: local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst
     clone: none
     storage: local-zfs
 
@@ -49,7 +50,7 @@ spec:
   os:
     family: linux
     distribution: debian
-    release: "12"
+    release: "13"
     configuration:
       mode: scripts
       source: scripts/apply.sh

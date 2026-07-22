@@ -46,7 +46,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker |
 | [seedling](seedling/) | template | template | none | crocus/106 | debian 13 | — |
 | [snowdrop](snowdrop/) | proxmox-qemu | active | sandbox | crocus/111 | ubuntu 24.04 | dotfiles-sandbox |
-| [tulip](tulip/) | proxmox-lxc | active | production | daisy/130 | debian 12 | gitea-large-runner |
+| [tulip](tulip/) | proxmox-lxc | active | production | daisy/130 | debian 13 | gitea-large-runner |
 | [verbena](verbena/) | template | template | none | crocus/104 | nixos 24.11 | — |
 | [violet](violet/) | proxmox-lxc | active | production | daisy/121 | debian 12 | memos |
 | [whitelily](whitelily/) | proxmox-qemu | retired | none | muscari/102 | nixos 24.11 | — |

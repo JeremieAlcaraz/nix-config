@@ -1,14 +1,14 @@
 # Tulip
 
-`tulip` is the dedicated Daisy LXC host for `gitea-large-runner`.
+`tulip` is the dedicated Daisy LXC host for the native Gitea Actions queues `large-runner` and `ubuntu-latest`.
 
 ## Identity
 
 - Hypervisor: `daisy`
 - CTID: `130`
-- Runtime: Debian 12 LXC
+- Runtime: Debian 13 LXC
 - Workload declaration: `services/gitea-large-runner/`
-- Tailscale service: No inbound `svc:*`; native Gitea Actions runner
+- Tailscale service: No inbound `svc:*`; native host-mode Gitea Actions runner without Docker or Podman
 - Runtime data: `/root/runners/gitea-large-runner/data`
 
 ## Safe commands

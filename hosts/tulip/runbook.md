@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Operate CT130 as the dedicated `gitea-large-runner` host while keeping Daisy limited to hypervisor and shared deployment helpers.
+Operate CT130 as the dedicated native host-mode runner for both `large-runner` and `ubuntu-latest`, while keeping Daisy limited to hypervisor and shared deployment helpers.
 
 ## Runtime contract
 
@@ -23,15 +23,16 @@ just host-check tulip
 
 1. Confirm the old CT is absent or that destructive replacement has explicit approval.
 2. Review the read-only plan with `just host-provision tulip`.
-3. When CT `130` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision tulip apply`. The provider creates an unprivileged Debian 12 CT directly on `daisy` from `debian-12-standard_12.12-1_amd64.tar.zst` with a `96 GB` `local-zfs` rootfs.
+3. When CT `130` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision tulip apply`. The provider creates an unprivileged Debian 13 CT directly on `daisy` from `debian-13-standard_13.1-2_amd64.tar.zst` with a `96 GB` `local-zfs` rootfs.
 4. Provisioning converges `4` core(s), `12288 MB` RAM, `1024 MB` swap, nesting, tun, network, tags, onboot and protection. Unsafe identity, rootfs or unprivileged drift is refused rather than changed in place.
 5. Review `just host-apply tulip`. On a fresh CT, provide only the required local secret files:
 
 - `HOST_RUNTIME_ENV_FILE=/secure/gitea-large-runner.env` when `/root/runners/gitea-large-runner/runner.env` is absent or intentionally replaced.
 
-6. Run `just host-apply tulip apply`; existing CT-local secret files and mutable data are preserved unless replacement is explicitly requested.
-7. Follow `services/gitea-large-runner/backup/README.md` for reconstruction limits.
-8. Run `just host-check tulip`.
+6. Run `just host-apply tulip apply`; existing CT-local secret files and mutable data are preserved unless replacement is explicitly requested. The apply installs the standard host-tooling baseline and atomically adds `ubuntu-latest:host` plus `standard-runner-canary:host` while retaining rollback copies of the old registration.
+7. Run the `standard-runner-canary` workflow before allowing ordinary `ubuntu-latest` traffic to depend on Tulip.
+8. Follow `services/gitea-large-runner/backup/README.md` for reconstruction limits.
+9. Run `just host-check tulip`.
 
 
 ## Repository-only rollback

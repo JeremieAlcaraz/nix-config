@@ -1,6 +1,6 @@
 # Daisy native high-capacity Gitea Actions runner
 
-Dedicated native `act_runner` for opt-in heavy Gitea Actions jobs.
+Dedicated native `act_runner` for both opt-in heavy jobs and the standard `ubuntu-latest` host-mode queue.
 
 ## Contract
 
@@ -8,20 +8,24 @@ Dedicated native `act_runner` for opt-in heavy Gitea Actions jobs.
 - CTID: `130`
 - CT hostname: `tulip`
 - Runner name: `daisy-large-runner`
-- Workflow label: `large-runner`
-- Executor label: `large-runner:host`
+- Workflow labels: `large-runner`, `ubuntu-latest`, `standard-runner-canary`
+- Executor labels: `large-runner:host`, `ubuntu-latest:host`, `standard-runner-canary:host`
 - Capacity: `1`
 - CT cap: `12 GiB` RAM / low swap, so a runaway build mostly hurts `tulip`, not `daisy`
 - Runtime: native `act_runner` binary in the dedicated CT
 - Gitea URL from Tulip: `http://host.tailnet.example:3000`
-- Podman: removed after native runner validation
-- Smoke validation: infra Actions run `4489`, job `smoke`, runner `daisy-large-runner`
+- Podman/Docker: absent; image workflows use rootful Buildah with `vfs` storage and `chroot` isolation
+- Standard host baseline: Git, curl, jq, Node.js, Python, Nix, Buildah, Skopeo, ShellCheck and sudo
+- Initial large-runner smoke: infra Actions run `4489`, job `smoke`, runner `daisy-large-runner`
+- Standard-runner migration: issue `#626`
 
 ## Why host mode
 
 The Poppy runner used a containerized `act_runner` with a Podman socket. That pattern is not safe on Daisy LXC: a test start in unprivileged CT `tulip` reproduced the `crun` D-state / RCU-stall symptom previously seen with unsafe nested container patterns.
 
-Gitea's official act_runner docs state that host mode runs jobs directly on the host and does not require Docker when jobs are intended to run on the host. For this CT, `host` means the isolated `tulip` CT boundary.
+Gitea's act_runner contract supports multiple comma-separated labels and a `host` schema. The runner therefore advertises both `large-runner` and `ubuntu-latest` without introducing a nested Docker/Podman daemon. For this runner, `host` means the isolated `tulip` CT boundary.
+
+Workflows that previously required Docker are migrated to Buildah/Skopeo. The temporary `standard-runner-canary` label provides deterministic tests on Tulip while the old Dandelion runner remains online.
 
 ## Guardrails
 
@@ -29,7 +33,9 @@ Gitea's official act_runner docs state that host mode runs jobs directly on the 
 - CT memory cap is the main blast-radius boundary.
 - `capacity: 1` prevents concurrent heavy jobs.
 - `check-memory-available.sh` fails runner start when the CT has less than `6 GiB` available.
-- Workflows that build images should use Buildah with explicit `vfs` storage and `chroot` isolation rather than `docker buildx`/persistent BuildKit containers.
+- Workflows that build images use Buildah with explicit `vfs` storage and `chroot` isolation rather than `docker buildx`/persistent BuildKit containers.
+- `runner-packages.txt` is the declared standard host-tooling baseline installed by `hosts/tulip/scripts/apply.sh`.
+- `configure-standard-labels.sh` updates only the label line and registered label array, retains mode-0700 rollback copies, and restores the previous registration if restart fails.
 
 ## Runtime paths
 

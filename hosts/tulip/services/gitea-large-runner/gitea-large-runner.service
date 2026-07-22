@@ -1,5 +1,5 @@
 [Unit]
-Description=Daisy native high-capacity Gitea Actions runner (large-runner)
+Description=Daisy native Gitea Actions host runner (large-runner and ubuntu-latest)
 Documentation=https://docs.gitea.com/usage/actions/act-runner
 Wants=network-online.target tailscaled.service
 After=network-online.target tailscaled.service
