@@ -66,7 +66,9 @@
         "runtime": "nixos-service",
         "ports": {
           "grafana": 3000,
-          "prometheus": 9090
+          "victoriametrics": 8428,
+          "loki": 3100,
+          "node_exporter": 9100
         }
       }
     ],

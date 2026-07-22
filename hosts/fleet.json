@@ -1165,7 +1165,9 @@
           "name": "monitoring",
           "ports": {
             "grafana": 3000,
-            "prometheus": 9090
+            "loki": 3100,
+            "node_exporter": 9100,
+            "victoriametrics": 8428
           },
           "runtime": "nixos-service",
           "source": "services/monitoring"
