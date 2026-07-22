@@ -14,7 +14,7 @@ write_old_state() {
 GITEA_INSTANCE_URL=http://gitea.example.test
 GITEA_RUNNER_NAME=test-runner
 GITEA_RUNNER_LABELS=large-runner:host
-GITEA_RUNNER_REGISTRATION_TOKEN=test-placeholder
+GITEA_RUNNER_REGISTRATION_TOKEN=<TEST_PLACEHOLDER>
 EOF
   cat >"$RUNNER_ROOT/data/.runner" <<'EOF'
 {"id":5,"name":"test-runner","token":"test-placeholder","labels":["large-runner:host"]}
