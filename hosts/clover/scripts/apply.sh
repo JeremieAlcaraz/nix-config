@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
 CTID="${CLOVER_CTID:-115}"
 PROXMOX_NODE="${CLOVER_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="cliproxyapi-codex.service"
-UNIT_SRC="hosts/clover/systemd/${SERVICE_NAME}"
+UNIT_SRC="hosts/clover/services/cliproxyapi/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
 CONFIG_PATH="/etc/cliproxyapi/config.yaml"
 AUTH_DIR="/var/lib/cliproxyapi/auth"

@@ -3,7 +3,7 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ./gateway.nix  # Configuration Caddy + Cloudflare Tunnel
+    ./services/public-gateway/gateway.nix  # Configuration Caddy + Cloudflare Tunnel
     (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/hawthorn/secrets/hawthorn.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
@@ -34,7 +34,7 @@
       sshKeyPaths = [];
     };
     secrets = {
-      # Les secrets spécifiques seront définis dans gateway.nix
+      # Les secrets spécifiques sont définis dans services/public-gateway/gateway.nix
     };
   };
 

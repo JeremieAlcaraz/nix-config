@@ -6,7 +6,7 @@ set -euo pipefail
 #
 # Usage:
 #   SSH_PUBLIC_KEY_FILE=~/code/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub \
-#     ./hosts/acacia/provision/build-template-seed.sh [template_vmid]
+#     ./hosts/acacia/scripts/provision/build-template-seed.sh [template_vmid]
 
 PROXMOX_HOST="${PROXMOX_HOST:-crocus}"
 TEMPLATE_VMID="${1:-131}"

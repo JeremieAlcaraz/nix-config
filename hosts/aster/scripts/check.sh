@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated CT identifiers are intentionally expanded before read-only pct checks.
 set -euo pipefail
 
 CTID="${ASTER_CTID:-112}"
@@ -53,7 +54,7 @@ check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name 
 check_tool "pi loads synced harness" "PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=/tmp/aster-pi-check-sessions /opt/pi/pi --offline --list-models"
 
 log "checking pi task orchestration baseline"
-check_tool "runs directory" "test -d /srv/pi-worker/runs || mkdir -p /srv/pi-worker/runs"
+check_tool "runs directory" "test -d /srv/pi-worker/runs"
 check_tool "tmux server usable" "tmux start-server"
 
 log "OK"

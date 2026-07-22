@@ -4,7 +4,7 @@ set -euo pipefail
 # Create Acacia from the tested Ubuntu cloud seed template.
 # Usage:
 #   SSH_PUBLIC_KEY_FILE=~/code/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub \
-#     ./hosts/acacia/provision/create-acacia.sh [vmid] [name]
+#     ./hosts/acacia/scripts/provision/create-acacia.sh [vmid] [name]
 
 PROXMOX_HOST="${PROXMOX_HOST:-crocus}"
 SOURCE_TEMPLATE_VMID="${SOURCE_TEMPLATE_VMID:-131}"

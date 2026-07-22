@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
 export COPYFILE_DISABLE=1
@@ -8,7 +9,7 @@ CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 AGENTS_SRC="${ASTER_AGENTS_SRC:-~/code/agents}"
 REMOTE_RUNTIME_DIR="${ASTER_RUNTIME_DIR:-/srv/pi-worker/runtime/agents}"
 REMOTE_AUTH_DIR="${ASTER_AUTH_DIR:-/etc/pi-worker/pi-harness}"
-EXCLUDE_FILE="${ASTER_SYNC_EXCLUDE_FILE:-hosts/aster/pi-runtime-rsync.exclude}"
+EXCLUDE_FILE="${ASTER_SYNC_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-runtime-rsync.exclude}"
 DRY_RUN=0
 
 usage() {
