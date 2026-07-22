@@ -40,6 +40,8 @@ run python3 ./tests/inventory/test-lxc-host-creation-workflow.py
 run python3 ./tests/inventory/test-lxc-lifecycle-flags.py
 run ./tests/inventory/test-nixos-template-pair.sh
 run python3 ./tests/inventory/test-qemu-host-identity.py
+run python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix
+run python3 ./tests/inventory/test-fleet-certification-harness.py
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh

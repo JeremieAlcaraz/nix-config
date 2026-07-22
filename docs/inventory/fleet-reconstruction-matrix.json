@@ -1,0 +1,1106 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
+  "generated_from": "hosts/*/inventory.yaml",
+  "host_count": 41,
+  "mode_counts": {
+    "lxc-reconstruction": 22,
+    "negative-contract": 3,
+    "qemu-reconstruction": 7,
+    "read-only": 6,
+    "template-clone": 3
+  },
+  "recommended_first_pilot": "edelweiss",
+  "result_counts": {
+    "BLOCKED": 8,
+    "N/A": 3,
+    "PENDING": 30
+  },
+  "rows": [
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "edelweiss",
+      "hypervisor": "muscari",
+      "kind": "template",
+      "lifecycle": "template",
+      "mode": "template-clone",
+      "production_object_id": 101,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/edelweiss/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "seedling",
+      "hypervisor": "crocus",
+      "kind": "template",
+      "lifecycle": "template",
+      "mode": "template-clone",
+      "production_object_id": 106,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/seedling.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/seedling/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "verbena",
+      "hypervisor": "crocus",
+      "kind": "template",
+      "lifecycle": "template",
+      "mode": "template-clone",
+      "production_object_id": 104,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/verbena/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "production",
+      "evidence": [],
+      "host": "anemone",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 132,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/anemone/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimifit"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": null
+      },
+      "blocker": null,
+      "environment": "sandbox",
+      "evidence": [],
+      "host": "aster",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 112,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/aster.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/aster/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "ai-worker"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "azalea",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 128,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/azalea/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "content"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "bellflower",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 116,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/bellflower.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/bellflower/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "matrix-gmessages"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "calendula",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 110,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/calendula.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/calendula/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "reminderd"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": null
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "camellia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 114,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/camellia/secrets/camellia.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/camellia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "j12z-admin"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "carnation",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 119,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/carnation.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/carnation/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "matrix-instagram"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "clover",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 115,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/clover.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/clover/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "cliproxyapi"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "cosmos",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 127,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/oss/secrets/oss.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/cosmos/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "oss"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "dahlia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 123,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/imagia/secrets/imagia.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/dahlia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "imagia"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "freesia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 125,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/dashboard/secrets/dashboard.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/freesia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "dashboard"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "fuchsia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 117,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/fuchsia.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/fuchsia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "matrix-meta"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "gardenia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 126,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/twenty/secrets/twenty.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/gardenia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "twenty"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "native"
+      },
+      "blocker": null,
+      "environment": "lab",
+      "evidence": [],
+      "host": "hyacinth",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 113,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/hyacinth.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/hyacinth/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "hermes-gateway"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "#615",
+      "environment": "production",
+      "evidence": [],
+      "host": "larkspur",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 118,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/larkspur.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/larkspur/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "matrix-core"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "lily",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 129,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/documents/secrets/documents.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/lily/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "documents"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "lotus",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 120,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/garage/secrets/garage.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/lotus/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "garage"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "peony",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 124,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/brand/secrets/brand.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/peony/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "brand"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": "none"
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "production",
+      "evidence": [],
+      "host": "primrose",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 131,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "services/cal-worker/secrets/cal-worker.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/primrose/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "cal-worker"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "tulip",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 130,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/gitea-large-runner/secrets/gitea-large-runner.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/tulip/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "gitea-large-runner"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "violet",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 121,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/violet/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "memos"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "zinnia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 122,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/inspiration/secrets/inspiration.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/zinnia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "inspiration"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "development",
+      "evidence": [],
+      "host": "acacia",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 133,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/acacia/secrets/acacia.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/acacia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "dandelion",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 105,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/dandelion/secrets/dandelion.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/dandelion/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "gitea"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "hawthorn",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 107,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/hawthorn/secrets/hawthorn.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/hawthorn/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "public-gateway"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "magnolia",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 100,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/magnolia/secrets/magnolia.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/magnolia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "nix-cache"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "mimosa",
+      "hypervisor": "iris",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 103,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/mimosa/secrets/mimosa.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/mimosa/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "j12zdotcom"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "myosotis",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 108,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/myosotis/secrets/myosotis.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/myosotis/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "monitoring"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "sandbox",
+      "evidence": [],
+      "host": "snowdrop",
+      "hypervisor": "crocus",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 111,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/snowdrop/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "dotfiles-sandbox"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "crocus",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/crocus/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "daisy",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/daisy/secrets/daisy.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/daisy/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "iris",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/iris/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "personal",
+      "evidence": [],
+      "host": "marigold",
+      "hypervisor": null,
+      "kind": "physical",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/marigold/secrets/marigold.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/marigold/inventory.yaml",
+      "storage": "apfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "muscari",
+      "hypervisor": null,
+      "kind": "proxmox-node",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/muscari/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "external"
+      },
+      "blocker": null,
+      "environment": "personal",
+      "evidence": [],
+      "host": "orchid",
+      "hypervisor": null,
+      "kind": "external-device",
+      "lifecycle": "active",
+      "mode": "read-only",
+      "production_object_id": null,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "repo://hosts/orchid/secrets/orchid.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/orchid/inventory.yaml",
+      "storage": null,
+      "workloads": [
+        "android-automation"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "foxglove",
+      "hypervisor": "crocus",
+      "kind": "proxmox-lxc",
+      "lifecycle": "missing",
+      "mode": "negative-contract",
+      "production_object_id": 109,
+      "result": "N/A",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/foxglove/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "surrealdb-poc"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "external"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "poppy",
+      "hypervisor": null,
+      "kind": "physical",
+      "lifecycle": "retired",
+      "mode": "negative-contract",
+      "production_object_id": null,
+      "result": "N/A",
+      "secrets": {
+        "manifest": "repo://hosts/poppy/secrets/poppy.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/poppy/inventory.yaml",
+      "storage": null,
+      "workloads": []
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "external"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [],
+      "host": "whitelily",
+      "hypervisor": "muscari",
+      "kind": "proxmox-qemu",
+      "lifecycle": "retired",
+      "mode": "negative-contract",
+      "production_object_id": 102,
+      "result": "N/A",
+      "secrets": {
+        "manifest": "repo://hosts/whitelily/secrets/whitelily.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/whitelily/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": []
+    }
+  ],
+  "serial_only": true
+}

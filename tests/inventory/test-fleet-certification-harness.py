@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+PLANNER = ROOT / "scripts/inventory/plan-fleet-certification.py"
+CLEANUP = ROOT / "scripts/inventory/verify-test-cleanup.py"
+RUNNER = ROOT / "scripts/inventory/run-host-certification.sh"
+POLICY = json.loads((ROOT / "scripts/inventory/fleet-certification-policy.json").read_text())
+
+spec = importlib.util.spec_from_file_location("fleet_certification", PLANNER)
+assert spec and spec.loader
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+
+
+def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, capture_output=True, text=True, env=env)
+
+
+def main() -> None:
+    matrix = module.build_matrix(ROOT, POLICY)
+    assert matrix["host_count"] == 41
+    assert matrix["mode_counts"] == {
+        "template-clone": 3,
+        "lxc-reconstruction": 22,
+        "qemu-reconstruction": 7,
+        "read-only": 6,
+        "negative-contract": 3,
+    }
+    assert matrix["result_counts"] == {"PENDING": 30, "BLOCKED": 8, "N/A": 3}
+    assert matrix["recommended_first_pilot"] == "edelweiss"
+    by_host = {row["host"]: row for row in matrix["rows"]}
+    assert by_host["calendula"]["blocker"] == "#615"
+    assert by_host["anemone"]["blocker"] == "backup-required-unconfigured"
+    assert by_host["foxglove"]["result"] == "N/A"
+    assert by_host["marigold"]["mode"] == "read-only"
+
+    with tempfile.TemporaryDirectory() as temp:
+        temp_path = Path(temp)
+        env = os.environ.copy()
+        env["XDG_STATE_HOME"] = str(temp_path / "state")
+        original = os.environ.get("XDG_STATE_HOME")
+        os.environ["XDG_STATE_HOME"] = env["XDG_STATE_HOME"]
+        try:
+            plan = module.host_plan(matrix, "edelweiss", POLICY, "deadbeef")
+            assert plan["confirmation"].startswith("certify:edelweiss:")
+            assert not plan["blocked_by_open_ledger"]
+            state_dir = module.state_directory(POLICY)
+            state_dir.mkdir(parents=True)
+            (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
+            blocked = module.host_plan(matrix, "edelweiss", POLICY, "deadbeef")
+            assert blocked["blocked_by_open_ledger"]
+            (state_dir / "active-ledger.json").unlink()
+        finally:
+            if original is None:
+                os.environ.pop("XDG_STATE_HOME", None)
+            else:
+                os.environ["XDG_STATE_HOME"] = original
+
+        dry = run([str(RUNNER), "edelweiss", "dry-run"], env=env)
+        assert dry.returncode == 0, dry.stderr
+        assert "DRY RUN: no SSH" in dry.stdout
+        assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()
+
+        plan_json = temp_path / "plan.json"
+        planned = run([str(PLANNER), "--root", str(ROOT), "--host", "edelweiss", "--output", str(plan_json)], env=env)
+        assert planned.returncode == 0, planned.stderr
+        confirmation = json.loads(plan_json.read_text())["confirmation"]
+        refused = run([str(RUNNER), "edelweiss", "apply", confirmation], env=env)
+        assert refused.returncode == 1
+        assert "no reviewed executable adapter" in refused.stderr
+        assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()
+
+        state_dir = temp_path / "cleanup-state"
+        state_dir.mkdir()
+        ledger = state_dir / "active-ledger.json"
+        ledger.write_text(
+            json.dumps(
+                {
+                    "host": "edelweiss",
+                    "status": "RUNNING",
+                    "owned_resources": {
+                        "proxmox_objects": [{"id": "vm:9901", "name": "edelweiss-cert"}],
+                        "tailscale_devices": [{"id": "device-test-owned", "name": "edelweiss-1"}],
+                        "secret_files": ["/tmp/edelweiss-secret"],
+                    },
+                }
+            )
+        )
+        observed = temp_path / "observed.json"
+        observed.write_text(
+            json.dumps(
+                {
+                    "host": "edelweiss",
+                    "resources": {
+                        "proxmox_objects": [{"id": "vm:9901"}],
+                        "tailscale_devices": [
+                            {"id": "device-preexisting", "name": "edelweiss-1"},
+                            {"id": "device-test-owned", "name": "different-display-name"},
+                        ],
+                        "secret_files": [],
+                    },
+                }
+            )
+        )
+        dirty = run([str(CLEANUP), "--host", "edelweiss", "--ledger", str(ledger), "--observed-file", str(observed), "--state-dir", str(state_dir)])
+        assert dirty.returncode == 1
+        assert "device-test-owned" in dirty.stderr
+        assert "device-preexisting" not in dirty.stderr
+
+        observed.write_text(json.dumps({"host": "edelweiss", "resources": {"proxmox_objects": [], "tailscale_devices": [{"id": "device-preexisting", "name": "edelweiss-1"}], "secret_files": []}}))
+        clean = run([str(CLEANUP), "--host", "edelweiss", "--ledger", str(ledger), "--observed-file", str(observed), "--mark-clean", "--state-dir", str(state_dir)])
+        assert clean.returncode == 0, clean.stderr
+        assert not ledger.exists()
+        assert len(list((state_dir / "history").glob("*-edelweiss.json"))) == 1
+        second = run([str(CLEANUP), "--host", "edelweiss", "--state-dir", str(state_dir)])
+        assert second.returncode == 0
+        assert "no active" in second.stdout
+
+    source = RUNNER.read_text()
+    assert "There is intentionally no all-host or parallel mode." in source
+    assert "for HOST in" not in source
+    assert "CERTIFICATION_LEDGER" in source
+    assert POLICY["forbidden"]["nix_on_marigold"] is True
+    assert POLICY["forbidden"]["direct_poppy_tailscale"] is True
+    print("fleet certification harness tests passed")
+
+
+if __name__ == "__main__":
+    main()

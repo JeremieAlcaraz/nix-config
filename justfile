@@ -67,6 +67,24 @@ inventory-guardrails:
 inventory-guardrails-test:
 	./tests/inventory/test-inventory-guardrails.sh
 
+fleet-certification-plan host='':
+	if [ -n "{{host}}" ]; then python3 ./scripts/inventory/plan-fleet-certification.py --host {{host}}; else python3 ./scripts/inventory/plan-fleet-certification.py; fi
+
+fleet-certification-matrix-generate:
+	python3 ./scripts/inventory/plan-fleet-certification.py --write-matrix
+
+fleet-certification-matrix-check:
+	python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix
+
+fleet-certification-run host mode='dry-run' confirmation='':
+	./scripts/inventory/run-host-certification.sh {{host}} {{mode}} {{confirmation}}
+
+fleet-certification-cleanup-check host observed_file='':
+	python3 ./scripts/inventory/verify-test-cleanup.py --host {{host}} $([ -n "{{observed_file}}" ] && printf '%s' '--observed-file {{observed_file}}')
+
+fleet-certification-test:
+	python3 ./tests/inventory/test-fleet-certification-harness.py
+
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 

@@ -1,0 +1,52 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
+  "serial_only": true,
+  "test_name_suffix": "-cert",
+  "state_directory": "infra/fleet-certification",
+  "matrix_path": "docs/inventory/fleet-reconstruction-matrix.json",
+  "blocked_restore_hosts": {
+    "bellflower": "#615",
+    "calendula": "#615",
+    "carnation": "#615",
+    "clover": "#615",
+    "fuchsia": "#615",
+    "larkspur": "#615"
+  },
+  "order": [
+    "template-clone",
+    "lxc-reconstruction",
+    "qemu-reconstruction",
+    "read-only",
+    "negative-contract"
+  ],
+  "kind_modes": {
+    "template": "template-clone",
+    "proxmox-lxc": "lxc-reconstruction",
+    "proxmox-qemu": "qemu-reconstruction",
+    "proxmox-node": "read-only",
+    "physical": "read-only",
+    "external-device": "read-only"
+  },
+  "cleanup_categories": [
+    "proxmox_objects",
+    "volumes",
+    "snapshots",
+    "tailscale_devices",
+    "tailscale_auth_keys",
+    "tailscale_routes",
+    "restore_paths",
+    "databases",
+    "buckets",
+    "temporary_users",
+    "secret_files",
+    "local_artifacts"
+  ],
+  "forbidden": {
+    "parallel": true,
+    "all_apply": true,
+    "production_restore": true,
+    "nix_on_marigold": true,
+    "direct_poppy_tailscale": true,
+    "notion_page_creation": true
+  }
+}
