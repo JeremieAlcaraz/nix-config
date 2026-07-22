@@ -13,6 +13,7 @@ RESTIC_PASSWORD_FILE="${RESTIC_PASSWORD_FILE:?RESTIC_PASSWORD_FILE is required}"
 RCLONE_CONFIG="${RCLONE_CONFIG:?RCLONE_CONFIG is required}"
 RESTORE_ROOT="${RESTORE_ROOT:-/var/tmp/gitea-restic-smoke}"
 SMOKE_DATABASE="${SMOKE_DATABASE:-}"
+database_dump_copy=""
 
 export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
 
@@ -22,6 +23,7 @@ cleanup() {
   if [[ -n "$SMOKE_DATABASE" ]]; then
     runuser -u postgres -- "$DROPDB_BIN" --if-exists "$SMOKE_DATABASE" >/dev/null 2>&1 || true
   fi
+  [[ -z "$database_dump_copy" ]] || rm -f "$database_dump_copy"
   rm -rf "$RESTORE_ROOT"
   exit "$rc"
 }
@@ -53,9 +55,11 @@ manifest_file="$(find "$RESTORE_ROOT" -type f -name manifest.txt -print -quit)"
 find "$state_dir/repositories" -type d -name '*.git' -print -quit | grep -q .
 
 if [[ -n "$SMOKE_DATABASE" ]]; then
+  database_dump_copy="$(mktemp /var/tmp/gitea-restic-dump.XXXXXX)"
+  install -o postgres -g postgres -m 0400 "$dump_file" "$database_dump_copy"
   runuser -u postgres -- "$DROPDB_BIN" --if-exists "$SMOKE_DATABASE" >/dev/null 2>&1 || true
   runuser -u postgres -- "$CREATEDB_BIN" "$SMOKE_DATABASE"
-  runuser -u postgres -- "$PG_RESTORE_BIN" --no-owner --no-privileges --dbname="$SMOKE_DATABASE" "$dump_file"
+  runuser -u postgres -- "$PG_RESTORE_BIN" --exit-on-error --no-owner --no-privileges --dbname="$SMOKE_DATABASE" "$database_dump_copy"
   table_count="$(runuser -u postgres -- "$PSQL_BIN" -d "$SMOKE_DATABASE" -Atqc "select count(*) from pg_catalog.pg_tables where schemaname = 'public';")"
   [[ "$table_count" -gt 0 ]]
   echo "database_restore_tables=$table_count"
