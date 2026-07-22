@@ -47,12 +47,12 @@ let
     '';
   };
 
-  commonEnvironment = [
-    "RESTIC_REPOSITORY=${cfg.repository}"
-    "RESTIC_PASSWORD_FILE=${config.sops.secrets."gitea_restic/password".path}"
-    "RCLONE_CONFIG=/run/gitea-restic/rclone.conf"
-    "RESTIC_CACHE_DIR=/var/cache/gitea-restic"
-  ];
+  commonEnvironment = {
+    RESTIC_REPOSITORY = cfg.repository;
+    RESTIC_PASSWORD_FILE = config.sops.secrets."gitea_restic/password".path;
+    RCLONE_CONFIG = "/run/gitea-restic/rclone.conf";
+    RESTIC_CACHE_DIR = "/var/cache/gitea-restic";
+  };
 in
 {
   options.services.gitea-restic-backup = {
