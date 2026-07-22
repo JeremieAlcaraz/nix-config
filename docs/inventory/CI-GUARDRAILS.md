@@ -29,7 +29,7 @@ The guardrail runner validates:
 11. retired path and nested Daisy declaration rejection;
 12. deliberate mutation fixtures for stale indexes and obsolete paths.
 
-The workflow pins Mike Farah `yq` v4.48.2 and uv v0.9.7, and installs only `jq`, `ripgrep`, `curl` and CA certificates in addition to the runner's Python and shell environment.
+The workflow pins Mike Farah `yq` v4.48.2, `just` v1.40.0 and uv v0.9.7, and installs only `jq`, `ripgrep`, `curl` and CA certificates in addition to the runner's Python and shell environment. It does not rely on tools inherited from a particular runner image.
 
 ## Offline versus live checks
 
