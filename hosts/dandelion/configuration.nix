@@ -17,7 +17,8 @@ in
   imports = [
     ./hardware-configuration.nix
     ./services/gitea/gitea-runner.nix
-    ./services/gitea/gitea-backup.nix  # Module de backup automatisé Gitea
+    ./services/gitea/gitea-backup.nix  # Ancien pipeline conservé pendant le canary Restic
+    ./services/gitea/gitea-restic-backup.nix
     (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/dandelion/secrets/dandelion.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
@@ -238,9 +239,15 @@ in
   ########################################
   services.gitea-backup = {
     enable = true;
-    schedule = "*-*-* 02:00:00";  # Tous les jours à 2h du matin
-    retentionLocal = 7;  # Garder 7 backups locaux
-    retentionGdrive = 7;  # Garder 7 jours sur Google Drive (politique backup par défaut)
+    schedule = "*-*-* 02:00:00";  # Pipeline historique conservé pendant le canary Restic
+    retentionLocal = 7;
+    retentionGdrive = 7;
+  };
+
+  services.gitea-restic-backup = {
+    enable = true;
+    schedule = "*-*-* 05:00:00";
+    repository = "rclone:gdrive:gitea-restic";
   };
 
   # Service systemd pour créer l'utilisateur admin Gitea avec mot de passe depuis sops

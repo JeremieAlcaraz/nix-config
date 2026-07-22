@@ -1,6 +1,6 @@
 # Stratégie finale backup, alerting et restore
 
-Dernière mise à jour : 2026-07-19.
+Dernière mise à jour : 2026-07-22.
 
 Validation runtime la plus récente : [`RESTORE-VALIDATION-2026-07-19.md`](./RESTORE-VALIDATION-2026-07-19.md). Elle couvre l'intégrité des composants ; les validations applicatives de bout en bout restent suivies dans #473 et #576–#580. Les anciennes lignes Poppy ci-dessous restent historiques et seront consolidées dans #474.
 
@@ -18,7 +18,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 
 | Host | Donnée critique | Backup | Restore recommandé | Validation non destructive |
 |---|---|---|---|---|
-| `dandelion` | Gitea PostgreSQL + `/var/lib/gitea` + config + clés SSH | `gitea-backup.timer` vers `gdrive:gitea` | `scripts/restore-gitea.sh` ou script inclus dans l'archive | timer actif, derniers logs OK, intégrité SHA256 d'une archive |
+| `dandelion` | Gitea PostgreSQL + `/var/lib/gitea` + manifeste | `gitea-restic-backup.timer` vers `rclone:gdrive:gitea-restic`; archive historique conservée pendant canary | `gitea-restic-restore-smoke` puis restauration contrôlée PostgreSQL/fichiers selon `GITEA-BACKUP-RESTORE.md` | snapshots lisibles, `restic check`, `pg_restore --list`, restore isolé |
 | `whitelily` (retirée) | archive n8n DB + données | archive finale Google Drive + manifest SOPS conservé | restauration isolée uniquement | checksum, extraction et import DB validés le 2026-07-21 |
 | `daisy/lotus` | Garage S3 | `garage-restic-backup.timer` | `just daisy-garage-restore apply` avant de restaurer les consommateurs S3 | snapshots Restic lisibles; `just daisy-garage-check` OK |
 | `poppy` | Garage S3 | `garage-restic-backup.timer` | ancienne référence pré-migration | snapshots Restic lisibles |
@@ -36,15 +36,17 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 ### Gitea / dandelion
 
 ```bash
-ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
-ssh dandelion 'systemctl list-timers gitea-backup.timer --all --no-pager'
-ssh dandelion 'sudo journalctl -u gitea-backup.service -n 80 --no-pager'
-ssh dandelion 'sudo ls -lh /var/backups/gitea | tail -20'
+ssh dandelion 'systemctl status gitea-restic-backup.timer --no-pager'
+ssh dandelion 'systemctl list-timers "gitea-restic-*" --all --no-pager'
+ssh dandelion 'sudo journalctl -u gitea-restic-backup.service -n 100 --no-pager'
+ssh dandelion 'sudo systemctl start gitea-restic-check.service'
+ssh dandelion 'sudo gitea-restic-restore-smoke'
 ```
 
-Vérifier l'intégrité d'une archive locale si présente :
+Pendant le canary, contrôler aussi le pipeline historique sans supprimer ses archives :
 
 ```bash
+ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
 ssh dandelion 'cd /var/backups/gitea && sudo sha256sum -c <archive>.tar.gz.sha256'
 ```
 

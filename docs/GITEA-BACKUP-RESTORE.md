@@ -2,9 +2,43 @@
 
 Ce guide explique comment fonctionne le système de backup automatisé de Gitea et comment restaurer un backup en cas de besoin.
 
+## Pipeline Restic portable — canary
+
+Le pipeline cible est désormais `gitea-restic-backup.service`, déclaré dans `hosts/dandelion/services/gitea/gitea-restic-backup.nix`. Le pipeline historique `gitea-backup.service` reste actif à 02:00 pendant au moins trois exécutions Restic automatiques et jusqu'à validation explicite de sa suppression.
+
+Configuration du canary :
+
+- timer quotidien Restic : 05:00 + jitter ;
+- repository : `rclone:gdrive:gitea-restic` ;
+- snapshot cohérent unique : dump PostgreSQL custom + `/var/lib/gitea` + manifeste ;
+- rétention : 7 daily, 4 weekly, 6 monthly ;
+- prune : dimanche 06:30, hors downtime Gitea ;
+- check échantillonné : samedi 07:00 ;
+- mot de passe Restic et OAuth : SOPS, jamais dans les logs ou le dépôt en clair.
+
+Le script effectue le préflight Drive et ouvre/initialise le repository avant d'arrêter Gitea. Lors du premier run, il précharge les blocs de `/var/lib/gitea` pendant que Gitea reste en ligne, puis crée le snapshot cohérent pendant l'arrêt court. Un trap redémarre Gitea en cas de succès, d'échec ou d'interruption.
+
+Commandes d'exploitation :
+
+```bash
+sudo systemctl start gitea-restic-backup.service
+sudo journalctl -u gitea-restic-backup.service -f
+sudo systemctl list-timers 'gitea-restic-*' --all
+sudo systemctl start gitea-restic-check.service
+sudo gitea-restic-restore-smoke
+```
+
+Pour valider également PostgreSQL dans une base temporaire explicitement nommée :
+
+```bash
+sudo SMOKE_DATABASE=gitea_restore_smoke_622 gitea-restic-restore-smoke
+```
+
+Le smoke script supprime toujours le répertoire restauré et la base temporaire à la fin. Il refuse les noms de bases système et la base `gitea` de production.
+
 ---
 
-## 📦 Section 1 : Backup Gitea
+## 📦 Section 1 : Backup Gitea historique
 
 ### Vue d'ensemble
 

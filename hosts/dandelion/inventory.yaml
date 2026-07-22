@@ -70,8 +70,8 @@
     "backup": {
       "required": true,
       "configured": true,
-      "strategy": "native",
-      "configuration": "services/gitea/gitea-backup.nix",
+      "strategy": "restic",
+      "configuration": "services/gitea/gitea-restic-backup.nix",
       "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
     },
     "secrets": {

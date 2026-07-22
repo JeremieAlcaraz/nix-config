@@ -21,7 +21,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
 | `marigold` | Essentials (`~/c`, `~/tries`, branding) | `restic` via launchd | quotidien `14:00` | `rclone:gdrive_backup:marigold-essentials` | 7 daily / 4 weekly / 12 monthly | 7/4/12 | OK, snapshot validé `a560e04e` | source de vérité dans `hosts/marigold/backups/marigold-essentials/` |
-| `dandelion` | Gitea | archive `.tar.gz` + hash, upload `rclone` | quotidien `02:00` | `gdrive:gitea` | local 7 backups, Drive 7 jours | Drive 7 jours | OK, dernier run 2026-05-23 | déployer puis laisser le prochain run supprimer >7 jours |
+| `dandelion` | Gitea | `pg_dump` + snapshot `restic` cohérent ; archive historique en canary parallèle | Restic `05:00` + jitter, historique `02:00` | `rclone:gdrive:gitea-restic` | 7 daily / 4 weekly / 6 monthly | 7/4/6 | canary issue #622, OAuth dédié validé sous #616 | garder l'ancien pipeline pendant trois runs Restic et un restore validé |
 | `daisy/lotus` | Garage S3 | `restic` | quotidien `01:20 UTC` + jitter | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, restored from poppy; includes `tts-models` bucket | source canonique actuelle |
 | `poppy` | Garage S3 | `restic` | quotidien `01:20` | `rclone:gdrive_capsule:garage` | 7 daily | 7 daily | OK, 7 snapshots | ancienne référence pré-migration |
 | `poppy` | Twenty | `restic` | quotidien `01:40` | `rclone:gdrive_capsule:twenty` | 7 daily | 7 daily | OK, 7 snapshots après correction stale locks | surveiller le prochain run automatique |
@@ -42,40 +42,39 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 
 Sources déclaratives :
 
-- `hosts/dandelion/services/gitea/gitea-backup.nix`
+- `hosts/dandelion/services/gitea/gitea-restic-backup.nix`
+- `hosts/dandelion/services/gitea/scripts/gitea-restic-backup.sh`
+- `hosts/dandelion/services/gitea/scripts/gitea-restic-restore-smoke.sh`
+- `hosts/dandelion/services/gitea/gitea-backup.nix` — historique conservé pendant le canary
 - `hosts/dandelion/configuration.nix`
 - `docs/GITEA-BACKUP-RESTORE.md`
 
-Configuration actuelle :
+Configuration Restic :
 
-- Service : `gitea-backup.service`
-- Timer : `gitea-backup.timer`
-- Planning : `*-*-* 02:00:00` avec `RandomizedDelaySec=5min`
-- Répertoire local : `/var/backups/gitea`
-- Log : `/var/log/gitea-backup.log`
-- Destination Drive : `gdrive:gitea`
-- Rétention locale : `retentionLocal = 7`
-- Rétention Drive : `retentionGdrive = 7`
+- Service : `gitea-restic-backup.service`
+- Timer : `gitea-restic-backup.timer`
+- Planning : `*-*-* 05:00:00` avec `RandomizedDelaySec=10min`
+- Repository : `rclone:gdrive:gitea-restic`
+- Snapshot : `/var/lib/gitea` + dump PostgreSQL custom + manifeste
+- Rétention : 7 daily / 4 weekly / 6 monthly
+- Prune : dimanche 06:30, dans une unité séparée
+- Check : samedi 07:00 avec lecture échantillonnée de 5%
+- Secret : `gitea_restic/password` dans le manifeste SOPS Dandelion
 
-Mesures audit initial :
+Canary :
 
-- `gitea-backup.timer` actif et enabled.
-- Derniers runs journalctl observés OK les 2026-05-21, 2026-05-22 et 2026-05-23.
-- Taille Drive observée : **62.808 GiB**, **182 objets**.
-- Taille d'une archive récente : environ **2.0 à 2.1 GiB**.
-- `/var/backups/gitea` local : **4K** après nettoyage local.
-- Disque root `dandelion` : **80%** utilisé, 6.0G libres.
+- `gitea-backup.timer` historique reste actif à 02:00.
+- Le premier run Restic précharge les blocs Gitea sans downtime, puis produit un snapshot cohérent pendant l'arrêt borné.
+- Aucun ancien backup ou archive locale ne doit être supprimé avant trois runs automatiques Restic, `restic check` et un restore validé.
+- PBS reste hors scope : aucun storage PBS n'est configuré dans le cluster.
 
-Risque :
+Mesures 2026-07-22 :
 
-- Le disque root de `dandelion` est déjà au seuil d'alerte 80%, mais les backups locaux ne semblent pas être la cause principale.
-- Les anciennes archives Drive restent présentes jusqu'au prochain run déployé du backup, qui exécutera le prune `rclone delete --min-age 7d`.
-
-Action recommandée :
-
-1. Déployer la configuration sur `dandelion`.
-2. Vérifier après le prochain run que les objets Drive de plus de 7 jours sont supprimés.
-3. En amélioration future, envisager une migration vers `restic` pour conserver plus d'historique avec déduplication.
+- état Gitea : environ 10.36 GB ; PostgreSQL : environ 977 MB ;
+- archives locales historiques : environ 32 GB ;
+- dump PostgreSQL custom : 473 MB en 111 secondes ;
+- dernière archive historique : environ 10.7 GB ;
+- OAuth Drive dédié et archive du 22 juillet validés sous #616.
 
 ### `poppy` — historique Restic apps et PBS retiré
 

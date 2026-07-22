@@ -15,6 +15,26 @@ The host check queries Proxmox only. Application checks and backup inspection mu
 
 Follow the repository deployment rule: build the Dandelion closure on Magnolia so it is available through the binary cache, then run `nixos-rebuild switch --flake .#dandelion` on Dandelion. Do not deploy another host directly from Marigold.
 
+## Restic backup canary
+
+The portable backup is declared by `services/gitea/gitea-restic-backup.nix` and writes coherent snapshots to `rclone:gdrive:gitea-restic`. The historical 02:00 archive timer remains enabled during the canary; do not remove archives or disable it before three automatic Restic runs and a validated restore.
+
+Read-only status:
+
+```bash
+ssh dandelion 'systemctl list-timers "gitea-restic-*" --all --no-pager'
+ssh dandelion 'sudo journalctl -u gitea-restic-backup.service -n 100 --no-pager'
+```
+
+Explicit backup and smoke restore:
+
+```bash
+ssh dandelion 'sudo systemctl start gitea-restic-backup.service'
+ssh dandelion 'sudo gitea-restic-restore-smoke'
+```
+
+The backup preflights Google Drive before stopping Gitea and always attempts to restart the service through its exit trap. Prune and repository checks run in separate units outside Gitea downtime.
+
 ## Recovery
 
-Recreate the VM only with explicit approval, deploy the NixOS closure, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access.
+Recreate the VM/CT only with explicit approval, deploy the NixOS closure, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access.
