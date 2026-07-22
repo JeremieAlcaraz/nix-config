@@ -26,15 +26,12 @@ jq -e '
   and .spec.secrets.provider == "runtime-env"
 ' <<<"$jq_inventory" >/dev/null
 
-grep -Fq 'networking.hostName = "dandelion-stage"' "$CONFIG"
-grep -Fq 'actions.ENABLED = false' "$CONFIG"
+grep -Fq 'networking.hostName = hostName' "$CONFIG"
+grep -Fq 'actions.ENABLED = cutover' "$CONFIG"
 grep -Fq 'mailer.ENABLED = false' "$CONFIG"
-grep -Fq 'cron.ENABLED = false' "$CONFIG"
-grep -Fq 'mirror.ENABLED = false' "$CONFIG"
-if grep -Eq 'tailscale[[:space:]]+serve|tailscale-serve-gitea' "$CONFIG"; then
-  echo "staging config must not publish svc:gitea" >&2
-  exit 1
-fi
+grep -Fq 'cron.ENABLED = cutover' "$CONFIG"
+grep -Fq 'mirror.ENABLED = cutover' "$CONFIG"
+grep -Fq 'systemd.services = lib.optionalAttrs cutover' "$CONFIG"
 if grep -Eq 'docker|podman' "$CONFIG"; then
   echo "staging config must not include a nested container runtime" >&2
   exit 1

@@ -141,7 +141,16 @@
         # Dandelion staging - temporary NixOS LXC used for restore validation
         dandelion-stage = nixpkgs.lib.nixosSystem {
           inherit system;
-          specialArgs = { inherit nixpkgs-unstable; };
+          specialArgs = { inherit nixpkgs-unstable; cutover = false; };
+          modules = [
+            ./hosts/dandelion-stage/configuration.nix
+          ];
+        };
+
+        # Temporary canonical closure used only after VM 105 is offline
+        dandelion-lxc-cutover = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit nixpkgs-unstable; cutover = true; };
           modules = [
             ./hosts/dandelion-stage/configuration.nix
           ];

@@ -1,7 +1,9 @@
-{ config, lib, modulesPath, pkgs, nixpkgs-unstable, ... }:
+{ config, lib, modulesPath, pkgs, nixpkgs-unstable, cutover ? false, ... }:
 
 let
   unstablePkgs = import nixpkgs-unstable { system = "x86_64-linux"; };
+  hostName = if cutover then "dandelion" else "dandelion-stage";
+  giteaDomain = "${hostName}host.tailnet.example";
 in
 {
   imports = [
@@ -18,7 +20,7 @@ in
     manageNetwork = false;
   };
 
-  networking.hostName = "dandelion-stage";
+  networking.hostName = hostName;
   networking.useDHCP = false;
   networking.interfaces.eth0.useDHCP = true;
   systemd.network.wait-online.enable = false;
@@ -94,20 +96,20 @@ in
     };
     settings = {
       server = {
-        DOMAIN = "host.tailnet.example";
+        DOMAIN = giteaDomain;
         HTTP_ADDR = "0.0.0.0";
         HTTP_PORT = 3000;
-        ROOT_URL = "http://host.tailnet.example:3000/";
+        ROOT_URL = if cutover then "https://${giteaDomain}/" else "http://${giteaDomain}:3000/";
         START_SSH_SERVER = true;
-        SSH_DOMAIN = "host.tailnet.example";
-        SSH_PORT = 2222;
+        SSH_DOMAIN = giteaDomain;
+        SSH_PORT = if cutover then 22 else 2222;
         SSH_LISTEN_PORT = 2222;
       };
       service.DISABLE_REGISTRATION = true;
-      actions.ENABLED = false;
+      actions.ENABLED = cutover;
       mailer.ENABLED = false;
-      cron.ENABLED = false;
-      mirror.ENABLED = false;
+      cron.ENABLED = cutover;
+      mirror.ENABLED = cutover;
       webhook.ALLOWED_HOST_LIST = "loopback";
       metrics.ENABLED = true;
       session.PROVIDER = "db";
@@ -128,13 +130,41 @@ in
     "f /var/lib/dandelion-stage/NO_PRODUCTION_IDENTITY 0600 root root -"
   ];
 
-  environment.etc."dandelion-stage/SAFETY".text = ''
+  environment.etc."dandelion-stage/SAFETY".text = if cutover then ''
+    identity=dandelion
+    cutover_mode=true
+    source_vm_must_be_offline=true
+    actions_enabled=true
+    outbound_mail_enabled=false
+  '' else ''
     staging_identity=dandelion-stage
     canonical_identity_forbidden=dandelion
     service_vip_forbidden=svc:gitea
     actions_enabled=false
     outbound_mail_enabled=false
   '';
+
+  systemd.services = lib.optionalAttrs cutover {
+    tailscale-serve-gitea = {
+      description = "Expose Gitea through the canonical Tailscale service";
+      after = [ "tailscaled.service" "gitea.service" ];
+      wants = [ "tailscaled.service" "gitea.service" ];
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        set -euo pipefail
+        for i in {1..60}; do
+          ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:3000/api/v1/version >/dev/null 2>&1 && break
+          sleep 2
+        done
+        ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:3000
+        ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --tcp=22 tcp://127.0.0.1:2222
+      '';
+    };
+  };
 
   environment.systemPackages = with pkgs; [
     curl
@@ -150,12 +180,12 @@ in
 
   assertions = [
     {
-      assertion = config.networking.hostName == "dandelion-stage";
-      message = "The staging LXC must not use the canonical dandelion hostname";
+      assertion = config.networking.hostName == hostName;
+      message = "The LXC hostname must match its selected staging/cutover mode";
     }
     {
-      assertion = config.services.gitea.settings.actions.ENABLED == false;
-      message = "Gitea Actions must remain disabled on staging";
+      assertion = config.services.gitea.settings.actions.ENABLED == cutover;
+      message = "Gitea Actions must be disabled on staging and enabled only in cutover mode";
     }
   ];
 }
