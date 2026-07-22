@@ -138,6 +138,15 @@
           ];
         };
 
+        # Dandelion staging - temporary NixOS LXC used for restore validation
+        dandelion-stage = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit nixpkgs-unstable; };
+          modules = [
+            ./hosts/dandelion-stage/configuration.nix
+          ];
+        };
+
         # Myosotis - Observabilité (Grafana, Loki, VictoriaMetrics)
         myosotis = nixpkgs.lib.nixosSystem {
           inherit system;

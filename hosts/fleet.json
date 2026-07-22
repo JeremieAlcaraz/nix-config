@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 41,
+  "host_count": 42,
   "hosts": [
     {
       "ctid": null,
@@ -547,6 +547,50 @@
           "name": "gitea",
           "ports": {
             "http": 3000
+          },
+          "runtime": "nixos-service",
+          "source": "services/gitea"
+        }
+      ]
+    },
+    {
+      "ctid": 134,
+      "description": "Temporary NixOS LXC for Gitea restore validation before the identity-preserving cutover",
+      "environment": "production",
+      "hostname": "dandelion-stage",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "dandelion-stage",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "nixos-flake",
+        "distribution": "nixos",
+        "family": "linux",
+        "release": "24.11"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 64,
+        "memory_mb": 3072,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "dandelion-stage",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/gitea",
+            "/var/lib/postgresql"
+          ],
+          "name": "gitea",
+          "ports": {
+            "http": 3000,
+            "ssh": 2222
           },
           "runtime": "nixos-service",
           "source": "services/gitea"
@@ -1556,5 +1600,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 29
+  "workload_count": 30
 }

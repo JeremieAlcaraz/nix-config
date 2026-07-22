@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **41**
-- Workloads : **29**
+- Hosts : **42**
+- Workloads : **30**
 
 ## Machines
 
@@ -24,6 +24,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [dahlia](dahlia/) | proxmox-lxc | active | production | daisy/123 | debian 12 | imagia |
 | [daisy](daisy/) | proxmox-node | active | production | proxmox | proxmox-ve 9 | — |
 | [dandelion](dandelion/) | proxmox-qemu | active | production | muscari/105 | nixos 24.11 | gitea |
+| [dandelion-stage](dandelion-stage/) | proxmox-lxc | active | production | daisy/134 | nixos 24.11 | gitea |
 | [edelweiss](edelweiss/) | template | template | none | muscari/101 | nixos 24.11 | — |
 | [foxglove](foxglove/) | proxmox-lxc | retired | none | crocus/109 | debian 13 | — |
 | [freesia](freesia/) | proxmox-lxc | active | production | daisy/125 | debian 12 | dashboard |
