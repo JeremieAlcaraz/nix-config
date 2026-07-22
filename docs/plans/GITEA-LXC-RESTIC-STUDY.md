@@ -8,18 +8,19 @@ Date: 2026-07-22
 
 ### Recommendation
 
-Do **not** migrate the production forge directly from the current VM to an LXC yet.
+Adopt an LXC as the approved long-term target, while keeping the cutover gated by backup and runner prerequisites.
 
 Proceed in this order:
 
 1. keep PostgreSQL;
-2. replace full daily archives with a portable Restic application backup on the current VM;
+2. replace full daily archives with a portable Restic application backup on the current VM as a transitional safety layer;
 3. design and deploy a replacement for the standard `ubuntu-latest` Actions runner;
-4. remove the local runner, Podman storage and old local archive retention after restore validation;
-5. observe the optimized VM for at least 30 days;
-6. reconsider the LXC cutover only after the Restic restore and runner separation are proven.
+4. validate a complete Restic restore independently;
+5. provision and validate the identity-preserving Dandelion LXC;
+6. cut over only after the backup, runner and rollback gates pass;
+7. retain the former VM powered off for the approved rollback window, then retire it explicitly.
 
-The long-term LXC architecture remains technically sound, but the current VM's apparent weight is mostly caused by the colocated Actions runner and non-deduplicated archives, not by Gitea, PostgreSQL or QEMU itself. Moving Gitea before solving those two causes would take migration risk without capturing most of the benefit.
+The current VM's disk weight is mostly caused by the colocated Actions runner and non-deduplicated archives, but the VM still carries a dedicated guest kernel, QEMU process and nearly fixed 4 GiB memory envelope on the Proxmox host. The LXC target is therefore justified by the user's explicit efficiency preference: it shares the host kernel, applies a cgroup memory limit and avoids keeping a full VM allocated for a forge whose steady-state services use far less memory. Restic and runner separation remain prerequisites because they make the cutover safe and keep containers out of the future forge CT.
 
 ### Decision matrix
 
@@ -30,8 +31,8 @@ The long-term LXC architecture remains technically sound, but the current VM's a
 | Replace daily tar archives with Restic | **GO** | Removes full-copy growth, adds deduplication, checks and portable restore semantics. |
 | Separate the standard Actions runner | **GO, prerequisite** | Runner storage is larger than Gitea and PostgreSQL combined; Tulip currently covers only `large-runner`, not `ubuntu-latest`. |
 | Configure PBS now | **NO-GO in this epic** | No PBS storage or backup job exists; Poppy and `pbs-poppy` were deliberately retired without replacement. Creating a new PBS is a separate infrastructure decision. |
-| Immediate VM-to-LXC cutover | **NO-GO for now** | The runner and backup design are unresolved; the VM is healthy and mostly idle outside bursts. |
-| Re-evaluate LXC after optimization | **GO, conditional** | Restic makes the later migration portable and runner separation removes the main LXC blocker. |
+| Identity-preserving VM-to-LXC migration | **GO after gates** | The LXC is the selected target, but the runner and portable restore must be solved before cutover. |
+| Keep the VM as the final architecture | **NO-GO** | It would retain QEMU/guest-kernel overhead and a 4 GiB VM envelope contrary to the desired lightweight host model. |
 
 ## Scope and safety
 
@@ -237,8 +238,8 @@ For this epic:
 | Option | Benefits | Costs/risks | Recommendation |
 |---|---|---|---|
 | Keep current VM and current backup | No change | 30+ GB archives, runner blast radius, long backup | Reject |
-| Keep VM, add Restic, separate runner | Captures almost all storage and reliability benefit with no identity migration | VM overhead remains; disk cannot be trivially shrunk | **Do first** |
-| LXC + PostgreSQL + separated runner | Lower virtualization overhead, smaller reproducible host, efficient Proxmox snapshots | Identity cutover, restore risk, NixOS LXC validation, separate runner still required | Re-evaluate after 30 days |
+| Keep VM, add Restic, separate runner | Creates the portable backup and removes the migration blockers | VM overhead remains | **Transitional only** |
+| LXC + PostgreSQL + separated runner | Shares the host kernel, enforces a smaller memory limit, removes QEMU overhead and produces a focused forge host | Identity cutover, restore risk, NixOS LXC validation, separate runner still required | **Selected target after gates** |
 | LXC + SQLite | Fewer services | Risky conversion, weaker scaling path, little saving | Reject |
 
 ## Conditional LXC target
@@ -250,7 +251,7 @@ If the optimized VM still justifies migration, use:
 | Final canonical identity | `dandelion` |
 | Guest type | unprivileged LXC |
 | CPU | 2 cores |
-| RAM | 4 GB initially; consider 3 GB after observation |
+| RAM | 3 GB, with 1 GB swap and an explicit review if restore tests need temporary headroom |
 | Swap | 1 GB |
 | Root disk | 64 GB on `local-zfs` |
 | Runtime | native Gitea + native PostgreSQL |
@@ -259,7 +260,7 @@ If the optimized VM still justifies migration, use:
 | Backup | Restic application snapshot |
 | Tailscale | final identity `dandelion`, temporary non-conflicting identity during validation |
 
-Start with 4 GB rather than forcing a 3 GB limit during migration. Gitea/PostgreSQL normal use is much lower, but current historical bursts and restore operations justify headroom. LXC memory can be reduced after measured production behavior without changing the data architecture.
+Start with a 3 GB LXC memory limit. Gitea and PostgreSQL steady state is well below this, while the 1 GB swap allowance and removal of the local runner provide protection against short peaks. Restore tests must prove that the limit is sufficient; temporary migration headroom can be granted explicitly without making 4 GB the permanent target.
 
 ## Identity-preserving cutover contract
 
@@ -328,7 +329,7 @@ The final `hosts/dandelion/inventory.yaml` should be updated in place from `prox
 
 ## Follow-up issue impact
 
-- #619 remains on hold; the immediate LXC cutover is not approved yet.
+- #619 remains on hold only until Restic restore and standard-runner gates are ready; the LXC is now the approved target.
 - #620 remains useful for the identity-preserving cutover design.
 - #622 should cover portable Restic only; PBS must be removed or explicitly deferred.
 - #623 remains the mandatory real restore validation.
