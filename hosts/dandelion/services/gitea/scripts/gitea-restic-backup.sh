@@ -98,7 +98,8 @@ fi
 "$RESTIC_BIN" snapshots --json >/dev/null
 
 coherent_count="$($RESTIC_BIN snapshots --tag gitea-coherent --json | "$JQ_BIN" 'length')"
-if [[ "$coherent_count" -eq 0 ]]; then
+seed_count="$($RESTIC_BIN snapshots --tag gitea-seed --json | "$JQ_BIN" 'length')"
+if [[ "$coherent_count" -eq 0 && "$seed_count" -eq 0 ]]; then
   log "seeding the initial Restic repository while Gitea remains online"
   "$RESTIC_BIN" backup "$GITEA_STATE_DIR" \
     --host "$BACKUP_HOST" \
@@ -123,15 +124,14 @@ if [[ "$POSTGRES_USER" == "postgres" && "$(id -u)" -eq 0 ]]; then
   runuser -u postgres -- "$PG_DUMP_BIN" \
     --format=custom \
     --compress=6 \
-    --file="$RUN_DIR/database/gitea.dump" \
-    "$POSTGRES_DATABASE"
+    "$POSTGRES_DATABASE" >"$RUN_DIR/database/gitea.dump"
 else
   "$PG_DUMP_BIN" \
     --format=custom \
     --compress=6 \
-    --file="$RUN_DIR/database/gitea.dump" \
-    "$POSTGRES_DATABASE"
+    "$POSTGRES_DATABASE" >"$RUN_DIR/database/gitea.dump"
 fi
+[[ -s "$RUN_DIR/database/gitea.dump" ]] || { log "PostgreSQL dump is empty"; exit 1; }
 
 cat >"$RUN_DIR/manifest.txt" <<EOF
 backup_run=$RUN_ID

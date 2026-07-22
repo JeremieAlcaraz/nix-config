@@ -61,9 +61,7 @@ cat >"$TMP/bin/pg_dump" <<'EOF'
 set -euo pipefail
 echo "pg_dump $*" >>"$TEST_LOG"
 [[ "${PG_DUMP_FAIL:-0}" != 1 ]] || exit 13
-for arg in "$@"; do
-  case "$arg" in --file=*) printf 'dump\n' >"${arg#--file=}" ;; esac
-done
+printf 'dump\n'
 EOF
 
 cat >"$TMP/bin/curl" <<'EOF'
