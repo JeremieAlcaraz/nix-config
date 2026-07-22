@@ -48,11 +48,16 @@ just inventory-notion-check
 
 These commands require infrastructure or Notion access and are not executed for untrusted pull requests. Their fixture equivalents are mandatory in CI.
 
-Production SOPS manifests are not decrypted in CI. `secret-guardrails-check` validates layout and encrypted shape, while `secret-atomic-write-test` uses a fake SOPS implementation to exercise failure, signal and permission handling. Full local decryption remains available through:
+Production SOPS manifests are not decrypted in CI. The workflow sets `INVENTORY_SECRET_VALIDATION_MODE=structural`, so `check-secret-guardrails.py --skip-decrypt` validates ownership, paths, encrypted shape and examples without requiring an Age identity. The default mode remains `decrypt` and fails closed when SOPS or its identity is unavailable. `secret-atomic-write-test` uses a fake SOPS implementation to exercise failure, signal and permission handling.
+
+Full local decryption remains explicit and may use an authorized key file without printing it:
 
 ```bash
-just secret-layout-test
+SOPS_AGE_KEY_FILE=/path/to/authorized/key.txt just inventory-guardrails
+SOPS_AGE_KEY_FILE=/path/to/authorized/key.txt just secret-layout-test
 ```
+
+Only `decrypt` and `structural` are accepted; an unknown mode is rejected.
 
 ## Generated files
 

@@ -27,7 +27,19 @@ run python3 ./scripts/inventory/generate-fleet-index.py --check
 run python3 ./tests/inventory/test-fleet-index-reconciliation.py
 run python3 ./tests/inventory/test-notion-machines-reconciliation.py
 
-run python3 ./scripts/secrets/check-secret-guardrails.py
+secret_validation_mode="${INVENTORY_SECRET_VALIDATION_MODE:-decrypt}"
+case "$secret_validation_mode" in
+  decrypt)
+    run python3 ./scripts/secrets/check-secret-guardrails.py
+    ;;
+  structural)
+    run python3 ./scripts/secrets/check-secret-guardrails.py --skip-decrypt
+    ;;
+  *)
+    echo "inventory guardrails: invalid INVENTORY_SECRET_VALIDATION_MODE: $secret_validation_mode" >&2
+    exit 1
+    ;;
+esac
 run ./tests/secrets/test-atomic-secret-write.sh
 
 run ./tests/inventory/test-anemone-promotion.sh
