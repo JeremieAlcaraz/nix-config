@@ -49,6 +49,15 @@ fleet-reconcile output_dir='':
 fleet-reconciliation-test:
 	python3 ./tests/inventory/test-fleet-index-reconciliation.py
 
+inventory-notion-check:
+	python3 ./scripts/inventory/reconcile-notion-machines.py check
+
+inventory-notion-sync mode='plan' confirm='' host='':
+	python3 ./scripts/inventory/reconcile-notion-machines.py {{mode}} $([ -n "{{confirm}}" ] && printf '%s' '--confirm {{confirm}}') $([ -n "{{host}}" ] && printf '%s' '--host {{host}}')
+
+inventory-notion-test:
+	python3 ./tests/inventory/test-notion-machines-reconciliation.py
+
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 

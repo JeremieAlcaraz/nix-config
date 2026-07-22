@@ -1,0 +1,35 @@
+{
+  "data_source_id": "1a845368-aa31-80b3-b5bc-000bfbde5938",
+  "database_name": "Machines",
+  "managed_properties": [
+    "name",
+    "description",
+    "environment",
+    "status",
+    "type",
+    "nature",
+    "architecture",
+    "size_disk",
+    "vmid",
+    "tags",
+    "parent"
+  ],
+  "environment_map": {
+    "production": "prod",
+    "development": "play",
+    "lab": "play",
+    "sandbox": "play",
+    "personal": "user",
+    "none": "user"
+  },
+  "status_map": {
+    "active": "active",
+    "template": "template",
+    "missing": "inactive",
+    "retired": "inactive"
+  },
+  "architecture_map": {
+    "amd64": "Intel",
+    "arm64": "arm"
+  }
+}

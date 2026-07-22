@@ -79,6 +79,10 @@
         "policy": "explicit-user-approval",
         "automated": false
       }
+    },
+    "notion": {
+      "database": "Machines",
+      "page_id": "2a945368-aa31-807d-a779-dca1700c32d4"
     }
   }
 }

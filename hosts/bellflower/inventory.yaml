@@ -129,6 +129,10 @@
         "policy": "explicit-user-approval",
         "automated": false
       }
+    },
+    "notion": {
+      "database": "Machines",
+      "page_id": "39845368-aa31-81dd-8f11-d5b31c50bd5c"
     }
   }
 }

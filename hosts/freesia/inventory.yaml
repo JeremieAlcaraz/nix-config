@@ -121,3 +121,7 @@ spec:
     destruction:
       policy: explicit-user-approval
       automated: false
+
+  notion:
+    database: Machines
+    page_id: 39945368-aa31-8198-856e-e113ddd8c1f4
