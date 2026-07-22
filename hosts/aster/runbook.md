@@ -305,8 +305,8 @@ Real files on `aster`:
 Repo examples:
 
 ```txt
-hosts/aster/pi-worker.env.example
-hosts/aster/secrets-manifest.example.md
+hosts/aster/services/ai-worker/pi-worker.env.example
+hosts/aster/services/ai-worker/secrets-manifest.example.md
 ```
 
 Before collecting artifacts, future #223 scripts should scan the selected artifact set for obvious tokens/API keys and stop on matches.

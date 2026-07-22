@@ -32,7 +32,7 @@ The Hermes source/runtime split is mirrored from `marigold`:
 The Clover/Codex provider integration is declared in:
 
 ```txt
-hosts/hyacinth/hermes-clover-provider.json
+hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json
 ```
 
 `hosts/hyacinth/scripts/configure-clover-provider.sh` reads that declaration, retrieves the runtime-only CLIProxyAPI key from `clover` (`/etc/cliproxyapi/config.yaml`), writes `CLOVER_API_KEY` into the local Hermes `.env`, and patches the local Hermes `config.yaml` to use the `clover` custom provider. Secrets remain outside Git.
@@ -190,7 +190,7 @@ HERMES_HOME=/root/.local/state/hermes-runtime
 ```
 
 so gateway auth/config comes from the mutable Hermes runtime state directory, not `/root/.hermes`.
-Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
+Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
 
 Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is excluded from marigold syncs. Versioned skills live in the `/root/c/agents` checkout instead.
 

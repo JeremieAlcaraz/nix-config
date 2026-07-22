@@ -172,7 +172,7 @@ nix.gc = {
 
 Note pour `mimosa` : la partition racine est petite (~31G). Les assets Astro
 hashes sont copies et servis depuis `/var/lib/j12zdotcom/astro-assets` avec une
-retention dediee dans `hosts/mimosa/webserver.nix`; les generations Nix peuvent
+retention dediee dans `hosts/mimosa/services/j12zdotcom/webserver.nix`; les generations Nix peuvent
 donc avoir une retention plus courte que le defaut general :
 
 ```nix

@@ -26,7 +26,7 @@ let
       }} > $out/node-exporter-overview.json
 
     # Dashboard custom provisionné (déclaratif) pour poppy
-    cp ${./dashboards/poppy-storage.json} $out/poppy-storage.json
+    cp ${./services/monitoring/dashboards/poppy-storage.json} $out/poppy-storage.json
   '';
 
   # Génère les scrape targets depuis config.nix (hostnames MagicDNS)

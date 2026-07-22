@@ -28,7 +28,7 @@ hosts/calendula/scripts/check.sh
 This is the currently declared unit:
 
 ```bash
-scp hosts/calendula/systemd/reminderd.service crocus:/tmp/reminderd.service
+scp hosts/calendula/services/reminderd/systemd/reminderd.service crocus:/tmp/reminderd.service
 ssh crocus 'pct push 110 /tmp/reminderd.service /etc/systemd/system/reminderd.service && pct exec 110 -- systemctl daemon-reload && pct exec 110 -- systemctl enable reminderd'
 ```
 
@@ -36,7 +36,7 @@ Do not restart the service automatically unless the maintenance task explicitly 
 
 ## Configure environment
 
-Use `hosts/calendula/reminderd.env.example` as the shape reference only.
+Use `hosts/calendula/services/reminderd/reminderd.env.example` as the shape reference only.
 
 The real file lives at:
 

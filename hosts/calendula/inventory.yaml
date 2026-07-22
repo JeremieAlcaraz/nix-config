@@ -85,7 +85,7 @@
     "workloads": [
       {
         "name": "reminderd",
-        "source": ".",
+        "source": "services/reminderd",
         "runtime": "native-systemd",
         "ports": {
           "http": 8787
@@ -108,9 +108,9 @@
     "management": {
       "controller": "marigold",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check calendula",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {

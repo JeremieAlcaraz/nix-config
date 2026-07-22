@@ -56,7 +56,7 @@
     "workloads": [
       {
         "name": "nix-cache",
-        "source": ".",
+        "source": "services/nix-cache",
         "runtime": "nixos-service",
         "ports": {
           "http": 5000
@@ -76,13 +76,13 @@
     "management": {
       "controller": "magnolia",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check magnolia",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {
-        "runbook": "README.md",
+        "runbook": "runbook.md",
         "restore_required": false,
         "sequence": [
           "check"

@@ -31,6 +31,12 @@ inventory-validate *args='':
 inventory-validator-test:
 	python3 ./tests/inventory/test-validator.py
 
+host-skeleton-check:
+	python3 ./scripts/inventory/check-host-skeleton.py
+
+host-skeleton-test:
+	python3 ./tests/inventory/test-host-skeleton.py
+
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 
@@ -138,13 +144,13 @@ packer-acacia-build-debug-on-crocus secrets_file='hosts/acacia/secrets/acacia.ya
 
 # Deterministic non-packer Acacia provisioning (Ubuntu cloud seed template)
 acacia-build-template vmid='131':
-	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/build-template-seed.sh {{vmid}}
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/scripts/provision/build-template-seed.sh {{vmid}}
 
 acacia-create vmid='120' name='acacia':
-	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/create-acacia.sh {{vmid}} {{name}}
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/scripts/provision/create-acacia.sh {{vmid}} {{name}}
 
 acacia-validate vmid='120':
-	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/provision/validate-acacia.sh {{vmid}}
+	SSH_PUBLIC_KEY_FILE="${SSH_PUBLIC_KEY_FILE:-$HOME/c/dotfiles/ssh/public/id_ed25519_jeremie_mac.pub}" ./hosts/acacia/scripts/provision/validate-acacia.sh {{vmid}}
 
 poppy-verify-drive:
 	ssh root@poppy 'bash -s' < hosts/poppy/scripts/verify-drive-target.sh

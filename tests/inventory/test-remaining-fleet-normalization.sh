@@ -15,9 +15,14 @@ expected_hosts=(
 for host in "${expected_hosts[@]}"; do
   inventory="$ROOT/hosts/$host/inventory.yaml"
   test -f "$inventory"
+  test -f "$ROOT/hosts/$host/README.md"
   test "$(yq -r '.api_version' "$inventory")" = 'infra.jeremiealcaraz.com/v1'
   test "$(yq -r '.metadata.name' "$inventory")" = "$host"
   test "$(yq -r '.spec.management.check.command' "$inventory")" != null
+  lifecycle="$(yq -r '.metadata.lifecycle' "$inventory")"
+  if [[ "$lifecycle" == active || "$lifecycle" == template ]]; then
+    test -f "$ROOT/hosts/$host/runbook.md"
+  fi
 done
 
 assert_value() {
@@ -72,6 +77,22 @@ done
 if rg -n '^(host|role|lifecycle|status|platform|runtime|checks):' \
   "$ROOT"/hosts/{aster,bellflower,calendula,camellia,carnation,clover,foxglove,fuchsia,hyacinth,larkspur,poppy,seedling}/inventory.yaml; then
   echo 'legacy top-level inventory keys remain' >&2
+  exit 1
+fi
+
+for inventory in "$ROOT"/hosts/*/inventory.yaml; do
+  while IFS=$'\t' read -r name source; do
+    [[ -z "$name" ]] && continue
+    test "$source" = "services/$name"
+    test -d "$(dirname "$inventory")/$source"
+  done < <(yq -r '.spec.workloads[]? | [.name, .source] | @tsv' "$inventory")
+done
+
+"$ROOT/scripts/inventory/check-host-skeleton.py" --root "$ROOT" >/dev/null
+
+if rg -n 'hosts/(acacia/provision|aster/(pi-runtime-rsync|pi-task-project|pi-worker|secrets-policy|secrets-manifest)|calendula/(reminderd.env|systemd)|camellia/(Caddyfile|cert-alert|systemd)|clover/(cliproxyapi.config|systemd)|dandelion/(act_runner_config|gitea-backup|gitea-custom|gitea-runner)|hawthorn/gateway\.nix|hyacinth/(bin|hermes-clover|hermes-runtime|plannotator|restic.env|systemd)|mimosa/webserver\.nix|myosotis/dashboards)' \
+  "$ROOT" --glob '!.git/**' --glob '!docs/inventory/HOST-SKELETON-CONVERGENCE-2026-07-21.md'; then
+  echo 'obsolete host paths remain outside the documented migration evidence' >&2
   exit 1
 fi
 

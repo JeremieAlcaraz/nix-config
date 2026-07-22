@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated identifiers are intentionally expanded before remote qm checks.
 set -euo pipefail
 
 PROXMOX_HOST="${PROXMOX_HOST:-crocus}"

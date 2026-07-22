@@ -62,7 +62,7 @@
     "workloads": [
       {
         "name": "monitoring",
-        "source": ".",
+        "source": "services/monitoring",
         "runtime": "nixos-service",
         "ports": {
           "grafana": 3000,
@@ -83,13 +83,13 @@
     "management": {
       "controller": "marigold",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check myosotis",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {
-        "runbook": "README.md",
+        "runbook": "runbook.md",
         "restore_required": false,
         "sequence": [
           "check"

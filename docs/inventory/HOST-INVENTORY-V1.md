@@ -745,4 +745,19 @@ Ordre réalisé et restant :
 5. supprimer le dernier format legacy dans #592 après validation stricte complète ;
 6. faire converger les dossiers vers le skeleton kind-aware dans #612 avant l'index global.
 
+## Skeleton kind-aware
+
+Le layout est vérifié indépendamment du JSON Schema par `scripts/inventory/check-host-skeleton.py` :
+
+```bash
+just host-skeleton-check
+just host-skeleton-test
+```
+
+Le linter exige `inventory.yaml` et `README.md` pour chaque host, ainsi qu'un `runbook.md` pour les lifecycle `active` et `template`. Il impose `services/<workload-name>` comme source de chaque workload, vérifie les entrypoints exécutables, refuse les capacités vides et bloque les checks purement statiques sur une frontière runtime opérable.
+
+Les fichiers Nix restent kind-aware : `configuration.nix` n'est valide que pour `nixos-flake` ou `nix-darwin-flake`, et `hardware-configuration.nix` uniquement pour NixOS. Debian, Ubuntu, Proxmox et les appareils externes ne reçoivent aucun fichier Nix artificiel.
+
+Les checks génériques de `scripts/inventory/check-host-runtime.sh` sont strictement read-only : ils interrogent Proxmox par node/VMID/CTID ou confirment l'identité d'un host physique. Un appareil externe conserve son checker spécifique. Les lifecycle `retired` et `missing` documentent explicitement leur frontière externe au lieu de simuler une disponibilité.
+
 Une évolution compatible peut enrichir v1 sans casser les propriétés existantes. Une modification incompatible devra utiliser une nouvelle `api_version` et fournir une migration explicite.

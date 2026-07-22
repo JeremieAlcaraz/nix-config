@@ -88,7 +88,7 @@
     "workloads": [
       {
         "name": "hermes-gateway",
-        "source": ".",
+        "source": "services/hermes-gateway",
         "runtime": "native-systemd",
         "data_paths": [
           "/root/c/agents/harness/hermes-runtime"

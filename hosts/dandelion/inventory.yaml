@@ -57,7 +57,7 @@
     "workloads": [
       {
         "name": "gitea",
-        "source": ".",
+        "source": "services/gitea",
         "runtime": "nixos-service",
         "ports": {
           "http": 3000
@@ -71,7 +71,7 @@
       "required": true,
       "configured": true,
       "strategy": "native",
-      "configuration": "gitea-backup.nix",
+      "configuration": "services/gitea/gitea-backup.nix",
       "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
     },
     "secrets": {
@@ -82,13 +82,13 @@
     "management": {
       "controller": "marigold",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check dandelion",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {
-        "runbook": "README.md",
+        "runbook": "runbook.md",
         "restore_required": true,
         "sequence": [
           "restore",

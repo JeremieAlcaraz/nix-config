@@ -18,6 +18,29 @@ hosts/<host>/
 └── ...                    # modules/services propres à l’hôte
 ```
 
+## Skeleton kind-aware obligatoire
+
+Tous les hosts first-class possèdent `inventory.yaml` et `README.md`. Les hosts `active` ou `template` possèdent également un `runbook.md`. Les capacités supplémentaires n'existent que lorsqu'elles sont réelles :
+
+| Capacité | Présence |
+| --- | --- |
+| `configuration.nix` | uniquement avec `nixos-flake` ou `nix-darwin-flake` |
+| `hardware-configuration.nix` | uniquement avec `nixos-flake` |
+| `scripts/` | lorsqu'un entrypoint ou une procédure host-specific existe |
+| `services/<workload>/` | exactement une racine par workload déclaré |
+| `secrets/` | uniquement lorsqu'un contrat de secrets host existe |
+
+Chaque `spec.workloads[].source` vaut `services/<workload-name>`. Les fichiers de service, modules Nix, unités systemd, exemples de configuration et documentation propres au workload vivent sous cette racine. Les scripts qui créent, appliquent ou vérifient la frontière machine restent sous `hosts/<host>/scripts/`.
+
+Le contrôle est automatisé :
+
+```bash
+just host-skeleton-check
+just host-skeleton-test
+```
+
+Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune opération courante n'existe. Ils conservent néanmoins un README qui explique explicitement leur statut. Aucun dossier vide ou fichier Nix factice ne doit être créé pour satisfaire visuellement le skeleton.
+
 ## Où mettre quoi ?
 
 | Besoin | Emplacement | Exemple |

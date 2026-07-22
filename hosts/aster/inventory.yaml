@@ -85,7 +85,7 @@
     "workloads": [
       {
         "name": "ai-worker",
-        "source": ".",
+        "source": "services/ai-worker",
         "runtime": "native-systemd",
         "data_paths": [
           "/srv/pi-worker"

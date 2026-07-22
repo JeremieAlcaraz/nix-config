@@ -36,9 +36,9 @@ Checklist des étapes réalisées et restantes pour passer du site statique à u
 
 ### Phase 3 : Déploiement sur Mimosa ✅
 
-#### Étape 1 : Modifier hosts/mimosa/webserver.nix
+#### Étape 1 : Modifier hosts/mimosa/services/j12zdotcom/webserver.nix
 
-- [x] Mettre à jour `hosts/mimosa/webserver.nix` :
+- [x] Mettre à jour `hosts/mimosa/services/j12zdotcom/webserver.nix` :
   - [x] Ajouter service systemd `j12zdotcom` qui lance Node
   - [x] Modifier Caddy : `file_server` → `reverse_proxy 127.0.0.1:4321`
   - [x] Garder `cloudflared` et `sops` inchangés
@@ -84,10 +84,10 @@ Checklist des étapes réalisées et restantes pour passer du site statique à u
 **Chemin confirmé** : `${sitePackage}/server/entry.mjs` ✅
 (Package Nix : `/nix/store/r8pbci4ngs57kcllmymhmf58kppipqqk-j12zdotcom-1.0.0/`)
 
-Configuration à appliquer dans `hosts/mimosa/webserver.nix` :
+Configuration à appliquer dans `hosts/mimosa/services/j12zdotcom/webserver.nix` :
 
 ```nix
-# hosts/mimosa/webserver.nix
+# hosts/mimosa/services/j12zdotcom/webserver.nix
 { config, lib, pkgs, j12zdotcom, ... }:
 
 let

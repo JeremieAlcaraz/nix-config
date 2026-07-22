@@ -80,7 +80,7 @@
             ./modules/home-manager/base.nix
             ./modules/home-manager/ssh.nix
             ./hosts/mimosa/configuration.nix
-            ./hosts/mimosa/webserver.nix
+            ./hosts/mimosa/services/j12zdotcom/webserver.nix
             sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             {
@@ -105,7 +105,7 @@
             ./modules/home-manager/base.nix
             ./modules/home-manager/ssh.nix
             ./hosts/mimosa/configuration.nix
-            ./hosts/mimosa/webserver.nix
+            ./hosts/mimosa/services/j12zdotcom/webserver.nix
             sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             {

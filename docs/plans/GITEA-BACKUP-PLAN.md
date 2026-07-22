@@ -135,7 +135,7 @@ Un script `restore_script.sh` sera inclus dans chaque backup pour automatiser la
 
 ## 📁 Structure du module NixOS
 
-### Fichier : `hosts/dandelion/gitea-backup.nix`
+### Fichier : `hosts/dandelion/services/gitea/gitea-backup.nix`
 
 ```nix
 { config, lib, pkgs, ... }:
@@ -275,7 +275,7 @@ sudo /var/backups/gitea/gitea_backup_XXXXXX/restore_script.sh
 
 ## ✅ Prochaines étapes
 
-1. **Créer** `hosts/dandelion/gitea-backup.nix` avec le module complet
+1. **Créer** `hosts/dandelion/services/gitea/gitea-backup.nix` avec le module complet
 2. **Ajouter** les secrets manquants dans `hosts/dandelion/secrets/dandelion.yaml`
 3. **Tester** un backup manuel sur dandelion
 4. **Valider** le script de restauration sur une VM de test

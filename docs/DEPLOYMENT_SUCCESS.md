@@ -170,7 +170,7 @@ Cette version v1.0.0 a résolu plusieurs problèmes critiques:
 - **Scripts:** [`../scripts/README.md`](../scripts/README.md)
 
 ### Fichiers clés
-- **Config webserver:** `hosts/mimosa/webserver.nix`
+- **Config webserver:** `hosts/mimosa/services/j12zdotcom/webserver.nix`
 - **Script déploiement:** `scripts/deploy-j12zdotcom.sh`
 - **Secrets:** `hosts/mimosa/secrets/mimosa.yaml` (chiffré SOPS)
 - **Flake principal:** `flake.nix`

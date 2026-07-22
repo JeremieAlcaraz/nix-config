@@ -87,7 +87,7 @@ Les exceptions doivent être explicites dans l'inventaire :
 
 ## Acacia — clone depuis template Ubuntu
 
-Source de vérité détaillée: [`hosts/acacia/provision/README.md`](../../hosts/acacia/provision/README.md).
+Source de vérité détaillée: [`hosts/acacia/scripts/provision/README.md`](../../hosts/acacia/scripts/provision/README.md).
 
 Sur `crocus`, le template seed validé est:
 

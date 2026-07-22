@@ -86,7 +86,7 @@
     "workloads": [
       {
         "name": "j12z-admin",
-        "source": ".",
+        "source": "services/j12z-admin",
         "runtime": "native-systemd",
         "ports": {
           "http": 80,

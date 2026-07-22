@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
 export COPYFILE_DISABLE=1
@@ -9,7 +10,7 @@ RUNTIME_SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}
 RUNTIME_DEST_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_SOURCE_DIR="${HYACINTH_AGENT_SOURCE:-~/code/hermes-agent}"
 AGENT_DEST_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
-EXCLUDE_FILE="${HYACINTH_EXCLUDE_FILE:-hosts/hyacinth/hermes-runtime.exclude}"
+EXCLUDE_FILE="${HYACINTH_EXCLUDE_FILE:-hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude}"
 DRY_RUN=0
 
 usage() {

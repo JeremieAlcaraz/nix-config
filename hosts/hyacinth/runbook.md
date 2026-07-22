@@ -18,7 +18,7 @@ just hyacinth-apply
 The apply flow:
 
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
-2. applies `hosts/hyacinth/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
+2. applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
 3. migrates mutable runtime state into `/root/.local/state/hermes-runtime` if needed;
 4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes-runtime` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
 5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
@@ -28,7 +28,7 @@ The apply flow:
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
 10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
 11. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-12. installs `hosts/hyacinth/systemd/hermes-gateway.service`;
+12. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
 13. ensures the Python venv exists and can import Hermes;
 14. stops any unmanaged `hermes_cli.main gateway run` process;
 15. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
@@ -96,7 +96,7 @@ EnvironmentFile=-/root/.local/state/hermes-runtime/.env
 
 Sync overwrite protection:
 
-- `hosts/hyacinth/hermes-runtime.exclude` protects CT-owned runtime state (`state.db*`, `memories/`, `sessions/`, selected lock/runtime files) from marigold sync.
+- `hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude` protects CT-owned runtime state (`state.db*`, `memories/`, `sessions/`, selected lock/runtime files) from marigold sync.
 - `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
 - `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
 - `ensure-agents-checkout.sh` refuses to replace `/root/c/agents` when that checkout is dirty. If `hyacinth-apply` fails with a dirty checkout, inspect and resolve the skill diff first (`git diff`, then commit/push/stash intentionally) before re-running apply.

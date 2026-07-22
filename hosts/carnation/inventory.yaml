@@ -89,7 +89,7 @@
     "workloads": [
       {
         "name": "matrix-instagram",
-        "source": ".",
+        "source": "services/matrix-instagram",
         "runtime": "native-systemd",
         "ports": {
           "bridge": 29320
@@ -109,13 +109,13 @@
     "management": {
       "controller": "marigold",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check carnation",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {
-        "runbook": "README.md",
+        "runbook": "runbook.md",
         "restore_required": true,
         "sequence": [
           "restore",

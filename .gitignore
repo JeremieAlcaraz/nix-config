@@ -25,7 +25,7 @@ hosts/*/secrets/local/
 !.gitea/workflows/*.yaml
 !.gitea/workflows/*.yml
 # 2.3. On autorise la config act_runner (nécessaire pour le fonctionnement)
-!hosts/dandelion/act_runner_config.yaml
+!hosts/dandelion/services/gitea/act_runner_config.yaml
 # 2.4. On autorise les inventaires déclaratifs non-secrets des hosts first-class
 !hosts/*/inventory.yaml
 !ops/proxmox/lxc-app-host/templates/host/inventory.yaml

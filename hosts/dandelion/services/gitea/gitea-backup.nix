@@ -1,5 +1,5 @@
 # Module NixOS pour le backup automatisé Gitea
-# Fichier : hosts/dandelion/gitea-backup.nix
+# Fichier : hosts/dandelion/services/gitea/gitea-backup.nix
 #
 # Ce module gère le backup automatique de Gitea vers Google Drive
 # avec logging dans Notion et notifications par email/Slack
@@ -14,7 +14,7 @@ let
   localCleanupScript = pkgs.writeShellApplication {
     name = "gitea-backup-cleanup-local";
     runtimeInputs = [ pkgs.coreutils ];
-    text = builtins.readFile ./scripts/gitea-backup-cleanup-local.sh;
+    text = builtins.readFile ../../scripts/gitea-backup-cleanup-local.sh;
   };
 
   # Script de backup principal
@@ -779,34 +779,34 @@ in {
     # Déclarer les secrets sops
     sops.secrets = {
       "google_drive/client_id" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "google_drive/client_secret" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "google_drive/token" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "google_drive/folder_id" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "notion/api_token" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "notion/database_id_gitea" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "gmail/from" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "gmail/to" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "gmail/app_password" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
       "slack/webhook_url" = {
-        sopsFile = ../../hosts/dandelion/secrets/dandelion.yaml;
+        sopsFile = ../../secrets/dandelion.yaml;
       };
     };
 

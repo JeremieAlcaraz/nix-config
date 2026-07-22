@@ -104,7 +104,7 @@ mimosa = nixpkgs.lib.nixosSystem {
     ./modules/base.nix
     ./modules/ssh.nix
     ./hosts/mimosa/configuration.nix
-    ./hosts/mimosa/webserver.nix  # Config webserver
+    ./hosts/mimosa/services/j12zdotcom/webserver.nix  # Config webserver
     j12zdotcom.nixosModules.j12z-webserver  # Module du site
     sops-nix.nixosModules.sops
     home-manager.nixosModules.home-manager
@@ -115,7 +115,7 @@ mimosa = nixpkgs.lib.nixosSystem {
 };
 ```
 
-**`hosts/mimosa/webserver.nix`** - Configuration du webserver:
+**`hosts/mimosa/services/j12zdotcom/webserver.nix`** - Configuration du webserver:
 - Active le service j12z-webserver
 - Configure le domaine: jeremiealcaraz.com
 - Pointe vers `/var/www/j12zdotcom` (build manuel temporaire)
@@ -235,7 +235,7 @@ j12zdotcom = stdenv.mkDerivation {
 2. **Vérifier la configuration:**
    ```bash
    # Vérifier que webserver.nix est correct
-   cat hosts/mimosa/webserver.nix
+   cat hosts/mimosa/services/j12zdotcom/webserver.nix
 
    # Vérifier que le flake active le webserver
    nix flake show

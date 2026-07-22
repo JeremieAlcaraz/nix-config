@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "docs/daisy/garage-endpoint-policy.md"
 SERVICES = ROOT / "ops/tailscale/services.json"
-GATEWAY = ROOT / "hosts/hawthorn/gateway.nix"
+GATEWAY = ROOT / "hosts/hawthorn/services/public-gateway/gateway.nix"
 BRAND_ENV = ROOT / "hosts/peony/services/brand/.env.template"
 LINKED_DOCS = (
     ROOT / "hosts/lotus/services/garage/README.md",

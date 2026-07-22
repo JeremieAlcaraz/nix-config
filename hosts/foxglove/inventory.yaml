@@ -82,7 +82,7 @@
     "workloads": [
       {
         "name": "surrealdb-poc",
-        "source": ".",
+        "source": "services/surrealdb-poc",
         "runtime": "none",
         "ports": {
           "http": 8000

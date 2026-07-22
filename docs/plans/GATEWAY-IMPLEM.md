@@ -104,27 +104,27 @@ Contraintes:
 
 > But: Configurer Caddy sur hawthorn pour router / vers mimosa (Caddy actuel), sans activer le tunnel
 
-- [ ] **T11** Créer `hosts/hawthorn/gateway.nix` avec config Caddy basique
+- [ ] **T11** Créer `hosts/hawthorn/services/public-gateway/gateway.nix` avec config Caddy basique
   **depends_on:** `T11`
-  **test:** `grep "services.caddy.enable = true" hosts/hawthorn/gateway.nix` trouve la déclaration
+  **test:** `grep "services.caddy.enable = true" hosts/hawthorn/services/public-gateway/gateway.nix` trouve la déclaration
   **commit:** `feat(hawthorn): add gateway.nix with Caddy config skeleton`
   **gain:** Fichier dédié pour la logique gateway (séparation SoC)
 
 - [ ] **T12** Configurer Caddy vhost `jeremiealcaraz.com` avec reverse_proxy vers `mimosa:80`
   **depends_on:** `T11`
-  **test:** `grep "reverse_proxy mimosa:80" hosts/hawthorn/gateway.nix` trouve la directive
+  **test:** `grep "reverse_proxy mimosa:80" hosts/hawthorn/services/public-gateway/gateway.nix` trouve la directive
   **commit:** `feat(hawthorn): configure Caddy reverse proxy to mimosa:80`
   **gain:** Logique de routage V1 définie (comportement identique à l'actuel)
 
 - [ ] **T13** Ajouter headers `X-Forwarded-*` dans la config Caddy
   **depends_on:** `T12`
-  **test:** `grep "header_up X-Forwarded" hosts/hawthorn/gateway.nix` trouve au moins 3 headers
+  **test:** `grep "header_up X-Forwarded" hosts/hawthorn/services/public-gateway/gateway.nix` trouve au moins 3 headers
   **commit:** `feat(hawthorn): add X-Forwarded headers to Caddy proxy`
   **gain:** Préservation de l'IP client et protocole pour mimosa
 
 - [ ] **T14** Activer logs JSON Caddy dans `/var/log/caddy/access.log`
   **depends_on:** `T13`
-  **test:** `grep 'format json' hosts/hawthorn/gateway.nix` trouve la directive log
+  **test:** `grep 'format json' hosts/hawthorn/services/public-gateway/gateway.nix` trouve la directive log
   **commit:** `feat(hawthorn): enable JSON access logs for Caddy`
   **gain:** Logs structurés prêts pour ingestion future (Myosotis/Loki)
 
@@ -190,19 +190,19 @@ Contraintes:
 
 - [ ] **T23** Ajouter config `services.cloudflared` dans `gateway.nix`
   **depends_on:** `T22`
-  **test:** `grep "services.cloudflared.enable" hosts/hawthorn/gateway.nix` trouve `true`
+  **test:** `grep "services.cloudflared.enable" hosts/hawthorn/services/public-gateway/gateway.nix` trouve `true`
   **commit:** `feat(hawthorn): add cloudflared tunnel configuration`
   **gain:** Service tunnel défini dans la config NixOS
 
 - [ ] **T24** Configurer l'ingress tunnel vers `http://127.0.0.1:80` (Caddy local)
   **depends_on:** `T23`
-  **test:** `grep 'service.*http://127.0.0.1' hosts/hawthorn/gateway.nix` trouve la directive
+  **test:** `grep 'service.*http://127.0.0.1' hosts/hawthorn/services/public-gateway/gateway.nix` trouve la directive
   **commit:** `feat(hawthorn): configure tunnel ingress to local Caddy`
   **gain:** Cloudflare Tunnel pointera vers Caddy hawthorn
 
 - [ ] **T25** Lire le token tunnel depuis sops secrets
   **depends_on:** `T24`
-  **test:** `grep 'sops.secrets.*cloudflare-tunnel-token' hosts/hawthorn/gateway.nix` trouve la référence
+  **test:** `grep 'sops.secrets.*cloudflare-tunnel-token' hosts/hawthorn/services/public-gateway/gateway.nix` trouve la référence
   **commit:** `feat(hawthorn): load cloudflare token from sops secrets`
   **gain:** Token sécurisé, jamais en clair dans le code
 
@@ -298,13 +298,13 @@ Contraintes:
 
 - [ ] **T38** Modifier `gateway.nix` : reverse_proxy de `mimosa:80` vers `mimosa:4321`
   **depends_on:** `T37`
-  **test:** `grep "reverse_proxy mimosa:4321" hosts/hawthorn/gateway.nix` trouve la directive
+  **test:** `grep "reverse_proxy mimosa:4321" hosts/hawthorn/services/public-gateway/gateway.nix` trouve la directive
   **commit:** `feat(hawthorn): change reverse proxy to mimosa app port 4321`
   **gain:** Hawthorn parle directement à l'app, pas au Caddy intermédiaire
 
 - [ ] **T39** Répliquer les headers de sécurité nécessaires dans Caddy hawthorn
   **depends_on:** `T38`
-  **test:** `grep -E "(X-Frame-Options|Strict-Transport)" hosts/hawthorn/gateway.nix` trouve les headers
+  **test:** `grep -E "(X-Frame-Options|Strict-Transport)" hosts/hawthorn/services/public-gateway/gateway.nix` trouve les headers
   **commit:** `feat(hawthorn): add security headers previously managed by mimosa Caddy`
   **gain:** Maintien de la posture sécurité identique à avant
 
@@ -374,20 +374,20 @@ Contraintes:
 1. **`caddy.service`**
    - Rôle : Reverse proxy HTTP pour jeremiealcaraz.com
    - Écoute : port 80 (HTTP only, Cloudflare gère TLS)
-   - Config : `hosts/mimosa/webserver.nix` lignes 17-79
+   - Config : `hosts/mimosa/services/j12zdotcom/webserver.nix` lignes 17-79
    - Restart trigger : redémarre automatiquement quand le site change
 
 2. **`cloudflared.service`**
    - Rôle : Tunnel Cloudflare (connexion sortante chiffrée)
    - Type : systemd custom (DynamicUser)
    - Token : chargé via `LoadCredential` depuis sops
-   - Config : `hosts/mimosa/webserver.nix` lignes 118-141
+   - Config : `hosts/mimosa/services/j12zdotcom/webserver.nix` lignes 118-141
 
 3. **`j12zdotcom.service`**
    - Rôle : Application web Astro SSR (Node.js 22)
    - Port : 4321 (localhost uniquement)
    - WorkingDirectory : package buildé depuis cache magnolia
-   - Config : `hosts/mimosa/webserver.nix` lignes 82-100
+   - Config : `hosts/mimosa/services/j12zdotcom/webserver.nix` lignes 82-100
 
 ### Ports et endpoints
 

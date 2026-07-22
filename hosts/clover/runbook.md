@@ -19,7 +19,7 @@ The apply flow:
 
 1. ensures CT `115` exists, provisioning via `pve-ct-provider` only if absent;
 2. verifies `/usr/local/bin/cliproxyapi`, `/etc/cliproxyapi/config.yaml`, and `/var/lib/cliproxyapi/auth/` exist;
-3. installs `hosts/clover/systemd/cliproxyapi-codex.service`;
+3. installs `hosts/clover/services/cliproxyapi/systemd/cliproxyapi-codex.service`;
 4. enables and restarts the service;
 5. re-applies Tailscale Serve:
 
@@ -31,7 +31,7 @@ tailscale serve --yes --bg --https=443 http://127.0.0.1:9768
 
 - Config: `/etc/cliproxyapi/config.yaml` — contains sensitive values, do not commit.
 - Auth dir: `/var/lib/cliproxyapi/auth/` — contains provider auth state and logs.
-- Config example: `hosts/clover/cliproxyapi.config.example.yml`.
+- Config example: `hosts/clover/services/cliproxyapi/cliproxyapi.config.example.yml`.
 
 ## Check
 

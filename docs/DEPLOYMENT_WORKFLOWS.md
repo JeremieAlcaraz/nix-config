@@ -61,7 +61,7 @@ j12zdotcom/
 infra/
 ├── .github/workflows/
 │   └── deploy-j12zdotcom.yml  ← Workflow ici
-├── hosts/mimosa/webserver.nix
+├── hosts/mimosa/services/j12zdotcom/webserver.nix
 └── scripts/deploy-j12zdotcom.sh
 ```
 
@@ -99,7 +99,7 @@ j12zdotcom/
 infra/
 ├── scripts/
 │   └── deploy-j12zdotcom.sh  ← Logique de déploiement
-└── hosts/mimosa/webserver.nix
+└── hosts/mimosa/services/j12zdotcom/webserver.nix
 ```
 
 **Avantages:**

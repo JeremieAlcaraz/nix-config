@@ -7,7 +7,7 @@ CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 RUNS_DIR="${ASTER_RUNS_DIR:-/srv/pi-worker/runs}"
 LOCAL_COLLECT_ROOT="${ASTER_LOCAL_COLLECT_ROOT:-/tmp/aster-runs}"
-PROJECT_EXCLUDE_FILE="${ASTER_PROJECT_EXCLUDE_FILE:-hosts/aster/pi-task-project.exclude}"
+PROJECT_EXCLUDE_FILE="${ASTER_PROJECT_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-task-project.exclude}"
 DEFAULT_PROJECT="~/tries/2026-03-10-fetch-github-gold-stars"
 TMP_TO_CLEAN=""
 
@@ -114,7 +114,8 @@ command_start() {
   local safe_name
   safe_name="$(printf '%s' "${name}" | tr -cs 'A-Za-z0-9._-' '-' | sed 's/^-//; s/-$//')"
   [[ -n "${safe_name}" ]] || safe_name="github-stars"
-  local run_id="${safe_name}-$(date -u +%Y%m%d-%H%M%S)"
+  local run_id
+  run_id="${safe_name}-$(date -u +%Y%m%d-%H%M%S)"
   local run_dir="${RUNS_DIR}/${run_id}"
   local session="aster-${run_id}"
   local tmp_dir

@@ -19,7 +19,7 @@ L'apply :
 2. vérifie l'accès Tailscale SSH,
 3. installe/vérifie Caddy custom,
 4. déploie les secrets chiffrés via SOPS vers `/etc/j12z-admin`,
-5. déploie `hosts/camellia/Caddyfile`,
+5. déploie `hosts/camellia/services/j12z-admin/Caddyfile`,
 6. synchronise le DNS Cloudflare `admin.jeremiealcaraz.com -> <IP Tailscale camellia>`,
 7. installe le timer d'alerte certificat,
 8. recharge Caddy.

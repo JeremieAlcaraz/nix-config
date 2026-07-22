@@ -16,8 +16,8 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ./gitea-runner.nix
-    ./gitea-backup.nix  # Module de backup automatisé Gitea
+    ./services/gitea/gitea-runner.nix
+    ./services/gitea/gitea-backup.nix  # Module de backup automatisé Gitea
     (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/dandelion/secrets/dandelion.yaml; })
     ../../modules/home-manager/tailscale.nix
     ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
@@ -201,11 +201,11 @@ in
     "L+ ${config.services.gitea.stateDir}/custom/public/assets/img/logo.svg - - - - ${../../assets/logo.svg}"
     # CSS personnalisé pour corriger les problèmes de contraste
     "d ${config.services.gitea.stateDir}/custom/public/assets/custom 0755 gitea gitea -"
-    "L+ ${config.services.gitea.stateDir}/custom/public/assets/custom/custom.css - - - - ${./gitea-custom/custom.css}"
+    "L+ ${config.services.gitea.stateDir}/custom/public/assets/custom/custom.css - - - - ${./services/gitea/gitea-custom/custom.css}"
     # Template personnalisé pour charger le CSS custom
     "d ${config.services.gitea.stateDir}/custom/templates 0755 gitea gitea -"
     "d ${config.services.gitea.stateDir}/custom/templates/custom 0755 gitea gitea -"
-    "L+ ${config.services.gitea.stateDir}/custom/templates/custom/header.tmpl - - - - ${./gitea-custom/custom-header.tmpl}"
+    "L+ ${config.services.gitea.stateDir}/custom/templates/custom/header.tmpl - - - - ${./services/gitea/gitea-custom/custom-header.tmpl}"
   ];
 
   # Firewall : Ouvrir les ports nécessaires

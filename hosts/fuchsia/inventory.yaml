@@ -89,7 +89,7 @@
     "workloads": [
       {
         "name": "matrix-meta",
-        "source": ".",
+        "source": "services/matrix-meta",
         "runtime": "native-systemd",
         "ports": {
           "homeserver": 8008,
@@ -110,13 +110,13 @@
     "management": {
       "controller": "marigold",
       "check": {
-        "entrypoint": "repo://scripts/inventory/validate-host-inventory.py",
-        "command": "just inventory-validate",
-        "provider": "inventory-validator",
+        "entrypoint": "scripts/check.sh",
+        "command": "just host-check fuchsia",
+        "provider": "shell-scripts",
         "read_only": true
       },
       "reconstruction": {
-        "runbook": "README.md",
+        "runbook": "runbook.md",
         "restore_required": true,
         "sequence": [
           "restore",

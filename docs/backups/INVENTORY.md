@@ -42,7 +42,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 
 Sources déclaratives :
 
-- `hosts/dandelion/gitea-backup.nix`
+- `hosts/dandelion/services/gitea/gitea-backup.nix`
 - `hosts/dandelion/configuration.nix`
 - `docs/GITEA-BACKUP-RESTORE.md`
 
@@ -161,7 +161,7 @@ Le contrat d'archive est documenté dans `hosts/whitelily/BACKUP_RESTORE.md`.
 Sources déclaratives :
 
 - `hosts/myosotis/configuration.nix`
-- `hosts/myosotis/dashboards/poppy-storage.json`
+- `hosts/myosotis/services/monitoring/dashboards/poppy-storage.json`
 - `docs/RUNBOOK-ALERTES.md`
 - `config.nix`
 

@@ -88,7 +88,7 @@
     "workloads": [
       {
         "name": "cliproxyapi",
-        "source": ".",
+        "source": "services/cliproxyapi",
         "runtime": "native-systemd",
         "ports": {
           "http": 9768

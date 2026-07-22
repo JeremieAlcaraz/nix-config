@@ -802,7 +802,7 @@ Utilise cette checklist pour une restauration sans stress :
 ## 🔗 Ressources
 
 - **Plan d'implémentation** : `docs/plans/GITEA-BACKUP-PLAN.md`
-- **Code source backup** : `hosts/dandelion/gitea-backup.nix`
+- **Code source backup** : `hosts/dandelion/services/gitea/gitea-backup.nix`
 - **Configuration Gitea** : `hosts/dandelion/configuration.nix`
 - **Secrets chiffrés** : `hosts/dandelion/secrets/dandelion.yaml` (éditer avec `sops`)
 
