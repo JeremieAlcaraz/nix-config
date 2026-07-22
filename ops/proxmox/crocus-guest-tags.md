@@ -26,7 +26,7 @@ Les tags sont des valeurs Proxmox séparées par des points-virgules. Le set eff
 | 108 | `myosotis` | `crocus;vm;production;myosotis;monitoring` |
 | 109 | `foxglove` | `crocus;ct;archived;foxglove;surrealdb` |
 | 110 | `calendula` | `crocus;ct;production;calendula;reminderd` |
-| 111 | `ubuntu-vm-config` | `crocus;vm;sandbox;ubuntu;config` |
+| 111 | `snowdrop` | `crocus;vm;sandbox;snowdrop;ubuntu` |
 | 112 | `aster` | `crocus;ct;sandbox;aster;ai` |
 | 113 | `hyacinth` | `crocus;ct;lab;hyacinth;hermes;runner` |
 | 114 | `camellia` | `crocus;ct;production;camellia;admin` |

@@ -79,6 +79,18 @@ lxc-lifecycle-flags-test:
 qemu-host-scaffold host vmid hypervisor mode='dry-run' storage='local-lvm':
 	./ops/proxmox/qemu-host/scaffold.sh --host {{host}} --vmid {{vmid}} --hypervisor {{hypervisor}} --mode {{mode}} --storage {{storage}}
 
+qemu-identity host mode='dry-run' confirm='' evidence='':
+	./ops/proxmox/qemu-host/reconcile-identity.py --host {{host}} {{mode}} $([ -n "{{confirm}}" ] && printf '%s' '--confirm {{confirm}}') $([ -n "{{evidence}}" ] && printf '%s' '--evidence {{evidence}}')
+
+qemu-identity-test:
+	python3 ./tests/inventory/test-qemu-host-identity.py
+
+snowdrop-apply-guest confirm='':
+	./ops/proxmox/qemu-host/reconcile-identity.py --host snowdrop apply-guest --confirm {{confirm}}
+
+snowdrop-verify-boot confirm='':
+	./ops/proxmox/qemu-host/reconcile-identity.py --host snowdrop verify-boot --confirm {{confirm}}
+
 nixos-template-normalize host mode='dry-run' confirm='':
 	if [ -n "{{confirm}}" ]; then ./ops/proxmox/nixos-template-pair/normalize.sh --host {{host}} {{mode}} --confirm {{confirm}}; else ./ops/proxmox/nixos-template-pair/normalize.sh --host {{host}} {{mode}}; fi
 
