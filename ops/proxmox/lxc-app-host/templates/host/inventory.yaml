@@ -4,7 +4,7 @@ kind: proxmox-lxc
 metadata:
   name: HOST_NAME
   lifecycle: active
-  environment: production
+  environment: ENVIRONMENT_NAME
   description: Dedicated LXC host for WORKLOAD_NAME
   owner: jeremiealcaraz
   tags:
@@ -17,7 +17,7 @@ spec:
     hypervisor: HYPERVISOR_NAME
     platform: proxmox
     ctid: CTID
-    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_template: OS_TEMPLATE_VOLUME
     clone: none
     storage: local-zfs
 
@@ -38,8 +38,8 @@ spec:
     network:
       bridge: vmbr0
       ipv4: dhcp
-    onboot: true
-    protection: false
+    onboot: ONBOOT_VALUE
+    protection: PROTECTION_VALUE
     expected_state: running
     tags:
       - HYPERVISOR_NAME
@@ -67,7 +67,7 @@ spec:
   workloads:
     - name: WORKLOAD_NAME
       source: services/WORKLOAD_NAME
-      runtime: process-compose
+      runtime: WORKLOAD_RUNTIME
       ports:
         app: APP_PORT
       data_paths:

@@ -7,7 +7,13 @@ Usage: scaffold.sh --host NAME --workload NAME --ctid ID --hypervisor NAME --por
 
 Options:
   --mode dry-run|apply       Default: dry-run
-  --service template|empty   Default: template
+  --service template|minimal|empty
+                             Default: template
+  --environment NAME         Default: production
+  --runtime NAME             Default: process-compose
+  --os-template VOLUME       Default: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+  --onboot true|false        Default: true
+  --protection true|false    Default: false
   --template-host NAME       Default: seedling
   --template-ctid ID         Default: 106
   --template-node NAME       Default: crocus
@@ -31,6 +37,11 @@ HYPERVISOR=""
 PORT=""
 MODE="dry-run"
 SERVICE_MODE="template"
+ENVIRONMENT="production"
+WORKLOAD_RUNTIME="process-compose"
+OS_TEMPLATE="local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
+ONBOOT="true"
+PROTECTION="false"
 TEMPLATE_HOST="seedling"
 TEMPLATE_CTID="106"
 TEMPLATE_NODE="crocus"
@@ -48,6 +59,11 @@ while [[ $# -gt 0 ]]; do
     --port) PORT="${2:?missing value for --port}"; shift 2 ;;
     --mode) MODE="${2:?missing value for --mode}"; shift 2 ;;
     --service) SERVICE_MODE="${2:?missing value for --service}"; shift 2 ;;
+    --environment) ENVIRONMENT="${2:?missing value for --environment}"; shift 2 ;;
+    --runtime) WORKLOAD_RUNTIME="${2:?missing value for --runtime}"; shift 2 ;;
+    --os-template) OS_TEMPLATE="${2:?missing value for --os-template}"; shift 2 ;;
+    --onboot) ONBOOT="${2:?missing value for --onboot}"; shift 2 ;;
+    --protection) PROTECTION="${2:?missing value for --protection}"; shift 2 ;;
     --template-host) TEMPLATE_HOST="${2:?missing value for --template-host}"; shift 2 ;;
     --template-ctid) TEMPLATE_CTID="${2:?missing value for --template-ctid}"; shift 2 ;;
     --template-node) TEMPLATE_NODE="${2:?missing value for --template-node}"; shift 2 ;;
@@ -84,7 +100,12 @@ done
 }
 
 case "$MODE" in dry-run|apply) ;; *) echo "Invalid mode: $MODE" >&2; exit 2 ;; esac
-case "$SERVICE_MODE" in template|empty) ;; *) echo "Invalid service mode: $SERVICE_MODE" >&2; exit 2 ;; esac
+case "$SERVICE_MODE" in template|minimal|empty) ;; *) echo "Invalid service mode: $SERVICE_MODE" >&2; exit 2 ;; esac
+case "$ENVIRONMENT" in production|development|lab|sandbox|personal) ;; *) echo "Invalid environment: $ENVIRONMENT" >&2; exit 2 ;; esac
+case "$WORKLOAD_RUNTIME" in native-systemd|process-compose|podman|nerdctl|external|none) ;; *) echo "Invalid runtime: $WORKLOAD_RUNTIME" >&2; exit 2 ;; esac
+case "$ONBOOT" in true|false) ;; *) echo "Invalid onboot value: $ONBOOT" >&2; exit 2 ;; esac
+case "$PROTECTION" in true|false) ;; *) echo "Invalid protection value: $PROTECTION" >&2; exit 2 ;; esac
+[[ "$OS_TEMPLATE" =~ ^[a-zA-Z0-9._-]+:vztmpl/[a-zA-Z0-9._-]+$ ]] || { echo "Invalid OS template volume: $OS_TEMPLATE" >&2; exit 2; }
 
 HOST_DIR="$ROOT/hosts/$HOST"
 HOST_TEMPLATE="$SCRIPT_DIR/templates/host"
@@ -103,7 +124,10 @@ $(printf '%s' "$MODE" | tr '[:lower:]' '[:upper:]'): scaffold first-class LXC ho
   target:     $HOST_DIR
   parent:     $HYPERVISOR
   CTID:       $CTID
-  service:    $SERVICE_MODE
+  service:    $SERVICE_MODE ($WORKLOAD_RUNTIME)
+  environment:$ENVIRONMENT
+  source:     $OS_TEMPLATE
+  lifecycle:  onboot=$ONBOOT protection=$PROTECTION
 
 Local files only. No remote command will run.
 EOF
@@ -117,6 +141,8 @@ EOF
     "hosts/$HOST/secrets/$HOST.yaml.example"
   if [[ "$SERVICE_MODE" == "template" ]]; then
     printf '  create:     %s\n' "hosts/$HOST/services/$WORKLOAD/{README.md,process-compose.yml,.env.template,release.conf,check.sh,secrets/$WORKLOAD.yaml.example}"
+  elif [[ "$SERVICE_MODE" == "minimal" ]]; then
+    printf '  create:     %s\n' "hosts/$HOST/services/$WORKLOAD/README.md"
   else
     printf '  create:     %s\n' "hosts/$HOST/services/ (empty; intended for a following migration move)"
   fi
@@ -133,6 +159,11 @@ render_host() {
     -e "s/HOST_NAME/$HOST/g" \
     -e "s/WORKLOAD_NAME/$WORKLOAD/g" \
     -e "s/HYPERVISOR_NAME/$HYPERVISOR/g" \
+    -e "s/ENVIRONMENT_NAME/$ENVIRONMENT/g" \
+    -e "s/WORKLOAD_RUNTIME/$WORKLOAD_RUNTIME/g" \
+    -e "s#OS_TEMPLATE_VOLUME#$OS_TEMPLATE#g" \
+    -e "s/ONBOOT_VALUE/$ONBOOT/g" \
+    -e "s/PROTECTION_VALUE/$PROTECTION/g" \
     -e "s/TEMPLATE_HOST/$TEMPLATE_HOST/g" \
     -e "s/TEMPLATE_CTID/$TEMPLATE_CTID/g" \
     -e "s/TEMPLATE_NODE/$TEMPLATE_NODE/g" \
@@ -169,6 +200,10 @@ if [[ "$SERVICE_MODE" == "template" ]]; then
   render_service "$SERVICE_TEMPLATE/check.sh" "$SERVICE_DIR/check.sh"
   render_service "$SERVICE_TEMPLATE/secrets.yaml.example" "$SERVICE_DIR/secrets/$WORKLOAD.yaml.example"
   chmod +x "$SERVICE_DIR/check.sh"
+elif [[ "$SERVICE_MODE" == "minimal" ]]; then
+  SERVICE_DIR="$HOST_DIR/services/$WORKLOAD"
+  mkdir -p "$SERVICE_DIR"
+  render_service "$SERVICE_TEMPLATE/README.md" "$SERVICE_DIR/README.md"
 fi
 
 cat <<EOF

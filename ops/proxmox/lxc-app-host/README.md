@@ -14,6 +14,18 @@ It replaces Daisy-specific templates as the canonical source while keeping the h
 - Generated runtime checks fail until a real read-only check is implemented.
 - Destruction is intentionally absent.
 
+## Plan a new durable host
+
+Use the read-only planner before scaffolding. Daisy is the default durable target; pass another hypervisor only when the user explicitly requests it.
+
+```bash
+just lxc-host-new amaryllis example-api 8080
+```
+
+The planner checks Git, Proxmox and Tailscale for name/CTID collisions, verifies the pinned OS template on the target node, and prints three separate phases: repository dry-run, repository apply, and the runtime command that remains blocked until the declaration is committed and explicitly approved. Notion is queried separately through the `notion-cli` workflow; a machine title snapshot can be supplied to the planner with `--notion-file`.
+
+The planner never creates a CT, writes Git files, authenticates Tailscale, mutates Notion or deploys an application. Temporary/ephemeral CTs continue to use the standalone `pve-ct-provider` skill instead of this durable host workflow.
+
 ## Scaffold a new first-class host
 
 Plan only:
@@ -80,6 +92,18 @@ Include full repository relationships:
 ```bash
 just lxc-host-layout-check anemone full
 ```
+
+## Durable creation sequence
+
+1. Run `just lxc-host-new` and review all collision sources.
+2. Query Notion Machines read-only and rerun the planner with a title snapshot when available.
+3. Run the rendered scaffold dry-run.
+4. Apply the repository scaffold locally and replace every generated placeholder with host-specific logic.
+5. Validate inventory, skeleton, secrets, backup and read-only checks.
+6. Commit and push the declaration.
+7. Stop and request explicit runtime approval.
+8. Run the rendered `LXC_TAILSCALE_AUTHKEY_FILE=... just host-provision <host> apply` command only after approval.
+9. Keep application deployment, restore, Tailscale VIP/publication and Notion mutation separate.
 
 ## Generic host entrypoints
 

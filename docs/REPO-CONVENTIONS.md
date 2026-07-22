@@ -54,6 +54,16 @@ Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune op
 | Documentation transverse | `docs/` | `docs/SECRETS.md` |
 | Planification/issue factory | `_factory/<epic>/` | `_factory/epic-acacia-debian-proxmox-packer-template/` |
 
+## Création d'un LXC durable
+
+Utiliser le skill global `infra-create-lxc-host` et le planner read-only :
+
+```bash
+just lxc-host-new <flower> <workload> <port>
+```
+
+Daisy est la cible par défaut. La déclaration Git complète, ses validations et son commit/push précèdent toujours l'approbation de `just host-provision <flower> apply`. Les CT éphémères restent du ressort direct de `pve-ct-provider`.
+
 ## Règle pour Proxmox/Packer
 
 - Un node Proxmox décrit uniquement sa propre capacité et sa politique ; chaque guest nommé possède son propre `hosts/<guest>/inventory.yaml`.
