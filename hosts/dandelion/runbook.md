@@ -1,6 +1,6 @@
 # Runbook — Dandelion
 
-Dandelion is NixOS VM 105 on Muscari and runs Gitea from `services/gitea/`. Persistent state lives under `/var/lib/gitea`; the backup module and custom assets are colocated with the workload.
+Dandelion is the canonical NixOS LXC 134 on Daisy and runs native Gitea/PostgreSQL from `services/gitea/`. Persistent state lives under `/var/lib/gitea` and `/var/lib/postgresql`; the backup module and custom assets are colocated with the workload. The former VM 105 remains intact, renamed `dandelion-rollback-vm`, protected by the rollback window and powered off on Muscari.
 
 ## Read-only checks
 
@@ -17,7 +17,7 @@ Follow the repository deployment rule: build the Dandelion closure on Magnolia s
 
 ## Restic backup canary
 
-The portable backup is declared by `services/gitea/gitea-restic-backup.nix` and writes coherent snapshots to `rclone:gdrive:gitea-restic`. The historical 02:00 archive timer remains enabled during the canary; do not remove archives or disable it before three automatic Restic runs and a validated restore.
+The portable backup is declared by `services/gitea/gitea-restic-backup.nix` and writes coherent snapshots to `rclone:gdrive:gitea-restic`. The LXC runs the Restic backup, check and prune timers. The old VM must remain powered off; its former timers must never run concurrently with production.
 
 Read-only status:
 
@@ -52,15 +52,15 @@ After explicit approval under #626, the former `/var/lib/containers` tree, two o
 
 The canonical cutover design is [`docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`](../../docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md), backed by `migration/cutover-contract.json`.
 
+The cutover completed on 2026-07-23 from final snapshot `136b4b0ba2d41fe46e40f517abd0d6dbb1b0423b3ce1106a3ca6d5fbcf6655a6` after writes were frozen. The canonical Tailscale state and SSH host keys were transferred only after the source services were stopped.
+
 Key operator rules:
 
-- the active inventory remains VM 105 until the real cutover is validated;
-- staging uses `dandelion-stage` and never advertises `svc:gitea`;
-- freeze writes, then create and restore a final `gitea-cutover-final` Restic snapshot;
-- the ordinary daily backup unit is insufficient unchanged because it restarts Gitea;
-- after the final snapshot, the VM remains stopped until success or rollback;
+- VM 105 stays powered off as `dandelion-rollback-vm`;
 - never bring VM and LXC online with the canonical Tailscale identity simultaneously;
-- after writes reopen on the LXC, rollback requires a new coherent snapshot back to the VM.
+- `svc:gitea`, the node DNS and Gitea 1.26 now terminate on LXC 134;
+- after writes reopened on the LXC, rollback requires a new coherent snapshot back to the VM;
+- do not delete VM 105 or its disks before #625 closes the rollback window.
 
 Validate the repository-only contract with:
 

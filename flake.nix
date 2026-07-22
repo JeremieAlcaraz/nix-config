@@ -120,41 +120,13 @@
           ];
         };
 
-        # Dandelion - VM Gitea (serveur Git auto-hébergé)
+        # Dandelion - canonical Gitea NixOS LXC on Daisy
         dandelion = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit projectConfig nixpkgs-unstable; };
-          modules = [
-            ./modules/home-manager/base.nix
-            ./modules/home-manager/ssh.nix
-            ./hosts/dandelion/configuration.nix
-            sops-nix.nixosModules.sops
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.jeremie = import ./home/jeremie.nix;
-            }
-          ];
-        };
-
-        # Dandelion staging - temporary NixOS LXC used for restore validation
-        dandelion-stage = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit nixpkgs-unstable; cutover = false; };
-          modules = [
-            sops-nix.nixosModules.sops
-            ./hosts/dandelion-stage/configuration.nix
-          ];
-        };
-
-        # Temporary canonical closure used only after VM 105 is offline
-        dandelion-lxc-cutover = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit nixpkgs-unstable; cutover = true; };
           modules = [
             sops-nix.nixosModules.sops
-            ./hosts/dandelion-stage/configuration.nix
+            ./hosts/dandelion/configuration.nix
           ];
         };
 

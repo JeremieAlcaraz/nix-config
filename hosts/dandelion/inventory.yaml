@@ -1,37 +1,62 @@
 {
   "api_version": "infra.jeremiealcaraz.com/v1",
-  "kind": "proxmox-qemu",
+  "kind": "proxmox-lxc",
   "metadata": {
     "name": "dandelion",
     "lifecycle": "active",
     "environment": "production",
-    "description": "Self-hosted Gitea forge with PostgreSQL; Actions runners are isolated on Tulip",
+    "description": "Canonical native Gitea and PostgreSQL NixOS LXC; rollback VM 105 remains stopped on Muscari",
     "owner": "jeremiealcaraz",
     "tags": [
+      "daisy",
       "dandelion",
       "gitea",
-      "muscari",
+      "lxc",
       "nixos",
-      "production",
-      "vm"
+      "production"
     ]
   },
   "spec": {
     "placement": {
       "cluster": "homelab",
-      "hypervisor": "muscari",
+      "hypervisor": "daisy",
       "platform": "proxmox",
-      "vmid": 105,
+      "ctid": 134,
+      "os_template": "local:vztmpl/nixos-dandelion-stage.tar.xz",
       "clone": "none",
       "storage": "local-zfs"
     },
     "resources": {
       "architecture": "amd64",
-      "cores": 4,
-      "memory_mb": 4096,
-      "disk_gb": 104,
-      "storage": "local-zfs",
-      "cpu_model": "x86-64-v2-AES"
+      "cores": 2,
+      "memory_mb": 3072,
+      "swap_mb": 1024,
+      "disk_gb": 64,
+      "storage": "local-zfs"
+    },
+    "lxc": {
+      "unprivileged": true,
+      "features": {
+        "nesting": false
+      },
+      "devices": {
+        "tun": true
+      },
+      "network": {
+        "bridge": "vmbr0",
+        "ipv4": "dhcp"
+      },
+      "onboot": true,
+      "protection": true,
+      "expected_state": "running",
+      "tags": [
+        "daisy",
+        "dandelion",
+        "gitea",
+        "lxc",
+        "nixos",
+        "production"
+      ]
     },
     "os": {
       "family": "linux",
@@ -60,10 +85,12 @@
         "source": "services/gitea",
         "runtime": "nixos-service",
         "ports": {
-          "http": 3000
+          "http": 3000,
+          "ssh": 2222
         },
         "data_paths": [
-          "/var/lib/gitea"
+          "/var/lib/gitea",
+          "/var/lib/postgresql"
         ]
       }
     ],
@@ -91,7 +118,9 @@
         "runbook": "runbook.md",
         "restore_required": true,
         "sequence": [
+          "provision",
           "restore",
+          "apply",
           "check"
         ],
         "restore_documentation": "repo://docs/backups/RESTORE-STRATEGY.md"

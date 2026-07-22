@@ -1,7 +1,7 @@
 {
   "api_version": "infra.jeremiealcaraz.com/gitea-cutover/v1",
   "issue": 620,
-  "scope": "repository-only-plan",
+  "scope": "executed-cutover-with-rollback-window",
   "canonical_identity": {
     "name": "dandelion",
     "tailscale_dns": "host.tailnet.example",
@@ -117,13 +117,22 @@
       "verify_no_committed_writes_were_lost"
     ]
   },
+  "execution": {
+    "completed_at": "2026-07-23T01:50:00+02:00",
+    "final_snapshot_id": "136b4b0ba2d41fe46e40f517abd0d6dbb1b0423b3ce1106a3ca6d5fbcf6655a6",
+    "write_freeze_utc": "2026-07-22T23:11:35Z",
+    "gitea_version": "1.26.0",
+    "repository_rows": 111,
+    "git_directories": 133,
+    "target_snapshot": "post-cutover-20260723",
+    "source_state": "stopped",
+    "source_name": "dandelion-rollback-vm",
+    "target_state": "running",
+    "target_name": "dandelion"
+  },
   "out_of_scope": [
-    "create_or_start_lxc",
-    "stop_or_rename_vm",
-    "move_application_data",
-    "change_tailscale_state",
-    "publish_service_vip",
-    "change_notion",
-    "change_active_host_inventory_kind"
+    "delete_rollback_vm_or_disks",
+    "close_rollback_window",
+    "remove_historical_backup_without_retention_review"
   ]
 }

@@ -4,6 +4,10 @@ Issue : [#620 — Define the identity-preserving Dandelion LXC cutover](http://h
 
 Contrat machine-readable : [`hosts/dandelion/migration/cutover-contract.json`](../../hosts/dandelion/migration/cutover-contract.json)
 
+## Exécution
+
+La bascule a été réalisée le 2026-07-23. Les écritures ont été gelées à `2026-07-22T23:11:35Z`, puis le snapshot Restic final `136b4b0ba2d41fe46e40f517abd0d6dbb1b0423b3ce1106a3ca6d5fbcf6655a6` a été restauré sur le LXC 134. La VM 105 est arrêtée et renommée `dandelion-rollback-vm`. Le LXC canonique a été validé après reboot avec Gitea 1.26.0, PostgreSQL, l'identité Tailscale historique, `svc:gitea` et les timers Restic actifs. Un snapshot Proxmox `post-cutover-20260723` protège l'état validé.
+
 ## Décision
 
 La production finale conserve partout le nom canonique `dandelion` :

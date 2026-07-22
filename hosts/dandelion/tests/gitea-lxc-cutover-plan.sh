@@ -10,7 +10,7 @@ PLAN="$ROOT/docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md"
 jq -e '
   .api_version == "infra.jeremiealcaraz.com/gitea-cutover/v1"
   and .issue == 620
-  and .scope == "repository-only-plan"
+  and .scope == "executed-cutover-with-rollback-window"
   and .canonical_identity.name == "dandelion"
   and .source.kind == "proxmox-qemu"
   and .source.hypervisor == "muscari"
@@ -39,15 +39,25 @@ jq -e '
   and (.hard_invariants | index("no_writes_resume_on_source_after_final_snapshot"))
   and (.rollback.before_reopening_writes | length > 0)
   and (.rollback.after_reopening_writes | index("create_new_coherent_restic_snapshot_from_target"))
-  and (.out_of_scope | index("change_active_host_inventory_kind"))
+  and .execution.final_snapshot_id == "136b4b0ba2d41fe46e40f517abd0d6dbb1b0423b3ce1106a3ca6d5fbcf6655a6"
+  and .execution.gitea_version == "1.26.0"
+  and .execution.source_state == "stopped"
+  and .execution.source_name == "dandelion-rollback-vm"
+  and .execution.target_state == "running"
+  and .execution.target_name == "dandelion"
+  and (.out_of_scope | index("delete_rollback_vm_or_disks"))
 ' "$CONTRACT" >/dev/null
 
-# #620 is planning only: the active source of truth must still describe VM 105.
+# After the validated cutover, the active source of truth describes LXC 134.
 jq -e '
-  .kind == "proxmox-qemu"
+  .kind == "proxmox-lxc"
   and .metadata.name == "dandelion"
-  and .spec.placement.hypervisor == "muscari"
-  and .spec.placement.vmid == 105
+  and .spec.placement.hypervisor == "daisy"
+  and .spec.placement.ctid == 134
+  and .spec.resources.cores == 2
+  and .spec.resources.memory_mb == 3072
+  and .spec.lxc.unprivileged == true
+  and .spec.lxc.onboot == true
   and .spec.identity.hostname == "dandelion"
   and .spec.identity.tailscale_name == "dandelion"
 ' "$INVENTORY" >/dev/null
@@ -77,4 +87,4 @@ done
 # No active second canonical host may be introduced by this planning story.
 [[ ! -e "$ROOT/hosts/dandelion-stage/inventory.yaml" ]]
 
-printf 'Gitea LXC cutover contract: identity, final snapshot, rollback and repository-only invariants passed\n'
+printf 'Gitea LXC cutover contract: executed identity transfer, final snapshot and rollback invariants passed\n'
