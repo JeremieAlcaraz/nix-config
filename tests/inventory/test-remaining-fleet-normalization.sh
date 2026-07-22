@@ -90,10 +90,6 @@ done
 
 "$ROOT/scripts/inventory/check-host-skeleton.py" --root "$ROOT" >/dev/null
 
-if rg -n 'hosts/(acacia/provision|aster/(pi-runtime-rsync|pi-task-project|pi-worker|secrets-policy|secrets-manifest)|calendula/(reminderd.env|systemd)|camellia/(Caddyfile|cert-alert|systemd)|clover/(cliproxyapi.config|systemd)|dandelion/(act_runner_config|gitea-backup|gitea-custom|gitea-runner)|hawthorn/gateway\.nix|hyacinth/(bin|hermes-clover|hermes-runtime|plannotator|restic.env|systemd)|mimosa/webserver\.nix|myosotis/dashboards)' \
-  "$ROOT" --glob '!.git/**' --glob '!docs/inventory/HOST-SKELETON-CONVERGENCE-2026-07-21.md'; then
-  echo 'obsolete host paths remain outside the documented migration evidence' >&2
-  exit 1
-fi
+python3 "$ROOT/scripts/inventory/check-obsolete-paths.py" --root "$ROOT" >/dev/null
 
 echo 'remaining fleet normalization tests passed'

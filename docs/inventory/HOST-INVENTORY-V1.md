@@ -734,6 +734,18 @@ just fleet-reconcile            # Proxmox + Tailscale read-only
 
 La réconciliation classe chaque constat en `OK`, `DRIFT`, `OBSERVED`, `ALLOWLISTED` ou `FAIL`. Les réglages critiques non modélisés restent `OBSERVED`; ils ne deviennent jamais implicitement désirés. Les exceptions exactes et motivées vivent dans `scripts/inventory/reconciliation-exceptions.json` et référencent une issue de suivi.
 
+## Guardrails continus
+
+La commande offline canonique est :
+
+```bash
+just inventory-guardrails
+```
+
+Elle est exécutée par `.gitea/workflows/inventory-guardrails.yml` sur les PR et pushes pertinents. Elle agrège schéma, validation stricte, skeleton, génération sans diff, fixtures de réconciliation et Notion, contrats de secrets, promotions Daisy, sécurité LXC/QEMU et chemins obsolètes. Elle ne contacte ni SSH, ni Proxmox, ni Tailscale, ni Notion et n'exécute aucune commande Nix.
+
+Les violations volontaires de fixtures prouvent notamment le refus d'un index périmé, d'un chemin `hosts/daisy/apps/<app>` actif et d'un check runtime mutatif. Voir `docs/inventory/CI-GUARDRAILS.md`.
+
 ## Exemples disponibles
 
 | Fichier | Kind représenté |

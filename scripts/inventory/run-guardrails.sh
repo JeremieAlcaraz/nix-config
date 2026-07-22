@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+run() {
+  printf '\n==> %s\n' "$*"
+  "$@"
+}
+
+for command in python3 yq jq rg uvx; do
+  command -v "$command" >/dev/null 2>&1 || {
+    echo "inventory guardrails: missing required command: $command" >&2
+    exit 1
+  }
+done
+
+run ./scripts/inventory/check-schema-v1.sh
+run python3 ./tests/inventory/test-validator.py
+run python3 ./scripts/inventory/validate-host-inventory.py --strict
+
+run python3 ./tests/inventory/test-host-skeleton.py
+run python3 ./scripts/inventory/check-host-skeleton.py
+
+run python3 ./scripts/inventory/generate-fleet-index.py --check
+run python3 ./tests/inventory/test-fleet-index-reconciliation.py
+run python3 ./tests/inventory/test-notion-machines-reconciliation.py
+
+run python3 ./scripts/secrets/check-secret-guardrails.py
+run ./tests/secrets/test-atomic-secret-write.sh
+
+run ./tests/inventory/test-anemone-promotion.sh
+run ./tests/inventory/test-daisy-guest-index.sh
+run ./tests/inventory/test-daisy-simple-host-promotion.sh
+run ./tests/inventory/test-daisy-stateful-host-promotion.sh
+run ./tests/inventory/test-lxc-host-reconstruction.sh
+run ./tests/inventory/test-lxc-host-tooling.sh
+run python3 ./tests/inventory/test-lxc-host-creation-workflow.py
+run python3 ./tests/inventory/test-lxc-lifecycle-flags.py
+run ./tests/inventory/test-nixos-template-pair.sh
+run python3 ./tests/inventory/test-qemu-host-identity.py
+run ./tests/inventory/test-remaining-fleet-normalization.sh
+run python3 ./scripts/inventory/check-obsolete-paths.py
+run ./tests/inventory/test-inventory-guardrails.sh
+
+printf '\nInventory guardrails passed (offline, no SSH/Notion/Nix mutation).\n'

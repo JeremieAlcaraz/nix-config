@@ -37,7 +37,10 @@ Le contrôle est automatisé :
 ```bash
 just host-skeleton-check
 just host-skeleton-test
+just inventory-guardrails
 ```
+
+`inventory-guardrails` est la commande offline canonique exécutée par Gitea Actions. Elle valide aussi le schéma v1 strict, les vues générées, les bindings Notion offline, les secrets, les chemins obsolètes et les aliases de compatibilité. Les contrôles live `fleet-reconcile` et `inventory-notion-check` restent manuels et read-only.
 
 Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune opération courante n'existe. Ils conservent néanmoins un README qui explique explicitement leur statut. Aucun dossier vide ou fichier Nix factice ne doit être créé pour satisfaire visuellement le skeleton.
 
@@ -69,6 +72,7 @@ Daisy est la cible par défaut. La déclaration Git complète, ses validations e
 - Un node Proxmox décrit uniquement sa propre capacité et sa politique ; chaque guest nommé possède son propre `hosts/<guest>/inventory.yaml`.
 - Les relations hyperviseur→guest et workload→host sont dérivées des inventaires v1 (`spec.placement.hypervisor` et `spec.workloads`), jamais maintenues dans une table parallèle.
 - Pour Daisy, `just daisy-guest-index` est la vue canonique et tous les alias app/host doivent échouer avant accès distant en cas d'incohérence.
+- Les aliases `daisy-app-*` restent supportés jusqu'au 2026-10-31. Leur retrait exige une issue séparée, zéro caller actif et une preuve de rollback ; ils ne doivent jamais recréer `hosts/daisy/apps/<app>`.
 - Si le build concerne un hôte précis, placer Packer sous `hosts/<host>/packer/`.
 - Si un script Packer/Proxmox est réutilisable par plusieurs hôtes, le factoriser plus tard sous `ops/proxmox/` ou `scripts/proxmox/`.
 - Les fichiers locaux contenant tokens/API credentials doivent rester ignorés (`*.pkrvars.hcl`, `*.auto.pkrvars.hcl`).

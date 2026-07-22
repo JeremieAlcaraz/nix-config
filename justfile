@@ -58,6 +58,15 @@ inventory-notion-sync mode='plan' confirm='' host='':
 inventory-notion-test:
 	python3 ./tests/inventory/test-notion-machines-reconciliation.py
 
+obsolete-paths-check:
+	python3 ./scripts/inventory/check-obsolete-paths.py
+
+inventory-guardrails:
+	./scripts/inventory/run-guardrails.sh
+
+inventory-guardrails-test:
+	./tests/inventory/test-inventory-guardrails.sh
+
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 

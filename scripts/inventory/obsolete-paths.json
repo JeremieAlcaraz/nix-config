@@ -1,0 +1,32 @@
+{
+  "allowed_files": [
+    "_factory/**",
+    "tests/**",
+    "docs/inventory/FLEET-AUDIT-*.md",
+    "docs/inventory/HOST-SKELETON-CONVERGENCE-*.md",
+    "docs/inventory/CI-GUARDRAILS.md",
+    "docs/inventory/HOST-INVENTORY-V1.md",
+    "docs/REPO-CONVENTIONS.md",
+    "ops/proxmox/lxc-app-host/migrate-daisy-app.sh",
+    "hosts/daisy/apps/README.md",
+    "hosts/daisy/scripts/app-new.sh",
+    "hosts/daisy/README.md",
+    "hosts/daisy/runbook.md",
+    "docs/daisy/app-ct-golden-path.md",
+    "scripts/inventory/obsolete-paths.json"
+  ],
+  "allowed_directory_names": [
+    "_shared",
+    "_template"
+  ],
+  "forbidden_references": [
+    {
+      "id": "nested-daisy-app",
+      "pattern": "hosts/daisy/apps/(?!_shared(?:/|$)|_template(?:/|$)|README\\.md(?:$|[^A-Za-z0-9]))[a-z0-9-]+"
+    },
+    {
+      "id": "pre-skeleton-host-path",
+      "pattern": "hosts/(?:acacia/provision|aster/(?:pi-runtime-rsync|pi-task-project|pi-worker|secrets-policy|secrets-manifest)|calendula/(?:reminderd\\.env|systemd)|camellia/(?:Caddyfile|cert-alert|systemd)|clover/(?:cliproxyapi\\.config|systemd)|dandelion/(?:act_runner_config|gitea-backup|gitea-custom|gitea-runner)|hawthorn/gateway\\.nix|hyacinth/(?:bin|hermes-clover|hermes-runtime|plannotator|restic\\.env|systemd)|mimosa/webserver\\.nix|myosotis/dashboards)"
+    }
+  ]
+}

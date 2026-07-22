@@ -32,6 +32,12 @@ just daisy-app-new <app> <port> <host> <ctid> apply
 
 The historical two-argument form now prints migration guidance and never creates `hosts/daisy/apps/<app>`.
 
+## Compatibility window
+
+The `daisy-app-new`, `daisy-app-check`, `daisy-app-apply`, `daisy-app-logs`, `daisy-app-restic-install` and `daisy-app-restic-status` aliases remain supported through **2026-10-31**. Their contract is covered by `just inventory-guardrails`.
+
+Removal requires a separate issue proving there is no active caller, canonical host commands are documented, two consecutive audits need no fallback, and rollback is reviewed. This directory must continue to contain only `README.md`, `_shared/` and `_template/`; no named guest declaration may return here.
+
 Check a declaration or remote CT:
 
 ```bash
