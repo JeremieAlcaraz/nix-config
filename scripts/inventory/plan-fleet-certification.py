@@ -137,6 +137,7 @@ def host_plan(matrix: dict[str, Any], host: str, policy: dict[str, Any], commit:
         "blocked_by_open_ledger": blocked_by_ledger,
         "cleanup_categories": policy["cleanup_categories"],
         "forbidden": policy["forbidden"],
+        "adapter": policy.get("host_adapters", {}).get(host),
     }
     digest = hashlib.sha256(json.dumps(core, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
     return {**core, "plan_hash": digest, "confirmation": f"certify:{host}:{digest}"}

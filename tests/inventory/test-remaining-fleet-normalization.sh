@@ -41,7 +41,9 @@ assert_value magnolia '.spec.placement.vmid' 100
 assert_value whitelily '.metadata.lifecycle' retired
 assert_value whitelily '.spec.placement.vmid' 102
 assert_value mimosa '.spec.placement.hypervisor' iris
-assert_value dandelion '.spec.placement.vmid' 105
+assert_value dandelion '.kind' proxmox-lxc
+assert_value dandelion '.spec.placement.hypervisor' daisy
+assert_value dandelion '.spec.placement.ctid' 134
 assert_value hawthorn '.spec.placement.template.host' verbena
 assert_value myosotis '.spec.placement.clone' full
 assert_value snowdrop '.spec.placement.vmid' 111

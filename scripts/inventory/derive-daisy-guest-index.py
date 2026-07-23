@@ -94,6 +94,7 @@ def derive(root: Path, hypervisor: str) -> list[dict]:
                     "source": source,
                     "path": relative_path,
                     "backup": backup,
+                    "_data_paths": workload.get("data_paths") or [],
                 }
             )
     return sorted(records, key=lambda row: (row["workload"], row["host"], row["path"]))
@@ -116,9 +117,16 @@ def backup_rows(root: Path, records: list[dict], active_only: bool) -> list[dict
         config_path = root / "hosts" / record["host"] / configuration
         if not config_path.is_file():
             fail(f"backup configuration is absent: {config_path.relative_to(root)}")
-        config = load_yaml(config_path)
-        repository = config.get("repository")
-        source = config.get("source")
+        if config_path.suffix == ".nix":
+            text = config_path.read_text()
+            match = re.search(r'repository\s*=\s*lib\.mkOption\s*\{.*?default\s*=\s*"([^"]+)"', text, re.DOTALL)
+            repository = match.group(1) if match else None
+            data_paths = record.get("_data_paths") or []
+            source = data_paths[0] if data_paths else None
+        else:
+            config = load_yaml(config_path)
+            repository = config.get("repository")
+            source = config.get("source")
         if not isinstance(repository, str) or not isinstance(source, str):
             fail(f"invalid backup configuration: {config_path.relative_to(root)}")
         rows.append(
@@ -148,7 +156,7 @@ def main() -> int:
     try:
         records = derive(args.root.resolve(), args.hypervisor)
         if args.format == "json":
-            public = [{key: value for key, value in row.items() if key != "backup"} for row in records]
+            public = [{key: value for key, value in row.items() if key != "backup" and not key.startswith("_")} for row in records]
             print(json.dumps(public, indent=2, sort_keys=True))
         elif args.format == "tsv":
             for row in records:

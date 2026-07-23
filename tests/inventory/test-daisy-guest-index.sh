@@ -10,7 +10,7 @@ fail() { echo "Daisy guest index test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.workloads // [] | length' "$ROOT/hosts/daisy/inventory.yaml")" == 0 ]] || fail "Daisy owns workloads"
 
 index="$($INDEX --root "$ROOT" --format tsv)"
-[[ "$(wc -l <<<"$index" | tr -d ' ')" == 13 ]] || fail "expected 13 Daisy workloads"
+[[ "$(wc -l <<<"$index" | tr -d ' ')" == 14 ]] || fail "expected 14 Daisy workloads"
 expected=$(cat <<'EOF'
 brand peony
 cal-worker primrose
@@ -18,6 +18,7 @@ content azalea
 dashboard freesia
 documents lily
 garage lotus
+gitea dandelion
 gitea-large-runner tulip
 imagia dahlia
 inspiration zinnia
@@ -31,11 +32,11 @@ actual="$(awk -F '\t' '{print $1, $2}' <<<"$index")"
 [[ "$actual" == "$expected" ]] || { diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") >&2 || true; fail "canonical mapping mismatch"; }
 
 backups="$($INDEX --root "$ROOT" --format backup-tsv)"
-[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 10 ]] || fail "expected 10 backup records"
+[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 11 ]] || fail "expected 11 backup records"
 cmp -s <(printf '%s\n' "$backups") "$ROOT/hosts/daisy/generated/backup-inventory.tsv" || fail "committed backup inventory is stale"
 grep -q '^twenty|126|gardenia|.*|paused$' <<<"$backups" || fail "Gardenia backup is not paused"
 active="$($INDEX --root "$ROOT" --format active-backup-targets)"
-[[ "$(wc -l <<<"$active" | tr -d ' ')" == 9 ]] || fail "expected 9 active backup targets"
+[[ "$(wc -l <<<"$active" | tr -d ' ')" == 10 ]] || fail "expected 10 active backup targets"
 ! grep -q '^gardenia:' <<<"$active" || fail "Gardenia leaked into active backup targets"
 
 fake="$(mktemp -d)"; fixture="$(mktemp -d)"; invalid="$(mktemp -d)"
@@ -99,4 +100,4 @@ if "$INDEX" --root "$invalid" --format tsv >/dev/null 2>&1; then
   fail "traversing workload source unexpectedly indexed"
 fi
 
-printf 'Daisy guest index tests: v1 node, 13 owners, backups, aliases, ambiguity and fail-closed isolation passed\n'
+printf 'Daisy guest index tests: v1 node, 14 owners, backups, aliases, ambiguity and fail-closed isolation passed\n'

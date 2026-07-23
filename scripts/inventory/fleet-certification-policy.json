@@ -20,6 +20,17 @@
       ]
     }
   },
+  "host_adapters": {
+    "edelweiss": {
+      "script": "scripts/inventory/certification-adapters/edelweiss.sh",
+      "source_node": "muscari",
+      "source_vmid": 101,
+      "temporary_object_id": 9101,
+      "temporary_name": "edelweiss-cert",
+      "storage": "local-zfs",
+      "network_policy": "link-down"
+    }
+  },
   "order": [
     "template-clone",
     "lxc-reconstruction",

@@ -84,6 +84,7 @@ fleet-certification-cleanup-check host observed_file='':
 
 fleet-certification-test:
 	python3 ./tests/inventory/test-fleet-certification-harness.py
+	./tests/inventory/test-edelweiss-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh

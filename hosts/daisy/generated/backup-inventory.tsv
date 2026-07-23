@@ -8,3 +8,4 @@ twenty|126|gardenia|twenty-restic-backup.timer|twenty-restic-backup.service|rclo
 oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_capsule:oss|active
 content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content|active
 documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents|active
+gitea|134|dandelion|gitea-restic-backup.timer|gitea-restic-backup.service|rclone:gdrive:gitea-restic|active

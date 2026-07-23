@@ -13,8 +13,8 @@ The versioned starting matrix is `docs/inventory/fleet-reconstruction-matrix.jso
 | Classification | Count |
 | --- | ---: |
 | Template clone | 3 |
-| LXC reconstruction | 22 |
-| QEMU reconstruction | 7 |
+| LXC reconstruction | 23 |
+| QEMU reconstruction | 6 |
 | Read-only boundary | 6 |
 | Negative contract | 3 |
 | **Total** | **41** |
@@ -27,7 +27,7 @@ Initial results:
 | BLOCKED | 8 |
 | N/A | 3 |
 
-The deterministic first pilot recommendation is **Edelweiss**, the Muscari-local QEMU template. No live pilot has started yet.
+The deterministic first pilot recommendation is **Edelweiss**, the Muscari-local QEMU template. Its reviewed adapter reserves disposable VMID `9101` as `edelweiss-cert` on `local-zfs`; no live pilot has started yet.
 
 ## Commands
 
@@ -54,7 +54,7 @@ The offline harness consists of:
 - `scripts/inventory/verify-test-cleanup.py` — stable-ID cleanup gate and ledger archival;
 - `tests/inventory/test-fleet-certification-harness.py` — matrix, serialisation, cleanup and Tailscale ownership fixtures.
 
-State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists.
+State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists. The Edelweiss adapter additionally refuses source/template drift, a running source, any existing VMID 9101 object or volume, and any plan that differs from Muscari VMID 101 → disposable VMID 9101.
 
 ## Cleanup ownership
 
@@ -110,6 +110,23 @@ The harness does not stop Gardenia implicitly. This observation must be resolved
 - Notion page creation and unbounded Tailscale publication are outside certification adapters.
 - Every adapter must clean before returning success.
 
+## Edelweiss pilot contract
+
+`scripts/inventory/certification-adapters/edelweiss.sh` performs one full-clone test while preserving the source template:
+
+1. run the template profile and generalized guest-image checks;
+2. prove Edelweiss VMID 101 is a stopped template;
+3. prove VMID 9101 and every `vm-9101-*` volume are absent;
+4. record source configuration and Tailnet baselines;
+5. full-clone to `edelweiss-cert` on Muscari `local-zfs`;
+6. prove the inherited NIC remains `link_down=1`;
+7. boot and verify QEMU Agent, neutral `nixos-template` hostname, fresh machine ID, absent Tailscale state and inactive Tailscale service;
+8. gracefully stop, verify source configuration is unchanged, and compare Tailnet baselines;
+9. destroy the clone and all disposable volumes;
+10. let the generic cleanup gate independently prove that VMID 9101 and its volumes are absent.
+
+Fixture tests prove success, collision refusal without deleting the pre-existing object, guest-check failure cleanup, and the blocking evidence ledger.
+
 ## Next step
 
-Implement and review the Edelweiss adapter, produce its live collision/clone/cleanup plan, and request exact approval for that single row. Do not begin Seedling or Verbena until Edelweiss cleanup is verified empty.
+Wait for the adapter commit's CI result, generate its final exact confirmation, then request approval for the single Edelweiss row. Do not begin Seedling or Verbena until Edelweiss cleanup is verified empty.
