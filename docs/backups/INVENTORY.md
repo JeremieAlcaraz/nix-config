@@ -13,6 +13,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 - Pour garder plus d'historique, préférer `restic` avec déduplication et règles explicites plutôt que des archives full quotidiennes.
 - Toute exception doit être documentée dans ce fichier avec un motif clair.
 - Les CT Daisy utilisent un client OAuth Google Drive dédié, déclaré dans `hosts/daisy/secrets/daisy.yaml`, et non le client public rclone.
+- Les hosts Crocus utilisent le remote partagé `gdrive_crocus`, déclaré dans `secrets/common.yaml`, avec le dossier canonique Backups `1q9urpon7tZUSdeO1UfW3kIM8feURFIYe` comme `root_folder_id`; chaque workload conserve un dépôt et un mot de passe Restic séparés.
 - Le runtime rclone Daisy est épinglé sur la release officielle `v1.74.4`; le paquet Debian reste disponible comme rollback.
 - Les appels Drive Daisy utilisent `pacer_min_sleep=200ms` et `pacer_burst=1` pour limiter les pointes sous le quota du projet dédié.
 
