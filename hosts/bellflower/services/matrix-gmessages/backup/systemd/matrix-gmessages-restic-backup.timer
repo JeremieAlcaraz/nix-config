@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Bellflower Matrix Google Messages
+
+[Timer]
+OnCalendar=*-*-* 01:50:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=matrix-gmessages-restic-backup.service
+
+[Install]
+WantedBy=timers.target

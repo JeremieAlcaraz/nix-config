@@ -191,6 +191,15 @@ clover-backup-setup mode='dry-run' confirmation='':
 clover-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/clover/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+bellflower-backup-test:
+	./tests/backups/test-bellflower-backup.sh
+
+bellflower-backup-setup mode='dry-run' confirmation='':
+	./hosts/bellflower/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+bellflower-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/bellflower/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 

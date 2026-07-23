@@ -95,12 +95,23 @@
           "homeserver": 8008,
           "bridge": 29336,
           "https": 8443
-        }
+        },
+        "data_paths": [
+          "/opt/matrix/runtime/tuwunel-data",
+          "/opt/matrix/runtime/appservices",
+          "/opt/matrix/bridges/gmessages",
+          "/opt/matrix/runtime/gmessages-login",
+          "/opt/matrix/runtime/tls-proxy"
+        ]
       }
     ],
     "backup": {
       "required": true,
-      "configured": false
+      "configured": false,
+      "strategy": "restic",
+      "source": "services/matrix-gmessages/backup",
+      "restore_runbook": "services/matrix-gmessages/backup/README.md",
+      "configuration": "services/matrix-gmessages/backup/config.yaml"
     },
     "secrets": {
       "required": true,

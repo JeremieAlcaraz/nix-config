@@ -10,9 +10,26 @@ just host-check bellflower
 
 The generic host check queries Proxmox only. The runtime is externally managed; it historically includes Tuwunel, `mautrix-gmessages`, and listeners `127.0.0.1:8008`, `29336`, `8443`, `8444`, and `8448`.
 
+## Encrypted backup
+
+The declared contract lives in `services/matrix-gmessages/backup/` and targets:
+
+```text
+rclone:gdrive_crocus:bellflower-matrix-gmessages
+```
+
+Offline plans:
+
+```bash
+just bellflower-backup-setup
+just bellflower-backup-restore-smoke
+```
+
+The staging operation pauses only `matrix-gmessages` and `matrix-tuwunel` for a bounded copy, unpauses both before upload, creates a coherent SQLite copy and excludes logs/WAL/SHM files. Setup, first pause/snapshot, isolated restore and timer activation remain separate approval boundaries.
+
 ## Operations and recovery
 
-Do not infer an apply procedure from this repository. Review the external runtime and host secrets before any service intervention. Recreate the CT from Seedling only under an explicitly approved reconstruction, then restore the external configuration and verify the listeners without exposing credentials.
+Do not infer a full application apply procedure from this repository. Review the external runtime and host secrets before service intervention. Recreate the CT from Seedling only under an explicitly approved reconstruction, restore the verified `bellflower-matrix-gmessages` snapshot, then verify the listeners without exposing credentials. Backup setup is separate from application deployment and never recreates containers.
 
 ## Proxmox lifecycle policy
 

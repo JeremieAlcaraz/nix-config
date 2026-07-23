@@ -1,0 +1,17 @@
+[Unit]
+Description=Encrypted Restic backup for Bellflower Matrix Google Messages
+Wants=network-online.target
+After=network-online.target containerd.service
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/bellflower/matrix-gmessages-restic-backup.env
+ExecStart=/usr/local/libexec/bellflower-restic-backup
+Restart=on-failure
+RestartSec=15m
+TimeoutStartSec=30m
+
+[Install]
+WantedBy=multi-user.target
