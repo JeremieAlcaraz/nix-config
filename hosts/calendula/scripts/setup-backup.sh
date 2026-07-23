@@ -62,6 +62,8 @@ fi
   echo "apply requires exact confirmation: $0 apply calendula" >&2
   exit 2
 }
+TIMER_WAS_ACTIVE="$(tailscale ssh "root@$HOST" 'if systemctl is-active --quiet reminderd-restic-backup.timer; then echo 1; else echo 0; fi')"
+[[ "$TIMER_WAS_ACTIVE" == 0 || "$TIMER_WAS_ACTIVE" == 1 ]] || { echo "invalid timer pre-state" >&2; exit 1; }
 command -v sops >/dev/null || { echo "sops is required" >&2; exit 1; }
 command -v yq >/dev/null || { echo "yq is required" >&2; exit 1; }
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
@@ -123,8 +125,9 @@ install_remote "$BACKUP_DIR/reminderd-restic-backup.env" /etc/calendula/reminder
 install_remote "$BACKUP_DIR/systemd/reminderd-restic-backup.service" /etc/systemd/system/reminderd-restic-backup.service 0644
 install_remote "$BACKUP_DIR/systemd/reminderd-restic-backup.timer" /etc/systemd/system/reminderd-restic-backup.timer 0644
 
-tailscale ssh "root@$HOST" \
-  'set -euo pipefail; python3 - <<"PY"
+tailscale ssh "root@$HOST" "EXPECTED_TIMER_ACTIVE='$TIMER_WAS_ACTIVE' bash -s" <<'REMOTE'
+set -euo pipefail
+python3 - <<"PY"
 import configparser
 p = "/root/.config/rclone/rclone.conf"
 c = configparser.RawConfigParser()
@@ -135,9 +138,12 @@ systemctl daemon-reload
 systemctl enable reminderd-restic-backup.timer
 systemctl is-active --quiet reminderd
 systemctl is-enabled --quiet reminderd-restic-backup.timer
-if systemctl is-active --quiet reminderd-restic-backup.timer; then
-  echo "refusing unexpected active backup timer after setup" >&2
+actual=0
+systemctl is-active --quiet reminderd-restic-backup.timer && actual=1
+[[ "$actual" == "$EXPECTED_TIMER_ACTIVE" ]] || {
+  echo "backup timer active state changed during setup" >&2
   exit 1
-fi'
+}
+REMOTE
 
-echo "Calendula backup units are installed and the timer is enabled but inactive. No backup, timer activation or restore was started."
+echo "Calendula backup units converged without changing the timer active state. No backup, timer activation or restore was started."

@@ -26,6 +26,26 @@ pct_sh "systemctl is-enabled cliproxyapi-codex.service >/dev/null && systemctl i
 log "checking runtime files"
 pct_sh "test -x /usr/local/bin/cliproxyapi && test -f /etc/cliproxyapi/config.yaml && test -d /var/lib/cliproxyapi/auth"
 
+log "checking backup timer is enabled and active"
+pct_sh "systemctl is-enabled --quiet cliproxyapi-restic-backup.timer && systemctl is-active --quiet cliproxyapi-restic-backup.timer"
+
+log "checking latest backup service result"
+pct_sh "test \"\$(systemctl show cliproxyapi-restic-backup.service -p Result --value)\" = success"
+
+log "checking staged backup manifest and JSON auth state"
+pct_sh "python3 - <<'PY'
+from pathlib import Path
+import json
+root = Path('/var/lib/clover-backup/cliproxyapi')
+manifest = json.load((root / 'manifest.json').open())
+assert manifest['excluded'] == ['auth/logs']
+assert not (root / 'auth' / 'logs').exists()
+json_files = [root / entry['path'] for entry in manifest['entries'] if entry['kind'] == 'json-auth']
+assert json_files
+for path in json_files:
+    json.load(path.open())
+PY"
+
 log "checking local upstream port 9768"
 pct_sh "ss -ltnp | grep -q ':9768' && curl -sS --max-time 5 http://127.0.0.1:9768/ | grep -q 'CLI Proxy API Server'"
 

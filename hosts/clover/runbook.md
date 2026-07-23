@@ -50,7 +50,7 @@ just clover-backup-setup
 just clover-backup-restore-smoke
 ```
 
-Runtime installation, first snapshot, isolated restore and timer activation remain separate approval boundaries. `backup.configured` stays `false` until all proofs pass.
+Runtime installation, first snapshot, isolated restore and timer activation remain separate approval boundaries. `backup.configured` is `true` after snapshots `50b37b61` and `cb8ee13a`, a full Restic data check, isolated manifest/config/auth validation, cleanup proof and timer activation.
 
 ## Check
 

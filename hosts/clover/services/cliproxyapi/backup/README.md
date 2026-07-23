@@ -83,6 +83,19 @@ hosts/clover/scripts/restore-smoke.sh apply clover
 
 The script restores into `/var/tmp/clover-restore-smoke.*`, verifies every manifest hash, validates JSON auth state and config structure, confirms logs were excluded, then removes the temporary tree. It never writes under `/etc/cliproxyapi` or `/var/lib/cliproxyapi/auth` and never restarts the service.
 
+## Validation evidence
+
+Validated under #629 on 2026-07-23:
+
+- first snapshot: `50b37b61`;
+- second idempotency snapshot: `cb8ee13a`;
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: every manifest hash matched, config structure present and auth JSON valid;
+- logs excluded and no temporary restore directory remained;
+- production CLIProxyAPI PID remained `2998` throughout setup, backup and restore;
+- second setup preserved both credentials and the active timer state;
+- timer enabled and active, next run scheduled for 2026-07-24 around 01:30 UTC plus jitter.
+
 ## Production restore
 
 A production restore remains manual and requires a separate maintenance decision:

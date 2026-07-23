@@ -56,4 +56,4 @@ just clover-backup-restore-smoke
 
 ## Backup status
 
-The target repository is `rclone:gdrive_crocus:clover-cliproxyapi`, with 7 daily snapshots. The repository contract is implemented, but `backup.configured` remains `false` until a real snapshot, full Restic check, isolated restore and active timer are proved under #629.
+The active repository is `rclone:gdrive_crocus:clover-cliproxyapi`, with 7 daily snapshots. Snapshots `50b37b61` and `cb8ee13a` completed successfully, the repository passed a full data check, and an isolated restore validated every manifest hash plus the config/auth structure. The daily timer is active; `backup.configured` is now truthfully `true` under #629.
