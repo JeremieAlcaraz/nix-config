@@ -45,4 +45,4 @@ Never commit `/opt/reminderd/.env`, notification tokens/chat IDs, the `gdrive_cr
 
 ## Backup status
 
-The target repository is `rclone:gdrive_crocus:calendula-reminderd`, with 7 daily snapshots. The repository contract is implemented but `inventory.yaml` must remain `backup.configured: false` until OAuth authorization, live installation, a successful snapshot and an isolated restore smoke have all been proved under #628.
+The active repository is `rclone:gdrive_crocus:calendula-reminderd`, with 7 daily snapshots. Snapshot `6e095a07` completed successfully, passed a full Restic data check and was restored into an isolated temporary directory with SQLite integrity `ok`. The daily timer is enabled and active; `inventory.yaml` now truthfully declares `backup.configured: true` under #628.

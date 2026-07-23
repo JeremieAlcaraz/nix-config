@@ -79,6 +79,17 @@ hosts/calendula/scripts/restore-smoke.sh apply calendula
 
 The script restores into a fresh `/var/tmp/calendula-restore-smoke.*` directory, validates SQLite integrity and manifest consistency, and removes the temporary tree. It never stops `reminderd` or writes under `/opt/reminderd`.
 
+## Validation evidence
+
+Validated under #628 on 2026-07-23:
+
+- first snapshot: `6e095a07`;
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: SQLite integrity `ok`, one expected table and matching manifest;
+- cleanup: no remaining `/var/tmp/calendula-restore-smoke.*` directory;
+- production service PID unchanged throughout backup and restore;
+- timer enabled and active, next run scheduled for 2026-07-24 around 01:10 UTC plus jitter.
+
 ## Production restore
 
 A production restore is intentionally not automated by this issue. It requires a separate maintenance decision:

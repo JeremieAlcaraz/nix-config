@@ -65,7 +65,7 @@ hosts/calendula/scripts/restore-smoke.sh dry-run
 
 Runtime installation, the first snapshot and the isolated restore each remain separate approval boundaries. See `services/reminderd/backup/README.md` for the exact commands and safety contract.
 
-`backup.configured` must remain `false` until the first encrypted snapshot and isolated restore smoke succeed.
+`backup.configured` is `true` after snapshot `6e095a07`, a full Restic data check, an isolated restore with SQLite integrity `ok`, and activation of the daily timer. Re-run `hosts/calendula/scripts/restore-smoke.sh apply calendula` after material backup changes.
 
 ## SQLite production restore
 

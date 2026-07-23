@@ -19,6 +19,16 @@ ssh crocus "pct exec ${CTID} -- sh -lc 'ss -ltn | grep -qE \"[:.]8787[[:space:]]
 log "checking SQLite database exists"
 ssh crocus "pct exec ${CTID} -- test -f /opt/reminderd/reminders.sqlite"
 
+log "checking backup timer is enabled and active"
+ssh crocus "pct exec ${CTID} -- systemctl is-enabled --quiet reminderd-restic-backup.timer"
+ssh crocus "pct exec ${CTID} -- systemctl is-active --quiet reminderd-restic-backup.timer"
+
+log "checking latest backup service result"
+ssh crocus "pct exec ${CTID} -- sh -lc 'test \"\$(systemctl show reminderd-restic-backup.service -p Result --value)\" = success'"
+
+log "checking staged SQLite backup integrity"
+ssh crocus "pct exec ${CTID} -- python3 -c 'import sqlite3; db=sqlite3.connect(\"file:/var/lib/calendula-backup/reminderd/reminders.sqlite?mode=ro\", uri=True); assert db.execute(\"PRAGMA integrity_check\").fetchone()[0] == \"ok\"; db.close()'"
+
 log "checking HTTP health endpoint ${HEALTH_URL}"
 body="$(curl -fsS --max-time 8 "${HEALTH_URL}")"
 printf '%s\n' "${body}" | grep -q '"ok"[[:space:]]*:[[:space:]]*true'

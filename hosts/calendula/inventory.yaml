@@ -97,7 +97,7 @@
     ],
     "backup": {
       "required": true,
-      "configured": false,
+      "configured": true,
       "strategy": "restic",
       "source": "services/reminderd/backup",
       "restore_runbook": "services/reminderd/backup/README.md",
