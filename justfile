@@ -200,6 +200,15 @@ bellflower-backup-setup mode='dry-run' confirmation='':
 bellflower-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/bellflower/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+fuchsia-backup-test:
+	./tests/backups/test-fuchsia-backup.sh
+
+fuchsia-backup-setup mode='dry-run' confirmation='':
+	./hosts/fuchsia/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+fuchsia-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/fuchsia/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 

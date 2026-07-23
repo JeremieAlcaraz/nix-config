@@ -94,12 +94,23 @@
         "ports": {
           "homeserver": 8008,
           "bridge": 29319
-        }
+        },
+        "data_paths": [
+          "/opt/matrix/runtime/tuwunel-data",
+          "/opt/matrix/runtime/appservices",
+          "/opt/matrix/bridges/meta",
+          "/opt/matrix/runtime/meta-login",
+          "/opt/matrix/runtime/tls-proxy"
+        ]
       }
     ],
     "backup": {
       "required": true,
-      "configured": false
+      "configured": false,
+      "strategy": "restic",
+      "source": "services/matrix-meta/backup",
+      "restore_runbook": "services/matrix-meta/backup/README.md",
+      "configuration": "services/matrix-meta/backup/config.yaml"
     },
     "secrets": {
       "required": true,

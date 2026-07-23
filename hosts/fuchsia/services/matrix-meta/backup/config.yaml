@@ -1,0 +1,22 @@
+strategy: restic
+source: /var/lib/fuchsia-backup/matrix-meta
+repository: rclone:gdrive_crocus:fuchsia-matrix-meta
+schedule: "*-*-* 02:10:00"
+randomized_delay: 10m
+retention:
+  keep_daily: 7
+consistency:
+  pause_containers:
+    - matrix-meta
+    - matrix-tuwunel
+sources:
+  tuwunel_data: /opt/matrix/runtime/tuwunel-data
+  appservices: /opt/matrix/runtime/appservices
+  bridge: /opt/matrix/bridges/meta
+  login: /opt/matrix/runtime/meta-login
+  tls_proxy: /opt/matrix/runtime/tls-proxy
+exclude:
+  - bridge/data/logs
+  - bridge/data/*.log
+  - bridge/data/*.db-wal
+  - bridge/data/*.db-shm

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Fuchsia Matrix Meta
+
+[Timer]
+OnCalendar=*-*-* 02:10:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=matrix-meta-restic-backup.service
+
+[Install]
+WantedBy=timers.target
