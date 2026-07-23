@@ -48,7 +48,12 @@ result="$(jq -r '.row.result' "$plan_file")"
   exit 1
 }
 
-adapter="$ROOT/scripts/inventory/certification-adapters/$HOST.sh"
+adapter_relative="$(jq -r '.adapter.script // empty' "$plan_file")"
+[[ "$adapter_relative" =~ ^scripts/inventory/certification-adapters/[a-z0-9-]+\.sh$ ]] || {
+  echo "certification apply refused: no reviewed adapter policy for $HOST" >&2
+  exit 1
+}
+adapter="$ROOT/$adapter_relative"
 [[ -x "$adapter" ]] || {
   echo "certification apply refused: no reviewed executable adapter for $HOST" >&2
   exit 1
