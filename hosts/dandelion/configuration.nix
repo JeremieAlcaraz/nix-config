@@ -18,6 +18,7 @@ in
 
   system.stateVersion = "24.11";
   nixpkgs.hostPlatform = "x86_64-linux";
+  time.timeZone = "Europe/Paris";
 
   proxmoxLXC = {
     enable = true;
