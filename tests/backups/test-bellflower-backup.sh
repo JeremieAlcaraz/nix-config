@@ -20,8 +20,10 @@ printf 'sst data\n' >"$TMP/live/tuwunel/000001.sst"
 printf 'media\n' >"$TMP/live/tuwunel/media/blob"
 printf 'registration: secret-value\n' >"$TMP/live/appservices/gmessages.yaml"
 printf 'secret-value\n' >"$TMP/live/bridge/.env"
-printf 'bridge: config\n' >"$TMP/live/bridge/config/config.yaml"
-printf 'bridge: registration\n' >"$TMP/live/bridge/registration/registration.yaml"
+printf 'documentation only\n' >"$TMP/live/bridge/config/README.md"
+printf 'documentation only\n' >"$TMP/live/bridge/registration/README.md"
+printf 'bridge: config\n' >"$TMP/live/bridge/data/config.yaml"
+printf 'bridge: registration\n' >"$TMP/live/bridge/data/registration.yaml"
 printf 'ignored secret log\n' >"$TMP/live/bridge/data/logs/bridge.log"
 printf 'ignored wal\n' >"$TMP/live/bridge/data/gmessages.db-wal"
 printf 'ignored shm\n' >"$TMP/live/bridge/data/gmessages.db-shm"
@@ -96,6 +98,8 @@ assert m['file_count']==len(m['entries'])
 for e in m['entries']:
  p=root/e['path']; assert p.is_file(); assert p.stat().st_size==e['size_bytes']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256']
 assert (root/'tuwunel-data/CURRENT').is_file()
+assert (root/'bridge/data/config.yaml').is_file()
+assert (root/'bridge/data/registration.yaml').is_file()
 assert not list((root/'bridge').rglob('*.log'))
 assert not list((root/'bridge').rglob('*.db-wal'))
 assert not list((root/'bridge').rglob('*.db-shm'))

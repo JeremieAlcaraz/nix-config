@@ -92,8 +92,8 @@ connection.close()
 assert table_count >= 1
 
 assert list((root / "appservices").glob("*.yaml"))
-assert list((root / "bridge" / "config").glob("*.yaml"))
-assert list((root / "bridge" / "registration").glob("*.yaml"))
+assert (root / "bridge" / "data" / "config.yaml").is_file()
+assert (root / "bridge" / "data" / "registration.yaml").is_file()
 login_json = list((root / "gmessages-login").glob("*.json"))
 assert login_json
 for path in login_json:

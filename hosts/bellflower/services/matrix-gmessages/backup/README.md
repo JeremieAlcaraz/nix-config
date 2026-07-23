@@ -14,7 +14,7 @@ Protected state:
 
 - Tuwunel RocksDB and media under `/opt/matrix/runtime/tuwunel-data`;
 - Tuwunel appservice registrations;
-- mautrix-gmessages SQLite database, config and registration;
+- mautrix-gmessages SQLite database plus the active `data/config.yaml` and `data/registration.yaml` files;
 - Matrix/Google Messages login JSON state;
 - TLS proxy material required by the current external runtime.
 

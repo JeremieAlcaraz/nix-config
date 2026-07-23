@@ -125,6 +125,11 @@ def main() -> int:
                 copy_file(source, temporary / "bridge" / relative, entries, temporary)
         for relative in (Path("config"), Path("registration")):
             copy_tree(bridge / relative, temporary / "bridge" / relative, entries, temporary)
+        for relative in (Path("data/config.yaml"), Path("data/registration.yaml")):
+            source = bridge / relative
+            if not source.is_file():
+                raise RuntimeError("missing active bridge config or registration")
+            copy_file(source, temporary / "bridge" / relative, entries, temporary)
 
         live_db = bridge / "data" / "gmessages.db"
         if not live_db.is_file():
