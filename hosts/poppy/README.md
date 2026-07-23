@@ -24,6 +24,7 @@ Ce dossier reste la source historique pour documenter la reprise vers `daisy` et
 - Cible applicative : `daisy`, avec CT LXC dédiés et légers.
 - Aucun PBS de remplacement n'est prévu ; `muscari` reste un node Proxmox VE.
 - Le storage cluster `pbs-poppy`, son job all-VM et les services Tailscale actifs vers Poppy ont été retirés.
+- L'ancien montage macOS `poppy:/srv/storage` sous `~/poppy-storage` doit être retiré de l'état live de Marigold. La recette autofs générique reste versionnée dans `ops/macos/autofs-nfs-mount/` pour le retrait et pour un futur stockage similaire.
 - La reprise repose sur les backups applicatifs, Restic hors site et les reconstructions déclaratives.
 
 ## Identite machine (etat historique releve)
