@@ -103,10 +103,12 @@ assert (root/'bridge/data/registration.yaml').is_file()
 assert not list((root/'bridge').rglob('*.log'))
 assert not list((root/'bridge').rglob('*.db-wal'))
 assert not list((root/'bridge').rglob('*.db-shm'))
-c=sqlite3.connect(f"file:{root/'bridge/data/gmessages.db'}?mode=ro",uri=True)
+c=sqlite3.connect(f"file:{root/'bridge/data/gmessages.db'}?mode=ro&immutable=1",uri=True)
 assert c.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
 assert c.execute('SELECT count(*) FROM portal').fetchone()[0]==1
 c.close()
+assert not list((root/'bridge').rglob('*.db-wal'))
+assert not list((root/'bridge').rglob('*.db-shm'))
 assert json.load((root/'gmessages-login/session.json').open())['device_id']=='fixture'
 PY
 

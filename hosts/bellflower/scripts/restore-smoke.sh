@@ -85,7 +85,7 @@ assert list(rocks.glob("MANIFEST-*"))
 assert list(rocks.glob("*.sst"))
 
 database = root / "bridge" / "data" / "gmessages.db"
-connection = sqlite3.connect(f"file:{database}?mode=ro", uri=True)
+connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)
 assert connection.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
 table_count = connection.execute("SELECT count(*) FROM sqlite_master WHERE type = 'table'").fetchone()[0]
 connection.close()
