@@ -4,6 +4,11 @@ let
   unstablePkgs = import nixpkgs-unstable { system = "x86_64-linux"; };
   hostName = if cutover then "dandelion" else "dandelion-stage";
   giteaDomain = "${hostName}host.tailnet.example";
+  catppuccinGiteaTheme = pkgs.fetchzip {
+    url = "https://github.com/catppuccin/gitea/releases/download/v1.0.1/catppuccin-gitea.tar.gz";
+    sha256 = "sha256-et5luA3SI7iOcEIQ3CVIu0+eiLs8C/8mOitYlWQa/uI=";
+    stripRoot = false;
+  };
 in
 {
   imports = [
@@ -104,7 +109,7 @@ in
   services.gitea = {
     enable = true;
     package = unstablePkgs.gitea;
-    appName = "Dandelion staging";
+    appName = if cutover then "Dandelion" else "Dandelion staging";
     database = {
       type = "postgres";
       host = "/run/postgresql";
@@ -131,6 +136,15 @@ in
       metrics.ENABLED = true;
       session.PROVIDER = "db";
       log.LEVEL = "Info";
+      ui = {
+        DEFAULT_THEME = "catppuccin-mauve-auto";
+        THEMES = "gitea,auto,arc-green,"
+          + "catppuccin-blue-auto,catppuccin-flamingo-auto,catppuccin-green-auto,catppuccin-lavender-auto,catppuccin-maroon-auto,catppuccin-mauve-auto,catppuccin-peach-auto,catppuccin-pink-auto,catppuccin-red-auto,catppuccin-rosewater-auto,catppuccin-sapphire-auto,catppuccin-sky-auto,catppuccin-teal-auto,catppuccin-yellow-auto,"
+          + "catppuccin-latte-blue,catppuccin-latte-flamingo,catppuccin-latte-green,catppuccin-latte-lavender,catppuccin-latte-maroon,catppuccin-latte-mauve,catppuccin-latte-peach,catppuccin-latte-pink,catppuccin-latte-red,catppuccin-latte-rosewater,catppuccin-latte-sapphire,catppuccin-latte-sky,catppuccin-latte-teal,catppuccin-latte-yellow,"
+          + "catppuccin-frappe-blue,catppuccin-frappe-flamingo,catppuccin-frappe-green,catppuccin-frappe-lavender,catppuccin-frappe-maroon,catppuccin-frappe-mauve,catppuccin-frappe-peach,catppuccin-frappe-pink,catppuccin-frappe-red,catppuccin-frappe-rosewater,catppuccin-frappe-sapphire,catppuccin-frappe-sky,catppuccin-frappe-teal,catppuccin-frappe-yellow,"
+          + "catppuccin-macchiato-blue,catppuccin-macchiato-flamingo,catppuccin-macchiato-green,catppuccin-macchiato-lavender,catppuccin-macchiato-maroon,catppuccin-macchiato-mauve,catppuccin-macchiato-peach,catppuccin-macchiato-pink,catppuccin-macchiato-red,catppuccin-macchiato-rosewater,catppuccin-macchiato-sapphire,catppuccin-macchiato-sky,catppuccin-macchiato-teal,catppuccin-macchiato-yellow,"
+          + "catppuccin-mocha-blue,catppuccin-mocha-flamingo,catppuccin-mocha-green,catppuccin-mocha-lavender,catppuccin-mocha-maroon,catppuccin-mocha-mauve,catppuccin-mocha-peach,catppuccin-mocha-pink,catppuccin-mocha-red,catppuccin-mocha-rosewater,catppuccin-mocha-sapphire,catppuccin-mocha-sky,catppuccin-mocha-teal,catppuccin-mocha-yellow";
+      };
       "git.timeout" = {
         DEFAULT = 3600;
         MIGRATE = 3600;
@@ -145,6 +159,16 @@ in
   systemd.tmpfiles.rules = [
     "d /var/lib/dandelion-stage 0700 root root -"
     "f /var/lib/dandelion-stage/NO_PRODUCTION_IDENTITY 0600 root root -"
+    "d ${config.services.gitea.stateDir}/custom/public 0755 gitea gitea -"
+    "d ${config.services.gitea.stateDir}/custom/public/assets 0755 gitea gitea -"
+    "L+ ${config.services.gitea.stateDir}/custom/public/assets/css - - - - ${catppuccinGiteaTheme}"
+    "d ${config.services.gitea.stateDir}/custom/public/assets/img 0755 gitea gitea -"
+    "L+ ${config.services.gitea.stateDir}/custom/public/assets/img/logo.svg - - - - ${../../assets/logo.svg}"
+    "d ${config.services.gitea.stateDir}/custom/public/assets/custom 0755 gitea gitea -"
+    "L+ ${config.services.gitea.stateDir}/custom/public/assets/custom/custom.css - - - - ${./services/gitea/gitea-custom/custom.css}"
+    "d ${config.services.gitea.stateDir}/custom/templates 0755 gitea gitea -"
+    "d ${config.services.gitea.stateDir}/custom/templates/custom 0755 gitea gitea -"
+    "L+ ${config.services.gitea.stateDir}/custom/templates/custom/header.tmpl - - - - ${./services/gitea/gitea-custom/custom-header.tmpl}"
   ];
 
   environment.etc."dandelion-stage/SAFETY".text = if cutover then ''
