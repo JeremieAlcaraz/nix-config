@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+MODE="${1:-dry-run}"
+CONFIRMATION="${2:-}"
+case "$MODE" in
+  dry-run|check|apply) ;;
+  *) echo "usage: $0 [dry-run|check|apply] [calendula]" >&2; exit 2 ;;
+esac
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+BACKUP_DIR="$ROOT/hosts/calendula/services/reminderd/backup"
+RUNTIME_FILE="$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh"
+COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
+WORKLOAD_SECRETS="${CALENDULA_BACKUP_SECRETS_FILE:-$ROOT/hosts/calendula/services/reminderd/secrets/reminderd.yaml}"
+HOST="calendula"
+RCLONE_SOURCE=""
+PASSWORD_SOURCE=""
+
+cat <<'EOF'
+Calendula backup convergence plan
+  target:       root@calendula (Crocus CT110)
+  live source:  /opt/reminderd/reminders.sqlite
+  staging:      /var/lib/calendula-backup/reminderd
+  repository:   rclone:gdrive_crocus:calendula-reminderd
+  schedule:     daily at 01:10 + up to 10 minutes jitter
+  retention:    7 daily snapshots
+  service:      reminderd-restic-backup.service
+  timer:        reminderd-restic-backup.timer
+EOF
+
+if [[ "$MODE" == dry-run ]]; then
+  RUNTIME_FILE_SOURCE="$RCLONE_SOURCE" "$RUNTIME_FILE" \
+    --host "$HOST" --destination /root/.config/rclone/rclone.conf --mode 0600 dry-run
+  RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
+    --host "$HOST" --destination /root/.config/restic/calendula-reminderd-password --mode 0600 dry-run
+  echo "DRY RUN: no SSH connection, package installation, secret decryption, unit change or backup was performed."
+  exit 0
+fi
+
+remote_check='set -euo pipefail
+systemctl is-active --quiet reminderd
+python3 - <<"PY"
+import sqlite3
+p = "/opt/reminderd/reminders.sqlite"
+db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+db.close()
+PY
+if [ -f /etc/systemd/system/reminderd-restic-backup.timer ]; then
+  systemctl is-enabled --quiet reminderd-restic-backup.timer
+  systemctl show reminderd-restic-backup.timer -p ActiveState -p UnitFileState --no-pager
+fi'
+
+if [[ "$MODE" == check ]]; then
+  tailscale ssh "root@$HOST" "$remote_check"
+  echo "Calendula backup preflight/check OK"
+  exit 0
+fi
+
+[[ "$CONFIRMATION" == calendula ]] || {
+  echo "apply requires exact confirmation: $0 apply calendula" >&2
+  exit 2
+}
+command -v sops >/dev/null || { echo "sops is required" >&2; exit 1; }
+command -v yq >/dev/null || { echo "yq is required" >&2; exit 1; }
+command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
+[[ -s "$COMMON_SECRETS" ]] || { echo "missing encrypted common secrets" >&2; exit 1; }
+[[ -s "$WORKLOAD_SECRETS" ]] || { echo "missing encrypted Calendula backup secrets" >&2; exit 1; }
+
+TMP_DIR="$(mktemp -d)"
+cleanup() { rm -rf "$TMP_DIR"; }
+trap cleanup EXIT
+chmod 0700 "$TMP_DIR"
+sops -d "$COMMON_SECRETS" >"$TMP_DIR/common.yaml"
+sops -d "$WORKLOAD_SECRETS" >"$TMP_DIR/reminderd.yaml"
+chmod 0600 "$TMP_DIR/common.yaml" "$TMP_DIR/reminderd.yaml"
+
+CLIENT_ID="$(yq -er '.rclone.gdrive_crocus.client_id' "$TMP_DIR/common.yaml")"
+CLIENT_SECRET="$(yq -er '.rclone.gdrive_crocus.client_secret' "$TMP_DIR/common.yaml")"
+TOKEN_JSON="$(yq -er '.rclone.gdrive_crocus.token_json' "$TMP_DIR/common.yaml")"
+ROOT_FOLDER_ID="$(yq -er '.rclone.gdrive_crocus.root_folder_id' "$TMP_DIR/common.yaml")"
+PACER_MIN_SLEEP="$(yq -er '.rclone.gdrive_crocus.pacer_min_sleep // "200ms"' "$TMP_DIR/common.yaml")"
+PACER_BURST="$(yq -er '.rclone.gdrive_crocus.pacer_burst // 1' "$TMP_DIR/common.yaml")"
+RESTIC_PASSWORD="$(yq -er '.backup.restic_password' "$TMP_DIR/reminderd.yaml")"
+jq -e 'type == "object" and (.refresh_token | type == "string" and length > 0)' <<<"$TOKEN_JSON" >/dev/null
+[[ -n "$RESTIC_PASSWORD" ]] || { echo "empty Restic password" >&2; exit 1; }
+
+RCLONE_SOURCE="$TMP_DIR/rclone.conf"
+PASSWORD_SOURCE="$TMP_DIR/restic-password"
+cat >"$RCLONE_SOURCE" <<EOF
+[gdrive_crocus]
+type = drive
+client_id = $CLIENT_ID
+client_secret = $CLIENT_SECRET
+scope = drive
+token = $TOKEN_JSON
+root_folder_id = $ROOT_FOLDER_ID
+pacer_min_sleep = $PACER_MIN_SLEEP
+pacer_burst = $PACER_BURST
+EOF
+printf '%s\n' "$RESTIC_PASSWORD" >"$PASSWORD_SOURCE"
+chmod 0600 "$RCLONE_SOURCE" "$PASSWORD_SOURCE"
+
+RUNTIME_FILE_SOURCE="$RCLONE_SOURCE" "$RUNTIME_FILE" \
+  --host "$HOST" --destination /root/.config/rclone/rclone.conf --mode 0600 apply
+RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
+  --host "$HOST" --destination /root/.config/restic/calendula-reminderd-password --mode 0600 apply
+
+tailscale ssh "root@$HOST" \
+  'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic rclone; install -d -m 0755 /usr/local/libexec /etc/calendula; install -d -m 0700 /var/lib/calendula-backup/reminderd'
+
+install_remote() {
+  local source="$1" destination="$2" mode="$3"
+  tailscale ssh "root@$HOST" \
+    "set -euo pipefail; tmp=\$(mktemp '${destination}.XXXXXX'); trap 'rm -f \"\$tmp\"' EXIT; cat >\"\$tmp\"; chmod '$mode' \"\$tmp\"; mv -f \"\$tmp\" '$destination'; trap - EXIT" \
+    <"$source"
+}
+
+install_remote "$BACKUP_DIR/prepare-backup-source.py" /usr/local/libexec/calendula-prepare-backup 0755
+install_remote "$BACKUP_DIR/restic-backup.sh" /usr/local/libexec/calendula-restic-backup 0755
+install_remote "$BACKUP_DIR/reminderd-restic-backup.env" /etc/calendula/reminderd-restic-backup.env 0644
+install_remote "$BACKUP_DIR/systemd/reminderd-restic-backup.service" /etc/systemd/system/reminderd-restic-backup.service 0644
+install_remote "$BACKUP_DIR/systemd/reminderd-restic-backup.timer" /etc/systemd/system/reminderd-restic-backup.timer 0644
+
+tailscale ssh "root@$HOST" \
+  'set -euo pipefail; python3 - <<"PY"
+import configparser
+p = "/root/.config/rclone/rclone.conf"
+c = configparser.RawConfigParser()
+c.read(p)
+assert "gdrive_crocus" in c, "missing gdrive_crocus remote"
+PY
+systemctl daemon-reload
+systemctl enable reminderd-restic-backup.timer
+systemctl is-active --quiet reminderd
+systemctl is-enabled --quiet reminderd-restic-backup.timer
+if systemctl is-active --quiet reminderd-restic-backup.timer; then
+  echo "refusing unexpected active backup timer after setup" >&2
+  exit 1
+fi'
+
+echo "Calendula backup units are installed and the timer is enabled but inactive. No backup, timer activation or restore was started."

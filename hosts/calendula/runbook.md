@@ -46,18 +46,28 @@ The real file lives at:
 
 It may contain notification tokens or chat IDs. Do not print, copy into logs, or commit it.
 
-## SQLite backup
+## Encrypted backup
 
-Read-only backup example:
+The declared backup contract lives in `services/reminderd/backup/` and targets:
 
-```bash
-ssh crocus 'pct exec 110 -- sqlite3 /opt/reminderd/reminders.sqlite ".backup /opt/reminderd/reminders.sqlite.bak"'
-ssh crocus 'pct pull 110 /opt/reminderd/reminders.sqlite.bak ./reminders.sqlite.bak'
+```text
+rclone:gdrive_crocus:calendula-reminderd
 ```
 
-If `sqlite3` is not installed, either install it in a dedicated maintenance task or stop the service briefly before copying the DB file. Prefer SQLite `.backup` for a live service.
+The CT has Python's SQLite module even though the `sqlite3` CLI is absent. The preparation script uses the SQLite backup API to create a coherent staging copy without stopping `reminderd`.
 
-## SQLite restore
+Offline plans:
+
+```bash
+hosts/calendula/scripts/setup-backup.sh dry-run
+hosts/calendula/scripts/restore-smoke.sh dry-run
+```
+
+Runtime installation, the first snapshot and the isolated restore each remain separate approval boundaries. See `services/reminderd/backup/README.md` for the exact commands and safety contract.
+
+`backup.configured` must remain `false` until the first encrypted snapshot and isolated restore smoke succeed.
+
+## SQLite production restore
 
 Restore is a maintenance operation:
 
@@ -68,7 +78,7 @@ Restore is a maintenance operation:
 5. Start `reminderd`.
 6. Run `hosts/calendula/scripts/check.sh`.
 
-Example shape, not to run blindly:
+Example shape, not to run blindly and never to use for the isolated restore smoke:
 
 ```bash
 ssh crocus 'pct exec 110 -- systemctl stop reminderd'

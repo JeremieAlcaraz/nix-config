@@ -1,0 +1,16 @@
+[Unit]
+Description=Encrypted Restic backup for Calendula reminderd
+Wants=network-online.target
+After=network-online.target reminderd.service
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/calendula/reminderd-restic-backup.env
+ExecStart=/usr/local/libexec/calendula-restic-backup
+Restart=on-failure
+RestartSec=15m
+
+[Install]
+WantedBy=multi-user.target

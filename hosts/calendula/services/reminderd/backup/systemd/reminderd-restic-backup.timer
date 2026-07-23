@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Calendula reminderd
+
+[Timer]
+OnCalendar=*-*-* 01:10:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=reminderd-restic-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -173,6 +173,15 @@ host-apply host mode='dry-run':
 host-check host:
 	./hosts/{{host}}/scripts/check.sh
 
+calendula-backup-test:
+	./tests/backups/test-calendula-backup.sh
+
+calendula-backup-setup mode='dry-run' confirmation='':
+	./hosts/calendula/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+calendula-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/calendula/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 

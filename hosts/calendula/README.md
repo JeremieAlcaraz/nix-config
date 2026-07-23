@@ -26,16 +26,23 @@ Observed read-only on 2026-05-25:
 
 ## Declarative files
 
-- `systemd/reminderd.service` mirrors the currently observed unit.
-- `reminderd.env.example` documents expected configuration names without real secrets.
+- `services/reminderd/systemd/reminderd.service` mirrors the currently observed unit.
+- `services/reminderd/reminderd.env.example` documents expected configuration names without real secrets.
+- `services/reminderd/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.
+- `scripts/setup-backup.sh` converges backup runtime files only after explicit approval; its default is an offline dry-run.
+- `scripts/restore-smoke.sh` restores only into a temporary directory and never replaces production data.
 - `scripts/check.sh` performs read-only health checks against the running CT.
 
 ## Provisioning
 
 The CT is tracked as a `pve-ct-provider` LXC under `crocus`.
 
-The repo records the desired service shape and checks; it does not currently install or restart the service automatically.
+The repo records the desired service shape and checks. Backup deployment remains an explicit runtime operation and never restarts `reminderd` automatically.
 
 ## Secret handling
 
-Never commit `/opt/reminderd/.env` or notification tokens/chat IDs. Keep only examples in `reminderd.env.example`.
+Never commit `/opt/reminderd/.env`, notification tokens/chat IDs, the `gdrive_crocus` OAuth configuration or the Restic password. Keep only examples and secret field names in Git.
+
+## Backup status
+
+The target repository is `rclone:gdrive_crocus:calendula-reminderd`, with 7 daily snapshots. The repository contract is implemented but `inventory.yaml` must remain `backup.configured: false` until OAuth authorization, live installation, a successful snapshot and an isolated restore smoke have all been proved under #628.
