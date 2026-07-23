@@ -182,6 +182,15 @@ calendula-backup-setup mode='dry-run' confirmation='':
 calendula-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/calendula/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+clover-backup-test:
+	./tests/backups/test-clover-backup.sh
+
+clover-backup-setup mode='dry-run' confirmation='':
+	./hosts/clover/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+clover-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/clover/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 

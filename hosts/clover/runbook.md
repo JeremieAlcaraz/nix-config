@@ -33,6 +33,25 @@ tailscale serve --yes --bg --https=443 http://127.0.0.1:9768
 - Auth dir: `/var/lib/cliproxyapi/auth/` — contains provider auth state and logs.
 - Config example: `hosts/clover/services/cliproxyapi/cliproxyapi.config.example.yml`.
 
+## Encrypted backup
+
+The declared contract lives in `services/cliproxyapi/backup/` and targets:
+
+```text
+rclone:gdrive_crocus:clover-cliproxyapi
+```
+
+It stages `/etc/cliproxyapi/config.yaml` and non-log files from `/var/lib/cliproxyapi/auth/`, validates JSON auth state and excludes `auth/logs/`.
+
+Offline plans:
+
+```bash
+just clover-backup-setup
+just clover-backup-restore-smoke
+```
+
+Runtime installation, first snapshot, isolated restore and timer activation remain separate approval boundaries. `backup.configured` stays `false` until all proofs pass.
+
 ## Check
 
 ```bash
@@ -66,7 +85,7 @@ ssh crocus 'pct exec 115 -- systemctl restart cliproxyapi-codex.service'
 
 1. Recreate CT with `just clover-provision`.
 2. Restore `/usr/local/bin/cliproxyapi` from the chosen CLIProxyAPI release.
-3. Restore real `/etc/cliproxyapi/config.yaml` and `/var/lib/cliproxyapi/auth/` from secrets/backup or re-auth manually.
+3. Restore real `/etc/cliproxyapi/config.yaml` and `/var/lib/cliproxyapi/auth/` from the verified `clover-cliproxyapi` Restic snapshot, or re-auth manually if no valid snapshot exists.
 4. Run `just clover-apply`.
 5. Run `just clover-check`.
 

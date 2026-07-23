@@ -25,7 +25,7 @@ It runs CLIProxyAPI for Codex access and is exposed inside the tailnet through T
 - Auth state: `/var/lib/cliproxyapi/auth/`
 - Logs: `/var/lib/cliproxyapi/auth/logs/`
 
-The real config and auth state contain secrets and are not committed. Use `cliproxyapi.config.example.yml` as the documented shape only.
+The real config and auth state contain secrets and are not committed. Use `cliproxyapi.config.example.yml` as the documented shape only. The encrypted backup contract under `services/cliproxyapi/backup/` protects the config and non-log auth state without exposing their contents.
 
 ## Commands
 
@@ -40,6 +40,10 @@ just clover-apply
 
 # Check service, port, Tailscale Serve and HTTPS endpoint
 just clover-check
+
+# Offline backup convergence and restore plans
+just clover-backup-setup
+just clover-backup-restore-smoke
 ```
 
 ## Safety
@@ -48,3 +52,8 @@ just clover-check
 - Do not reset or re-auth Tailscale.
 - Do not commit `/etc/cliproxyapi/config.yaml` or `/var/lib/cliproxyapi/auth/`.
 - `apply.sh` intentionally expects real runtime config/auth to already exist or to be restored separately.
+- Backup setup is a separate approval boundary and never invokes `clover-apply`, restarts CLIProxyAPI or mutates Tailscale Serve.
+
+## Backup status
+
+The target repository is `rclone:gdrive_crocus:clover-cliproxyapi`, with 7 daily snapshots. The repository contract is implemented, but `backup.configured` remains `false` until a real snapshot, full Restic check, isolated restore and active timer are proved under #629.

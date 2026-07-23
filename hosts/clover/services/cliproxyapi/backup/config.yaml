@@ -1,0 +1,11 @@
+strategy: restic
+live_config: /etc/cliproxyapi/config.yaml
+live_auth: /var/lib/cliproxyapi/auth
+source: /var/lib/clover-backup/cliproxyapi
+repository: rclone:gdrive_crocus:clover-cliproxyapi
+schedule: "*-*-* 01:30:00"
+randomized_delay: 10m
+retention:
+  keep_daily: 7
+exclude:
+  - auth/logs

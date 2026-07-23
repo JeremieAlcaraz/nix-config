@@ -100,7 +100,11 @@
     ],
     "backup": {
       "required": true,
-      "configured": false
+      "configured": false,
+      "strategy": "restic",
+      "source": "services/cliproxyapi/backup",
+      "restore_runbook": "services/cliproxyapi/backup/README.md",
+      "configuration": "services/cliproxyapi/backup/config.yaml"
     },
     "secrets": {
       "required": true,
