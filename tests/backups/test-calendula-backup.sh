@@ -42,6 +42,7 @@ PY
 
 grep -Fxq 'repository: rclone:gdrive_crocus:calendula-reminderd' "$BACKUP_DIR/config.yaml"
 grep -Fxq 'RESTIC_REPOSITORY=rclone:gdrive_crocus:calendula-reminderd' "$BACKUP_DIR/reminderd-restic-backup.env"
+grep -Fxq 'XDG_CACHE_HOME=/root/.cache' "$BACKUP_DIR/reminderd-restic-backup.env"
 grep -Fq 'OnCalendar=*-*-* 01:10:00' "$BACKUP_DIR/systemd/reminderd-restic-backup.timer"
 grep -Fq 'RandomizedDelaySec=10m' "$BACKUP_DIR/systemd/reminderd-restic-backup.timer"
 grep -Fq 'ExecStart=/usr/local/libexec/calendula-restic-backup' "$BACKUP_DIR/systemd/reminderd-restic-backup.service"

@@ -108,7 +108,7 @@ RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
   --host "$HOST" --destination /root/.config/restic/calendula-reminderd-password --mode 0600 apply
 
 tailscale ssh "root@$HOST" \
-  'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic rclone; install -d -m 0755 /usr/local/libexec /etc/calendula; install -d -m 0700 /var/lib/calendula-backup/reminderd'
+  'export DEBIAN_FRONTEND=noninteractive; apt-get update; apt-get install -y --no-install-recommends restic rclone; install -d -m 0755 /usr/local/libexec /etc/calendula; install -d -m 0700 /var/lib/calendula-backup/reminderd /root/.cache'
 
 install_remote() {
   local source="$1" destination="$2" mode="$3"
