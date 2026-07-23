@@ -83,6 +83,22 @@ hosts/bellflower/scripts/restore-smoke.sh apply bellflower
 
 The restore stays under `/var/tmp/bellflower-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, SQLite integrity, login JSON, appservice/config/registration presence and exclusion rules. It never starts a restored homeserver or bridge and never writes under `/opt/matrix`.
 
+## Validation evidence
+
+Validated under #630 on 2026-07-23:
+
+- initial snapshot `969cecce` exposed an incomplete bridge config path during restore and was not accepted as certification evidence;
+- corrected snapshot: `ca6ded5a`;
+- idempotency snapshot: `830dd290`;
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: all hashes matched, RocksDB shape present, SQLite integrity `ok` with 19 tables, three login JSON files valid, and active config/registration present;
+- restore validation uses SQLite immutable mode and leaves no WAL/SHM artifacts;
+- temporary restore cleanup passed;
+- containers retained PIDs `487` and `2334`;
+- observed consistency pauses: 0.445s, 0.301s and 0.299s;
+- repeated setup preserved credentials and active timer state;
+- timer enabled and active, next run around `01:50 UTC` plus jitter.
+
 ## Production restore
 
 Production restore remains a separate maintenance operation:

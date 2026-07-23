@@ -25,7 +25,7 @@ just bellflower-backup-setup
 just bellflower-backup-restore-smoke
 ```
 
-The staging operation pauses only `matrix-gmessages` and `matrix-tuwunel` for a bounded copy, unpauses both before upload, creates a coherent SQLite copy and excludes logs/WAL/SHM files. Setup, first pause/snapshot, isolated restore and timer activation remain separate approval boundaries.
+The staging operation pauses only `matrix-gmessages` and `matrix-tuwunel` for a bounded copy, unpauses both before upload, creates a coherent SQLite copy and excludes logs/WAL/SHM files. `backup.configured` is `true` after corrected snapshot `ca6ded5a`, full repository check, isolated restore, idempotency snapshot `830dd290` and timer activation. Observed pauses remained below half a second.
 
 ## Operations and recovery
 

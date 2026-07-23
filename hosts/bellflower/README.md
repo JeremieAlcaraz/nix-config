@@ -8,4 +8,4 @@ Bellflower runs Tuwunel v1.8.0 and `mautrix-gmessages` through nerdctl, with per
 
 ## Backup
 
-The target repository is `rclone:gdrive_crocus:bellflower-matrix-gmessages`, with 7 daily snapshots. Because the current Tuwunel container has no online backup path configured, the backup pauses only the bridge and homeserver containers for a bounded staging copy, then unpauses them before upload. `backup.configured` remains `false` until a real snapshot, full Restic check, isolated restore and active timer are proved under #630.
+The active repository is `rclone:gdrive_crocus:bellflower-matrix-gmessages`, with 7 daily recovery points. The corrected snapshot `ca6ded5a` passed a full Restic check and isolated RocksDB/SQLite/config/session restore; idempotency snapshot `830dd290` completed with a 0.299-second pause. The daily timer is active and `backup.configured` is now truthfully `true` under #630.

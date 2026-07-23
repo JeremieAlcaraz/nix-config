@@ -107,7 +107,7 @@
     ],
     "backup": {
       "required": true,
-      "configured": false,
+      "configured": true,
       "strategy": "restic",
       "source": "services/matrix-gmessages/backup",
       "restore_runbook": "services/matrix-gmessages/backup/README.md",
