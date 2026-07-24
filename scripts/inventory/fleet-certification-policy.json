@@ -17,6 +17,12 @@
       "evidence": [
         "docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"
       ]
+    },
+    "verbena": {
+      "result": "PASS-NO-RESTORE",
+      "evidence": [
+        "docs/inventory/VERBENA-CERTIFICATION-2026-07-24.md"
+      ]
     }
   },
   "host_adapters": {

@@ -23,13 +23,13 @@ Current results (2026-07-24):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 37 |
-| PASS-NO-RESTORE | 1 |
+| PENDING | 36 |
+| PASS-NO-RESTORE | 2 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**Edelweiss is certified `PASS-NO-RESTORE`** — see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md). The deterministic next pilot recommendation is **Seedling**, the Crocus-local LXC template; **Verbena**, the Crocus-local QEMU template pairing with Edelweiss, also has a reviewed adapter ready (disposable VMID `9104` as `verbena-cert` on `local-zfs`). No live Verbena row has started yet.
+**Both node-local NixOS templates are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)) and Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)). The deterministic next pilot recommendation is **Seedling**, the Crocus-local LXC template.
 
 ## Commands
 
@@ -135,10 +135,10 @@ Fixture tests prove success, collision refusal without deleting the pre-existing
 
 Fixture tests prove the same success/collision/failure-cleanup contract as Edelweiss.
 
-## Edelweiss result
+## Template family results
 
-Edelweiss completed its full live row on 2026-07-24 under exact confirmation `certify:edelweiss:a9edb703825c6d34` (commit `d0b99ce0`). All phases passed, the disposable clone and its volumes were destroyed and independently verified absent, and no Tailscale identity was created. Full evidence: [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md).
+Edelweiss completed its full live row on 2026-07-24 under exact confirmation `certify:edelweiss:a9edb703825c6d34` (commit `d0b99ce0`). Verbena completed its full live row the same day under exact confirmation `certify:verbena:1aca37edfc163c92` (commit `7ffc71b7`). All phases passed for both, each disposable clone and its volumes were destroyed and independently verified absent, and no Tailscale identity was created for either. Full evidence: [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md) and [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md).
 
 ## Next step
 
-With Edelweiss certified and the Verbena adapter reviewed and tested offline, request the exact confirmation for the Verbena row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the template family.
+With both node-local NixOS templates certified, the deterministic recommendation moves to **Seedling**, the Crocus-local LXC template. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the template family.

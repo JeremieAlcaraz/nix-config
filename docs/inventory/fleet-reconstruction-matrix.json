@@ -12,8 +12,8 @@
   "recommended_first_pilot": "seedling",
   "result_counts": {
     "N/A": 3,
-    "PASS-NO-RESTORE": 1,
-    "PENDING": 37
+    "PASS-NO-RESTORE": 2,
+    "PENDING": 36
   },
   "rows": [
     {
@@ -76,14 +76,16 @@
       },
       "blocker": null,
       "environment": "none",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/VERBENA-CERTIFICATION-2026-07-24.md"
+      ],
       "host": "verbena",
       "hypervisor": "crocus",
       "kind": "template",
       "lifecycle": "template",
       "mode": "template-clone",
       "production_object_id": 104,
-      "result": "PENDING",
+      "result": "PASS-NO-RESTORE",
       "secrets": {
         "manifest": null,
         "provider": "none",
