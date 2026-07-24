@@ -84,7 +84,20 @@ The restore stays under `/var/tmp/fuchsia-restore-smoke.*`. It verifies every ma
 
 ## Production restore
 
-Fuchsia has no `/opt/matrix/runtime/tls-proxy` tree; TLS termination is not part of this workload's local persistent state.
+## Validation evidence
+
+Validated under #631 on 2026-07-24:
+
+- certified snapshot: `4e669e75` (1,362 files, 22,571,133 bytes);
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: all hashes matched, RocksDB shape present, SQLite integrity `ok` with 39 tables, three login JSON files valid, and active config/registration present;
+- restore validation uses SQLite immutable mode and leaves no WAL/SHM artifacts;
+- temporary restore cleanup passed;
+- containers retained PIDs `288` and `1102`;
+- observed consistency pause: 0.762s;
+- timer enabled and active, next run `2026-07-25 02:17:57 UTC`.
+
+The first snapshot attempt failed closed before any pause because Fuchsia has no `/opt/matrix/runtime/tls-proxy` tree. TLS termination is not part of this workload's local persistent state, and the declared source list was corrected before certification.
 
 Production restore remains a separate maintenance operation:
 
