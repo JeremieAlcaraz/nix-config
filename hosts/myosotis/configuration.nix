@@ -826,6 +826,161 @@ in
               description = "Le timer attendu {{ $labels.name }} n'est plus exposé par Node Exporter alors que le host est joignable.";
             };
           }
+          # 9b. Backup workload Crocus non conforme (critical → email + telegram)
+          {
+            uid = "crocus-backup-noncompliant";
+            title = "Crocus workload backup noncompliant";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    crocus_backup_service_failed{host="crocus"} == 1
+                    or (crocus_backup_timer_active{host="crocus"} == 0 and crocus_backup_expected_active{host="crocus"} == 1)
+                    or (crocus_backup_check_success{host="crocus"} == 0 and crocus_backup_paused{host="crocus"} == 0)
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Backup Crocus non conforme : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le backup {{ $labels.app }} du CT {{ $labels.ct_host }} (CTID {{ $labels.ctid }}) est en échec, inactif ou invisible pour le collecteur Crocus.";
+            };
+          }
+          # 9c. Backup workload Crocus trop ancien (critical → email + telegram)
+          {
+            uid = "crocus-backup-stale";
+            title = "Crocus workload backup stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    (time() - crocus_backup_timer_last_trigger_seconds{host="crocus"})
+                    and crocus_backup_timer_last_trigger_seconds{host="crocus"} > 0
+                    and crocus_backup_expected_active{host="crocus"} == 1
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 129600 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Backup Crocus trop ancien : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le timer {{ $labels.timer }} du CT {{ $labels.ct_host }} n'a pas déclenché depuis {{ $values.B }} secondes (> 36h).";
+            };
+          }
+          # 9d. Collecteur backup Crocus muet (critical → email + telegram)
+          {
+            uid = "crocus-backup-collector-stale";
+            title = "Crocus backup collector stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(time() - crocus_backup_status_collector_last_run_seconds{host="crocus"}) or ((up{job="node",host="crocus"} == 1) * 999999 unless on(host) crocus_backup_status_collector_last_run_seconds{host="crocus"})'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "reduce";
+                  expression = "A";
+                  reducer = "last";
+                  refId = "B";
+                };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 3600 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "15m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Collecteur backup Crocus muet";
+              description = "crocus-backup-status-metrics n'a pas publié depuis {{ $values.B }} secondes (> 1h) ou sa métrique manque alors que Crocus est joignable.";
+            };
+          }
           # 10. Trop de snapshots Restic sur Poppy (critical → email + telegram)
           {
             uid = "restic-snapshots-count-high";

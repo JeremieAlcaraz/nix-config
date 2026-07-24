@@ -11,9 +11,9 @@
   },
   "recommended_first_pilot": "edelweiss",
   "result_counts": {
-    "BLOCKED": 8,
+    "BLOCKED": 2,
     "N/A": 3,
-    "PENDING": 30
+    "PENDING": 36
   },
   "rows": [
     {
@@ -174,11 +174,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "bellflower",
@@ -187,7 +187,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 116,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/bellflower.yaml.example",
         "provider": "runtime-env",
@@ -201,11 +201,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "calendula",
@@ -214,7 +214,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 110,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/calendula.yaml.example",
         "provider": "runtime-env",
@@ -255,11 +255,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "carnation",
@@ -268,7 +268,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 119,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/carnation.yaml.example",
         "provider": "runtime-env",
@@ -282,11 +282,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "clover",
@@ -295,7 +295,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 115,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/clover.yaml.example",
         "provider": "runtime-env",
@@ -417,11 +417,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "fuchsia",
@@ -430,7 +430,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 117,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/fuchsia.yaml.example",
         "provider": "runtime-env",
@@ -498,11 +498,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "#615",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "larkspur",
@@ -511,7 +511,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 118,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "secrets/larkspur.yaml.example",
         "provider": "runtime-env",

@@ -94,3 +94,29 @@ Le 2026-05-09 :
 - `tailscale serve status --json` OK sur `crocus`.
 - `curl https://host.tailnet.example/` retourne HTTP 200 avec vérification TLS OK.
 - Certificat Let's Encrypt valide pour `CN=host.tailnet.example`.
+
+## Monitoring backups des CT Crocus
+
+Le collecteur `crocus-backup-status-metrics` publie l'état des six backups workload (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation) dans le textfile Node Exporter du node, scrapé par VictoriaMetrics sur Myosotis.
+
+- inventaire dérivé : `hosts/crocus/generated/backup-inventory.tsv`, installé sur `/etc/crocus/backup-inventory.tsv` ;
+- collecteur : `/usr/local/sbin/crocus-backup-status-metrics`, cadencé toutes les 5 minutes ;
+- métriques : `crocus_backup_timer_active`, `crocus_backup_service_failed`, `crocus_backup_timer_last_trigger_seconds`, `crocus_backup_check_success`, `crocus_backup_status_collector_last_run_seconds` ;
+- lecture seule : le collecteur n'exécute que `pct status` et `pct exec ... systemctl show/is-active/is-failed`.
+
+Depuis le repo :
+
+```bash
+just crocus-backup-metrics-test
+just crocus-backup-metrics-install dry-run
+just crocus-backup-metrics-install apply
+```
+
+Vérifier :
+
+```bash
+ssh crocus 'systemctl status crocus-backup-status-metrics.timer --no-pager'
+ssh crocus 'curl -fsS http://127.0.0.1:9100/metrics | grep -c "^crocus_backup_timer_active"'
+```
+
+Les alertes Grafana `crocus-backup-noncompliant`, `crocus-backup-stale` et `crocus-backup-collector-stale` (Myosotis) couvrent l'échec, la staleness >36h et le silence du collecteur; le rapport hebdomadaire inclut une section « Backups récents — Crocus ».

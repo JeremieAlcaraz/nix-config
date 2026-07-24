@@ -1,0 +1,6 @@
+reminderd|110|calendula|reminderd-restic-backup.timer|reminderd-restic-backup.service|rclone:gdrive_crocus:calendula-reminderd|active
+cliproxyapi|115|clover|cliproxyapi-restic-backup.timer|cliproxyapi-restic-backup.service|rclone:gdrive_crocus:clover-cliproxyapi|active
+matrix-gmessages|116|bellflower|matrix-gmessages-restic-backup.timer|matrix-gmessages-restic-backup.service|rclone:gdrive_crocus:bellflower-matrix-gmessages|active
+matrix-meta|117|fuchsia|matrix-meta-restic-backup.timer|matrix-meta-restic-backup.service|rclone:gdrive_crocus:fuchsia-matrix-meta|active
+matrix-core|118|larkspur|matrix-core-restic-backup.timer|matrix-core-restic-backup.service|rclone:gdrive_crocus:larkspur-matrix-core|active
+matrix-instagram|119|carnation|matrix-instagram-restic-backup.timer|matrix-instagram-restic-backup.service|rclone:gdrive_crocus:carnation-matrix-instagram|active

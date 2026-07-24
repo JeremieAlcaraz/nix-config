@@ -107,6 +107,12 @@ friendly_app() {
     oss) printf 'OSS Observatory' ;;
     content) printf 'Content' ;;
     documents) printf 'Documents' ;;
+    reminderd) printf 'Reminders' ;;
+    cliproxyapi) printf 'CLIProxyAPI' ;;
+    matrix-gmessages) printf 'Matrix Google Messages' ;;
+    matrix-meta) printf 'Matrix Meta' ;;
+    matrix-instagram) printf 'Matrix Instagram' ;;
+    matrix-core) printf 'Matrix homeserver' ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -129,6 +135,8 @@ HISTORICAL_ROWS="${TMP_DIR}/historical.tsv"
 HISTORICAL_FAILED_ROWS="${TMP_DIR}/historical_failed.tsv"
 DAISY_ROWS="${TMP_DIR}/daisy.tsv"
 DAISY_PROBLEM_ROWS="${TMP_DIR}/daisy_problems.tsv"
+CROCUS_ROWS="${TMP_DIR}/crocus.tsv"
+CROCUS_PROBLEM_ROWS="${TMP_DIR}/crocus_problems.tsv"
 ALERT_ROWS="${TMP_DIR}/alerts.tsv"
 NODATA_ROWS="${TMP_DIR}/nodata.tsv"
 DISK_ROWS="${TMP_DIR}/disk.tsv"
@@ -218,6 +226,51 @@ daisy_total="$(wc -l <"${DAISY_ROWS}" | tr -d ' ')"
 daisy_ok="$(awk -F '\t' '(($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0")) || ($9 == "1" || $9 == "1.0") {n++} END {print n+0}' "${DAISY_ROWS}")"
 daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 
+# Crocus workload metrics.
+crocus_active_json="$(query_vm 'crocus_backup_timer_active{host="crocus"}')"
+crocus_failed_json="$(query_vm 'crocus_backup_service_failed{host="crocus"}')"
+crocus_check_json="$(query_vm 'crocus_backup_check_success{host="crocus"}')"
+crocus_paused_json="$(query_vm 'crocus_backup_paused{host="crocus"}')"
+crocus_age_json="$(query_vm 'time() - crocus_backup_timer_last_trigger_seconds{host="crocus"}')"
+
+crocus_metric_count="$(jq '.data.result | length' <<<"${crocus_active_json}")"
+if (( crocus_metric_count > 0 )); then
+  jq -n -r \
+    --argjson active "$(jq '.data.result' <<<"${crocus_active_json}")" \
+    --argjson failed "$(jq '.data.result' <<<"${crocus_failed_json}")" \
+    --argjson check "$(jq '.data.result' <<<"${crocus_check_json}")" \
+    --argjson paused "$(jq '.data.result' <<<"${crocus_paused_json}")" \
+    --argjson age "$(jq '.data.result' <<<"${crocus_age_json}")" '
+      def key: .metric.app + "|" + .metric.ct_host;
+      def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
+      (map_values($failed)) as $failed_map |
+      (map_values($check)) as $check_map |
+      (map_values($paused)) as $paused_map |
+      (map_values($age)) as $age_map |
+      $active[]? |
+      (key) as $k |
+      [
+        .metric.app,
+        .metric.ct_host,
+        .metric.timer,
+        .metric.service,
+        .metric.repo,
+        .value[1],
+        ($failed_map[$k] // "n/a"),
+        ($check_map[$k] // "n/a"),
+        ($paused_map[$k] // "0"),
+        ($age_map[$k] // "n/a")
+      ] | @tsv
+    ' | sort >"${CROCUS_ROWS}"
+else
+  : >"${CROCUS_ROWS}"
+fi
+
+awk -F '\t' '($9 != "1" && $9 != "1.0") && (($6 != "1" && $6 != "1.0") || ($7 == "1" || $7 == "1.0") || ($8 != "1" && $8 != "1.0")) {print}' "${CROCUS_ROWS}" >"${CROCUS_PROBLEM_ROWS}"
+crocus_total="$(wc -l <"${CROCUS_ROWS}" | tr -d ' ')"
+crocus_ok="$(awk -F '\t' '(($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0")) || ($9 == "1" || $9 == "1.0") {n++} END {print n+0}' "${CROCUS_ROWS}")"
+crocus_problem_count="$(wc -l <"${CROCUS_PROBLEM_ROWS}" | tr -d ' ')"
+
 # Poppy is intentionally scoped out while not monitored.
 poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
 poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
@@ -238,9 +291,9 @@ jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${disk_json}" | s
 
 # Overall status.
 overall="ok"
-if (( backup_firing_count > 0 || failed_count > 0 || historical_inactive > 0 || daisy_problem_count > 0 || (node_up_count > 0 && native_timer_missing > 0) )); then
+if (( backup_firing_count > 0 || failed_count > 0 || historical_inactive > 0 || daisy_problem_count > 0 || crocus_problem_count > 0 || (node_up_count > 0 && native_timer_missing > 0) )); then
   overall="critical"
-elif (( backup_nodata_count > 0 || daisy_metric_count == 0 || node_down_count > 0 || native_timer_missing > 0 )); then
+elif (( backup_nodata_count > 0 || daisy_metric_count == 0 || crocus_metric_count == 0 || node_down_count > 0 || native_timer_missing > 0 )); then
   overall="warning"
 fi
 case "${overall}" in
@@ -274,6 +327,11 @@ esac
   else
     printf -- '- Backups Daisy : métriques indisponibles\n'
   fi
+  if (( crocus_metric_count > 0 )); then
+    printf -- '- Backups Crocus conformes : %s/%s\n' "${crocus_ok}" "${crocus_total}"
+  else
+    printf -- '- Backups Crocus : métriques indisponibles\n'
+  fi
   printf '\n'
 
   echo 'À traiter'
@@ -302,6 +360,13 @@ esac
         printf -- '- ❌ Daisy %s / %s : active=%s failed=%s check=%s dernier=%s\n' "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "$(daisy_age_label "${check}" "${age}")"
       done <"${DAISY_PROBLEM_ROWS}"
     fi
+    if (( crocus_metric_count == 0 )); then
+      echo '- ⚠️ Métriques Crocus indisponibles : vérifier crocus-backup-status-metrics.timer sur crocus'
+    elif (( crocus_problem_count > 0 )); then
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
+        printf -- '- ❌ Crocus %s / %s : active=%s failed=%s check=%s dernier=%s\n' "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "$(daisy_age_label "${check}" "${age}")"
+      done <"${CROCUS_PROBLEM_ROWS}"
+    fi
     if (( backup_nodata_count > 0 )); then
       while IFS=$'\t' read -r state alert host unit repo; do
         printf -- '- ⚠️ NoData : %s (%s / %s / %s / %s)\n' "${alert}" "${state}" "${host}" "${unit}" "${repo}"
@@ -327,6 +392,26 @@ esac
       fi
       printf -- '- %s %-16s %-9s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}"
     done <"${DAISY_ROWS}"
+  fi
+  printf '\n'
+
+  echo 'Backups récents — Crocus'
+  if (( crocus_metric_count == 0 )); then
+    echo '- ⚠️ métriques Crocus indisponibles'
+  else
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
+      row_status="ok"
+      age_label="$(daisy_age_label "${check}" "${age}")"
+      if is_one "${paused}"; then
+        row_status="info"
+        age_label="en pause"
+      elif ! is_one "${check}"; then
+        row_status="warning"
+      elif ! is_one "${active}" || is_one "${failed}"; then
+        row_status="critical"
+      fi
+      printf -- '- %s %-24s %-11s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}"
+    done <"${CROCUS_ROWS}"
   fi
   printf '\n'
 
@@ -404,6 +489,7 @@ esac
         <div class="metric"><strong>$(html_escape "${failed_count}")</strong><span>services en échec</span></div>
         <div class="metric"><strong>$(html_escape "${historical_active}/${expected_native_timers}")</strong><span>timers Dandelion actifs</span></div>
         <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy conformes</span></div>
+        <div class="metric"><strong>$(html_escape "${crocus_ok}/${crocus_total}")</strong><span>backups Crocus conformes</span></div>
       </div>
 
       <h2>À traiter</h2>
@@ -437,6 +523,14 @@ EOF
           "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${check}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
       done <"${DAISY_PROBLEM_ROWS}"
     fi
+    if (( crocus_metric_count == 0 )); then
+      echo '        <li>⚠️ Métriques Crocus indisponibles : vérifier <code>crocus-backup-status-metrics.timer</code>.</li>'
+    elif (( crocus_problem_count > 0 )); then
+      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
+        printf '        <li>❌ Crocus <strong>%s</strong> / %s : active=%s failed=%s check=%s dernier=%s</li>\n' \
+          "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${check}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
+      done <"${CROCUS_PROBLEM_ROWS}"
+    fi
     if (( backup_nodata_count > 0 )); then
       while IFS=$'\t' read -r state alert host unit repo; do
         printf '        <li>⚠️ NoData : %s <span class="muted">(%s / %s / %s / %s)</span></li>\n' \
@@ -465,6 +559,30 @@ EOF
       printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
         "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")"
     done <"${DAISY_ROWS}"
+  fi
+
+  cat <<'EOF'
+        </tbody>
+      </table>
+
+      <h2>Backups récents — Crocus</h2>
+      <table>
+        <thead><tr><th>Statut</th><th>Application</th><th>CT</th><th>Dernier run</th></tr></thead>
+        <tbody>
+EOF
+  if (( crocus_metric_count == 0 )); then
+    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Métriques Crocus indisponibles</td></tr>'
+  else
+    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
+      row_status="ok"
+      row_label="OK"
+      age_label="$(daisy_age_label "${check}" "${age}")"
+      if is_one "${paused}"; then row_status="info"; row_label="Pause"; age_label="volontairement en pause"; fi
+      if ! is_one "${check}" && ! is_one "${paused}"; then row_status="warning"; row_label="Check KO"; fi
+      if ! is_one "${active}" && ! is_one "${paused}" || is_one "${failed}"; then row_status="critical"; row_label="Action"; fi
+      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")"
+    done <"${CROCUS_ROWS}"
   fi
 
   cat <<'EOF'

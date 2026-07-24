@@ -1,0 +1,8 @@
+[Unit]
+Description=Expose Crocus workload backup status metrics for Node Exporter
+Wants=node-exporter.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/crocus-backup-status-metrics

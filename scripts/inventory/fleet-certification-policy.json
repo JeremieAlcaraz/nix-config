@@ -4,14 +4,7 @@
   "test_name_suffix": "-cert",
   "state_directory": "infra/fleet-certification",
   "matrix_path": "docs/inventory/fleet-reconstruction-matrix.json",
-  "blocked_restore_hosts": {
-    "bellflower": "#615",
-    "calendula": "#615",
-    "carnation": "#615",
-    "clover": "#615",
-    "fuchsia": "#615",
-    "larkspur": "#615"
-  },
+  "blocked_restore_hosts": {},
   "result_overrides": {
     "foxglove": {
       "result": "N/A",
