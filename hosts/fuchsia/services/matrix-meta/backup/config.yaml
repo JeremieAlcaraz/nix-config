@@ -14,7 +14,6 @@ sources:
   appservices: /opt/matrix/runtime/appservices
   bridge: /opt/matrix/bridges/meta
   login: /opt/matrix/runtime/meta-login
-  tls_proxy: /opt/matrix/runtime/tls-proxy
 exclude:
   - bridge/data/logs
   - bridge/data/*.log

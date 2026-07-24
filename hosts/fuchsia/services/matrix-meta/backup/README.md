@@ -15,8 +15,7 @@ Protected state:
 - Tuwunel RocksDB and media under `/opt/matrix/runtime/tuwunel-data`;
 - Tuwunel appservice registrations;
 - mautrix-meta SQLite database plus the active `data/config.yaml` and `data/registration.yaml` files;
-- Matrix/Meta login JSON state;
-- TLS proxy material required by the current external runtime.
+- Matrix/Meta login JSON state.
 
 Excluded state:
 
@@ -84,6 +83,8 @@ hosts/fuchsia/scripts/restore-smoke.sh apply fuchsia
 The restore stays under `/var/tmp/fuchsia-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, SQLite integrity, login JSON, appservice/config/registration presence and exclusion rules. It never starts a restored homeserver or bridge and never writes under `/opt/matrix`.
 
 ## Production restore
+
+Fuchsia has no `/opt/matrix/runtime/tls-proxy` tree; TLS termination is not part of this workload's local persistent state.
 
 Production restore remains a separate maintenance operation:
 

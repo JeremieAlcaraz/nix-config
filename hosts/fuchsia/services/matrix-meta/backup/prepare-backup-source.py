@@ -22,7 +22,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--appservices", default="/opt/matrix/runtime/appservices")
     parser.add_argument("--bridge", default="/opt/matrix/bridges/meta")
     parser.add_argument("--login", default="/opt/matrix/runtime/meta-login")
-    parser.add_argument("--tls-proxy", default="/opt/matrix/runtime/tls-proxy")
     parser.add_argument("--destination", default="/var/lib/fuchsia-backup/matrix-meta")
     parser.add_argument("--nerdctl", default="nerdctl")
     parser.add_argument("--pause-timeout", type=float, default=30.0)
@@ -93,7 +92,6 @@ def main() -> int:
         "appservices": Path(args.appservices),
         "bridge": Path(args.bridge),
         "login": Path(args.login),
-        "tls-proxy": Path(args.tls_proxy),
     }
     for source in sources.values():
         if not source.exists():
@@ -116,7 +114,6 @@ def main() -> int:
         copy_tree(sources["tuwunel-data"], temporary / "tuwunel-data", entries, temporary)
         copy_tree(sources["appservices"], temporary / "appservices", entries, temporary)
         copy_tree(sources["login"], temporary / "meta-login", entries, temporary)
-        copy_tree(sources["tls-proxy"], temporary / "tls-proxy", entries, temporary)
 
         bridge = sources["bridge"]
         for relative in (Path(".env"),):

@@ -20,7 +20,7 @@ PASSWORD_SOURCE=""
 cat <<'EOF'
 Fuchsia backup convergence plan
   target:       root@fuchsia (Crocus CT117)
-  live sources: Tuwunel RocksDB/media + meta SQLite/config/registration/login + appservices/TLS
+  live sources: Tuwunel RocksDB/media + meta SQLite/config/registration/login + appservices
   consistency:  pause matrix-meta and matrix-tuwunel only while staging files
   staging:      /var/lib/fuchsia-backup/matrix-meta
   repository:   rclone:gdrive_crocus:fuchsia-matrix-meta

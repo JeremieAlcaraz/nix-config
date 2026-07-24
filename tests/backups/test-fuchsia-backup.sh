@@ -12,8 +12,7 @@ mkdir -p \
   "$TMP/live/bridge/config" \
   "$TMP/live/bridge/registration" \
   "$TMP/live/bridge/data/logs" \
-  "$TMP/live/login" \
-  "$TMP/live/tls"
+  "$TMP/live/login"
 printf 'MANIFEST-000001\n' >"$TMP/live/tuwunel/CURRENT"
 printf 'rocks manifest\n' >"$TMP/live/tuwunel/MANIFEST-000001"
 printf 'sst data\n' >"$TMP/live/tuwunel/000001.sst"
@@ -28,8 +27,6 @@ printf 'ignored secret log\n' >"$TMP/live/bridge/data/logs/bridge.log"
 printf 'ignored wal\n' >"$TMP/live/bridge/data/meta.db-wal"
 printf 'ignored shm\n' >"$TMP/live/bridge/data/meta.db-shm"
 printf '{"access_token":"secret-value","device_id":"fixture","user_id":"@bridge:test"}\n' >"$TMP/live/login/session.json"
-printf 'cert\n' >"$TMP/live/tls/cert.pem"
-printf 'secret-value\n' >"$TMP/live/tls/key.pem"
 
 python3 - "$TMP/live/bridge/data/meta.db" <<'PY'
 import sqlite3,sys
@@ -52,7 +49,6 @@ chmod +x "$TMP/bin/nerdctl"
   --appservices "$TMP/live/appservices" \
   --bridge "$TMP/live/bridge" \
   --login "$TMP/live/login" \
-  --tls-proxy "$TMP/live/tls" \
   --destination "$TMP/staging" \
   --nerdctl "$TMP/bin/nerdctl"
 
@@ -72,7 +68,6 @@ if "$BACKUP_DIR/prepare-backup-source.py" \
   --appservices "$TMP/live/appservices" \
   --bridge "$TMP/live/bridge" \
   --login "$TMP/live/login" \
-  --tls-proxy "$TMP/live/tls" \
   --destination "$TMP/failing-staging" \
   --nerdctl "$TMP/bin/nerdctl" >/dev/null 2>&1; then
   echo "expected symlink staging failure" >&2

@@ -4,7 +4,7 @@ CT 117 on `crocus`: Matrix Meta bridge. Former hostname: `tmp-meta-bridge`.
 
 ## Runtime state
 
-Fuchsia runs Tuwunel v1.8.0 and `mautrix-meta` through nerdctl, with persistent state under `/opt/matrix`. The critical RocksDB, SQLite, appservice, registration, login and TLS paths are declared in `inventory.yaml`.
+Fuchsia runs Tuwunel v1.8.0 and `mautrix-meta` through nerdctl, with persistent state under `/opt/matrix`. The critical RocksDB, SQLite, appservice, registration and login paths are declared in `inventory.yaml`.
 
 ## Backup
 

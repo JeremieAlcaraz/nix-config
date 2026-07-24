@@ -99,8 +99,7 @@
           "/opt/matrix/runtime/tuwunel-data",
           "/opt/matrix/runtime/appservices",
           "/opt/matrix/bridges/meta",
-          "/opt/matrix/runtime/meta-login",
-          "/opt/matrix/runtime/tls-proxy"
+          "/opt/matrix/runtime/meta-login"
         ]
       }
     ],
