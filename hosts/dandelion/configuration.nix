@@ -41,6 +41,14 @@ in
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
     trusted-users = [ "root" "jeremie" ];
+    substituters = [
+      "https://cache.nixos.org"
+      "http://magnolia:5000"
+    ];
+    trusted-public-keys = [
+      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "magnolia.cache:7MVdzDOzQsVItEh+ewmU4Ga8TOke40asmXY1p9nQhC0="
+    ];
   };
 
   users.mutableUsers = false;

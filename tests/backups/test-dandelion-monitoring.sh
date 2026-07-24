@@ -29,6 +29,8 @@ assert_not_contains() {
 }
 
 assert_contains "$DANDELION_CONFIG" '../../modules/monitoring/node-exporter.nix'
+assert_contains "$DANDELION_CONFIG" '"http://magnolia:5000"'
+assert_contains "$DANDELION_CONFIG" '"magnolia.cache:7MVdzDOzQsVItEh+ewmU4Ga8TOke40asmXY1p9nQhC0="'
 
 assert_contains "$MYOSOTIS_CONFIG" 'gitea-restic-(backup|prune|check)[.]service'
 assert_contains "$MYOSOTIS_CONFIG" 'gitea-restic-(backup|prune|check)[.]timer'
