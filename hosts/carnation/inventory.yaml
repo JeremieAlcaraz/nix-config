@@ -93,12 +93,20 @@
         "runtime": "native-systemd",
         "ports": {
           "bridge": 29320
-        }
+        },
+        "data_paths": [
+          "/opt/matrix/bridges/meta-instagram",
+          "/opt/matrix/runtime/meta-instagram-login"
+        ]
       }
     ],
     "backup": {
       "required": true,
-      "configured": false
+      "configured": false,
+      "strategy": "restic",
+      "source": "services/matrix-instagram/backup",
+      "restore_runbook": "services/matrix-instagram/backup/README.md",
+      "configuration": "services/matrix-instagram/backup/config.yaml"
     },
     "secrets": {
       "required": true,

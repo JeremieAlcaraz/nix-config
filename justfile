@@ -209,6 +209,15 @@ fuchsia-backup-setup mode='dry-run' confirmation='':
 fuchsia-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/fuchsia/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+carnation-backup-test:
+	./tests/backups/test-carnation-backup.sh
+
+carnation-backup-setup mode='dry-run' confirmation='':
+	./hosts/carnation/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+carnation-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/carnation/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 

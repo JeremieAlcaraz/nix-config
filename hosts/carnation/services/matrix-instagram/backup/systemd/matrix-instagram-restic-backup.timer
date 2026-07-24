@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Carnation Matrix Instagram
+
+[Timer]
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=matrix-instagram-restic-backup.service
+
+[Install]
+WantedBy=timers.target

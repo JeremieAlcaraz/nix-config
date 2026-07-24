@@ -1,0 +1,17 @@
+[Unit]
+Description=Encrypted Restic backup for Carnation Matrix Instagram
+Wants=network-online.target
+After=network-online.target containerd.service
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/carnation/matrix-instagram-restic-backup.env
+ExecStart=/usr/local/libexec/carnation-restic-backup
+Restart=on-failure
+RestartSec=15m
+TimeoutStartSec=30m
+
+[Install]
+WantedBy=multi-user.target
