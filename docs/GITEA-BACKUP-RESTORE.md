@@ -2,11 +2,11 @@
 
 Ce guide explique comment fonctionne le système de backup automatisé de Gitea et comment restaurer un backup en cas de besoin.
 
-## Pipeline Restic portable — canary
+## Pipeline Restic portable — canonique
 
-Le pipeline cible est désormais `gitea-restic-backup.service`, déclaré dans `hosts/dandelion/services/gitea/gitea-restic-backup.nix`. Le pipeline historique `gitea-backup.service` reste actif à 02:00 pendant au moins trois exécutions Restic automatiques et jusqu'à validation explicite de sa suppression.
+Le pipeline canonique est `gitea-restic-backup.service`, déclaré dans `hosts/dandelion/services/gitea/gitea-restic-backup.nix`. Depuis le cutover vers le LXC 134, le pipeline historique `gitea-backup.service` n'est plus déclaré ni supervisé.
 
-Configuration du canary :
+Configuration actuelle :
 
 - timer quotidien Restic : 03:00 + jitter de 10 minutes, donc départ avant 03:10 ;
 - repository : `rclone:gdrive:gitea-restic` ;
@@ -49,22 +49,26 @@ Le service quotidien actuel ne doit pas être utilisé tel quel pour cette étap
 
 ---
 
-## 📦 Section 1 : Backup Gitea historique
+## 📦 Section 1 : ancien pipeline Gitea — archive uniquement
 
-### Vue d'ensemble
+> Cette section documente le pipeline retiré de la VM de rollback. Ne pas utiliser
+> ses commandes pour l'exploitation courante du LXC. Utiliser les unités
+> `gitea-restic-*` décrites ci-dessus.
 
-Le système de backup Gitea est entièrement automatisé via un module NixOS qui :
+### Vue d'ensemble historique
+
+L'ancien système de backup Gitea était automatisé via un module NixOS qui :
 - Sauvegarde quotidiennement la base PostgreSQL, les données Git, la config et les clés SSH
 - Upload les backups vers Google Drive
 - Envoie des notifications Slack/Email/Notion
 - Nettoie automatiquement les vieux backups
 
-**Configuration actuelle** :
+**Dernière configuration historique** :
 - 📅 **Schedule** : Tous les jours à **2h00 du matin**
 - 💾 **Rétention locale** : 7 backups sur dandelion (`/var/backups/gitea/`)
 - ☁️ **Rétention Google Drive** : 7 jours
 - 📍 **Emplacement GDrive** : `backups/gitea/`
-- 🚨 **Alerting** : `gitea-backup.service` failed, `gitea-backup.timer` inactif/stale via Grafana (`myosotis`)
+- 🚨 **Alerting retiré** : les règles Grafana surveillent désormais `gitea-restic-backup`, `gitea-restic-prune` et `gitea-restic-check`
 - 📬 **Rapport hebdo** : inclus dans `backup-weekly-report.timer` sur `myosotis`
 
 ---

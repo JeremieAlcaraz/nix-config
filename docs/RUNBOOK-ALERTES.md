@@ -206,22 +206,23 @@ services.journald.extraConfig = "SystemMaxUse=500M";
 
 #### Backup Gitea sur Dandelion
 
-Si l'alerte concerne `dandelion` autour de 02:00-02:30, verifier d'abord le
-backup Gitea quotidien avant de traiter l'alerte comme une fuite disque :
+Si l'alerte concerne `dandelion` autour de 03:00-03:15, verifier d'abord le
+backup Restic Gitea quotidien avant de traiter l'alerte comme une fuite disque :
 
 ```bash
-ssh dandelion 'systemctl status gitea-backup.timer gitea-backup.service --no-pager'
-ssh dandelion 'journalctl -u gitea-backup.service -n 120 --no-pager'
-ssh dandelion 'df -h / /var/backups/gitea 2>/dev/null || df -h /'
-ssh dandelion 'sudo du -sh /var/backups/gitea /var/lib/gitea 2>/dev/null'
+ssh dandelion 'systemctl status gitea-restic-backup.timer gitea-restic-backup.service --no-pager'
+ssh dandelion 'journalctl -u gitea-restic-backup.service -n 120 --no-pager'
+ssh dandelion 'df -h / /var/backups/gitea-restic 2>/dev/null || df -h /'
+ssh dandelion 'sudo du -sh /var/backups/gitea-restic /var/lib/gitea 2>/dev/null'
 ```
 
-Un pic court pendant le backup est attendu. Agir si :
+Un pic court pendant le dump PostgreSQL et la création du snapshot est attendu.
+Agir si :
 
 - `/` reste au-dessus de 80% plus de 30 minutes ;
-- le backup echoue et laisse des fichiers temporaires ;
-- `/var/backups/gitea` grossit sans nettoyage ;
-- l'alerte apparait hors de la fenetre de backup.
+- `gitea-restic-backup.service` termine en échec ;
+- `/var/backups/gitea-restic/current` subsiste après le run ;
+- l'alerte apparait hors de la fenêtre de backup.
 
 #### Donnees applicatives
 
@@ -692,8 +693,9 @@ ssh <host> 'systemctl list-timers --all | grep -E "backup|restic"'
 
 ```bash
 # dandelion / Gitea
-ssh dandelion 'systemctl status gitea-backup.timer gitea-backup.service --no-pager'
-ssh dandelion 'journalctl -u gitea-backup.service -n 120 --no-pager'
+ssh dandelion 'systemctl status gitea-restic-backup.timer gitea-restic-backup.service --no-pager'
+ssh dandelion 'systemctl status gitea-restic-prune.timer gitea-restic-check.timer --no-pager'
+ssh dandelion 'journalctl -u gitea-restic-backup.service -n 120 --no-pager'
 
 # Daisy / CT applicatifs
 ssh root@lotus 'systemctl status garage-restic-backup.timer garage-restic-backup.service --no-pager'

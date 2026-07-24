@@ -22,7 +22,7 @@ Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie f
 | Host | Service / app | Mécanisme | Fréquence | Destination | Rétention actuelle | Cible | Dernier état connu | Risque / action |
 |---|---|---|---|---|---|---|---|---|
 | `marigold` | Essentials (`~/c`, `~/tries`, branding) | `restic` via launchd | quotidien `14:00` | `rclone:gdrive_backup:marigold-essentials` | 7 daily / 4 weekly / 12 monthly | 7/4/12 | OK, snapshot validé `a560e04e` | source de vérité dans `hosts/marigold/backups/marigold-essentials/` |
-| `dandelion` | Gitea | `pg_dump` + snapshot `restic` cohérent ; archive historique en canary parallèle | Restic `03:00` + jitter, historique `02:00` | `rclone:gdrive:gitea-restic` | 7 daily / 4 weekly / 6 monthly | 7/4/6 | canary issue #622, OAuth dédié validé sous #616 | garder l'ancien pipeline pendant trois runs Restic et un restore validé |
+| `dandelion` | Gitea | `pg_dump` + snapshot `restic` cohérent | Restic `03:00` + jitter 10 min | `rclone:gdrive:gitea-restic` | 7 daily / 4 weekly / 6 monthly | 7/4/6 | snapshot `87dcf13e` validé le 2026-07-24 ; monitoring convergé sous #637 | surveiller backup, prune et check via Node Exporter |
 | `calendula` | Reminderd SQLite | copie cohérente SQLite + `restic` | `01:10` + jitter 10 min | `rclone:gdrive_crocus:calendula-reminderd` | 1 snapshot | 7 daily | OK, snapshot `6e095a07`, check 100 %, restore SQLite validé, timer actif (#628) | surveiller le premier run automatique |
 | `clover` | CLIProxyAPI config/auth | staging stable + validation JSON + `restic` | `01:30` + jitter 10 min | `rclone:gdrive_crocus:clover-cliproxyapi` | 2 snapshots | 7 daily | OK, snapshots `50b37b61`/`cb8ee13a`, check 100 %, restore validé, timer actif (#629) | surveiller le premier run automatique |
 | `bellflower` | Tuwunel + Matrix Google Messages | pause bornée des containers + SQLite online backup + `restic` | `01:50` + jitter 10 min | `rclone:gdrive_crocus:bellflower-matrix-gmessages` | 2 snapshots | 7 daily | OK, corrected `ca6ded5a`, idempotency `830dd290`, check 100 %, restore validé, timer actif (#630) | surveiller le premier run automatique et la durée de pause |
@@ -50,7 +50,6 @@ Sources déclaratives :
 - `hosts/dandelion/services/gitea/gitea-restic-backup.nix`
 - `hosts/dandelion/services/gitea/scripts/gitea-restic-backup.sh`
 - `hosts/dandelion/services/gitea/scripts/gitea-restic-restore-smoke.sh`
-- `hosts/dandelion/services/gitea/gitea-backup.nix` — historique conservé pendant le canary
 - `hosts/dandelion/configuration.nix`
 - `docs/GITEA-BACKUP-RESTORE.md`
 
@@ -66,11 +65,11 @@ Configuration Restic :
 - Check : samedi 07:00 avec lecture échantillonnée de 5%
 - Secret : `gitea_restic/password` dans le manifeste SOPS Dandelion
 
-Canary :
+État post-cutover :
 
-- `gitea-backup.timer` historique reste actif à 02:00.
-- Le premier run Restic précharge les blocs Gitea sans downtime, puis produit un snapshot cohérent pendant l'arrêt borné.
-- Aucun ancien backup ou archive locale ne doit être supprimé avant trois runs automatiques Restic, `restic check` et un restore validé.
+- l'ancien `gitea-backup.timer` n'est plus déclaré sur le LXC canonique ;
+- Node Exporter expose les unités `gitea-restic-backup`, `gitea-restic-prune` et `gitea-restic-check` ;
+- le run du 2026-07-24 a créé le snapshot cohérent `87dcf13e` et terminé avec `status=0/SUCCESS` ;
 - PBS reste hors scope : aucun storage PBS n'est configuré dans le cluster.
 
 Mesures 2026-07-22 :
@@ -190,10 +189,10 @@ Actions recommandées :
 ### Gitea / dandelion
 
 ```bash
-ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
-ssh dandelion 'sudo journalctl -u gitea-backup.service -n 80 --no-pager'
-ssh dandelion 'sudo du -sh /var/backups/gitea'
-ssh dandelion 'df -h / /var/backups/gitea'
+ssh dandelion 'systemctl status gitea-restic-backup.timer --no-pager'
+ssh dandelion 'sudo journalctl -u gitea-restic-backup.service -n 80 --no-pager'
+ssh dandelion 'systemctl status gitea-restic-prune.timer gitea-restic-check.timer --no-pager'
+ssh dandelion 'df -h / /var/backups/gitea-restic'
 ```
 
 ### Poppy / restic

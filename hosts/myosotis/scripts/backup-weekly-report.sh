@@ -13,12 +13,12 @@ TELEGRAM_TOKEN_FILE="${TELEGRAM_TOKEN_FILE:-/run/secrets/telegram/bot_token}"
 TELEGRAM_CHAT_ID_FILE="${TELEGRAM_CHAT_ID_FILE:-/run/secrets/telegram/chat_id}"
 GRAFANA_PASSWORD_FILE="${GRAFANA_PASSWORD_FILE:-/run/secrets/grafana_admin_password}"
 
-# Source de vérité locale des backups historiques exposés par Node Exporter.
-# Les backups applicatifs Daisy sont exposés par le collecteur textfile
-# `daisy-backup-status-metrics` sur Daisy, puis scrapés par VictoriaMetrics.
+# Backups natifs exposés directement par Node Exporter sur Dandelion.
+# Les backups applicatifs des autres CT Daisy sont exposés par le collecteur
+# textfile `daisy-backup-status-metrics` sur Daisy, puis scrapés par VictoriaMetrics.
 NODE_BACKUP_HOSTS_REGEX="dandelion"
-NODE_BACKUP_TIMERS_REGEX="gitea-backup.timer"
-NODE_BACKUP_SERVICES_REGEX="gitea-backup.service"
+NODE_BACKUP_TIMERS_REGEX="gitea-restic-(backup|prune|check)[.]timer"
+NODE_BACKUP_SERVICES_REGEX="gitea-restic-(backup|prune|check)[.]service"
 
 usage() {
   cat <<'EOF'
@@ -113,7 +113,9 @@ friendly_app() {
 
 friendly_unit() {
   case "$1" in
-    gitea-backup.timer|gitea-backup.service) printf 'Gitea' ;;
+    gitea-restic-backup.timer|gitea-restic-backup.service) printf 'Gitea — backup quotidien' ;;
+    gitea-restic-prune.timer|gitea-restic-prune.service) printf 'Gitea — rétention' ;;
+    gitea-restic-check.timer|gitea-restic-check.service) printf 'Gitea — contrôle dépôt' ;;
     *) printf '%s' "$1" ;;
   esac
 }
@@ -148,7 +150,7 @@ backup_nodata_count="$(jq '[.[] | select((.state | contains("NoData")) and ((.st
 jq -r '.[] | select((.state | startswith("Normal")) | not) | [.state, .alertname, (.host // "n/a"), (.name // "n/a"), (.repo // "n/a")] | @tsv' <<<"${backup_alerts_json}" >"${ALERT_ROWS}"
 jq -r '.[] | select((.state | contains("NoData")) and ((.state | startswith("Normal")) | not)) | [.state, .alertname, (.host // "n/a"), (.name // "n/a"), (.repo // "n/a")] | @tsv' <<<"${backup_alerts_json}" >"${NODATA_ROWS}"
 
-# Historical services/timers.
+# Native Dandelion services/timers.
 failed_json="$(query_vm "node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_SERVICES_REGEX}\",state=\"failed\"}")"
 failed_count="$(jq '[.data.result[]? | select(.value[1] | tonumber > 0.5)] | length' <<<"${failed_json}")"
 jq -r '.data.result[]? | select(.value[1] | tonumber > 0.5) | [.metric.host, .metric.name, .value[1]] | @tsv' <<<"${failed_json}" | sort >"${HISTORICAL_FAILED_ROWS}"
@@ -220,18 +222,25 @@ daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
 poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
 
-# Monitoring availability and disk usage for historical hosts.
+# Monitoring availability and disk usage for Node Exporter hosts.
 up_json="$(query_vm "up{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\"}")"
 jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${up_json}" | sort >"${UP_ROWS}"
+node_up_count="$(awk -F '\t' '$2 == "1" || $2 == "1.0" {n++} END {print n+0}' "${UP_ROWS}")"
+node_down_count="$(awk -F '\t' '$2 != "1" && $2 != "1.0" {n++} END {print n+0}' "${UP_ROWS}")"
+expected_native_timers=3
+native_timer_missing=$((expected_native_timers - historical_total))
+if (( native_timer_missing < 0 )); then
+  native_timer_missing=0
+fi
 
 disk_json="$(query_vm "100 - (node_filesystem_avail_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\",mountpoint=\"/\",fstype!~\"tmpfs|overlay\"}) * 100")"
 jq -r '.data.result[]? | [.metric.host, .value[1]] | @tsv' <<<"${disk_json}" | sort >"${DISK_ROWS}"
 
 # Overall status.
 overall="ok"
-if (( backup_firing_count > 0 || failed_count > 0 || historical_inactive > 0 || daisy_problem_count > 0 )); then
+if (( backup_firing_count > 0 || failed_count > 0 || historical_inactive > 0 || daisy_problem_count > 0 || (node_up_count > 0 && native_timer_missing > 0) )); then
   overall="critical"
-elif (( backup_nodata_count > 0 || daisy_metric_count == 0 )); then
+elif (( backup_nodata_count > 0 || daisy_metric_count == 0 || node_down_count > 0 || native_timer_missing > 0 )); then
   overall="warning"
 fi
 case "${overall}" in
@@ -259,7 +268,7 @@ esac
   echo 'Résumé'
   printf -- '- Alertes actionables : %s\n' "${backup_firing_count}"
   printf -- '- Services backup en échec : %s\n' "${failed_count}"
-  printf -- '- Timers historiques actifs : %s/%s\n' "${historical_active}" "${historical_total}"
+  printf -- '- Timers Dandelion actifs : %s/%s\n' "${historical_active}" "${expected_native_timers}"
   if (( daisy_metric_count > 0 )); then
     printf -- '- Backups Daisy conformes : %s/%s\n' "${daisy_ok}" "${daisy_total}"
   else
@@ -280,6 +289,11 @@ esac
       while IFS=$'\t' read -r host unit _value; do
         printf -- '- ❌ Service en échec : %s / %s\n' "${host}" "${unit}"
       done <"${HISTORICAL_FAILED_ROWS}"
+    fi
+    if (( node_down_count > 0 )); then
+      echo '- ⚠️ Node Exporter Dandelion injoignable : état du backup non vérifiable par VictoriaMetrics'
+    elif (( native_timer_missing > 0 )); then
+      printf -- '- ❌ Timers Dandelion manquants : %s/%s exposés\n' "${historical_total}" "${expected_native_timers}"
     fi
     if (( daisy_metric_count == 0 )); then
       echo '- ⚠️ Métriques Daisy indisponibles : vérifier daisy-backup-status-metrics.timer sur daisy'
@@ -316,9 +330,9 @@ esac
   fi
   printf '\n'
 
-  echo 'Backups récents — historiques'
+  echo 'Backups récents — Dandelion'
   if (( historical_total == 0 )); then
-    echo '- ⚠️ aucun timer historique exposé par Node Exporter'
+    echo '- ⚠️ aucun timer Gitea Restic exposé par Node Exporter'
   else
     while IFS=$'\t' read -r host unit active age; do
       row_status="ok"
@@ -388,7 +402,7 @@ esac
       <div class="summary">
         <div class="metric"><strong>$(html_escape "${backup_firing_count}")</strong><span>alertes actionables</span></div>
         <div class="metric"><strong>$(html_escape "${failed_count}")</strong><span>services en échec</span></div>
-        <div class="metric"><strong>$(html_escape "${historical_active}/${historical_total}")</strong><span>timers historiques actifs</span></div>
+        <div class="metric"><strong>$(html_escape "${historical_active}/${expected_native_timers}")</strong><span>timers Dandelion actifs</span></div>
         <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy conformes</span></div>
       </div>
 
@@ -409,6 +423,11 @@ EOF
       while IFS=$'\t' read -r host unit _value; do
         printf '        <li>❌ Service en échec : <strong>%s</strong> sur %s</li>\n' "$(html_escape "${unit}")" "$(html_escape "${host}")"
       done <"${HISTORICAL_FAILED_ROWS}"
+    fi
+    if (( node_down_count > 0 )); then
+      echo '        <li>⚠️ Node Exporter Dandelion injoignable : état du backup non vérifiable par VictoriaMetrics.</li>'
+    elif (( native_timer_missing > 0 )); then
+      printf '        <li>❌ Timers Dandelion manquants : %s/%s exposés.</li>\n' "${historical_total}" "${expected_native_timers}"
     fi
     if (( daisy_metric_count == 0 )); then
       echo '        <li>⚠️ Métriques Daisy indisponibles : vérifier <code>daisy-backup-status-metrics.timer</code>.</li>'
@@ -452,13 +471,13 @@ EOF
         </tbody>
       </table>
 
-      <h2>Backups récents — historiques</h2>
+      <h2>Backups récents — Dandelion</h2>
       <table>
         <thead><tr><th>Statut</th><th>Backup</th><th>Host</th><th>Dernier run</th></tr></thead>
         <tbody>
 EOF
   if (( historical_total == 0 )); then
-    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Aucun timer historique exposé</td></tr>'
+    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Aucun timer Gitea Restic exposé</td></tr>'
   else
     while IFS=$'\t' read -r host unit active age; do
       row_status="ok"

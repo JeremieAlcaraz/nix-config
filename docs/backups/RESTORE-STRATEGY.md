@@ -43,12 +43,7 @@ ssh dandelion 'sudo systemctl start gitea-restic-check.service'
 ssh dandelion 'sudo gitea-restic-restore-smoke'
 ```
 
-Pendant le canary, contrôler aussi le pipeline historique sans supprimer ses archives :
-
-```bash
-ssh dandelion 'systemctl status gitea-backup.timer --no-pager'
-ssh dandelion 'cd /var/backups/gitea && sudo sha256sum -c <archive>.tar.gz.sha256'
-```
+L'ancien pipeline `gitea-backup.timer` n'est plus actif sur le LXC canonique. Les archives de la VM de rollback restent hors du chemin d'exploitation courant.
 
 ### Archive n8n / Whitelily retirée
 
@@ -130,9 +125,9 @@ Ne lancer ce smoke qu'avec accord explicite : il crée des canaries, déclenche 
 
 La restauration de Whitelily n'est plus une opération de production. Le dernier dump a été importé dans un PostgreSQL local temporaire le 2026-07-21, sans réutiliser de port ni de données de production. Voir `hosts/whitelily/BACKUP_RESTORE.md`.
 
-## Validation effectuée le 2026-05-26
+## Validation runtime
 
-- `dandelion` : `gitea-backup.timer` actif ; derniers runs `gitea-backup.service` terminés avec succès.
+- `dandelion` : run `gitea-restic-backup.service` du 2026-07-24 terminé avec succès ; snapshot cohérent `87dcf13e` ; Gitea et PostgreSQL actifs après le run.
 - `whitelily` : retirée le 2026-07-21 ; archive finale validée et conservée jusqu’à la revue du 2026-10-20.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 

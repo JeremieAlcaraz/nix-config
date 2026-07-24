@@ -637,7 +637,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host="dandelion",name="gitea-backup.service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host="dandelion",name=~"gitea-restic-(backup|prune|check)[.]service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -686,7 +686,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host="dandelion",name=~"gitea-restic-(backup|prune|check)[.]timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -735,7 +735,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host="dandelion",name="gitea-backup.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host="dandelion",name="gitea-restic-backup.timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -785,7 +785,11 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''absent(node_systemd_unit_state{host="dandelion",name="gitea-backup.timer",state="active"}) and on(host) up{job="node",host="dandelion"} == 1'';
+                  expr = ''(
+                    absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-backup.timer",state="active"})
+                    or absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-prune.timer",state="active"})
+                    or absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-check.timer",state="active"})
+                  ) and on(host) up{job="node",host="dandelion"} == 1'';
                   instant = true;
                   refId = "A";
                 };

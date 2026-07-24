@@ -15,7 +15,21 @@ The host check queries Proxmox only. Application checks and backup inspection mu
 
 Follow the repository deployment rule: build the Dandelion closure on Magnolia so it is available through the binary cache, then run `nixos-rebuild switch --flake .#dandelion` on Dandelion. Do not deploy another host directly from Marigold.
 
-## Restic backup canary
+## Monitoring
+
+Dandelion imports `modules/monitoring/node-exporter.nix`. Node Exporter listens on
+`:9100` through `tailscale0` and exposes the `gitea-restic-*` systemd services and
+timers consumed by Myosotis.
+
+Read-only checks:
+
+```bash
+ssh dandelion 'systemctl is-active prometheus-node-exporter.service'
+ssh dandelion 'curl -fsS http://127.0.0.1:9100/metrics | grep -E "node_systemd_(unit_state|timer_last_trigger_seconds).*gitea-restic"'
+ssh myosotis 'curl -fsSG http://127.0.0.1:8428/api/v1/query --data-urlencode '\''query=up{job="node",host="dandelion"}'\'''
+```
+
+## Restic backup
 
 The portable backup is declared by `services/gitea/gitea-restic-backup.nix` and writes coherent snapshots to `rclone:gdrive:gitea-restic`. The LXC runs the Restic backup, check and prune timers. The old VM must remain powered off; its former timers must never run concurrently with production.
 
@@ -69,6 +83,33 @@ hosts/dandelion/tests/gitea-lxc-cutover-plan.sh
 ```
 
 No Proxmox, Tailscale, data or Notion mutation belongs to #620.
+
+### SSH identity checks
+
+The LXC system OpenSSH host-key fingerprints are:
+
+- ED25519: `SHA256:OpCkoQB75w0H/Mmp+heCpPO8SqPjtUHyc8eyFKjPqRQ`
+- RSA: `SHA256:SRbMt/g/PSENemVqVlUxJKKXNELW6S0EE2QYhHdvaoc`
+
+The node-level Tailscale Serve configuration must not claim TCP port 22: that
+would redirect operator SSH to Gitea's embedded SSH server. Only `svc:gitea`
+owns the Git-over-SSH forward `22 -> 127.0.0.1:2222`.
+
+Verify both contracts:
+
+```bash
+ssh dandelion 'hostname; id -un'
+ssh dandelion 'tailscale serve status --json | jq -e '\''(.TCP["22"] // null) == null and .Services["svc:gitea"].TCP["22"].TCPForward == "127.0.0.1:2222"'\'''
+```
+
+If operator SSH is unavailable, the read-only break-glass path is through Daisy:
+
+```bash
+ssh root@daisy 'pct exec 134 -- /run/current-system/sw/bin/bash -lc '\''systemctl status gitea-restic-backup.timer --no-pager'\'''
+```
+
+The declared `jeremie` authorized key is available from both Marigold and
+Magnolia through their SSH agents; no private key belongs in this repository.
 
 ## Recovery
 
