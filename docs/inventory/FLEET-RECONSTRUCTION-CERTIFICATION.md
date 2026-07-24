@@ -19,15 +19,17 @@ The versioned starting matrix is `docs/inventory/fleet-reconstruction-matrix.jso
 | Negative contract | 3 |
 | **Total** | **41** |
 
-Initial results:
+Current results (2026-07-24):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 30 |
-| BLOCKED | 8 |
+| PENDING | 37 |
+| PASS-NO-RESTORE | 1 |
 | N/A | 3 |
 
-The deterministic first pilot recommendation is **Edelweiss**, the Muscari-local QEMU template. Its reviewed adapter reserves disposable VMID `9101` as `edelweiss-cert` on `local-zfs`; no live pilot has started yet.
+`#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
+
+**Edelweiss is certified `PASS-NO-RESTORE`** — see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md). The deterministic next pilot recommendation is **Seedling**, the Crocus-local LXC template; **Verbena**, the Crocus-local QEMU template pairing with Edelweiss, also has a reviewed adapter ready (disposable VMID `9104` as `verbena-cert` on `local-zfs`). No live Verbena row has started yet.
 
 ## Commands
 
@@ -54,7 +56,7 @@ The offline harness consists of:
 - `scripts/inventory/verify-test-cleanup.py` — stable-ID cleanup gate and ledger archival;
 - `tests/inventory/test-fleet-certification-harness.py` — matrix, serialisation, cleanup and Tailscale ownership fixtures.
 
-State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists. The Edelweiss adapter additionally refuses source/template drift, a running source, any existing VMID 9101 object or volume, and any plan that differs from Muscari VMID 101 → disposable VMID 9101.
+State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists. The Edelweiss adapter additionally refuses source/template drift, a running source, any existing VMID 9101 object or volume, and any plan that differs from Muscari VMID 101 → disposable VMID 9101. The Verbena adapter mirrors the same contract for Crocus VMID 104 → disposable VMID 9104.
 
 ## Cleanup ownership
 
@@ -72,20 +74,9 @@ Cleanup comparison uses stable IDs. A pre-existing device named `edelweiss-1` is
 
 If an adapter exits unsuccessfully, the ledger becomes `CLEANUP-BLOCKED` and remains active. No subsequent host may run until cleanup is independently collected, verified and archived.
 
-## Initial blockers
+## Resolved blockers
 
-The following active hosts require backups but declare `configured: false`:
-
-| Host | Blocker |
-| --- | --- |
-| Anemone | backup-required-unconfigured |
-| Primrose | backup-required-unconfigured |
-| Calendula | #615 |
-| Clover | #615 |
-| Bellflower | #615 |
-| Fuchsia | #615 |
-| Larkspur | #615 |
-| Carnation | #615 |
+#615 closed all six stateful Crocus backup/restore blockers with certified restic contracts (declared config + restore evidence per host): Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation. Primrose (`cal-worker`) was certified the same way. Anemone correctly reverted `backup.required` to `false` because its MimiFit workload does not exist yet; the obligation returns at cutover. The matrix now has zero `BLOCKED` rows.
 
 Foxglove, Poppy and Whitelily are `N/A` negative-contract rows because they are retired. Foxglove's final absence and deprovisioning evidence is recorded in `hosts/foxglove/RETIREMENT.md`; its former `missing` state was resolved by the explicit retirement decision on 2026-07-22.
 
@@ -127,6 +118,27 @@ The harness does not stop Gardenia implicitly. This observation must be resolved
 
 Fixture tests prove success, collision refusal without deleting the pre-existing object, guest-check failure cleanup, and the blocking evidence ledger.
 
+## Verbena pilot contract
+
+`scripts/inventory/certification-adapters/verbena.sh` mirrors the Edelweiss adapter for Crocus VMID 104:
+
+1. run the template profile and generalized guest-image checks;
+2. prove Verbena VMID 104 is a stopped template;
+3. prove VMID 9104 and every `vm-9104-*` volume are absent;
+4. record source configuration and Tailnet baselines;
+5. full-clone to `verbena-cert` on Crocus `local-zfs`;
+6. prove the inherited NIC remains `link_down=1`;
+7. boot and verify QEMU Agent, neutral `nixos-template` hostname, fresh machine ID, absent Tailscale state and inactive Tailscale service;
+8. gracefully stop, verify source configuration is unchanged, and compare Tailnet baselines;
+9. destroy the clone and all disposable volumes;
+10. let the generic cleanup gate independently prove that VMID 9104 and its volumes are absent.
+
+Fixture tests prove the same success/collision/failure-cleanup contract as Edelweiss.
+
+## Edelweiss result
+
+Edelweiss completed its full live row on 2026-07-24 under exact confirmation `certify:edelweiss:a9edb703825c6d34` (commit `d0b99ce0`). All phases passed, the disposable clone and its volumes were destroyed and independently verified absent, and no Tailscale identity was created. Full evidence: [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md).
+
 ## Next step
 
-Wait for the adapter commit's CI result, generate its final exact confirmation, then request approval for the single Edelweiss row. Do not begin Seedling or Verbena until Edelweiss cleanup is verified empty.
+With Edelweiss certified and the Verbena adapter reviewed and tested offline, request the exact confirmation for the Verbena row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the template family.

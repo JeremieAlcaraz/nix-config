@@ -11,6 +11,12 @@
       "evidence": [
         "hosts/foxglove/RETIREMENT.md"
       ]
+    },
+    "edelweiss": {
+      "result": "PASS-NO-RESTORE",
+      "evidence": [
+        "docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"
+      ]
     }
   },
   "host_adapters": {
@@ -20,6 +26,15 @@
       "source_vmid": 101,
       "temporary_object_id": 9101,
       "temporary_name": "edelweiss-cert",
+      "storage": "local-zfs",
+      "network_policy": "link-down"
+    },
+    "verbena": {
+      "script": "scripts/inventory/certification-adapters/verbena.sh",
+      "source_node": "crocus",
+      "source_vmid": 104,
+      "temporary_object_id": 9104,
+      "temporary_name": "verbena-cert",
       "storage": "local-zfs",
       "network_policy": "link-down"
     }

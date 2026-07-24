@@ -9,6 +9,12 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/bin"
 TRUE_BIN="$(command -v true)"
 
+# Test the adapter's own behavior in isolation from Edelweiss's real, already-certified
+# matrix result: a permanently recorded PASS-NO-RESTORE must not block re-running this
+# regression suite, so strip only the result override before generating confirmations.
+TEST_POLICY="$TMP/policy.json"
+jq 'del(.result_overrides.edelweiss)' "$ROOT/scripts/inventory/fleet-certification-policy.json" >"$TEST_POLICY"
+
 cat >"$TMP/bin/ssh" <<'PY'
 #!/usr/bin/env python3
 import json, os, re, sys
@@ -85,14 +91,14 @@ chmod +x "$TMP/bin/tailscale"
 
 plan_confirmation() {
   local state_home="$1" output="$TMP/plan.json"
-  XDG_STATE_HOME="$state_home" python3 "$PLANNER" --root "$ROOT" --host edelweiss --output "$output" >/dev/null
+  XDG_STATE_HOME="$state_home" python3 "$PLANNER" --root "$ROOT" --policy "$TEST_POLICY" --host edelweiss --output "$output" >/dev/null
   jq -r '.confirmation' "$output"
 }
 
 # Successful clone, boot, identity proof and cleanup.
 state_home="$TMP/success-state"
 confirmation="$(plan_confirmation "$state_home")"
-XDG_STATE_HOME="$state_home" \
+XDG_STATE_HOME="$state_home" CERTIFICATION_POLICY="$TEST_POLICY" \
 FAKE_PVE_STATE="$TMP/success-vm" FAKE_SOURCE_CONFIG="$FIXTURE" \
 SSH_BIN="$TMP/bin/ssh" TAILSCALE_BIN="$TMP/bin/tailscale" \
 TEMPLATE_CHECKER="$TRUE_BIN" IDENTITY_CHECKER="$TRUE_BIN" \
@@ -106,7 +112,7 @@ grep -q 'certification row completed and cleaned: edelweiss' "$TMP/success.log"
 state_home="$TMP/collision-state"
 printf 'stopped\n' >"$TMP/collision-vm"
 confirmation="$(plan_confirmation "$state_home")"
-if XDG_STATE_HOME="$state_home" \
+if XDG_STATE_HOME="$state_home" CERTIFICATION_POLICY="$TEST_POLICY" \
   FAKE_PVE_STATE="$TMP/collision-vm" FAKE_SOURCE_CONFIG="$FIXTURE" \
   SSH_BIN="$TMP/bin/ssh" TAILSCALE_BIN="$TMP/bin/tailscale" \
   TEMPLATE_CHECKER="$TRUE_BIN" IDENTITY_CHECKER="$TRUE_BIN" \
@@ -120,7 +126,7 @@ fi
 # A guest check failure cleans the owned clone but keeps a blocking evidence ledger.
 state_home="$TMP/guest-failure-state"
 confirmation="$(plan_confirmation "$state_home")"
-if XDG_STATE_HOME="$state_home" \
+if XDG_STATE_HOME="$state_home" CERTIFICATION_POLICY="$TEST_POLICY" \
   FAKE_PVE_STATE="$TMP/guest-failure-vm" FAKE_SOURCE_CONFIG="$FIXTURE" FAKE_GUEST_FAIL=1 \
   SSH_BIN="$TMP/bin/ssh" TAILSCALE_BIN="$TMP/bin/tailscale" \
   TEMPLATE_CHECKER="$TRUE_BIN" IDENTITY_CHECKER="$TRUE_BIN" \

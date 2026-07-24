@@ -188,7 +188,13 @@
       "vmid": null,
       "workloads": [
         {
-          "data_paths": [],
+          "data_paths": [
+            "/opt/matrix/runtime/tuwunel-data",
+            "/opt/matrix/runtime/appservices",
+            "/opt/matrix/bridges/gmessages",
+            "/opt/matrix/runtime/gmessages-login",
+            "/opt/matrix/runtime/tls-proxy"
+          ],
           "name": "matrix-gmessages",
           "ports": {
             "bridge": 29336,
@@ -315,7 +321,10 @@
       "vmid": null,
       "workloads": [
         {
-          "data_paths": [],
+          "data_paths": [
+            "/opt/matrix/bridges/meta-instagram",
+            "/opt/matrix/runtime/meta-instagram-login"
+          ],
           "name": "matrix-instagram",
           "ports": {
             "bridge": 29320
@@ -686,7 +695,12 @@
       "vmid": null,
       "workloads": [
         {
-          "data_paths": [],
+          "data_paths": [
+            "/opt/matrix/runtime/tuwunel-data",
+            "/opt/matrix/runtime/appservices",
+            "/opt/matrix/bridges/meta",
+            "/opt/matrix/runtime/meta-login"
+          ],
           "name": "matrix-meta",
           "ports": {
             "bridge": 29319,
@@ -881,7 +895,14 @@
       "vmid": null,
       "workloads": [
         {
-          "data_paths": [],
+          "data_paths": [
+            "/opt/matrix/matrix-core/data/tuwunel",
+            "/opt/matrix/matrix-core/appservices",
+            "/opt/matrix/matrix-core/.env",
+            "/opt/matrix/matrix-core/data/admin-session.json",
+            "/opt/matrix/matrix-core/tls-proxy",
+            "/opt/matrix/matrix-core/element-web"
+          ],
           "name": "matrix-core",
           "ports": {
             "client": 8008,

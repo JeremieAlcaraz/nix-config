@@ -9,10 +9,11 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "edelweiss",
+  "recommended_first_pilot": "seedling",
   "result_counts": {
     "N/A": 3,
-    "PENDING": 38
+    "PASS-NO-RESTORE": 1,
+    "PENDING": 37
   },
   "rows": [
     {
@@ -23,14 +24,16 @@
       },
       "blocker": null,
       "environment": "none",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"
+      ],
       "host": "edelweiss",
       "hypervisor": "muscari",
       "kind": "template",
       "lifecycle": "template",
       "mode": "template-clone",
       "production_object_id": 101,
-      "result": "PENDING",
+      "result": "PASS-NO-RESTORE",
       "secrets": {
         "manifest": null,
         "provider": "none",

@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PLANNER="$ROOT/scripts/inventory/plan-fleet-certification.py"
 CLEANUP="$ROOT/scripts/inventory/verify-test-cleanup.py"
-POLICY="$ROOT/scripts/inventory/fleet-certification-policy.json"
+POLICY="${CERTIFICATION_POLICY:-$ROOT/scripts/inventory/fleet-certification-policy.json}"
 STATE_BASE="${XDG_STATE_HOME:-$HOME/.local/state}/infra/fleet-certification"
 
 usage() {

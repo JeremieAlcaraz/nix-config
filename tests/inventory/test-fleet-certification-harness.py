@@ -36,14 +36,15 @@ def main() -> None:
         "read-only": 6,
         "negative-contract": 3,
     }
-    assert matrix["result_counts"] == {"PENDING": 30, "BLOCKED": 8, "N/A": 3}
-    assert matrix["recommended_first_pilot"] == "edelweiss"
+    assert matrix["result_counts"] == {"PENDING": 37, "N/A": 3, "PASS-NO-RESTORE": 1}
+    assert matrix["recommended_first_pilot"] == "seedling"
     by_host = {row["host"]: row for row in matrix["rows"]}
-    assert by_host["calendula"]["blocker"] == "#615"
-    assert by_host["anemone"]["blocker"] == "backup-required-unconfigured"
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
     assert by_host["foxglove"]["evidence"] == ["hosts/foxglove/RETIREMENT.md"]
+    assert by_host["edelweiss"]["result"] == "PASS-NO-RESTORE"
+    assert by_host["edelweiss"]["evidence"] == ["docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"]
+    assert by_host["verbena"]["result"] == "PENDING"
     assert by_host["marigold"]["mode"] == "read-only"
 
     with tempfile.TemporaryDirectory() as temp:
@@ -58,6 +59,13 @@ def main() -> None:
             assert plan["adapter"]["temporary_object_id"] == 9101
             assert plan["adapter"]["network_policy"] == "link-down"
             assert not plan["blocked_by_open_ledger"]
+            verbena_plan = module.host_plan(matrix, "verbena", POLICY, "deadbeef")
+            assert verbena_plan["confirmation"].startswith("certify:verbena:")
+            assert verbena_plan["adapter"]["source_node"] == "crocus"
+            assert verbena_plan["adapter"]["source_vmid"] == 104
+            assert verbena_plan["adapter"]["temporary_object_id"] == 9104
+            assert verbena_plan["adapter"]["temporary_name"] == "verbena-cert"
+            assert verbena_plan["adapter"]["network_policy"] == "link-down"
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
@@ -76,10 +84,10 @@ def main() -> None:
         assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()
 
         plan_json = temp_path / "plan.json"
-        planned = run([str(PLANNER), "--root", str(ROOT), "--host", "verbena", "--output", str(plan_json)], env=env)
+        planned = run([str(PLANNER), "--root", str(ROOT), "--host", "seedling", "--output", str(plan_json)], env=env)
         assert planned.returncode == 0, planned.stderr
         confirmation = json.loads(plan_json.read_text())["confirmation"]
-        refused = run([str(RUNNER), "verbena", "apply", confirmation], env=env)
+        refused = run([str(RUNNER), "seedling", "apply", confirmation], env=env)
         assert refused.returncode == 1
         assert "no reviewed adapter policy" in refused.stderr
         assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()
