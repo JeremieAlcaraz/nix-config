@@ -92,12 +92,24 @@
           "http": 8080,
           "https": 8443,
           "federation": 8448
-        }
+        },
+        "data_paths": [
+          "/opt/matrix/matrix-core/data/tuwunel",
+          "/opt/matrix/matrix-core/appservices",
+          "/opt/matrix/matrix-core/.env",
+          "/opt/matrix/matrix-core/data/admin-session.json",
+          "/opt/matrix/matrix-core/tls-proxy",
+          "/opt/matrix/matrix-core/element-web"
+        ]
       }
     ],
     "backup": {
       "required": true,
-      "configured": false
+      "configured": false,
+      "strategy": "restic",
+      "source": "services/matrix-core/backup",
+      "restore_runbook": "services/matrix-core/backup/README.md",
+      "configuration": "services/matrix-core/backup/config.yaml"
     },
     "secrets": {
       "required": true,

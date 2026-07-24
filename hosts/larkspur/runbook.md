@@ -10,9 +10,26 @@ just host-check larkspur
 
 The check confirms the Proxmox container boundary only. Runtime configuration remains external.
 
+## Encrypted backup
+
+The declared contract lives in `services/matrix-core/backup/` and targets:
+
+```text
+rclone:gdrive_crocus:larkspur-matrix-core
+```
+
+Offline plans:
+
+```bash
+just larkspur-backup-setup
+just larkspur-backup-restore-smoke
+```
+
+The staging operation pauses only `matrix-core-tuwunel`, unpauses it before upload and copies the RocksDB/media tree, appservice registrations, env/admin session, TLS material and Element configuration. Setup, first pause/snapshot, isolated restore and timer activation remain separate approval boundaries.
+
 ## Operations and recovery
 
-No repository apply entrypoint is declared. Preserve data and credentials by default. Reconstruction or service mutation requires a separate reviewed plan, followed by read-only Matrix health verification.
+No full application apply entrypoint is declared. Preserve data and credentials by default. Backup setup is separate from application deployment and never recreates containers. Reconstruction or service mutation requires a separate reviewed plan: restore the verified `larkspur-matrix-core` snapshot (which preserves the server signing identity), then verify Matrix health read-only. Never run two live homeservers from the same restored identity simultaneously.
 
 ## Proxmox lifecycle policy
 

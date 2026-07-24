@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Larkspur Matrix core
+
+[Timer]
+OnCalendar=*-*-* 02:50:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=matrix-core-restic-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -218,6 +218,15 @@ carnation-backup-setup mode='dry-run' confirmation='':
 carnation-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/carnation/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+larkspur-backup-test:
+	./tests/backups/test-larkspur-backup.sh
+
+larkspur-backup-setup mode='dry-run' confirmation='':
+	./hosts/larkspur/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+larkspur-backup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/larkspur/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 build-iso:
 	cd iso && ./build-iso.sh
 
