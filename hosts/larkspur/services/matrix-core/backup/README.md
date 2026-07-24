@@ -85,6 +85,19 @@ hosts/larkspur/scripts/restore-smoke.sh apply larkspur
 
 The restore stays under `/var/tmp/larkspur-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, media presence, the three appservice registrations, admin session JSON, `.env` and TLS/Element files. It never starts a restored homeserver, never federates and never writes under `/opt/matrix`.
 
+## Validation evidence
+
+Validated under #633 on 2026-07-24:
+
+- certified snapshot: `d1ec3ed5` (1,827 files, 55,386,465 bytes, 53.165 MiB);
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: all hashes matched, RocksDB shape present, 144 media files restored, three appservice registrations present, admin session/env/TLS/Element files valid;
+- temporary restore cleanup passed;
+- containers retained PIDs `1283`, `1900`, `1780`; listeners `8008`/`8448` stayed up throughout;
+- observed consistency pause: 0.978s;
+- no restored homeserver was started and no federation traffic occurred;
+- timer enabled and active, next run `2026-07-25 02:51:56 UTC`.
+
 ## Production restore
 
 Production restore remains a separate maintenance operation:
