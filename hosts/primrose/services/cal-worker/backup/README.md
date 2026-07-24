@@ -69,6 +69,18 @@ echo "restore smoke OK"'
 
 The restore stays under `/var/tmp/primrose-restore-smoke.*` and never touches `/var/lib/cal-worker`.
 
+## Validation evidence
+
+Validated under #638 on 2026-07-24:
+
+- repository initialized: `eb83779f40`;
+- certified snapshot: `86bf3633` (744 KiB);
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore under `/var/tmp/primrose-restore-smoke.*`: SQLite integrity `ok`, 4 tables restored;
+- temporary restore cleanup passed;
+- `cal-worker.service` never stopped or paused throughout setup, backup or restore;
+- timer enabled and active, next run `04:13:05 UTC` + jitter.
+
 ## Production restore
 
 1. select and verify the exact snapshot;

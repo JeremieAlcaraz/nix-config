@@ -11,9 +11,8 @@
   },
   "recommended_first_pilot": "edelweiss",
   "result_counts": {
-    "BLOCKED": 1,
     "N/A": 3,
-    "PENDING": 37
+    "PENDING": 38
   },
   "rows": [
     {
@@ -606,11 +605,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": "none"
+        "strategy": "restic"
       },
-      "blocker": "backup-required-unconfigured",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "primrose",
@@ -619,7 +618,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 131,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": "services/cal-worker/secrets/cal-worker.yaml.example",
         "provider": "runtime-env",
