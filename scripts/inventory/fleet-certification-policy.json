@@ -43,6 +43,15 @@
       "temporary_name": "verbena-cert",
       "storage": "local-zfs",
       "network_policy": "link-down"
+    },
+    "seedling": {
+      "script": "scripts/inventory/certification-adapters/seedling.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9106,
+      "temporary_name": "seedling-cert",
+      "storage": "local-zfs",
+      "network_policy": "link-down"
     }
   },
   "order": [

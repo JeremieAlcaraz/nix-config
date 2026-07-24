@@ -67,6 +67,13 @@ def main() -> None:
             assert verbena_plan["adapter"]["temporary_object_id"] == 9104
             assert verbena_plan["adapter"]["temporary_name"] == "verbena-cert"
             assert verbena_plan["adapter"]["network_policy"] == "link-down"
+            seedling_plan = module.host_plan(matrix, "seedling", POLICY, "deadbeef")
+            assert seedling_plan["confirmation"].startswith("certify:seedling:")
+            assert seedling_plan["adapter"]["source_node"] == "crocus"
+            assert seedling_plan["adapter"]["source_vmid"] == 106
+            assert seedling_plan["adapter"]["temporary_object_id"] == 9106
+            assert seedling_plan["adapter"]["temporary_name"] == "seedling-cert"
+            assert seedling_plan["adapter"]["network_policy"] == "link-down"
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
@@ -85,10 +92,10 @@ def main() -> None:
         assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()
 
         plan_json = temp_path / "plan.json"
-        planned = run([str(PLANNER), "--root", str(ROOT), "--host", "seedling", "--output", str(plan_json)], env=env)
+        planned = run([str(PLANNER), "--root", str(ROOT), "--host", "acacia", "--output", str(plan_json)], env=env)
         assert planned.returncode == 0, planned.stderr
         confirmation = json.loads(plan_json.read_text())["confirmation"]
-        refused = run([str(RUNNER), "seedling", "apply", confirmation], env=env)
+        refused = run([str(RUNNER), "acacia", "apply", confirmation], env=env)
         assert refused.returncode == 1
         assert "no reviewed adapter policy" in refused.stderr
         assert not (temp_path / "state/infra/fleet-certification/active-ledger.json").exists()

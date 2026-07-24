@@ -56,7 +56,7 @@ The offline harness consists of:
 - `scripts/inventory/verify-test-cleanup.py` — stable-ID cleanup gate and ledger archival;
 - `tests/inventory/test-fleet-certification-harness.py` — matrix, serialisation, cleanup and Tailscale ownership fixtures.
 
-State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists. The Edelweiss adapter additionally refuses source/template drift, a running source, any existing VMID 9101 object or volume, and any plan that differs from Muscari VMID 101 → disposable VMID 9101. The Verbena adapter mirrors the same contract for Crocus VMID 104 → disposable VMID 9104.
+State is written outside Git under `${XDG_STATE_HOME:-~/.local/state}/infra/fleet-certification/` with mode 0600 ledgers. An open ledger blocks a different host. Adapters are reviewed per host and live apply is refused until an executable adapter exists. The Edelweiss adapter additionally refuses source/template drift, a running source, any existing VMID 9101 object or volume, and any plan that differs from Muscari VMID 101 → disposable VMID 9101. The Verbena adapter mirrors the same contract for Crocus VMID 104 → disposable VMID 9104. The Seedling adapter mirrors the same contract for the Crocus LXC template CTID 106 → disposable CTID 9106, using `pct` instead of `qm`.
 
 ## Cleanup ownership
 
@@ -134,6 +134,23 @@ Fixture tests prove success, collision refusal without deleting the pre-existing
 10. let the generic cleanup gate independently prove that VMID 9104 and its volumes are absent.
 
 Fixture tests prove the same success/collision/failure-cleanup contract as Edelweiss.
+
+## Seedling pilot contract
+
+`scripts/inventory/certification-adapters/seedling.sh` adapts the same contract for the Crocus LXC template CTID 106, the only remaining untested member of the template family:
+
+1. verify the live source profile directly (stopped, `template=1`, `unprivileged=1`, `nesting=1`, `local-zfs` rootfs, `template` tag) since Seedling has no dedicated pair checker like the NixOS QEMU templates;
+2. prove CTID 9106 and every `subvol-9106-*` volume are absent;
+3. record source configuration and Tailnet baselines;
+4. full-clone to `seedling-cert` on Crocus `local-zfs`;
+5. **unlike Edelweiss/Verbena, Seedling's baked-in `net0` has no `link_down` guard**, so the adapter explicitly appends `link_down=1` immediately after cloning and before ever starting the clone — this is required because the template embeds a reusable Tailscale auto-join key, and the guard is the only thing preventing that key from reaching the tailnet during this test;
+6. start the clone and confirm it is reachable through `pct exec` (LXC has no QEMU Guest Agent to ping);
+7. verify neutral hostname `seedling-cert`, a present `/etc/machine-id`, absent persistent Tailscale state and an inactive `tailscaled.service`;
+8. gracefully stop, verify source configuration is unchanged, and compare Tailnet baselines;
+9. destroy the clone and all disposable volumes;
+10. let the generic cleanup gate independently prove that CTID 9106 and its volumes are absent.
+
+Fixture tests prove the same success/collision/failure-cleanup contract as Edelweiss and Verbena, including that the `link_down=1` guard is actually persisted on the clone before boot.
 
 ## Template family results
 
