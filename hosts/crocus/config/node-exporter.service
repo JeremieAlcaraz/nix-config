@@ -1,0 +1,14 @@
+# /etc/systemd/system/node-exporter.service
+[Unit]
+Description=Prometheus Node Exporter (deployed via Nix)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/node_exporter --collector.textfile.directory=/var/lib/prometheus/node-exporter
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
