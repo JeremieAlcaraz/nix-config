@@ -227,6 +227,9 @@ larkspur-backup-setup mode='dry-run' confirmation='':
 larkspur-backup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/larkspur/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+primrose-backup-test:
+	./tests/backups/test-primrose-backup.sh
+
 crocus-backup-metrics-test:
 	./tests/backups/test-crocus-backup-status-metrics.sh
 

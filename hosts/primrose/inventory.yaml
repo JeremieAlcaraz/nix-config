@@ -76,7 +76,9 @@ spec:
   backup:
     required: true
     configured: false
-    strategy: none
+    strategy: restic
+    restore_runbook: services/cal-worker/backup/README.md
+    configuration: services/cal-worker/backup/config.yaml
 
   secrets:
     required: true

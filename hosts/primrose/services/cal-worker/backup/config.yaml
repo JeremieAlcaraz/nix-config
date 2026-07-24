@@ -1,0 +1,15 @@
+strategy: restic
+source: /opt/daisy-apps/cal-worker/backup-source
+repository: rclone:gdrive_capsule:cal-worker
+schedule: "*-*-* 04:10:00"
+randomized_delay: 5m
+retention:
+  keep_daily: 7
+consistency:
+  pre_backup: /opt/daisy-apps/cal-worker/prepare-backup-source.sh
+sources:
+  state: /var/lib/cal-worker/cal-worker.sqlite3
+exclude:
+  - .env
+  - "*.env"
+  - restic-backup.env
