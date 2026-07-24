@@ -79,7 +79,11 @@ spec:
         - /var/lib/mimifit
 
   backup:
-    required: true
+    # MimiFit/PocketBase is not deployed and /var/lib/mimifit does not exist,
+    # so there is no state to protect yet (#639). The MimiFit cutover issue MUST
+    # flip required to true and implement a restore-tested contract before any
+    # personal data is created.
+    required: false
     configured: false
 
   secrets:

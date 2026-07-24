@@ -11,9 +11,9 @@
   },
   "recommended_first_pilot": "edelweiss",
   "result_counts": {
-    "BLOCKED": 2,
+    "BLOCKED": 1,
     "N/A": 3,
-    "PENDING": 36
+    "PENDING": 37
   },
   "rows": [
     {
@@ -94,10 +94,10 @@
     {
       "backup": {
         "configured": false,
-        "required": true,
+        "required": false,
         "strategy": null
       },
-      "blocker": "backup-required-unconfigured",
+      "blocker": null,
       "environment": "production",
       "evidence": [],
       "host": "anemone",
@@ -106,7 +106,7 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 132,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
         "manifest": null,
         "provider": "none",

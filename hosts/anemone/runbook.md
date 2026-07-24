@@ -28,7 +28,7 @@ The check verifies placement, resources, identities, base services, the absence 
 2. Obtain explicit approval before `just anemone-provision apply`.
 3. Confirm CT132 is running on Daisy with `just anemone-check`.
 4. Implement and review `scripts/apply.sh` in the dedicated MimiFit deployment issue.
-5. Declare and test backup/restore before creating personal data or publishing a service.
+5. Flip `backup.required` to `true`, then declare and restore-test the backup contract before creating personal data or publishing a service (#639 keeps it `false` only while nothing is deployed).
 6. Apply the native PocketBase systemd deployment explicitly.
 7. Restore data if a validated backup exists.
 8. Re-run `just anemone-check` and workload-specific checks.

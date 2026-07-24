@@ -16,6 +16,8 @@ Anemone is the dedicated Proxmox LXC host for the private MimiFit PocketBase ser
 
 CT132 is a ready base host. PocketBase, personal data, backup automation and Tailscale publication are not deployed yet.
 
+The inventory therefore declares `backup.required: false` (#639): there is no state to protect while `/var/lib/mimifit` does not exist. This is a deferral, not an exemption — the MimiFit deployment issue must flip `backup.required` to `true` and prove an encrypted, restore-tested contract before creating any personal data or publishing a service.
+
 MimiFit must use a native PocketBase binary managed by systemd inside the LXC. Docker, Podman, containerd and other nested OCI runtimes are forbidden for this workload.
 
 ## Commands

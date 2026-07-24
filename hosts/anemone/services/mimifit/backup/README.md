@@ -1,6 +1,8 @@
 # MimiFit backup and restore
 
-Backup is required but not configured because PocketBase and personal MimiFit data are not deployed yet.
+PocketBase and personal MimiFit data are not deployed yet, so the inventory declares `backup.required: false` (#639). This deferral is only valid while `/var/lib/mimifit` does not exist and no MimiFit service runs on CT132.
+
+At application cutover, the deployment issue MUST flip `backup.required` to `true` and implement the contract below before any personal data is created.
 
 Before application cutover, the dedicated deployment issue must define and test:
 
