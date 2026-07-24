@@ -81,6 +81,19 @@ hosts/carnation/scripts/restore-smoke.sh apply carnation
 
 The restore stays under `/var/tmp/carnation-restore-smoke.*`. It verifies every manifest hash, SQLite integrity, login JSON, config/registration presence and exclusion rules. It never starts a restored bridge and never writes under `/opt/matrix`.
 
+## Validation evidence
+
+Validated under #632 on 2026-07-24:
+
+- certified snapshot: `96156bbb` (8 files, 842,696 bytes);
+- full `restic check --read-data-subset=100%`: no errors;
+- isolated restore: all hashes matched, SQLite integrity `ok` with 39 tables, two login/session JSON files valid, and active config/registration present;
+- restore validation uses SQLite immutable mode and leaves no WAL/SHM artifacts;
+- temporary restore cleanup passed;
+- container retained PID `1596` and listener `29320`;
+- observed consistency pause: 0.143s;
+- timer enabled and active, next run `2026-07-25 02:30:53 UTC`.
+
 ## Production restore
 
 Production restore remains a separate maintenance operation:

@@ -102,7 +102,7 @@
     ],
     "backup": {
       "required": true,
-      "configured": false,
+      "configured": true,
       "strategy": "restic",
       "source": "services/matrix-instagram/backup",
       "restore_runbook": "services/matrix-instagram/backup/README.md",
