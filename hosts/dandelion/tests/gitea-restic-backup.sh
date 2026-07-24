@@ -31,6 +31,7 @@ case "$1" in
   copyto) basename "$3" >"$REMOTE_STATE" ;;
   lsf) cat "$REMOTE_STATE" ;;
   deletefile) : >"$REMOTE_STATE" ;;
+  rmdir) [[ "${RCLONE_RMDIR_FAIL:-0}" != 1 ]] ;;
 esac
 EOF
 
@@ -137,8 +138,17 @@ run_backup
 grep -q '^stop ' "$TMP/log"
 grep -q '^start ' "$TMP/log"
 grep -q '^restic backup ' "$TMP/log"
+grep -q '^rclone rmdir gdrive:.gitea-restic-preflight ' "$TMP/log"
 [[ "$(cat "$TMP/service-state")" == active ]]
 [[ ! -e "$TMP/staging/current" ]]
+
+# A cosmetic Drive directory cleanup failure must not stop a valid backup.
+: >"$TMP/log"; : >"$TMP/remote-state"; printf 'active\n' >"$TMP/service-state"
+run_backup RCLONE_RMDIR_FAIL=1
+grep -q '^rclone rmdir gdrive:.gitea-restic-preflight ' "$TMP/log"
+grep -q '^stop ' "$TMP/log"
+grep -q '^start ' "$TMP/log"
+[[ "$(cat "$TMP/service-state")" == active ]]
 
 : >"$TMP/log"; : >"$TMP/remote-state"; printf 'active\n' >"$TMP/service-state"
 set +e
@@ -151,4 +161,4 @@ if grep -q '^stop ' "$TMP/log"; then
   exit 1
 fi
 
-printf 'gitea restic backup tests: preflight fail-closed, restart trap, success and lock paths passed\n'
+printf 'gitea restic backup tests: preflight fail-closed, remote directory cleanup, restart trap, success and lock paths passed\n'

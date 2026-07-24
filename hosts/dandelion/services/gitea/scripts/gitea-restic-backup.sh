@@ -87,6 +87,9 @@ preflight_name="dandelion-$RUN_ID-$$.txt"
 "$RCLONE_BIN" copyto "$PREFLIGHT_FILE" "$RCLONE_PREFLIGHT_TARGET/$preflight_name" --config "$RCLONE_CONFIG"
 "$RCLONE_BIN" lsf "$RCLONE_PREFLIGHT_TARGET" --config "$RCLONE_CONFIG" --max-depth 1 | grep -Fx "$preflight_name" >/dev/null
 "$RCLONE_BIN" deletefile "$RCLONE_PREFLIGHT_TARGET/$preflight_name" --config "$RCLONE_CONFIG"
+if ! "$RCLONE_BIN" rmdir "$RCLONE_PREFLIGHT_TARGET" --config "$RCLONE_CONFIG"; then
+  log "warning: remote preflight directory could not be removed; continuing because the probe file was deleted"
+fi
 rm -f "$PREFLIGHT_FILE"
 PREFLIGHT_FILE=""
 
