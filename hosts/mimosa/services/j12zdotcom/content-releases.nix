@@ -69,31 +69,6 @@ let
     return 308 ${target};
   '';
 
-  activateCommand = ''
-    exec ${controller}/bin/j12z-content-release activate \
-      --source ${incomingRoot}/%i \
-      --expected-release-id %i \
-      --remove-source-on-success \
-      --root ${releaseRoot} \
-      --astro-assets-root ${astroAssetsRoot} \
-      --local-origin ${localOrigin} \
-      --public-origin ${publicOrigin} \
-      --cloudflare-zone-id "$(${pkgs.coreutils}/bin/cat "$CREDENTIALS_DIRECTORY/cloudflare-zone-id")" \
-      --cloudflare-token-file "$CREDENTIALS_DIRECTORY/cloudflare-token" \
-      --retention 3
-  '';
-
-  rollbackCommand = ''
-    exec ${controller}/bin/j12z-content-release rollback \
-      --root ${releaseRoot} \
-      --astro-assets-root ${astroAssetsRoot} \
-      --local-origin ${localOrigin} \
-      --public-origin ${publicOrigin} \
-      --cloudflare-zone-id "$(${pkgs.coreutils}/bin/cat "$CREDENTIALS_DIRECTORY/cloudflare-zone-id")" \
-      --cloudflare-token-file "$CREDENTIALS_DIRECTORY/cloudflare-token" \
-      --retention 3
-  '';
-
   activationRequest = pkgs.writeShellApplication {
     name = "j12z-content-activate";
     runtimeInputs = [ pkgs.systemd ];
@@ -171,7 +146,7 @@ in
           "cloudflare-token:${config.sops.secrets."j12zdotcom-content-cloudflare-token".path}"
           "cloudflare-zone-id:${config.sops.secrets."j12zdotcom-content-cloudflare-zone-id".path}"
         ];
-        ExecStart = "${pkgs.bash}/bin/bash -euc ${lib.escapeShellArg activateCommand}";
+        ExecStart = "${controller}/bin/j12z-content-release activate --source ${incomingRoot}/%i --expected-release-id %i --remove-source-on-success --root ${releaseRoot} --astro-assets-root ${astroAssetsRoot} --local-origin ${localOrigin} --public-origin ${publicOrigin} --cloudflare-zone-id-file %d/cloudflare-zone-id --cloudflare-token-file %d/cloudflare-token --retention 3";
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectHome = true;
@@ -195,7 +170,7 @@ in
           "cloudflare-token:${config.sops.secrets."j12zdotcom-content-cloudflare-token".path}"
           "cloudflare-zone-id:${config.sops.secrets."j12zdotcom-content-cloudflare-zone-id".path}"
         ];
-        ExecStart = "${pkgs.bash}/bin/bash -euc ${lib.escapeShellArg rollbackCommand}";
+        ExecStart = "${controller}/bin/j12z-content-release rollback --root ${releaseRoot} --astro-assets-root ${astroAssetsRoot} --local-origin ${localOrigin} --public-origin ${publicOrigin} --cloudflare-zone-id-file %d/cloudflare-zone-id --cloudflare-token-file %d/cloudflare-token --retention 3";
         NoNewPrivileges = true;
         PrivateTmp = true;
         ProtectHome = true;
