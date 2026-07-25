@@ -7,6 +7,8 @@ grep -q 'npm pack --ignore-scripts' "$ROOT/hosts/aster/scripts/install-pi-releas
 ! grep -q 'npm run release:local' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
 grep -q '/harness/pi/sessions/\*' "$ROOT/hosts/aster/scripts/check.sh"
 ! grep -q -- "-path '\*/sessions/\*'" "$ROOT/hosts/aster/scripts/check.sh"
+! grep -q 'pct exec.*jq -e' "$ROOT/scripts/inventory/certification-adapters/aster.sh"
+grep -q 'python3 -c.*json.load' "$ROOT/scripts/inventory/certification-adapters/aster.sh"
 RUNNER="$ROOT/scripts/inventory/run-host-certification.sh"
 PLANNER="$ROOT/scripts/inventory/plan-fleet-certification.py"
 TMP="$(mktemp -d)"
@@ -102,7 +104,7 @@ elif "pct exec" in command and "tailscale ip" in command: print("192.0.2.20")
 elif "pct exec" in command and "tailscale status --json" in command:
     device.touch()
     print(json.dumps({"BackendState":"Running","Self":{"Online":True,"HostName":"aster-cert","TailscaleIPs":["192.0.2.20"]}}))
-elif "pct exec" in command and "jq -e" in command:
+elif "pct exec" in command and ("mkdir -p /srv/pi-worker/runs" in command or "python3 -c" in command or "mcp-oauth -mindepth" in command):
     markers = Path(os.environ["FAKE_MARKERS"])
     if not all((markers / name).exists() for name in ["bootstrap","install","sync"]): raise SystemExit(2)
 elif "pct shutdown" in command or "pct stop" in command:
