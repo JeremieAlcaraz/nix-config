@@ -23,13 +23,13 @@ Current results (2026-07-25):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 35 |
-| PASS-NO-RESTORE | 3 |
+| PENDING | 34 |
+| PASS-NO-RESTORE | 4 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). The template family is complete; the deterministic next pilot recommendation moves on to the first disposable LXC application host, **Anemone**.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). The first disposable LXC application host, **Anemone**, is also certified `PASS-NO-RESTORE` with a genuine Tailscale join and deletion proof (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)). The deterministic next pilot is **Aster**.
 
 ## Commands
 
@@ -207,6 +207,12 @@ Both default to dry-run and require OAuth credentials decrypted from `secrets/co
 
 While building the adapter's fixture suite, `capture_observed` intermittently wrote an **empty** `observed.json` even though every input file was valid. The cause was a `jq` pipeline of the form `($x | select(length > 0) | ...) as $ts | {...}`: when `select` filters out its input, it produces zero values, and `as` binds zero times, which means jq emits **nothing at all** for the entire program — not just a null `$ts`, but no output whatsoever. This never happened in the template-family adapters because they never route a possibly-empty document through a `select`-based `as` binding. The fix replaces `select(length > 0)` with an explicit `if length > 0 then ... else null end`, which always produces exactly one value. A defensive `[[ -s "$temporary" ]]` check was also added before every `mv` into `$CERTIFICATION_OBSERVED` so an empty observed-state document can never again silently reach the cleanup gate. This was caught entirely by the offline fixture suite before any live approval; no live Anemone row was affected.
 
+## Anemone result
+
+Anemone completed its live row on 2026-07-25 under exact confirmation `certify:anemone:c83c22355043a81b` (commit `ed0f4cc1`). All phases passed, including the explicit post-migration start, genuine Tailscale join, stable device-ID capture, graceful shutdown, production immutability, CT/volume destruction and deletion of only the owned Tailscale device. The ledger was independently archived `CLEAN`; full evidence is in [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md).
+
+A first approved attempt under `certify:anemone:6a7c3c4d073bcf36` failed safely after migration because `pct migrate --restart 1` does not start an initially-stopped clone. Its cleanup completed and was independently archived `CLEAN` before the adapter was corrected, committed, tested and re-authorized.
+
 ## Next step
 
-With the entire template family certified and the Anemone adapter reviewed and tested offline (including the corrected `jq` cleanup pipeline), request the exact confirmation for the Anemone row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
+With Anemone certified, the deterministic recommendation moves to **Aster**, the next disposable LXC application host. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
