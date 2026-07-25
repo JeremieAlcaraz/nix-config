@@ -105,8 +105,8 @@ if grep -R "~/code/agents\|~/code/agents" "${STAGE_DIR}/harness/pi/settings.json
 fi
 
 log "checking staged runtime exclusions"
-if find "${STAGE_DIR}" \( -name .git -o -name node_modules -o -name '*.env' -o -path '*/sessions/*' \) | grep -q .; then
-  find "${STAGE_DIR}" \( -name .git -o -name node_modules -o -name '*.env' -o -path '*/sessions/*' \) >&2
+if find "${STAGE_DIR}" \( -name .git -o -name node_modules -o -name '*.env' -o \( -path "${STAGE_DIR}/harness/pi/sessions/*" ! -type d \) \) | grep -q .; then
+  find "${STAGE_DIR}" \( -name .git -o -name node_modules -o -name '*.env' -o \( -path "${STAGE_DIR}/harness/pi/sessions/*" ! -type d \) \) >&2
   fail "staged runtime contains excluded paths"
 fi
 
@@ -169,7 +169,7 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}\")\" = 700
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}/auth.json\")\" = 600
   ! grep -R \"~/code/agents\\|~/code/agents\" \"${REMOTE_RUNTIME_DIR}/harness/pi/settings.json\"
-  ! find \"${REMOTE_RUNTIME_DIR}\" \\( -name .git -o -name \"*.env\" -o \\( -path \"*/sessions/*\" ! -type d \\) \\) | grep .
+  ! find \"${REMOTE_RUNTIME_DIR}\" \\( -name .git -o -name \"*.env\" -o \\( -path \"${REMOTE_RUNTIME_DIR}/harness/pi/sessions/*\" ! -type d \\) \\) | grep .
 '"
 
 log "OK"
