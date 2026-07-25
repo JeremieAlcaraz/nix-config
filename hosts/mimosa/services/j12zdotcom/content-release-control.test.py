@@ -293,6 +293,16 @@ class ActivationTests(unittest.TestCase):
         self.assertFalse((self.control_root / "current").exists())
         self.assertFalse((self.control_root / "state/active-release.json").exists())
 
+    def test_post_activation_upload_cleanup_failure_is_audited_but_nonfatal(self) -> None:
+        release_control.ensure_layout(self.config)
+        consumed = self.base / "consumed"
+        consumed.mkdir()
+        with mock.patch.object(release_control.shutil, "rmtree", side_effect=OSError("synthetic read-only sandbox")):
+            release_control.cleanup_consumed_source(self.config, consumed, "a" * 64)
+        event = json.loads(self.config.log_path.read_text().splitlines()[-1])
+        self.assertEqual(event["operation"], "incoming-cleanup")
+        self.assertEqual(event["result"], "warning")
+
     def test_failed_validation_leaves_current_untouched(self) -> None:
         first = make_release(self.base, "first")
         first_result = release_control.activate(self.config, first)
