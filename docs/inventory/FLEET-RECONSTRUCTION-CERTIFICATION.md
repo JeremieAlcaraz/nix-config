@@ -188,8 +188,8 @@ Anemone is the first host to test the real reconstruction path documented in `ho
 2. prove disposable CTID 9132 and every `subvol-9132-*` volume are absent on both Crocus and Daisy, and that no Tailscale device already uses hostname `anemone-cert`;
 3. record production Anemone (CTID 132 on Daisy)'s configuration and status as an immutability baseline; the adapter only ever reads it;
 4. full-clone Seedling to `anemone-cert` on Crocus `local-zfs`;
-5. `pct migrate --restart 1` the clone from Crocus to Daisy, matching Anemone's declared placement;
-6. wait for the clone to become reachable through `pct exec` on Daisy, then wait for it to obtain a real Tailscale IP;
+5. `pct migrate --restart 1` the clone from Crocus to Daisy, matching Anemone's declared placement, then explicitly `pct start` it on Daisy; `--restart` does not start an initially-stopped clone, so this separate start is required and mirrors `hosts/anemone/scripts/provision.sh`;
+6. wait for the explicitly-started clone to become reachable through `pct exec` on Daisy, then wait for it to obtain a real Tailscale IP;
 7. verify `tailscale status --json` inside the guest reports `BackendState: Running`, `Self.Online: true` and at least one assigned `TailscaleIPs` — the genuine join this row is proving;
 8. resolve the joined device's stable ID through `scripts/tailscale/ts-device-find.py --hostname anemone-cert` (fails closed on zero or multiple matches) and record it as an owned resource before any cleanup can run;
 9. gracefully stop the clone, then verify production Anemone's configuration and status are byte-identical to the preflight baseline;

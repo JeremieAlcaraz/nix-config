@@ -204,7 +204,9 @@ remote "$SOURCE_NODE" "pct clone '$SOURCE_CTID' '$TEMP_CTID' --hostname '$TEMP_N
 OWNS_TEMP=true
 atomic_json_update '.phases.clone = "PASS"'
 
-# Restart-migrate to the real target node, matching Anemone's declared placement.
+# Migrate to the real target node, then explicitly start the initially-stopped
+# clone. This mirrors hosts/anemone/scripts/provision.sh: Proxmox --restart only
+# restarts a CT that was already running; it does not start a stopped clone.
 remote "$SOURCE_NODE" "pct migrate '$TEMP_CTID' '$TARGET_NODE' --restart 1" >/dev/null
 for _ in $(seq 1 24); do
   CURRENT_NODE="$(ct_node)"
@@ -213,6 +215,9 @@ for _ in $(seq 1 24); do
 done
 [[ "$CURRENT_NODE" == "$TARGET_NODE" ]] || { echo "clone did not migrate to $TARGET_NODE" >&2; exit 1; }
 atomic_json_update '.phases.migrate = "PASS"'
+
+remote "$TARGET_NODE" "pct start '$TEMP_CTID'" >/dev/null
+atomic_json_update '.phases.start = "PASS"'
 
 booted=false
 for _ in $(seq 1 24); do
