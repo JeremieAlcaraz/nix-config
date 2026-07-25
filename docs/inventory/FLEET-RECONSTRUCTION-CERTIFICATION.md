@@ -178,6 +178,35 @@ Edelweiss completed its full live row on 2026-07-24 under exact confirmation `ce
 
 The template family (Edelweiss, Verbena, Seedling) is now fully certified `PASS-NO-RESTORE`.
 
+## Anemone pilot contract
+
+Anemone is the first host to test the real reconstruction path documented in `hosts/anemone/scripts/provision.sh`: a full clone from the Seedling LXC template, migrated with restart from Crocus to its declared hypervisor Daisy, allowed to genuinely auto-join the tailnet through the template's embedded Tailscale key. Unlike the template family, this row does not use `link_down`; the real join is the behavior being certified, and cleanup must therefore delete both the disposable CT and the Tailscale device it creates.
+
+`scripts/inventory/certification-adapters/anemone.sh`:
+
+1. verify the live Seedling source profile on Crocus (stopped, `template=1`, `unprivileged=1`, `nesting=1`, `local-zfs` rootfs, `template` tag);
+2. prove disposable CTID 9132 and every `subvol-9132-*` volume are absent on both Crocus and Daisy, and that no Tailscale device already uses hostname `anemone-cert`;
+3. record production Anemone (CTID 132 on Daisy)'s configuration and status as an immutability baseline; the adapter only ever reads it;
+4. full-clone Seedling to `anemone-cert` on Crocus `local-zfs`;
+5. `pct migrate --restart 1` the clone from Crocus to Daisy, matching Anemone's declared placement;
+6. wait for the clone to become reachable through `pct exec` on Daisy, then wait for it to obtain a real Tailscale IP;
+7. verify `tailscale status --json` inside the guest reports `BackendState: Running`, `Self.Online: true` and at least one assigned `TailscaleIPs` — the genuine join this row is proving;
+8. resolve the joined device's stable ID through `scripts/tailscale/ts-device-find.py --hostname anemone-cert` (fails closed on zero or multiple matches) and record it as an owned resource before any cleanup can run;
+9. gracefully stop the clone, then verify production Anemone's configuration and status are byte-identical to the preflight baseline;
+10. destroy the disposable CT/volumes and delete the owned Tailscale device through `scripts/tailscale/ts-device-delete.py --apply`, which independently re-verifies the device's hostname before deleting anything;
+11. let the generic cleanup gate independently prove CTID 9132, its volumes and the Tailscale device are all absent.
+
+Two new reusable, offline-tested Tailscale helpers were added for this row and are available to later application-host rows:
+
+- `scripts/tailscale/ts-device-find.py --hostname <name> [--allow-zero]` — read-only; fails closed on zero (unless `--allow-zero`) or multiple matches so no caller ever guesses which device to act on;
+- `scripts/tailscale/ts-device-delete.py --device-id <id> --expect-hostname <name> [--apply]` — deletes by stable device ID only, and independently re-fetches and re-checks the device's current hostname before deleting; a hostname mismatch refuses deletion even with `--apply`.
+
+Both default to dry-run and require OAuth credentials decrypted from `secrets/common.yaml`, matching the existing `ts-service-ensure.py`/`ts-policy-sync.py` pattern. Fixture coverage (`tests/inventory/test-ts-device-find.py`, `tests/inventory/test-ts-device-delete.py`) proves malformed-ID rejection, hostname-mismatch refusal, ambiguous-match refusal and that only the exact requested stable ID is ever deleted.
+
+### Jq pipeline defect found and fixed during offline testing — 2026-07-25
+
+While building the adapter's fixture suite, `capture_observed` intermittently wrote an **empty** `observed.json` even though every input file was valid. The cause was a `jq` pipeline of the form `($x | select(length > 0) | ...) as $ts | {...}`: when `select` filters out its input, it produces zero values, and `as` binds zero times, which means jq emits **nothing at all** for the entire program — not just a null `$ts`, but no output whatsoever. This never happened in the template-family adapters because they never route a possibly-empty document through a `select`-based `as` binding. The fix replaces `select(length > 0)` with an explicit `if length > 0 then ... else null end`, which always produces exactly one value. A defensive `[[ -s "$temporary" ]]` check was also added before every `mv` into `$CERTIFICATION_OBSERVED` so an empty observed-state document can never again silently reach the cleanup gate. This was caught entirely by the offline fixture suite before any live approval; no live Anemone row was affected.
+
 ## Next step
 
-With the entire template family certified, the deterministic recommendation moves to the first disposable LXC application host, **Anemone**. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
+With the entire template family certified and the Anemone adapter reviewed and tested offline (including the corrected `jq` cleanup pipeline), request the exact confirmation for the Anemone row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.

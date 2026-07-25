@@ -76,6 +76,14 @@ def main() -> None:
             assert seedling_plan["adapter"]["temporary_object_id"] == 9106
             assert seedling_plan["adapter"]["temporary_name"] == "seedling-cert"
             assert seedling_plan["adapter"]["network_policy"] == "link-down"
+            anemone_plan = module.host_plan(matrix, "anemone", POLICY, "deadbeef")
+            assert anemone_plan["confirmation"].startswith("certify:anemone:")
+            assert anemone_plan["adapter"]["source_node"] == "crocus"
+            assert anemone_plan["adapter"]["target_node"] == "daisy"
+            assert anemone_plan["adapter"]["temporary_object_id"] == 9132
+            assert anemone_plan["adapter"]["temporary_name"] == "anemone-cert"
+            assert anemone_plan["adapter"]["production_ctid"] == 132
+            assert anemone_plan["adapter"]["network_policy"] == "real-join"
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))

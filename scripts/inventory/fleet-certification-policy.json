@@ -58,6 +58,18 @@
       "temporary_name": "seedling-cert",
       "storage": "local-zfs",
       "network_policy": "link-down"
+    },
+    "anemone": {
+      "script": "scripts/inventory/certification-adapters/anemone.sh",
+      "source_node": "crocus",
+      "target_node": "daisy",
+      "source_vmid": 106,
+      "temporary_object_id": 9132,
+      "temporary_name": "anemone-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 132
     }
   },
   "order": [

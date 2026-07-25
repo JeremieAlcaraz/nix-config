@@ -87,6 +87,9 @@ fleet-certification-test:
 	./tests/inventory/test-edelweiss-certification-adapter.sh
 	./tests/inventory/test-verbena-certification-adapter.sh
 	./tests/inventory/test-seedling-certification-adapter.sh
+	python3 ./tests/inventory/test-ts-device-find.py
+	python3 ./tests/inventory/test-ts-device-delete.py
+	./tests/inventory/test-anemone-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
