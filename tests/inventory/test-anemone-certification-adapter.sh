@@ -98,9 +98,10 @@ elif "pct clone" in command:
 elif "pct migrate" in command:
     if not clone_exists(): raise SystemExit(2)
     node_file.write_text("daisy")
-    state.write_text("running")  # --restart 1 restarts the CT on the target node
+    state.write_text("stopped")  # --restart does not start an initially-stopped clone
 elif "pct start" in command:
-    if not clone_exists(): raise SystemExit(2)
+    if not clone_exists() or clone_node() != "daisy": raise SystemExit(2)
+    Path(str(state) + ".started").touch()
     state.write_text("running")
 elif "pct exec" in command and "-- true" in command:
     if clone_status() != "running": raise SystemExit(2)
@@ -185,6 +186,7 @@ SSH_BIN="$TMP/bin/ssh" TAILSCALE_BIN="$TMP/bin/tailscale" \
 TS_DEVICE_FIND="$TMP/bin/ts-device-find.py" TS_DEVICE_DELETE="$TMP/bin/ts-device-delete.py" \
   "$RUNNER" anemone apply "$confirmation" >"$TMP/success.log"
 [[ ! -e "$TMP/success-vm" ]]
+[[ -e "$TMP/success-vm.started" ]]
 [[ ! -e "$DEVICE_STATE" ]]
 [[ ! -e "$state_home/infra/fleet-certification/active-ledger.json" ]]
 find "$state_home/infra/fleet-certification/history" -name '*-anemone.json' -print -quit | grep -q .
