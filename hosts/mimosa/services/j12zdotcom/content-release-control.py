@@ -654,6 +654,21 @@ def prune_releases(config: ControllerConfig) -> None:
         shutil.rmtree(candidate)
 
 
+def cleanup_consumed_source(config: ControllerConfig, source_path: Path, release_id: str) -> None:
+    try:
+        shutil.rmtree(source_path)
+    except OSError as exc:
+        # Cleanup is outside the atomic activation transaction. Never report a
+        # successfully validated/smoked/purged release as failed only because a
+        # consumed upload could not be removed; retain an auditable warning.
+        append_log(config, {
+            "operation": "incoming-cleanup",
+            "releaseId": release_id,
+            "result": "warning",
+            "error": str(exc),
+        })
+
+
 def activate(
     config: ControllerConfig,
     source_path: Path,
@@ -678,7 +693,7 @@ def activate(
         if current and current.release_id == incoming.release_id:
             append_log(config, {"operation": "activate", "releaseId": incoming.release_id, "result": "already-active"})
             if remove_source_on_success:
-                shutil.rmtree(source_path)
+                cleanup_consumed_source(config, source_path, incoming.release_id)
             return state_payload(current, previous_target_info[1].name if previous_target_info else None, "already-active")
 
         validate_transition(current, incoming)
@@ -718,7 +733,7 @@ def activate(
         result = state_payload(installed, current.release_id if current else None, "active")
         append_log(config, {"operation": "activate", "releaseId": installed.release_id, "previousReleaseId": actual_previous, "purgedUrls": purge_paths, "result": "active"})
         if remove_source_on_success:
-            shutil.rmtree(source_path)
+            cleanup_consumed_source(config, source_path, installed.release_id)
         return result
 
 

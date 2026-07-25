@@ -151,7 +151,7 @@ in
         PrivateTmp = true;
         ProtectHome = true;
         ProtectSystem = "strict";
-        ReadWritePaths = [ releaseRoot astroAssetsRoot ];
+        ReadWritePaths = [ releaseRoot incomingRoot astroAssetsRoot ];
         RestrictSUIDSGID = true;
         LockPersonality = true;
         MemoryDenyWriteExecute = true;
