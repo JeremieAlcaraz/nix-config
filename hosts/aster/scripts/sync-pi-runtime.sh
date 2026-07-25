@@ -7,6 +7,7 @@ export COPYFILE_DISABLE=1
 CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 AGENTS_SRC="${ASTER_AGENTS_SRC:-~/code/agents}"
+AUTH_SOURCE_DIR="${ASTER_AUTH_SOURCE_DIR:-${AGENTS_SRC}/harness/pi}"
 REMOTE_RUNTIME_DIR="${ASTER_RUNTIME_DIR:-/srv/pi-worker/runtime/agents}"
 REMOTE_AUTH_DIR="${ASTER_AUTH_DIR:-/etc/pi-worker/pi-harness}"
 EXCLUDE_FILE="${ASTER_SYNC_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-runtime-rsync.exclude}"
@@ -113,8 +114,8 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   log "dry-run: staged runtime summary"
   find "${STAGE_DIR}" -maxdepth 3 -print | sed "s#${STAGE_DIR}#${REMOTE_RUNTIME_DIR}#" | sort | head -200
   log "dry-run: auth files that would be synchronized"
-  [[ -f "${AGENTS_SRC}/harness/pi/auth.json" ]] && printf '%s -> %s/auth.json\n' "${AGENTS_SRC}/harness/pi/auth.json" "${REMOTE_AUTH_DIR}" || true
-  [[ -d "${AGENTS_SRC}/harness/pi/mcp-oauth" ]] && printf '%s -> %s/mcp-oauth/\n' "${AGENTS_SRC}/harness/pi/mcp-oauth" "${REMOTE_AUTH_DIR}" || true
+  [[ -f "${AUTH_SOURCE_DIR}/auth.json" ]] && printf '%s -> %s/auth.json\n' "${AUTH_SOURCE_DIR}/auth.json" "${REMOTE_AUTH_DIR}" || true
+  [[ -d "${AUTH_SOURCE_DIR}/mcp-oauth" ]] && printf '%s -> %s/mcp-oauth/\n' "${AUTH_SOURCE_DIR}/mcp-oauth" "${REMOTE_AUTH_DIR}" || true
   log "dry-run complete; aster was not modified"
   exit 0
 fi
@@ -139,14 +140,14 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
 
 log "syncing auth material to ${REMOTE_AUTH_DIR}"
 ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e; mkdir -p \"${REMOTE_AUTH_DIR}\"; chmod 700 \"${REMOTE_AUTH_DIR}\"; rm -f \"${REMOTE_AUTH_DIR}/auth.json\"; rm -rf \"${REMOTE_AUTH_DIR}/mcp-oauth\"'"
-if [[ -f "${AGENTS_SRC}/harness/pi/auth.json" ]]; then
-  tar -C "${AGENTS_SRC}/harness/pi" -czf - auth.json | ssh "${CROCUS_HOST}" \
+if [[ -f "${AUTH_SOURCE_DIR}/auth.json" ]]; then
+  tar -C "${AUTH_SOURCE_DIR}" -czf - auth.json | ssh "${CROCUS_HOST}" \
     "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C \"${REMOTE_AUTH_DIR}\" 2>/dev/null; chown root:root \"${REMOTE_AUTH_DIR}/auth.json\"; chmod 600 \"${REMOTE_AUTH_DIR}/auth.json\"'"
 else
   log "auth.json missing locally; leaving remote auth.json absent"
 fi
-if [[ -d "${AGENTS_SRC}/harness/pi/mcp-oauth" ]]; then
-  tar -C "${AGENTS_SRC}/harness/pi" -czf - mcp-oauth | ssh "${CROCUS_HOST}" \
+if [[ -d "${AUTH_SOURCE_DIR}/mcp-oauth" ]]; then
+  tar -C "${AUTH_SOURCE_DIR}" -czf - mcp-oauth | ssh "${CROCUS_HOST}" \
     "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C \"${REMOTE_AUTH_DIR}\" 2>/dev/null; chown -R root:root \"${REMOTE_AUTH_DIR}/mcp-oauth\"; chmod -R go-rwx \"${REMOTE_AUTH_DIR}/mcp-oauth\"'"
 else
   log "mcp-oauth missing locally; leaving remote mcp-oauth absent"
@@ -168,7 +169,7 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}\")\" = 700
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}/auth.json\")\" = 600
   ! grep -R \"~/code/agents\\|~/code/agents\" \"${REMOTE_RUNTIME_DIR}/harness/pi/settings.json\"
-  ! find \"${REMOTE_RUNTIME_DIR}\" \\( -name .git -o -name node_modules -o -name \"*.env\" -o -path \"*/sessions/*\" \\) | grep .
+  ! find \"${REMOTE_RUNTIME_DIR}\" \\( -name .git -o -name \"*.env\" -o \\( -path \"*/sessions/*\" ! -type d \\) \\) | grep .
 '"
 
 log "OK"

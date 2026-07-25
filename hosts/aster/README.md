@@ -36,6 +36,7 @@ Observed on 2026-05-25:
 
 ## Declarative files
 
+- `scripts/apply.sh` is the canonical dry-run-by-default convergence entrypoint combining package, Pi, runtime/auth, runs-directory and health-check phases.
 - `scripts/bootstrap-prereqs.sh` installs the system packages needed before pi itself is installed.
 - `scripts/install-pi-release.sh` builds local pi tarballs from `marigold:~/code/pi-mono` and installs them on `aster`.
 - `scripts/sync-pi-runtime.sh` synchronizes the curated pi runtime from `marigold:~/code/agents` to `aster`.

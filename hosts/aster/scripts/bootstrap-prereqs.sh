@@ -2,6 +2,7 @@
 set -euo pipefail
 
 CTID="${ASTER_CTID:-112}"
+CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 PACKAGES=(
   ca-certificates
   curl
@@ -21,16 +22,16 @@ pkg_list() {
 }
 
 log "checking Proxmox CT ${CTID} is running"
-ssh crocus "pct status ${CTID} | grep -q 'status: running'"
+ssh "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
 
 log "updating apt metadata inside CT ${CTID}"
-ssh crocus "pct exec ${CTID} -- apt-get update"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- apt-get update"
 
 log "installing pi worker prerequisite packages: ${PACKAGES[*]}"
-ssh crocus "pct exec ${CTID} -- env DEBIAN_FRONTEND=noninteractive apt-get install -y $(pkg_list)"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- env DEBIAN_FRONTEND=noninteractive apt-get install -y $(pkg_list)"
 
 log "installed versions"
-ssh crocus "pct exec ${CTID} -- sh -lc '
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc '
   git --version
   rg --version | head -1
   node --version

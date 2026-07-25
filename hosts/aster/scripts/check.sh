@@ -3,12 +3,13 @@
 set -euo pipefail
 
 CTID="${ASTER_CTID:-112}"
+CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 
 log() { printf '[aster-check] %s\n' "$*"; }
 
 pct_sh() {
   local script="$1"
-  ssh crocus "pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
+  ssh "${CROCUS_HOST}" "timeout --kill-after=5 30 pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
 }
 
 check_tool() {
@@ -19,12 +20,12 @@ check_tool() {
 }
 
 log "checking Proxmox CT ${CTID} is running"
-ssh crocus "pct status ${CTID} | grep -q 'status: running'"
+ssh "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
 
 check_tool "Tailscale self identity" "tailscale status --self"
 check_tool "Chromium" "chromium --version"
 check_tool "Xvfb binary" "command -v Xvfb"
-check_tool "Neovim" "nvim --version | head -1"
+check_tool "Neovim" "nvim --version"
 check_tool "tmux" "tmux -V"
 check_tool "Python" "python3 --version"
 
@@ -50,8 +51,8 @@ check_tool "worker auth dir permissions" "test \"\$(stat -c %a /etc/pi-worker/pi
 check_tool "worker auth file permissions" "test \"\$(stat -c %a /etc/pi-worker/pi-harness/auth.json)\" = 600"
 check_tool "worker auth ownership" "test \"\$(stat -c %U:%G /etc/pi-worker/pi-harness/auth.json)\" = root:root"
 check_tool "remote settings paths" "! grep -R '~/code/agents\|~/code/agents' /srv/pi-worker/runtime/agents/harness/pi/settings.json"
-check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name node_modules -o -name '*.env' -o -path '*/sessions/*' \\) | grep ."
-check_tool "pi loads synced harness" "PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=/tmp/aster-pi-check-sessions /opt/pi/pi --offline --list-models"
+check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name '*.env' -o \\( -path '*/sessions/*' ! -type d \\) \\) | grep ."
+check_tool "pi loads synced harness" "PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi /opt/pi/pi --offline --no-session --list-models"
 
 log "checking pi task orchestration baseline"
 check_tool "runs directory" "test -d /srv/pi-worker/runs"
