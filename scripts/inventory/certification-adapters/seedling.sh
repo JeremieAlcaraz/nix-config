@@ -182,9 +182,18 @@ for _ in $(seq 1 24); do
 done
 [[ "$booted" == true ]] || { echo "clone did not become executable" >&2; exit 1; }
 
-remote "pct exec '$TEMP_CTID' -- /bin/sh -lc 'set -eu; test \"\$(hostname)\" = seedling-cert; test -s /etc/machine-id; test ! -e /var/lib/tailscale/tailscaled.state; if systemctl is-active tailscaled.service >/dev/null 2>&1; then exit 20; fi; printf \"hostname=seedling-cert\\nmachine-id=present\\ntailscale-state=absent\\n\"'" >"$EVIDENCE_DIR/guest-check.log"
+# Seedling's template intentionally starts tailscaled.service on every boot so a real
+# clone with a live network auto-joins the tailnet. With link_down=1 the interface has
+# no connectivity, so tailscaled starting or running proves nothing unsafe by itself.
+# The actual safety proof is that authentication cannot complete while disconnected:
+# tailscaled only persists tailscaled.state after a successful join, and the interface
+# itself must remain administratively down, matching the applied link_down=1 guard.
+# Whether a new device was registered is independently and authoritatively verified
+# afterwards through the Tailscale API diff, not through in-guest service state.
+remote "pct exec '$TEMP_CTID' -- /bin/sh -lc 'set -eu; test \"\$(hostname)\" = seedling-cert; test -s /etc/machine-id; test ! -s /var/lib/tailscale/tailscaled.state; ip link show eth0 | grep -q \"state DOWN\" || ip link show eth0 | grep -qi \"LOWERLAYERDOWN\"; printf \"hostname=seedling-cert\\nmachine-id=present\\ntailscale-state=absent\\ninterface-state=down\\n\"'" >"$EVIDENCE_DIR/guest-check.log"
 grep -q 'hostname=seedling-cert' "$EVIDENCE_DIR/guest-check.log"
 grep -q 'tailscale-state=absent' "$EVIDENCE_DIR/guest-check.log"
+grep -q 'interface-state=down' "$EVIDENCE_DIR/guest-check.log"
 atomic_json_update '.phases.boot = "PASS" | .phases.guest_identity = "PASS"'
 
 # Graceful stop precedes the trap's destructive cleanup.

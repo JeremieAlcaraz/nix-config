@@ -145,12 +145,18 @@ Fixture tests prove the same success/collision/failure-cleanup contract as Edelw
 4. full-clone to `seedling-cert` on Crocus `local-zfs`;
 5. **unlike Edelweiss/Verbena, Seedling's baked-in `net0` has no `link_down` guard**, so the adapter explicitly appends `link_down=1` immediately after cloning and before ever starting the clone — this is required because the template embeds a reusable Tailscale auto-join key, and the guard is the only thing preventing that key from reaching the tailnet during this test;
 6. start the clone and confirm it is reachable through `pct exec` (LXC has no QEMU Guest Agent to ping);
-7. verify neutral hostname `seedling-cert`, a present `/etc/machine-id`, absent persistent Tailscale state and an inactive `tailscaled.service`;
+7. verify neutral hostname `seedling-cert`, a present `/etc/machine-id`, an empty/absent `tailscaled.state` and the network interface administratively down — not that `tailscaled.service` itself is inactive, since Seedling's template always starts it at boot and `link_down=1` alone already prevents any join attempt from succeeding;
 8. gracefully stop, verify source configuration is unchanged, and compare Tailnet baselines;
 9. destroy the clone and all disposable volumes;
 10. let the generic cleanup gate independently prove that CTID 9106 and its volumes are absent.
 
 Fixture tests prove the same success/collision/failure-cleanup contract as Edelweiss and Verbena, including that the `link_down=1` guard is actually persisted on the clone before boot.
+
+### First live attempt and correction — 2026-07-25
+
+The first approved live row (`certify:seedling:808b51e8951313ce`, commit `85c2cea4`) failed at the guest-identity check, not before it: `preflight` and `clone` passed, the clone booted, but the check required `tailscaled.service` to be inactive. Seedling's template always starts that service at boot regardless of connectivity, so the row failed safely without ever proving an actual leak. The adapter's own cleanup trap still ran and fully removed CTID 9106 and its volume; live read-only verification after the failure confirmed no CT, no `subvol-9106-*` volume and no new Tailscale identity remained. The ledger correctly stayed `CLEANUP-BLOCKED` pending review because the row itself did not succeed, even though nothing unsafe was left behind.
+
+The check was corrected to assert what is actually safety-relevant: an empty/absent `tailscaled.state` (no join was ever persisted) and the interface administratively down (`link_down=1` verified from inside the guest, not just in the Proxmox config), rather than the service's running state. The Tailscale API before/after diff remains the authoritative proof that no device was registered. Fixture coverage now includes the real boot behavior (`tailscaled.service` active but disconnected) as an expected-pass case, and keeps a genuine leak (non-empty `tailscaled.state`) as the expected-fail case.
 
 ## Template family results
 
