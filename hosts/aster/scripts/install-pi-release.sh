@@ -62,7 +62,7 @@ log "building local pi release tarballs from ${PI_MONO_DIR}"
 require_path "${PI_MONO_DIR}/package.json"
 (
   cd "${PI_MONO_DIR}"
-  npm run release:local -- --out "${RELEASE_DIR}" --force --skip-check --skip-install --skip-bun-install
+  npm run release:local -- --out "${RELEASE_DIR}" --force --skip-check --skip-test --skip-install --skip-bun-install
 )
 
 TARBALL_DIR="${RELEASE_DIR}/tarballs"

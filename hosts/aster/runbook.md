@@ -63,7 +63,7 @@ hosts/aster/scripts/install-pi-release.sh
 
 The script:
 
-1. runs `npm run release:local -- --skip-check --skip-install --skip-bun-install` in `~/code/pi-mono`;
+1. runs `npm run release:local -- --skip-check --skip-test --skip-install --skip-bun-install` in `~/code/pi-mono`; the source commit is validated separately and deployment does not rerun terminal-sensitive Pi/TUI tests;
 2. copies the generated package tarballs through `crocus` into CT `112`;
 3. ensures Node `22.19.0` Linux x64 exists under `/opt/node-v22.19.0-linux-x64`;
 4. creates a fresh isolated npm install under `/opt/pi.new`;

@@ -232,7 +232,7 @@ Aster is not just a base LXC identity test. Its useful state is a Pi worker asse
 11. shuts down and destroys CT9112, removes local build/archive/auth artifacts and Crocus staging, and deletes only the recorded Tailscale device;
 12. lets the generic cleanup gate independently prove all owned resources absent.
 
-Offline fixtures cover linked-clone success (including refusal of the invalid `--storage` option), exact source pinning, exclusion of an untracked secret sentinel, CTID collision refusal, interrupted bootstrap cleanup and an intentionally failed Tailscale deletion that leaves the ledger visibly `CLEANUP-BLOCKED`.
+Offline fixtures cover linked-clone success (including refusal of the invalid `--storage` option), exact source pinning, exclusion of an untracked secret sentinel, CTID collision refusal, interrupted bootstrap cleanup and an intentionally failed Tailscale deletion that leaves the ledger visibly `CLEANUP-BLOCKED`. They also pin the local-release invocation to both `--skip-check` and `--skip-test`: Pi's release tool treats these independently, and deployment must not rerun terminal-sensitive TUI tests after the reviewed clean source commit is already bound to the certification plan.
 
 ### Production check drift found during preparation
 
