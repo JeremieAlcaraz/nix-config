@@ -190,11 +190,11 @@ in
         users = [ "j12zdotcom-content-deploy" ];
         commands = [
           {
-            command = "${activationRequest}/bin/j12z-content-activate *";
+            command = "/run/current-system/sw/bin/j12z-content-activate *";
             options = [ "NOPASSWD" ];
           }
           {
-            command = "${activationStatus}/bin/j12z-content-activation-status *";
+            command = "/run/current-system/sw/bin/j12z-content-activation-status *";
             options = [ "NOPASSWD" ];
           }
         ];

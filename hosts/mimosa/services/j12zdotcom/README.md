@@ -118,8 +118,8 @@ sudo systemctl status "j12zdotcom-content-activate@${release_id}.service"
 The least-privilege deployment identity uses validating wrappers instead of unrestricted `systemctl` access:
 
 ```bash
-sudo j12z-content-activate "$release_id"
-sudo j12z-content-activation-status "$release_id"
+sudo /run/current-system/sw/bin/j12z-content-activate "$release_id"
+sudo /run/current-system/sw/bin/j12z-content-activation-status "$release_id"
 ```
 
 The wrappers accept exactly one lowercase 64-character release ID before invoking the bounded template unit.
