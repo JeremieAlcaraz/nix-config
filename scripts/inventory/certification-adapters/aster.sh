@@ -236,7 +236,9 @@ atomic_json_update '.phases.bootstrap = "PASS"'
 ASTER_CTID="$TEMP_CTID" ASTER_CROCUS_HOST="$SOURCE_NODE" PI_MONO_DIR="$PI_MONO_DIR" ASTER_PI_SOURCE_COMMIT="$PI_SOURCE_COMMIT" PI_RELEASE_DIR="$PI_RELEASE_DIR" ASTER_PI_CROCUS_STAGING_DIR="$CROCUS_STAGING_DIR" ASTER_PI_REMOTE_RELEASE_DIR="$REMOTE_RELEASE_DIR" "$ASTER_INSTALL_PI" >"$EVIDENCE_DIR/install-pi.log" 2>&1
 atomic_json_update '.phases.pi_install = "PASS"'
 ASTER_CTID="$TEMP_CTID" ASTER_CROCUS_HOST="$SOURCE_NODE" ASTER_AGENTS_SRC="$AGENTS_ARCHIVE_DIR" ASTER_AUTH_SOURCE_DIR="$AUTH_SOURCE_DIR" "$ASTER_SYNC_RUNTIME" >"$EVIDENCE_DIR/runtime-sync.log" 2>&1
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; mkdir -p /srv/pi-worker/runs; chmod 700 /srv/pi-worker/runs; jq -e \"length == 0\" /etc/pi-worker/pi-harness/auth.json >/dev/null; test -z \"\$(find /etc/pi-worker/pi-harness/mcp-oauth -mindepth 1 -print -quit)\"'" >/dev/null
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; mkdir -p /srv/pi-worker/runs; chmod 700 /srv/pi-worker/runs'" >/dev/null
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- python3 -c 'import json; assert json.load(open(\"/etc/pi-worker/pi-harness/auth.json\")) == {}'" >/dev/null
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'test -z \"\$(find /etc/pi-worker/pi-harness/mcp-oauth -mindepth 1 -print -quit)\"'" >/dev/null
 atomic_json_update '.phases.synthetic_secrets = "PASS" | .phases.runtime_sync = "PASS"'
 ASTER_CTID="$TEMP_CTID" ASTER_CROCUS_HOST="$SOURCE_NODE" "$ASTER_CHECK" >"$EVIDENCE_DIR/check.log" 2>&1
 atomic_json_update '.phases.health = "PASS"'

@@ -227,7 +227,7 @@ Aster is not just a base LXC identity test. Its useful state is a Pi worker asse
 6. proves the guest hostname and a genuine online Tailscale join, then records the new device's stable ID;
 7. runs Aster's package bootstrap and local Pi release installer against CT9112 through their CTID/host overrides;
 8. synchronizes the archived runtime using a generated `0600` synthetic `{}` auth file and empty OAuth directory — never production auth, API keys or worker environment values;
-9. proves inside the guest that only the synthetic auth exists, creates the empty ephemeral runs root, and runs the full canonical `hosts/aster/scripts/check.sh` health contract;
+9. proves inside the guest with the required Python baseline (not an undeclared `jq` dependency) that only the synthetic auth exists, creates the empty ephemeral runs root, and runs the full canonical `hosts/aster/scripts/check.sh` health contract;
 10. verifies production CT112 remained byte-identical and continuously running;
 11. shuts down and destroys CT9112, removes local build/archive/auth artifacts and Crocus staging, and deletes only the recorded Tailscale device;
 12. lets the generic cleanup gate independently prove all owned resources absent.
