@@ -244,9 +244,13 @@ class ActivationTests(unittest.TestCase):
         self.assertTrue((self.assets_root / "_astro/article.abc123.js").is_file())
         self.assertEqual((self.control_root / "releases" / release_id / "manifest.json").stat().st_mode & 0o777, 0o444)
 
+        first_status = release_control.status(self.config)
+        activated_at = first_status["current"]["activatedAt"]
         duplicate = release_control.activate(self.config, first)
         self.assertEqual(duplicate["result"], "already-active")
-        self.assertEqual(release_control.status(self.config)["releaseCount"], 1)
+        second_status = release_control.status(self.config)
+        self.assertEqual(second_status["releaseCount"], 1)
+        self.assertEqual(second_status["current"]["activatedAt"], activated_at)
 
     def test_expected_release_id_is_enforced_and_successful_upload_is_removed(self) -> None:
         release = make_release(self.base, "incoming")

@@ -782,9 +782,15 @@ def status(config: ControllerConfig) -> dict[str, Any]:
     ensure_layout(config)
     current = installed_release(config, config.current_link)
     previous = installed_release(config, config.previous_link)
+    current_state: dict[str, Any] | None = None
+    if current:
+        require(config.state_path.is_file(), "active release state file is missing")
+        current_state, _ = read_json(config.state_path, "active release state")
+        require(current_state.get("releaseId") == current.release_id, "active release state does not match the current pointer")
+        require(current_state.get("previousReleaseId") == (previous.release_id if previous else None), "active release state does not match the previous pointer")
     return {
         "schemaVersion": "1.0.0",
-        "current": state_payload(current, previous.release_id if previous else None, "active") if current else None,
+        "current": current_state,
         "previousReleaseId": previous.release_id if previous else None,
         "releaseCount": len([path for path in config.releases_dir.iterdir() if path.is_dir() and RELEASE_ID_RE.fullmatch(path.name)]),
     }
