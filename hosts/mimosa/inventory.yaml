@@ -59,8 +59,16 @@
         "source": "services/j12zdotcom",
         "runtime": "nixos-service",
         "ports": {
-          "http": 3000
-        }
+          "core": 3000,
+          "web": 4321,
+          "astro_assets": 4322,
+          "astro_internal": 4324
+        },
+        "data_paths": [
+          "/var/lib/j12zdotcom",
+          "/var/lib/j12zdotcom-content-incoming",
+          "/var/lib/j12zdotcom-content-releases"
+        ]
       }
     ],
     "backup": {

@@ -67,6 +67,9 @@ inventory-guardrails:
 inventory-guardrails-test:
 	./tests/inventory/test-inventory-guardrails.sh
 
+mimosa-content-release-test:
+	python3 ./hosts/mimosa/services/j12zdotcom/content-release-control.test.py -v
+
 fleet-certification-plan host='':
 	if [ -n "{{host}}" ]; then python3 ./scripts/inventory/plan-fleet-certification.py --host {{host}}; else python3 ./scripts/inventory/plan-fleet-certification.py; fi
 

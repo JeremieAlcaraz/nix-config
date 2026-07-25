@@ -1,3 +1,201 @@
 # j12z.com web service
 
-Mimosa serves the J12Z website. The NixOS webserver module is owned by this workload and is imported from the flake. Runtime deployment remains part of the Mimosa NixOS system closure.
+Mimosa runs the J12Z Astro/Web and Core services. Hawthorn remains the public Caddy/Cloudflare gateway and proxies the main site to `mimosa:4321`.
+
+## Runtime boundary
+
+`webserver.nix` owns the application processes:
+
+- Core/SurrealDB on their existing ports;
+- Astro Node on the loopback-only `127.0.0.1:4324` upstream;
+- cumulative immutable Astro assets on `0.0.0.0:4322`.
+
+`content-releases.nix` owns the editorial fast-release boundary:
+
+- Nginx on `0.0.0.0:4321`;
+- immutable partial-SSG release storage;
+- validation, activation, rollback, retention and targeted Cloudflare purge;
+- authoritative static routing for article-owned routes.
+
+No request evaluates MDX. The normal Astro application remains the fallback only for routes outside the active content boundary.
+
+## Release filesystem
+
+```text
+/var/lib/j12zdotcom-content-incoming/   # writable only by the upload identity
+
+/var/lib/j12zdotcom-content-releases/  # root-owned, outside the app home
+├── releases/<release-id>/     # read-only after validation
+│   ├── manifest.json
+│   ├── route-manifest.json
+│   └── public/
+├── current -> releases/<release-id>/public
+├── previous -> releases/<release-id>/public
+├── state/
+│   ├── active-release.json
+│   └── activation.jsonl
+└── lock
+```
+
+`current` and `previous` are replaced with same-filesystem atomic symlink renames. Live files are never updated in place.
+
+## Trust and compatibility checks
+
+Before a pointer can move, `content-release-control.py` verifies:
+
+- static release schema `1.0.0`;
+- source release schema `1.1.0`;
+- content safety policy `1.0.0`;
+- renderer contract version `1.0.0` and canonical repositories;
+- full 40-character Git commits and SHA-256 fields;
+- raw `route-manifest.json` checksum;
+- release ID recomputed from the canonical identity object;
+- equality between manifest and route-manifest route inventories;
+- safe, unique route paths and URLs;
+- exact physical file inventory under `public/`;
+- file sizes and checksums;
+- absence of symlinks, special files, missing files and untracked files;
+- `previousReleaseId` equality with the actually active release.
+
+The installed copy is validated again after staging, then made root-owned/read-only. Hashed `/_astro/` assets are copied into the cumulative immutable asset root before HTML becomes active; a hash collision at the same filename fails closed.
+
+## Authoritative content routes
+
+Once `state/active-release.json` exists, Nginx serves these routes only from `current`:
+
+- `/blog/` and `/blog/<slug>/`;
+- `/categories/` and article-derived category pages;
+- `/theme/` and article-derived theme pages;
+- `/atom/*`;
+- `/search-index.json`;
+- `/content-sitemap.xml`.
+
+A missing path in that boundary returns `404`; it never falls back to stale article HTML in the application package. Before the first successful activation only, the absence of the state marker preserves the pre-migration Astro behavior.
+
+Other files present in the active release (for example generated Mermaid diagrams, fonts or covers) are served statically when present. Missing non-content paths continue to Astro. Hawthorn keeps the existing long-lived immutable policy for `/_astro/`; HTML, JSON, XML and non-hashed assets remain revalidatable.
+
+## Least-privilege staging
+
+The `j12zdotcom-content-deploy` system user can write only to `/var/lib/j12zdotcom-content-incoming/`. Both upload and installed-release roots deliberately live outside `/var/lib/j12zdotcom`: the deployment identity receives no traversal access to the application database/backups, while the Astro/Core user cannot exploit its writable home directory to rename or delete root-owned releases. Only Nginx receives read access through the world-readable static release tree. Root-owned systemd oneshots cross the activation boundary.
+
+From an administrator session, stage an artifact using an upload-temporary directory and rename it only after transfer completes:
+
+```bash
+release=/path/to/static-release
+release_id="$(jq -r .releaseId "$release/manifest.json")"
+case "$release_id" in
+  (*[!0-9a-f]*|'') echo "invalid release ID" >&2; exit 1 ;;
+esac
+
+tmp="/var/lib/j12zdotcom-content-incoming/.${release_id}.upload"
+final="/var/lib/j12zdotcom-content-incoming/${release_id}"
+
+sudo -u j12zdotcom-content-deploy rm -rf -- "$tmp"
+sudo -u j12zdotcom-content-deploy mkdir -m 0750 -- "$tmp"
+sudo rsync -a --delete --chown=j12zdotcom-content-deploy:j12zdotcom-content \
+  "$release/" "$tmp/"
+sudo -u j12zdotcom-content-deploy mv -- "$tmp" "$final"
+```
+
+The future `j12zcontent#79` orchestration must implement the same complete-upload-then-rename contract rather than uploading directly into the final incoming directory.
+
+## Validate and activate
+
+Offline validation does not move any pointer:
+
+```bash
+sudo j12z-content-release validate \
+  --source "/var/lib/j12zdotcom-content-incoming/$release_id"
+```
+
+Production activation from an administrator session:
+
+```bash
+sudo systemctl start "j12zdotcom-content-activate@${release_id}.service"
+sudo systemctl status "j12zdotcom-content-activate@${release_id}.service"
+```
+
+The least-privilege deployment identity uses validating wrappers instead of unrestricted `systemctl` access:
+
+```bash
+sudo j12z-content-activate "$release_id"
+sudo j12z-content-activation-status "$release_id"
+```
+
+The wrappers accept exactly one lowercase 64-character release ID before invoking the bounded template unit.
+
+The unit:
+
+1. validates the incoming artifact;
+2. locks against concurrent activation/rollback;
+3. rejects duplicate or out-of-order history;
+4. stages and revalidates an immutable installed copy;
+5. publishes required hashed assets;
+6. atomically updates `previous`, then `current` and state;
+7. runs local smoke tests through Nginx;
+8. purges only changed/new/removed Cloudflare URLs, in batches of at most 100;
+9. runs public smoke tests;
+10. retains the active, previous and at least one additional recent release;
+11. removes the consumed incoming upload.
+
+Any failure after the pointer swap restores the old pointers and state. If a purge had begun, the controller attempts the same targeted purge after restoring the old origin.
+
+## Status
+
+```bash
+sudo j12z-content-release status \
+  --root /var/lib/j12zdotcom-content-releases
+
+readlink /var/lib/j12zdotcom-content-releases/current
+readlink /var/lib/j12zdotcom-content-releases/previous
+sudo tail -n 20 /var/lib/j12zdotcom-content-releases/state/activation.jsonl
+```
+
+The status and JSONL audit log record release ID, source commit, renderer commit, previous release, result and affected purge URLs. Secret values are never logged.
+
+## Rollback
+
+```bash
+sudo systemctl start j12zdotcom-content-rollback.service
+sudo systemctl status j12zdotcom-content-rollback.service
+```
+
+Rollback validates both installed releases, atomically swaps `current` and `previous`, runs the same local/public checks and purges the exact affected URL set. A failed rollback restores the pre-operation pointers.
+
+## Cloudflare credential
+
+The activation units require two dedicated SOPS keys in `hosts/mimosa/secrets/mimosa.yaml`:
+
+```yaml
+j12zdotcom-content-cloudflare-token: <Cloudflare API token>
+j12zdotcom-content-cloudflare-zone-id: <32-character zone ID>
+```
+
+The API token must be restricted to the `jeremiealcaraz.com` zone with only the **Cache Purge** permission. The existing Cloudflare Tunnel token is intentionally not reused.
+
+Cloudflare's official API endpoint is:
+
+```text
+POST /client/v4/zones/{zone_id}/purge_cache
+{"files":["https://jeremiealcaraz.com/blog/example/"]}
+```
+
+Single-file purge supports at most 100 URLs per request on non-Enterprise plans; the controller batches accordingly. It never calls `purge_everything`.
+
+## Tests
+
+Local controller tests:
+
+```bash
+python3 hosts/mimosa/services/j12zdotcom/content-release-control.test.py -v
+```
+
+Nix evaluation/build must run before deployment, with the actual Linux closure built on Magnolia:
+
+```bash
+nix eval --raw .#nixosConfigurations.mimosa.config.system.build.toplevel.drvPath
+# On Magnolia:
+nix build .#nixosConfigurations.mimosa.config.system.build.toplevel
+```
+
+The first NixOS switch installs Nginx and the controller. Later content activations do not require a NixOS switch and do not restart Astro, Core or SurrealDB.

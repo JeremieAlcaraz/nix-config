@@ -1103,10 +1103,17 @@
       "vmid": 103,
       "workloads": [
         {
-          "data_paths": [],
+          "data_paths": [
+            "/var/lib/j12zdotcom",
+            "/var/lib/j12zdotcom-content-incoming",
+            "/var/lib/j12zdotcom-content-releases"
+          ],
           "name": "j12zdotcom",
           "ports": {
-            "http": 3000
+            "astro_assets": 4322,
+            "astro_internal": 4324,
+            "core": 3000,
+            "web": 4321
           },
           "runtime": "nixos-service",
           "source": "services/j12zdotcom"

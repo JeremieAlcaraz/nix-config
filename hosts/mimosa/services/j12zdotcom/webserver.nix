@@ -13,6 +13,7 @@ let
   corePackage = j12zdotcom.packages.x86_64-linux.core-runtime;
 
   appRoot = "/var/lib/j12zdotcom";
+  contentReleaseRoot = "/var/lib/j12zdotcom-content-releases";
   runtimeEnvFile = "/run/j12zdotcom/prod.env";
   # Fichier SOPS obligatoire pour les secrets PROD. Les services doivent échouer
   # plutôt qu'initialiser un runtime avec des secrets fallback dangereux.
@@ -120,6 +121,8 @@ let
   };
 in
 {
+  imports = [ ./content-releases.nix ];
+
   options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
@@ -276,7 +279,7 @@ EOF
       '';
     };
 
-    networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 4322 ];
+    networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 4321 4322 ];
 
     systemd.services.j12zdotcom-astro-assets = {
       description = "J12z cumulative Astro asset server";
@@ -296,6 +299,9 @@ EOF
         ExecStartPre = [
           "${pkgs.coreutils}/bin/mkdir -p ${astroAssetsRoot}/_astro"
           "${pkgs.bash}/bin/bash -lc 'if [ -d ${sitePackage}/client/_astro ]; then ${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership,timestamps ${sitePackage}/client/_astro/. ${astroAssetsRoot}/_astro/; fi'"
+          # Refresh the currently active partial-SSG assets before pruning so a
+          # long-lived content release survives an unrelated service restart.
+          "${pkgs.bash}/bin/bash -lc 'if [ -d ${contentReleaseRoot}/current/_astro ]; then ${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership,timestamps ${contentReleaseRoot}/current/_astro/. ${astroAssetsRoot}/_astro/; fi'"
           "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -type f -mtime +${toString astroAssetsRetentionDays} -delete"
           "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -mindepth 1 -type d -empty -delete"
         ];
@@ -323,8 +329,10 @@ EOF
         WorkingDirectory = sitePackage;
         EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
         Environment = [
-          "HOST=0.0.0.0"
-          "PORT=4321"
+          # Nginx owns the externally reachable 4321 boundary and serves the
+          # active immutable content release before proxying non-content paths.
+          "HOST=127.0.0.1"
+          "PORT=4324"
         ];
         Restart = "always";
         RestartSec = "5s";
