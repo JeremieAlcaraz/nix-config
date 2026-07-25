@@ -37,7 +37,11 @@ let
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    # Hawthorn/Cloudflare terminate the public HTTPS connection before this
+    # internal HTTP hop. Never expose Mimosa's scheme or port to Astro.
+    proxy_set_header X-Forwarded-Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 443;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection $connection_upgrade;
     proxy_read_timeout 60s;
@@ -220,6 +224,12 @@ in
       '';
       virtualHosts.j12zdotcom-content-gateway = {
         default = true;
+        # Keep Nginx-owned canonical redirects root-relative. Otherwise the
+        # internal HTTP listener generates http://host:4321 URLs that violate
+        # the site's public CSP and break Astro client navigation.
+        extraConfig = ''
+          absolute_redirect off;
+        '';
         listen = [
           {
             addr = "0.0.0.0";
