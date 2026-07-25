@@ -90,6 +90,7 @@ fleet-certification-test:
 	python3 ./tests/inventory/test-ts-device-find.py
 	python3 ./tests/inventory/test-ts-device-delete.py
 	./tests/inventory/test-anemone-certification-adapter.sh
+	./tests/inventory/test-aster-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
@@ -411,6 +412,9 @@ daisy-garage-ensure-tts-models:
 	./hosts/daisy/scripts/garage-ensure-tts-models.sh
 
 # ── aster: remote pi worker ────────────────────────────────────────
+aster-apply mode='dry-run':
+	./hosts/aster/scripts/apply.sh "{{mode}}"
+
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh
 

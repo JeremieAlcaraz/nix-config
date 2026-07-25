@@ -104,6 +104,14 @@
     },
     "management": {
       "controller": "marigold",
+      "apply": {
+        "entrypoint": "scripts/apply.sh",
+        "command": "just aster-apply",
+        "provider": "shell-scripts",
+        "supports_dry_run": true,
+        "idempotent": true,
+        "requires_confirmation": true
+      },
       "check": {
         "entrypoint": "scripts/check.sh",
         "command": "just aster-check",
@@ -114,6 +122,7 @@
         "runbook": "runbook.md",
         "restore_required": false,
         "sequence": [
+          "apply",
           "check"
         ]
       },

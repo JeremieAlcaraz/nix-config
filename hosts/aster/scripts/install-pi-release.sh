@@ -2,6 +2,7 @@
 set -euo pipefail
 
 CTID="${ASTER_CTID:-112}"
+CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 PI_MONO_DIR="${PI_MONO_DIR:-${HOME}/c/pi-mono}"
 RELEASE_DIR="${PI_RELEASE_DIR:-/tmp/pi-local-release-aster}"
 INSTALL_DIR="${ASTER_PI_INSTALL_DIR:-/opt/pi}"
@@ -72,19 +73,19 @@ trap 'rm -f "${PACKAGE_JSON}"' EXIT
 create_install_package_json "${PACKAGE_JSON}"
 
 log "checking Proxmox CT ${CTID} is running"
-ssh crocus "pct status ${CTID} | grep -q 'status: running'"
+ssh "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
 
 log "copying tarballs to crocus staging then CT ${CTID}:${REMOTE_RELEASE_DIR}"
-ssh crocus "rm -rf ${CROCUS_STAGING_DIR} && mkdir -p ${CROCUS_STAGING_DIR}/tarballs"
-scp "${TARBALL_DIR}"/*.tgz crocus:"${CROCUS_STAGING_DIR}/tarballs/"
-ssh crocus "pct exec ${CTID} -- rm -rf ${REMOTE_RELEASE_DIR} && pct exec ${CTID} -- mkdir -p ${REMOTE_RELEASE_DIR}/tarballs"
+ssh "${CROCUS_HOST}" "rm -rf ${CROCUS_STAGING_DIR} && mkdir -p ${CROCUS_STAGING_DIR}/tarballs"
+scp "${TARBALL_DIR}"/*.tgz "${CROCUS_HOST}:${CROCUS_STAGING_DIR}/tarballs/"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- rm -rf ${REMOTE_RELEASE_DIR} && pct exec ${CTID} -- mkdir -p ${REMOTE_RELEASE_DIR}/tarballs"
 for tarball in "${TARBALL_DIR}"/*.tgz; do
   require_path "${tarball}"
-  ssh crocus "pct push ${CTID} ${CROCUS_STAGING_DIR}/tarballs/$(basename "${tarball}") ${REMOTE_RELEASE_DIR}/tarballs/$(basename "${tarball}")"
+  ssh "${CROCUS_HOST}" "pct push ${CTID} ${CROCUS_STAGING_DIR}/tarballs/$(basename "${tarball}") ${REMOTE_RELEASE_DIR}/tarballs/$(basename "${tarball}")"
 done
 
 log "ensuring Node.js ${NODE_VERSION} runtime on CT ${CTID}"
-ssh crocus "pct exec ${CTID} -- sh -lc 'set -eu
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -eu
 if [ ! -x ${NODE_BIN}/node ]; then
   tmp=\$(mktemp -d)
   cd \"\$tmp\"
@@ -98,10 +99,10 @@ PATH=${NODE_BIN}:\$PATH ${NODE_BIN}/npm --version
 '"
 
 log "creating isolated npm install in ${INSTALL_DIR}"
-ssh crocus "pct exec ${CTID} -- rm -rf ${INSTALL_DIR}.new && pct exec ${CTID} -- mkdir -p ${INSTALL_DIR}.new"
-scp "${PACKAGE_JSON}" crocus:"${CROCUS_STAGING_DIR}/package.json"
-ssh crocus "pct push ${CTID} ${CROCUS_STAGING_DIR}/package.json ${INSTALL_DIR}.new/package.json"
-ssh crocus "pct exec ${CTID} -- sh -lc 'set -eu
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- rm -rf ${INSTALL_DIR}.new && pct exec ${CTID} -- mkdir -p ${INSTALL_DIR}.new"
+scp "${PACKAGE_JSON}" "${CROCUS_HOST}:${CROCUS_STAGING_DIR}/package.json"
+ssh "${CROCUS_HOST}" "pct push ${CTID} ${CROCUS_STAGING_DIR}/package.json ${INSTALL_DIR}.new/package.json"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -eu
 cd ${INSTALL_DIR}.new
 PATH=${NODE_BIN}:\$PATH ${NODE_BIN}/npm install --omit=dev --ignore-scripts
 cat > pi <<\"SH\"
@@ -116,6 +117,6 @@ mv ${INSTALL_DIR}.new ${INSTALL_DIR}
 '"
 
 log "validating installed pi"
-ssh crocus "pct exec ${CTID} -- sh -lc '${INSTALL_DIR}/pi --help >/dev/null 2>&1 && (${INSTALL_DIR}/pi --version >/dev/null 2>&1 || true)'"
+ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc '${INSTALL_DIR}/pi --help >/dev/null 2>&1 && (${INSTALL_DIR}/pi --version >/dev/null 2>&1 || true)'"
 
 log "OK: pi installed in ${INSTALL_DIR} using Node ${NODE_VERSION}"

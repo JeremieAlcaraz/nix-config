@@ -30,6 +30,19 @@ The check is read-only. It verifies the current worker baseline, pi-worker prere
 - Node `22.19.0` runtime for pi is installed under `/opt/node-v22.19.0-linux-x64`.
 - pi CLI is installed under `/opt/pi` and `/opt/pi/pi --help` works.
 
+## Reconstruct or converge the worker
+
+The canonical host apply entrypoint composes package bootstrap, local Pi installation, curated runtime/auth sync, runs-directory creation and the final read-only health check:
+
+```bash
+just aster-apply
+just aster-apply apply
+```
+
+The default is an offline dry-run and opens no SSH connection. `apply` mutates only the selected Aster CT (`ASTER_CTID`, default `112`) on `ASTER_CROCUS_HOST` (default `crocus`). For certification or other isolated reconstruction, `ASTER_AUTH_SOURCE_DIR` may point to a reviewed synthetic auth directory; production defaults to the local Pi harness auth source.
+
+Aster is a linked clone of stopped Seedling template CT106 on Crocus. Creating or replacing production CT112 remains a separate explicitly approved Proxmox operation; never run the apply entrypoint against an absent or ambiguous CT.
+
 ## Bootstrap prerequisites
 
 Run from the infra repo on `marigold`:

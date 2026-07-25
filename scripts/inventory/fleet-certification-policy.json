@@ -76,6 +76,19 @@
       "network_policy": "real-join",
       "production_node": "daisy",
       "production_ctid": 132
+    },
+    "aster": {
+      "script": "scripts/inventory/certification-adapters/aster.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9112,
+      "temporary_name": "aster-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 112,
+      "pi_source_commit": "574c15196b97b8fe11a9d7f2a791f07ec9eb0df7",
+      "agents_source_commit": "bf68fd8693569160e1e7d9de434c0197d7febf44"
     }
   },
   "order": [
