@@ -19,17 +19,17 @@ The versioned starting matrix is `docs/inventory/fleet-reconstruction-matrix.jso
 | Negative contract | 3 |
 | **Total** | **41** |
 
-Current results (2026-07-24):
+Current results (2026-07-25):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 36 |
-| PASS-NO-RESTORE | 2 |
+| PENDING | 35 |
+| PASS-NO-RESTORE | 3 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**Both node-local NixOS templates are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)) and Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)). The deterministic next pilot recommendation is **Seedling**, the Crocus-local LXC template.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). The template family is complete; the deterministic next pilot recommendation moves on to the first disposable LXC application host, **Anemone**.
 
 ## Commands
 
@@ -174,8 +174,10 @@ Both failed attempts cleaned up completely on their own; each ledger was indepen
 
 ## Template family results
 
-Edelweiss completed its full live row on 2026-07-24 under exact confirmation `certify:edelweiss:a9edb703825c6d34` (commit `d0b99ce0`). Verbena completed its full live row the same day under exact confirmation `certify:verbena:1aca37edfc163c92` (commit `7ffc71b7`). All phases passed for both, each disposable clone and its volumes were destroyed and independently verified absent, and no Tailscale identity was created for either. Full evidence: [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md) and [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md).
+Edelweiss completed its full live row on 2026-07-24 under exact confirmation `certify:edelweiss:a9edb703825c6d34` (commit `d0b99ce0`). Verbena completed its full live row the same day under exact confirmation `certify:verbena:1aca37edfc163c92` (commit `7ffc71b7`). Seedling completed its full live row on 2026-07-25 under exact confirmation `certify:seedling:94e3fa89e855b3de` (commit `9c89ca38`), after two earlier approved attempts failed safely on incorrect Tailscale-state checks and were fully cleaned and independently verified before the row was retried. All phases passed for all three, each disposable clone/CT and its volumes were destroyed and independently verified absent, and no Tailscale identity was created for any of them. Full evidence: [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md), [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md) and [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md).
+
+The template family (Edelweiss, Verbena, Seedling) is now fully certified `PASS-NO-RESTORE`.
 
 ## Next step
 
-With both node-local NixOS templates certified, the deterministic recommendation moves to **Seedling**, the Crocus-local LXC template. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the template family.
+With the entire template family certified, the deterministic recommendation moves to the first disposable LXC application host, **Anemone**. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.

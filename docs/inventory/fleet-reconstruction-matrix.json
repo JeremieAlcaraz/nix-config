@@ -9,11 +9,11 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "seedling",
+  "recommended_first_pilot": "anemone",
   "result_counts": {
     "N/A": 3,
-    "PASS-NO-RESTORE": 2,
-    "PENDING": 36
+    "PASS-NO-RESTORE": 3,
+    "PENDING": 35
   },
   "rows": [
     {
@@ -51,14 +51,16 @@
       },
       "blocker": null,
       "environment": "none",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/SEEDLING-CERTIFICATION-2026-07-25.md"
+      ],
       "host": "seedling",
       "hypervisor": "crocus",
       "kind": "template",
       "lifecycle": "template",
       "mode": "template-clone",
       "production_object_id": 106,
-      "result": "PENDING",
+      "result": "PASS-NO-RESTORE",
       "secrets": {
         "manifest": "secrets/seedling.yaml.example",
         "provider": "runtime-env",
