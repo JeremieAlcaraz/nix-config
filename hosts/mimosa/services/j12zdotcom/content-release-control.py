@@ -776,12 +776,17 @@ def status(config: ControllerConfig) -> dict[str, Any]:
 
 
 def config_from_args(args: argparse.Namespace) -> ControllerConfig:
+    cloudflare_zone_id = args.cloudflare_zone_id or os.environ.get("CLOUDFLARE_ZONE_ID")
+    if args.cloudflare_zone_id_file:
+        zone_path = Path(args.cloudflare_zone_id_file)
+        require(zone_path.is_file(), f"Cloudflare zone ID file is missing: {zone_path}")
+        cloudflare_zone_id = zone_path.read_text().strip()
     return ControllerConfig(
         root=Path(args.root).resolve(),
         astro_assets_root=Path(args.astro_assets_root).resolve() if args.astro_assets_root else None,
         local_origin=args.local_origin,
         public_origin=args.public_origin,
-        cloudflare_zone_id=args.cloudflare_zone_id or os.environ.get("CLOUDFLARE_ZONE_ID"),
+        cloudflare_zone_id=cloudflare_zone_id,
         cloudflare_token_file=Path(args.cloudflare_token_file).resolve() if args.cloudflare_token_file else None,
         cloudflare_api_base=args.cloudflare_api_base,
         skip_purge=args.skip_purge,
@@ -797,6 +802,7 @@ def add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--local-origin")
     parser.add_argument("--public-origin")
     parser.add_argument("--cloudflare-zone-id")
+    parser.add_argument("--cloudflare-zone-id-file")
     parser.add_argument("--cloudflare-token-file")
     parser.add_argument("--cloudflare-api-base", default="https://api.cloudflare.com/client/v4")
     parser.add_argument("--skip-purge", action="store_true")
