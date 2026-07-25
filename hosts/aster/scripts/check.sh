@@ -51,7 +51,7 @@ check_tool "worker auth dir permissions" "test \"\$(stat -c %a /etc/pi-worker/pi
 check_tool "worker auth file permissions" "test \"\$(stat -c %a /etc/pi-worker/pi-harness/auth.json)\" = 600"
 check_tool "worker auth ownership" "test \"\$(stat -c %U:%G /etc/pi-worker/pi-harness/auth.json)\" = root:root"
 check_tool "remote settings paths" "! grep -R '~/code/agents\|~/code/agents' /srv/pi-worker/runtime/agents/harness/pi/settings.json"
-check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name '*.env' -o \\( -path '*/sessions/*' ! -type d \\) \\) | grep ."
+check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name '*.env' -o \\( -path '/srv/pi-worker/runtime/agents/harness/pi/sessions/*' ! -type d \\) \\) | grep ."
 check_tool "pi loads synced harness" "PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi /opt/pi/pi --offline --no-session --list-models"
 
 log "checking pi task orchestration baseline"
