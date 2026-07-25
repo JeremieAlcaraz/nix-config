@@ -5,14 +5,19 @@ CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 PACKAGES=(
   ca-certificates
+  chromium
   curl
   git
+  neovim
   nodejs
   npm
+  python3
   ripgrep
   rsync
   tar
+  tmux
   unzip
+  xvfb
 )
 
 log() { printf '[aster-bootstrap-prereqs] %s\n' "$*"; }
@@ -40,6 +45,11 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc '
   curl --version | head -1
   tar --version | head -1
   unzip -v | head -1
+  chromium --version
+  command -v Xvfb
+  nvim --version | head -1
+  tmux -V
+  python3 --version
 '"
 
 log "OK"
