@@ -35,6 +35,12 @@
       "evidence": [
         "docs/inventory/ANEMONE-CERTIFICATION-2026-07-25.md"
       ]
+    },
+    "aster": {
+      "result": "PASS-NO-RESTORE",
+      "evidence": [
+        "docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"
+      ]
     }
   },
   "host_adapters": {

@@ -23,13 +23,13 @@ Current results (2026-07-25):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 34 |
-| PASS-NO-RESTORE | 4 |
+| PENDING | 33 |
+| PASS-NO-RESTORE | 5 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). The first disposable LXC application host, **Anemone**, is also certified `PASS-NO-RESTORE` with a genuine Tailscale join and deletion proof (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)). The deterministic next pilot is **Aster**.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two disposable LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)), the latter after fixing a real declared-baseline gap (Chromium/Xvfb/Neovim/tmux/Python were never captured in `bootstrap-prereqs.sh`). The deterministic next pilot is **Azalea**.
 
 ## Commands
 
@@ -252,6 +252,10 @@ Seven approved live attempts were required before Aster passed, each failing saf
 
 Each failed attempt's cleanup (disposable CT, linked volume, joined Tailscale device, local synthetic-auth/build artifacts) was independently verified absent before the ledger was archived `CLEAN` and the next correction was attempted.
 
+## Aster result
+
+Aster completed its live row on 2026-07-25 under exact confirmation `certify:aster:037f45b723fe1ca4` (commit `34c75012`). All phases passed, including the full canonical `hosts/aster/scripts/check.sh` health contract running end-to-end on the disposable clone. The ledger was independently archived `CLEAN`; full evidence, including all seven earlier safe failures and their fixes, is in [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md).
+
 ## Next step
 
-With the full baseline gap now fixed and committed, retry Aster's live linked-clone reconstruction against the corrected `bootstrap-prereqs.sh`. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
+With Aster certified, the deterministic recommendation moves to **Azalea**, the next disposable LXC application host. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.

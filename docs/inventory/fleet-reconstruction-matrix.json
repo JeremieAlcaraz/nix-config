@@ -9,11 +9,11 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "aster",
+  "recommended_first_pilot": "azalea",
   "result_counts": {
     "N/A": 3,
-    "PASS-NO-RESTORE": 4,
-    "PENDING": 34
+    "PASS-NO-RESTORE": 5,
+    "PENDING": 33
   },
   "rows": [
     {
@@ -134,14 +134,16 @@
       },
       "blocker": null,
       "environment": "sandbox",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"
+      ],
       "host": "aster",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 112,
-      "result": "PENDING",
+      "result": "PASS-NO-RESTORE",
       "secrets": {
         "manifest": "secrets/aster.yaml.example",
         "provider": "runtime-env",
