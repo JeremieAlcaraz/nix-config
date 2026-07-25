@@ -2,6 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+grep -q -- '--skip-check --skip-test --skip-install --skip-bun-install' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
 RUNNER="$ROOT/scripts/inventory/run-host-certification.sh"
 PLANNER="$ROOT/scripts/inventory/plan-fleet-certification.py"
 TMP="$(mktemp -d)"
