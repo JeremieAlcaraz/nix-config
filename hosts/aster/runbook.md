@@ -63,12 +63,13 @@ hosts/aster/scripts/install-pi-release.sh
 
 The script:
 
-1. runs `npm run release:local -- --skip-check --skip-test --skip-install --skip-bun-install` in `~/code/pi-mono`; the source commit is validated separately and deployment does not rerun terminal-sensitive Pi/TUI tests;
-2. copies the generated package tarballs through `crocus` into CT `112`;
-3. ensures Node `22.19.0` Linux x64 exists under `/opt/node-v22.19.0-linux-x64`;
-4. creates a fresh isolated npm install under `/opt/pi.new`;
-5. validates the CLI;
-6. atomically moves the previous `/opt/pi` to `/opt/pi.previous` and promotes the new install to `/opt/pi`.
+1. creates a detached temporary Git worktree at the selected `ASTER_PI_SOURCE_COMMIT` (default: current Pi `HEAD`), compiles the four packages from the generated catalogs already committed at that revision, and packs them with lifecycle scripts disabled;
+2. never runs the live model-catalog generators or mutates the primary `~/code/pi-mono` checkout;
+3. copies the generated package tarballs through `crocus` into CT `112`;
+4. ensures Node `22.19.0` Linux x64 exists under `/opt/node-v22.19.0-linux-x64`;
+5. creates a fresh isolated npm install under `/opt/pi.new`;
+6. validates the CLI;
+7. atomically moves the previous `/opt/pi` to `/opt/pi.previous` and promotes the new install to `/opt/pi`.
 
 Why npm tarballs instead of the Bun binary: `marigold` and `aster` are different platforms, while the isolated npm install can run on `aster` with the Linux Node runtime.
 

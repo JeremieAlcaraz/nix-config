@@ -2,7 +2,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-grep -q -- '--skip-check --skip-test --skip-install --skip-bun-install' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
+grep -q 'worktree add --detach' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
+grep -q 'npm pack --ignore-scripts' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
+! grep -q 'npm run release:local' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
 RUNNER="$ROOT/scripts/inventory/run-host-certification.sh"
 PLANNER="$ROOT/scripts/inventory/plan-fleet-certification.py"
 TMP="$(mktemp -d)"
@@ -156,6 +158,7 @@ case "$name" in
     ;;
   install)
     [[ "${ASTER_CTID:?}" == 9112 && -d "${PI_MONO_DIR:?}/.git" ]]
+    [[ "${ASTER_PI_SOURCE_COMMIT:?}" == "$(git -C "$PI_MONO_DIR" rev-parse HEAD)" ]]
     touch "$markers/install"
     ;;
   sync)

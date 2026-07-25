@@ -4,7 +4,10 @@ set -euo pipefail
 CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 PI_MONO_DIR="${PI_MONO_DIR:-${HOME}/c/pi-mono}"
+PI_SOURCE_COMMIT="${ASTER_PI_SOURCE_COMMIT:-$(git -C "$PI_MONO_DIR" rev-parse HEAD)}"
 RELEASE_DIR="${PI_RELEASE_DIR:-/tmp/pi-local-release-aster}"
+BUILD_DIR="${RELEASE_DIR}/source"
+TARBALL_DIR="${RELEASE_DIR}/tarballs"
 INSTALL_DIR="${ASTER_PI_INSTALL_DIR:-/opt/pi}"
 REMOTE_RELEASE_DIR="${ASTER_PI_REMOTE_RELEASE_DIR:-/tmp/pi-release-aster}"
 CROCUS_STAGING_DIR="${ASTER_PI_CROCUS_STAGING_DIR:-/tmp/pi-release-aster-host}"
@@ -58,19 +61,42 @@ out.write_text(json.dumps({"private": True, "dependencies": dependencies, "overr
 PY
 }
 
-log "building local pi release tarballs from ${PI_MONO_DIR}"
-require_path "${PI_MONO_DIR}/package.json"
-(
-  cd "${PI_MONO_DIR}"
-  npm run release:local -- --out "${RELEASE_DIR}" --force --skip-check --skip-test --skip-install --skip-bun-install
-)
+PACKAGE_JSON=""
+WORKTREE_ADDED=0
+cleanup() {
+  [[ -z "$PACKAGE_JSON" ]] || rm -f "$PACKAGE_JSON"
+  if [[ "$WORKTREE_ADDED" -eq 1 ]]; then
+    git -C "$PI_MONO_DIR" worktree remove --force "$BUILD_DIR" >/dev/null 2>&1 || true
+  fi
+}
+trap cleanup EXIT
 
-TARBALL_DIR="${RELEASE_DIR}/tarballs"
-require_path "${TARBALL_DIR}"
+log "building deterministic Pi tarballs from commit ${PI_SOURCE_COMMIT}"
+require_path "${PI_MONO_DIR}/package.json"
+require_path "${PI_MONO_DIR}/node_modules/.bin/tsgo"
+git -C "$PI_MONO_DIR" cat-file -e "${PI_SOURCE_COMMIT}^{commit}"
+rm -rf "$RELEASE_DIR"
+mkdir -p "$RELEASE_DIR" "$TARBALL_DIR"
+git -C "$PI_MONO_DIR" worktree add --detach "$BUILD_DIR" "$PI_SOURCE_COMMIT" >/dev/null
+WORKTREE_ADDED=1
+ln -s "$PI_MONO_DIR/node_modules" "$BUILD_DIR/node_modules"
+
+for package_dir in ai tui agent coding-agent; do
+  log "building packages/${package_dir} from committed generated sources"
+  (
+    cd "$BUILD_DIR/packages/$package_dir"
+    npm run clean >/dev/null
+    if [[ "$package_dir" == ai ]]; then
+      ../../node_modules/.bin/tsgo -p tsconfig.build.json
+    else
+      npm run build
+    fi
+    npm pack --ignore-scripts --pack-destination "$TARBALL_DIR" >/dev/null
+  )
+done
 
 PACKAGE_JSON="$(mktemp)"
-trap 'rm -f "${PACKAGE_JSON}"' EXIT
-create_install_package_json "${PACKAGE_JSON}"
+create_install_package_json "$PACKAGE_JSON"
 
 log "checking Proxmox CT ${CTID} is running"
 ssh "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
