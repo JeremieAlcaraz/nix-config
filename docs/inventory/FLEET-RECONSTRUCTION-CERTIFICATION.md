@@ -145,7 +145,7 @@ Fixture tests prove the same success/collision/failure-cleanup contract as Edelw
 4. full-clone to `seedling-cert` on Crocus `local-zfs`;
 5. **unlike Edelweiss/Verbena, Seedling's baked-in `net0` has no `link_down` guard**, so the adapter explicitly appends `link_down=1` immediately after cloning and before ever starting the clone — this is required because the template embeds a reusable Tailscale auto-join key, and the guard is the only thing preventing that key from reaching the tailnet during this test;
 6. start the clone and confirm it is reachable through `pct exec` (LXC has no QEMU Guest Agent to ping);
-7. verify neutral hostname `seedling-cert`, a present `/etc/machine-id`, an empty/absent `tailscaled.state` and the network interface administratively down — not that `tailscaled.service` itself is inactive, since Seedling's template always starts it at boot and `link_down=1` alone already prevents any join attempt from succeeding;
+7. verify neutral hostname `seedling-cert`, a present `/etc/machine-id`, the network interface administratively down, and `tailscale status --json` reporting `BackendState: NeedsLogin` with `Self.Online: false` and no assigned `TailscaleIPs` — not that `tailscaled.service` is inactive or that `tailscaled.state` is empty, since Seedling's template always starts that service at boot and `tailscaled.state` always contains at least a locally generated `_machinekey` from first start regardless of any join attempt;
 8. gracefully stop, verify source configuration is unchanged, and compare Tailnet baselines;
 9. destroy the clone and all disposable volumes;
 10. let the generic cleanup gate independently prove that CTID 9106 and its volumes are absent.
@@ -156,7 +156,21 @@ Fixture tests prove the same success/collision/failure-cleanup contract as Edelw
 
 The first approved live row (`certify:seedling:808b51e8951313ce`, commit `85c2cea4`) failed at the guest-identity check, not before it: `preflight` and `clone` passed, the clone booted, but the check required `tailscaled.service` to be inactive. Seedling's template always starts that service at boot regardless of connectivity, so the row failed safely without ever proving an actual leak. The adapter's own cleanup trap still ran and fully removed CTID 9106 and its volume; live read-only verification after the failure confirmed no CT, no `subvol-9106-*` volume and no new Tailscale identity remained. The ledger correctly stayed `CLEANUP-BLOCKED` pending review because the row itself did not succeed, even though nothing unsafe was left behind.
 
-The check was corrected to assert what is actually safety-relevant: an empty/absent `tailscaled.state` (no join was ever persisted) and the interface administratively down (`link_down=1` verified from inside the guest, not just in the Proxmox config), rather than the service's running state. The Tailscale API before/after diff remains the authoritative proof that no device was registered. Fixture coverage now includes the real boot behavior (`tailscaled.service` active but disconnected) as an expected-pass case, and keeps a genuine leak (non-empty `tailscaled.state`) as the expected-fail case.
+The check was first corrected to assert an empty/absent `tailscaled.state` and the interface administratively down, rather than the service's running state.
+
+### Second live attempt and correction — 2026-07-25
+
+The corrected adapter was re-approved (`certify:seedling:85ee848c81ce3dc5`, commit `cf2542de`) and failed again, this time before writing any guest-check evidence. A manual, isolated disposable clone (CTID 9198, outside the reserved adapter CTID range, destroyed immediately after) reproduced the real boot and inspected each condition directly:
+
+- `hostname`, `/etc/machine-id` and `ip link show eth0` (`state DOWN`) all matched expectations;
+- `tailscaled.service` was `active`, as already known;
+- `/var/lib/tailscale/tailscaled.state` was **never empty** — it always contains at least `{"_machinekey": "..."}`, a locally generated key written the moment `tailscaled` first starts, independent of any join attempt; the `test ! -s` assertion was therefore guaranteed to fail on every real boot;
+- `tailscaled.log2.txt` showed `login-interactive` was attempted and then failed repeatedly with `network is unreachable`, confirming `link_down=1` correctly blocked every join attempt;
+- `tailscale status --json` reported `BackendState: "NeedsLogin"`, `Self.Online: false`, `TailscaleIPs: null` and a zeroed `PublicKey` — the reliable, authoritative signal that no identity was ever obtained.
+
+The adapter now asserts the interface-down and `tailscale status --json` conditions instead of inspecting `tailscaled.state`. The Tailscale API before/after diff remains the final authoritative proof that no device was registered on the tailnet. Fixture coverage exercises the real boot response (`NeedsLogin`/offline/no IPs) as the expected pass, and a connected/online response with an assigned IP as the expected fail.
+
+Both failed attempts cleaned up completely on their own; each ledger was independently verified against live Proxmox and Tailscale state before being marked `CLEAN` and archived.
 
 ## Template family results
 

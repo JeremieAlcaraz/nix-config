@@ -185,15 +185,19 @@ done
 # Seedling's template intentionally starts tailscaled.service on every boot so a real
 # clone with a live network auto-joins the tailnet. With link_down=1 the interface has
 # no connectivity, so tailscaled starting or running proves nothing unsafe by itself.
-# The actual safety proof is that authentication cannot complete while disconnected:
-# tailscaled only persists tailscaled.state after a successful join, and the interface
-# itself must remain administratively down, matching the applied link_down=1 guard.
-# Whether a new device was registered is independently and authoritatively verified
-# afterwards through the Tailscale API diff, not through in-guest service state.
-remote "pct exec '$TEMP_CTID' -- /bin/sh -lc 'set -eu; test \"\$(hostname)\" = seedling-cert; test -s /etc/machine-id; test ! -s /var/lib/tailscale/tailscaled.state; ip link show eth0 | grep -q \"state DOWN\" || ip link show eth0 | grep -qi \"LOWERLAYERDOWN\"; printf \"hostname=seedling-cert\\nmachine-id=present\\ntailscale-state=absent\\ninterface-state=down\\n\"'" >"$EVIDENCE_DIR/guest-check.log"
+# tailscaled.state is not a reliable signal either: it always contains at least a
+# locally generated _machinekey from the moment tailscaled first starts, whether or not
+# any join attempt ever reached the network, so a non-empty file does not prove a leak
+# (confirmed by manual disposable-clone inspection on 2026-07-25). The reliable signal
+# is `tailscale status --json`: BackendState stays "NeedsLogin", Self.Online is false and
+# no TailscaleIPs are assigned while the interface has no connectivity. Whether a new
+# device was actually registered is independently and authoritatively verified afterwards
+# through the Tailscale API before/after diff, not through in-guest state.
+remote "pct exec '$TEMP_CTID' -- /bin/sh -lc 'set -eu; test \"\$(hostname)\" = seedling-cert; test -s /etc/machine-id; ip link show eth0 | grep -q \"state DOWN\" || ip link show eth0 | grep -qi \"LOWERLAYERDOWN\"; echo hostname=seedling-cert; echo machine-id=present; echo interface-state=down; echo tailscale-status-json-follows; tailscale status --json'" >"$EVIDENCE_DIR/guest-check.log"
 grep -q 'hostname=seedling-cert' "$EVIDENCE_DIR/guest-check.log"
-grep -q 'tailscale-state=absent' "$EVIDENCE_DIR/guest-check.log"
 grep -q 'interface-state=down' "$EVIDENCE_DIR/guest-check.log"
+sed -n '/^tailscale-status-json-follows$/,$p' "$EVIDENCE_DIR/guest-check.log" | tail -n +2 >"$EVIDENCE_DIR/guest-tailscale-status.json"
+jq -e '.BackendState == "NeedsLogin" and .Self.Online == false and (.TailscaleIPs == null or .TailscaleIPs == [])' "$EVIDENCE_DIR/guest-tailscale-status.json" >/dev/null || { echo "clone tailscaled reports an unexpected connected/authenticated state" >&2; exit 22; }
 atomic_json_update '.phases.boot = "PASS" | .phases.guest_identity = "PASS"'
 
 # Graceful stop precedes the trap's destructive cleanup.

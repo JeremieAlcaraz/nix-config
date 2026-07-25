@@ -89,19 +89,20 @@ elif "pct start" in command:
 elif "pct exec" in command and "-- true" in command:
     if clone_status() != "running": raise SystemExit(2)
 elif "pct exec" in command:
-    # FAKE_GUEST_FAIL=1 simulates a genuine leak: tailscaled persisted state despite
-    # link_down=1, which the real check must still reject.
+    # FAKE_GUEST_FAIL=1 simulates a genuine leak: tailscaled actually authenticated and
+    # obtained a tailnet identity despite link_down=1, which the real check must reject.
     # FAKE_GUEST_FAIL unset simulates the real, expected seedling boot: tailscaled.service
-    # starts and stays running because the template always launches it, but the interface
-    # is administratively down and no state was ever persisted, which the real check must
-    # accept as safe rather than treat as evidence of a live tailnet join.
-    if os.environ.get("FAKE_GUEST_FAIL") == "1":
-        print("guest identity check failed: tailscaled.state is non-empty", file=sys.stderr)
-        raise SystemExit(21)
+    # starts, tailscaled.state always exists with at least a local _machinekey, but the
+    # interface is administratively down and `tailscale status --json` stays NeedsLogin/
+    # offline/no-IPs, which the real check must accept as safe.
     print("hostname=seedling-cert")
     print("machine-id=present")
-    print("tailscale-state=absent")
     print("interface-state=down")
+    print("tailscale-status-json-follows")
+    if os.environ.get("FAKE_GUEST_FAIL") == "1":
+        print(json.dumps({"BackendState": "Running", "Self": {"Online": True}, "TailscaleIPs": ["192.0.2.20"]}))
+    else:
+        print(json.dumps({"BackendState": "NeedsLogin", "Self": {"Online": False}, "TailscaleIPs": None}))
 elif "pct shutdown" in command:
     if clone_exists(): state.write_text("stopped")
 elif "pct stop" in command:
@@ -138,9 +139,10 @@ SSH_BIN="$TMP/bin/ssh" TAILSCALE_BIN="$TMP/bin/tailscale" \
 find "$state_home/infra/fleet-certification/history" -name '*-seedling.json' -print -quit | grep -q .
 grep -q 'certification row completed and cleaned: seedling' "$TMP/success.log"
 # The real seedling template always starts tailscaled.service at boot; the adapter must
-# accept this and rely on the persisted-state/interface-down proof instead of rejecting
-# an active-but-disconnected tailscaled.
+# accept this and rely on the tailscale status --json proof instead of rejecting a
+# present-but-not-yet-authenticated tailscaled.state.
 find "$state_home/infra/fleet-certification/evidence" -name guest-check.log -exec grep -q 'interface-state=down' {} \;
+find "$state_home/infra/fleet-certification/evidence" -name guest-tailscale-status.json -exec jq -e '.BackendState == "NeedsLogin"' {} \;
 
 # A pre-existing CTID collision is never destroyed and blocks the ledger for review.
 state_home="$TMP/collision-state"
