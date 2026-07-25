@@ -221,7 +221,7 @@ Aster is not just a base LXC identity test. Its useful state is a Pi worker asse
 
 1. binds the plan to the exact clean Pi source commit and exact tracked `agents` source commit;
 2. archives the tracked `agents` commit rather than reading the dirty worktree, so unrelated/unreviewed local files can never enter the test guest;
-3. validates stopped Seedling template CT106 and proves CTID 9112, its linked-clone volume and hostname `aster-cert` are absent;
+3. validates stopped Seedling template CT106 and proves CTID 9112, its linked-clone volume and hostname `aster-cert` are absent; the linked clone deliberately omits `--storage`, because Proxmox inherits the template storage and rejects that option for linked clones;
 4. records production Aster CT112's config and status as an immutable baseline;
 5. linked-clones Seedling to CT9112 on Crocus and explicitly starts it;
 6. proves the guest hostname and a genuine online Tailscale join, then records the new device's stable ID;
@@ -232,7 +232,7 @@ Aster is not just a base LXC identity test. Its useful state is a Pi worker asse
 11. shuts down and destroys CT9112, removes local build/archive/auth artifacts and Crocus staging, and deletes only the recorded Tailscale device;
 12. lets the generic cleanup gate independently prove all owned resources absent.
 
-Offline fixtures cover linked-clone success, exact source pinning, exclusion of an untracked secret sentinel, CTID collision refusal, interrupted bootstrap cleanup and an intentionally failed Tailscale deletion that leaves the ledger visibly `CLEANUP-BLOCKED`.
+Offline fixtures cover linked-clone success (including refusal of the invalid `--storage` option), exact source pinning, exclusion of an untracked secret sentinel, CTID collision refusal, interrupted bootstrap cleanup and an intentionally failed Tailscale deletion that leaves the ledger visibly `CLEANUP-BLOCKED`.
 
 ### Production check drift found during preparation
 

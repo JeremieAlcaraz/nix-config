@@ -199,7 +199,7 @@ chmod 0600 "$AUTH_SOURCE_DIR/auth.json"
 git -C "$AGENTS_REPO" archive "$AGENTS_SOURCE_COMMIT" | tar -x -C "$AGENTS_ARCHIVE_DIR"
 atomic_json_update ".baseline = {source_node: \"$SOURCE_NODE\", source_ctid: $SOURCE_CTID, temporary_ctid: $TEMP_CTID, temporary_name: \"$TEMP_NAME\", production_ctid: $PRODUCTION_CTID, pi_source_commit: \"$PI_SOURCE_COMMIT\", agents_source_commit: \"$AGENTS_SOURCE_COMMIT\"} | .phases.preflight = \"PASS\" | .owned_resources.proxmox_objects += [{id: \"lxc/$TEMP_CTID\", name: \"$TEMP_NAME\"}] | .owned_resources.local_artifacts += [{path: \"$WORK_DIR\"}] | .owned_resources.secret_files += [{path: \"$AUTH_SOURCE_DIR/auth.json\"}]"
 
-remote "$SOURCE_NODE" "pct clone '$SOURCE_CTID' '$TEMP_CTID' --hostname '$TEMP_NAME' --full 0 --storage '$STORAGE'" >/dev/null
+remote "$SOURCE_NODE" "pct clone '$SOURCE_CTID' '$TEMP_CTID' --hostname '$TEMP_NAME' --full 0" >/dev/null
 OWNS_TEMP=true
 atomic_json_update '.phases.clone = "PASS"'
 remote "$SOURCE_NODE" "pct start '$TEMP_CTID'" >/dev/null

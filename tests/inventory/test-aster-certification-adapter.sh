@@ -85,7 +85,7 @@ elif re.search(r"pct status ['\"]?9112", command):
     print(f"status: {status()}")
 elif "pct clone" in command:
     if exists(): raise SystemExit(3)
-    if "--full 0" not in command: raise SystemExit(4)
+    if "--full 0" not in command or "--storage" in command: raise SystemExit(4)
     state.write_text("stopped")
     Path(str(state) + ".linked").touch()
 elif "pct start" in command:
