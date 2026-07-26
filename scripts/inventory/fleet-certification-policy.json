@@ -164,6 +164,21 @@
       "production_node": "crocus",
       "production_ctid": 114
     },
+    "carnation": {
+      "script": "scripts/inventory/certification-adapters/carnation.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9119,
+      "temporary_name": "carnation-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 119,
+      "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
+      "matrix_source_commit": "9272d6da5d69d180f30f0986ca482339d3c7ec7d",
+      "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
+      "synthetic_runtime_sha256": "ac9c1a3615b734b4fdcb388fb8f0c7d006914fde57a7388dafce8dd55e771fb7"
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",

@@ -144,6 +144,16 @@ def main() -> None:
             assert camellia_plan["adapter"]["temporary_name"] == "camellia-cert"
             assert camellia_plan["adapter"]["production_ctid"] == 114
             assert camellia_plan["adapter"]["network_policy"] == "real-join"
+            carnation_plan = module.host_plan(matrix, "carnation", POLICY, "deadbeef")
+            assert carnation_plan["confirmation"].startswith("certify:carnation:")
+            assert carnation_plan["adapter"]["source_node"] == "crocus"
+            assert carnation_plan["adapter"]["source_vmid"] == 106
+            assert carnation_plan["adapter"]["temporary_object_id"] == 9119
+            assert carnation_plan["adapter"]["temporary_name"] == "carnation-cert"
+            assert carnation_plan["adapter"]["production_ctid"] == 119
+            assert len(carnation_plan["adapter"]["matrix_source_commit"]) == 40
+            assert len(carnation_plan["adapter"]["setup_runtime_sha256"]) == 64
+            assert len(carnation_plan["adapter"]["synthetic_runtime_sha256"]) == 64
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
