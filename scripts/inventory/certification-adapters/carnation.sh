@@ -193,7 +193,7 @@ rm -f "$preflight_device"
 
 production_before="$(remote "$PRODUCTION_NODE" "pvesh get /nodes/$PRODUCTION_NODE/lxc/$PRODUCTION_CTID/config --output-format=json" | jq 'del(.digest)')"
 production_status_before="$(remote "$PRODUCTION_NODE" "pct status '$PRODUCTION_CTID'" | awk -F': ' '/^status:/{print $2}')"
-production_runtime_before="$(remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- nerdctl inspect -f '{{.Id}} {{.State.Status}}' matrix-meta-instagram")"
+production_runtime_before="$(remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- sh -lc 'nerdctl inspect -f \"{{.Id}} {{.State.Status}}\" matrix-meta-instagram'")"
 printf '%s\n' "$production_before" >"$EVIDENCE_DIR/production-before.json"
 printf '%s\n' "$production_runtime_before" >"$EVIDENCE_DIR/production-runtime-before.txt"
 
@@ -278,7 +278,7 @@ atomic_json_update '.phases.synthetic_runtime = "PASS" | .phases.health = "PASS"
 
 production_after="$(remote "$PRODUCTION_NODE" "pvesh get /nodes/$PRODUCTION_NODE/lxc/$PRODUCTION_CTID/config --output-format=json" | jq 'del(.digest)')"
 production_status_after="$(remote "$PRODUCTION_NODE" "pct status '$PRODUCTION_CTID'" | awk -F': ' '/^status:/{print $2}')"
-production_runtime_after="$(remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- nerdctl inspect -f '{{.Id}} {{.State.Status}}' matrix-meta-instagram")"
+production_runtime_after="$(remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- sh -lc 'nerdctl inspect -f \"{{.Id}} {{.State.Status}}\" matrix-meta-instagram'")"
 printf '%s\n' "$production_after" >"$EVIDENCE_DIR/production-after.json"
 printf '%s\n' "$production_runtime_after" >"$EVIDENCE_DIR/production-runtime-after.txt"
 [[ "$production_before" == "$production_after" && "$production_status_before" == "$production_status_after" && "$production_runtime_before" == "$production_runtime_after" ]] || {
