@@ -10,7 +10,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MARIGOLD_NIX="${REPO_ROOT}/home/marigold.nix"
+MARIGOLD_NIX="${REPO_ROOT}/nix/home/marigold.nix"
 
 python3 - "${MARIGOLD_NIX}" <<'PY'
 import re

@@ -3,14 +3,14 @@
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/magnolia/secrets/magnolia.yaml; })
-    ../../modules/home-manager/tailscale.nix
-    ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
-    ../../modules/home-manager/nix-serve.nix
-    ../../modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
-    ../../modules/home-manager/deployment.nix      # Clé SSH pour déploiement et GitHub
-    ../../modules/monitoring/node-exporter.nix
-    ../../modules/monitoring/promtail.nix
+    (import ../../nix/modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/magnolia/secrets/magnolia.yaml; })
+    ../../nix/modules/home-manager/tailscale.nix
+    ../../nix/modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
+    ../../nix/modules/home-manager/nix-serve.nix
+    ../../nix/modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
+    ../../nix/modules/home-manager/deployment.nix      # Clé SSH pour déploiement et GitHub
+    ../../nix/modules/monitoring/node-exporter.nix
+    ../../nix/modules/monitoring/promtail.nix
   ];
 
   system.stateVersion = "25.05";
