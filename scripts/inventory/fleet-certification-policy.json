@@ -47,6 +47,12 @@
       "evidence": [
         "docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"
       ]
+    },
+    "bellflower": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"
+      ]
     }
   },
   "host_adapters": {

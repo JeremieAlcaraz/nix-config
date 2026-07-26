@@ -9,12 +9,12 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "bellflower",
+  "recommended_first_pilot": "calendula",
   "result_counts": {
     "N/A": 3,
-    "PASS": 1,
+    "PASS": 2,
     "PASS-NO-RESTORE": 5,
-    "PENDING": 32
+    "PENDING": 31
   },
   "rows": [
     {
@@ -193,14 +193,16 @@
       },
       "blocker": null,
       "environment": "production",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"
+      ],
       "host": "bellflower",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 116,
-      "result": "PENDING",
+      "result": "PASS",
       "secrets": {
         "manifest": "secrets/bellflower.yaml.example",
         "provider": "runtime-env",

@@ -23,14 +23,14 @@ Current results (2026-07-26):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 32 |
-| PASS | 1 |
+| PENDING | 31 |
+| PASS | 2 |
 | PASS-NO-RESTORE | 5 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two stateless LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)). Azalea is the first stateful row certified `PASS`, including a real isolated Restic restore (see [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md)). The deterministic next pilot is **Bellflower**.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two stateless LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)). Azalea and Bellflower are certified `PASS` with real isolated Restic restores (see [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md) and [`BELLFLOWER-CERTIFICATION-2026-07-26.md`](BELLFLOWER-CERTIFICATION-2026-07-26.md)). Bellflower additionally proves a multi-container Matrix runtime with synthetic state while never starting restored production sessions. The deterministic next pilot is **Calendula**.
 
 ## Commands
 
@@ -331,6 +331,10 @@ The first approved attempt (`certify:bellflower:796606833118839c`, infra commit 
 
 The second approved attempt (`certify:bellflower:70fdd30a746df76d`, infra commit `e4c70227`) again completed and validated the real restore, then started both synthetic containers. Tuwunel and the bridge disagreed on domain: the caller selected `cert.invalid`, but `GMESSAGES_DOMAIN` was not passed into config generation, so the bridge registration remained `poc.local` and Tuwunel correctly rejected appservice registration. Matrix commit `9272d6da` now propagates the synthetic domain alongside `REMOTE_ROOT`, with its regression check strengthened accordingly. Cleanup was independently empty before this retry was prepared.
 
+### Successful live row — 2026-07-26
+
+Bellflower completed its live row under exact confirmation `certify:bellflower:59cd57c36dc7505a` (infra commit `32ab0322`, Matrix commit `9272d6da`). The real snapshot `ae0136f0` restored and validated 713 files, 19 SQLite tables, one appservice and three login JSON documents. The restored production session was never started; a separate `cert.invalid` stack passed Tuwunel and gmessages liveness plus restart persistence. Production CT116 and both production container IDs remained identical, Seedling CT106 remained stopped and unchanged, and every disposable resource was independently absent. Full evidence is in [`BELLFLOWER-CERTIFICATION-2026-07-26.md`](BELLFLOWER-CERTIFICATION-2026-07-26.md).
+
 ## Next step
 
-Run the complete offline guardrail suite, commit and push the reviewed Bellflower adapter, then generate its exact live confirmation. No live Bellflower mutation is authorized before that commit-bound token exists.
+With Bellflower certified `PASS`, the deterministic recommendation advances to **Calendula**.
