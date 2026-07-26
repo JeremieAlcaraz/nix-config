@@ -132,6 +132,7 @@ elif "rm -f" in command and "/tmp/azalea-cert" in command:
 elif "apt-get update && apt-get install" in command:
     assert "restic" in command
     assert "unzip" in command, "rclone.org installer requires an archive extractor"
+    assert "rsync" in command, "restored backup-source deployment requires rsync"
 elif "curl -fsSL https://rclone.org/install.sh" in command:
     pass
 elif "pct exec '9128' -- sh -lc" in command and "hostname" in command:
@@ -173,7 +174,7 @@ elif re.search(r'rm -rf "(/tmp/azalea-cert-[^"]*-restore)" && mkdir -p "\1"', co
 elif "restic restore latest" in command:
     m = re.search(r'--target "([^"]+)"', command)
     restore_dir = guest_path(m.group(1))
-    serve_root = restore_dir / "opt/daisy-apps/content/serve-root"
+    serve_root = restore_dir / "opt/daisy-apps/content/backup-source/serve-root"
     serve_root.mkdir(parents=True, exist_ok=True)
     (serve_root / "index.md").write_text("# restored content\n")
     print("restore complete")
