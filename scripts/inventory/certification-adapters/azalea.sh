@@ -211,7 +211,8 @@ atomic_json_update ".baseline = {target_node: \"$TARGET_NODE\", temporary_ctid: 
 # regardless of whether it was consumed.
 authkey_file="$WORK_DIR/authkey"
 authkey_id_file="$WORK_DIR/authkey-id"
-python3 "$TS_AUTHKEY_CREATE" --description "$CONFIRMATION" --key-file "$authkey_file" --id-file "$authkey_id_file" >"$EVIDENCE_DIR/authkey-create.log" 2>&1
+AUTHKEY_DESCRIPTION="${CONFIRMATION//:/-}"
+python3 "$TS_AUTHKEY_CREATE" --description "$AUTHKEY_DESCRIPTION" --key-file "$authkey_file" --id-file "$authkey_id_file" >"$EVIDENCE_DIR/authkey-create.log" 2>&1
 AUTHKEY_ID="$(cat "$authkey_id_file")"
 OWNS_AUTHKEY=true
 atomic_json_update ".owned_resources.tailscale_auth_keys += [{id: \"$AUTHKEY_ID\"}] | .phases.authkey = \"PASS\""

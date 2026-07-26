@@ -273,6 +273,11 @@ cat >"$TMP/bin/ts-authkey-create.py" <<PY
 import sys
 from pathlib import Path
 args = sys.argv[1:]
+description = args[args.index("--description") + 1]
+# The real Tailscale API rejects description values containing ':' (HTTP 400
+# "description had invalid characters"); the adapter must sanitize the
+# confirmation token before passing it through.
+assert ":" not in description, f"unsanitized description reached ts-authkey-create.py: {description!r}"
 key_file = Path(args[args.index("--key-file") + 1])
 id_file = Path(args[args.index("--id-file") + 1])
 key_file.write_text("tskey-fixture")
