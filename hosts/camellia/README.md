@@ -15,7 +15,9 @@ Il remplace progressivement l'ancien nom technique `admin-j12zdotcom` pour garde
 ## Source de vérité
 
 - Inventaire host : `hosts/camellia/inventory.yaml`.
-- Host/provisioning/secrets/Caddy/DNS/Tailscale/cert alert : `~/code/infra/hosts/camellia/`.
+- Host/provisioning/secrets : `~/code/infra/hosts/camellia/`.
+- Caddy, synthetic certification config and certificate alerting: `~/code/infra/hosts/camellia/services/j12z-admin/`.
+- Custom Caddy build is pinned to Caddy `v2.11.3`, xcaddy `v0.4.6` and `caddy-dns/cloudflare`.
 - Build et upload des releases statiques admin : `~/code/j12zdotcom/dev` via `just admin-deploy`.
 
 ## Commandes
