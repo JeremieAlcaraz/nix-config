@@ -4,7 +4,9 @@ CT 116 on `crocus`: Matrix Google Messages bridge. Former hostname: `tmp-gmessag
 
 ## Runtime state
 
-Bellflower runs Tuwunel v1.8.0 and `mautrix-gmessages` through nerdctl, with persistent state under `/opt/matrix`. The critical RocksDB, SQLite, appservice, registration, login and TLS paths are declared in `inventory.yaml`.
+Bellflower runs Tuwunel v1.8.0 and `mautrix-gmessages` v26.05 through nerdctl, with persistent state under `/opt/matrix`. The critical RocksDB, SQLite, appservice, registration, login and TLS paths are declared in `inventory.yaml`.
+
+The reviewed runtime source is the `matrix` repository at commit `070802f5f45a53a31d71a10b9e4f6fa423340ed4`. Fleet certification binds that commit plus SHA-256 checks for its container-runtime setup and isolated synthetic-stack scripts. Restored production sessions are validated offline and are never started during certification; runtime liveness is proved with separate synthetic state under `/opt/matrix-cert`.
 
 ## Backup
 

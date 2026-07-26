@@ -97,6 +97,8 @@ fleet-certification-test:
 	python3 ./tests/inventory/test-ts-authkey-create.py
 	python3 ./tests/inventory/test-ts-authkey-revoke.py
 	./tests/inventory/test-azalea-certification-adapter.sh
+	python3 ./tests/inventory/test-bellflower-restore-validator.py
+	./tests/inventory/test-bellflower-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh

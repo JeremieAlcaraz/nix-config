@@ -307,6 +307,24 @@ Unlike every previous row, Azalea's adapter reads two production secrets (the Re
 
 Azalea completed its live row under exact confirmation `certify:azalea:b883150ccdc3ff2e` (commit `f3a67638`). All phases passed, including the pinned KiwiFS build/checksum, real Tailscale join, production snapshot listing, isolated restore of snapshot `5f4f0de5` with 159 files, canonical backup-source deployment, health checks, production immutability and cleanup. CT9128, its volume, the exact Tailscale device, auth key, staged credentials, restored data and local build artifacts were independently verified absent. The ledger was archived `CLEAN`; full evidence is in [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md).
 
+## Bellflower pilot contract
+
+Bellflower is the first row combining a multi-container runtime with sensitive restored sessions. Production runs Tuwunel and `mautrix-gmessages` through nerdctl, but the live Google Messages session must never be started twice during certification. The repository previously called deployment “external”; read-only audit identified the exact versioned source at Matrix commit `070802f5f45a53a31d71a10b9e4f6fa423340ed4`, including checksum-bound container-runtime setup and isolated-stack scripts.
+
+`scripts/inventory/certification-adapters/bellflower.sh` therefore separates restore proof from runtime proof:
+
+1. linked-clone stopped Seedling template CT106 to disposable CT9116 (`bellflower-cert`) on Crocus;
+2. add only the clone's required containerd features (`nesting`, `keyctl`, `fuse`), start it, prove a real Tailscale join and record the device by stable ID;
+3. clone the exact reviewed Matrix source commit and verify SHA-256 for both `setup-container-runtime.sh` and `run-isolated-stack.sh`;
+4. run the versioned runtime apply path against `/opt/matrix-cert`, not production's `/opt/matrix` namespace;
+5. read the existing backup credentials once from production CT116, stage them only inside CT9116, list the real repository and restore the latest tagged snapshot under `/var/tmp/bellflower-cert-<plan>-restore`;
+6. validate every manifest hash, the RocksDB shape, SQLite immutable integrity, appservice/config/registration presence, login JSON validity and exclusion of logs/WAL/SHM through `validate-restored-backup.py`;
+7. never start the restored production session; instead start a completely separate synthetic Tuwunel + gmessages stack under `/opt/matrix-cert`, with synthetic `cert.invalid` identity and no production Google login, and prove both HTTP liveness endpoints plus container restart persistence;
+8. prove production CT116's Proxmox configuration, status and both production container IDs/statuses remain identical, and prove source template CT106 remains stopped and unchanged;
+9. remove synthetic containers, restore data, credential staging and runtime files, gracefully shut down and destroy CT9116, delete only the recorded Tailscale device, and independently prove all categories empty.
+
+Offline tests cover restore-manifest success, checksum tampering, forbidden WAL presence, full adapter success, CTID collision, runtime interruption, restore failure and cleanup failure. Secret values are never printed or used by the synthetic runtime.
+
 ## Next step
 
-With Azalea certified `PASS`, the deterministic recommendation advances to **Bellflower**, the next stateful LXC reconstruction row. It must retain the same serial, isolated-restore and independently verified cleanup guarantees.
+Run the complete offline guardrail suite, commit and push the reviewed Bellflower adapter, then generate its exact live confirmation. No live Bellflower mutation is authorized before that commit-bound token exists.
