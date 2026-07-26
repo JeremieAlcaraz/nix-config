@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HOST_DIR="${ROOT_DIR}/hosts/camellia"
+SERVICE_DIR="${HOST_DIR}/services/j12z-admin"
 SECRETS_FILE="${CAMELLIA_SECRETS_FILE:-${ROOT_DIR}/hosts/camellia/secrets/camellia.yaml}"
 TS_IP="${CAMELLIA_TS_IP:-192.0.2.20}"
 SSH_TARGET="root@${TS_IP}"
@@ -10,6 +11,7 @@ DOMAIN="${CAMELLIA_DOMAIN:-admin.jeremiealcaraz.com}"
 CF_ZONE="${CAMELLIA_CF_ZONE:-jeremiealcaraz.com}"
 CF_RECORD="${CAMELLIA_CF_RECORD:-admin}"
 CADDY_VERSION="${CAMELLIA_CADDY_VERSION:-v2.11.3}"
+XCADDY_VERSION="${CAMELLIA_XCADDY_VERSION:-v0.4.6}"
 
 log() { printf '[camellia-apply] %s\n' "$*"; }
 need() { command -v "$1" >/dev/null 2>&1 || { echo "missing required command: $1" >&2; exit 127; }; }
@@ -38,7 +40,7 @@ if [ ! -e /srv/j12z-admin/current ]; then
   ln -sfn /srv/j12z-admin/releases/bootstrap /srv/j12z-admin/current
 fi
 if [ ! -x /usr/local/bin/caddy-custom ] || ! /usr/local/bin/caddy-custom version | grep -q '${CADDY_VERSION#v}'; then
-  GOBIN=/usr/local/bin go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+  GOBIN=/usr/local/bin go install github.com/caddyserver/xcaddy/cmd/xcaddy@'${XCADDY_VERSION}'
   tmp=\$(mktemp -d)
   (cd "\$tmp" && /usr/local/bin/xcaddy build '${CADDY_VERSION}' --with github.com/caddy-dns/cloudflare >/dev/null)
   install -m 0755 "\$tmp/caddy" /usr/local/bin/caddy-custom
@@ -66,10 +68,10 @@ sops -d --extract '["camellia"]["cert_alert_env"]' "$SECRETS_FILE" \
 
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
-cp "${HOST_DIR}/Caddyfile" "$tmpdir/Caddyfile"
-cp "${HOST_DIR}/cert-alert/admin-cert-expiry-check.sh" "$tmpdir/admin-cert-expiry-check.sh"
-cp "${HOST_DIR}/systemd/admin-cert-expiry-check.service" "$tmpdir/admin-cert-expiry-check.service"
-cp "${HOST_DIR}/systemd/admin-cert-expiry-check.timer" "$tmpdir/admin-cert-expiry-check.timer"
+cp "${SERVICE_DIR}/Caddyfile" "$tmpdir/Caddyfile"
+cp "${SERVICE_DIR}/cert-alert/admin-cert-expiry-check.sh" "$tmpdir/admin-cert-expiry-check.sh"
+cp "${SERVICE_DIR}/systemd/admin-cert-expiry-check.service" "$tmpdir/admin-cert-expiry-check.service"
+cp "${SERVICE_DIR}/systemd/admin-cert-expiry-check.timer" "$tmpdir/admin-cert-expiry-check.timer"
 
 log "deploying Caddyfile and cert alert units"
 tar -C "$tmpdir" -czf - . | tailscale ssh "$SSH_TARGET" '

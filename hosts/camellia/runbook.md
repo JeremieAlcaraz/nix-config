@@ -17,12 +17,14 @@ L'apply :
 
 1. retrouve ou provisionne le CT `114` via `pve-ct-provider`,
 2. vérifie l'accès Tailscale SSH,
-3. installe/vérifie Caddy custom,
+3. installe/vérifie Caddy custom avec Caddy `v2.11.3` et xcaddy `v0.4.6` (jamais `@latest`),
 4. déploie les secrets chiffrés via SOPS vers `/etc/j12z-admin`,
 5. déploie `hosts/camellia/services/j12z-admin/Caddyfile`,
 6. synchronise le DNS Cloudflare `admin.jeremiealcaraz.com -> <IP Tailscale camellia>`,
 7. installe le timer d'alerte certificat,
 8. recharge Caddy.
+
+Les fichiers Caddy et alerting sont sous `services/j12z-admin/`. L'ancien `apply.sh` les cherchait directement sous `hosts/camellia/`; ce chemin invalide est désormais couvert par un test de reconstruction.
 
 ## Renommer le node Tailscale
 

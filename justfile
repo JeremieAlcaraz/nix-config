@@ -101,6 +101,7 @@ fleet-certification-test:
 	./tests/inventory/test-bellflower-certification-adapter.sh
 	python3 ./tests/inventory/test-calendula-restore-validator.py
 	./tests/inventory/test-calendula-certification-adapter.sh
+	./tests/inventory/test-camellia-reconstruction-contract.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
