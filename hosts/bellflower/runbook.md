@@ -29,7 +29,7 @@ The staging operation pauses only `matrix-gmessages` and `matrix-tuwunel` for a 
 
 ## Operations and recovery
 
-Do not infer runtime values from production container inspection or expose container environment values. The reviewed runtime implementation is pinned by fleet policy to Matrix commit `070802f5f45a53a31d71a10b9e4f6fa423340ed4`; its `bridges/gmessages/ct/apply-to-ct.sh` installs the runtime and syncs versioned files while preserving generated data. Recreate the CT from Seedling only under an explicitly approved reconstruction, restore and validate the verified `bellflower-matrix-gmessages` snapshot in isolation, then apply the pinned runtime and verify listeners without exposing credentials.
+Do not infer runtime values from production container inspection or expose container environment values. The reviewed runtime implementation is pinned by fleet policy to Matrix commit `9b6cd34113f170b7ab24484fb1784a29b8a41b94`; its `bridges/gmessages/ct/apply-to-ct.sh` installs the runtime and syncs versioned files while preserving generated data. Recreate the CT from Seedling only under an explicitly approved reconstruction, restore and validate the verified `bellflower-matrix-gmessages` snapshot in isolation, then apply the pinned runtime and verify listeners without exposing credentials.
 
 Fleet certification never starts restored Google Messages sessions. It validates production data offline, then proves runtime liveness with a separate synthetic stack under `/opt/matrix-cert`. A production restore remains a maintenance operation requiring a service outage and rollback copy. Backup setup is separate from application deployment and never recreates containers.
 

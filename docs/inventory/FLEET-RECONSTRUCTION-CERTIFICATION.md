@@ -309,7 +309,7 @@ Azalea completed its live row under exact confirmation `certify:azalea:b883150cc
 
 ## Bellflower pilot contract
 
-Bellflower is the first row combining a multi-container runtime with sensitive restored sessions. Production runs Tuwunel and `mautrix-gmessages` through nerdctl, but the live Google Messages session must never be started twice during certification. The repository previously called deployment “external”; read-only audit identified the exact versioned source at Matrix commit `070802f5f45a53a31d71a10b9e4f6fa423340ed4`, including checksum-bound container-runtime setup and isolated-stack scripts.
+Bellflower is the first row combining a multi-container runtime with sensitive restored sessions. Production runs Tuwunel and `mautrix-gmessages` through nerdctl, but the live Google Messages session must never be started twice during certification. The repository previously called deployment “external”; read-only audit identified the exact versioned source in the Matrix repository, including checksum-bound container-runtime setup and isolated-stack scripts. The currently reviewed source is commit `9b6cd34113f170b7ab24484fb1784a29b8a41b94`.
 
 `scripts/inventory/certification-adapters/bellflower.sh` therefore separates restore proof from runtime proof:
 
@@ -324,6 +324,10 @@ Bellflower is the first row combining a multi-container runtime with sensitive r
 9. remove synthetic containers, restore data, credential staging and runtime files, gracefully shut down and destroy CT9116, delete only the recorded Tailscale device, and independently prove all categories empty.
 
 Offline tests cover restore-manifest success, checksum tampering, forbidden WAL presence, full adapter success, CTID collision, runtime interruption, restore failure and cleanup failure. Secret values are never printed or used by the synthetic runtime.
+
+### First live attempt and correction — 2026-07-26
+
+The first approved attempt (`certify:bellflower:796606833118839c`, infra commit `4adebb6b`) completed the linked clone, genuine Tailscale join, container-runtime installation, real restore of snapshot `ae0136f0` (713 validated files, 19 SQLite tables and three login JSON documents), and removed every disposable resource during cleanup. It failed only when starting the separate synthetic stack: `run-isolated-stack.sh` set `REMOTE_ROOT=/opt/matrix-cert` locally but did not propagate that variable to `configure-generated-config.sh`, which therefore fell back to `/opt/matrix`. The actual defect was fixed in the Matrix source repository rather than hidden in the certification adapter: Matrix commit `9b6cd341` now propagates `REMOTE_ROOT` in both isolated and shared-core flows and includes a regression script check. Infra policy pins that corrected commit and its new script checksum.
 
 ## Next step
 
