@@ -39,7 +39,9 @@ let
     runtimeInputs = with pkgs; [
       coreutils
       findutils
+      gawk
       gnugrep
+      inetutils
       rclone
       restic
       surrealPackage
