@@ -94,6 +94,9 @@ fleet-certification-test:
 	python3 ./tests/inventory/test-ts-device-delete.py
 	./tests/inventory/test-anemone-certification-adapter.sh
 	./tests/inventory/test-aster-certification-adapter.sh
+	python3 ./tests/inventory/test-ts-authkey-create.py
+	python3 ./tests/inventory/test-ts-authkey-revoke.py
+	./tests/inventory/test-azalea-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh

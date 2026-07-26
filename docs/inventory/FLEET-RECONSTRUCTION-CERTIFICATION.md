@@ -256,6 +256,36 @@ Each failed attempt's cleanup (disposable CT, linked volume, joined Tailscale de
 
 Aster completed its live row on 2026-07-25 under exact confirmation `certify:aster:037f45b723fe1ca4` (commit `34c75012`). All phases passed, including the full canonical `hosts/aster/scripts/check.sh` health contract running end-to-end on the disposable clone. The ledger was independently archived `CLEAN`; full evidence, including all seven earlier safe failures and their fixes, is in [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md).
 
+## Azalea pilot contract
+
+Azalea is the first row to certify a real, non-destructive Restic **restore** and the first host created directly from an OS template rather than a pre-authenticated clone template. Its useful state is not identity: it is the actual production Content KiwiFS dataset restored from `rclone:gdrive_capsule:content`, plus a KiwiFS binary built from a pinned Gitea commit and verified by checksum before deployment.
+
+`scripts/inventory/certification-adapters/azalea.sh`:
+
+1. proves disposable CTID 9128 and hostname `azalea-cert` are absent, and that the pinned Debian 12 `os_template` exists on Daisy;
+2. records production Azalea CT128's config and status as an immutable baseline; the adapter only ever reads it;
+3. creates a single-use, ephemeral, preauthorized Tailscale auth key scoped to exactly this row (`scripts/tailscale/ts-authkey-create.py`), because this CT does not come from a pre-authenticated clone template;
+4. creates CT9128 directly from the OS template through `pve-ct-provider`'s `CREATE_MODE=ostemplate` path (the same primitive `provision-host.sh` uses for an absent CT), authenticated by the disposable key;
+5. resolves and records the joined device's stable Tailscale ID;
+6. clones the pinned `j12zcontent` commit, builds the native KiwiFS binary with `just kiwi-build-native`, and verifies its SHA-256 against the reviewed `release.conf` checksum before it is ever pushed to the guest;
+7. installs `restic` in the guest, pushes the verified binary, and stages a **read-only-scoped copy** of the existing production Restic password and rclone config — read once from production, written only inside the disposable guest, and shredded from the local worktree immediately after staging; production's own files are never modified;
+8. proves the guest can read the real production snapshot list before writing anything;
+9. restores the latest snapshot into a disposable-CT-local temporary path and proves at least one file was restored;
+10. deploys the verified binary and the restored `serve-root` into the guest's own `/opt/daisy-apps/content` tree, then proves the binary reports the correct build tag and `index.md` is present — entirely inside the disposable clone;
+11. verifies production CT128's configuration and status remained byte-identical throughout;
+12. gracefully shuts down and destroys CT9128, deletes only the recorded Tailscale device, and revokes the disposable auth key regardless of whether it was consumed.
+
+Two new reusable, offline-tested Tailscale helpers were added for this row:
+
+- `scripts/tailscale/ts-authkey-create.py` — creates a short-lived (default 1h, capped at 24h), single-use (`reusable: false`), ephemeral, preauthorized key tagged `tag:newmachine`, writing key material only to a caller-supplied `0600` file and never to stdout;
+- `scripts/tailscale/ts-authkey-revoke.py` — revokes only by exact stable key ID, treating an already-consumed single-use key's `404` as success rather than an error, so cleanup can never fail merely because the key did its one job.
+
+Fixture coverage (`tests/inventory/test-ts-authkey-create.py`, `tests/inventory/test-ts-authkey-revoke.py`, `tests/inventory/test-azalea-certification-adapter.sh`) proves: out-of-range expiry refusal, secret material never printed, a full success path with a real simulated KiwiFS build/checksum and a real Restic restore landing files on a simulated guest filesystem, CTID collision refusal, safe cleanup after a simulated restore failure, and safe cleanup after a simulated auth-key revocation failure that still leaves the ledger visibly `CLEANUP-BLOCKED`.
+
+### Production access surface for this row
+
+Unlike every previous row, Azalea's adapter reads two production secrets (the Restic password and rclone OAuth config) directly from the running production CT during the row. This is a deliberate, minimal-scope choice: these are the exact same files the production backup timer already reads locally, no different credential path is introduced, and every write of that material happens only inside the disposable CT or a `0600` temp file that is shredded before the row completes. Production's files are read, never opened for write, by this adapter.
+
 ## Next step
 
-With Aster certified, the deterministic recommendation moves to **Azalea**, the next disposable LXC application host. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
+With the Azalea adapter reviewed and fully tested offline (including a real KiwiFS build/checksum and a real simulated Restic restore), request the exact confirmation for its live row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.

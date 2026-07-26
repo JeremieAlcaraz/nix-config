@@ -61,6 +61,9 @@ run python3 ./tests/inventory/test-ts-device-find.py
 run python3 ./tests/inventory/test-ts-device-delete.py
 run ./tests/inventory/test-anemone-certification-adapter.sh
 run ./tests/inventory/test-aster-certification-adapter.sh
+run python3 ./tests/inventory/test-ts-authkey-create.py
+run python3 ./tests/inventory/test-ts-authkey-revoke.py
+run ./tests/inventory/test-azalea-certification-adapter.sh
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh

@@ -97,6 +97,16 @@ def main() -> None:
             assert aster_plan["adapter"]["network_policy"] == "real-join"
             assert len(aster_plan["adapter"]["pi_source_commit"]) == 40
             assert len(aster_plan["adapter"]["agents_source_commit"]) == 40
+            azalea_plan = module.host_plan(matrix, "azalea", POLICY, "deadbeef")
+            assert azalea_plan["confirmation"].startswith("certify:azalea:")
+            assert azalea_plan["adapter"]["target_node"] == "daisy"
+            assert azalea_plan["adapter"]["temporary_object_id"] == 9128
+            assert azalea_plan["adapter"]["temporary_name"] == "azalea-cert"
+            assert azalea_plan["adapter"]["production_ctid"] == 128
+            assert azalea_plan["adapter"]["network_policy"] == "real-join"
+            assert azalea_plan["adapter"]["os_template"] == "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
+            assert len(azalea_plan["adapter"]["content_source_ref"]) == 40
+            assert len(azalea_plan["adapter"]["content_binary_sha256"]) == 64
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))

@@ -83,6 +83,22 @@
       "production_node": "daisy",
       "production_ctid": 132
     },
+    "azalea": {
+      "script": "scripts/inventory/certification-adapters/azalea.sh",
+      "target_node": "daisy",
+      "temporary_object_id": 9128,
+      "temporary_name": "azalea-cert",
+      "storage": "local-zfs",
+      "os_template": "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst",
+      "disk_gb": 16,
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 128,
+      "content_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/j12zcontent.git",
+      "content_source_ref": "ce7530ac3c7654550e00f8024b196bc0ade18908",
+      "content_source_tag": "j12zcontent-ce7530a",
+      "content_binary_sha256": "b936f8acc33e15bf3d57a1ae29599e2a7279ddbfa6202e30ae4351ca784decc2"
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",
