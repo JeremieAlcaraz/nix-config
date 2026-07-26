@@ -357,6 +357,12 @@ Offline tests cover restore validation, manifest mismatch, missing data, success
 
 Calendula completed its live row under exact confirmation `certify:calendula:69d047c1da93e423` (commit `fff45df9`). Snapshot `af281c76` restored and validated the production SQLite database without starting it. A separately built checksum-pinned reminderd binary created a synthetic 2099 reminder, restarted, and proved SQLite persistence without sending any notification. Production CT110 and Seedling CT106 remained unchanged; CT9110, its volume, Tailscale device, restore data, credentials and build artifacts were independently absent. Full evidence is in [`CALENDULA-CERTIFICATION-2026-07-26.md`](CALENDULA-CERTIFICATION-2026-07-26.md).
 
+## Camellia pilot contract
+
+Camellia is stateless but couples static content, Caddy routing, Cloudflare DNS challenge secrets and an upstream API. Before adapter work, its declared `apply.sh` was not executable from Git: it referenced Caddy and alerting files at the host root although they live under `services/j12z-admin/`, and installed `xcaddy@latest`. Commit `e7c6d305` repaired the workload paths, pinned xcaddy `v0.4.6` with Caddy `v2.11.3`, and added a localhost-only certification Caddyfile.
+
+`scripts/inventory/certification-adapters/camellia.sh` full-clones Seedling to CT9114, proves a real Tailscale join, structurally validates the SOPS manifest without decrypting production values, installs stock Caddy and a synthetic localhost API, serves bootstrap static content under `/srv/j12z-admin-cert`, and verifies `/`=200, `/api/health`=200, `/api/me/wallet`=401, security headers and immutable asset delivery. It never touches Cloudflare DNS, requests a certificate or reads production secrets. Production CT114/Caddy and source CT106 must remain identical before cleanup destroys CT9114 and its stable-ID Tailscale device.
+
 ## Next step
 
-With Calendula certified `PASS`, the deterministic recommendation advances to **Camellia**.
+Run the complete offline guardrails, commit and push the Camellia adapter, then generate its exact live confirmation.

@@ -147,6 +147,17 @@
       "go_toolchain": "go1.26.3",
       "reminderd_binary_sha256": "8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24"
     },
+    "camellia": {
+      "script": "scripts/inventory/certification-adapters/camellia.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9114,
+      "temporary_name": "camellia-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 114
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",

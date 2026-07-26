@@ -134,6 +134,14 @@ def main() -> None:
             assert calendula_plan["adapter"]["go_toolchain"] == "go1.26.3"
             assert len(calendula_plan["adapter"]["reminderd_source_commit"]) == 40
             assert len(calendula_plan["adapter"]["reminderd_binary_sha256"]) == 64
+            camellia_plan = module.host_plan(matrix, "camellia", POLICY, "deadbeef")
+            assert camellia_plan["confirmation"].startswith("certify:camellia:")
+            assert camellia_plan["adapter"]["source_node"] == "crocus"
+            assert camellia_plan["adapter"]["source_vmid"] == 106
+            assert camellia_plan["adapter"]["temporary_object_id"] == 9114
+            assert camellia_plan["adapter"]["temporary_name"] == "camellia-cert"
+            assert camellia_plan["adapter"]["production_ctid"] == 114
+            assert camellia_plan["adapter"]["network_policy"] == "real-join"
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
