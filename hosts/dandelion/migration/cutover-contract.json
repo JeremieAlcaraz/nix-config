@@ -134,5 +134,25 @@
     "delete_rollback_vm_or_disks",
     "close_rollback_window",
     "remove_historical_backup_without_retention_review"
-  ]
+  ],
+  "retirement": {
+    "issue": 640,
+    "approved_at": "2026-07-26T14:20:00+02:00",
+    "approval": "explicit-user-approval-via-interview",
+    "gates_reverified": [
+      "three_automatic_restic_runs_successful",
+      "restic_check_successful",
+      "isolated_filesystem_restore_successful",
+      "isolated_postgresql_restore_successful",
+      "staging_ssh_git_validated"
+    ],
+    "action": "vm_105_and_disks_deleted_from_muscari",
+    "orphaned_replication_disks_removed_from_crocus": [
+      "local-zfs:vm-105-disk-0",
+      "local-zfs:vm-105-disk-1"
+    ],
+    "replication_job_removed": "105-0",
+    "completed_at": "2026-07-26T14:20:00+02:00",
+    "result": "vmid_105_no_longer_exists_on_muscari_or_crocus"
+  }
 }

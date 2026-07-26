@@ -1,6 +1,6 @@
 # Runbook — Dandelion
 
-Dandelion is the canonical NixOS LXC 134 on Daisy and runs native Gitea/PostgreSQL from `services/gitea/`. Persistent state lives under `/var/lib/gitea` and `/var/lib/postgresql`; the backup module and custom assets are colocated with the workload. The former VM 105 remains intact, renamed `dandelion-rollback-vm`, protected by the rollback window and powered off on Muscari.
+Dandelion is the canonical NixOS LXC 134 on Daisy and runs native Gitea/PostgreSQL from `services/gitea/`. Persistent state lives under `/var/lib/gitea` and `/var/lib/postgresql`; the backup module and custom assets are colocated with the workload. The former VM 105 (`dandelion-rollback-vm`) was retired and deleted from Muscari on 2026-07-26 after the rollback gates were re-verified and the user explicitly approved retirement (issue #640). Its replicated disks on Crocus (`vm-105-disk-0`, `vm-105-disk-1`) and the `105-0` replication job were removed at the same time. Recovery now relies exclusively on the Restic backups declared in `services/gitea/gitea-restic-backup.nix`.
 
 ## Read-only checks
 
@@ -70,11 +70,9 @@ The cutover completed on 2026-07-23 from final snapshot `136b4b0ba2d41fe46e40f51
 
 Key operator rules:
 
-- VM 105 stays powered off as `dandelion-rollback-vm`;
-- never bring VM and LXC online with the canonical Tailscale identity simultaneously;
-- `svc:gitea`, the node DNS and Gitea 1.26 now terminate on LXC 134;
-- after writes reopened on the LXC, rollback requires a new coherent snapshot back to the VM;
-- do not delete VM 105 or its disks before #625 closes the rollback window.
+- VM 105 (`dandelion-rollback-vm`) was retired and deleted from Muscari on 2026-07-26 (issue #640) after the rollback window closed under #625 and the retirement gates were re-verified and explicitly approved;
+- `svc:gitea`, the node DNS and Gitea 1.26 terminate on LXC 134 exclusively;
+- rollback to a VM is no longer possible; recovery must go through a fresh Restic restore (see `docs/backups/RESTORE-STRATEGY.md`) into a newly provisioned host.
 
 Validate the repository-only contract with:
 

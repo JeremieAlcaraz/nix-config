@@ -243,7 +243,7 @@ Ne jamais redémarrer directement l'ancienne VM : cela perdrait les nouvelles é
 
 ## Fenêtre de rollback et retrait
 
-La VM 105 reste arrêtée et intacte pendant la fenêtre définie dans #625. Aucun disque, VMID, clé, snapshot ou page Notion n'est supprimé pendant #624. Le retrait nécessite une approbation explicite après plusieurs backups automatiques et un restore smoke depuis la nouvelle production.
+La VM 105 est restée arrêtée et intacte pendant la fenêtre définie dans #625, close le 2026-07-23 sans suppression destructive (VM conservée comme archive). Le retrait effectif a eu lieu le 2026-07-26 sous #640, après re-vérification des gates (trois runs Restic automatiques réussis, `restic check` sans erreur, restore smoke filesystem + PostgreSQL réussi, clone SSH Git validé) et approbation explicite de l'utilisateur. La VM 105 et ses disques (`vm-105-disk-0`, `vm-105-disk-1`) ont été supprimés sur Muscari, ainsi que le job de réplication `105-0` et les disques répliqués orphelins sur Crocus. Il n'existe plus de VM de rollback ; toute reconstruction repose désormais uniquement sur les sauvegardes Restic.
 
 ## Estimation de la coupure
 

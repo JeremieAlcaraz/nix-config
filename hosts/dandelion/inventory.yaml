@@ -5,7 +5,7 @@
     "name": "dandelion",
     "lifecycle": "active",
     "environment": "production",
-    "description": "Canonical native Gitea and PostgreSQL NixOS LXC; rollback VM 105 remains stopped on Muscari",
+    "description": "Canonical native Gitea and PostgreSQL NixOS LXC; former rollback VM 105 was retired and deleted on 2026-07-26 (issue #640)",
     "owner": "jeremiealcaraz",
     "tags": [
       "daisy",
