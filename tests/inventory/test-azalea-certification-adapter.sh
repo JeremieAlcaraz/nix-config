@@ -116,6 +116,12 @@ elif "cd " in command and "./scripts/ct-up.sh" in command:
         raise SystemExit(3)
     state.write_text("running")
     device.touch()
+    # Real pct create writes progress to stdout before ct-up.sh emits its final
+    # JSON status object. The adapter must extract the JSON rather than assume
+    # stdout contains nothing else.
+    print("Creating filesystem with parameters: -b 4096")
+    if os.environ.get("FAKE_PROVIDER_FAIL_AFTER_CREATE") == "1":
+        raise SystemExit(23)
     print(json.dumps({"ctid": 9128, "name": "azalea-cert", "node": "daisy", "tailscale_ip": "192.0.2.20"}))
 elif "umask 077" in command and "/tmp/azalea-cert" in command:
     pass
@@ -357,6 +363,19 @@ if run_case restore-fail env FAKE_RESTORE_FAIL=1 >"$TMP/restore-fail.log" 2>&1; 
 [[ ! -e "$DEVICE_STATE" ]]
 [[ ! -e "$AUTHKEY_STATE" ]]
 [[ "$(jq -r .status "$TMP/restore-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
+
+# A provider failure after CT creation and Tailscale join is adopted from the
+# preflight-proven identities before exit, so cleanup still removes the CT,
+# device and auth key even though no valid provider JSON was returned.
+rm -f "$DEVICE_STATE" "$AUTHKEY_STATE"
+if run_case provider-fail env FAKE_PROVIDER_FAIL_AFTER_CREATE=1 >"$TMP/provider-fail.log" 2>&1; then
+  echo "expected provider failure" >&2
+  exit 1
+fi
+[[ ! -e "$TMP/provider-fail-vm" ]]
+[[ ! -e "$DEVICE_STATE" ]]
+[[ ! -e "$AUTHKEY_STATE" ]]
+[[ "$(jq -r .status "$TMP/provider-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 # Auth-key revoke failure remains visible and blocks the matrix.
 rm -f "$DEVICE_STATE" "$AUTHKEY_STATE"

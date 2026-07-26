@@ -63,6 +63,29 @@ remote() {
   "$SSH_BIN" -o BatchMode=yes "root@$1" "$2"
 }
 
+extract_provider_json() {
+  python3 -c '
+import json
+import sys
+
+payload = sys.stdin.read()
+decoder = json.JSONDecoder()
+candidates = []
+for index, character in enumerate(payload):
+    if character != "{":
+        continue
+    try:
+        value, _ = decoder.raw_decode(payload[index:])
+    except json.JSONDecodeError:
+        continue
+    if isinstance(value, dict) and all(key in value for key in ("ctid", "name", "node", "tailscale_ip")):
+        candidates.append(value)
+if not candidates:
+    raise SystemExit("provider output did not contain a valid status JSON object")
+json.dump(candidates[-1], sys.stdout, separators=(",", ":"))
+'
+}
+
 atomic_json_update() {
   local expression="$1" temporary
   temporary="$(mktemp "$STATE_DIR/.ledger.XXXXXX")"
@@ -227,22 +250,43 @@ shred -u "$authkey_file" 2>/dev/null || rm -f "$authkey_file"
 # root-side primitive directly instead of its workstation-oriented `just
 # ai-up` wrapper, which would SSH back into the same node and requires `just`
 # to be installed in the non-interactive root PATH.
-provider_json="$(remote "$TARGET_NODE" "cd '$PROVIDER_DIR' && CREATE_MODE=ostemplate CTID='$TEMP_CTID' CT_NAME='$TEMP_NAME' OSTEMPLATE='$OS_TEMPLATE' ROOTFS='$STORAGE:$DISK_GB' MEMORY_MB=1024 CORES=1 SWAP_MB=512 NET0='name=eth0,bridge=vmbr0,ip=dhcp' UNPRIVILEGED=1 FEATURES=nesting=1 TAGS='app;azalea-cert;daisy;content' ONBOOT=0 PROTECTION=0 BOOTSTRAP_TAILSCALE=1 TAILSCALE_AUTHKEY_FILE='$remote_authkey' WAIT_TS_TIMEOUT=180 DESTROY_ON_FAIL=0 PRINT_SSH_TEST=0 OUTPUT_JSON=1 ./scripts/ct-up.sh")"
+set +e
+provider_output="$(remote "$TARGET_NODE" "cd '$PROVIDER_DIR' && CREATE_MODE=ostemplate CTID='$TEMP_CTID' CT_NAME='$TEMP_NAME' OSTEMPLATE='$OS_TEMPLATE' ROOTFS='$STORAGE:$DISK_GB' MEMORY_MB=1024 CORES=1 SWAP_MB=512 NET0='name=eth0,bridge=vmbr0,ip=dhcp' UNPRIVILEGED=1 FEATURES=nesting=1 TAGS='app;azalea-cert;daisy;content' ONBOOT=0 PROTECTION=0 BOOTSTRAP_TAILSCALE=1 TAILSCALE_AUTHKEY_FILE='$remote_authkey' WAIT_TS_TIMEOUT=180 DESTROY_ON_FAIL=0 PRINT_SSH_TEST=0 OUTPUT_JSON=1 ./scripts/ct-up.sh")"
+provider_rc=$?
+set -e
 remote "$TARGET_NODE" "rm -f '$remote_authkey'"
-OWNS_TEMP=true
-echo "$provider_json" >"$EVIDENCE_DIR/provider-create.json"
+printf '%s\n' "$provider_output" >"$EVIDENCE_DIR/provider-create.log"
+
+# The provider can create a CT and join Tailscale before a later command or
+# response-parse failure. Preflight proved both identities absent, so adopt
+# anything now bearing these exact identities immediately for cleanup.
+if ct_exists; then
+  OWNS_TEMP=true
+  atomic_json_update ".owned_resources.proxmox_objects |= (if any(.[]; .id == \"lxc/$TEMP_CTID\") then . else . + [{id: \"lxc/$TEMP_CTID\", name: \"$TEMP_NAME\"}] end)"
+fi
+for _ in $(seq 1 12); do
+  device_json="$(python3 "$TS_DEVICE_FIND" --hostname "$TEMP_NAME" --allow-zero)"
+  [[ -n "$device_json" ]] && break
+  sleep 2
+done
+if [[ -n "${device_json:-}" ]]; then
+  DEVICE_ID="$(jq -r '.id' <<<"$device_json")"
+  [[ -n "$DEVICE_ID" && "$DEVICE_ID" != null ]] || { echo "could not resolve stable Tailscale device id" >&2; exit 1; }
+  OWNS_DEVICE=true
+  atomic_json_update ".owned_resources.tailscale_devices |= (if any(.[]; .id == \"$DEVICE_ID\") then . else . + [{id: \"$DEVICE_ID\", name: \"$TEMP_NAME\"}] end)"
+fi
+((provider_rc == 0)) || { echo "provider creation command failed with exit $provider_rc" >&2; exit "$provider_rc"; }
+
+provider_json="$(extract_provider_json <<<"$provider_output")" || { echo "unexpected provider creation response" >&2; exit 1; }
 jq -e --argjson id "$TEMP_CTID" --arg host "$TEMP_NAME" --arg node "$TARGET_NODE" \
   '.ctid == $id and .name == $host and .node == $node and (.tailscale_ip | type == "string" and length > 0)' \
   <<<"$provider_json" >/dev/null || { echo "unexpected provider creation response" >&2; exit 1; }
 TAILSCALE_IP="$(jq -r '.tailscale_ip' <<<"$provider_json")"
-atomic_json_update ".owned_resources.proxmox_objects += [{id: \"lxc/$TEMP_CTID\", name: \"$TEMP_NAME\"}] | .phases.create = \"PASS\""
+[[ "$OWNS_TEMP" == true ]] || { echo "provider reported success but CTID $TEMP_CTID is absent" >&2; exit 1; }
+[[ "$OWNS_DEVICE" == true ]] || { echo "provider reported success but Tailscale device $TEMP_NAME is absent" >&2; exit 1; }
+atomic_json_update '.phases.create = "PASS" | .phases.tailscale_join = "PASS"'
 
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'test \"\$(hostname)\" = \"$TEMP_NAME\"'" >/dev/null
-device_json="$(python3 "$TS_DEVICE_FIND" --hostname "$TEMP_NAME")"
-DEVICE_ID="$(jq -r '.id' <<<"$device_json")"
-[[ -n "$DEVICE_ID" && "$DEVICE_ID" != null ]] || { echo "could not resolve stable Tailscale device id" >&2; exit 1; }
-OWNS_DEVICE=true
-atomic_json_update ".owned_resources.tailscale_devices += [{id: \"$DEVICE_ID\", name: \"$TEMP_NAME\"}] | .phases.tailscale_join = \"PASS\""
 
 # Build the exact pinned KiwiFS binary from the declared source and verify its
 # checksum before it is ever placed on the disposable clone.
