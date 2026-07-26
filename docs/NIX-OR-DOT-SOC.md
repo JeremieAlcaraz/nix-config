@@ -40,9 +40,9 @@ Source de vérité pour:
 
 Exemples:
 
-- `home/marigold.nix`
+- `nix/home/marigold.nix`
 - `hosts/marigold/configuration.nix`
-- `modules/home-manager/*`
+- `nix/modules/home-manager/*`
 - `flake.nix`
 
 ## Règles pratiques

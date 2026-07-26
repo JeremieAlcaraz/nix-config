@@ -17,7 +17,7 @@ just check-hm-scope
 
 ## Home Manager conserve
 
-Dans `home/marigold.nix`, `xdg.configFile` reste limité à l'allowlist contrôlée par `scripts/check-hm-scope.sh`:
+Dans `nix/home/marigold.nix`, `xdg.configFile` reste limité à l'allowlist contrôlée par `scripts/check-hm-scope.sh`:
 
 - `nix-test.txt`
 - `raycast/scripts`

@@ -74,7 +74,7 @@ Dans `/etc/nixos/hosts/magnolia/configuration.nix`, ajoutez :
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nix-serve.nix  # ← Ajouter cette ligne
+    ../../nix/modules/home-manager/nix-serve.nix  # ← Ajouter cette ligne
     # ... autres imports
   ];
 }

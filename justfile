@@ -61,6 +61,9 @@ inventory-notion-test:
 obsolete-paths-check:
 	python3 ./scripts/inventory/check-obsolete-paths.py
 
+repository-architecture-check:
+	python3 ./tests/repository/test-architecture.py
+
 inventory-guardrails:
 	./scripts/inventory/run-guardrails.sh
 

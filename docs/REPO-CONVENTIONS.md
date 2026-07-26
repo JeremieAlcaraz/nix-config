@@ -1,6 +1,8 @@
 # Conventions internes du repo infra
 
-Ce dépôt s’appelle encore `infra`, mais il est la source de vérité de l’infra au sens large: NixOS, nix-darwin, hôtes Debian/Linux, Proxmox, services, runbooks et opérations.
+Ce dépôt est la source de vérité de l’infra au sens large : NixOS, nix-darwin, hôtes Debian/Linux, Proxmox, services, runbooks et opérations. Son architecture est **host-first, inventory-first et multi-runtime** ; Nix est un backend de configuration, pas l’inventaire global.
+
+Les responsabilités des points d’entrée sont détaillées dans [REPOSITORY-ARCHITECTURE.md](REPOSITORY-ARCHITECTURE.md). `justfile` porte l’interface opérationnelle générale, `hosts/*/inventory.yaml` porte l’inventaire et `flake.nix` reste une façade Nix minimale.
 
 ## Principe de rangement
 
@@ -49,6 +51,9 @@ Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune op
 | Besoin | Emplacement | Exemple |
 | --- | --- | --- |
 | Configuration NixOS d’une VM | `hosts/<host>/configuration.nix` | `hosts/mimosa/configuration.nix` |
+| Module NixOS/Home Manager partagé | `nix/modules/` | `nix/modules/monitoring/node-exporter.nix` |
+| Configuration Home Manager partagée | `nix/home/` | `nix/home/marigold.nix` |
+| Assemblage des outputs Nix | `nix/outputs.nix` | appelé par le `flake.nix` racine |
 | Hôte non-NixOS géré par runbook | `hosts/<host>/README.md`, `runbook.md` | `hosts/poppy/` |
 | Template Debian Proxmox d’un hôte | `hosts/<host>/packer/` | `hosts/acacia/packer/` |
 | Script spécifique à un hôte | `hosts/<host>/scripts/` | `hosts/poppy/scripts/` |

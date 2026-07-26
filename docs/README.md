@@ -1,11 +1,13 @@
 # 📚 Documentation infra
 
-Bienvenue dans la documentation complète de ce repository NixOS.
+Bienvenue dans la documentation du dépôt d’infrastructure host-first et multi-runtime. NixOS et nix-darwin disposent de leur propre sous-système, tandis que l’inventaire canonique couvre aussi Proxmox, Debian/Linux, LXC et les machines externes.
 
 ## 🚀 Par où commencer ?
 
-- **Premier déploiement** → [GETTING-STARTED.md](./GETTING-STARTED.md)
-- **Déploiement complet** → [DEPLOYMENT.md](./DEPLOYMENT.md)
+- **Architecture du dépôt** → [REPOSITORY-ARCHITECTURE.md](./REPOSITORY-ARCHITECTURE.md)
+- **Inventaire des hosts** → [inventory/HOST-INVENTORY-V1.md](./inventory/HOST-INVENTORY-V1.md)
+- **Premier déploiement NixOS** → [GETTING-STARTED.md](./GETTING-STARTED.md)
+- **Déploiement NixOS complet** → [DEPLOYMENT.md](./DEPLOYMENT.md)
 - **Gestion des secrets** → [SECRETS.md](./SECRETS.md)
 
 ## 📖 Guides disponibles
@@ -105,17 +107,18 @@ Gestion sécurisée des secrets (mots de passe, tokens, clés API) :
 
 ## 🏗️ Structure du repository
 
-```
+```text
 infra/
-├── flake.nix              # Point d'entrée Nix Flakes
-├── hosts/                 # Configurations par host
-│   ├── magnolia/          # Builder et cache Nix
-│   ├── mimosa/            # Serveur web
-│   └── myosotis/          # Observabilité
-├── modules/               # Modules NixOS réutilisables
-├── secrets/               # Secrets chiffrés avec sops
-├── scripts/               # Scripts d'installation et maintenance
-└── docs/                  # Documentation (vous êtes ici)
+├── hosts/                 # inventaires, configurations et workloads par machine
+├── nix/                   # outputs, modules partagés et Home Manager
+├── ops/                   # helpers transverses par domaine
+├── policies/              # politiques déclaratives
+├── schemas/               # schémas versionnés
+├── scripts/               # orchestration et validations
+├── tests/                 # garde-fous offline
+├── justfile               # façade opérationnelle générale
+├── flake.nix              # façade des outputs Nix uniquement
+└── docs/                  # documentation (vous êtes ici)
 ```
 
 ## 🎯 Workflows courants

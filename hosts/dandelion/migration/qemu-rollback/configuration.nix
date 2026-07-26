@@ -1,6 +1,12 @@
-{ config, pkgs, lib, projectConfig, nixpkgs-unstable, ... }:
+{ config, pkgs, lib, nixpkgs-unstable, ... }:
 
 let
+  # This rollback profile owns its application settings locally. Fleet identity
+  # and placement remain canonical in hosts/dandelion/inventory.yaml.
+  giteaHost = "host.tailnet.example";
+  giteaPort = 3000;
+  giteaUrl = "https://${giteaHost}";
+
   # Gitea depuis nixpkgs-unstable pour avoir la dernière version
   unstablePkgs = import nixpkgs-unstable {
     system = "x86_64-linux";
@@ -15,15 +21,15 @@ in
 
 {
   imports = [
-    ./hardware-configuration.nix
-    ./services/gitea/gitea-backup.nix  # Ancien pipeline conservé pendant le canary Restic
-    ./services/gitea/gitea-restic-backup.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/dandelion/secrets/dandelion.yaml; })
-    ../../modules/home-manager/tailscale.nix
-    ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
-    ../../modules/monitoring/node-exporter.nix
-    ../../modules/monitoring/promtail.nix
-    ../../modules/monitoring/postgres-exporter.nix
+    ../../hardware-configuration.nix
+    ../../services/gitea/gitea-backup.nix  # Ancien pipeline conservé pendant le canary Restic
+    ../../services/gitea/gitea-restic-backup.nix
+    (import ../../../../nix/modules/home-manager/sops.nix { defaultSopsFile = ../../secrets/dandelion.yaml; })
+    ../../../../nix/modules/home-manager/tailscale.nix
+    ../../../../nix/modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
+    ../../../../nix/modules/monitoring/node-exporter.nix
+    ../../../../nix/modules/monitoring/promtail.nix
+    ../../../../nix/modules/monitoring/postgres-exporter.nix
   ];
 
   system.stateVersion = "25.05";
@@ -92,14 +98,14 @@ in
     # Configuration du serveur
     settings = {
       server = {
-        DOMAIN = projectConfig.gitForge.gitea.host;
+        DOMAIN = giteaHost;
         HTTP_ADDR = "0.0.0.0";  # Écoute sur toutes les interfaces (accessible via Tailscale)
-        HTTP_PORT = projectConfig.gitForge.gitea.port;
-        ROOT_URL = "${projectConfig.gitForge.gitea.url}/";
+        HTTP_PORT = giteaPort;
+        ROOT_URL = "${giteaUrl}/";
 
         # Configuration SSH
         START_SSH_SERVER = true;
-        SSH_DOMAIN = projectConfig.gitForge.gitea.host;
+        SSH_DOMAIN = giteaHost;
         SSH_PORT = 22;  # Port SSH exposé dans les URLs (le vrai SSH système)
         SSH_LISTEN_PORT = 2222;  # Port d'écoute interne de Gitea
       };
@@ -165,7 +171,7 @@ in
       set -euo pipefail
 
       for i in {1..30}; do
-        if ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:${toString projectConfig.gitForge.gitea.port}/ >/dev/null 2>&1; then
+        if ${pkgs.curl}/bin/curl -fsS http://127.0.0.1:${toString giteaPort}/ >/dev/null 2>&1; then
           break
         fi
         echo "[tailscale-serve-gitea] waiting for Gitea backend... ($i/30)"
@@ -174,7 +180,7 @@ in
 
       ${config.services.tailscale.package}/bin/tailscale serve drain svc:gitea >/dev/null 2>&1 || true
       ${config.services.tailscale.package}/bin/tailscale serve advertise svc:gitea >/dev/null 2>&1 || true
-      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:${toString projectConfig.gitForge.gitea.port}
+      ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --https=443 http://127.0.0.1:${toString giteaPort}
       ${config.services.tailscale.package}/bin/tailscale serve --yes --bg --service=svc:gitea --tcp=22 tcp://127.0.0.1:2222
     '';
     preStop = ''

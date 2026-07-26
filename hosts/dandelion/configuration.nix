@@ -14,7 +14,7 @@ in
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
     ./services/gitea/gitea-restic-backup.nix
-    ../../modules/monitoring/node-exporter.nix
+    ../../nix/modules/monitoring/node-exporter.nix
   ];
 
   system.stateVersion = "24.11";

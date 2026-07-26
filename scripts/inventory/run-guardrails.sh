@@ -16,6 +16,7 @@ for command in python3 yq jq rg uvx; do
   }
 done
 
+run python3 ./tests/repository/test-architecture.py
 run ./scripts/inventory/check-schema-v1.sh
 run python3 ./tests/inventory/test-validator.py
 run python3 ./scripts/inventory/validate-host-inventory.py --strict

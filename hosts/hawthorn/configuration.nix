@@ -4,11 +4,11 @@
   imports = [
     ./hardware-configuration.nix
     ./services/public-gateway/gateway.nix  # Configuration Caddy + Cloudflare Tunnel
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/hawthorn/secrets/hawthorn.yaml; })
-    ../../modules/home-manager/tailscale.nix
-    ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
-    ../../modules/monitoring/node-exporter.nix
-    ../../modules/monitoring/promtail.nix
+    (import ../../nix/modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/hawthorn/secrets/hawthorn.yaml; })
+    ../../nix/modules/home-manager/tailscale.nix
+    ../../nix/modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
+    ../../nix/modules/monitoring/node-exporter.nix
+    ../../nix/modules/monitoring/promtail.nix
   ];
 
   # Système

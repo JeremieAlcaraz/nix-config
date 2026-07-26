@@ -19,7 +19,7 @@ A Darwin switch changes the local workstation and must be intentionally invoked 
 
 ## Google Drive mount
 
-Le montage `~/gdrive` est déclaré par `home/marigold-rclone-gdrive.nix` et servi par le LaunchAgent `com.jeremie.rclone-gdrive`.
+Le montage `~/gdrive` est déclaré par `nix/home/marigold-rclone-gdrive.nix` et servi par le LaunchAgent `com.jeremie.rclone-gdrive`.
 
 Vérification sans mutation :
 

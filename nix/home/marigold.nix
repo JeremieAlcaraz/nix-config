@@ -830,7 +830,7 @@ in
 
   # === SOPS (secrets) ===
   sops = {
-    defaultSopsFile = ../hosts/marigold/secrets/marigold.yaml;
+    defaultSopsFile = ../../hosts/marigold/secrets/marigold.yaml;
     age.keyFile = "${config.home.homeDirectory}/.config/sops/age/key.txt";
     secrets = {
       ssh_id_ed25519 = {
@@ -1072,5 +1072,5 @@ in
   home.file."Library/Logs/Emacs/.keep".text = "";
 
   # yazi: source de verite dans dotfiles/Brewfile (voir .local/bin/yazi wrapper)
-  # La configuration est dans home/yazi.nix
+  # La configuration est dans nix/home/yazi.nix
 }

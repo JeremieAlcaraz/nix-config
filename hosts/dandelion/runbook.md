@@ -17,7 +17,7 @@ Follow the repository deployment rule: build the Dandelion closure on Magnolia s
 
 ## Monitoring
 
-Dandelion imports `modules/monitoring/node-exporter.nix`. Node Exporter listens on
+Dandelion imports `nix/modules/monitoring/node-exporter.nix`. Node Exporter listens on
 `:9100` through `tailscale0` and exposes the `gitea-restic-*` systemd services and
 timers consumed by Myosotis.
 

@@ -60,7 +60,7 @@ Installation cible retenue : ZFS single-disk.
 - Service : `prometheus-node-exporter`
 - Endpoint local : `http://127.0.0.1:9100/metrics`
 - Target depuis le tailnet : `http://daisy:9100/metrics`
-- Déclaration scrape : `config.nix` → `tailscale.monitoredHosts`
+- Déclaration scrape : `hosts/myosotis/monitoring-targets.nix`
 
 ## Golden path apps
 
@@ -93,8 +93,8 @@ Les commandes de mutation sont en dry-run par défaut. Les inventaires des guest
 
 ## Source de vérité
 
-- Inventaire global : `config.nix`
-- Inventaire v1 de l'hyperviseur uniquement : `hosts/daisy/inventory.yaml`
+- Inventaire canonique de Daisy : `hosts/daisy/inventory.yaml`
+- Vue globale générée : `hosts/README.md` et `hosts/fleet.json`
 - Index guest/workload dérivé : `scripts/inventory/derive-daisy-guest-index.py`
 - Artefact backup dérivé et testé : `hosts/daisy/generated/backup-inventory.tsv`
 - Inventaires des CT promus : `hosts/<flower>/inventory.yaml` avec workloads sous `hosts/<flower>/services/`

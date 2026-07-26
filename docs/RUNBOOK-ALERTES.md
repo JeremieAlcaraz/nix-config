@@ -91,8 +91,9 @@ ssh <host> 'sudo bash -c "cd /etc/nixos && git fetch origin && git reset --hard 
 # Deployer tous les hosts NixOS
 cd /etc/nixos && ./scripts/deploy-all.sh
 
-# Deployer Node Exporter sur les Proxmox
-nix run .#deploy-proxmox
+# Déployer Node Exporter selon le runbook du node concerné
+just daisy-bootstrap-monitoring
+# Crocus possède aussi ses scripts host-specific sous hosts/crocus/scripts/.
 ```
 
 ---
@@ -518,21 +519,15 @@ ssh myosotis 'curl -fsS http://<host>:9100/metrics | head'
 ssh <host> 'sudo systemctl restart prometheus-node-exporter'
 ```
 
-Pour les nodes Proxmox Debian (`muscari`, `crocus`, `iris`), le flux reproductible
-est le script declare dans le repo :
+Pour les nodes Proxmox Debian, le déploiement appartient au host concerné et non au flake Nix global. Utiliser le script ou le runbook sous `hosts/<node>/`; lorsque le host ne possède pas encore de script dédié, appliquer une réparation ciblée et la déclarer ensuite sous ce host.
+
+Exemple reproductible pour Daisy :
 
 ```bash
-# Depuis magnolia, source of truth infra
-ssh magnolia 'cd /etc/nixos && nix run .#deploy-proxmox'
+just daisy-bootstrap-monitoring
 ```
 
-Ce script installe/actualise le binaire `node_exporter`, pose l'unite systemd
-`node-exporter.service`, active le service au boot et le demarre. Il cible
-uniquement les hosts Debian dont le role est `Proxmox node`, pour eviter de
-toucher `poppy`.
-
-Si une reparation ciblee est necessaire sur un node Proxmox, les commandes
-equivalentes appliquees pour `iris` sont :
+Pour Crocus, les unités et scripts de métriques vivent sous `hosts/crocus/`. Une réparation ciblée équivalente pour `iris` est :
 
 ```bash
 ssh root@iris 'apt-get update && apt-get install -y prometheus-node-exporter'
@@ -856,16 +851,15 @@ ssh myosotis 'sudo test -r /run/secrets/gmail/from && sudo test -r /run/secrets/
 
 1. **NixOS** : ajouter les imports dans `hosts/<host>/configuration.nix` :
    ```nix
-   ../../modules/monitoring/node-exporter.nix
-   ../../modules/monitoring/promtail.nix
+   ../../nix/modules/monitoring/node-exporter.nix
+   ../../nix/modules/monitoring/promtail.nix
    ```
-2. Ajouter le hostname dans `config.nix` > `tailscale.monitoredHosts`
-3. Deployer le host + myosotis
-4. `ssh myosotis 'sudo systemctl restart victoriametrics'`
+2. Vérifier que le host possède un `hosts/<host>/inventory.yaml` v1.
+3. Ajouter le hostname dans `hosts/myosotis/monitoring-targets.nix`.
+4. Déployer le host puis Myosotis depuis Magnolia.
+5. `ssh myosotis 'sudo systemctl restart victoriametrics'`
 
-5. **Proxmox** : ajouter dans `config.nix` > `infrastructure` avec `os = "debian"`
-6. `nix run .#deploy-proxmox`
-7. Ajouter dans `monitoredHosts` + redeployer myosotis
+Pour un node Proxmox Debian, installer Node Exporter via son script/runbook host-specific avant l’inscription dans `monitoring-targets.nix`. Ne pas recréer de table globale des nodes dans Nix.
 
 ### Ajouter une nouvelle regle d'alerte
 

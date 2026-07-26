@@ -1,4 +1,4 @@
-{ config, pkgs, lib, projectConfig, nixpkgs-unstable, ... }:
+{ config, pkgs, lib, nixpkgs-unstable, ... }:
 
 let
   unstablePkgs = import nixpkgs-unstable {
@@ -29,15 +29,17 @@ let
     cp ${./services/monitoring/dashboards/poppy-storage.json} $out/poppy-storage.json
   '';
 
-  # Génère les scrape targets depuis config.nix (hostnames MagicDNS)
+  # Scrape policy owned by Myosotis. Host identity and placement remain canonical
+  # in hosts/*/inventory.yaml; this list only controls monitoring enrollment.
+  monitoredHosts = import ./monitoring-targets.nix;
   remoteScrapeTargets = lib.concatMapStrings (host:
     "      - targets: [\"${host}:9100\"]\n        labels:\n          host: \"${host}\"\n"
-  ) projectConfig.tailscale.monitoredHosts;
+  ) monitoredHosts;
 
   # Limite l'alerte d'indisponibilité aux hosts encore déclarés comme monitorés.
   # Sans ce filtre, une ancienne série `up=0` peut continuer à ressortir pendant le
   # lookback VictoriaMetrics après le retrait d'une target.
-  monitoredHostsRegex = lib.concatStringsSep "|" ([ "myosotis" ] ++ projectConfig.tailscale.monitoredHosts);
+  monitoredHostsRegex = lib.concatStringsSep "|" ([ "myosotis" ] ++ monitoredHosts);
 
   backupWeeklyReport = pkgs.writeShellApplication {
     name = "backup-weekly-report";
@@ -48,11 +50,11 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/myosotis/secrets/myosotis.yaml; })
-    ../../modules/home-manager/tailscale.nix
-    ../../modules/home-manager/tailscale-dns.nix
-    ../../modules/monitoring/node-exporter.nix
-    ../../modules/monitoring/promtail.nix
+    (import ../../nix/modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/myosotis/secrets/myosotis.yaml; })
+    ../../nix/modules/home-manager/tailscale.nix
+    ../../nix/modules/home-manager/tailscale-dns.nix
+    ../../nix/modules/monitoring/node-exporter.nix
+    ../../nix/modules/monitoring/promtail.nix
   ];
 
   system.stateVersion = "25.05";
@@ -98,7 +100,7 @@ in
 
   # Fichier de config scrape (format Prometheus)
   # Définit les cibles que VictoriaMetrics va interroger toutes les 15s
-  # Scrape config générée dynamiquement depuis config.nix (monitoredHosts)
+  # Scrape config generated from the Myosotis-owned monitoring policy.
   # myosotis scrape localhost, les autres via hostname MagicDNS
   environment.etc."victoriametrics/scrape.yml".text = ''
     scrape_configs:

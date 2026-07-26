@@ -101,8 +101,8 @@ Les fichiers importants dans le flake:
 mimosa = nixpkgs.lib.nixosSystem {
   inherit system;
   modules = [
-    ./modules/base.nix
-    ./modules/ssh.nix
+    ./nix/modules/home-manager/base.nix
+    ./nix/modules/home-manager/ssh.nix
     ./hosts/mimosa/configuration.nix
     ./hosts/mimosa/services/j12zdotcom/webserver.nix  # Config webserver
     j12zdotcom.nixosModules.j12z-webserver  # Module du site

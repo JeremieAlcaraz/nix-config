@@ -169,11 +169,11 @@ Sources déclaratives :
 - `hosts/myosotis/configuration.nix`
 - `hosts/myosotis/services/monitoring/dashboards/poppy-storage.json`
 - `docs/RUNBOOK-ALERTES.md`
-- `config.nix`
+- `hosts/myosotis/monitoring-targets.nix`
 
 Configuration actuelle :
 
-- VictoriaMetrics scrape les hosts listés dans `config.nix > tailscale.monitoredHosts`, dont `poppy`.
+- VictoriaMetrics scrape les hosts explicitement inscrits dans la politique `hosts/myosotis/monitoring-targets.nix` ; l’identité de ces machines reste canonique dans leurs `inventory.yaml`.
 - Grafana provisionne les contact points : `email`, `telegram` et `slack`.
 - Policy actuelle : `critical` vers email + Telegram (+ Slack fallback), warning/info vers Slack.
 - Alertes ressources : disque, RAM, CPU, host unreachable, reboot.

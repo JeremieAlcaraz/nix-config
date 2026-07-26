@@ -49,7 +49,7 @@ just check-hm-scope
 
 Il vérifie:
 
-- l'allowlist `xdg.configFile` dans `home/marigold.nix`;
+- l'allowlist `xdg.configFile` dans `nix/home/marigold.nix`;
 - l'absence de `home.file` pour les fichiers zsh racine possédés par Dotbot.
 
 ## Conséquences
@@ -72,5 +72,5 @@ Compromis:
 - `docs/NIX-OR-DOT-SOC.md`
 - `docs/hm-scope-inventory.md`
 - `scripts/check-hm-scope.sh`
-- `home/marigold.nix`
+- `nix/home/marigold.nix`
 - `~/code/dotfiles/install.conf.yaml`

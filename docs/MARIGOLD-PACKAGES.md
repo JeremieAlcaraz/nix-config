@@ -33,7 +33,7 @@ just brew-install-packages
 
 Utilise cette voie seulement si tu veux explicitement garder le package côté Nix.
 
-Ajoute-le dans `home/marigold.nix` → `home.packages`.
+Ajoute-le dans `nix/home/marigold.nix` → `home.packages`.
 
 ```nix
 home.packages = with pkgs; [
@@ -67,7 +67,7 @@ cask "raycast"
 ---
 
 ### 4) **App avec config (dotfiles)**
-Si l’outil a une config dédiée, place-la dans `modules/dotfiles/<app>/` puis référence-la via `xdg.configFile` dans `home/marigold.nix`.
+Si l’outil a une config dédiée, place-la dans `modules/dotfiles/<app>/` puis référence-la via `xdg.configFile` dans `nix/home/marigold.nix`.
 
 Exemple :
 ```nix
@@ -124,7 +124,7 @@ command -v <binaire>
 ## 🧠 Résumé “structure propre”
 
 - **Packages Homebrew CLI/TUI/GUI** → `dotfiles/Brewfile`
-- **Packages Nix** → `home/marigold.nix` → `home.packages`
+- **Packages Nix** → `nix/home/marigold.nix` → `home.packages`
 - **Config** → `modules/dotfiles/<app>/` + `xdg.configFile`
 - **Dépendance spécifique à une app** → dans le bloc de cette app (ex: `programs.yazi.*`)
 

@@ -54,7 +54,7 @@ infra/
 │   │   ├── configuration.nix
 │   │   └── hardware-configuration.nix
 │   ├── mimosa/            # Serveur web
-├── modules/               # Modules NixOS réutilisables
+├── nix/modules/           # Modules NixOS/Home Manager réutilisables
 ├── secrets/               # Secrets chiffrés avec sops
 │   ├── magnolia.yaml.example
 │   ├── mimosa.yaml.example

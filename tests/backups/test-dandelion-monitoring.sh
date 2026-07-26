@@ -28,7 +28,7 @@ assert_not_contains() {
   fi
 }
 
-assert_contains "$DANDELION_CONFIG" '../../modules/monitoring/node-exporter.nix'
+assert_contains "$DANDELION_CONFIG" '../../nix/modules/monitoring/node-exporter.nix'
 assert_contains "$DANDELION_CONFIG" '"http://magnolia:5000"'
 assert_contains "$DANDELION_CONFIG" '"magnolia.cache:7MVdzDOzQsVItEh+ewmU4Ga8TOke40asmXY1p9nQhC0="'
 

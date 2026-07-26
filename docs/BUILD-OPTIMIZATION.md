@@ -6,7 +6,7 @@ Les installations NixOS peuvent prendre 15+ minutes si les packages sont recompi
 
 ## ✅ Solution 1 : Caches binaires (FAIT)
 
-Les caches binaires officiels sont maintenant configurés dans `modules/base.nix` pour **tous les hôtes** :
+Les caches binaires officiels sont maintenant configurés dans `nix/modules/home-manager/base.nix` pour **tous les hôtes** :
 
 ```nix
 nix.settings = {

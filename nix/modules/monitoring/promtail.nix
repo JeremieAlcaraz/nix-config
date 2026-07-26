@@ -1,10 +1,11 @@
 # Module réutilisable : Promtail
 # Collecte les logs systemd et les envoie à Loki sur myosotis.
 # À importer sur chaque host qu'on veut monitorer.
-{ config, lib, pkgs, projectConfig, ... }:
+{ config, lib, pkgs, ... }:
 
 let
-  lokiUrl = "http://${projectConfig.tailscale.hosts.myosotis}:3100";
+  # Stable MagicDNS identity; no fleet-wide IP table is maintained in Nix.
+  lokiUrl = "http://myosotis:3100";
   hostname = config.networking.hostName;
 in
 {

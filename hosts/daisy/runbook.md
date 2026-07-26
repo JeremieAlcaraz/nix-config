@@ -27,7 +27,7 @@ Validation attendue :
 
 ## Monitoring reproductible
 
-`daisy` doit exposer `node_exporter` pour être scrapé par `myosotis` via la liste `tailscale.monitoredHosts` de `config.nix`.
+`daisy` doit exposer `node_exporter` et être inscrit dans la politique de scrape propriétaire de Myosotis : `hosts/myosotis/monitoring-targets.nix`.
 
 Depuis le repo `infra` :
 

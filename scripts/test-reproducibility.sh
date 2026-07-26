@@ -38,7 +38,7 @@ echo ""
 # 4. Vérifier l'utilisation du cache
 echo "🗄️  Statistiques du cache binaire:"
 if grep -q "magnolia:5000" /etc/nixos/hosts/"$HOSTNAME"/configuration.nix 2>/dev/null || \
-   grep -q "magnolia:5000" /etc/nixos/modules/base.nix 2>/dev/null; then
+   grep -q "magnolia:5000" /etc/nixos/nix/modules/home-manager/base.nix 2>/dev/null; then
     echo "  ✅ Cache Magnolia configuré"
     if curl -s --connect-timeout 2 http://magnolia:5000/nix-cache-info > /dev/null; then
         echo "  ✅ Cache Magnolia accessible"

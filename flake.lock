@@ -155,11 +155,11 @@
         "rev": "c9be187d6689db47f1d67ca6ae2101fa12393d91",
         "revCount": 2362,
         "type": "git",
-        "url": "http://dandelion:3000/jeremiealcaraz/j12zdotcom"
+        "url": "https://host.tailnet.example/jeremiealcaraz/j12zdotcom.git"
       },
       "original": {
         "type": "git",
-        "url": "http://dandelion:3000/jeremiealcaraz/j12zdotcom"
+        "url": "https://host.tailnet.example/jeremiealcaraz/j12zdotcom.git"
       }
     },
     "nix-yazi-plugins": {

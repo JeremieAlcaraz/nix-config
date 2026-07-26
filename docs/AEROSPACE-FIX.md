@@ -31,7 +31,7 @@ sudo sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" \
 
 ### 1. LaunchAgent Déclaratif (via home-manager)
 
-Un LaunchAgent a été configuré dans `home/aerospace.nix` qui :
+Un LaunchAgent a été configuré dans `nix/home/aerospace.nix` qui :
 - Démarre automatiquement AeroSpace au login
 - **Redémarre l'app automatiquement** si elle quitte ou crash
 - Enregistre les logs pour debug

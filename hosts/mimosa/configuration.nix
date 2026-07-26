@@ -8,12 +8,12 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    (import ../../modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/mimosa/secrets/mimosa.yaml; })
-    ../../modules/home-manager/tailscale.nix
-    ../../modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
-    ../../modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
-    ../../modules/monitoring/node-exporter.nix
-    ../../modules/monitoring/promtail.nix
+    (import ../../nix/modules/home-manager/sops.nix { defaultSopsFile = ../../hosts/mimosa/secrets/mimosa.yaml; })
+    ../../nix/modules/home-manager/tailscale.nix
+    ../../nix/modules/home-manager/tailscale-dns.nix   # Configuration DNS pour MagicDNS
+    ../../nix/modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
+    ../../nix/modules/monitoring/node-exporter.nix
+    ../../nix/modules/monitoring/promtail.nix
   ];
 
   # Système
