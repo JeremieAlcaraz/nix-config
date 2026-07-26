@@ -19,17 +19,18 @@ The versioned starting matrix is `docs/inventory/fleet-reconstruction-matrix.jso
 | Negative contract | 3 |
 | **Total** | **41** |
 
-Current results (2026-07-25):
+Current results (2026-07-26):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 33 |
+| PENDING | 32 |
+| PASS | 1 |
 | PASS-NO-RESTORE | 5 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two disposable LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)), the latter after fixing a real declared-baseline gap (Chromium/Xvfb/Neovim/tmux/Python were never captured in `bootstrap-prereqs.sh`). The deterministic next pilot is **Azalea**.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two stateless LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)). Azalea is the first stateful row certified `PASS`, including a real isolated Restic restore (see [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md)). The deterministic next pilot is **Bellflower**.
 
 ## Commands
 
@@ -302,6 +303,10 @@ A sixth approved attempt (`certify:azalea:4716e8969dadda15`, commit `80bd7550`) 
 
 Unlike every previous row, Azalea's adapter reads two production secrets (the Restic password and rclone OAuth config) directly from the running production CT during the row. This is a deliberate, minimal-scope choice: these are the exact same files the production backup timer already reads locally, no different credential path is introduced, and every write of that material happens only inside the disposable CT or a `0600` temp file that is shredded before the row completes. Production's files are read, never opened for write, by this adapter.
 
+### Successful live row — 2026-07-26
+
+Azalea completed its live row under exact confirmation `certify:azalea:b883150ccdc3ff2e` (commit `f3a67638`). All phases passed, including the pinned KiwiFS build/checksum, real Tailscale join, production snapshot listing, isolated restore of snapshot `5f4f0de5` with 159 files, canonical backup-source deployment, health checks, production immutability and cleanup. CT9128, its volume, the exact Tailscale device, auth key, staged credentials, restored data and local build artifacts were independently verified absent. The ledger was archived `CLEAN`; full evidence is in [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md).
+
 ## Next step
 
-With the Azalea adapter reviewed and fully tested offline (including a real KiwiFS build/checksum and a real simulated Restic restore), request the exact confirmation for its live row next. Physical/node/external read-only rows and the now-unblocked stateful Crocus LXC rows remain queued after the low-risk disposable LXC/QEMU application hosts.
+With Azalea certified `PASS`, the deterministic recommendation advances to **Bellflower**, the next stateful LXC reconstruction row. It must retain the same serial, isolated-restore and independently verified cleanup guarantees.

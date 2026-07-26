@@ -41,6 +41,12 @@
       "evidence": [
         "docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"
       ]
+    },
+    "azalea": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"
+      ]
     }
   },
   "host_adapters": {
