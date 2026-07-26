@@ -141,11 +141,13 @@ in {
   };
 
   devShells = {
+    # packer is unfree (bsl11); this shell needs allowUnfree explicitly,
+    # independent of the caller's global nixpkgs.config.
     x86_64-linux.default = import ./dev-shell.nix {
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      pkgs = import nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; };
     };
     aarch64-darwin.default = import ./dev-shell.nix {
-      pkgs = nixpkgs.legacyPackages.aarch64-darwin;
+      pkgs = import nixpkgs { system = "aarch64-darwin"; config.allowUnfree = true; };
     };
   };
 
