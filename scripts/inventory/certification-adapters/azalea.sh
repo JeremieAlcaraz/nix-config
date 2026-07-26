@@ -223,7 +223,11 @@ scp -q "$authkey_file" "root@$TARGET_NODE:$remote_authkey"
 remote "$TARGET_NODE" "chmod 600 '$remote_authkey'"
 shred -u "$authkey_file" 2>/dev/null || rm -f "$authkey_file"
 
-provider_json="$(remote "$TARGET_NODE" "cd '$PROVIDER_DIR' && PROXMOX_NODE='$TARGET_NODE' CREATE_MODE=ostemplate CTID='$TEMP_CTID' CT_NAME='$TEMP_NAME' OSTEMPLATE='$OS_TEMPLATE' ROOTFS='$STORAGE:$DISK_GB' MEMORY_MB=1024 CORES=1 SWAP_MB=512 NET0='name=eth0,bridge=vmbr0,ip=dhcp' UNPRIVILEGED=1 FEATURES=nesting=1 TAGS='app;azalea-cert;daisy;content' ONBOOT=0 PROTECTION=0 BOOTSTRAP_TAILSCALE=1 TAILSCALE_AUTHKEY_FILE='$remote_authkey' WAIT_TS_TIMEOUT=180 DESTROY_ON_FAIL=0 OUTPUT_JSON=1 just ai-up")"
+# We are already executing on the target Proxmox node. Invoke the provider's
+# root-side primitive directly instead of its workstation-oriented `just
+# ai-up` wrapper, which would SSH back into the same node and requires `just`
+# to be installed in the non-interactive root PATH.
+provider_json="$(remote "$TARGET_NODE" "cd '$PROVIDER_DIR' && CREATE_MODE=ostemplate CTID='$TEMP_CTID' CT_NAME='$TEMP_NAME' OSTEMPLATE='$OS_TEMPLATE' ROOTFS='$STORAGE:$DISK_GB' MEMORY_MB=1024 CORES=1 SWAP_MB=512 NET0='name=eth0,bridge=vmbr0,ip=dhcp' UNPRIVILEGED=1 FEATURES=nesting=1 TAGS='app;azalea-cert;daisy;content' ONBOOT=0 PROTECTION=0 BOOTSTRAP_TAILSCALE=1 TAILSCALE_AUTHKEY_FILE='$remote_authkey' WAIT_TS_TIMEOUT=180 DESTROY_ON_FAIL=0 PRINT_SSH_TEST=0 OUTPUT_JSON=1 ./scripts/ct-up.sh")"
 remote "$TARGET_NODE" "rm -f '$remote_authkey'"
 OWNS_TEMP=true
 echo "$provider_json" >"$EVIDENCE_DIR/provider-create.json"

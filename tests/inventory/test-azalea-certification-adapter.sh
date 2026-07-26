@@ -111,7 +111,7 @@ elif re.search(r"pct status '?9128'?", command):
     if not exists():
         raise SystemExit(2)
     print("status: " + status())
-elif "cd " in command and "just ai-up" in command:
+elif "cd " in command and "./scripts/ct-up.sh" in command:
     if exists():
         raise SystemExit(3)
     state.write_text("running")
@@ -347,7 +347,7 @@ rm -f "$DEVICE_STATE" "$AUTHKEY_STATE"
 printf 'stopped\n' >"$TMP/collision-vm"
 if run_case collision env >"$TMP/collision.log" 2>&1; then echo "expected collision failure" >&2; exit 1; fi
 [[ -e "$TMP/collision-vm" ]]
-! grep -q 'just ai-up' "$TMP/collision-commands.log"
+! grep -q './scripts/ct-up.sh' "$TMP/collision-commands.log"
 [[ "$(jq -r .status "$TMP/collision-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 # Restore failure: CT, device and auth key are all still cleaned up.
@@ -382,7 +382,7 @@ if run_case template-download-fail env FAKE_TEMPLATE_MISSING=1 FAKE_TEMPLATE_DOW
   exit 1
 fi
 [[ ! -e "$TMP/template-download-fail-vm" ]]
-! grep -q 'just ai-up' "$TMP/template-download-fail-commands.log"
+! grep -q './scripts/ct-up.sh' "$TMP/template-download-fail-commands.log"
 [[ "$(jq -r .status "$TMP/template-download-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 printf 'Azalea certification adapter tests passed\n'
