@@ -735,7 +735,9 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"dandelion|mimosa",name=~"gitea-restic-backup[.]timer|j12zdotcom-surrealdb-restic-backup[.]timer"}'';
+                  expr = ''(
+                    time() - node_systemd_timer_last_trigger_seconds{host=~"dandelion|mimosa",name=~"gitea-restic-backup[.]timer|j12zdotcom-surrealdb-restic-backup[.]timer"}
+                  ) and node_systemd_timer_last_trigger_seconds{host=~"dandelion|mimosa",name=~"gitea-restic-backup[.]timer|j12zdotcom-surrealdb-restic-backup[.]timer"} > 0'';
                   instant = true;
                   refId = "A";
                 };

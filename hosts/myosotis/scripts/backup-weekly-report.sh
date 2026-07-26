@@ -57,6 +57,18 @@ human_age() {
   fi
 }
 
+native_age_label() {
+  local age="${1%.*}"
+  # A newly installed systemd timer reports last_trigger=0 until its first
+  # calendar activation. The age query then looks ~56 years old; represent
+  # that bootstrap state as unavailable rather than stale.
+  if [[ -z "${age}" || ! "${age}" =~ ^[0-9]+$ || "${age}" -gt 315360000 ]]; then
+    echo "n/a"
+    return
+  fi
+  human_age "${age}"
+}
+
 daisy_age_label() {
   local check="$1"
   local age="${2%.*}"
@@ -424,7 +436,12 @@ esac
     while IFS=$'\t' read -r host unit active age; do
       row_status="ok"
       is_one "${active}" || row_status="critical"
-      printf -- '- %s %-14s %-9s il y a %s\n' "$(status_icon "${row_status}")" "$(friendly_unit "${unit}")" "${host}" "$(human_age "${age}")"
+      age_label="$(native_age_label "${age}")"
+      if [[ "${age_label}" == "n/a" ]]; then
+        printf -- '- %s %-32s %-9s dernier déclenchement: n/a (nouveau timer)\n' "$(status_icon "${row_status}")" "$(friendly_unit "${unit}")" "${host}"
+      else
+        printf -- '- %s %-32s %-9s il y a %s\n' "$(status_icon "${row_status}")" "$(friendly_unit "${unit}")" "${host}" "${age_label}"
+      fi
     done <"${HISTORICAL_ROWS}"
   fi
   printf '\n'
@@ -603,8 +620,14 @@ EOF
       row_status="ok"
       row_label="OK"
       if ! is_one "${active}"; then row_status="critical"; row_label="Inactif"; fi
-      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>il y a %s</td></tr>\n' \
-        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_unit "${unit}")")" "$(html_escape "${host}")" "$(html_escape "$(human_age "${age}")")"
+      age_label="$(native_age_label "${age}")"
+      if [[ "${age_label}" == "n/a" ]]; then
+        age_label="nouveau timer — pas encore déclenché par le calendrier"
+      else
+        age_label="il y a ${age_label}"
+      fi
+      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_unit "${unit}")")" "$(html_escape "${host}")" "$(html_escape "${age_label}")"
     done <"${HISTORICAL_ROWS}"
   fi
 

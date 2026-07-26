@@ -143,7 +143,7 @@ La restauration de Whitelily n'est plus une opération de production. Le dernier
 ## Validation runtime
 
 - `dandelion` : run `gitea-restic-backup.service` du 2026-07-24 terminé avec succès ; snapshot cohérent `87dcf13e` ; Gitea et PostgreSQL actifs après le run.
-- `mimosa` : pipeline validé localement le 2026-07-26 contre un dépôt Restic temporaire ; export de 2,23 MiB, snapshot créé, puis restore smoke réussi avec 25 définitions de tables et 25 tables importées dans une instance SurrealDB en mémoire. La validation du dépôt Google Drive réel est effectuée après déploiement.
+- `mimosa` : pipeline déployé et validé sur le dépôt Google Drive réel le 2026-07-26 ; snapshot cohérent `10ea30be` (export 2,23 MiB), `restic check --read-data-subset=10%` sans erreur, puis restore smoke réussi avec 25 définitions de tables et 25 tables importées dans une instance SurrealDB en mémoire. Les services SurrealDB, Core et Web sont restés actifs.
 - `whitelily` : retirée le 2026-07-21 ; archive finale validée et conservée jusqu’à la revue du 2026-10-20.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 
