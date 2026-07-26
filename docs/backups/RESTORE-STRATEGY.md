@@ -1,6 +1,6 @@
 # Stratégie finale backup, alerting et restore
 
-Dernière mise à jour : 2026-07-22.
+Dernière mise à jour : 2026-07-26.
 
 Validation runtime la plus récente : [`RESTORE-VALIDATION-2026-07-19.md`](./RESTORE-VALIDATION-2026-07-19.md). Elle couvre l'intégrité des composants ; les validations applicatives de bout en bout restent suivies dans #473 et #576–#580. Les anciennes lignes Poppy ci-dessous restent historiques et seront consolidées dans #474.
 
@@ -19,6 +19,7 @@ Ce document clôture la stratégie de l'epic #209 : réduire la rétention Googl
 | Host | Donnée critique | Backup | Restore recommandé | Validation non destructive |
 |---|---|---|---|---|
 | `dandelion` | Gitea PostgreSQL + `/var/lib/gitea` + manifeste | `gitea-restic-backup.timer` vers `rclone:gdrive:gitea-restic`; archive historique conservée pendant canary | `gitea-restic-restore-smoke` puis restauration contrôlée PostgreSQL/fichiers selon `GITEA-BACKUP-RESTORE.md` | snapshots lisibles, `restic check`, `pg_restore --list`, restore isolé |
+| `mimosa` | SurrealDB `j12zdotcom` (`prod` / `j12z`) | export logique cohérent par `j12zdotcom-surrealdb-restic-backup.timer` vers `rclone:gdrive_crocus:mimosa-j12zdotcom-surrealdb` | restaurer le dernier `j12z-prod.surql`, puis l'importer avec `surreal import` dans une instance arrêtée ou neuve avant remise en service | `restic check` et `j12zdotcom-surrealdb-restic-restore-smoke` (import isolé en mémoire, sans toucher la production) |
 | `whitelily` (retirée) | archive n8n DB + données | archive finale Google Drive + manifest SOPS conservé | restauration isolée uniquement | checksum, extraction et import DB validés le 2026-07-21 |
 | `daisy/lotus` | Garage S3 | `garage-restic-backup.timer` | `just daisy-garage-restore apply` avant de restaurer les consommateurs S3 | snapshots Restic lisibles; `just daisy-garage-check` OK |
 | `poppy` | Garage S3 | `garage-restic-backup.timer` | ancienne référence pré-migration | snapshots Restic lisibles |
@@ -44,6 +45,20 @@ ssh dandelion 'sudo gitea-restic-restore-smoke'
 ```
 
 L'ancien pipeline `gitea-backup.timer` n'est plus actif sur le LXC canonique. Les archives de la VM de rollback restent hors du chemin d'exploitation courant.
+
+### SurrealDB j12zdotcom / Mimosa
+
+```bash
+ssh mimosa 'systemctl status j12zdotcom-surrealdb-restic-backup.timer --no-pager'
+ssh mimosa 'systemctl list-timers "j12zdotcom-surrealdb-restic-*" --all --no-pager'
+ssh mimosa 'sudo journalctl -u j12zdotcom-surrealdb-restic-backup.service -n 100 --no-pager'
+ssh mimosa 'sudo systemctl start j12zdotcom-surrealdb-restic-check.service'
+ssh mimosa 'sudo j12zdotcom-surrealdb-restic-restore-smoke'
+```
+
+Le smoke test restaure le dernier export, l'importe dans une instance SurrealDB éphémère en mémoire sur `127.0.0.1:8099`, puis vérifie que des tables ont été recréées. Il ne modifie pas `/var/lib/j12zdotcom/data/surrealdb/j12z-prod.db`.
+
+Une restauration réelle est destructive et doit être approuvée explicitement : arrêter `j12zdotcom-core.service` et `j12zdotcom-surrealdb.service`, préserver l'ancien répertoire de données, démarrer une instance SurrealDB neuve avec les mêmes namespace/database, importer `j12z-prod.surql`, puis redémarrer et vérifier l'application. Ne jamais importer directement dans la base de production active.
 
 ### Archive n8n / Whitelily retirée
 
@@ -128,6 +143,7 @@ La restauration de Whitelily n'est plus une opération de production. Le dernier
 ## Validation runtime
 
 - `dandelion` : run `gitea-restic-backup.service` du 2026-07-24 terminé avec succès ; snapshot cohérent `87dcf13e` ; Gitea et PostgreSQL actifs après le run.
+- `mimosa` : pipeline validé localement le 2026-07-26 contre un dépôt Restic temporaire ; export de 2,23 MiB, snapshot créé, puis restore smoke réussi avec 25 définitions de tables et 25 tables importées dans une instance SurrealDB en mémoire. La validation du dépôt Google Drive réel est effectuée après déploiement.
 - `whitelily` : retirée le 2026-07-21 ; archive finale validée et conservée jusqu’à la revue du 2026-10-20.
 - `myosotis` : alertes backup en état normal et rapport hebdomadaire envoyé par email + Telegram.
 

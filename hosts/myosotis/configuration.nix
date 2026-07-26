@@ -637,7 +637,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''node_systemd_unit_state{host="dandelion",name=~"gitea-restic-(backup|prune|check)[.]service",state="failed"}'';
+                  expr = ''node_systemd_unit_state{host=~"dandelion|mimosa",name=~"(gitea-restic|j12zdotcom-surrealdb-restic)-(backup|prune|check)[.]service",state="failed"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -686,7 +686,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''1 - node_systemd_unit_state{host="dandelion",name=~"gitea-restic-(backup|prune|check)[.]timer",state="active"}'';
+                  expr = ''1 - node_systemd_unit_state{host=~"dandelion|mimosa",name=~"(gitea-restic|j12zdotcom-surrealdb-restic)-(backup|prune|check)[.]timer",state="active"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -735,7 +735,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host="dandelion",name="gitea-restic-backup.timer"}'';
+                  expr = ''time() - node_systemd_timer_last_trigger_seconds{host=~"dandelion|mimosa",name=~"gitea-restic-backup[.]timer|j12zdotcom-surrealdb-restic-backup[.]timer"}'';
                   instant = true;
                   refId = "A";
                 };
@@ -789,7 +789,10 @@ in
                     absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-backup.timer",state="active"})
                     or absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-prune.timer",state="active"})
                     or absent(node_systemd_unit_state{host="dandelion",name="gitea-restic-check.timer",state="active"})
-                  ) and on(host) up{job="node",host="dandelion"} == 1'';
+                    or absent(node_systemd_unit_state{host="mimosa",name="j12zdotcom-surrealdb-restic-backup.timer",state="active"})
+                    or absent(node_systemd_unit_state{host="mimosa",name="j12zdotcom-surrealdb-restic-prune.timer",state="active"})
+                    or absent(node_systemd_unit_state{host="mimosa",name="j12zdotcom-surrealdb-restic-check.timer",state="active"})
+                  ) and on(host) up{job="node",host=~"dandelion|mimosa"} == 1'';
                   instant = true;
                   refId = "A";
                 };

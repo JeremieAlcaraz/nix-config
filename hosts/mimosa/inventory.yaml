@@ -72,9 +72,11 @@
       }
     ],
     "backup": {
-      "required": false,
-      "configured": false,
-      "strategy": "declarative-rebuild"
+      "required": true,
+      "configured": true,
+      "strategy": "restic",
+      "configuration": "services/j12zdotcom/surrealdb-backup.nix",
+      "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
     },
     "secrets": {
       "required": true,
@@ -91,10 +93,12 @@
       },
       "reconstruction": {
         "runbook": "runbook.md",
-        "restore_required": false,
+        "restore_required": true,
         "sequence": [
+          "restore",
           "check"
-        ]
+        ],
+        "restore_documentation": "repo://docs/backups/RESTORE-STRATEGY.md"
       },
       "destruction": {
         "policy": "explicit-user-approval",
