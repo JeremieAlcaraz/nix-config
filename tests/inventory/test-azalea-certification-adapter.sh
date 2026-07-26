@@ -94,8 +94,15 @@ elif "storage/local-zfs/content" in command:
     if exists():
         values.append({"volid": "local-zfs:subvol-9128-disk-0", "content": "rootdir"})
     print(json.dumps(values))
-elif "pveam list local" in command:
+elif "pveam list 'local'" in command:
+    template_marker = remote_fs / "template-present"
+    if os.environ.get("FAKE_TEMPLATE_MISSING") == "1" and not template_marker.exists():
+        raise SystemExit(1)
     print("local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst")
+elif "pveam update" in command and "pveam available" in command and "pveam download" in command:
+    if os.environ.get("FAKE_TEMPLATE_DOWNLOAD_FAIL") == "1":
+        raise SystemExit(2)
+    (remote_fs / "template-present").touch()
 elif "lxc/128/config" in command:
     print(json.dumps(production))
 elif re.search(r"pct status '?128'?", command):
@@ -354,5 +361,23 @@ if run_case authkey-fail env FAKE_AUTHKEY_REVOKE_FAIL=1 >"$TMP/authkey-fail.log"
 [[ -e "$AUTHKEY_STATE" ]]
 [[ "$(jq -r .status "$TMP/authkey-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 rm -f "$AUTHKEY_STATE"
+
+# Missing OS template is auto-downloaded from the Proxmox catalog, mirroring
+# provision-host.sh, and the row proceeds normally afterward.
+rm -f "$DEVICE_STATE" "$AUTHKEY_STATE"
+run_case template-download env FAKE_TEMPLATE_MISSING=1 >"$TMP/template-download.log"
+grep -q "pveam update" "$TMP/template-download-commands.log"
+[[ ! -e "$TMP/template-download-state/infra/fleet-certification/active-ledger.json" ]]
+
+# A template download failure (network/catalog issue) is refused before any
+# CT is created, and cleans up to nothing owned.
+rm -f "$DEVICE_STATE" "$AUTHKEY_STATE"
+if run_case template-download-fail env FAKE_TEMPLATE_MISSING=1 FAKE_TEMPLATE_DOWNLOAD_FAIL=1 >"$TMP/template-download-fail.log" 2>&1; then
+  echo "expected template download failure" >&2
+  exit 1
+fi
+[[ ! -e "$TMP/template-download-fail-vm" ]]
+! grep -q 'just ai-up' "$TMP/template-download-fail-commands.log"
+[[ "$(jq -r .status "$TMP/template-download-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 printf 'Azalea certification adapter tests passed\n'

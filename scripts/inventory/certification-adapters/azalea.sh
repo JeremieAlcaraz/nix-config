@@ -186,7 +186,19 @@ python3 "$TS_DEVICE_FIND" --hostname "$TEMP_NAME" --allow-zero >"$preflight_devi
 [[ ! -s "$preflight_device" ]] || { rm -f "$preflight_device"; echo "a Tailscale device already exists with hostname $TEMP_NAME" >&2; exit 1; }
 rm -f "$preflight_device"
 
-remote "$TARGET_NODE" "pveam list local | grep -Fq '$OS_TEMPLATE'" || { echo "required OS template is absent on $TARGET_NODE: $OS_TEMPLATE" >&2; exit 1; }
+TEMPLATE_STORAGE="${OS_TEMPLATE%%:*}"
+TEMPLATE_NAME="${OS_TEMPLATE##*/}"
+if ! remote "$TARGET_NODE" "pveam list '$TEMPLATE_STORAGE' | grep -Fq '$OS_TEMPLATE'"; then
+  # Mirrors ops/proxmox/lxc-app-host/provision-host.sh: download the pinned
+  # template from the official Proxmox catalog when it is not yet cached
+  # locally. This never mutates production; it only populates the shared
+  # node-local template cache that every host on this node already uses.
+  echo "OS template $OS_TEMPLATE is absent; downloading $TEMPLATE_NAME on $TARGET_NODE" >&2
+  remote "$TARGET_NODE" "pveam update >/dev/null && pveam available --section system | grep -Fq '$TEMPLATE_NAME' && pveam download '$TEMPLATE_STORAGE' '$TEMPLATE_NAME'" || {
+    echo "failed to download required OS template $OS_TEMPLATE on $TARGET_NODE" >&2
+    exit 1
+  }
+fi
 
 production_before="$(remote "$PRODUCTION_NODE" "pvesh get /nodes/$PRODUCTION_NODE/lxc/$PRODUCTION_CTID/config --output-format=json" | jq 'del(.digest)')"
 production_status_before="$(remote "$PRODUCTION_NODE" "pct status '$PRODUCTION_CTID'" | awk -F': ' '/^status:/{print $2}')"
