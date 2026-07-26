@@ -363,6 +363,8 @@ Camellia is stateless but couples static content, Caddy routing, Cloudflare DNS 
 
 `scripts/inventory/certification-adapters/camellia.sh` full-clones Seedling to CT9114, proves a real Tailscale join, structurally validates the SOPS manifest without decrypting production values, installs stock Caddy and a synthetic localhost API, serves bootstrap static content under `/srv/j12z-admin-cert`, and verifies `/`=200, `/api/health`=200, `/api/me/wallet`=401, security headers and immutable asset delivery. It never touches Cloudflare DNS, requests a certificate or reads production secrets. Production CT114/Caddy and source CT106 must remain identical before cleanup destroys CT9114 and its stable-ID Tailscale device.
 
+Camellia completed its live row under exact confirmation `certify:camellia:7625b6704c0b7928` at commit `612e98e5`. The disposable CT9114 proved a real Tailscale join and the tracked localhost-only Caddy/static/API contract without decrypting production secrets or touching Cloudflare. Production CT114 and Seedling CT106 remained unchanged; CT9114, its volume, synthetic runtime, local artifacts and stable-ID Tailscale device were independently absent. Full evidence is in [`CAMELLIA-CERTIFICATION-2026-07-26.md`](CAMELLIA-CERTIFICATION-2026-07-26.md).
+
 ## Next step
 
-Run the complete offline guardrails, commit and push the Camellia adapter, then generate its exact live confirmation.
+With Camellia certified `PASS-NO-RESTORE`, regenerate the deterministic matrix and advance to its next `PENDING` host.
