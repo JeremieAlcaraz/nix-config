@@ -121,11 +121,13 @@ let
   };
 in
 {
-  imports = [ ./content-releases.nix ];
+  imports = [ ./content-releases.nix ./surrealdb-backup.nix ];
 
   options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
+    services.j12zdotcom-surrealdb-restic-backup.enable = true;
+
     users.groups.j12zdotcom = { };
     users.users.j12zdotcom = {
       isSystemUser = true;
