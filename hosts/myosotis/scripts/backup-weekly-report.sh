@@ -335,7 +335,7 @@ esac
   echo 'Résumé'
   printf -- '- Alertes actionables : %s\n' "${backup_firing_count}"
   printf -- '- Services backup en échec : %s\n' "${failed_count}"
-  printf -- '- Timers NixOS natifs actifs : %s/%s\n' "${historical_active}" "${expected_native_timers}"
+  printf -- '- Timers directs Dandelion/Mimosa actifs : %s/%s\n' "${historical_active}" "${expected_native_timers}"
   if (( daisy_metric_count > 0 )); then
     printf -- '- Backups Daisy conformes : %s/%s\n' "${daisy_ok}" "${daisy_total}"
   else
@@ -365,7 +365,7 @@ esac
     if (( node_down_count > 0 )); then
       echo '- ⚠️ Un Node Exporter NixOS est injoignable : état du backup non vérifiable par VictoriaMetrics'
     elif (( native_timer_missing > 0 )); then
-      printf -- '- ❌ Timers NixOS natifs manquants : %s/%s exposés\n' "${historical_total}" "${expected_native_timers}"
+      printf -- '- ❌ Timers directs Dandelion/Mimosa manquants : %s/%s exposés\n' "${historical_total}" "${expected_native_timers}"
     fi
     if (( daisy_metric_count == 0 )); then
       echo '- ⚠️ Métriques Daisy indisponibles : vérifier daisy-backup-status-metrics.timer sur daisy'
@@ -429,7 +429,7 @@ esac
   fi
   printf '\n'
 
-  echo 'Backups récents — NixOS natifs'
+  echo 'Backups directs — Dandelion et Mimosa'
   if (( historical_total == 0 )); then
     echo '- ⚠️ aucun timer Restic natif exposé par Node Exporter'
   else
@@ -506,7 +506,7 @@ esac
       <div class="summary">
         <div class="metric"><strong>$(html_escape "${backup_firing_count}")</strong><span>alertes actionables</span></div>
         <div class="metric"><strong>$(html_escape "${failed_count}")</strong><span>services en échec</span></div>
-        <div class="metric"><strong>$(html_escape "${historical_active}/${expected_native_timers}")</strong><span>timers NixOS natifs actifs</span></div>
+        <div class="metric"><strong>$(html_escape "${historical_active}/${expected_native_timers}")</strong><span>timers directs Dandelion/Mimosa actifs</span></div>
         <div class="metric"><strong>$(html_escape "${daisy_ok}/${daisy_total}")</strong><span>backups Daisy conformes</span></div>
         <div class="metric"><strong>$(html_escape "${crocus_ok}/${crocus_total}")</strong><span>backups Crocus conformes</span></div>
       </div>
@@ -532,7 +532,7 @@ EOF
     if (( node_down_count > 0 )); then
       echo '        <li>⚠️ Un Node Exporter NixOS est injoignable : état du backup non vérifiable par VictoriaMetrics.</li>'
     elif (( native_timer_missing > 0 )); then
-      printf '        <li>❌ Timers NixOS natifs manquants : %s/%s exposés.</li>\n' "${historical_total}" "${expected_native_timers}"
+      printf '        <li>❌ Timers directs Dandelion/Mimosa manquants : %s/%s exposés.</li>\n' "${historical_total}" "${expected_native_timers}"
     fi
     if (( daisy_metric_count == 0 )); then
       echo '        <li>⚠️ Métriques Daisy indisponibles : vérifier <code>daisy-backup-status-metrics.timer</code>.</li>'
@@ -608,7 +608,7 @@ EOF
         </tbody>
       </table>
 
-      <h2>Backups récents — NixOS natifs</h2>
+      <h2>Backups directs — Dandelion et Mimosa</h2>
       <table>
         <thead><tr><th>Statut</th><th>Backup</th><th>Host</th><th>Dernier run</th></tr></thead>
         <tbody>
