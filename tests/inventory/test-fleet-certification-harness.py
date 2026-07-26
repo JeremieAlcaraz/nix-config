@@ -122,6 +122,16 @@ def main() -> None:
             assert len(bellflower_plan["adapter"]["matrix_source_commit"]) == 40
             assert len(bellflower_plan["adapter"]["setup_runtime_sha256"]) == 64
             assert len(bellflower_plan["adapter"]["synthetic_runtime_sha256"]) == 64
+            calendula_plan = module.host_plan(matrix, "calendula", POLICY, "deadbeef")
+            assert calendula_plan["confirmation"].startswith("certify:calendula:")
+            assert calendula_plan["adapter"]["source_node"] == "crocus"
+            assert calendula_plan["adapter"]["source_vmid"] == 106
+            assert calendula_plan["adapter"]["temporary_object_id"] == 9110
+            assert calendula_plan["adapter"]["temporary_name"] == "calendula-cert"
+            assert calendula_plan["adapter"]["production_ctid"] == 110
+            assert calendula_plan["adapter"]["go_toolchain"] == "go1.26.3"
+            assert len(calendula_plan["adapter"]["reminderd_source_commit"]) == 40
+            assert len(calendula_plan["adapter"]["reminderd_binary_sha256"]) == 64
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))

@@ -66,6 +66,8 @@ run python3 ./tests/inventory/test-ts-authkey-revoke.py
 run ./tests/inventory/test-azalea-certification-adapter.sh
 run python3 ./tests/inventory/test-bellflower-restore-validator.py
 run ./tests/inventory/test-bellflower-certification-adapter.sh
+run python3 ./tests/inventory/test-calendula-restore-validator.py
+run ./tests/inventory/test-calendula-certification-adapter.sh
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh

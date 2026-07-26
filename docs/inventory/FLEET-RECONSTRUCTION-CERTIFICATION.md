@@ -335,6 +335,24 @@ The second approved attempt (`certify:bellflower:70fdd30a746df76d`, infra commit
 
 Bellflower completed its live row under exact confirmation `certify:bellflower:59cd57c36dc7505a` (infra commit `32ab0322`, Matrix commit `9272d6da`). The real snapshot `ae0136f0` restored and validated 713 files, 19 SQLite tables, one appservice and three login JSON documents. The restored production session was never started; a separate `cert.invalid` stack passed Tuwunel and gmessages liveness plus restart persistence. Production CT116 and both production container IDs remained identical, Seedling CT106 remained stopped and unchanged, and every disposable resource was independently absent. Full evidence is in [`BELLFLOWER-CERTIFICATION-2026-07-26.md`](BELLFLOWER-CERTIFICATION-2026-07-26.md).
 
+## Calendula pilot contract
+
+Calendula owns scheduled reminders whose restored rows must never execute during certification. Its source is pinned to `reminderd` commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`, built reproducibly with Go `1.26.3` for Linux amd64 using `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and stripped output. Two clean builds produced SHA-256 `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`.
+
+`scripts/inventory/certification-adapters/calendula.sh`:
+
+1. full-clones Seedling CT106 to disposable CT9110 (`calendula-cert`) on Crocus, matching Calendula's declared full-clone placement;
+2. starts the clone, proves a real Tailscale join and records its stable device ID;
+3. clones the exact source commit, builds the deterministic binary and refuses a checksum mismatch;
+4. reads backup credentials once from production CT110, stages them only inside CT9110, lists the real repository and restores the latest tagged snapshot under an isolated path;
+5. validates the restored SQLite database and manifest in immutable read-only mode, including integrity, `reminders` schema, page count, table count and byte size;
+6. never starts the restored reminder database; instead deploys the verified binary as `reminderd-cert.service` under `/opt/reminderd-cert`, bound to `127.0.0.1:18787` with an isolated synthetic database and inert notification targets;
+7. creates a synthetic reminder dated 2099, restarts the service, then proves the reminder persisted and remains scheduled — exercising API, SQLite and systemd without delivering anything;
+8. proves production CT110's config/status/service PID and Seedling CT106 remain unchanged;
+9. removes service, synthetic DB, restored data, credentials and build artifacts, destroys CT9110 and deletes only the owned Tailscale device.
+
+Offline tests cover restore validation, manifest mismatch, missing data, success, CTID collision, restore failure and cleanup failure. The unrelated concurrent Mimosa worktree remains untouched.
+
 ## Next step
 
-With Bellflower certified `PASS`, the deterministic recommendation advances to **Calendula**.
+Run the complete offline guardrails, commit and push the Calendula adapter, then generate its exact live confirmation.

@@ -27,6 +27,7 @@ Observed read-only on 2026-05-25:
 ## Declarative files
 
 - `services/reminderd/systemd/reminderd.service` mirrors the currently observed unit.
+- Runtime source is pinned for fleet reconstruction to `reminderd` commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`; the certification build uses Go `1.26.3` with deterministic cross-build flags and verifies SHA-256 `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`.
 - `services/reminderd/reminderd.env.example` documents expected configuration names without real secrets.
 - `services/reminderd/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.
 - `scripts/setup-backup.sh` converges backup runtime files only after explicit approval; its default is an offline dry-run.

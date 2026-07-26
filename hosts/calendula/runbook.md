@@ -23,6 +23,12 @@ hosts/calendula/scripts/check.sh
 - SQLite: `/opt/reminderd/reminders.sqlite`
 - Systemd unit: `/etc/systemd/system/reminderd.service`
 
+## Runtime source
+
+The daemon source is pinned for reconstruction to the `reminderd` repository at commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. The expected binary SHA-256 is `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`.
+
+Fleet certification validates restored production SQLite offline and starts only a separate synthetic database on port `18787`; restored real reminders are never executed or delivered.
+
 ## Restore service unit
 
 This is the currently declared unit:

@@ -126,6 +126,21 @@
       "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
       "synthetic_runtime_sha256": "9a0aa43f205c87f400a0d9d5fb68ac7a2eb0ddcab6ea6312172d2c0822ebcd41"
     },
+    "calendula": {
+      "script": "scripts/inventory/certification-adapters/calendula.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9110,
+      "temporary_name": "calendula-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 110,
+      "reminderd_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/reminderd.git",
+      "reminderd_source_commit": "6d038d2efe470e00ea98b7bc9281b84c62bc5b0b",
+      "go_toolchain": "go1.26.3",
+      "reminderd_binary_sha256": "8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24"
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",
