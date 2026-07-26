@@ -36,8 +36,8 @@ def main() -> None:
         "read-only": 6,
         "negative-contract": 3,
     }
-    assert matrix["result_counts"] == {"PENDING": 31, "N/A": 3, "PASS": 2, "PASS-NO-RESTORE": 5}
-    assert matrix["recommended_first_pilot"] == "calendula"
+    assert matrix["result_counts"] == {"PENDING": 30, "N/A": 3, "PASS": 3, "PASS-NO-RESTORE": 5}
+    assert matrix["recommended_first_pilot"] == "camellia"
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
@@ -56,6 +56,8 @@ def main() -> None:
     assert by_host["azalea"]["evidence"] == ["docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"]
     assert by_host["bellflower"]["result"] == "PASS"
     assert by_host["bellflower"]["evidence"] == ["docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"]
+    assert by_host["calendula"]["result"] == "PASS"
+    assert by_host["calendula"]["evidence"] == ["docs/inventory/CALENDULA-CERTIFICATION-2026-07-26.md"]
     assert by_host["marigold"]["mode"] == "read-only"
 
     with tempfile.TemporaryDirectory() as temp:

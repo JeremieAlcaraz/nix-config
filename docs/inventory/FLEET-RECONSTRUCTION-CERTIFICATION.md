@@ -23,14 +23,14 @@ Current results (2026-07-26):
 
 | Result | Count |
 | --- | ---: |
-| PENDING | 31 |
-| PASS | 2 |
+| PENDING | 30 |
+| PASS | 3 |
 | PASS-NO-RESTORE | 5 |
 | N/A | 3 |
 
 `#615` (stateful Crocus backup/restore contracts) is closed; every previously `BLOCKED` row (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation, Primrose) now carries a certified restic backup and is back to `PENDING`. Anemone correctly reverted to no backup requirement since its MimiFit workload does not exist yet.
 
-**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two stateless LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)). Azalea and Bellflower are certified `PASS` with real isolated Restic restores (see [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md) and [`BELLFLOWER-CERTIFICATION-2026-07-26.md`](BELLFLOWER-CERTIFICATION-2026-07-26.md)). Bellflower additionally proves a multi-container Matrix runtime with synthetic state while never starting restored production sessions. The deterministic next pilot is **Calendula**.
+**All three template-family members are certified `PASS-NO-RESTORE`**: Edelweiss (see [`EDELWEISS-CERTIFICATION-2026-07-24.md`](EDELWEISS-CERTIFICATION-2026-07-24.md)), Verbena (see [`VERBENA-CERTIFICATION-2026-07-24.md`](VERBENA-CERTIFICATION-2026-07-24.md)) and Seedling (see [`SEEDLING-CERTIFICATION-2026-07-25.md`](SEEDLING-CERTIFICATION-2026-07-25.md)). Two stateless LXC application hosts are also certified `PASS-NO-RESTORE`: Anemone (see [`ANEMONE-CERTIFICATION-2026-07-25.md`](ANEMONE-CERTIFICATION-2026-07-25.md)) and Aster (see [`ASTER-CERTIFICATION-2026-07-25.md`](ASTER-CERTIFICATION-2026-07-25.md)). Azalea, Bellflower and Calendula are certified `PASS` with real isolated Restic restores (see [`AZALEA-CERTIFICATION-2026-07-26.md`](AZALEA-CERTIFICATION-2026-07-26.md), [`BELLFLOWER-CERTIFICATION-2026-07-26.md`](BELLFLOWER-CERTIFICATION-2026-07-26.md) and [`CALENDULA-CERTIFICATION-2026-07-26.md`](CALENDULA-CERTIFICATION-2026-07-26.md)). Bellflower proves a multi-container Matrix runtime without starting restored sessions; Calendula proves reminder persistence without executing restored reminders. The deterministic next pilot is **Camellia**.
 
 ## Commands
 
@@ -353,6 +353,10 @@ Calendula owns scheduled reminders whose restored rows must never execute during
 
 Offline tests cover restore validation, manifest mismatch, missing data, success, CTID collision, restore failure and cleanup failure. The unrelated concurrent Mimosa worktree remains untouched.
 
+### Successful live row — 2026-07-26
+
+Calendula completed its live row under exact confirmation `certify:calendula:69d047c1da93e423` (commit `fff45df9`). Snapshot `af281c76` restored and validated the production SQLite database without starting it. A separately built checksum-pinned reminderd binary created a synthetic 2099 reminder, restarted, and proved SQLite persistence without sending any notification. Production CT110 and Seedling CT106 remained unchanged; CT9110, its volume, Tailscale device, restore data, credentials and build artifacts were independently absent. Full evidence is in [`CALENDULA-CERTIFICATION-2026-07-26.md`](CALENDULA-CERTIFICATION-2026-07-26.md).
+
 ## Next step
 
-Run the complete offline guardrails, commit and push the Calendula adapter, then generate its exact live confirmation.
+With Calendula certified `PASS`, the deterministic recommendation advances to **Camellia**.

@@ -212,6 +212,8 @@ EnvironmentFile=$SYNTHETIC_ROOT/.env
 ExecStart=$SYNTHETIC_ROOT/reminderd
 Restart=always
 RestartSec=1
+[Install]
+WantedBy=multi-user.target
 EOF
 chmod 0600 "$WORK_DIR/reminderd-cert.env"; chmod 0644 "$WORK_DIR/reminderd-cert.service"
 for pair in "$BUILT_BINARY:$SYNTHETIC_ROOT/reminderd:0755" "$WORK_DIR/reminderd-cert.env:$SYNTHETIC_ROOT/.env:0600" "$WORK_DIR/reminderd-cert.service:/etc/systemd/system/reminderd-cert.service:0644"; do
