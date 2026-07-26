@@ -116,9 +116,9 @@
       "production_node": "crocus",
       "production_ctid": 116,
       "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
-      "matrix_source_commit": "9b6cd34113f170b7ab24484fb1784a29b8a41b94",
+      "matrix_source_commit": "9272d6da5d69d180f30f0986ca482339d3c7ec7d",
       "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
-      "synthetic_runtime_sha256": "18642adfb37ee17f9b9ed7bb7500552eb52de743fee9f1a86c42fb44f23955eb"
+      "synthetic_runtime_sha256": "9a0aa43f205c87f400a0d9d5fb68ac7a2eb0ddcab6ea6312172d2c0822ebcd41"
     },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",

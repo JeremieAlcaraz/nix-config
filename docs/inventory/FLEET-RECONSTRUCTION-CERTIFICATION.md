@@ -309,7 +309,7 @@ Azalea completed its live row under exact confirmation `certify:azalea:b883150cc
 
 ## Bellflower pilot contract
 
-Bellflower is the first row combining a multi-container runtime with sensitive restored sessions. Production runs Tuwunel and `mautrix-gmessages` through nerdctl, but the live Google Messages session must never be started twice during certification. The repository previously called deployment “external”; read-only audit identified the exact versioned source in the Matrix repository, including checksum-bound container-runtime setup and isolated-stack scripts. The currently reviewed source is commit `9b6cd34113f170b7ab24484fb1784a29b8a41b94`.
+Bellflower is the first row combining a multi-container runtime with sensitive restored sessions. Production runs Tuwunel and `mautrix-gmessages` through nerdctl, but the live Google Messages session must never be started twice during certification. The repository previously called deployment “external”; read-only audit identified the exact versioned source in the Matrix repository, including checksum-bound container-runtime setup and isolated-stack scripts. The currently reviewed source is commit `9272d6da5d69d180f30f0986ca482339d3c7ec7d`.
 
 `scripts/inventory/certification-adapters/bellflower.sh` therefore separates restore proof from runtime proof:
 
@@ -328,6 +328,8 @@ Offline tests cover restore-manifest success, checksum tampering, forbidden WAL 
 ### First live attempt and correction — 2026-07-26
 
 The first approved attempt (`certify:bellflower:796606833118839c`, infra commit `4adebb6b`) completed the linked clone, genuine Tailscale join, container-runtime installation, real restore of snapshot `ae0136f0` (713 validated files, 19 SQLite tables and three login JSON documents), and removed every disposable resource during cleanup. It failed only when starting the separate synthetic stack: `run-isolated-stack.sh` set `REMOTE_ROOT=/opt/matrix-cert` locally but did not propagate that variable to `configure-generated-config.sh`, which therefore fell back to `/opt/matrix`. The actual defect was fixed in the Matrix source repository rather than hidden in the certification adapter: Matrix commit `9b6cd341` now propagates `REMOTE_ROOT` in both isolated and shared-core flows and includes a regression script check. Infra policy pins that corrected commit and its new script checksum.
+
+The second approved attempt (`certify:bellflower:70fdd30a746df76d`, infra commit `e4c70227`) again completed and validated the real restore, then started both synthetic containers. Tuwunel and the bridge disagreed on domain: the caller selected `cert.invalid`, but `GMESSAGES_DOMAIN` was not passed into config generation, so the bridge registration remained `poc.local` and Tuwunel correctly rejected appservice registration. Matrix commit `9272d6da` now propagates the synthetic domain alongside `REMOTE_ROOT`, with its regression check strengthened accordingly. Cleanup was independently empty before this retry was prepared.
 
 ## Next step
 
