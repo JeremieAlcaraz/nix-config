@@ -130,7 +130,8 @@ elif "chmod 600 '/tmp/azalea-cert" in command:
 elif "rm -f" in command and "/tmp/azalea-cert" in command:
     pass
 elif "apt-get update && apt-get install" in command:
-    pass
+    assert "restic" in command
+    assert "unzip" in command, "rclone.org installer requires an archive extractor"
 elif "curl -fsSL https://rclone.org/install.sh" in command:
     pass
 elif "pct exec '9128' -- sh -lc" in command and "hostname" in command:

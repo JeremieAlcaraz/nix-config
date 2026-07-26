@@ -299,7 +299,7 @@ actual_sha="$(shasum -a 256 "$built_binary" | awk '{print $1}')"
 [[ "$actual_sha" == "$CONTENT_BINARY_SHA256" ]] || { echo "KiwiFS binary checksum mismatch: expected $CONTENT_BINARY_SHA256, got $actual_sha" >&2; exit 1; }
 atomic_json_update '.phases.kiwifs_build = "PASS"'
 
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y --no-install-recommends restic ca-certificates curl'" >"$EVIDENCE_DIR/bootstrap.log" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y --no-install-recommends restic ca-certificates curl unzip'" >"$EVIDENCE_DIR/bootstrap.log" 2>&1
 scp -q "$built_binary" "root@$TARGET_NODE:/tmp/azalea-cert-$PLAN_HASH-kiwifs"
 remote "$TARGET_NODE" "pct push '$TEMP_CTID' /tmp/azalea-cert-$PLAN_HASH-kiwifs /root/kiwifs --perms 0755"
 remote "$TARGET_NODE" "rm -f /tmp/azalea-cert-$PLAN_HASH-kiwifs"
