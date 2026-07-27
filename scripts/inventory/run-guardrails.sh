@@ -72,6 +72,8 @@ run ./tests/inventory/test-calendula-certification-adapter.sh
 run ./tests/inventory/test-camellia-reconstruction-contract.sh
 run python3 ./tests/inventory/test-carnation-restore-validator.py
 run ./tests/inventory/test-carnation-certification-adapter.sh
+run python3 ./tests/inventory/test-clover-restore-validator.py
+run ./tests/inventory/test-clover-certification-adapter.sh
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh

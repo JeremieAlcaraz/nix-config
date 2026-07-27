@@ -185,6 +185,20 @@
       "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
       "synthetic_runtime_sha256": "4922c6f03c3e338dcc1a76b4b83bce8cc7677f8a498b090c431b38e5f6afa899"
     },
+    "clover": {
+      "script": "scripts/inventory/certification-adapters/clover.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9115,
+      "temporary_name": "clover-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 115,
+      "cliproxyapi_version": "v7.1.19",
+      "cliproxyapi_url": "https://github.com/router-for-me/CLIProxyAPI/releases/download/v7.1.19/CLIProxyAPI_7.1.19_linux_amd64.tar.gz",
+      "cliproxyapi_sha256": "5f31fd131f582322013965348392799c3aa25947e8d8eea602df1643b29150a6"
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",

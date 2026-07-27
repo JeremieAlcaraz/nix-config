@@ -155,6 +155,14 @@ def main() -> None:
             assert len(carnation_plan["adapter"]["matrix_source_commit"]) == 40
             assert len(carnation_plan["adapter"]["setup_runtime_sha256"]) == 64
             assert len(carnation_plan["adapter"]["synthetic_runtime_sha256"]) == 64
+            clover_plan = module.host_plan(matrix, "clover", POLICY, "deadbeef")
+            assert clover_plan["confirmation"].startswith("certify:clover:")
+            assert clover_plan["adapter"]["source_node"] == "crocus"
+            assert clover_plan["adapter"]["source_vmid"] == 106
+            assert clover_plan["adapter"]["temporary_object_id"] == 9115
+            assert clover_plan["adapter"]["temporary_name"] == "clover-cert"
+            assert clover_plan["adapter"]["production_ctid"] == 115
+            assert len(clover_plan["adapter"]["cliproxyapi_sha256"]) == 64
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))
