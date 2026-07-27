@@ -224,7 +224,7 @@ timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
 marker=".daisy-oauth-smoke-$(date +%s)-$$"
 timeout 90 rclone touch "gdrive_capsule:${app}/${marker}"
 timeout 90 rclone deletefile "gdrive_capsule:${app}/${marker}"
-if timeout 90 rclone lsf "gdrive_capsule:${app}/config" >/dev/null 2>&1; then
+if timeout 90 rclone lsf "gdrive_capsule:${app}" --files-only 2>/dev/null | grep -Fxq config; then
   timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
     restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
 else
@@ -265,7 +265,7 @@ hash -r
 rclone version | sed -n '1p'
 if [[ -f "$config" ]]; then
   timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
-  if timeout 90 rclone lsf "gdrive_capsule:${app}/config" >/dev/null 2>&1; then
+  if timeout 90 rclone lsf "gdrive_capsule:${app}" --files-only 2>/dev/null | grep -Fxq config; then
     timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
       restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
   fi

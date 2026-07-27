@@ -79,11 +79,12 @@ chmod 0600 "$PASSWORD_SOURCE"
 
 RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
   --host "$HOST" --destination /root/.config/restic/mimifit-password --mode 0600 apply
-DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
-  "$RCLONE_ROLLOUT" "$HOST" apply
 
 tailscale ssh "root@$HOST" \
   'export DEBIAN_FRONTEND=noninteractive; apt-get update >/dev/null; apt-get install -y --no-install-recommends restic sqlite3 jq python3 curl ca-certificates >/dev/null; install -d -m 0755 /usr/local/libexec /etc/mimifit; install -d -m 0700 /var/lib/mimifit-backup /root/.cache'
+
+DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
+  "$RCLONE_ROLLOUT" "$HOST" apply
 
 install_remote() {
   local source="$1" destination="$2" mode="$3"

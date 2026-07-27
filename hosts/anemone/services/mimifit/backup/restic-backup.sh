@@ -25,7 +25,7 @@ command -v rclone >/dev/null || { echo "rclone is not installed" >&2; exit 1; }
 
 export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
 if ! restic snapshots --no-lock --host anemone --tag mimifit >/dev/null 2>&1; then
-  if rclone lsf "gdrive_capsule:mimifit/config" >/dev/null 2>&1; then
+  if rclone lsf "gdrive_capsule:mimifit" --files-only 2>/dev/null | grep -Fxq config; then
     echo "Restic repository exists but cannot be opened; refusing to initialize" >&2
     exit 1
   fi
