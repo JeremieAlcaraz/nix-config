@@ -35,10 +35,14 @@ grep -qx "$RELEASE_ID" "$current/RELEASE_ID"
 
 [ "$(stat -c '%U:%G:%a' /var/lib/mimifit)" = "mimifit:mimifit:700" ]
 [ "$(stat -c '%U:%G:%a' /var/lib/mimifit/pb_data)" = "mimifit:mimifit:700" ]
-[ "$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _migrations WHERE file='$AUTH_MIGRATION';")" = "1" ]
-[ "$(sqlite3 /var/lib/mimifit/pb_data/data.db 'SELECT count(*) FROM users;')" = "0" ]
-[ "$(sqlite3 /var/lib/mimifit/pb_data/data.db \"SELECT count(*) FROM _superusers WHERE email = 'bootstrap-disabled@example.invalid';\")" = "1" ]
-[ "$(sqlite3 /var/lib/mimifit/pb_data/data.db \"SELECT count(*) FROM _superusers WHERE email = '__pbinstaller@example.com';\")" = "0" ]
+migration_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _migrations WHERE file='$AUTH_MIGRATION';")"
+user_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db 'SELECT count(*) FROM users;')"
+placeholder_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _superusers WHERE email = 'bootstrap-disabled@example.invalid';")"
+installer_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _superusers WHERE email = '__pbinstaller@example.com';")"
+[ "$migration_count" = "1" ]
+[ "$user_count" = "0" ]
+[ "$placeholder_count" = "1" ]
+[ "$installer_count" = "0" ]
 
 body="$(mktemp)"
 trap 'rm -f "$body"' EXIT
