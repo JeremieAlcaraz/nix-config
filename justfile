@@ -433,6 +433,9 @@ daisy-garage-check:
 daisy-garage-ensure-tts-models:
 	./hosts/daisy/scripts/garage-ensure-tts-models.sh
 
+garage-inspiration-dev mode='dry-run' output='':
+	./hosts/lotus/services/garage/ensure-inspiration-dev.sh "{{mode}}" "{{output}}"
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-apply mode='dry-run':
 	./hosts/aster/scripts/apply.sh "{{mode}}"

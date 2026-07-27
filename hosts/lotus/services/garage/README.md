@@ -72,6 +72,40 @@ Check live service:
 just daisy-garage-check
 ```
 
+## Isolated Inspiration development bucket
+
+Inspiration's live-like local workflow uses a dedicated `inspiration-dev` bucket and the `inspiration-dev-app` key. The key receives read/write access only to that bucket; it is never granted access to the production `inspiration` bucket.
+
+Review the repository-only plan:
+
+```bash
+just garage-inspiration-dev
+```
+
+After explicit runtime approval, create or converge the remote bucket/key and write credentials to a local `0600` runtime file:
+
+```bash
+just garage-inspiration-dev apply
+```
+
+Read-only checks and credential refresh are available separately:
+
+```bash
+just garage-inspiration-dev check
+just garage-inspiration-dev credentials
+```
+
+By default the credential file is stored outside Git under `~/.local/state/inspiration/dev-live/s3.env`. The helper never prints the secret. Production data is seeded through Inspiration's read-only HTTP API, not through production S3 credentials.
+
+Rollback is explicit and only valid after the development bucket has been emptied:
+
+```bash
+ssh root@lotus 'podman exec garage /garage bucket deny --read --write inspiration-dev --key inspiration-dev-app'
+ssh root@lotus 'podman exec garage /garage key delete --yes inspiration-dev-app'
+ssh root@lotus 'podman exec garage /garage bucket delete --yes inspiration-dev'
+rm -f ~/.local/state/inspiration/dev-live/s3.env
+```
+
 ## Backups
 
 The `tts-models` bucket stores private Pocket TTS model artifacts mirrored by the `tts` project under the same `kyutai/...` object layout as its local `models/` tree. It is private and should only be accessed through the dedicated `tts-models-app` key.
