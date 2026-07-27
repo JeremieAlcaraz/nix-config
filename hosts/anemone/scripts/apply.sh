@@ -158,29 +158,64 @@ else
   grep -qx "$PB_VERSION" "$target/POCKETBASE_VERSION"
 fi
 
-runuser -u mimifit -- "$target/pocketbase" migrate up \
-  --dir="$data_dir" \
-  --migrationsDir="$target/pb_migrations" \
-  --hooksDir="$target/pb_hooks" \
-  --automigrate=false \
-  --dev=false >/dev/null
-
-install -m 0644 "$unpack/mimifit-pocketbase.service" "/etc/systemd/system/$service"
-ln -sfn "$target" /opt/mimifit/.current.new
-mv -Tf /opt/mimifit/.current.new "$current_link"
-systemctl daemon-reload
-systemctl enable "$service" >/dev/null
+was_active=0
+if systemctl is-active --quiet "$service"; then
+  was_active=1
+  systemctl stop "$service"
+fi
 
 rollback() {
   if [[ -n "$previous" && -d "$previous" ]]; then
     ln -sfn "$previous" /opt/mimifit/.current.rollback
     mv -Tf /opt/mimifit/.current.rollback "$current_link"
     systemctl restart "$service" || true
+  elif [[ "$was_active" = 1 ]]; then
+    systemctl restart "$service" || true
   else
     systemctl stop "$service" >/dev/null 2>&1 || true
     rm -f "$current_link"
   fi
 }
+
+if ! runuser -u mimifit -- "$target/pocketbase" migrate up \
+  --dir="$data_dir" \
+  --migrationsDir="$target/pb_migrations" \
+  --hooksDir="$target/pb_hooks" \
+  --automigrate=false \
+  --dev=false >/dev/null; then
+  rollback
+  echo "PocketBase migration failed; previous service restored when available" >&2
+  exit 1
+fi
+
+# Prevent PocketBase from emitting a short-lived first-run installer token on
+# every start. This sealed placeholder has a random discarded password and is
+# replaced by the real recovery-tested superuser only after #147.
+non_installer_count="$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email != '__pbinstaller@example.com';")"
+if [[ "$non_installer_count" = 0 ]]; then
+  bootstrap_password="Aa9!$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
+  if ! runuser -u mimifit -- "$target/pocketbase" superuser upsert \
+    bootstrap-disabled@example.invalid "$bootstrap_password" \
+    --dir="$data_dir" \
+    --migrationsDir="$target/pb_migrations" \
+    --hooksDir="$target/pb_hooks" \
+    --automigrate=false \
+    --dev=false >/dev/null; then
+    unset bootstrap_password
+    rollback
+    echo "failed to seal the PocketBase installer superuser" >&2
+    exit 1
+  fi
+  unset bootstrap_password
+fi
+[[ "$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email = 'bootstrap-disabled@example.invalid';")" = 1 ]]
+[[ "$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email = '__pbinstaller@example.com';")" = 0 ]]
+
+install -m 0644 "$unpack/mimifit-pocketbase.service" "/etc/systemd/system/$service"
+ln -sfn "$target" /opt/mimifit/.current.new
+mv -Tf /opt/mimifit/.current.new "$current_link"
+systemctl daemon-reload
+systemctl enable "$service" >/dev/null
 
 if ! systemctl restart "$service"; then
   rollback

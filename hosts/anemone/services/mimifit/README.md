@@ -30,7 +30,7 @@ Repeated applies of the same release preserve `pb_data`. A release change is ref
 
 ## Current safety gate
 
-PocketBase is installed with the #145 single-user authorization migration, but no real superuser, application account or personal record is created. No Tailscale Serve or `svc:*` publication exists.
+PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only after #147 validates recovery. No Tailscale Serve or `svc:*` publication exists.
 
 `inventory.yaml` declares backup as required and not configured. Issue #147 must implement and rehearse encrypted off-host backup/restore before any real account, personal data or service publication.
 

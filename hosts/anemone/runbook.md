@@ -47,7 +47,8 @@ Expected results:
 - `/api/health` returns HTTP 200 locally;
 - only `127.0.0.1:8090` listens;
 - the #145 migration is applied exactly once;
-- no test fixture migration, superuser, application user or personal record exists;
+- no test fixture migration, real recovery/application user or personal record exists;
+- the only superuser is the sealed `bootstrap-disabled@example.invalid` placeholder with a discarded random password;
 - no Tailscale publication or OCI runtime exists;
 - backup remains required and visibly unconfigured.
 

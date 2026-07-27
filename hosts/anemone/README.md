@@ -22,7 +22,7 @@ PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service` under the dedi
 - Tailscale publication: none
 - Real accounts and personal data: none
 
-The #145 authorization migration is applied, while test-only fixture migrations are excluded from deployment.
+The #145 authorization migration is applied, while test-only fixture migrations are excluded from deployment. A non-login bootstrap placeholder with a discarded random password suppresses PocketBase's installer token until the recovery-tested real superuser is created after #147.
 
 The inventory declares `backup.required: true` and `backup.configured: false`. Issue #147 must establish encrypted off-host backup and prove restore before real account creation, personal data or Tailscale publication.
 
