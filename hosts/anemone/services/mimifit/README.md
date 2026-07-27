@@ -1,43 +1,37 @@
 # MimiFit
 
-MimiFit is the private PocketBase workload assigned to the dedicated `anemone` LXC host.
+MimiFit is the private native PocketBase workload assigned to the dedicated `anemone` LXC host.
 
-## Current state
+## Runtime
 
-This repository migration does not deploy the application:
+- PocketBase: `0.39.9`, Linux AMD64 archive pinned by checksum
+- Source commit: `3d901d5c4b2daa5ea811e55899f19f7acf9af428`
+- Service: `mimifit-pocketbase.service`
+- User: dedicated non-login `mimifit` account
+- Bind: `127.0.0.1:8090` only
+- Releases: `/opt/mimifit/releases/<source>-pb<version>`
+- Active release: `/opt/mimifit/current`
+- Persistent data: `/var/lib/mimifit/pb_data`
+- Migrations: explicit apply with `--automigrate=false`
 
-- PocketBase is not installed;
-- no personal MimiFit data exists on the host;
-- port `8090` is not listening;
-- no Tailscale Serve or `svc:*` service is published;
-- backup and restore must be implemented before cutover.
+The Proxmox LXC is the only container boundary. Docker, Podman, containerd and other nested OCI runtimes are forbidden.
 
-## Runtime boundary
+## Deployment
 
-The future deployment must use a native PocketBase binary managed by systemd. The Proxmox LXC is the only container boundary. Docker, Podman, containerd and other nested OCI runtimes are forbidden.
-
-Planned persistent data path:
-
-```text
-/var/lib/mimifit
+```bash
+just anemone-apply        # read-only dry-run
+just anemone-apply apply  # explicit runtime convergence
+just anemone-check        # host and workload verification
 ```
 
-## Ownership
+The apply flow downloads and verifies the official PocketBase archive, extracts the reviewed MimiFit migrations and hooks from the pinned Git commit, stages an immutable release, applies migrations, atomically switches `current`, and enables systemd.
 
-Host identity, placement, resources and reconstruction live in:
+Repeated applies of the same release preserve `pb_data`. A release change is refused while persistent state exists and backup/restore remains unconfigured.
 
-```text
-hosts/anemone/inventory.yaml
-hosts/anemone/runbook.md
-```
+## Current safety gate
 
-Application deployment files belong in this service directory when the dedicated MimiFit deployment issue begins.
+PocketBase is installed with the #145 single-user authorization migration, but no real superuser, application account or personal record is created. No Tailscale Serve or `svc:*` publication exists.
 
-## Safety
+`inventory.yaml` declares backup as required and not configured. Issue #147 must implement and rehearse encrypted off-host backup/restore before any real account, personal data or service publication.
 
-Do not publish MimiFit or create personal data until:
-
-1. the native systemd deployment is reviewed;
-2. backup and restore are implemented and tested;
-3. the local PocketBase health check passes;
-4. Tailscale publication is approved separately.
+See [`backup/README.md`](./backup/README.md) for the active gate and [`../../runbook.md`](../../runbook.md) for operations and rollback.

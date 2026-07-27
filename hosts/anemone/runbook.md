@@ -4,41 +4,100 @@
 
 Operate CT132 as the dedicated MimiFit PocketBase host without mixing the Daisy hypervisor, Anemone guest and MimiFit workload declarations.
 
-## Current runtime contract
+## Runtime contract
 
 - CT132 runs on Proxmox node `daisy`.
-- The host is a full clone of Seedling CT106, originally created on `crocus` and migrated empty to Daisy.
-- Resources are 2 vCPU, 2048 MiB RAM, 2048 MiB swap and a sparse 100 GiB `local-zfs` rootfs.
+- Resources: 2 vCPU, 2048 MiB RAM, 2048 MiB swap, sparse 100 GiB ZFS rootfs.
 - SSH access is Tailscale-only.
-- PocketBase and application data are not deployed.
+- PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service`.
+- Service user: non-login `mimifit`.
+- Bind: loopback-only `127.0.0.1:8090`.
+- Persistent data: `/var/lib/mimifit/pb_data`.
 - No Tailscale Serve or `svc:*` publication exists.
-- Nested Docker, Podman, containerd and OCI application runtimes are forbidden.
+- Docker, Podman, containerd and nested OCI runtimes are forbidden.
 
-## Read-only checks
+## Deploy or converge
+
+Review the read-only plan:
+
+```bash
+just anemone-apply
+```
+
+Apply only after explicit approval:
+
+```bash
+just anemone-apply apply
+```
+
+The apply flow verifies the pinned MimiFit Git commit and PocketBase Linux checksum, stages an immutable release, applies migrations explicitly, switches `/opt/mimifit/current` atomically, enables systemd and validates local health.
+
+A repeated apply of the same release is supported and preserves `pb_data`. Changing release while persistent state exists is blocked until #147 configures and rehearses backup/restore.
+
+## Verify
 
 ```bash
 just anemone-check
 ```
 
-The check verifies placement, resources, identities, base services, the absence of OCI runtimes, the absence of a listener on port 8090 and the absence of Tailscale Serve configuration.
+Expected results:
 
-## Reconstruction
+- placement, resources, OS and Tailscale identities match inventory;
+- `mimifit-pocketbase.service` is enabled and active as user `mimifit`;
+- `/api/health` returns HTTP 200 locally;
+- only `127.0.0.1:8090` listens;
+- the #145 migration is applied exactly once;
+- no test fixture migration, superuser, application user or personal record exists;
+- no Tailscale publication or OCI runtime exists;
+- backup remains required and visibly unconfigured.
 
-1. Run `just anemone-provision` and review the dry-run.
-2. Obtain explicit approval before `just anemone-provision apply`.
-3. Confirm CT132 is running on Daisy with `just anemone-check`.
-4. Implement and review `scripts/apply.sh` in the dedicated MimiFit deployment issue.
-5. Flip `backup.required` to `true`, then declare and restore-test the backup contract before creating personal data or publishing a service (#639 keeps it `false` only while nothing is deployed).
-6. Apply the native PocketBase systemd deployment explicitly.
-7. Restore data if a validated backup exists.
-8. Re-run `just anemone-check` and workload-specific checks.
+## Logs
+
+```bash
+tailscale ssh root@anemone 'journalctl -u mimifit-pocketbase.service -n 100 --no-pager'
+```
+
+Logs must not contain passwords or auth tokens.
+
+## Restart validation
+
+```bash
+tailscale ssh root@anemone 'systemctl restart mimifit-pocketbase.service'
+just anemone-check
+```
+
+For a CT reboot:
+
+```bash
+ssh root@daisy 'pct reboot 132'
+# wait for Tailscale SSH, then:
+just anemone-check
+```
 
 ## Rollback
 
-Issue #588 changes repository ownership only, so its rollback is a Git revert. It does not require a CT restart, data copy, Proxmox migration, Tailscale change or Notion update.
+The active release is an atomic symlink:
 
-After a future runtime deployment, rollback must use the version and data procedure documented under `services/mimifit/backup/README.md`; do not destroy or recreate CT132 implicitly.
+```text
+/opt/mimifit/current -> /opt/mimifit/releases/<release-id>
+```
+
+If candidate startup or health fails, `apply.sh` restores the previous symlink and restarts the previous service automatically when one exists.
+
+Manual rollback after #147 has provided a verified backup:
+
+1. stop `mimifit-pocketbase.service`;
+2. verify or restore the compatible `pb_data` snapshot;
+3. point `/opt/mimifit/current` to the previous release;
+4. restart the service;
+5. run `just anemone-check`.
+
+Never delete or replace `/var/lib/mimifit/pb_data` implicitly.
+
+## Backup gate
+
+Issue #147 must set `backup.configured: true` only after encrypted off-host backup and isolated restore evidence exist. Until then, do not create real accounts, personal data or service publication.
 
 ## Destruction
 
-Destruction is not automated. Deleting CT132 or its data requires a dedicated operation, a verified backup and explicit user approval.
+Deleting CT132, releases or data requires a dedicated operation, a verified backup and explicit user approval.

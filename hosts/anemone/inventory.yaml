@@ -54,7 +54,7 @@ spec:
   os:
     family: linux
     distribution: debian
-    release: "12"
+    release: "13"
     configuration:
       mode: scripts
       source: scripts/apply.sh
@@ -76,14 +76,14 @@ spec:
       ports:
         pocketbase: 8090
       data_paths:
-        - /var/lib/mimifit
+        - /var/lib/mimifit/pb_data
 
   backup:
-    # MimiFit/PocketBase is not deployed and /var/lib/mimifit does not exist,
-    # so there is no state to protect yet (#639). The MimiFit cutover issue MUST
-    # flip required to true and implement a restore-tested contract before any
-    # personal data is created.
-    required: false
+    # PocketBase now creates persistent technical state. Backup is mandatory,
+    # but remains deliberately unconfigured until #147 completes an encrypted
+    # off-host backup and isolated restore rehearsal. Real accounts, personal
+    # data and Tailscale publication remain blocked until then.
+    required: true
     configured: false
 
   secrets:

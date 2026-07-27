@@ -1,16 +1,34 @@
-# MimiFit backup and restore
+# MimiFit backup and restore gate
 
-PocketBase and personal MimiFit data are not deployed yet, so the inventory declares `backup.required: false` (#639). This deferral is only valid while `/var/lib/mimifit` does not exist and no MimiFit service runs on CT132.
+PocketBase is installed on Anemone and stores technical database state under:
 
-At application cutover, the deployment issue MUST flip `backup.required` to `true` and implement the contract below before any personal data is created.
+```text
+/var/lib/mimifit/pb_data
+```
 
-Before application cutover, the dedicated deployment issue must define and test:
+The inventory therefore declares:
 
-- the authoritative PocketBase data path (`/var/lib/mimifit` unless revised explicitly);
-- a consistent snapshot or application-aware backup method;
+```yaml
+backup:
+  required: true
+  configured: false
+```
+
+This is an active cutover blocker. Until issue #147 completes the contract below:
+
+- do not create the real superuser or application account;
+- do not import personal MimiFit data;
+- do not advertise Tailscale Serve or a `svc:*` service;
+- do not change the deployed source commit, migrations, or PocketBase version once `data.db` exists.
+
+Issue #147 must implement and verify:
+
+- a consistent PocketBase/SQLite backup method;
 - encrypted off-host storage;
 - retention and pruning;
-- a restore rehearsal on disposable infrastructure;
-- post-restore PocketBase and data integrity checks.
+- backup before migrations or binary upgrades;
+- an isolated restore rehearsal;
+- post-restore PocketBase health and migration checks;
+- synthetic, non-personal integrity evidence.
 
-Do not create personal data, advertise a Tailscale service or mark `spec.backup.configured` true until this procedure contains verified commands and evidence.
+The current deployment script intentionally refuses a release change when persistent state exists and this backup gate is still unresolved.

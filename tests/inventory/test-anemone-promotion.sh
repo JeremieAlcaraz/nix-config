@@ -16,11 +16,14 @@ for path in \
   "$HOST/scripts/apply.sh" \
   "$HOST/scripts/check.sh" \
   "$HOST/services/mimifit/README.md" \
+  "$HOST/services/mimifit/release.conf" \
+  "$HOST/services/mimifit/pocketbase.service" \
+  "$HOST/services/mimifit/check.sh" \
   "$HOST/services/mimifit/backup/README.md"; do
   [[ -f "$path" ]] || fail "missing ${path#$ROOT/}"
 done
 
-for path in "$HOST/scripts/provision.sh" "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh"; do
+for path in "$HOST/scripts/provision.sh" "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh" "$HOST/services/mimifit/check.sh"; do
   [[ -x "$path" ]] || fail "script is not executable: ${path#$ROOT/}"
   bash -n "$path"
 done
@@ -61,9 +64,13 @@ PATH="$fake_bin:$PATH" "$HOST/scripts/apply.sh" dry-run >/dev/null
   PATH="$fake_bin:$PATH" just daisy-mimifit-provision >/dev/null
 )
 
-if "$HOST/scripts/apply.sh" apply >/dev/null 2>&1; then
-  fail "unimplemented MimiFit apply unexpectedly succeeded"
-fi
+! grep -Fq 'not implemented' "$HOST/scripts/apply.sh" || fail "MimiFit apply still contains the placeholder refusal"
+grep -Fq '127.0.0.1:8090' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service is not loopback-only"
+grep -Fq 'User=mimifit' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service does not use the dedicated user"
+grep -Fq 'POCKETBASE_VERSION=0.39.9' "$HOST/services/mimifit/release.conf" || fail "PocketBase version pin is missing"
+grep -Fq 'POCKETBASE_LINUX_AMD64_SHA256=4c5a1a' "$HOST/services/mimifit/release.conf" || fail "PocketBase checksum pin is missing"
+[[ "$(yq -r '.spec.backup.required' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not required after runtime deployment"
+[[ "$(yq -r '.spec.backup.configured' "$HOST/inventory.yaml")" == "false" ]] || fail "backup is marked configured without restore evidence"
 
 if rg -n 'hosts/daisy/apps/mimifit|daisy/apps/mimifit' \
   "$ROOT/justfile" "$ROOT/hosts/anemone" "$ROOT/hosts/daisy/inventory.yaml" "$ROOT/hosts/daisy/apps/README.md" >/dev/null; then
@@ -71,6 +78,7 @@ if rg -n 'hosts/daisy/apps/mimifit|daisy/apps/mimifit' \
 fi
 
 grep -Fq 'Docker, Podman, containerd' "$HOST/README.md" || fail "OCI runtime boundary is not documented"
-grep -Fq 'Git revert' "$HOST/runbook.md" || fail "repository-only rollback is not documented"
+grep -Fq '/opt/mimifit/current' "$HOST/runbook.md" || fail "release symlink rollback is not documented"
+grep -Fq 'Issue #147' "$HOST/runbook.md" || fail "backup gate is not documented"
 
 printf 'anemone promotion tests: host layout, aliases and dry-run isolation passed\n'
