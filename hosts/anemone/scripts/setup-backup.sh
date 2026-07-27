@@ -30,7 +30,8 @@ PLAN
 if [[ "$MODE" = dry-run ]]; then
   RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
     --host "$HOST" --destination /root/.config/restic/mimifit-password --mode 0600 dry-run
-  "$RCLONE_ROLLOUT" "$HOST" dry-run
+  DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
+    "$RCLONE_ROLLOUT" "$HOST" dry-run
   echo "DRY RUN: no SSH, secret decryption, package, unit, backup or restore operation was performed."
   exit 0
 fi
@@ -78,7 +79,8 @@ chmod 0600 "$PASSWORD_SOURCE"
 
 RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
   --host "$HOST" --destination /root/.config/restic/mimifit-password --mode 0600 apply
-"$RCLONE_ROLLOUT" "$HOST" apply
+DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
+  "$RCLONE_ROLLOUT" "$HOST" apply
 
 tailscale ssh "root@$HOST" \
   'export DEBIAN_FRONTEND=noninteractive; apt-get update >/dev/null; apt-get install -y --no-install-recommends restic sqlite3 jq python3 curl ca-certificates >/dev/null; install -d -m 0755 /usr/local/libexec /etc/mimifit; install -d -m 0700 /var/lib/mimifit-backup /root/.cache'

@@ -27,6 +27,8 @@ RCLONE_VERSION="1.74.4"
 RCLONE_ARCHIVE="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
 RCLONE_URL="https://downloads.rclone.org/v${RCLONE_VERSION}/${RCLONE_ARCHIVE}"
 RCLONE_SHA256="fe435e0c36228e7c2f116a8701f01127bb1f694005fc11d1f27186c8bca4115d"
+RESTIC_PASSWORD_PATH="${DAISY_RESTIC_PASSWORD_FILE:-/root/.config/restic/password}"
+[[ "$RESTIC_PASSWORD_PATH" == /* ]] || { echo "DAISY_RESTIC_PASSWORD_FILE must be absolute" >&2; exit 2; }
 
 # Active backup CTs are derived from first-class inventories. Stopped hosts such
 # as Gardenia remain visible in the full guest index but are excluded here.
@@ -182,17 +184,25 @@ apply_target() {
   scp -q -p "${RCLONE_BINARY}" "root@${host}:${stage}/rclone"
   scp -q -p "${TMP_DIR}/rclone.conf" "root@${host}:${stage}/rclone.conf"
 
-  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${stage}' '${RCLONE_VERSION}' '${app}'" <<'REMOTE'
+  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${stage}' '${RCLONE_VERSION}' '${app}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
 set -euo pipefail
 stage="$1"
 version="$2"
 app="$3"
+restic_password_file="$4"
 cleanup() { rm -rf "${stage}"; }
 trap cleanup EXIT
 
 install -d -m 0700 /root/.config/rclone
-if [[ ! -e /root/.config/rclone/rclone.conf.pre-daisy-oauth ]]; then
-  cp -a /root/.config/rclone/rclone.conf /root/.config/rclone/rclone.conf.pre-daisy-oauth
+config=/root/.config/rclone/rclone.conf
+config_backup=/root/.config/rclone/rclone.conf.pre-daisy-oauth
+config_absent_marker=/root/.config/rclone/.rclone.conf.pre-daisy-oauth-absent
+if [[ ! -e "$config_backup" && ! -e "$config_absent_marker" ]]; then
+  if [[ -e "$config" ]]; then
+    cp -a "$config" "$config_backup"
+  else
+    touch "$config_absent_marker"
+  fi
 fi
 
 binary=/usr/local/bin/rclone
@@ -214,20 +224,33 @@ timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
 marker=".daisy-oauth-smoke-$(date +%s)-$$"
 timeout 90 rclone touch "gdrive_capsule:${app}/${marker}"
 timeout 90 rclone deletefile "gdrive_capsule:${app}/${marker}"
-timeout 90 env RESTIC_PASSWORD_FILE=/root/.config/restic/password \
-  restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+if timeout 90 rclone lsf "gdrive_capsule:${app}/config" >/dev/null 2>&1; then
+  timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
+    restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+else
+  echo "Restic repository is not initialized yet; rclone write smoke passed."
+fi
 REMOTE
 }
 
 rollback_target() {
   local host="$1"
   local app="$2"
-  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${app}'" <<'REMOTE'
+  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${app}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
 set -euo pipefail
 app="$1"
+restic_password_file="$2"
+config=/root/.config/rclone/rclone.conf
 backup=/root/.config/rclone/rclone.conf.pre-daisy-oauth
-[[ -f "${backup}" ]] || { echo "Missing rollback config: ${backup}" >&2; exit 1; }
-install -m 0600 "${backup}" /root/.config/rclone/rclone.conf
+absent_marker=/root/.config/rclone/.rclone.conf.pre-daisy-oauth-absent
+if [[ -f "$backup" ]]; then
+  install -m 0600 "$backup" "$config"
+elif [[ -e "$absent_marker" ]]; then
+  rm -f "$config"
+else
+  echo "Missing rollback config or absent-state marker" >&2
+  exit 1
+fi
 
 binary=/usr/local/bin/rclone
 binary_backup=/usr/local/bin/rclone.pre-daisy-oauth
@@ -240,9 +263,13 @@ elif [[ ! -e "${binary_absent_marker}" ]]; then
 fi
 hash -r
 rclone version | sed -n '1p'
-timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
-timeout 90 env RESTIC_PASSWORD_FILE=/root/.config/restic/password \
-  restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+if [[ -f "$config" ]]; then
+  timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
+  if timeout 90 rclone lsf "gdrive_capsule:${app}/config" >/dev/null 2>&1; then
+    timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
+      restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+  fi
+fi
 REMOTE
 }
 
