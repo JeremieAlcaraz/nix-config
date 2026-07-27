@@ -146,6 +146,7 @@ grep -qx "$SOURCE_REF" "$candidate/SOURCE_REF"
 grep -qx "$RELEASE_ID" "$candidate/RELEASE_ID"
 [[ -f "$candidate/pb_migrations/$AUTH_MIGRATION" ]]
 [[ ! -e "$candidate/pb_migrations/1785167742_ownership_probe.js" ]]
+[[ ! -e "$candidate/pb_migrations/1785167743_operational_fixtures.js" ]]
 
 if [[ "$release_change" = 1 ]]; then
   backup_service="mimifit-restic-backup.service"

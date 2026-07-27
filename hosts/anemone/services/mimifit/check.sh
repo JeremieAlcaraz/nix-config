@@ -32,6 +32,7 @@ grep -qx "$RELEASE_ID" "$current/RELEASE_ID"
 [ "$($current/pocketbase --version)" = "pocketbase version $PB_VERSION" ]
 [ -f "$current/pb_migrations/$AUTH_MIGRATION" ]
 [ ! -e "$current/pb_migrations/1785167742_ownership_probe.js" ]
+[ ! -e "$current/pb_migrations/1785167743_operational_fixtures.js" ]
 
 [ "$(stat -c '%U:%G:%a' /var/lib/mimifit)" = "mimifit:mimifit:700" ]
 [ "$(stat -c '%U:%G:%a' /var/lib/mimifit/pb_data)" = "mimifit:mimifit:700" ]
