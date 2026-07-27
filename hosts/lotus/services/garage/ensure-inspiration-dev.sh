@@ -2,12 +2,13 @@
 set -euo pipefail
 
 MODE="${1:-dry-run}"
-OUTPUT_ENV_FILE="${2:-${XDG_STATE_HOME:-$HOME/.local/state}/inspiration/dev-live/s3.env}"
+APP_NAME="${DEV_STORAGE_APP:-inspiration}"
+OUTPUT_ENV_FILE="${2:-${XDG_STATE_HOME:-$HOME/.local/state}/${APP_NAME}/dev-live/s3.env}"
 GARAGE_HOST="${GARAGE_HOST:-root@lotus}"
 GARAGE_CONTAINER="${GARAGE_CONTAINER:-garage}"
-BUCKET="${INSPIRATION_DEV_BUCKET:-inspiration-dev}"
-KEY_NAME="${INSPIRATION_DEV_KEY_NAME:-inspiration-dev-app}"
-ENDPOINT="${INSPIRATION_DEV_ENDPOINT:-https://host.tailnet.example}"
+BUCKET="${DEV_STORAGE_BUCKET:-${INSPIRATION_DEV_BUCKET:-${APP_NAME}-dev}}"
+KEY_NAME="${DEV_STORAGE_KEY_NAME:-${INSPIRATION_DEV_KEY_NAME:-${APP_NAME}-dev-app}}"
+ENDPOINT="${DEV_STORAGE_ENDPOINT:-${INSPIRATION_DEV_ENDPOINT:-https://host.tailnet.example}}"
 
 case "$MODE" in
   dry-run|apply|check|credentials) ;;
@@ -37,7 +38,7 @@ wait_for_garage() {
 
 print_plan() {
   cat <<EOF
-Inspiration remote development storage plan
+${APP_NAME} remote development storage plan
   Garage host: ${GARAGE_HOST}
   Garage container: ${GARAGE_CONTAINER}
   Bucket: ${BUCKET}

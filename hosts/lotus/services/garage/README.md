@@ -106,6 +106,26 @@ ssh root@lotus 'podman exec garage /garage bucket delete --yes inspiration-dev'
 rm -f ~/.local/state/inspiration/dev-live/s3.env
 ```
 
+Brand uses the same fail-closed helper through a dedicated wrapper:
+
+```bash
+./hosts/lotus/services/garage/ensure-brand-dev.sh dry-run
+./hosts/lotus/services/garage/ensure-brand-dev.sh apply
+./hosts/lotus/services/garage/ensure-brand-dev.sh check
+./hosts/lotus/services/garage/ensure-brand-dev.sh credentials
+```
+
+It creates `brand-dev` and `brand-dev-app`, grants that key read/write access only to `brand-dev`, and writes credentials to `~/.local/state/brand/dev-live/s3.env`. Production `brand` access is explicitly tested from the Brand repository before the workflow is considered healthy.
+
+Brand rollback, after emptying the development bucket:
+
+```bash
+ssh root@lotus 'podman exec garage /garage bucket deny --read --write brand-dev --key brand-dev-app'
+ssh root@lotus 'podman exec garage /garage key delete --yes brand-dev-app'
+ssh root@lotus 'podman exec garage /garage bucket delete --yes brand-dev'
+rm -f ~/.local/state/brand/dev-live/s3.env
+```
+
 ## Backups
 
 The `tts-models` bucket stores private Pocket TTS model artifacts mirrored by the `tts` project under the same `kyutai/...` object layout as its local `models/` tree. It is private and should only be accessed through the dedicated `tts-models-app` key.

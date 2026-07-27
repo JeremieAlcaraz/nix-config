@@ -42,6 +42,16 @@ Brand currently has no canonical Internet-public object origin. The application 
 
 Secrets live only on the CT in `/opt/daisy-apps/brand/.env` and are not committed.
 
+## Isolated live-like development
+
+Brand engineers run `just dev-live` locally against a dedicated development bucket/key, never against production `brand` credentials:
+
+- Development Garage bucket: `brand-dev`
+- Development Garage key: `brand-dev-app` (read/write on `brand-dev` only, denied on `brand`)
+- Provisioned declaratively from `hosts/lotus/services/garage/ensure-brand-dev.sh` (see `hosts/lotus/services/garage/README.md`)
+- Production data is consumed read-only through `https://host.tailnet.example/pb/api/collections/...` and `https://host.tailnet.example/api/storage/*`; a separate, isolated PocketBase instance under the Brand repository's `.local/dev-live/pb_data` receives the imported snapshot
+- Production Garage/PocketBase state is never mutated by this workflow
+
 ## Backups
 
 Brand is backed up automatically from the `peony` CT using a Daisy-managed restic timer:
