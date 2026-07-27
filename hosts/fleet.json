@@ -463,7 +463,7 @@
         "configuration_mode": "scripts",
         "distribution": "debian",
         "family": "linux",
-        "release": "12"
+        "release": "13"
       },
       "platform": "proxmox",
       "resources": {
