@@ -100,7 +100,7 @@ find "$work_dir/bundle" -name '._*' -delete
 }
 
 log "uploading candidate release to $HOST"
-tar -C "$work_dir/bundle" -czf - . | tailscale ssh "root@$HOST" "umask 077; cat > '$REMOTE_ARCHIVE'"
+tar --no-xattrs -C "$work_dir/bundle" -czf - . | tailscale ssh "root@$HOST" "umask 077; cat > '$REMOTE_ARCHIVE'"
 
 log "converging native systemd runtime"
 tailscale ssh "root@$HOST" \
