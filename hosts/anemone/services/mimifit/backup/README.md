@@ -86,6 +86,22 @@ The production service PID, active release, database inode and listener are chec
 
 A release change with existing PocketBase state starts `mimifit-restic-backup.service` before candidate installation or migration. Deployment refuses to continue unless a fresh snapshot ID is recorded successfully. A candidate or migration failure still rolls back the active release as documented in the Anemone runbook.
 
+## Validation evidence
+
+Validated on 2026-07-27 under MimiFit #147:
+
+- first encrypted snapshot: `5d80a8a1`, including 3 PocketBase data files and the generated manifest;
+- second idempotence snapshot: `06373acd`;
+- `restic check --read-data-subset=100%`: all snapshots, indexes and both data packs valid;
+- retention dry-run: policy recognized as 7 daily and 4 weekly snapshots;
+- isolated restore: snapshot `5d80a8a1` restored and validated in 20 seconds;
+- restored SQLite integrity `ok`, 11 tables, 9 migrations, 6 collections, one sealed placeholder superuser and zero application users;
+- temporary PocketBase health succeeded on `127.0.0.1:18090`;
+- production PID, active release and database inode remained unchanged during restore;
+- timer remained enabled and active across a CT reboot and a repeated setup apply;
+- no `/var/tmp/mimifit-restore-smoke.*` plaintext tree remained after the rehearsal;
+- the unrelated pre-existing `gdrive_capsule:mimifit` repository was not changed.
+
 ## Production recovery
 
 Replacing production data is intentionally not automated. It requires a separate maintenance decision and explicit approval:
