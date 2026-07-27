@@ -109,6 +109,8 @@ fleet-certification-test:
 	./tests/inventory/test-carnation-certification-adapter.sh
 	python3 ./tests/inventory/test-clover-restore-validator.py
 	./tests/inventory/test-clover-certification-adapter.sh
+	python3 ./tests/inventory/test-cosmos-restore-validator.py
+	./tests/inventory/test-cosmos-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh

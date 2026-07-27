@@ -165,6 +165,13 @@ def main() -> None:
             assert clover_plan["adapter"]["temporary_name"] == "clover-cert"
             assert clover_plan["adapter"]["production_ctid"] == 115
             assert len(clover_plan["adapter"]["cliproxyapi_sha256"]) == 64
+            cosmos_plan = module.host_plan(matrix, "cosmos", POLICY, "deadbeef")
+            assert cosmos_plan["confirmation"].startswith("certify:cosmos:")
+            assert cosmos_plan["adapter"]["target_node"] == "daisy"
+            assert cosmos_plan["adapter"]["temporary_object_id"] == 9127
+            assert cosmos_plan["adapter"]["temporary_name"] == "cosmos-cert"
+            assert cosmos_plan["adapter"]["production_ctid"] == 127
+            assert len(cosmos_plan["adapter"]["oss_source_ref"]) == 40
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))

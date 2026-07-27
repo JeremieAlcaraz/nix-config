@@ -205,6 +205,20 @@
       "cliproxyapi_url": "https://github.com/router-for-me/CLIProxyAPI/releases/download/v7.1.19/CLIProxyAPI_7.1.19_linux_amd64.tar.gz",
       "cliproxyapi_sha256": "5f31fd131f582322013965348392799c3aa25947e8d8eea602df1643b29150a6"
     },
+    "cosmos": {
+      "script": "scripts/inventory/certification-adapters/cosmos.sh",
+      "target_node": "daisy",
+      "temporary_object_id": 9127,
+      "temporary_name": "cosmos-cert",
+      "storage": "local-zfs",
+      "os_template": "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst",
+      "disk_gb": 24,
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 127,
+      "oss_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/oss-observatory.git",
+      "oss_source_ref": "0f875cce44a50edc279742626a35621b9b66838a"
+    },
     "aster": {
       "script": "scripts/inventory/certification-adapters/aster.sh",
       "source_node": "crocus",
