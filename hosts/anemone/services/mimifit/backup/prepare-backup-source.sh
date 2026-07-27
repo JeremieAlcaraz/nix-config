@@ -31,5 +31,13 @@ integrity="$(sqlite3 "$DATA_DIR/data.db" 'PRAGMA wal_checkpoint(TRUNCATE); PRAGM
 systemctl start "$SERVICE"
 restart_required=0
 systemctl is-active --quiet "$SERVICE"
-curl -fsS --max-time 10 http://127.0.0.1:8090/api/health >/dev/null
+healthy=0
+for _ in $(seq 1 60); do
+  if curl -fsS --max-time 2 http://127.0.0.1:8090/api/health >/dev/null 2>&1; then
+    healthy=1
+    break
+  fi
+  sleep 0.5
+done
+[[ "$healthy" = 1 ]] || { echo "PocketBase did not become healthy after backup staging" >&2; exit 1; }
 trap - EXIT
