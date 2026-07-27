@@ -172,6 +172,13 @@ def main() -> None:
             assert cosmos_plan["adapter"]["temporary_name"] == "cosmos-cert"
             assert cosmos_plan["adapter"]["production_ctid"] == 127
             assert len(cosmos_plan["adapter"]["oss_source_ref"]) == 40
+            dahlia_plan = module.host_plan(matrix, "dahlia", POLICY, "deadbeef")
+            assert dahlia_plan["confirmation"].startswith("certify:dahlia:")
+            assert dahlia_plan["adapter"]["target_node"] == "daisy"
+            assert dahlia_plan["adapter"]["temporary_object_id"] == 9123
+            assert dahlia_plan["adapter"]["temporary_name"] == "dahlia-cert"
+            assert dahlia_plan["adapter"]["production_ctid"] == 123
+            assert len(dahlia_plan["adapter"]["imagia_source_ref"]) == 40
             state_dir = module.state_directory(POLICY)
             state_dir.mkdir(parents=True)
             (state_dir / "active-ledger.json").write_text(json.dumps({"host": "seedling", "status": "RUNNING"}))

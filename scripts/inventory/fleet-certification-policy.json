@@ -211,6 +211,20 @@
       "cliproxyapi_url": "https://github.com/router-for-me/CLIProxyAPI/releases/download/v7.1.19/CLIProxyAPI_7.1.19_linux_amd64.tar.gz",
       "cliproxyapi_sha256": "5f31fd131f582322013965348392799c3aa25947e8d8eea602df1643b29150a6"
     },
+    "dahlia": {
+      "script": "scripts/inventory/certification-adapters/dahlia.sh",
+      "target_node": "daisy",
+      "temporary_object_id": 9123,
+      "temporary_name": "dahlia-cert",
+      "storage": "local-zfs",
+      "os_template": "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst",
+      "disk_gb": 16,
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 123,
+      "imagia_source_repo": "https://host.tailnet.example/jeremiealcaraz/imagia.git",
+      "imagia_source_ref": "aa1d1f330a94e8b4d70c04f229c710fd5c393069"
+    },
     "cosmos": {
       "script": "scripts/inventory/certification-adapters/cosmos.sh",
       "target_node": "daisy",
