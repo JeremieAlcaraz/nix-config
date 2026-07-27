@@ -98,7 +98,8 @@ Validated on 2026-07-27 under MimiFit #147:
 - production PID, active release and database inode remained unchanged during restore;
 - timer remained enabled and active across a CT reboot and a repeated setup apply;
 - no `/var/tmp/mimifit-restore-smoke.*` plaintext tree remained after the rehearsal;
-- the abandoned test repository was removed before the verified repository was promoted to the canonical `gdrive_capsule:mimifit` path.
+- the abandoned test repository was removed before the verified repository was promoted to the canonical `gdrive_capsule:mimifit` path;
+- post-promotion snapshot `1da503f1` and a second isolated restore in 19 seconds confirmed the canonical path; the temporary `anemone-mimifit` path and old debug artifact are absent.
 
 ## Production recovery
 
