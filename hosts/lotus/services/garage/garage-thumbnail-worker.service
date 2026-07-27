@@ -1,0 +1,18 @@
+[Unit]
+Description=Garage S3 thumbnail reconciliation worker
+Wants=network-online.target
+After=network-online.target garage.service
+Requires=garage.service
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/daisy-apps/garage/thumbnail-worker
+EnvironmentFile=/opt/daisy-apps/garage/thumbnail-worker.env
+ExecStart=/opt/daisy-apps/garage/thumbnail-worker-venv/bin/python /opt/daisy-apps/garage/thumbnail-worker/worker.py
+Restart=always
+RestartSec=10
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
