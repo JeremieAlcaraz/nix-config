@@ -7,10 +7,8 @@ Issue: MimiFit `#147`
 Anemone creates an application-consistent copy of the complete PocketBase data directory and sends it to a dedicated encrypted Restic repository:
 
 ```text
-rclone:gdrive_capsule:anemone-mimifit
+rclone:gdrive_capsule:mimifit
 ```
-
-The pre-existing `gdrive_capsule:mimifit` path is deliberately not reused: it contains an older repository with an unrelated key and debug artifact. This issue leaves that path untouched for separate audit/cleanup.
 
 PocketBase's official production documentation requires the application to be stopped when `pb_data` is copied manually. The preparation helper therefore:
 
@@ -100,7 +98,7 @@ Validated on 2026-07-27 under MimiFit #147:
 - production PID, active release and database inode remained unchanged during restore;
 - timer remained enabled and active across a CT reboot and a repeated setup apply;
 - no `/var/tmp/mimifit-restore-smoke.*` plaintext tree remained after the rehearsal;
-- the unrelated pre-existing `gdrive_capsule:mimifit` repository was not changed.
+- the abandoned test repository was removed before the verified repository was promoted to the canonical `gdrive_capsule:mimifit` path.
 
 ## Production recovery
 

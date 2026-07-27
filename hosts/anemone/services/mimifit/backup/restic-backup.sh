@@ -13,7 +13,7 @@ source "$ENV_FILE"
 : "${KEEP_DAILY:?missing KEEP_DAILY}"
 : "${KEEP_WEEKLY:?missing KEEP_WEEKLY}"
 
-[[ "$RESTIC_REPOSITORY" = "rclone:gdrive_capsule:anemone-mimifit" ]] || { echo "unexpected Restic repository" >&2; exit 2; }
+[[ "$RESTIC_REPOSITORY" = "rclone:gdrive_capsule:mimifit" ]] || { echo "unexpected Restic repository" >&2; exit 2; }
 [[ "$BACKUP_SOURCE" = "/var/lib/mimifit-backup/source" ]] || { echo "unexpected backup source" >&2; exit 2; }
 [[ "$KEEP_DAILY" =~ ^[1-9][0-9]*$ ]] || { echo "invalid KEEP_DAILY" >&2; exit 2; }
 [[ "$KEEP_WEEKLY" =~ ^[1-9][0-9]*$ ]] || { echo "invalid KEEP_WEEKLY" >&2; exit 2; }
@@ -25,7 +25,7 @@ command -v rclone >/dev/null || { echo "rclone is not installed" >&2; exit 1; }
 
 export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
 if ! restic snapshots --no-lock --host anemone --tag mimifit >/dev/null 2>&1; then
-  if rclone lsf "gdrive_capsule:anemone-mimifit" --files-only 2>/dev/null | grep -Fxq config; then
+  if rclone lsf "gdrive_capsule:mimifit" --files-only 2>/dev/null | grep -Fxq config; then
     echo "Restic repository exists but cannot be opened; refusing to initialize" >&2
     exit 1
   fi
