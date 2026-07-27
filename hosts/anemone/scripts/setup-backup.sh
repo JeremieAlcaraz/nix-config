@@ -20,7 +20,7 @@ cat <<'PLAN'
 Anemone MimiFit backup convergence plan
   live data:    /var/lib/mimifit/pb_data
   staging:      /var/lib/mimifit-backup/source
-  repository:   rclone:gdrive_capsule:mimifit (Restic encrypted)
+  repository:   rclone:gdrive_capsule:anemone-mimifit (Restic encrypted)
   schedule:     daily at 02:20 + up to 10 minutes jitter
   retention:    7 daily and 4 weekly snapshots
   service:      mimifit-restic-backup.service
@@ -31,6 +31,7 @@ if [[ "$MODE" = dry-run ]]; then
   RUNTIME_FILE_SOURCE="$PASSWORD_SOURCE" "$RUNTIME_FILE" \
     --host "$HOST" --destination /root/.config/restic/mimifit-password --mode 0600 dry-run
   DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
+  DAISY_RCLONE_PATH=anemone-mimifit \
     "$RCLONE_ROLLOUT" "$HOST" dry-run
   echo "DRY RUN: no SSH, secret decryption, package, unit, backup or restore operation was performed."
   exit 0
@@ -84,6 +85,7 @@ tailscale ssh "root@$HOST" \
   'export DEBIAN_FRONTEND=noninteractive; apt-get update >/dev/null; apt-get install -y --no-install-recommends restic sqlite3 jq python3 curl ca-certificates >/dev/null; install -d -m 0755 /usr/local/libexec /etc/mimifit; install -d -m 0700 /var/lib/mimifit-backup /root/.cache'
 
 DAISY_RESTIC_PASSWORD_FILE=/root/.config/restic/mimifit-password \
+DAISY_RCLONE_PATH=anemone-mimifit \
   "$RCLONE_ROLLOUT" "$HOST" apply
 
 install_remote() {

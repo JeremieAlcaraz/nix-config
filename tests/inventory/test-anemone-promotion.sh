@@ -23,6 +23,7 @@ for path in \
   "$HOST/services/mimifit/check.sh" \
   "$HOST/services/mimifit/backup/README.md" \
   "$HOST/services/mimifit/backup/config.yaml" \
+  "$HOST/services/mimifit/backup/mimifit-restic-backup.env" \
   "$HOST/services/mimifit/backup/check.sh" \
   "$HOST/services/mimifit/backup/prepare-backup-source.py" \
   "$HOST/services/mimifit/backup/prepare-backup-source.sh" \

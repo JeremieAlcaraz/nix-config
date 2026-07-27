@@ -1,7 +1,7 @@
 strategy: restic
 live_data: /var/lib/mimifit/pb_data
 source: /var/lib/mimifit-backup/source
-repository: rclone:gdrive_capsule:mimifit
+repository: rclone:gdrive_capsule:anemone-mimifit
 schedule: "*-*-* 02:20:00"
 randomized_delay: 10m
 retention:

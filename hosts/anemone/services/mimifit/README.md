@@ -32,6 +32,6 @@ Repeated applies of the same release preserve `pb_data`. A release change with p
 
 PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only immediately before the approved personal-data cutover. No Tailscale Serve or `svc:*` publication exists.
 
-`inventory.yaml` declares the encrypted Restic backup as required and configured. Daily snapshots are retained for 7 days and 4 weeks in the dedicated off-CT `gdrive_capsule:mimifit` repository. Restore rehearsals remain isolated and never replace production data.
+`inventory.yaml` declares the encrypted Restic backup as required and configured. Daily snapshots are retained for 7 days and 4 weeks in the dedicated off-CT `gdrive_capsule:anemone-mimifit` repository. Restore rehearsals remain isolated and never replace production data.
 
 See [`backup/README.md`](./backup/README.md) for backup, restore and recovery operations and [`../../runbook.md`](../../runbook.md) for runtime rollback.

@@ -28,7 +28,12 @@ RCLONE_ARCHIVE="rclone-v${RCLONE_VERSION}-linux-amd64.zip"
 RCLONE_URL="https://downloads.rclone.org/v${RCLONE_VERSION}/${RCLONE_ARCHIVE}"
 RCLONE_SHA256="fe435e0c36228e7c2f116a8701f01127bb1f694005fc11d1f27186c8bca4115d"
 RESTIC_PASSWORD_PATH="${DAISY_RESTIC_PASSWORD_FILE:-/root/.config/restic/password}"
+RCLONE_PATH_OVERRIDE="${DAISY_RCLONE_PATH:-}"
 [[ "$RESTIC_PASSWORD_PATH" == /* ]] || { echo "DAISY_RESTIC_PASSWORD_FILE must be absolute" >&2; exit 2; }
+[[ -z "$RCLONE_PATH_OVERRIDE" || "$RCLONE_PATH_OVERRIDE" =~ ^[a-z][a-z0-9-]*$ ]] || {
+  echo "DAISY_RCLONE_PATH must be a simple lowercase path" >&2
+  exit 2
+}
 
 # Active backup CTs are derived from first-class inventories. Stopped hosts such
 # as Gardenia remain visible in the full guest index but are excluded here.
@@ -178,18 +183,20 @@ EOF
 apply_target() {
   local host="$1"
   local app="$2"
+  local repo_path="${3:-$app}"
   local stage="/tmp/daisy-rclone-rollout.$$"
 
   ssh -o BatchMode=yes "root@${host}" "umask 077; mkdir -p '${stage}'"
   scp -q -p "${RCLONE_BINARY}" "root@${host}:${stage}/rclone"
   scp -q -p "${TMP_DIR}/rclone.conf" "root@${host}:${stage}/rclone.conf"
 
-  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${stage}' '${RCLONE_VERSION}' '${app}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
+  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${stage}' '${RCLONE_VERSION}' '${app}' '${repo_path}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
 set -euo pipefail
 stage="$1"
 version="$2"
 app="$3"
-restic_password_file="$4"
+repo_path="$4"
+restic_password_file="$5"
 cleanup() { rm -rf "${stage}"; }
 trap cleanup EXIT
 
@@ -220,13 +227,13 @@ install -m 0755 "${stage}/rclone" "${binary}"
 install -m 0600 "${stage}/rclone.conf" /root/.config/rclone/rclone.conf
 
 rclone version | sed -n '1p' | grep -Fx "rclone v${version}"
-timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
+timeout 90 rclone lsf "gdrive_capsule:${repo_path}" --max-depth 1 >/dev/null
 marker=".daisy-oauth-smoke-$(date +%s)-$$"
-timeout 90 rclone touch "gdrive_capsule:${app}/${marker}"
-timeout 90 rclone deletefile "gdrive_capsule:${app}/${marker}"
-if timeout 90 rclone lsf "gdrive_capsule:${app}" --files-only 2>/dev/null | grep -Fxq config; then
+timeout 90 rclone touch "gdrive_capsule:${repo_path}/${marker}"
+timeout 90 rclone deletefile "gdrive_capsule:${repo_path}/${marker}"
+if timeout 90 rclone lsf "gdrive_capsule:${repo_path}" --files-only 2>/dev/null | grep -Fxq config; then
   timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
-    restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+    restic snapshots --no-lock --repo "rclone:gdrive_capsule:${repo_path}" --compact >/dev/null
 else
   echo "Restic repository is not initialized yet; rclone write smoke passed."
 fi
@@ -236,10 +243,12 @@ REMOTE
 rollback_target() {
   local host="$1"
   local app="$2"
-  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${app}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
+  local repo_path="${3:-$app}"
+  ssh -o BatchMode=yes "root@${host}" "bash -s -- '${app}' '${repo_path}' '${RESTIC_PASSWORD_PATH}'" <<'REMOTE'
 set -euo pipefail
 app="$1"
-restic_password_file="$2"
+repo_path="$2"
+restic_password_file="$3"
 config=/root/.config/rclone/rclone.conf
 backup=/root/.config/rclone/rclone.conf.pre-daisy-oauth
 absent_marker=/root/.config/rclone/.rclone.conf.pre-daisy-oauth-absent
@@ -264,10 +273,10 @@ fi
 hash -r
 rclone version | sed -n '1p'
 if [[ -f "$config" ]]; then
-  timeout 90 rclone lsf "gdrive_capsule:${app}" --max-depth 1 >/dev/null
-  if timeout 90 rclone lsf "gdrive_capsule:${app}" --files-only 2>/dev/null | grep -Fxq config; then
+  timeout 90 rclone lsf "gdrive_capsule:${repo_path}" --max-depth 1 >/dev/null
+  if timeout 90 rclone lsf "gdrive_capsule:${repo_path}" --files-only 2>/dev/null | grep -Fxq config; then
     timeout 90 env RESTIC_PASSWORD_FILE="$restic_password_file" \
-      restic snapshots --no-lock --repo "rclone:gdrive_capsule:${app}" --compact >/dev/null
+      restic snapshots --no-lock --repo "rclone:gdrive_capsule:${repo_path}" --compact >/dev/null
   fi
 fi
 REMOTE
@@ -293,6 +302,7 @@ Archive: ${RCLONE_URL}
 SHA-256: ${RCLONE_SHA256}
 Secrets: ${SECRETS_FILE}
 Pacing: 200ms minimum sleep / burst 1 unless overridden in SOPS
+Repository path override: ${RCLONE_PATH_OVERRIDE:-none}
 Rollback: restore rclone.conf.pre-daisy-oauth and the previous rclone binary state
 EOF
   for entry in "${TARGET_ENTRIES[@]}"; do
@@ -306,12 +316,12 @@ if [[ "${MODE}" == "apply" ]]; then
   prepare_artifacts
   for entry in "${TARGET_ENTRIES[@]}"; do
     echo "== Applying ${entry##*:} on ${entry%%:*} =="
-    apply_target "${entry%%:*}" "${entry##*:}"
+    apply_target "${entry%%:*}" "${entry##*:}" "${RCLONE_PATH_OVERRIDE:-${entry##*:}}"
   done
   exit 0
 fi
 
 for entry in "${TARGET_ENTRIES[@]}"; do
   echo "== Rolling back ${entry##*:} on ${entry%%:*} =="
-  rollback_target "${entry%%:*}" "${entry##*:}"
+  rollback_target "${entry%%:*}" "${entry##*:}" "${RCLONE_PATH_OVERRIDE:-${entry##*:}}"
 done

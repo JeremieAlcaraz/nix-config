@@ -12,7 +12,7 @@ ENV_FILE=/etc/mimifit/mimifit-restic-backup.env
 # shellcheck disable=SC1090
 source "$ENV_FILE"
 export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
-[[ "$RESTIC_REPOSITORY" = "rclone:gdrive_capsule:mimifit" ]]
+[[ "$RESTIC_REPOSITORY" = "rclone:gdrive_capsule:anemone-mimifit" ]]
 [[ "$BACKUP_SOURCE" = "/var/lib/mimifit-backup/source" ]]
 [[ "$KEEP_DAILY" = 7 ]]
 [[ "$KEEP_WEEKLY" = 4 ]]
