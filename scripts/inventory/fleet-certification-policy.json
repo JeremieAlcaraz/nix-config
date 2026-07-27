@@ -77,6 +77,12 @@
       "evidence": [
         "docs/inventory/CLOVER-CERTIFICATION-2026-07-27.md"
       ]
+    },
+    "cosmos": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/COSMOS-CERTIFICATION-2026-07-27.md"
+      ]
     }
   },
   "host_adapters": {
