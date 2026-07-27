@@ -74,7 +74,7 @@ elif "storage/local-zfs/content" in command:
         values.append({"volid": "local-zfs:subvol-9123-disk-0", "content": "rootdir"})
     print(json.dumps(values))
 elif "pveam list 'local'" in command:
-    print("local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst")
+    print("local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst")
 elif "lxc/123/config" in command:
     print(json.dumps(production))
 elif re.search(r"pct status '?123'?", command):

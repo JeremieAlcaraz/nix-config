@@ -177,6 +177,7 @@ def main() -> None:
             assert dahlia_plan["adapter"]["target_node"] == "daisy"
             assert dahlia_plan["adapter"]["temporary_object_id"] == 9123
             assert dahlia_plan["adapter"]["temporary_name"] == "dahlia-cert"
+            assert dahlia_plan["adapter"]["os_template"] == "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
             assert dahlia_plan["adapter"]["production_ctid"] == 123
             assert len(dahlia_plan["adapter"]["imagia_source_ref"]) == 40
             state_dir = module.state_directory(POLICY)

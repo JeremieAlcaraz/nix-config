@@ -23,7 +23,7 @@ just host-check dahlia
 
 1. Confirm the old CT is absent or that destructive replacement has explicit approval.
 2. Review the read-only plan with `just host-provision dahlia`.
-3. When CT `123` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision dahlia apply`. The provider creates an unprivileged Debian 12 CT directly on `daisy` from `debian-12-standard_12.12-1_amd64.tar.zst` with a `16 GB` `local-zfs` rootfs.
+3. When CT `123` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision dahlia apply`. The provider creates an unprivileged Debian 13 CT directly on `daisy` from `debian-13-standard_13.6-1_amd64.tar.zst` with a `16 GB` `local-zfs` rootfs. Debian 13 is required because the pinned Imagia dependency set requires Node.js 20, while Debian 12 provides Node.js 18.
 4. Provisioning converges `1` core(s), `1024 MB` RAM, `512 MB` swap, nesting, tun, network, tags, onboot and protection. Unsafe identity, rootfs or unprivileged drift is refused rather than changed in place.
 5. Review `just host-apply dahlia`. On a fresh CT, provide only the required local secret files:
 
