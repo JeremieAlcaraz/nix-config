@@ -1,0 +1,9 @@
+strategy: restic
+live_data: /var/lib/mimifit/pb_data
+source: /var/lib/mimifit-backup/source
+repository: rclone:gdrive_capsule:mimifit
+schedule: "*-*-* 02:20:00"
+randomized_delay: 10m
+retention:
+  keep_daily: 7
+  keep_weekly: 4

@@ -15,17 +15,47 @@ for path in \
   "$HOST/scripts/provision.sh" \
   "$HOST/scripts/apply.sh" \
   "$HOST/scripts/check.sh" \
+  "$HOST/scripts/setup-backup.sh" \
+  "$HOST/scripts/restore-smoke.sh" \
   "$HOST/services/mimifit/README.md" \
   "$HOST/services/mimifit/release.conf" \
   "$HOST/services/mimifit/pocketbase.service" \
   "$HOST/services/mimifit/check.sh" \
-  "$HOST/services/mimifit/backup/README.md"; do
+  "$HOST/services/mimifit/backup/README.md" \
+  "$HOST/services/mimifit/backup/config.yaml" \
+  "$HOST/services/mimifit/backup/check.sh" \
+  "$HOST/services/mimifit/backup/prepare-backup-source.py" \
+  "$HOST/services/mimifit/backup/prepare-backup-source.sh" \
+  "$HOST/services/mimifit/backup/restic-backup.sh" \
+  "$HOST/services/mimifit/backup/validate-restored-backup.py" \
+  "$HOST/services/mimifit/backup/systemd/mimifit-restic-backup.service" \
+  "$HOST/services/mimifit/backup/systemd/mimifit-restic-backup.timer" \
+  "$HOST/services/mimifit/secrets/mimifit.yaml"; do
   [[ -f "$path" ]] || fail "missing ${path#$ROOT/}"
 done
 
-for path in "$HOST/scripts/provision.sh" "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh" "$HOST/services/mimifit/check.sh"; do
+for path in \
+  "$HOST/scripts/provision.sh" \
+  "$HOST/scripts/apply.sh" \
+  "$HOST/scripts/check.sh" \
+  "$HOST/scripts/setup-backup.sh" \
+  "$HOST/scripts/restore-smoke.sh" \
+  "$HOST/services/mimifit/check.sh" \
+  "$HOST/services/mimifit/backup/check.sh" \
+  "$HOST/services/mimifit/backup/prepare-backup-source.sh" \
+  "$HOST/services/mimifit/backup/restic-backup.sh"; do
   [[ -x "$path" ]] || fail "script is not executable: ${path#$ROOT/}"
   bash -n "$path"
+done
+for path in \
+  "$HOST/services/mimifit/backup/prepare-backup-source.py" \
+  "$HOST/services/mimifit/backup/validate-restored-backup.py"; do
+  [[ -x "$path" ]] || fail "script is not executable: ${path#$ROOT/}"
+  python3 - "$path" <<'PY'
+from pathlib import Path
+import sys
+compile(Path(sys.argv[1]).read_text(), sys.argv[1], "exec")
+PY
 done
 
 if find "$HOST/services" -name inventory.yaml -print -quit | grep -q .; then
@@ -41,7 +71,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-check daisy-mimifit-provision daisy-mimifit-host-check; do
+for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke daisy-mimifit-provision daisy-mimifit-host-check; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -58,9 +88,13 @@ done
 
 PATH="$fake_bin:$PATH" "$HOST/scripts/provision.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/apply.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/setup-backup.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/restore-smoke.sh" dry-run >/dev/null
 (
   cd "$ROOT"
   PATH="$fake_bin:$PATH" just anemone-provision >/dev/null
+  PATH="$fake_bin:$PATH" just anemone-backup-setup >/dev/null
+  PATH="$fake_bin:$PATH" just anemone-restore-smoke >/dev/null
   PATH="$fake_bin:$PATH" just daisy-mimifit-provision >/dev/null
 )
 
@@ -70,7 +104,11 @@ grep -Fq 'User=mimifit' "$HOST/services/mimifit/pocketbase.service" || fail "Poc
 grep -Fq 'POCKETBASE_VERSION=0.39.9' "$HOST/services/mimifit/release.conf" || fail "PocketBase version pin is missing"
 grep -Fq 'POCKETBASE_LINUX_AMD64_SHA256=4c5a1a' "$HOST/services/mimifit/release.conf" || fail "PocketBase checksum pin is missing"
 [[ "$(yq -r '.spec.backup.required' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not required after runtime deployment"
-[[ "$(yq -r '.spec.backup.configured' "$HOST/inventory.yaml")" == "false" ]] || fail "backup is marked configured without restore evidence"
+[[ "$(yq -r '.spec.backup.configured' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not marked configured"
+[[ "$(yq -r '.spec.backup.strategy' "$HOST/inventory.yaml")" == "restic" ]] || fail "backup strategy is not Restic"
+[[ "$(yq -r '.retention.keep_daily' "$HOST/services/mimifit/backup/config.yaml")" == "7" ]] || fail "daily retention is not 7"
+[[ "$(yq -r '.retention.keep_weekly' "$HOST/services/mimifit/backup/config.yaml")" == "4" ]] || fail "weekly retention is not 4"
+sops --decrypt "$HOST/services/mimifit/secrets/mimifit.yaml" >/dev/null || fail "SOPS backup secret cannot be decrypted"
 
 if rg -n 'hosts/daisy/apps/mimifit|daisy/apps/mimifit' \
   "$ROOT/justfile" "$ROOT/hosts/anemone" "$ROOT/hosts/daisy/inventory.yaml" "$ROOT/hosts/daisy/apps/README.md" >/dev/null; then
@@ -79,6 +117,7 @@ fi
 
 grep -Fq 'Docker, Podman, containerd' "$HOST/README.md" || fail "OCI runtime boundary is not documented"
 grep -Fq '/opt/mimifit/current' "$HOST/runbook.md" || fail "release symlink rollback is not documented"
-grep -Fq 'Issue #147' "$HOST/runbook.md" || fail "backup gate is not documented"
+grep -Fq 'anemone-restore-smoke' "$HOST/runbook.md" || fail "isolated restore operation is not documented"
+grep -Fq 'fresh successful snapshot ID' "$HOST/runbook.md" || fail "pre-upgrade backup gate is not documented"
 
 printf 'anemone promotion tests: host layout, aliases and dry-run isolation passed\n'

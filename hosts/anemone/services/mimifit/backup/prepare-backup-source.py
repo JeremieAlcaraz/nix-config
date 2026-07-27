@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Create an atomic, application-consistent MimiFit PocketBase backup source."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import tempfile
+from datetime import datetime, timezone
+
+EXCLUDED_TOP_LEVEL = {"backups", ".backups", "tmp"}
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def database_facts(database: Path) -> dict[str, object]:
+    connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)
+    try:
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        tables = [
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+            )
+        ]
+        counts: dict[str, int] = {}
+        for table in ("_collections", "_migrations", "_superusers", "users"):
+            if table in tables:
+                quoted = '"' + table.replace('"', '""') + '"'
+                counts[table] = connection.execute(
+                    f"SELECT count(*) FROM {quoted}"
+                ).fetchone()[0]
+        migrations = []
+        if "_migrations" in tables:
+            migrations = [
+                row[0]
+                for row in connection.execute(
+                    "SELECT file FROM _migrations ORDER BY applied"
+                )
+            ]
+        return {
+            "integrity": integrity,
+            "page_count": connection.execute("PRAGMA page_count").fetchone()[0],
+            "table_count": len(tables),
+            "counts": counts,
+            "migrations": migrations,
+        }
+    finally:
+        connection.close()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", required=True, type=Path)
+    parser.add_argument("--destination", required=True, type=Path)
+    parser.add_argument("--release", required=True, type=Path)
+    args = parser.parse_args()
+
+    source = args.source.resolve()
+    destination = args.destination.resolve()
+    release = args.release.resolve()
+    database = source / "data.db"
+    if not source.is_dir() or not database.is_file():
+        raise SystemExit("PocketBase source data or data.db is missing")
+    if any(path.is_symlink() for path in source.rglob("*")):
+        raise SystemExit("refusing PocketBase data containing symlinks")
+
+    destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    work = Path(tempfile.mkdtemp(prefix=".source.", dir=destination.parent))
+    old = destination.parent / ".source.previous"
+    try:
+        copied = work / "pb_data"
+        shutil.copytree(
+            source,
+            copied,
+            ignore=lambda directory, names: (
+                sorted(EXCLUDED_TOP_LEVEL.intersection(names))
+                if Path(directory).resolve() == source
+                else []
+            ),
+        )
+        files = []
+        total_bytes = 0
+        for path in sorted(p for p in copied.rglob("*") if p.is_file()):
+            relative = path.relative_to(copied).as_posix()
+            size = path.stat().st_size
+            total_bytes += size
+            files.append({"path": relative, "size_bytes": size, "sha256": sha256(path)})
+
+        manifest = {
+            "schema": 1,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "source": str(source),
+            "release": str(release),
+            "pocketbase_version": (release / "POCKETBASE_VERSION").read_text().strip(),
+            "source_ref": (release / "SOURCE_REF").read_text().strip(),
+            "release_id": (release / "RELEASE_ID").read_text().strip(),
+            "file_count": len(files),
+            "total_bytes": total_bytes,
+            "files": files,
+            "database": database_facts(copied / "data.db"),
+        }
+        if manifest["database"]["integrity"] != "ok":
+            raise SystemExit("copied PocketBase database failed integrity_check")
+        (work / "manifest.json").write_text(
+            json.dumps(manifest, indent=2, sort_keys=True) + "\n"
+        )
+        os.chmod(work, 0o700)
+
+        if old.exists():
+            shutil.rmtree(old)
+        if destination.exists():
+            destination.rename(old)
+        work.rename(destination)
+        if old.exists():
+            shutil.rmtree(old)
+    except BaseException:
+        shutil.rmtree(work, ignore_errors=True)
+        if not destination.exists() and old.exists():
+            old.rename(destination)
+        raise
+
+    print(
+        json.dumps(
+            {
+                "status": "ok",
+                "destination": str(destination),
+                "file_count": manifest["file_count"],
+                "total_bytes": manifest["total_bytes"],
+                "database": manifest["database"],
+            },
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

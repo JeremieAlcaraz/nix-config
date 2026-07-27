@@ -20,9 +20,10 @@ PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service` under the dedi
 - Active release: `/opt/mimifit/current`
 - Persistent state: `/var/lib/mimifit/pb_data`
 - Tailscale publication: none
+- Backup: encrypted Restic repository `rclone:gdrive_capsule:mimifit`, 7 daily and 4 weekly snapshots
 - Real accounts and personal data: none
 
-The #145 authorization migration is applied, while test-only fixture migrations are excluded from deployment. A non-login bootstrap placeholder with a discarded random password suppresses PocketBase's installer token until the recovery-tested real superuser is created after #147.
+The #145 authorization migration is applied, while test-only fixture migrations are excluded from deployment. A non-login bootstrap placeholder with a discarded random password suppresses PocketBase's installer token until the real recovery account is created immediately before the approved personal-data cutover.
 
 The inventory declares `backup.required: true` and `backup.configured: false`. Issue #147 must establish encrypted off-host backup and prove restore before real account creation, personal data or Tailscale publication.
 

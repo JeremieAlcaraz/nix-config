@@ -26,12 +26,12 @@ just anemone-check        # host and workload verification
 
 The apply flow downloads and verifies the official PocketBase archive, extracts the reviewed MimiFit migrations and hooks from the pinned Git commit, stages an immutable release, applies migrations, atomically switches `current`, and enables systemd.
 
-Repeated applies of the same release preserve `pb_data`. A release change is refused while persistent state exists and backup/restore remains unconfigured.
+Repeated applies of the same release preserve `pb_data`. A release change with persistent state first requires `mimifit-restic-backup.service` to create and record a fresh encrypted off-host snapshot; deployment stops before candidate installation or migration if that backup fails.
 
-## Current safety gate
+## Recovery contract
 
-PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only after #147 validates recovery. No Tailscale Serve or `svc:*` publication exists.
+PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only immediately before the approved personal-data cutover. No Tailscale Serve or `svc:*` publication exists.
 
-`inventory.yaml` declares backup as required and not configured. Issue #147 must implement and rehearse encrypted off-host backup/restore before any real account, personal data or service publication.
+`inventory.yaml` declares the encrypted Restic backup as required and configured. Daily snapshots are retained for 7 days and 4 weeks in the dedicated off-CT `gdrive_capsule:mimifit` repository. Restore rehearsals remain isolated and never replace production data.
 
-See [`backup/README.md`](./backup/README.md) for the active gate and [`../../runbook.md`](../../runbook.md) for operations and rollback.
+See [`backup/README.md`](./backup/README.md) for backup, restore and recovery operations and [`../../runbook.md`](../../runbook.md) for runtime rollback.

@@ -1,34 +1,100 @@
-# MimiFit backup and restore gate
+# MimiFit PocketBase backup and restore
 
-PocketBase is installed on Anemone and stores technical database state under:
+Issue: MimiFit `#147`
+
+## Contract
+
+Anemone creates an application-consistent copy of the complete PocketBase data directory and sends it to a dedicated encrypted Restic repository:
 
 ```text
-/var/lib/mimifit/pb_data
+rclone:gdrive_capsule:mimifit
 ```
 
-The inventory therefore declares:
+PocketBase's official production documentation requires the application to be stopped when `pb_data` is copied manually. The preparation helper therefore:
 
-```yaml
-backup:
-  required: true
-  configured: false
+1. verifies that `mimifit-pocketbase.service` is healthy;
+2. stops it for the shortest possible copy window;
+3. checkpoints and validates SQLite;
+4. copies `/var/lib/mimifit/pb_data` into a fresh staging tree;
+5. writes a content-addressed `manifest.json`;
+6. atomically replaces `/var/lib/mimifit-backup/source`;
+7. restarts PocketBase and verifies `/api/health`.
+
+A trap restarts PocketBase if preparation fails after the stop. Restic uploads the immutable staging tree only after PocketBase is back online.
+
+## Schedule and retention
+
+- service: `mimifit-restic-backup.service`;
+- timer: `mimifit-restic-backup.timer`;
+- schedule: daily at `02:20`, with up to 10 minutes of jitter;
+- retention: 7 daily and 4 weekly snapshots;
+- Restic host: `anemone`;
+- tags: `mimifit`, `pocketbase`, `daisy`.
+
+## Secrets
+
+- rclone OAuth runtime configuration: `/root/.config/rclone/rclone.conf`;
+- repository password: `/root/.config/restic/mimifit-password`;
+- encrypted source: `../secrets/mimifit.yaml`;
+- shared Daisy OAuth source: `hosts/daisy/secrets/daisy.yaml`.
+
+Both runtime files use mode `0600`. Setup decrypts secrets only into a private temporary directory, installs them atomically, and removes plaintext automatically. Never print or commit decrypted values.
+
+## Commands
+
+Repository-only plans do not open SSH or decrypt secrets:
+
+```bash
+just anemone-backup-setup
+just anemone-restore-smoke
 ```
 
-This is an active cutover blocker. Until issue #147 completes the contract below:
+Converge packages, credentials and units without starting the first backup or changing the timer's active state:
 
-- do not create the real superuser or application account;
-- do not import personal MimiFit data;
-- do not advertise Tailscale Serve or a `svc:*` service;
-- do not change the deployed source commit, migrations, or PocketBase version once `data.db` exists.
+```bash
+just anemone-backup-setup apply anemone
+```
 
-Issue #147 must implement and verify:
+Run and verify the first snapshot explicitly:
 
-- a consistent PocketBase/SQLite backup method;
-- encrypted off-host storage;
-- retention and pruning;
-- backup before migrations or binary upgrades;
-- an isolated restore rehearsal;
-- post-restore PocketBase health and migration checks;
-- synthetic, non-personal integrity evidence.
+```bash
+just anemone-backup-now anemone
+```
 
-The current deployment script intentionally refuses a release change when persistent state exists and this backup gate is still unresolved.
+Rehearse a restore into an isolated temporary directory:
+
+```bash
+just anemone-restore-smoke apply anemone
+```
+
+Activate the daily schedule only after both operations succeed:
+
+```bash
+tailscale ssh root@anemone 'systemctl start mimifit-restic-backup.timer'
+just anemone-check
+```
+
+## Isolated restore behavior
+
+`restore-smoke.sh` restores the latest snapshot beneath a fresh `/var/tmp/mimifit-restore-smoke.*` directory. It validates every file size and SHA-256, SQLite integrity, table and record counts, migrations, and release metadata. It then starts the restored PocketBase as user `mimifit` on `127.0.0.1:18090`, checks HTTP health, stops it, and removes the plaintext tree.
+
+The production service PID, active release, database inode and listener are checked before and after. The smoke test never writes to `/var/lib/mimifit/pb_data` and never publishes a service.
+
+## Upgrade gate
+
+A release change with existing PocketBase state starts `mimifit-restic-backup.service` before candidate installation or migration. Deployment refuses to continue unless a fresh snapshot ID is recorded successfully. A candidate or migration failure still rolls back the active release as documented in the Anemone runbook.
+
+## Production recovery
+
+Replacing production data is intentionally not automated. It requires a separate maintenance decision and explicit approval:
+
+1. identify and verify the exact Restic snapshot;
+2. restore it into an isolated directory;
+3. run the validator and temporary PocketBase health check;
+4. stop production PocketBase;
+5. preserve the current `pb_data` for rollback;
+6. atomically replace it with the validated restore;
+7. restore ownership `mimifit:mimifit` and mode `0700`;
+8. start PocketBase and run `just anemone-check`.
+
+Never replace or delete production `pb_data` as part of a smoke test.

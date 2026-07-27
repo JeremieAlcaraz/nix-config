@@ -32,7 +32,7 @@ just anemone-apply apply
 
 The apply flow verifies the pinned MimiFit Git commit and PocketBase Linux checksum, stages an immutable release, applies migrations explicitly, switches `/opt/mimifit/current` atomically, enables systemd and validates local health.
 
-A repeated apply of the same release is supported and preserves `pb_data`. Changing release while persistent state exists is blocked until #147 configures and rehearses backup/restore.
+A repeated apply of the same release is supported and preserves `pb_data`. Before changing a release with persistent state, the apply flow starts the encrypted backup service and requires a fresh successful snapshot ID before candidate installation or migration.
 
 ## Verify
 
@@ -50,7 +50,8 @@ Expected results:
 - no test fixture migration, real recovery/application user or personal record exists;
 - the only superuser is the sealed `bootstrap-disabled@example.invalid` placeholder with a discarded random password;
 - no Tailscale publication or OCI runtime exists;
-- backup remains required and visibly unconfigured.
+- the encrypted Restic timer is enabled and active;
+- the latest off-host snapshot is less than 36 hours old and matches the recorded success marker.
 
 ## Logs
 
@@ -85,7 +86,7 @@ The active release is an atomic symlink:
 
 If candidate startup or health fails, `apply.sh` restores the previous symlink and restarts the previous service automatically when one exists.
 
-Manual rollback after #147 has provided a verified backup:
+Manual rollback using the verified backup contract:
 
 1. stop `mimifit-pocketbase.service`;
 2. verify or restore the compatible `pb_data` snapshot;
@@ -95,9 +96,19 @@ Manual rollback after #147 has provided a verified backup:
 
 Never delete or replace `/var/lib/mimifit/pb_data` implicitly.
 
-## Backup gate
+## Backup and restore
 
-Issue #147 must set `backup.configured: true` only after encrypted off-host backup and isolated restore evidence exist. Until then, do not create real accounts, personal data or service publication.
+```bash
+just anemone-backup-setup                 # read-only plan
+just anemone-backup-setup apply anemone   # converge credentials and units
+just anemone-backup-now anemone           # explicit snapshot
+just anemone-restore-smoke                 # read-only plan
+just anemone-restore-smoke apply anemone   # isolated rehearsal
+```
+
+The daily timer retains 7 daily and 4 weekly encrypted snapshots off the CT. The restore smoke validates every restored file and SQLite fact, starts a temporary loopback-only PocketBase, and confirms the production PID, release and database inode remain unchanged. Production replacement is intentionally manual and requires separate explicit approval.
+
+See `services/mimifit/backup/README.md` for the complete contract.
 
 ## Destruction
 

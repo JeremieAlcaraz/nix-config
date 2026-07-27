@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily MimiFit PocketBase encrypted backup
+
+[Timer]
+OnCalendar=*-*-* 02:20:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=mimifit-restic-backup.service
+
+[Install]
+WantedBy=timers.target

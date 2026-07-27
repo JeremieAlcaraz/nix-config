@@ -382,6 +382,17 @@ anemone-apply mode='dry-run':
 anemone-check:
 	./hosts/anemone/scripts/check.sh
 
+anemone-backup-setup mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/setup-backup.sh "{{mode}}" "{{confirmation}}"
+
+anemone-backup-now confirmation='':
+	@test "{{confirmation}}" = anemone || { echo 'exact confirmation required: just anemone-backup-now anemone' >&2; exit 2; }
+	tailscale ssh root@anemone 'systemctl start mimifit-restic-backup.service'
+	./hosts/anemone/services/mimifit/backup/check.sh
+
+anemone-restore-smoke mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/restore-smoke.sh "{{mode}}" "{{confirmation}}"
+
 daisy-mimifit-provision mode='dry-run':
 	@just anemone-provision "{{mode}}"
 

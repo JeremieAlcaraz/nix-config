@@ -127,9 +127,9 @@ install -d -o root -g root -m 0755 /opt/mimifit "$release_root"
 install -d -o mimifit -g mimifit -m 0700 "$data_root" "$data_dir"
 
 previous="$(readlink -f "$current_link" 2>/dev/null || true)"
+release_change=0
 if [[ -n "$previous" && "$previous" != "$target" && -s "$data_dir/data.db" ]]; then
-  echo "refusing release change with existing PocketBase state until #147 configures and verifies backup/restore" >&2
-  exit 1
+  release_change=1
 fi
 
 unpack="$(mktemp -d /opt/mimifit/.deploy.XXXXXX)"
@@ -146,6 +146,30 @@ grep -qx "$SOURCE_REF" "$candidate/SOURCE_REF"
 grep -qx "$RELEASE_ID" "$candidate/RELEASE_ID"
 [[ -f "$candidate/pb_migrations/$AUTH_MIGRATION" ]]
 [[ ! -e "$candidate/pb_migrations/1785167742_ownership_probe.js" ]]
+
+if [[ "$release_change" = 1 ]]; then
+  backup_service="mimifit-restic-backup.service"
+  systemctl is-enabled --quiet mimifit-restic-backup.timer || {
+    echo "refusing release change: encrypted backup timer is not enabled" >&2
+    exit 1
+  }
+  systemctl is-active --quiet mimifit-restic-backup.timer || {
+    echo "refusing release change: encrypted backup timer is not active" >&2
+    exit 1
+  }
+  if systemctl is-active --quiet "$backup_service"; then
+    echo "refusing release change: a backup is already running" >&2
+    exit 1
+  fi
+  previous_snapshot="$(jq -r '.id // ""' /var/lib/mimifit-backup/last-success.json 2>/dev/null || true)"
+  systemctl start "$backup_service"
+  [[ "$(systemctl show -p Result --value "$backup_service")" = success ]]
+  current_snapshot="$(jq -er '.id' /var/lib/mimifit-backup/last-success.json)"
+  [[ -n "$current_snapshot" && "$current_snapshot" != "$previous_snapshot" ]] || {
+    echo "refusing release change: pre-upgrade backup did not create a fresh snapshot" >&2
+    exit 1
+  }
+fi
 
 if [[ ! -d "$target" ]]; then
   chown -R root:root "$candidate"
@@ -190,7 +214,7 @@ fi
 
 # Prevent PocketBase from emitting a short-lived first-run installer token on
 # every start. This sealed placeholder has a random discarded password and is
-# replaced by the real recovery-tested superuser only after #147.
+# replaced by the real recovery account only immediately before personal-data cutover.
 non_installer_count="$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email != '__pbinstaller@example.com';")"
 if [[ "$non_installer_count" = 0 ]]; then
   bootstrap_password="Aa9!$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"

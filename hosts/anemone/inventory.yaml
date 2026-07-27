@@ -79,16 +79,18 @@ spec:
         - /var/lib/mimifit/pb_data
 
   backup:
-    # PocketBase now creates persistent technical state. Backup is mandatory,
-    # but remains deliberately unconfigured until #147 completes an encrypted
-    # off-host backup and isolated restore rehearsal. Real accounts, personal
-    # data and Tailscale publication remain blocked until then.
     required: true
-    configured: false
+    configured: true
+    strategy: restic
+    source: services/mimifit/backup/config.yaml
+    restore_runbook: services/mimifit/backup/README.md
+    configuration: services/mimifit/backup/config.yaml
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: sops
+    manifest: services/mimifit/secrets/mimifit.yaml
+    documentation: services/mimifit/secrets/README.md
 
   notion:
     database: Machines

@@ -35,10 +35,12 @@ log "checking base services"
 guest_sh 'systemctl is-active --quiet ssh tailscaled'
 guest_sh 'test "$(systemctl --failed --no-legend | wc -l)" -eq 0'
 
-log "checking declared backup gate"
+log "checking declared backup contract"
 [[ "$(yq -r '.spec.backup.required' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]
-[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/anemone/inventory.yaml")" == "false" ]]
+[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]
+[[ "$(yq -r '.spec.backup.strategy' "$ROOT/hosts/anemone/inventory.yaml")" == "restic" ]]
 
 "$ROOT/hosts/anemone/services/mimifit/check.sh"
+"$ROOT/hosts/anemone/services/mimifit/backup/check.sh"
 
 log "OK"

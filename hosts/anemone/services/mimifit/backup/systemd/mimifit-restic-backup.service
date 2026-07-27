@@ -1,0 +1,18 @@
+[Unit]
+Description=MimiFit PocketBase encrypted off-host backup
+Wants=network-online.target
+After=network-online.target mimifit-pocketbase.service
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mimifit/mimifit-restic-backup.env
+ExecStartPre=/usr/local/libexec/mimifit-prepare-backup-source
+ExecStart=/usr/local/libexec/mimifit-restic-backup
+Restart=on-failure
+RestartSec=15m
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
