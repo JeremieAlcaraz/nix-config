@@ -110,6 +110,26 @@ Validated:
 - Admin API on `127.0.0.1:3903` returns HTTP 400 for unauthenticated root request;
 - bucket list contains expected buckets including `memos`, `twenty`, `mimifit-media`, `inspiration`, `imagia`, `brand`, `j12z-assets`, and `tts-models`.
 
+## Thumbnail reconciliation
+
+Lotus runs `garage-thumbnail-worker.service` as a native systemd companion to the Podman-backed Garage service. The worker scans the declared buckets every 300 seconds and creates missing WebP previews using this stable convention:
+
+```text
+s3://<bucket>/<source-key> -> s3://<bucket>/_thumbs/<source-key>.webp
+```
+
+The worker uses a dedicated Garage key rendered from the encrypted compatibility manifest into `/opt/daisy-apps/garage/thumbnail-worker.env` with mode `0600`. Its Python environment is pinned under `/opt/daisy-apps/garage/thumbnail-worker-venv`; ImageMagick performs the resize to a maximum dimension of 512 pixels.
+
+Useful checks:
+
+```bash
+ssh root@lotus 'systemctl status garage-thumbnail-worker.service --no-pager'
+ssh root@lotus 'journalctl -u garage-thumbnail-worker.service -n 80 --no-pager'
+ssh root@lotus 'systemctl restart garage-thumbnail-worker.service'
+```
+
+A newly uploaded image can take up to one reconciliation interval to receive its thumbnail. The original object remains authoritative for copy and download operations.
+
 ## Tailscale cutover
 
 Applied on 2026-07-09:

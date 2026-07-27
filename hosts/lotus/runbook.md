@@ -7,7 +7,10 @@ Lotus is Daisy CT120 and owns the Garage/S3 workload. Repository promotion does 
 ```bash
 just host-provision lotus check
 just host-check lotus
+ssh root@lotus 'systemctl is-active garage.service garage-thumbnail-worker.service'
 ```
+
+For a missing Brand preview, derive `_thumbs/<source-key>.webp`, wait one reconciliation interval (300 seconds), then inspect `journalctl -u garage-thumbnail-worker.service`. Restarting the worker triggers a fresh reconciliation immediately and does not overwrite existing thumbnails unless `GARAGE_THUMBNAIL_OVERWRITE=1` is explicitly configured.
 
 ## Approved reconstruction
 
