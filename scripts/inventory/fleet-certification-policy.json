@@ -65,6 +65,12 @@
       "evidence": [
         "docs/inventory/CAMELLIA-CERTIFICATION-2026-07-26.md"
       ]
+    },
+    "carnation": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/CARNATION-CERTIFICATION-2026-07-27.md"
+      ]
     }
   },
   "host_adapters": {

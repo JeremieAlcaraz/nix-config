@@ -365,6 +365,8 @@ Camellia is stateless but couples static content, Caddy routing, Cloudflare DNS 
 
 Camellia completed its live row under exact confirmation `certify:camellia:7625b6704c0b7928` at commit `612e98e5`. The disposable CT9114 proved a real Tailscale join and the tracked localhost-only Caddy/static/API contract without decrypting production secrets or touching Cloudflare. Production CT114 and Seedling CT106 remained unchanged; CT9114, its volume, synthetic runtime, local artifacts and stable-ID Tailscale device were independently absent. Full evidence is in [`CAMELLIA-CERTIFICATION-2026-07-26.md`](CAMELLIA-CERTIFICATION-2026-07-26.md).
 
+Carnation completed its live row under exact confirmation `certify:carnation:66747f1a3b05dbb7` at commit `02be3848`, after two clean earlier failures exposed and fixed two real Matrix Instagram bridge defects (`REMOTE_ROOT` and `META_INSTAGRAM_DOMAIN` were not propagated into the isolated bridge configuration, matching the equivalent gmessages fixes) and one infra-side adapter defect (production `nerdctl` inspection needed a login shell PATH). The disposable CT9119 proved a real Tailscale join, a real isolated Restic restore, and a real synthetic Tuwunel/mautrix-meta runtime that never touched production Instagram/Matrix state. Production CT119 and Seedling CT106 remained unchanged; CT9119, its device, restored data, credentials and build artifacts were independently absent after every attempt. Full evidence is in [`CARNATION-CERTIFICATION-2026-07-27.md`](CARNATION-CERTIFICATION-2026-07-27.md).
+
 ## Next step
 
-With Camellia certified `PASS-NO-RESTORE`, regenerate the deterministic matrix and advance to its next `PENDING` host.
+With Carnation certified `PASS`, regenerate the deterministic matrix and advance to its next `PENDING` host.
