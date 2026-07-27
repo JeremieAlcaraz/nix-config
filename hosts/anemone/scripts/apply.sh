@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export COPYFILE_DISABLE=1
 
 MODE="${1:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -87,6 +88,7 @@ printf '%s\n' "$MIMIFIT_SOURCE_REF" > "$work_dir/bundle/release/SOURCE_REF"
 printf '%s\n' "$RELEASE_ID" > "$work_dir/bundle/release/RELEASE_ID"
 printf '%s\n' "$POCKETBASE_LINUX_AMD64_SHA256" > "$work_dir/bundle/release/ARCHIVE_SHA256"
 install -m 0644 "$SERVICE_DIR/pocketbase.service" "$work_dir/bundle/mimifit-pocketbase.service"
+find "$work_dir/bundle" -name '._*' -delete
 
 [[ -f "$work_dir/bundle/release/pb_migrations/$MIMIFIT_AUTH_MIGRATION" ]] || {
   echo "required auth migration is missing from release" >&2
@@ -135,6 +137,10 @@ trap 'rm -rf "$unpack"; rm -f "$REMOTE_ARCHIVE"' EXIT
 tar -xzf "$REMOTE_ARCHIVE" -C "$unpack"
 
 candidate="$unpack/release"
+if find "$unpack" -name '._*' -print -quit | grep -q .; then
+  echo "refusing release archive containing AppleDouble metadata files" >&2
+  exit 1
+fi
 [[ "$($candidate/pocketbase --version)" = "pocketbase version $PB_VERSION" ]]
 grep -qx "$SOURCE_REF" "$candidate/SOURCE_REF"
 grep -qx "$RELEASE_ID" "$candidate/RELEASE_ID"
