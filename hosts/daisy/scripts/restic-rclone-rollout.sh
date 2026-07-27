@@ -227,6 +227,7 @@ install -m 0755 "${stage}/rclone" "${binary}"
 install -m 0600 "${stage}/rclone.conf" /root/.config/rclone/rclone.conf
 
 rclone version | sed -n '1p' | grep -Fx "rclone v${version}"
+timeout 90 rclone mkdir "gdrive_capsule:${repo_path}"
 timeout 90 rclone lsf "gdrive_capsule:${repo_path}" --max-depth 1 >/dev/null
 marker=".daisy-oauth-smoke-$(date +%s)-$$"
 timeout 90 rclone touch "gdrive_capsule:${repo_path}/${marker}"
