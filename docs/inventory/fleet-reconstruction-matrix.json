@@ -9,12 +9,12 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "clover",
+  "recommended_first_pilot": "cosmos",
   "result_counts": {
     "N/A": 3,
-    "PASS": 4,
+    "PASS": 5,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 28
+    "PENDING": 27
   },
   "rows": [
     {
@@ -309,14 +309,16 @@
       },
       "blocker": null,
       "environment": "production",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/CLOVER-CERTIFICATION-2026-07-27.md"
+      ],
       "host": "clover",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 115,
-      "result": "PENDING",
+      "result": "PASS",
       "secrets": {
         "manifest": "secrets/clover.yaml.example",
         "provider": "runtime-env",

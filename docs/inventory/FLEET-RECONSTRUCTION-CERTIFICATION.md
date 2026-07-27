@@ -367,6 +367,8 @@ Camellia completed its live row under exact confirmation `certify:camellia:7625b
 
 Carnation completed its live row under exact confirmation `certify:carnation:66747f1a3b05dbb7` at commit `02be3848`, after two clean earlier failures exposed and fixed two real Matrix Instagram bridge defects (`REMOTE_ROOT` and `META_INSTAGRAM_DOMAIN` were not propagated into the isolated bridge configuration, matching the equivalent gmessages fixes) and one infra-side adapter defect (production `nerdctl` inspection needed a login shell PATH). The disposable CT9119 proved a real Tailscale join, a real isolated Restic restore, and a real synthetic Tuwunel/mautrix-meta runtime that never touched production Instagram/Matrix state. Production CT119 and Seedling CT106 remained unchanged; CT9119, its device, restored data, credentials and build artifacts were independently absent after every attempt. Full evidence is in [`CARNATION-CERTIFICATION-2026-07-27.md`](CARNATION-CERTIFICATION-2026-07-27.md).
 
+Clover completed its live row under exact confirmation `certify:clover:374b14f3f60314ae` at commit `ccfd1af6` on its first attempt. CT9115 verified the official CLIProxyAPI `v7.1.19` release checksum, performed a real isolated Restic restore of production config/auth, and proved a synthetic instance with a fixture API key and empty auth directory reached health without ever loading the restored production credentials. Production CT115 and Seedling CT106 remained unchanged; CT9115, its device, restored data, credentials, the downloaded release archive and local artifacts were independently absent. Full evidence is in [`CLOVER-CERTIFICATION-2026-07-27.md`](CLOVER-CERTIFICATION-2026-07-27.md).
+
 ## Next step
 
-With Carnation certified `PASS`, regenerate the deterministic matrix and advance to its next `PENDING` host.
+With Clover certified `PASS`, regenerate the deterministic matrix and advance to its next `PENDING` host.

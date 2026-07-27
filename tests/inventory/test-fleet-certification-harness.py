@@ -36,7 +36,7 @@ def main() -> None:
         "read-only": 6,
         "negative-contract": 3,
     }
-    assert matrix["result_counts"] == {"PENDING": 28, "N/A": 3, "PASS": 4, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {"PENDING": 27, "N/A": 3, "PASS": 5, "PASS-NO-RESTORE": 6}
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
@@ -60,6 +60,8 @@ def main() -> None:
     assert by_host["camellia"]["evidence"] == ["docs/inventory/CAMELLIA-CERTIFICATION-2026-07-26.md"]
     assert by_host["carnation"]["result"] == "PASS"
     assert by_host["carnation"]["evidence"] == ["docs/inventory/CARNATION-CERTIFICATION-2026-07-27.md"]
+    assert by_host["clover"]["result"] == "PASS"
+    assert by_host["clover"]["evidence"] == ["docs/inventory/CLOVER-CERTIFICATION-2026-07-27.md"]
     assert by_host["calendula"]["evidence"] == ["docs/inventory/CALENDULA-CERTIFICATION-2026-07-26.md"]
     assert by_host["marigold"]["mode"] == "read-only"
 
