@@ -255,7 +255,7 @@ remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash 
 validator_staging="/tmp/dandelion-cert-$PLAN_HASH-validator.sh"
 scp -q "$RESTORE_VALIDATOR" "root@$TARGET_NODE:$validator_staging"
 remote "$TARGET_NODE" "pct push '$TEMP_CTID' '$validator_staging' /root/validate-restored-backup.sh --perms 0755; rm -f '$validator_staging'"
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash /root/validate-restored-backup.sh '$RESTORE_TARGET' '$SMOKE_DATABASE'" >"$EVIDENCE_DIR/restore-validation.txt"
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash -lc '/root/validate-restored-backup.sh \"$RESTORE_TARGET\" \"$SMOKE_DATABASE\"'" >"$EVIDENCE_DIR/restore-validation.txt"
 grep -Fxq status=ok "$EVIDENCE_DIR/restore-validation.txt"
 grep -Eq '^database_restore_tables=[1-9][0-9]*$' "$EVIDENCE_DIR/restore-validation.txt"
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash -lc '! runuser -u postgres -- psql -Atqc \"select 1 from pg_database where datname='\''$SMOKE_DATABASE'\''\" | grep -q 1'"
