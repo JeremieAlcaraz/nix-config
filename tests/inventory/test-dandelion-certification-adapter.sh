@@ -60,9 +60,9 @@ elif "config='/etc/pve/lxc/9134.conf'" in command:
     pass
 elif "pct start '9134'" in command:
     state.write_text("running")
-elif "pct exec '9134' -- true" in command:
+elif "pct exec '9134' -- /run/current-system/sw/bin/true" in command:
     pass
-elif "pct exec '9134' -- systemctl is-active --quiet tailscaled.service" in command:
+elif "pct exec '9134' -- /run/current-system/sw/bin/systemctl is-active --quiet tailscaled.service" in command:
     pass
 elif re.search(r"pct push '9134' '?([^' ;]+)'? '?([^' ;]+)'? --perms (\d+)", command):
     pass

@@ -200,14 +200,14 @@ remote "$TARGET_NODE" "pct start '$TEMP_CTID'"
 
 booted=false
 for _ in $(seq 1 36); do
-  if [[ "$(ct_status || true)" == running ]] && remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- true" >/dev/null 2>&1; then booted=true; break; fi
+  if [[ "$(ct_status || true)" == running ]] && remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/true" >/dev/null 2>&1; then booted=true; break; fi
   sleep 5
 done
 [[ "$booted" == true ]] || { echo "Dandelion certification CT did not boot" >&2; exit 1; }
 atomic_json_update '.phases.boot = "PASS"'
 
 for _ in $(seq 1 36); do
-  remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- systemctl is-active --quiet tailscaled.service" >/dev/null 2>&1 && break
+  remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/systemctl is-active --quiet tailscaled.service" >/dev/null 2>&1 && break
   sleep 5
 done
 remote_authkey="/tmp/dandelion-cert-$PLAN_HASH-authkey"
