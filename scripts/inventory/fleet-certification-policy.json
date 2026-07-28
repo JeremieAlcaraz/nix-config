@@ -224,7 +224,7 @@
       "temporary_name": "dandelion-cert",
       "storage": "local-zfs",
       "os_template": "local:vztmpl/nixos-dandelion-stage.tar.xz",
-      "template_sha256": "01b85d80344fe1a310cbec6dae7c32979cf0bdc3c29bd502c33fd8139a93f388",
+      "template_sha256": "95d353cafc97b9837a31fac50e21b3825963b74ff54df1dd9a589e22b629d4b9",
       "disk_gb": 64,
       "network_policy": "real-join",
       "production_node": "daisy",

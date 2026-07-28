@@ -43,7 +43,7 @@ elif "storage/local-zfs/content" in command:
 elif "test -s '/var/lib/vz/template/cache/nixos-dandelion-stage.tar.xz'" in command:
     pass
 elif "sha256sum '/var/lib/vz/template/cache/nixos-dandelion-stage.tar.xz'" in command:
-    print("01b85d80344fe1a310cbec6dae7c32979cf0bdc3c29bd502c33fd8139a93f388  /var/lib/vz/template/cache/nixos-dandelion-stage.tar.xz")
+    print("95d353cafc97b9837a31fac50e21b3825963b74ff54df1dd9a589e22b629d4b9  /var/lib/vz/template/cache/nixos-dandelion-stage.tar.xz")
 elif "lxc/134/config" in command:
     print(json.dumps(production))
 elif re.search(r"pct status '?134'?", command):
