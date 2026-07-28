@@ -140,13 +140,15 @@ elif "rm -rf /opt/dashboard-cert && mkdir -p /opt/dashboard-cert/appdata" in com
     (guest_path("/opt/dashboard-cert/appdata")).mkdir(parents=True, exist_ok=True)
 elif "podman run -d --name dashboard-cert" in command:
     assert "-e SECRET_ENCRYPTION_KEY=" in command
+    assert "-e HOSTNAME=0.0.0.0" in command
+    assert "PORT=" not in command, "overriding PORT breaks Homarr's internal nginx proxy"
     assert "/tmp/freesia-cert-" not in command, "restored production state reached synthetic runtime"
     (remote_fs / "markers").mkdir(parents=True, exist_ok=True)
     (remote_fs / "markers" / "synthetic-started").touch()
-elif "curl -fsS http://127.0.0.1:19770/api/health/live" in command and "for i in" in command:
+elif "curl -fsS http://127.0.0.1:7575/api/health/live" in command and "for i in" in command:
     if not (remote_fs / "markers" / "synthetic-started").exists():
         raise SystemExit(6)
-elif "curl -sS -o /dev/null -w %{http_code} http://127.0.0.1:19770/api/health/live" in command:
+elif "curl -sS -o /dev/null -w %{http_code} http://127.0.0.1:7575/api/health/live" in command:
     assert "Login" in command or "Log in to your account" in command
 elif "podman rm -f dashboard-cert" in command:
     pass

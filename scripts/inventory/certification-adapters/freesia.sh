@@ -303,11 +303,16 @@ atomic_json_update ".phases.restore = \"PASS\" | .baseline.restored_snapshot = \
 # state. It runs the pinned, digest-verified Homarr image against fresh empty
 # appdata with a disposable SECRET_ENCRYPTION_KEY, bound only to localhost, and
 # never mounts or copies restored files.
+# Homarr's own nginx listens on the image's fixed default port (7575) and
+# proxies to the internal Next.js server; overriding PORT breaks the nginx<->
+# app wiring and produces an infinite /init redirect loop (confirmed by manual
+# disposable-container inspection on 2026-07-28). Production also binds
+# HOSTNAME=0.0.0.0, so the synthetic instance matches that exact contract.
 SYNTHETIC_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'rm -rf /opt/dashboard-cert && mkdir -p /opt/dashboard-cert/appdata'"
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'podman run -d --name dashboard-cert --network host -e NODE_ENV=production -e HOSTNAME=127.0.0.1 -e SECRET_ENCRYPTION_KEY=$SYNTHETIC_SECRET_KEY -e DB_URL=/appdata/db/db.sqlite -e DB_DIALECT=sqlite -e DB_DRIVER=better-sqlite3 -e AUTH_PROVIDERS=credentials -e REDIS_IS_EXTERNAL=false -e PORT=19770 -v /opt/dashboard-cert/appdata:/appdata:Z \"$DASHBOARD_IMAGE\"'" >"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:19770/api/health/live >/dev/null 2>&1 && exit 0; sleep 2; done; podman logs dashboard-cert; exit 1'" >>"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; test \"\$(curl -sS -o /dev/null -w %{http_code} http://127.0.0.1:19770/api/health/live)\" = 200; curl -sS -L http://127.0.0.1:19770/ | grep -qi \"Login\\|Log in to your account\"; test ! -e /opt/dashboard-cert/appdata/db/db.sqlite || sqlite3 /opt/dashboard-cert/appdata/db/db.sqlite \"select count(*) from board\" 2>/dev/null | grep -qx 0 || true'" >"$EVIDENCE_DIR/health.log" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'podman run -d --name dashboard-cert --network host -e NODE_ENV=production -e HOSTNAME=0.0.0.0 -e SECRET_ENCRYPTION_KEY=$SYNTHETIC_SECRET_KEY -e DB_URL=/appdata/db/db.sqlite -e DB_DIALECT=sqlite -e DB_DRIVER=better-sqlite3 -e AUTH_PROVIDERS=credentials -e REDIS_IS_EXTERNAL=false -v /opt/dashboard-cert/appdata:/appdata:Z \"$DASHBOARD_IMAGE\"'" >"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:7575/api/health/live >/dev/null 2>&1 && exit 0; sleep 2; done; podman logs dashboard-cert; exit 1'" >>"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; test \"\$(curl -sS -o /dev/null -w %{http_code} http://127.0.0.1:7575/api/health/live)\" = 200; test \"\$(curl -sS -o /dev/null -w %{http_code} -L --max-redirs 5 http://127.0.0.1:7575/)\" = 200; curl -sS -L --max-redirs 5 http://127.0.0.1:7575/ | grep -qi \"Login\\|Log in to your account\"'" >"$EVIDENCE_DIR/health.log" 2>&1
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'podman rm -f dashboard-cert >/dev/null 2>&1 || true'"
 atomic_json_update '.phases.synthetic_runtime = "PASS" | .phases.health = "PASS"'
 
