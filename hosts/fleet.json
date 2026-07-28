@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 41,
+  "host_count": 42,
   "hosts": [
     {
       "ctid": null,
@@ -916,6 +916,46 @@
       ]
     },
     {
+      "ctid": 135,
+      "description": "Dedicated native Android build host for Kotlin, Compose, Flutter and Expo workloads",
+      "environment": "production",
+      "hostname": "lavender",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "lavender",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 8,
+        "disk_gb": 160,
+        "memory_mb": 12288,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "lavender",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/android-builder"
+          ],
+          "name": "android-builder",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/android-builder"
+        }
+      ]
+    },
+    {
       "ctid": 129,
       "description": "Documents Generator service and generated artifacts",
       "environment": "production",
@@ -1586,5 +1626,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 29
+  "workload_count": 30
 }

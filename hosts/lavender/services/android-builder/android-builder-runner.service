@@ -1,0 +1,29 @@
+[Unit]
+Description=Lavender Android Gitea Actions host runner
+Documentation=https://docs.gitea.com/usage/actions/act-runner
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+ConditionPathExists=/opt/android-builder/runner.env
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/android-builder
+Environment=HOME=/root
+Environment="NIX_CONFIG=experimental-features = nix-command flakes"
+EnvironmentFile=/opt/android-builder/runner.env
+
+ExecStartPre=/usr/bin/mkdir -p /var/lib/android-builder/runner-work /opt/android-builder/data
+ExecStartPre=/opt/android-builder/check-capacity.sh
+ExecStartPre=/usr/bin/test -x /usr/local/bin/act_runner
+ExecStartPre=/usr/bin/test -s /opt/android-builder/runner.env
+ExecStartPre=/usr/bin/grep -q '^GITEA_RUNNER_REGISTRATION_[T]OKEN=' /opt/android-builder/runner.env
+ExecStartPre=/bin/sh -c '! grep -q CHANGE_ME /opt/android-builder/runner.env'
+ExecStartPre=/bin/sh -c 'test -s /opt/android-builder/data/.runner || /usr/local/bin/act_runner --config /opt/android-builder/config.yaml register --no-interactive --instance "$GITEA_INSTANCE_URL" --token "$GITEA_RUNNER_REGISTRATION_TOKEN" --name "$GITEA_RUNNER_NAME" --labels "$GITEA_RUNNER_LABELS"'
+ExecStart=/usr/local/bin/act_runner --config /opt/android-builder/config.yaml daemon
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=5min
+TimeoutStopSec=2min
+
+[Install]
+WantedBy=multi-user.target

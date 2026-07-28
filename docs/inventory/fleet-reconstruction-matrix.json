@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 41,
+  "host_count": 42,
   "mode_counts": {
-    "lxc-reconstruction": 23,
+    "lxc-reconstruction": 24,
     "negative-contract": 3,
     "qemu-reconstruction": 6,
     "read-only": 6,
@@ -14,7 +14,7 @@
     "N/A": 3,
     "PASS": 9,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 23
+    "PENDING": 24
   },
   "rows": [
     {
@@ -552,6 +552,33 @@
       "storage": "local-zfs",
       "workloads": [
         "matrix-core"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
+      "host": "lavender",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 135,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "services/android-builder/secrets/android-builder.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/lavender/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "android-builder"
       ]
     },
     {

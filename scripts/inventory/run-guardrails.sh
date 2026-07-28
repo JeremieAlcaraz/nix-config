@@ -50,6 +50,7 @@ run ./tests/inventory/test-daisy-stateful-host-promotion.sh
 run ./tests/inventory/test-lxc-host-reconstruction.sh
 run ./tests/inventory/test-lxc-host-tooling.sh
 run python3 ./tests/inventory/test-lxc-host-creation-workflow.py
+run ./tests/inventory/test-lavender-android-builder.sh
 run python3 ./tests/inventory/test-lxc-lifecycle-flags.py
 run ./tests/inventory/test-nixos-template-pair.sh
 run python3 ./tests/inventory/test-qemu-host-identity.py

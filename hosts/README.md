@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **41**
-- Workloads : **29**
+- Hosts : **42**
+- Workloads : **30**
 
 ## Machines
 
@@ -33,6 +33,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core |
+| [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder |
 | [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
 | [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
 | [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache |

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+HOST="$ROOT/hosts/lavender"
+PROFILES="$HOST/services/android-builder/run-profile.sh"
+BUILD="$HOST/scripts/build.sh"
+fail() { echo "Lavender Android builder test failed: $*" >&2; exit 1; }
+
+[[ "$(yq -r '.spec.placement.ctid' "$HOST/inventory.yaml")" == 135 ]] || fail "unexpected CTID"
+[[ "$(yq -r '.spec.resources.cores' "$HOST/inventory.yaml")" == 8 ]] || fail "unexpected CPU cap"
+[[ "$(yq -r '.spec.resources.memory_mb' "$HOST/inventory.yaml")" == 12288 ]] || fail "unexpected memory cap"
+[[ "$(yq -r '.spec.resources.disk_gb' "$HOST/inventory.yaml")" == 160 ]] || fail "unexpected disk size"
+[[ "$(yq -r '.spec.workloads[0].ports | length' "$HOST/inventory.yaml")" == 0 ]] || fail "builder exposes an application port"
+
+[[ -f "$HOST/services/android-builder/config.yaml.template" ]] || fail "runner config template is missing"
+grep -Fq ':app:testLabUnitTest' "$PROFILES" || fail "MimiFit targeted test task is missing"
+grep -Fq ':app:assembleDebug' "$PROFILES" || fail "MimiFit debug build task is missing"
+grep -Fq ':app:assembleLab' "$PROFILES" || fail "MimiFit lab build task is missing"
+[[ "$(grep -Fc ':app:lintDebug' "$PROFILES")" == 1 ]] || fail "lint must have exactly one profile invocation"
+grep -Fq '20m nix develop' "$PROFILES" || fail "lint timeout is not bounded"
+grep -Fq 'nix develop -c bash -lc' "$PROFILES" || fail "MimiFit profiles bypass the required flake"
+
+if rg -n '(^|[^A-Za-z])(installDebug|installRelease|adb[[:space:]]+(install|uninstall)|pm[[:space:]]+clear)([^A-Za-z]|$)' "$HOST" --glob '*.sh'; then
+  fail "device-mutating Android command found"
+fi
+if rg -n '(docker|podman)[[:space:]]+(run|build|compose)' "$HOST" --glob '*.sh'; then
+  fail "nested container build command found"
+fi
+
+"$HOST/scripts/provision.sh" dry-run >/dev/null
+"$HOST/scripts/apply.sh" dry-run >/dev/null
+if "$BUILD" >/dev/null 2>&1; then
+  fail "build wrapper accepted a missing source directory"
+fi
+
+printf 'Lavender Android builder tests: resources, safe profiles, timeouts and dry-runs passed\n'

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT="${1:-}"
+PROFILE="${2:-}"
+ROOT="/var/lib/android-builder/workspaces"
+WORKSPACE="$ROOT/$PROJECT"
+
+[[ "$PROJECT" =~ ^[a-zA-Z0-9._-]+$ ]] || { echo "invalid project name" >&2; exit 2; }
+[[ -d "$WORKSPACE" ]] || { echo "missing workspace: $WORKSPACE" >&2; exit 1; }
+
+export HOME=/root
+export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false'
+export GRADLE_USER_HOME=/var/lib/android-builder/caches/gradle
+export npm_config_cache=/var/lib/android-builder/caches/npm
+export PUB_CACHE=/var/lib/android-builder/caches/pub
+install -d -m 0755 "$GRADLE_USER_HOME" "$npm_config_cache" "$PUB_CACHE"
+
+case "$PROFILE" in
+  mimifit-test)
+    command=(timeout --signal=TERM --kill-after=2m 30m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest')
+    ;;
+  mimifit-debug)
+    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:assembleDebug')
+    ;;
+  mimifit-lab)
+    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:assembleLab')
+    ;;
+  mimifit-lint)
+    # Intentionally one bounded attempt. Never retry a wedged lint automatically.
+    command=(timeout --signal=TERM --kill-after=2m 20m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:lintDebug')
+    ;;
+  project)
+    [[ -x "$WORKSPACE/scripts/lavender-build.sh" ]] || {
+      echo "project profile requires scripts/lavender-build.sh in the synced repository" >&2
+      exit 1
+    }
+    command=(timeout --signal=TERM --kill-after=2m 2h "$WORKSPACE/scripts/lavender-build.sh")
+    ;;
+  *)
+    echo "unknown profile: $PROFILE" >&2
+    echo "expected: mimifit-test, mimifit-debug, mimifit-lab, mimifit-lint, project" >&2
+    exit 2
+    ;;
+esac
+
+printf 'Lavender build: project=%s profile=%s\n' "$PROJECT" "$PROFILE"
+cd "$WORKSPACE"
+"/opt/android-builder/run-locked.sh" "${command[@]}"

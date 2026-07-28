@@ -205,6 +205,9 @@ host-apply host mode='dry-run':
 host-check host:
 	./hosts/{{host}}/scripts/check.sh
 
+lavender-build source profile='mimifit-test':
+	./hosts/lavender/scripts/build.sh "{{source}}" "{{profile}}"
+
 calendula-backup-test:
 	./tests/backups/test-calendula-backup.sh
 

@@ -1,0 +1,52 @@
+# Lavender Android builder
+
+Lavender is a native Linux build boundary for Android-producing projects. It handles Kotlin/Gradle, Jetpack Compose, Flutter Android and Expo/React Native Android without moving interactive development away from Marigold.
+
+## Execution model
+
+- Native Debian LXC; no Docker, Podman or nested runner containers.
+- Nix-enabled so projects such as MimiFit use their repository-owned `flake.nix` toolchain.
+- Persistent Gradle, Nix, npm and Pub caches survive source resynchronization.
+- Gitea `act_runner` uses host mode with capacity `1`.
+- Heavy commands must pass through `run-locked.sh` to prevent concurrent Android builds.
+- Android emulators, ADB installs and iOS builds are outside this host.
+
+## MimiFit profiles
+
+| Profile | Command | Timeout |
+| --- | --- | ---: |
+| `mimifit-test` | `:app:testLabUnitTest` | 30 min |
+| `mimifit-debug` | `:app:assembleDebug` | 45 min |
+| `mimifit-lab` | `:app:assembleLab` | 45 min |
+| `mimifit-lint` | one `:app:lintDebug` attempt | 20 min |
+
+The lint profile never retries automatically. A timeout is reported as a failure so an agent cannot waste another thirty minutes repeating a wedged lint task.
+
+Each profile enters `nix develop` before invoking Gradle, matching MimiFit's repository contract. Gradle distributions and dependency caches remain under `/var/lib/android-builder/caches/gradle`.
+
+## Project-owned profiles
+
+Other repositories can provide an executable `scripts/lavender-build.sh`. The `project` profile executes that script under the same two-hour timeout and global build lock. The project remains responsible for pinning its JDK, Android SDK/NDK, Flutter, Node and Expo versions, preferably through its own flake or equivalent checked-in environment declaration.
+
+## Runtime paths
+
+- declaration: `/opt/android-builder`
+- workspaces: `/var/lib/android-builder/workspaces`
+- caches: `/var/lib/android-builder/caches`
+- manual artifacts: copied back to `<source>/.lavender-artifacts/<profile>/`
+- runner work: `/var/lib/android-builder/runner-work`
+- runner registration: `/opt/android-builder/data/.runner`
+- runner secret env: `/opt/android-builder/runner.env`
+
+## Gitea runner labels
+
+```text
+android-builder
+android
+kotlin
+gradle
+flutter-android
+expo-android
+```
+
+Workflows should invoke heavy commands through `/opt/android-builder/run-locked.sh`. Release signing is deliberately deferred until a separate secret and trust-boundary review.
