@@ -11,7 +11,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | Host | Kind | Lifecycle | Environment | Placement | OS | Workloads |
 | --- | --- | --- | --- | --- | --- | --- |
 | [acacia](acacia/) | proxmox-qemu | active | development | crocus/133 | ubuntu 24.04 | — |
-| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 12 | mimifit |
+| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit |
 | [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker |
 | [azalea](azalea/) | proxmox-lxc | active | production | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |

@@ -100,9 +100,9 @@
     },
     {
       "backup": {
-        "configured": false,
-        "required": false,
-        "strategy": null
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
       },
       "blocker": null,
       "environment": "production",
@@ -117,9 +117,9 @@
       "production_object_id": 132,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
-        "required": false
+        "manifest": "services/mimifit/secrets/mimifit.yaml",
+        "provider": "sops",
+        "required": true
       },
       "source": "hosts/anemone/inventory.yaml",
       "storage": "local-zfs",

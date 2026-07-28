@@ -32,11 +32,11 @@ actual="$(awk -F '\t' '{print $1, $2}' <<<"$index")"
 [[ "$actual" == "$expected" ]] || { diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") >&2 || true; fail "canonical mapping mismatch"; }
 
 backups="$($INDEX --root "$ROOT" --format backup-tsv)"
-[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 12 ]] || fail "expected 12 backup records"
+[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 13 ]] || fail "expected 13 backup records"
 cmp -s <(printf '%s\n' "$backups") "$ROOT/hosts/daisy/generated/backup-inventory.tsv" || fail "committed backup inventory is stale"
 grep -q '^twenty|126|gardenia|.*|paused$' <<<"$backups" || fail "Gardenia backup is not paused"
 active="$($INDEX --root "$ROOT" --format active-backup-targets)"
-[[ "$(wc -l <<<"$active" | tr -d ' ')" == 11 ]] || fail "expected 11 active backup targets"
+[[ "$(wc -l <<<"$active" | tr -d ' ')" == 12 ]] || fail "expected 12 active backup targets"
 ! grep -q '^gardenia:' <<<"$active" || fail "Gardenia leaked into active backup targets"
 
 fake="$(mktemp -d)"; fixture="$(mktemp -d)"; invalid="$(mktemp -d)"

@@ -9,4 +9,5 @@ oss|127|cosmos|oss-restic-backup.timer|oss-restic-backup.service|rclone:gdrive_c
 content|128|azalea|content-restic-backup.timer|content-restic-backup.service|rclone:gdrive_capsule:content|active
 documents|129|lily|documents-restic-backup.timer|documents-restic-backup.service|rclone:gdrive_capsule:documents|active
 cal-worker|131|primrose|cal-worker-restic-backup.timer|cal-worker-restic-backup.service|rclone:gdrive_capsule:cal-worker|active
+mimifit|132|anemone|mimifit-restic-backup.timer|mimifit-restic-backup.service|rclone:gdrive_capsule:mimifit|active
 gitea|134|dandelion|gitea-restic-backup.timer|gitea-restic-backup.service|rclone:gdrive:gitea-restic|active

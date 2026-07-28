@@ -46,7 +46,7 @@
         "configuration_mode": "scripts",
         "distribution": "debian",
         "family": "linux",
-        "release": "12"
+        "release": "13"
       },
       "platform": "proxmox",
       "resources": {
@@ -63,7 +63,7 @@
       "workloads": [
         {
           "data_paths": [
-            "/var/lib/mimifit"
+            "/var/lib/mimifit/pb_data"
           ],
           "name": "mimifit",
           "ports": {
