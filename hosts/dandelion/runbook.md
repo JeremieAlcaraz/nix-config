@@ -111,4 +111,12 @@ Magnolia through their SSH agents; no private key belongs in this repository.
 
 ## Recovery
 
-Recreate the VM/CT only with explicit approval, deploy the NixOS closure, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access.
+The root flake keeps `nixosConfigurations.dandelion-stage` as the buildable recovery image. It uses the same configuration with `cutover = false`, which preserves the temporary `dandelion-stage` identity and disables Actions, cron, mirrors, backup timers and `svc:gitea` publication.
+
+Build only on Magnolia:
+
+```bash
+ssh magnolia 'cd /etc/nixos && nix build .#nixosConfigurations.dandelion-stage.config.system.build.tarball'
+```
+
+Recreate the VM/CT only with explicit approval, deploy the staging NixOS image, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access before any separately approved identity cutover.

@@ -206,6 +206,13 @@ done
 [[ "$booted" == true ]] || { echo "Dandelion certification CT did not boot" >&2; exit 1; }
 atomic_json_update '.phases.boot = "PASS"'
 
+# The pinned recovery tarball predates the systemd trigger now declared in
+# configuration.nix. Apply the same deterministic LXC veth trigger explicitly
+# so the certified artifact remains bootable while the current recovery output
+# is independently rebuilt and verified on Magnolia.
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash -lc 'set -eu; udevadm trigger --action=add /sys/class/net/eth0; networkctl reload; networkctl reconfigure eth0; for i in \$(seq 1 30); do ip -4 addr show dev eth0 | grep -q \"inet \" && exit 0; sleep 2; done; networkctl status eth0; exit 1'" >"$EVIDENCE_DIR/network-trigger.log" 2>&1
+atomic_json_update '.phases.network = "PASS"'
+
 for _ in $(seq 1 36); do
   remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/systemctl is-active --quiet tailscaled.service" >/dev/null 2>&1 && break
   sleep 5

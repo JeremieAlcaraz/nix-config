@@ -10,6 +10,8 @@ mkdir -p "$TMP/bin"
 
 TEST_POLICY="$TMP/policy.json"
 jq '.result_overrides = {}' "$ROOT/scripts/inventory/fleet-certification-policy.json" >"$TEST_POLICY"
+grep -Fq 'dandelion-stage = nixpkgs.lib.nixosSystem' "$ROOT/nix/outputs.nix"
+grep -Fq 'cutover = false' "$ROOT/nix/outputs.nix"
 
 PRODUCTION_CONFIG="$TMP/production-config.json"
 cat >"$PRODUCTION_CONFIG" <<'JSON'
@@ -62,6 +64,8 @@ elif "pct start '9134'" in command:
     state.write_text("running")
 elif "pct exec '9134' -- /run/current-system/sw/bin/true" in command:
     pass
+elif "udevadm trigger --action=add /sys/class/net/eth0" in command:
+    assert "networkctl reload" in command and "networkctl reconfigure eth0" in command
 elif "pct exec '9134' -- /run/current-system/sw/bin/systemctl is-active --quiet tailscaled.service" in command:
     pass
 elif re.search(r"pct push '9134' '?([^' ;]+)'? '?([^' ;]+)'? --perms (\d+)", command):
@@ -186,7 +190,7 @@ run_case success env >"$TMP/success.log"
 [[ ! -e "$TMP/success-vm" && ! -e "$DEVICE_STATE" && ! -e "$AUTHKEY_STATE" ]]
 [[ ! -e "$TMP/success-state/infra/fleet-certification/active-ledger.json" ]]
 history="$(find "$TMP/success-state/infra/fleet-certification/history" -name '*-dandelion.json' -print -quit)"
-jq -e '.status == "CLEAN" and .phases.restore == "PASS" and .phases.synthetic_runtime == "PASS" and .phases.production_immutable == "PASS"' "$history" >/dev/null
+jq -e '.status == "CLEAN" and .phases.network == "PASS" and .phases.restore == "PASS" and .phases.synthetic_runtime == "PASS" and .phases.production_immutable == "PASS"' "$history" >/dev/null
 if grep -E "pct (destroy|stop|shutdown|set) '134'" "$TMP/success-commands.log"; then echo "production Dandelion was mutated" >&2; exit 1; fi
 ! grep -q 'nix build\|nixos-rebuild' "$TMP/success-commands.log"
 

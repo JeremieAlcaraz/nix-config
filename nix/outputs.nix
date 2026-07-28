@@ -95,6 +95,18 @@ in {
       ];
     };
 
+    # Dandelion recovery image - non-production identity and disabled effects.
+    # Kept buildable so a fresh LXC can be restored without reusing canonical
+    # Tailscale state, SSH host keys or running scheduled Gitea activity.
+    dandelion-stage = nixpkgs.lib.nixosSystem {
+      inherit system;
+      specialArgs = { inherit nixpkgs-unstable; cutover = false; };
+      modules = [
+        sops-nix.nixosModules.sops
+        ../hosts/dandelion/configuration.nix
+      ];
+    };
+
     # Myosotis - Observabilité (Grafana, Loki, VictoriaMetrics)
     myosotis = nixpkgs.lib.nixosSystem {
       inherit system;
