@@ -78,6 +78,8 @@ run python3 ./tests/inventory/test-cosmos-restore-validator.py
 run ./tests/inventory/test-cosmos-certification-adapter.sh
 run python3 ./tests/inventory/test-dahlia-restore-validator.py
 run ./tests/inventory/test-dahlia-certification-adapter.sh
+run ./tests/inventory/test-dandelion-restore-validator.sh
+run ./tests/inventory/test-dandelion-certification-adapter.sh
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh

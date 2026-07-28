@@ -172,6 +172,13 @@ def main() -> None:
             assert cosmos_plan["adapter"]["temporary_name"] == "cosmos-cert"
             assert cosmos_plan["adapter"]["production_ctid"] == 127
             assert len(cosmos_plan["adapter"]["oss_source_ref"]) == 40
+            dandelion_plan = module.host_plan(matrix, "dandelion", POLICY, "deadbeef")
+            assert dandelion_plan["confirmation"].startswith("certify:dandelion:")
+            assert dandelion_plan["adapter"]["target_node"] == "daisy"
+            assert dandelion_plan["adapter"]["temporary_object_id"] == 9134
+            assert dandelion_plan["adapter"]["temporary_name"] == "dandelion-cert"
+            assert dandelion_plan["adapter"]["production_ctid"] == 134
+            assert len(dandelion_plan["adapter"]["template_sha256"]) == 64
             dahlia_plan = module.host_plan(matrix, "dahlia", POLICY, "deadbeef")
             assert dahlia_plan["confirmation"].startswith("certify:dahlia:")
             assert dahlia_plan["adapter"]["target_node"] == "daisy"

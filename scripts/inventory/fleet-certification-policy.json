@@ -217,6 +217,19 @@
       "cliproxyapi_url": "https://github.com/router-for-me/CLIProxyAPI/releases/download/v7.1.19/CLIProxyAPI_7.1.19_linux_amd64.tar.gz",
       "cliproxyapi_sha256": "5f31fd131f582322013965348392799c3aa25947e8d8eea602df1643b29150a6"
     },
+    "dandelion": {
+      "script": "scripts/inventory/certification-adapters/dandelion.sh",
+      "target_node": "daisy",
+      "temporary_object_id": 9134,
+      "temporary_name": "dandelion-cert",
+      "storage": "local-zfs",
+      "os_template": "local:vztmpl/nixos-dandelion-stage.tar.xz",
+      "template_sha256": "01b85d80344fe1a310cbec6dae7c32979cf0bdc3c29bd502c33fd8139a93f388",
+      "disk_gb": 64,
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 134
+    },
     "dahlia": {
       "script": "scripts/inventory/certification-adapters/dahlia.sh",
       "target_node": "daisy",

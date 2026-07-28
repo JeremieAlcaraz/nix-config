@@ -113,6 +113,8 @@ fleet-certification-test:
 	./tests/inventory/test-cosmos-certification-adapter.sh
 	python3 ./tests/inventory/test-dahlia-restore-validator.py
 	./tests/inventory/test-dahlia-certification-adapter.sh
+	./tests/inventory/test-dandelion-restore-validator.sh
+	./tests/inventory/test-dandelion-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
