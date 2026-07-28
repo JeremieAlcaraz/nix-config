@@ -78,9 +78,9 @@ elif "canonical_identity_forbidden=dandelion" in command and "api/v1/version" in
     print('{"version":"1.26.0"}')
 elif "mkdir -p /root/.config/restic /root/.config/rclone" in command:
     pass
-elif "pct exec '134' -- cat /run/secrets/gitea_restic/password" in command:
+elif "pct exec '134' -- /run/current-system/sw/bin/cat /run/secrets/gitea_restic/password" in command:
     print("fixture-restic-password")
-elif "pct exec '134' -- cat /run/gitea-restic/rclone.conf" in command:
+elif "pct exec '134' -- /run/current-system/sw/bin/cat /run/gitea-restic/rclone.conf" in command:
     print("[gdrive]\ntype = drive")
 elif "restic snapshots --no-lock --tag gitea-coherent" in command:
     print(os.environ["FAKE_SNAPSHOT_JSON"])

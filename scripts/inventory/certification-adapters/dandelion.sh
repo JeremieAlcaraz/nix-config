@@ -236,8 +236,8 @@ remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash 
 atomic_json_update '.phases.synthetic_runtime = "PASS" | .phases.health = "PASS"'
 
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- /run/current-system/sw/bin/bash -lc 'mkdir -p /root/.config/restic /root/.config/rclone'"
-remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- cat /run/secrets/gitea_restic/password" >"$WORK_DIR/restic-password"
-remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- cat /run/gitea-restic/rclone.conf" >"$WORK_DIR/rclone.conf"
+remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- /run/current-system/sw/bin/cat /run/secrets/gitea_restic/password" >"$WORK_DIR/restic-password"
+remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- /run/current-system/sw/bin/cat /run/gitea-restic/rclone.conf" >"$WORK_DIR/rclone.conf"
 chmod 0600 "$WORK_DIR/restic-password" "$WORK_DIR/rclone.conf"
 for file in restic-password rclone.conf; do
   staged="/tmp/dandelion-cert-$PLAN_HASH-$file"
