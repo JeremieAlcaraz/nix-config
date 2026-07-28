@@ -115,6 +115,8 @@ fleet-certification-test:
 	./tests/inventory/test-dahlia-certification-adapter.sh
 	./tests/inventory/test-dandelion-restore-validator.sh
 	./tests/inventory/test-dandelion-certification-adapter.sh
+	python3 ./tests/inventory/test-freesia-restore-validator.py
+	./tests/inventory/test-freesia-certification-adapter.sh
 
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
