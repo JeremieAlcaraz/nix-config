@@ -56,7 +56,7 @@ if "pvesh get /cluster/resources" in command:
 elif "storage/local-zfs/content" in command:
     print(json.dumps([{"volid": "local-zfs:subvol-9125-disk-0"}] if exists() else []))
 elif "pveam list 'local'" in command:
-    print("local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst")
+    print("local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst")
 elif "lxc/125/config" in command:
     print(json.dumps(production))
 elif re.search(r"pct status '?125'?", command):

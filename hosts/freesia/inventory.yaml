@@ -18,7 +18,7 @@ spec:
     hypervisor: daisy
     platform: proxmox
     ctid: 125
-    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    os_template: local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst
     clone: none
     storage: local-zfs
 
@@ -51,7 +51,7 @@ spec:
   os:
     family: linux
     distribution: debian
-    release: "12"
+    release: "13"
     configuration:
       mode: scripts
       source: scripts/apply.sh

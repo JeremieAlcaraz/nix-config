@@ -1,6 +1,6 @@
 # Freesia reconstruction runbook
 
-Freesia is Daisy CT125 and owns the Homarr dashboard. The Podman runtime, pinned image digest and `/opt/daisy-apps/dashboard/appdata` layout are intentional exceptions.
+Freesia is Daisy CT125 and owns the Homarr dashboard. The Podman runtime, pinned image digest and `/opt/daisy-apps/dashboard/appdata` layout are intentional exceptions. The CT runs Debian 13: Podman's `overlay` graph driver over ZFS requires the kernel/Podman support shipped there, while Debian 12's stock Podman needs an explicit `fuse-overlayfs` graph driver override to run at all.
 
 ## Normal checks
 

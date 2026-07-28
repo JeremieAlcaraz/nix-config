@@ -41,7 +41,7 @@ RESTORE_TARGET="/tmp/freesia-cert-$PLAN_HASH-restore"
   exit 1
 }
 [[ "$TEMP_CTID" != "$PRODUCTION_CTID" ]] || { echo "temporary CTID must differ from production CTID" >&2; exit 1; }
-[[ "$OS_TEMPLATE" == local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst ]] || {
+[[ "$OS_TEMPLATE" == local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst ]] || {
   echo "freesia adapter refused unexpected OS template" >&2
   exit 1
 }

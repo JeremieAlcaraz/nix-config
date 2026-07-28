@@ -177,6 +177,7 @@ def main() -> None:
             assert freesia_plan["adapter"]["target_node"] == "daisy"
             assert freesia_plan["adapter"]["temporary_object_id"] == 9125
             assert freesia_plan["adapter"]["temporary_name"] == "freesia-cert"
+            assert freesia_plan["adapter"]["os_template"] == "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst"
             assert freesia_plan["adapter"]["production_ctid"] == 125
             assert "@sha256:" in freesia_plan["adapter"]["dashboard_image"]
             dandelion_plan = module.host_plan(matrix, "dandelion", POLICY, "deadbeef")

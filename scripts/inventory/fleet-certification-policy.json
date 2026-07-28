@@ -229,7 +229,7 @@
       "temporary_object_id": 9125,
       "temporary_name": "freesia-cert",
       "storage": "local-zfs",
-      "os_template": "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst",
+      "os_template": "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst",
       "disk_gb": 16,
       "network_policy": "real-join",
       "production_node": "daisy",
