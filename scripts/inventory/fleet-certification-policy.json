@@ -89,6 +89,12 @@
       "evidence": [
         "docs/inventory/DAHLIA-CERTIFICATION-2026-07-27.md"
       ]
+    },
+    "dandelion": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/DANDELION-CERTIFICATION-2026-07-28.md"
+      ]
     }
   },
   "host_adapters": {
