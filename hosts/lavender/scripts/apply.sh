@@ -54,8 +54,11 @@ tailscale ssh root@lavender 'set -euo pipefail
 
   install -d -m 0755 /etc/nix /var/lib/android-builder/caches /var/lib/android-builder/workspaces /var/lib/android-builder/runner-work
   touch /etc/nix/nix.conf
-  sed -i -E "/^(experimental-features|sandbox)[[:space:]]*=/d" /etc/nix/nix.conf
-  printf "%s\n" "experimental-features = nix-command flakes" "sandbox = false" >> /etc/nix/nix.conf
+  sed -i -E "/^(experimental-features|sandbox|build-users-group)[[:space:]]*=/d" /etc/nix/nix.conf
+  printf "%s\n" \
+    "experimental-features = nix-command flakes" \
+    "sandbox = false" \
+    "build-users-group =" >> /etc/nix/nix.conf
 
   chmod 0755 install-act-runner.sh check-capacity.sh run-locked.sh run-profile.sh
   ./install-act-runner.sh

@@ -24,7 +24,7 @@ artifact_dir="$SOURCE_DIR/.lavender-artifacts/$PROFILE"
 
 printf '[lavender-build] syncing %s to %s:%s\n' "$SOURCE_DIR" "$TARGET" "$remote_dir"
 "${SSH[@]}" "$TARGET" "install -d -m 0755 $(printf '%q' "$remote_dir")"
-rsync -az --delete -e "$RSYNC_RSH" \
+rsync -az --delete --chown=root:root -e "$RSYNC_RSH" \
   --exclude '.DS_Store' \
   --exclude '._*' \
   --exclude '.lavender-artifacts/' \
