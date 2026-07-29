@@ -24,7 +24,7 @@ artifact_dir="$SOURCE_DIR/.lavender-artifacts/$PROFILE"
 
 printf '[lavender-build] syncing %s to %s:%s\n' "$SOURCE_DIR" "$TARGET" "$remote_dir"
 "${SSH[@]}" "$TARGET" "install -d -m 0755 $(printf '%q' "$remote_dir")"
-rsync -az --delete --chown=root:root -e "$RSYNC_RSH" \
+rsync -rlptDz --delete -e "$RSYNC_RSH" \
   --exclude '.DS_Store' \
   --exclude '._*' \
   --exclude '.lavender-artifacts/' \
@@ -35,6 +35,7 @@ rsync -az --delete --chown=root:root -e "$RSYNC_RSH" \
   --exclude '**/build/' \
   --exclude 'node_modules/' \
   "$SOURCE_DIR/" "$TARGET:$remote_dir/"
+"${SSH[@]}" "$TARGET" "chown -R root:root $(printf '%q' "$remote_dir")"
 
 printf '[lavender-build] running profile %s\n' "$PROFILE"
 "${SSH[@]}" "$TARGET" \
@@ -50,7 +51,7 @@ for relative in \
   dist; do
   if "${SSH[@]}" "$TARGET" "test -e $(printf '%q' "$remote_dir/$relative")"; then
     mkdir -p "$artifact_dir/$(dirname "$relative")"
-    rsync -az -e "$RSYNC_RSH" "$TARGET:$remote_dir/$relative" "$artifact_dir/$(dirname "$relative")/"
+    rsync -rlptDz -e "$RSYNC_RSH" "$TARGET:$remote_dir/$relative" "$artifact_dir/$(dirname "$relative")/"
   fi
 done
 

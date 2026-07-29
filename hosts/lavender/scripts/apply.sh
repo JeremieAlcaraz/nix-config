@@ -43,7 +43,7 @@ RUNTIME_FILE_SOURCE="$HOST_RUNTIME_ENV_FILE" \
   "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" \
   --host lavender --destination "$REMOTE_DIR/runner.env" --mode 0400 apply
 
-tar --exclude='./secrets' -C "$SERVICE_DIR" -cf - . | \
+tar --no-xattrs --exclude='./secrets' -C "$SERVICE_DIR" -cf - . | \
   tailscale ssh root@lavender "install -d -m 0755 '$REMOTE_DIR'; tar -C '$REMOTE_DIR' -xf -"
 
 tailscale ssh root@lavender 'set -euo pipefail
