@@ -38,3 +38,5 @@ just lavender-build ~/code/mimifit mimifit-lint
 `lavender-build` synchronizes the current checkout, including uncommitted changes, but excludes local build outputs and dependency caches. Artifacts return under `.lavender-artifacts/<profile>/` in the source repository.
 
 Provisioning, apply, Notion synchronization and any future release-signing setup remain separate approval boundaries.
+
+Live provisioning and MimiFit cold/warm build evidence are recorded in [`docs/inventory/LAVENDER-BUILDER-VALIDATION-2026-07-29.md`](../../docs/inventory/LAVENDER-BUILDER-VALIDATION-2026-07-29.md).
