@@ -5,7 +5,7 @@ Lavender is a native Linux build boundary for Android-producing projects. It han
 ## Execution model
 
 - Native Debian LXC; no Docker, Podman or nested runner containers.
-- Nix-enabled so projects such as MimiFit use their repository-owned `flake.nix` toolchain.
+- Nix 2.35.1 installed from the checksum-pinned official release so projects such as MimiFit can use current repository-owned `flake.nix` toolchains.
 - Persistent Gradle, Nix, npm and Pub caches survive source resynchronization.
 - Gitea `act_runner` uses host mode with capacity `1`.
 - Heavy commands must pass through `run-locked.sh` to prevent concurrent Android builds.

@@ -36,7 +36,8 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   for command in curl git jq nix node npm python3 rsync shellcheck; do
     command -v "$command" >/dev/null
   done
-  nix --extra-experimental-features "nix-command flakes" --version >/dev/null
+  nix_version="$(nix --extra-experimental-features "nix-command flakes" --version | awk "{print \$3}")"
+  dpkg --compare-versions "$nix_version" ge 2.18
   jq -e '\''(.labels | sort) == (["android-builder:host","android:host","expo-android:host","flutter-android:host","gradle:host","kotlin:host"] | sort)'\'' /opt/android-builder/data/.runner >/dev/null
   ! command -v docker >/dev/null 2>&1
   ! command -v podman >/dev/null 2>&1

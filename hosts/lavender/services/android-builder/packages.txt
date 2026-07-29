@@ -3,7 +3,6 @@ curl
 file
 git
 jq
-nix-bin
 nodejs
 npm
 openssh-client
