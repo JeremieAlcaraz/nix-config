@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Create a short-lived, single-use Tailscale auth key for one disposable join.
+"""Create a short-lived, single-use Tailscale auth key for one new node.
 
-Used only by certification adapters that create a brand-new CT from an OS
-template (no pre-authenticated clone template exists). The key is:
+The default remains an ephemeral key for disposable certification guests.
+Pass --persistent-device for a durable server: the auth key is still one-off,
+short-lived, preauthorized and tagged, but the joined device is not removed
+merely because it goes offline.
 
-- ephemeral: the resulting device is auto-removed by Tailscale once offline;
-- single-use (reusable=false): it cannot join a second device;
-- preauthorized: no manual approval step is required;
-- tagged tag:newmachine: matches the fleet's existing auto-approve policy;
-- short-lived: default 1 hour expiry, never printed to a log, written only
-  to a caller-supplied file with mode 0600.
-
-Pairs with ts-authkey-revoke.py, which deletes the key by its stable ID
-after use so an unused/expired key never lingers in the tailnet.
+Secret material is never printed and is written only to the caller-supplied
+mode-0600 key file. The paired stable ID can be passed to ts-authkey-revoke.py;
+a consumed one-off key may already be automatically revoked by Tailscale.
 """
 import argparse
 import json
@@ -71,14 +67,14 @@ def oauth_token(client_id: str, client_secret: str) -> str:
     return tok
 
 
-def create_key(token: str, tailnet: str, tag: str, expiry_seconds: int, description: str) -> dict:
+def create_key(token: str, tailnet: str, tag: str, expiry_seconds: int, description: str, ephemeral: bool) -> dict:
     url = f"https://api.tailscale.com/api/v2/tailnet/{urllib.parse.quote(tailnet, safe='')}/keys"
     payload = {
         "capabilities": {
             "devices": {
                 "create": {
                     "reusable": False,
-                    "ephemeral": True,
+                    "ephemeral": ephemeral,
                     "preauthorized": True,
                     "tags": [tag],
                 }
@@ -108,7 +104,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", default="tag:newmachine", help="Single tag to preauthorize (default: tag:newmachine).")
     parser.add_argument("--expiry-seconds", type=int, default=3600, help="Key lifetime in seconds (default: 3600).")
-    parser.add_argument("--description", required=True, help="Human-readable description stored on the key, e.g. certify:azalea:<hash>.")
+    parser.add_argument("--description", required=True, help="Human-readable description stored on the key, e.g. certify-azalea-deadbeef.")
+    parser.add_argument(
+        "--persistent-device",
+        action="store_true",
+        help="Create a non-ephemeral one-off key for a durable server. Default devices are ephemeral.",
+    )
     parser.add_argument("--key-file", required=True, type=Path, help="Destination file for the raw key material, written with mode 0600.")
     parser.add_argument("--id-file", required=True, type=Path, help="Destination file for the key's stable ID (for later revocation).")
     args = parser.parse_args()
@@ -118,7 +119,14 @@ def main() -> int:
 
     secrets = decrypt_common_secrets()
     token = oauth_token(secrets["tailscale_oauth_client_id"], secrets["tailscale_oauth_client_secret"])
-    key = create_key(token, secrets["tailscale_tailnet"], args.tag, args.expiry_seconds, args.description)
+    key = create_key(
+        token,
+        secrets["tailscale_tailnet"],
+        args.tag,
+        args.expiry_seconds,
+        args.description,
+        ephemeral=not args.persistent_device,
+    )
 
     key_id = key.get("id")
     key_material = key.get("key")
@@ -130,7 +138,8 @@ def main() -> int:
     with os.fdopen(fd, "w") as handle:
         handle.write(key_material)
     args.id_file.write_text(key_id)
-    print(f"created single-use ephemeral auth key {key_id} (expires in {args.expiry_seconds}s, tag {args.tag})")
+    device_kind = "persistent" if args.persistent_device else "ephemeral"
+    print(f"created single-use {device_kind} auth key {key_id} (expires in {args.expiry_seconds}s, tag {args.tag})")
     return 0
 
 
