@@ -65,6 +65,7 @@ cat >"$tmp/bin/just" <<'EOF'
 set -euo pipefail
 printf 'just %s create=%s ctid=%s rootfs=%s node=%s\n' "$*" "${CREATE_MODE:-}" "${CTID:-}" "${ROOTFS:-}" "${PROXMOX_NODE:-}" >>"$FAKE_LOG"
 if [[ "$*" == *ai-up* ]]; then
+  printf 'Formatting subvol...\nCreating filesystem with 4194304 blocks...\n'
   printf '{"ctid":121,"name":"violet","node":"daisy","tailscale_ip":"192.0.2.20"}\n'
 fi
 EOF
