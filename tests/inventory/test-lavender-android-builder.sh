@@ -19,6 +19,8 @@ grep -Fq ':app:assembleLab' "$PROFILES" || fail "MimiFit lab build task is missi
 [[ "$(grep -Fc ':app:lintDebug' "$PROFILES")" == 1 ]] || fail "lint must have exactly one profile invocation"
 grep -Fq '20m nix develop' "$PROFILES" || fail "lint timeout is not bounded"
 grep -Fq 'nix develop -c bash -lc' "$PROFILES" || fail "MimiFit profiles bypass the required flake"
+grep -Fq 'https://releases.nixos.org/nix/nix-2.35.1/install' "$HOST/scripts/apply.sh" || fail "Nix installer version is not pinned"
+grep -Fq '34e0ef63ec1f3e552e15069660afd9a0a23f69009e340c33067595252888286c' "$HOST/scripts/apply.sh" || fail "Nix installer checksum is not pinned"
 grep -Fq 'chown -R root:root' "$BUILD" || fail "source sync can preserve unsafe macOS ownership"
 ! grep -Fq 'rsync -az' "$BUILD" || fail "source sync requests unsupported ownership preservation from macOS rsync"
 
