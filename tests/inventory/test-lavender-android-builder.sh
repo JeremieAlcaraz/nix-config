@@ -19,7 +19,8 @@ grep -Fq ':app:assembleLab' "$PROFILES" || fail "MimiFit lab build task is missi
 [[ "$(grep -Fc ':app:lintDebug' "$PROFILES")" == 1 ]] || fail "lint must have exactly one profile invocation"
 grep -Fq '20m nix develop' "$PROFILES" || fail "lint timeout is not bounded"
 grep -Fq 'nix develop -c bash -lc' "$PROFILES" || fail "MimiFit profiles bypass the required flake"
-grep -Fq -- '--chown=root:root' "$BUILD" || fail "source sync can preserve unsafe macOS ownership"
+grep -Fq 'chown -R root:root' "$BUILD" || fail "source sync can preserve unsafe macOS ownership"
+! grep -Fq 'rsync -az' "$BUILD" || fail "source sync requests unsupported ownership preservation from macOS rsync"
 
 if rg -n '(^|[^A-Za-z])(installDebug|installRelease|adb[[:space:]]+(install|uninstall)|pm[[:space:]]+clear)([^A-Za-z]|$)' "$HOST" --glob '*.sh'; then
   fail "device-mutating Android command found"
