@@ -30,7 +30,7 @@ case "$last" in
     fi
     ;;
   *'/lxc/121/config'*)
-    echo '{"hostname":"violet","ostype":"debian","arch":"amd64","unprivileged":1,"rootfs":"local-zfs:subvol-121-disk-0,size=16G","net0":"name=eth0,bridge=vmbr0,hwaddr=AA:BB:CC:DD:EE:FF,ip=dhcp,type=veth","cores":1,"memory":1024,"swap":512,"features":"nesting=1","onboot":1,"protection":0,"tags":"app;daisy;memos;violet","lxc":[["lxc.cgroup2.devices.allow","c 10:200 rwm"],["lxc.mount.entry","/dev/net/tun dev/net/tun none bind,create=file"]]}'
+    echo '{"hostname":"violet","ostype":"debian","arch":"amd64","unprivileged":1,"rootfs":"local-zfs:subvol-121-disk-0,size=16G","net0":"name=eth0,bridge=vmbr0,hwaddr=AA:BB:CC:DD:EE:FF,ip=dhcp,type=veth","cores":1,"memory":1024,"swap":512,"features":"nesting=1","onboot":1,"protection":0,"tags":"violet;memos;daisy;app","lxc":[["lxc.cgroup2.devices.allow","c 10:200 rwm"],["lxc.mount.entry","/dev/net/tun dev/net/tun none bind,create=file"]]}'
     ;;
   *'/lxc/126/config'*)
     echo '{"hostname":"gardenia","ostype":"debian","arch":"amd64","unprivileged":1,"rootfs":"local-zfs:subvol-126-disk-0,size=32G","net0":"name=eth0,bridge=vmbr0,hwaddr=AA:BB:CC:DD:EE:FF,ip=dhcp,type=veth","cores":2,"memory":4096,"swap":1024,"features":"nesting=1","onboot":0,"protection":0,"tags":"app;daisy;gardenia;twenty","lxc":[["lxc.cgroup2.devices.allow","c 10:200 rwm"],["lxc.mount.entry","/dev/net/tun dev/net/tun none bind,create=file"]]}'

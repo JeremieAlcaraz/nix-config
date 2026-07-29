@@ -45,6 +45,10 @@ bool01() {
   esac
 }
 
+normalize_tags() {
+  printf '%s\n' "$1" | tr ';' '\n' | sed '/^$/d' | LC_ALL=C sort | paste -sd ';' -
+}
+
 extract_provider_json() {
   python3 -c '
 import json
@@ -214,7 +218,9 @@ if [[ "$MODE" == check ]]; then
   compare_field features "$(jq -r '.features // ""' <<<"$config_json")" "$FEATURES"
   compare_field onboot "$(jq -r '.onboot // 0' <<<"$config_json")" "$ONBOOT"
   compare_field protection "$(jq -r '.protection // 0' <<<"$config_json")" "$PROTECTION"
-  compare_field tags "$(jq -r '.tags // ""' <<<"$config_json")" "$TAGS"
+  compare_field tags \
+    "$(normalize_tags "$(jq -r '.tags // ""' <<<"$config_json")")" \
+    "$(normalize_tags "$TAGS")"
   tun_device="$(jq -r 'any(.lxc[]?; .[0] == "lxc.cgroup2.devices.allow" and .[1] == "c 10:200 rwm")' <<<"$config_json")"
   tun_mount="$(jq -r 'any(.lxc[]?; .[0] == "lxc.mount.entry" and .[1] == "/dev/net/tun dev/net/tun none bind,create=file")' <<<"$config_json")"
   if [[ "$TUN" == 1 && ( "$tun_device" != true || "$tun_mount" != true ) ]]; then
