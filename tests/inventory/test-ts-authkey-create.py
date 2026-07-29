@@ -57,7 +57,7 @@ def fake_secrets(_path=None):
     }
 
 
-def make_urlopen(created: list[dict], key_material="tskey-auth-fakevalue"):
+def make_urlopen(created: list[dict], key_material="tskey-auth-fakevalue", expected_ephemeral=True):
     def urlopen(req, timeout=20):
         url = req.full_url
         if url.endswith("/oauth/token"):
@@ -67,7 +67,7 @@ def make_urlopen(created: list[dict], key_material="tskey-auth-fakevalue"):
             created.append(payload)
             capabilities = payload["capabilities"]["devices"]["create"]
             assert capabilities["reusable"] is False
-            assert capabilities["ephemeral"] is True
+            assert capabilities["ephemeral"] is expected_ephemeral
             assert capabilities["preauthorized"] is True
             return FakeResponse(json.dumps({"id": "kFakeKeyId11CNTRL", "key": key_material}).encode())
         raise AssertionError(f"unexpected request: {req.get_method()} {url}")
@@ -105,6 +105,27 @@ def main() -> None:
             assert "tskey-auth-fakevalue" not in out
             assert created[0]["capabilities"]["devices"]["create"]["tags"] == ["tag:newmachine"]
             assert created[0]["description"] == "certify:azalea:deadbeef"
+
+        # A durable server uses a one-off, non-ephemeral key while retaining the same safe file contract.
+        created = []
+        with mock.patch.object(module, "decrypt_common_secrets", fake_secrets), mock.patch(
+            "urllib.request.urlopen", make_urlopen(created, expected_ephemeral=False)
+        ):
+            code, out, err = run_main(
+                [
+                    "--description",
+                    "provision-lavender",
+                    "--key-file",
+                    str(key_file),
+                    "--id-file",
+                    str(id_file),
+                    "--persistent-device",
+                ]
+            )
+            assert code == 0, err
+            assert created[0]["capabilities"]["devices"]["create"]["ephemeral"] is False
+            assert "persistent" in out
+            assert "tskey-auth-fakevalue" not in out
 
         # A custom tag and expiry are forwarded exactly.
         created = []
