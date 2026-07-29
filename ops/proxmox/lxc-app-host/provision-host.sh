@@ -44,6 +44,29 @@ bool01() {
     *) echo "expected boolean at $1" >&2; exit 1 ;;
   esac
 }
+
+extract_provider_json() {
+  python3 -c '
+import json
+import sys
+
+payload = sys.stdin.read()
+decoder = json.JSONDecoder()
+candidates = []
+for index, character in enumerate(payload):
+    if character != "{":
+        continue
+    try:
+        value, _ = decoder.raw_decode(payload[index:])
+    except json.JSONDecodeError:
+        continue
+    if isinstance(value, dict) and all(key in value for key in ("ctid", "name", "node", "tailscale_ip")):
+        candidates.append(value)
+if not candidates:
+    raise SystemExit("provider output did not contain a valid status JSON object")
+json.dump(candidates[-1], sys.stdout, separators=(",", ":"))
+'
+}
 CTID="$(q '.spec.placement.ctid')"
 TARGET_NODE="$(q '.spec.placement.hypervisor')"
 OS_TEMPLATE="$(q '.spec.placement.os_template')"
@@ -124,7 +147,7 @@ else
       "pveam update >/dev/null && pveam available --section system | grep -Fq '$TEMPLATE_NAME' && pveam download '$TEMPLATE_STORAGE' '$TEMPLATE_NAME'"
   fi
 
-  provider_json="$(
+  provider_output="$(
     cd "$PROVIDER_DIR"
     just check-syntax >&2
     PROXMOX_NODE="$TARGET_NODE" \
@@ -148,6 +171,7 @@ else
     DESTROY_ON_FAIL=0 \
     just ai-up
   )"
+  provider_json="$(extract_provider_json <<<"$provider_output")"
   jq -e --argjson id "$CTID" --arg host "$HOST" --arg node "$TARGET_NODE" \
     '.ctid == $id and .name == $host and .node == $node and (.tailscale_ip | type == "string" and length > 0)' \
     <<<"$provider_json" >/dev/null
