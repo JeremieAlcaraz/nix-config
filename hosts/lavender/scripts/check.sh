@@ -22,7 +22,9 @@ for tag in android-builder daisy lavender; do
 done
 
 log "checking native Android builder boundary"
-ssh -o BatchMode=yes "$TARGET" 'set -euo pipefail
+# The single-quoted script expands only on Lavender.
+# shellcheck disable=SC2016
+tailscale ssh "$TARGET" 'set -euo pipefail
   test "$(hostname)" = lavender
   systemctl is-active --quiet ssh tailscaled android-builder-runner.service
   test "$(systemctl --failed --no-legend | wc -l)" -eq 0

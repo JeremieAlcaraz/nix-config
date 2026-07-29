@@ -5,6 +5,8 @@ export COPYFILE_DISABLE=1
 SOURCE_DIR="${1:-}"
 PROFILE="${2:-mimifit-test}"
 TARGET="${LAVENDER_TARGET:-root@lavender}"
+SSH=(ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
+RSYNC_RSH="ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10"
 
 [[ -n "$SOURCE_DIR" ]] || { echo "Usage: build.sh SOURCE_DIR [PROFILE]" >&2; exit 2; }
 SOURCE_DIR="$(cd "$SOURCE_DIR" && pwd)"
@@ -21,8 +23,8 @@ remote_dir="/var/lib/android-builder/workspaces/$project"
 artifact_dir="$SOURCE_DIR/.lavender-artifacts/$PROFILE"
 
 printf '[lavender-build] syncing %s to %s:%s\n' "$SOURCE_DIR" "$TARGET" "$remote_dir"
-ssh -o BatchMode=yes "$TARGET" "install -d -m 0755 $(printf '%q' "$remote_dir")"
-rsync -az --delete \
+"${SSH[@]}" "$TARGET" "install -d -m 0755 $(printf '%q' "$remote_dir")"
+rsync -az --delete -e "$RSYNC_RSH" \
   --exclude '.DS_Store' \
   --exclude '._*' \
   --exclude '.lavender-artifacts/' \
@@ -35,7 +37,7 @@ rsync -az --delete \
   "$SOURCE_DIR/" "$TARGET:$remote_dir/"
 
 printf '[lavender-build] running profile %s\n' "$PROFILE"
-ssh -o BatchMode=yes "$TARGET" \
+"${SSH[@]}" "$TARGET" \
   "/opt/android-builder/run-profile.sh $(printf '%q' "$project") $(printf '%q' "$PROFILE")"
 
 rm -rf "$artifact_dir"
@@ -46,9 +48,9 @@ for relative in \
   android/app/build/test-results \
   build/app/outputs \
   dist; do
-  if ssh -o BatchMode=yes "$TARGET" "test -e $(printf '%q' "$remote_dir/$relative")"; then
+  if "${SSH[@]}" "$TARGET" "test -e $(printf '%q' "$remote_dir/$relative")"; then
     mkdir -p "$artifact_dir/$(dirname "$relative")"
-    rsync -az "$TARGET:$remote_dir/$relative" "$artifact_dir/$(dirname "$relative")/"
+    rsync -az -e "$RSYNC_RSH" "$TARGET:$remote_dir/$relative" "$artifact_dir/$(dirname "$relative")/"
   fi
 done
 
