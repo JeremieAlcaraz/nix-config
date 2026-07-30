@@ -3,6 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 LOCKED="$ROOT/hosts/lavender/services/android-builder/run-locked.sh"
 MANAGED="$ROOT/hosts/lavender/services/android-builder/run-managed.sh"
+CANCEL="$ROOT/hosts/lavender/services/android-builder/cancel-build.sh"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 fail() { echo "Lavender failure-boundary test failed: $*" >&2; exit 1; }
@@ -33,7 +34,7 @@ import os, sys
 os.setsid()
 os.execvp(sys.argv[1], sys.argv[1:])
 PY
-chmod +x "$TMP/fake-flock.py" "$TMP/fake-setsid.py" "$LOCKED" "$MANAGED"
+chmod +x "$TMP/fake-flock.py" "$TMP/fake-setsid.py" "$LOCKED" "$MANAGED" "$CANCEL"
 
 lock="$TMP/android-builder.lock"
 ready="$TMP/lock-ready"
@@ -79,4 +80,26 @@ sleep 0.1
 kill -0 "$parent" 2>/dev/null && fail "managed parent survived cancellation"
 kill -0 "$child" 2>/dev/null && fail "managed descendant survived cancellation"
 
-printf 'Lavender failure boundaries: capacity conflict and process-tree cancellation passed\n'
+# A second control connection can cancel a registered job after the original
+# transport disappears.
+job_dir="$TMP/jobs"
+pids="$TMP/registered-tree.pids"
+PROCESS_TREE_PIDS="$pids" ANDROID_BUILDER_SETSID_BIN="$TMP/fake-setsid.py" \
+ANDROID_BUILDER_JOB_DIR="$job_dir" ANDROID_BUILDER_JOB_ID=registered-build \
+  "$MANAGED" "$TMP/process-tree.sh" &
+manager=$!
+for _ in $(seq 1 50); do [[ -s "$job_dir/registered-build.pid" && -s "$pids" ]] && break; sleep 0.05; done
+[[ -s "$job_dir/registered-build.pid" ]] || fail "registered job lacks a pid file"
+read -r parent child < "$pids"
+ANDROID_BUILDER_JOB_DIR="$job_dir" ANDROID_BUILDER_TERM_GRACE_SECONDS=1 \
+  "$CANCEL" registered-build >/dev/null
+set +e
+wait "$manager"
+manager_code=$?
+set -e
+[[ "$manager_code" == 143 ]] || fail "registered cancellation returned $manager_code instead of 143"
+[[ ! -e "$job_dir/registered-build.pid" ]] || fail "registered job pid file survived cancellation"
+kill -0 "$parent" 2>/dev/null && fail "registered job parent survived cancellation"
+kill -0 "$child" 2>/dev/null && fail "registered job descendant survived cancellation"
+
+printf 'Lavender failure boundaries: capacity conflict, process-tree and registered cancellation passed\n'
