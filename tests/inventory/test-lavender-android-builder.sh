@@ -13,7 +13,7 @@ fail() { echo "Lavender Android builder test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.workloads[0].ports | length' "$HOST/inventory.yaml")" == 0 ]] || fail "builder exposes an application port"
 
 [[ -f "$HOST/services/android-builder/config.yaml.template" ]] || fail "runner config template is missing"
-grep -Fq ':app:testLabUnitTest' "$PROFILES" || fail "MimiFit targeted test task is missing"
+grep -Fq ':app:testLabUnitTest :app:compileLabAndroidTestKotlin' "$PROFILES" || fail "MimiFit unit and instrumentation compile tasks are missing"
 grep -Fq ':app:assembleDebug' "$PROFILES" || fail "MimiFit debug build task is missing"
 grep -Fq ':app:assembleLab' "$PROFILES" || fail "MimiFit lab build task is missing"
 [[ "$(grep -Fc ':app:lintDebug' "$PROFILES")" == 1 ]] || fail "lint must have exactly one profile invocation"

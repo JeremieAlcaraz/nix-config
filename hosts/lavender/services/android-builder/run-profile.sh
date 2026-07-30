@@ -21,7 +21,7 @@ install -d -m 0755 "$GRADLE_USER_HOME" "$npm_config_cache" "$PUB_CACHE"
 
 case "$PROFILE" in
   mimifit-test)
-    command=(timeout --foreground --signal=TERM --kill-after=2m 30m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 30m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest :app:compileLabAndroidTestKotlin')
     ;;
   mimifit-debug)
     command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:assembleDebug')
