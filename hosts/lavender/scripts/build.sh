@@ -71,6 +71,15 @@ fi
 START_EPOCH="$(date +%s)"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 RESULT_EMITTED=0
+REMOTE_JOB_STARTED=0
+
+cancel_remote_job() {
+  [[ "$REMOTE_JOB_STARTED" == 1 ]] || return 0
+  REMOTE_JOB_STARTED=0
+  printf '[lavender-build] cancelling remote job %s\n' "$BUILD_ID" >&2
+  "${SSH[@]}" "$TARGET" \
+    "/opt/android-builder/cancel-build.sh $(printf '%q' "$BUILD_ID")" >&2 || true
+}
 
 emit_result() {
   local status="$1" exit_code="$2"
@@ -109,8 +118,9 @@ PY
 
 on_signal() {
   local code="$1"
-  # A cancelled pull may have copied only part of the current output. Remove it
-  # before reporting cancellation so no partial or older APK can be reused.
+  # A cancelled pull may have copied only part of the current output. Cancel
+  # the registered remote process group, then remove local partial output.
+  cancel_remote_job
   [[ -z "$artifact_dir" ]] || rm -rf "$artifact_dir"
   if [[ "$RESULT_EMITTED" == 0 ]]; then
     emit_result "cancelled" "$code"
@@ -155,8 +165,15 @@ $(printf '%q' "$remote_dir/dist")" || return $?
   fi
 
   printf '[lavender-build] running profile %s\n' "$PROFILE"
+  REMOTE_JOB_STARTED=1
   "${SSH[@]}" "$TARGET" \
-    "/opt/android-builder/run-profile.sh $(printf '%q' "$project") $(printf '%q' "$PROFILE") $(printf '%q' "$BUILD_ID")" || return $?
+    "/opt/android-builder/run-profile.sh $(printf '%q' "$project") $(printf '%q' "$PROFILE") $(printf '%q' "$BUILD_ID")"
+  local profile_code=$?
+  if [[ "$profile_code" -ne 0 ]]; then
+    cancel_remote_job
+    return "$profile_code"
+  fi
+  REMOTE_JOB_STARTED=0
 
   if [[ "$ARTIFACT_MODE" == "none" ]]; then
     printf '[lavender-build] build-only: no artifacts requested\n'

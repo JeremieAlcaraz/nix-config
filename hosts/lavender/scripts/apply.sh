@@ -81,7 +81,7 @@ tailscale ssh root@lavender 'set -euo pipefail
   printf "%s\n" "experimental-features = nix-command flakes" "sandbox = false" >> /etc/nix/nix.conf
   systemctl restart nix-daemon.service >/dev/null 2>&1 || true
 
-  chmod 0755 install-act-runner.sh check-capacity.sh run-locked.sh run-managed.sh run-profile.sh
+  chmod 0755 install-act-runner.sh check-capacity.sh cancel-build.sh run-locked.sh run-managed.sh run-profile.sh
   ./install-act-runner.sh
   install -m 0644 config.yaml.template config.yaml
   install -m 0644 android-builder-runner.service /etc/systemd/system/android-builder-runner.service

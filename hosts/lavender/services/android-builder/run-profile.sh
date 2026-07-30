@@ -63,5 +63,6 @@ printf 'Lavender build: id=%s project=%s profile=%s\n' "$BUILD_ID" "$PROJECT" "$
 cd "$WORKSPACE"
 # Keep the lock holder and the complete toolchain in one managed process group.
 # An SSH disconnect, timeout or explicit cancellation terminates every descendant.
-"/opt/android-builder/run-managed.sh" \
+ANDROID_BUILDER_JOB_ID="$BUILD_ID" \
+  "/opt/android-builder/run-managed.sh" \
   "/opt/android-builder/run-locked.sh" "${command[@]}"

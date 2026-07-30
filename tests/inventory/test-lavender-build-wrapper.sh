@@ -35,6 +35,10 @@ if [[ "$command" == /opt/android-builder/run-profile.sh* ]]; then
   fi
   exit 0
 fi
+if [[ "$command" == /opt/android-builder/cancel-build.sh* ]]; then
+  printf 'cancel %s\n' "$command" >> "$FAKE_TRANSPORT_LOG"
+  exit 0
+fi
 if [[ "$command" == chown\ * ]]; then
   exit 0
 fi

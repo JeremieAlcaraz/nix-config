@@ -31,6 +31,7 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   test -x /opt/android-builder/run-profile.sh
   test -x /opt/android-builder/run-locked.sh
   test -x /opt/android-builder/run-managed.sh
+  test -x /opt/android-builder/cancel-build.sh
   test -s /opt/android-builder/data/.runner
   test "$(stat -c %a /opt/android-builder/runner.env)" = 400
   /opt/android-builder/check-capacity.sh

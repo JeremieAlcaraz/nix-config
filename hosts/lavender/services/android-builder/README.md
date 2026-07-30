@@ -9,7 +9,7 @@ Lavender is a native Linux build boundary for Android-producing projects. It han
 - Persistent Gradle, Nix, npm and Pub caches survive source resynchronization.
 - Gitea `act_runner` uses host mode with capacity `1`.
 - Heavy commands pass through `run-locked.sh`; a capacity conflict exits immediately with code `75` and a stable `capacity busy` diagnostic.
-- `run-managed.sh` owns one process group per request and terminates all descendants after an SSH disconnect, cancellation or timeout.
+- `run-managed.sh` owns one registered process group per request; `cancel-build.sh` lets the client terminate every descendant after an SSH interruption, cancellation or timeout.
 - Android emulators, ADB installs and iOS builds are outside this host.
 
 ## MimiFit profiles
