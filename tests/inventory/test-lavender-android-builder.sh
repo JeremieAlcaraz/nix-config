@@ -36,5 +36,6 @@ fi
 if "$BUILD" >/dev/null 2>&1; then
   fail "build wrapper accepted a missing source directory"
 fi
+"$ROOT/tests/inventory/test-lavender-build-wrapper.sh" >/dev/null
 
-printf 'Lavender Android builder tests: resources, safe profiles, timeouts and dry-runs passed\n'
+printf 'Lavender Android builder tests: resources, safe profiles, structured wrapper modes and dry-runs passed\n'

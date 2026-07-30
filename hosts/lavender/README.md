@@ -30,12 +30,14 @@ The host deliberately excludes:
 just host-provision lavender        # dry-run
 just host-apply lavender            # dry-run
 just host-check lavender            # read-only live check
-just lavender-build ~/code/mimifit mimifit-test
-just lavender-build ~/code/mimifit mimifit-debug
-just lavender-build ~/code/mimifit mimifit-lint
+just lavender-build ~/code/mimifit mimifit-test none   # build/test only
+just lavender-build ~/code/mimifit mimifit-debug pull # build and retrieve APK
+just lavender-build ~/code/mimifit mimifit-lint none
 ```
 
-`lavender-build` synchronizes the current checkout, including uncommitted changes, but excludes local build outputs and dependency caches. Artifacts return under `.lavender-artifacts/<profile>/` in the source repository.
+`lavender-build` synchronizes the current checkout, including uncommitted changes, but excludes local build outputs and dependency caches. The optional third argument is `none` (build-only) or `pull` (retrieve artifacts; backward-compatible default). Manual pull artifacts return under `.lavender-artifacts/<profile>/`.
+
+Pi's `android_remote_build` tool calls `hosts/lavender/scripts/build.sh` with a unique build ID and a per-build destination. It returns status, duration, logs and a SHA-256 artifact manifest. Pull destinations and known remote output locations are cleared before each attempt so a failed or empty build cannot expose a stale APK.
 
 Provisioning, apply, Notion synchronization and any future release-signing setup remain separate approval boundaries.
 

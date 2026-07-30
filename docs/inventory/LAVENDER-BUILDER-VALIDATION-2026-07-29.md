@@ -93,6 +93,49 @@ The live rollout exposed and fixed repository/provider assumptions before valida
 6. Marigold's legacy rsync transport avoids unsupported `--chown` and normalizes remote ownership explicitly.
 7. Lavender installs a current pinned Nix because Debian 12's Nix 2.8 cannot evaluate MimiFit's current nixpkgs lock.
 
+## Structured Pi tool validation — 2026-07-30
+
+Issue: [#660](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/660)
+
+Pi auto-discovered the `android_remote_build` tool together with the `android-remote-builder` skill. The tool uses the canonical Lavender shell wrapper, a unique `buildId`, mode-specific artifact handling, runtime logs under `~/code/agents/harness/pi/runtime/android-builds/`, and SHA-256 manifests. It has no install/device capability.
+
+### Real build-only run
+
+- build ID: `lavender-20260730T060615Z-d7a4dec44f2c`
+- project/profile: MimiFit / `mimifit-test`
+- mode: `none`
+- result: `succeeded`, exit 0
+- end-to-end tool duration: **121.6 s**
+- artifacts: none
+- per-build artifact directory: absent as required
+- log mode: 0600
+- device operation: false
+
+### Real build + artifact run
+
+- build ID: `lavender-20260730T060853Z-09c598e51dcc`
+- project/profile: MimiFit / `mimifit-debug`
+- mode: `pull`
+- result: `succeeded`, exit 0
+- end-to-end tool duration: **112.6 s**
+- APK: `build/lavender/mimifit-debug/android/app/build/outputs/apk/debug/MimiFit-debug.apk`
+- size: **48,944,242 bytes**
+- SHA-256: `589351b1edca1cf0027e72a5400f11353e87fc70bf389cf5a65f50cd17bdaea8`
+- `file`: Zip archive data
+- device operation: false; APK was not installed
+
+### Failure boundaries
+
+Real Pi processes also validated:
+
+- unavailable target: `builder-unavailable`, exit 255, zero artifacts, no local fallback;
+- one-second fake transport timeout: `timed-out`, zero artifacts;
+- RPC abort during the tool call: `cancelled`, zero artifacts;
+- stale destination containing an old APK followed by an unavailable build: destination removed before the attempt and zero artifacts returned;
+- tool/skill discovery: `/android-build-guard` reported both loaded and active.
+
+The shell transport suite additionally covers build-only, pull, paths containing spaces, build-ID propagation, atomic JSON results, preserved non-zero exit codes and stale-artifact deletion. The TypeScript extension suite passes 39 tests and 123 assertions.
+
 ## Remaining boundaries
 
 - Release signing remains deferred to [#649](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/649).

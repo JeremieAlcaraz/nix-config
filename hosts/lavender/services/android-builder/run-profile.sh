@@ -3,13 +3,16 @@ set -euo pipefail
 
 PROJECT="${1:-}"
 PROFILE="${2:-}"
+BUILD_ID="${3:-manual-$(date -u +%Y%m%dT%H%M%SZ)}"
 ROOT="/var/lib/android-builder/workspaces"
 WORKSPACE="$ROOT/$PROJECT"
 
 [[ "$PROJECT" =~ ^[a-zA-Z0-9._-]+$ ]] || { echo "invalid project name" >&2; exit 2; }
+[[ "$BUILD_ID" =~ ^[a-zA-Z0-9._-]+$ ]] || { echo "invalid build id" >&2; exit 2; }
 [[ -d "$WORKSPACE" ]] || { echo "missing workspace: $WORKSPACE" >&2; exit 1; }
 
 export HOME=/root
+export ANDROID_BUILD_ID="$BUILD_ID"
 export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false'
 export GRADLE_USER_HOME=/var/lib/android-builder/caches/gradle
 export npm_config_cache=/var/lib/android-builder/caches/npm
@@ -44,6 +47,6 @@ case "$PROFILE" in
     ;;
 esac
 
-printf 'Lavender build: project=%s profile=%s\n' "$PROJECT" "$PROFILE"
+printf 'Lavender build: id=%s project=%s profile=%s\n' "$BUILD_ID" "$PROJECT" "$PROFILE"
 cd "$WORKSPACE"
 "/opt/android-builder/run-locked.sh" "${command[@]}"

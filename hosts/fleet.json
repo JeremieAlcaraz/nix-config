@@ -924,7 +924,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "name": "lavender",
-      "notion_page_id": null,
+      "notion_page_id": "3ac45368-aa31-811b-accb-fc388d050bf3",
       "os": {
         "configuration_mode": "scripts",
         "distribution": "debian",

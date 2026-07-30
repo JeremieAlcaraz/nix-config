@@ -40,10 +40,10 @@ just host-apply lavender apply
 The first non-destructive smoke is the repository-specific unit-test task:
 
 ```bash
-just lavender-build ~/code/mimifit mimifit-test
+just lavender-build ~/code/mimifit mimifit-test none
 ```
 
-The command runs exactly one bounded attempt of:
+The `none` mode performs a real remote build/test but does not create or retrieve an artifact directory. The command runs exactly one bounded attempt of:
 
 ```bash
 nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest'
@@ -52,16 +52,29 @@ nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:testLabUnitT
 Build an APK without installing it:
 
 ```bash
-just lavender-build ~/code/mimifit mimifit-debug
+just lavender-build ~/code/mimifit mimifit-debug pull
 ```
 
 Run lint only when needed:
 
 ```bash
-just lavender-build ~/code/mimifit mimifit-lint
+just lavender-build ~/code/mimifit mimifit-lint none
 ```
 
 Lint has a 20-minute timeout and no automatic retry. A timeout is evidence to investigate, not permission to repeat the same expensive task.
+
+## Structured agent tool
+
+Pi exposes `android_remote_build` with `projectPath`, `profile`, `artifactMode`, optional `destination`, and optional `timeoutSeconds`. The tool:
+
+- creates a unique `buildId`;
+- writes logs and structured result JSON under `~/code/agents/harness/pi/runtime/android-builds/`;
+- uses a unique destination by default for pull mode;
+- verifies every retrieved file with size and SHA-256;
+- returns no artifacts for failed, timed-out, cancelled or unavailable builds;
+- never falls back to a local build and never performs a device operation.
+
+The build wrapper removes the requested local destination and known remote output/report directories before a pull-mode attempt. This is required provenance hygiene: an old APK must never be mistaken for the current build.
 
 ## Data safety
 
