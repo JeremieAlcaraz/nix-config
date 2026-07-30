@@ -208,6 +208,12 @@ host-check host:
 lavender-build source profile='mimifit-test' artifact_mode='pull':
 	./hosts/lavender/scripts/build.sh --artifact-mode "{{artifact_mode}}" "{{source}}" "{{profile}}"
 
+lavender-matrix output='':
+	MATRIX_OUTPUT_DIR="{{output}}" ./hosts/lavender/scripts/multi-framework-matrix.sh
+
+lavender-matrix-test:
+	./tests/inventory/test-lavender-multi-framework-matrix.sh
+
 calendula-backup-test:
 	./tests/backups/test-calendula-backup.sh
 
