@@ -23,7 +23,7 @@ Lavender is a native Linux build boundary for Android-producing projects. It han
 
 The lint profile never retries automatically. A timeout is reported as a failure so an agent cannot waste another thirty minutes repeating a wedged lint task.
 
-Each profile enters `nix develop` before invoking Gradle, matching MimiFit's repository contract. Gradle distributions and dependency caches remain under `/var/lib/android-builder/caches/gradle`.
+Each profile enters `nix develop` before invoking Gradle, matching MimiFit's repository contract. Fixed MimiFit profiles use `--no-daemon` so a Gradle daemon cannot inherit the SSH channel or survive a cancelled request. Gradle distributions and dependency caches remain under `/var/lib/android-builder/caches/gradle`.
 
 ## Project-owned profiles
 
