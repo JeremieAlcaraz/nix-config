@@ -16,9 +16,15 @@ cat > "$BIN/fake-ssh" <<'EOF'
 set -euo pipefail
 command="${*: -1}"
 printf 'ssh %s\n' "$command" >> "$FAKE_TRANSPORT_LOG"
+if [[ "${FAKE_SSH_UNAVAILABLE:-0}" == 1 ]]; then
+  exit 255
+fi
 if [[ "$command" == /opt/android-builder/run-profile.sh* ]]; then
   read -r _ project profile build_id <<< "$command"
   printf 'profile project=%s profile=%s build_id=%s\n' "$project" "$profile" "$build_id" >> "$FAKE_TRANSPORT_LOG"
+  if [[ "${FAKE_BUILD_SLEEP:-0}" == 1 ]]; then
+    sleep 30
+  fi
   if [[ "${FAKE_BUILD_EXIT:-0}" -ne 0 ]]; then
     exit "$FAKE_BUILD_EXIT"
   fi
@@ -115,6 +121,46 @@ set -e
 [[ "$(jq -r '.exitCode' "$FAILED_RESULT")" == 17 ]] || fail "failed exit code missing from result"
 unset FAKE_BUILD_EXIT
 
+# Unavailable transport: preserve SSH code 255, remove stale output and never fall back.
+UNAVAILABLE_DEST="$TMP/unavailable artifacts"
+mkdir -p "$UNAVAILABLE_DEST"
+printf 'old' > "$UNAVAILABLE_DEST/old.apk"
+export FAKE_SSH_UNAVAILABLE=1
+set +e
+"$BUILD" --artifact-mode pull --destination "$UNAVAILABLE_DEST" --build-id test-unavailable \
+  --result-json "$TMP/unavailable-result.json" "$PROJECT" mimifit-debug >/dev/null
+code=$?
+set -e
+[[ "$code" == 255 ]] || fail "unavailable transport code was not preserved"
+[[ ! -e "$UNAVAILABLE_DEST" ]] || fail "unavailable transport retained stale artifacts"
+unset FAKE_SSH_UNAVAILABLE
+
+# Cancellation: terminate the complete local process group and reject partial output.
+cat > "$TMP/setsid-exec.py" <<'PY'
+#!/usr/bin/env python3
+import os,sys
+os.setsid()
+os.execv(sys.argv[1], sys.argv[1:])
+PY
+chmod +x "$TMP/setsid-exec.py"
+CANCEL_DEST="$TMP/cancelled artifacts"
+mkdir -p "$CANCEL_DEST"
+printf 'partial' > "$CANCEL_DEST/partial.apk"
+export FAKE_BUILD_SLEEP=1
+"$TMP/setsid-exec.py" "$BUILD" --artifact-mode pull --destination "$CANCEL_DEST" \
+  --build-id test-cancelled --result-json "$TMP/cancelled-result.json" "$PROJECT" mimifit-debug >/dev/null 2>&1 &
+cancel_pid=$!
+for _ in $(seq 1 50); do grep -Fq 'build_id=test-cancelled' "$LOG" && break; sleep 0.05; done
+kill -TERM -- "-$cancel_pid"
+set +e
+wait "$cancel_pid"
+code=$?
+set -e
+[[ "$code" == 143 ]] || fail "cancelled build returned $code instead of 143"
+[[ ! -e "$CANCEL_DEST" ]] || fail "cancelled build retained partial artifacts"
+[[ "$(jq -r '.status' "$TMP/cancelled-result.json")" == cancelled ]] || fail "cancelled status missing from result"
+unset FAKE_BUILD_SLEEP
+
 if "$BUILD" --artifact-mode none --destination relative "$PROJECT" mimifit-debug >/dev/null 2>&1; then
   fail "build-only accepted a destination"
 fi
@@ -122,4 +168,4 @@ if "$BUILD" --artifact-mode pull --destination relative "$PROJECT" mimifit-debug
   fail "relative destination was accepted"
 fi
 
-printf 'Lavender build wrapper tests: build-only, pull, stale failure, spaces and JSON passed\n'
+printf 'Lavender build wrapper tests: build-only, pull, stale failure, unavailable transport, cancellation, spaces and JSON passed\n'

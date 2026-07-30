@@ -109,6 +109,9 @@ PY
 
 on_signal() {
   local code="$1"
+  # A cancelled pull may have copied only part of the current output. Remove it
+  # before reporting cancellation so no partial or older APK can be reused.
+  [[ -z "$artifact_dir" ]] || rm -rf "$artifact_dir"
   if [[ "$RESULT_EMITTED" == 0 ]]; then
     emit_result "cancelled" "$code"
   fi

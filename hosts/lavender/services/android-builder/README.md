@@ -8,7 +8,8 @@ Lavender is a native Linux build boundary for Android-producing projects. It han
 - Nix 2.35.1 installed from the checksum-pinned official release so projects such as MimiFit can use current repository-owned `flake.nix` toolchains.
 - Persistent Gradle, Nix, npm and Pub caches survive source resynchronization.
 - Gitea `act_runner` uses host mode with capacity `1`.
-- Heavy commands must pass through `run-locked.sh` to prevent concurrent Android builds.
+- Heavy commands pass through `run-locked.sh`; a capacity conflict exits immediately with code `75` and a stable `capacity busy` diagnostic.
+- `run-managed.sh` owns one process group per request and terminates all descendants after an SSH disconnect, cancellation or timeout.
 - Android emulators, ADB installs and iOS builds are outside this host.
 
 ## MimiFit profiles
@@ -51,4 +52,4 @@ flutter-android
 expo-android
 ```
 
-Workflows should invoke heavy commands through `/opt/android-builder/run-locked.sh`. Release signing is deliberately deferred until a separate secret and trust-boundary review.
+Profiles invoke heavy commands through `/opt/android-builder/run-managed.sh` and `/opt/android-builder/run-locked.sh`. Release signing is deliberately deferred until a separate secret and trust-boundary review.

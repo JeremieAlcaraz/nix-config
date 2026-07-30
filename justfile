@@ -214,6 +214,9 @@ lavender-matrix output='':
 lavender-matrix-test:
 	./tests/inventory/test-lavender-multi-framework-matrix.sh
 
+lavender-failure-test:
+	./tests/inventory/test-lavender-failure-boundaries.sh
+
 calendula-backup-test:
 	./tests/backups/test-calendula-backup.sh
 
