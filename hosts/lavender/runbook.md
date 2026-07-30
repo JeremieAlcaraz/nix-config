@@ -46,7 +46,7 @@ just lavender-build ~/code/mimifit mimifit-test none
 The `none` mode performs a real remote build/test but does not create or retrieve an artifact directory. The command runs exactly one bounded attempt of:
 
 ```bash
-nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest'
+nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest'
 ```
 
 Build an APK without installing it:
@@ -62,6 +62,18 @@ just lavender-build ~/code/mimifit mimifit-lint none
 ```
 
 Lint has a 20-minute timeout and no automatic retry. A timeout is evidence to investigate, not permission to repeat the same expensive task.
+
+## Project-owned workflow
+
+Non-MimiFit projects commit an executable `scripts/lavender-build.sh` and expose named actions through `project-<name>`:
+
+```bash
+just lavender-build ~/code/crosspaste-android project-test none
+just lavender-build ~/code/phone-snippet project-lint none
+just lavender-build ~/code/create-t3-turbo project-debug pull
+```
+
+Lavender strips the `project-` prefix and passes `test`, `lint`, or `debug` as the script's first argument. Each project enters its own checked-in toolchain environment. Artifact-producing actions copy outputs to repository-root `dist/`; `none` never retrieves them, while `pull` verifies and copies them under `.lavender-artifacts/<profile>/`.
 
 ## Structured agent tool
 

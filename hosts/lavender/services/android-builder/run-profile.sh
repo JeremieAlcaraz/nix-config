@@ -21,17 +21,17 @@ install -d -m 0755 "$GRADLE_USER_HOME" "$npm_config_cache" "$PUB_CACHE"
 
 case "$PROFILE" in
   mimifit-test)
-    command=(timeout --signal=TERM --kill-after=2m 30m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest')
+    command=(timeout --signal=TERM --kill-after=2m 30m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:testLabUnitTest')
     ;;
   mimifit-debug)
-    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:assembleDebug')
+    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:assembleDebug')
     ;;
   mimifit-lab)
-    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:assembleLab')
+    command=(timeout --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:assembleLab')
     ;;
   mimifit-lint)
     # Intentionally one bounded attempt. Never retry a wedged lint automatically.
-    command=(timeout --signal=TERM --kill-after=2m 20m nix develop -c bash -lc 'cd android && ./gradlew --no-watch-fs :app:lintDebug')
+    command=(timeout --signal=TERM --kill-after=2m 20m nix develop -c bash -c 'cd android && ./gradlew --no-watch-fs :app:lintDebug')
     ;;
   project)
     [[ -x "$WORKSPACE/scripts/lavender-build.sh" ]] || {
@@ -40,9 +40,21 @@ case "$PROFILE" in
     }
     command=(timeout --signal=TERM --kill-after=2m 2h "$WORKSPACE/scripts/lavender-build.sh")
     ;;
+  project-*)
+    project_profile="${PROFILE#project-}"
+    [[ "$project_profile" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || {
+      echo "invalid project-owned profile: $project_profile" >&2
+      exit 2
+    }
+    [[ -x "$WORKSPACE/scripts/lavender-build.sh" ]] || {
+      echo "project profile requires scripts/lavender-build.sh in the synced repository" >&2
+      exit 1
+    }
+    command=(timeout --signal=TERM --kill-after=2m 2h "$WORKSPACE/scripts/lavender-build.sh" "$project_profile")
+    ;;
   *)
     echo "unknown profile: $PROFILE" >&2
-    echo "expected: mimifit-test, mimifit-debug, mimifit-lab, mimifit-lint, project" >&2
+    echo "expected: mimifit-test, mimifit-debug, mimifit-lab, mimifit-lint, project, project-<name>" >&2
     exit 2
     ;;
 esac

@@ -26,7 +26,9 @@ Each profile enters `nix develop` before invoking Gradle, matching MimiFit's rep
 
 ## Project-owned profiles
 
-Other repositories can provide an executable `scripts/lavender-build.sh`. The `project` profile executes that script under the same two-hour timeout and global build lock. The project remains responsible for pinning its JDK, Android SDK/NDK, Flutter, Node and Expo versions, preferably through its own flake or equivalent checked-in environment declaration.
+Other repositories provide an executable `scripts/lavender-build.sh`. Named profiles use `project-<name>` and forward `<name>` as the script's first argument under the same two-hour timeout and global build lock. For example, `project-test`, `project-lint`, and `project-debug` dispatch `test`, `lint`, and `debug`. The legacy `project` profile remains available for scripts with a default action.
+
+The project remains responsible for pinning its JDK, Android SDK/NDK, Flutter, Node and Expo versions through its own flake or equivalent checked-in environment declaration. Artifact-producing profiles copy their final files under repository-root `dist/`; the generic wrapper retrieves that directory only when `artifact-mode=pull`.
 
 ## Runtime paths
 

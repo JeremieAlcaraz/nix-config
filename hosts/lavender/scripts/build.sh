@@ -48,8 +48,9 @@ SOURCE_DIR="$(cd "$SOURCE_DIR" && pwd)"
 [[ -z "$DESTINATION" || "$DESTINATION" == /* ]] || { echo "destination must be absolute" >&2; exit 2; }
 [[ -z "$RESULT_JSON" || "$RESULT_JSON" == /* ]] || { echo "result-json must be absolute" >&2; exit 2; }
 
+[[ "$PROFILE" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || { echo "invalid profile: $PROFILE" >&2; exit 2; }
 case "$PROFILE" in
-  mimifit-test|mimifit-debug|mimifit-lab|mimifit-lint|project) ;;
+  mimifit-test|mimifit-debug|mimifit-lab|mimifit-lint|project|project-*) ;;
   *) echo "unsupported profile: $PROFILE" >&2; exit 2 ;;
 esac
 

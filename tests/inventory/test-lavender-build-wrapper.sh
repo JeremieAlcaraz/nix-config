@@ -80,6 +80,14 @@ NONE_RESULT="$TMP/none-result.json"
 [[ ! -e "$PROJECT/.lavender-artifacts/mimifit-debug" ]] || fail "build-only created an artifact directory"
 grep -Fq 'build_id=test-none' "$LOG" || fail "build id was not propagated remotely"
 
+# Project-owned named profiles are accepted and propagated as one safe token.
+: > "$LOG"
+"$BUILD" --artifact-mode none --build-id test-project-profile --result-json "$TMP/project-result.json" "$PROJECT" project-debug >/dev/null
+grep -Fq 'profile=project-debug' "$LOG" || fail "project-owned profile was not propagated remotely"
+if "$BUILD" --artifact-mode none "$PROJECT" 'project-debug;touch-bad' >/dev/null 2>&1; then
+  fail "unsafe project-owned profile was accepted"
+fi
+
 # Pull mode: preserve paths with spaces and retrieve the current build output.
 : > "$LOG"
 PULL_DEST="$TMP/artifacts with spaces/current"

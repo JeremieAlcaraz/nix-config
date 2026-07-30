@@ -33,9 +33,13 @@ just host-check lavender            # read-only live check
 just lavender-build ~/code/mimifit mimifit-test none   # build/test only
 just lavender-build ~/code/mimifit mimifit-debug pull # build and retrieve APK
 just lavender-build ~/code/mimifit mimifit-lint none
+just lavender-build ~/code/phone-snippet project-test none
+just lavender-build ~/code/crosspaste-android project-debug pull
 ```
 
 `lavender-build` synchronizes the current checkout, including uncommitted changes, but excludes local build outputs and dependency caches. The optional third argument is `none` (build-only) or `pull` (retrieve artifacts; backward-compatible default). Manual pull artifacts return under `.lavender-artifacts/<profile>/`.
+
+Non-MimiFit projects own `scripts/lavender-build.sh`. A profile such as `project-test`, `project-lint`, or `project-debug` forwards the suffix to that script. Project artifacts are staged under repository-root `dist/` so the generic wrapper can retrieve them without framework-specific assumptions.
 
 Pi's `android_remote_build` tool calls `hosts/lavender/scripts/build.sh` with a unique build ID and a per-build destination. It returns status, duration, logs and a SHA-256 artifact manifest. Pull destinations and known remote output locations are cleared before each attempt so a failed or empty build cannot expose a stale APK.
 
