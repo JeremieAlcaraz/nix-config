@@ -50,6 +50,18 @@ just daisy-app-restic-locks garage lotus \
 
 Cette commande utilise `restic unlock` sans `--remove-all`, puis vérifie qu'aucun verrou ne subsiste.
 
+## Rollout fleet-wide du contrat partagé
+
+Le rollout est dérivé des inventories et strictement sériel :
+
+```bash
+just daisy-restic-fleet-rollout plan
+just daisy-restic-fleet-rollout audit
+just daisy-restic-fleet-rollout apply violet memos ROLL-OUT-RESTIC-violet-memos
+```
+
+Il n'existe volontairement aucun `all apply`. L'application refuse un service actif, un processus Restic/rclone ou un repository verrouillé. Les workloads en pause et les implémentations custom sont classifiés mais jamais modifiés. Les preuves datées sont conservées dans [`DAISY-ROLLOUT-2026-07-31.md`](DAISY-ROLLOUT-2026-07-31.md).
+
 ## Historique : migration depuis Poppy
 
 ## Pourquoi restic change la donne ici

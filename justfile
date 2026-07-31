@@ -291,6 +291,12 @@ crocus-backup-metrics-test:
 daisy-restic-progress-test:
 	./tests/backups/test-daisy-restic-progress.sh
 
+daisy-restic-fleet-rollout action='plan' host='' workload='' confirmation='':
+	@if [ "{{action}}" = plan ]; then ./hosts/daisy/scripts/app-restic-fleet-rollout.sh plan; elif [ "{{action}}" = audit ]; then ./hosts/daisy/scripts/app-restic-fleet-rollout.sh audit "{{host}}"; else ./hosts/daisy/scripts/app-restic-fleet-rollout.sh apply "{{host}}" "{{workload}}" "{{confirmation}}"; fi
+
+daisy-restic-fleet-rollout-test:
+	./tests/backups/test-daisy-restic-fleet-rollout.sh
+
 crocus-backup-metrics-install mode='dry-run':
 	./hosts/crocus/scripts/install-backup-status-metrics.sh {{mode}}
 

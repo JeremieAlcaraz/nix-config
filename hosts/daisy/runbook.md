@@ -578,7 +578,17 @@ Ne jamais lancer automatiquement `restic unlock`. La remédiation versionnée ex
 
 Si le service a épuisé ses retries, le helper réinitialise son compteur avant un nouveau démarrage. Diagnostiquer néanmoins la cause racine avant de relancer. `gardenia` / Twenty reste volontairement en pause et ne doit pas être démarré sans demande explicite.
 
-Installer ou réinstaller un timer depuis le repo :
+Auditer et converger le contrat Restic partagé :
+
+```bash
+just daisy-restic-fleet-rollout plan
+just daisy-restic-fleet-rollout audit
+just daisy-restic-fleet-rollout apply violet memos ROLL-OUT-RESTIC-violet-memos
+```
+
+L'audit global est en lecture seule et sériel. L'apply exige une seule cible dérivée de l'inventory et refuse les jobs/processus/locks actifs. Il n'existe pas de mode `all apply`; les workloads paused/custom sont exclus. Preuves : `docs/restic/DAISY-ROLLOUT-2026-07-31.md`.
+
+Installer ou réinstaller directement un timer depuis le repo reste possible pour un diagnostic ciblé :
 
 ```bash
 just daisy-app-restic-install memos violet /opt/daisy-apps/memos/data rclone:gdrive_capsule:memos '*-*-* 02:00:00' apply
