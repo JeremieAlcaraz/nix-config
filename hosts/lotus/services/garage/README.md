@@ -184,10 +184,10 @@ Status check:
 just daisy-app-restic-status garage lotus
 ```
 
-Manual run:
+Bounded manual run (follows an existing invocation and never kills it on timeout):
 
 ```bash
-ssh root@lotus 'systemctl start garage-restic-backup.service'
+./hosts/daisy/scripts/app-restic-run.sh garage lotus 1800
 ```
 
 ## Current status

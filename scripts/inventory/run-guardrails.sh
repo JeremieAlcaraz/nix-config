@@ -167,6 +167,7 @@ step full global ./tests/secrets/test-atomic-secret-write.sh
 
 step host anemone ./tests/inventory/test-anemone-promotion.sh
 step full global ./tests/inventory/test-daisy-guest-index.sh
+step full global ./tests/backups/test-daisy-restic-progress.sh
 step full global ./tests/inventory/test-daisy-simple-host-promotion.sh
 step full global ./tests/inventory/test-daisy-stateful-host-promotion.sh
 step full global ./tests/inventory/test-lxc-host-reconstruction.sh

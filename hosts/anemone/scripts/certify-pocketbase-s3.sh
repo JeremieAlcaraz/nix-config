@@ -10,6 +10,10 @@ GARAGE_ENV="${MIMIFIT_POCKETBASE_PROD_S3_ENV:-${XDG_STATE_HOME:-$HOME/.local/sta
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/mimifit-pocketbase/prod-live"
 EVIDENCE="$STATE_DIR/certification.json"
 EXPECTED_BUCKET="mimifit-pocketbase-files-prod"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+GARAGE_CT_HOST="${GARAGE_HOST#root@}"
+GARAGE_BACKUP_MAX_WAIT="${MIMIFIT_GARAGE_BACKUP_MAX_WAIT:-1800}"
+[[ "$GARAGE_BACKUP_MAX_WAIT" =~ ^[0-9]+$ ]] || { echo 'MIMIFIT_GARAGE_BACKUP_MAX_WAIT must be a non-negative integer' >&2; exit 2; }
 
 case "$MODE" in
   dry-run|apply|cleanup|check) ;;
@@ -23,6 +27,7 @@ MimiFit PocketBase production S3 certification plan
   Garage host:     ${GARAGE_HOST}
   bucket:          ${EXPECTED_BUCKET}
   evidence:        ${EVIDENCE} (0600)
+  backup max wait: ${GARAGE_BACKUP_MAX_WAIT}s (timeout leaves systemd backup running)
 
 Apply creates two synthetic users and one synthetic custom catalogue record with
 a tiny PNG. It verifies protected original/thumbnail access for owner A, denial
@@ -197,26 +202,34 @@ aws --endpoint-url "$GARAGE_S3_ENDPOINT" s3api get-object --bucket "$GARAGE_BUCK
 [[ "$(shasum -a 256 "$tmp_dir/live-object" | awk '{print $1}')" == "$expected_sha" ]]
 
 echo "[certification] creating and restoring a fresh Garage Restic snapshot" >&2
+previous_snapshot="$(ssh -o BatchMode=yes "$GARAGE_HOST" "RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic snapshots --repo rclone:gdrive_capsule:garage --host lotus --tag garage --json | jq -r 'sort_by(.time) | last | .id // \"\"'")"
+if ! backup_result="$("$ROOT/hosts/daisy/scripts/app-restic-run.sh" garage "$GARAGE_CT_HOST" "$GARAGE_BACKUP_MAX_WAIT")"; then
+  echo "Garage Restic backup failed; inspect with: just daisy-app-restic-status garage lotus" >&2
+  exit 1
+fi
+backup_state="$(jq -er .state <<<"$backup_result")"
+if [[ "$backup_state" == timed_out_but_running ]]; then
+  echo "Garage Restic backup exceeded ${GARAGE_BACKUP_MAX_WAIT}s and continues independently; no duplicate was started." >&2
+  echo "Follow it with: just daisy-app-restic-status garage lotus" >&2
+  exit 1
+fi
+[[ "$backup_state" == completed ]] || { echo "unexpected Garage backup state: $backup_state" >&2; exit 1; }
+current_snapshot="$(jq -er .snapshot_id <<<"$backup_result")"
+[[ -n "$current_snapshot" && "$current_snapshot" != "$previous_snapshot" ]] || { echo 'Garage backup did not produce a fresh snapshot' >&2; exit 1; }
+
 restore_json="$(ssh -o BatchMode=yes "$GARAGE_HOST" \
-  "EXPECTED_SHA=$(printf '%q' "$expected_sha") EXPECTED_SIZE=$(printf '%q' "$expected_size") bash -s" <<'REMOTE'
+  "CURRENT_SNAPSHOT=$(printf '%q' "$current_snapshot") EXPECTED_SHA=$(printf '%q' "$expected_sha") EXPECTED_SIZE=$(printf '%q' "$expected_size") bash -s" <<'REMOTE'
 set -euo pipefail
-service=garage-restic-backup.service
-! systemctl is-active --quiet "$service"
-latest_snapshot() { RESTIC_PASSWORD_FILE=/root/.config/restic/password restic snapshots --repo rclone:gdrive_capsule:garage --host lotus --tag garage --json | jq -r 'sort_by(.time) | last | .short_id // ""'; }
-previous=$(latest_snapshot)
-systemctl start "$service"
-[[ "$(systemctl show -p Result --value "$service")" == success ]]
-current=$(latest_snapshot)
-[[ -n "$current" && "$current" != "$previous" ]]
-restore="/tmp/mimifit-garage-cert-$current"
+restore="/tmp/mimifit-garage-cert-$CURRENT_SNAPSHOT"
 rm -rf "$restore"; mkdir -p "$restore"
-RESTIC_PASSWORD_FILE=/root/.config/restic/password restic restore "$current" --repo rclone:gdrive_capsule:garage --target "$restore" >/dev/null
+RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic \
+  restic restore "$CURRENT_SNAPSHOT" --repo rclone:gdrive_capsule:garage --target "$restore" >/dev/null
 match=""
 while IFS= read -r candidate; do
   [[ "$(sha256sum "$candidate" | awk '{print $1}')" == "$EXPECTED_SHA" ]] && { match="$candidate"; break; }
 done < <(find "$restore" -type f -size "${EXPECTED_SIZE}c")
 [[ -n "$match" ]]
-jq -nc --arg snapshot "$current" --arg restored_file "$match" '{garage_snapshot:$snapshot,garage_restored_file:$restored_file,garage_restored_bytes_verified:true}'
+jq -nc --arg snapshot "$CURRENT_SNAPSHOT" --arg restored_file "$match" '{garage_snapshot:$snapshot,garage_restored_file:$restored_file,garage_restored_bytes_verified:true}'
 REMOTE
 )"
 

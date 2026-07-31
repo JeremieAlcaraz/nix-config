@@ -559,22 +559,16 @@ just daisy-app-restic-status content azalea
 just daisy-app-restic-status documents lily
 ```
 
-Lancer un backup manuel :
-
-Si le service a épuisé ses retries dans les deux dernières heures, réinitialiser d'abord son compteur d'échec avec `systemctl reset-failed <service>`. Ne faire cela qu'après avoir diagnostiqué la cause racine.
+Lancer un backup manuel avec une attente bornée :
 
 ```bash
-ssh root@lotus 'systemctl start garage-restic-backup.service'
-ssh root@violet 'systemctl start memos-restic-backup.service'
-ssh root@zinnia 'systemctl start inspiration-restic-backup.service'
-ssh root@dahlia 'systemctl start imagia-restic-backup.service'
-ssh root@peony 'systemctl start brand-restic-backup.service'
-ssh root@freesia 'systemctl start dashboard-restic-backup.service'
-# gardenia / Twenty est volontairement en pause : ne pas le démarrer sans demande explicite.
-ssh root@cosmos 'systemctl start oss-restic-backup.service'
-ssh root@azalea 'systemctl start content-restic-backup.service'
-ssh root@lily 'systemctl start documents-restic-backup.service'
+./hosts/daisy/scripts/app-restic-run.sh garage lotus 1800
+./hosts/daisy/scripts/app-restic-run.sh memos violet 1800
 ```
+
+Le helper déclenche le service avec `systemctl start --no-block`, ou suit le job existant si le backup est déjà actif. Il retourne `completed`, `failed` ou `timed_out_but_running`. Dans ce dernier cas, le backup continue dans systemd : ne pas le tuer et ne pas en démarrer un second. Suivre sa progression avec `just daisy-app-restic-status <app> <host>`.
+
+Si le service a épuisé ses retries, le helper réinitialise son compteur avant un nouveau démarrage. Diagnostiquer néanmoins la cause racine avant de relancer. `gardenia` / Twenty reste volontairement en pause et ne doit pas être démarré sans demande explicite.
 
 Installer ou réinstaller un timer depuis le repo :
 

@@ -288,6 +288,9 @@ primrose-backup-test:
 crocus-backup-metrics-test:
 	./tests/backups/test-crocus-backup-status-metrics.sh
 
+daisy-restic-progress-test:
+	./tests/backups/test-daisy-restic-progress.sh
+
 crocus-backup-metrics-install mode='dry-run':
 	./hosts/crocus/scripts/install-backup-status-metrics.sh {{mode}}
 

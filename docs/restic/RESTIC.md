@@ -1,4 +1,34 @@
-# Restic + rclone sur Poppy
+# Restic + rclone
+
+## Exploitation des backups applicatifs Daisy
+
+Les workloads déclarés sous `hosts/<guest>/services/<app>/backup/config.yaml` utilisent le socle partagé `hosts/daisy/scripts/app-restic-*.sh`.
+
+Chaque service installé par `just daisy-app-restic-install` possède désormais :
+
+- un cache Restic persistant `/root/.cache/restic`, `root:root` et mode `0700` ;
+- `HOME=/root`, `XDG_CACHE_HOME=/root/.cache` et `RESTIC_CACHE_DIR=/root/.cache/restic` explicites ;
+- une progression JSON normalisée dans `/var/lib/<app>-restic-backup/progress.json` ;
+- un résultat final mode `0600` dans `/var/lib/<app>-restic-backup/status.json` avec snapshot, volumes et durée ;
+- des lignes de journal périodiques et bornées, sans chemins de fichiers ni URL du repository.
+
+Inspection :
+
+```bash
+just daisy-app-restic-status garage lotus
+```
+
+Déclenchement synchrone borné :
+
+```bash
+./hosts/daisy/scripts/app-restic-run.sh garage lotus 1800
+```
+
+Le déclencheur utilise `systemctl start --no-block`. Si le service est déjà actif, il suit l'invocation existante. À expiration du délai, il retourne `timed_out_but_running` et laisse le backup systemd continuer : il ne tue jamais Restic et ne démarre jamais une seconde invocation.
+
+États de sortie : `completed`, `failed` et `timed_out_but_running`. La progression est envoyée sur stderr et le résultat JSON final sur stdout.
+
+## Historique : migration depuis Poppy
 
 ## Pourquoi restic change la donne ici
 
