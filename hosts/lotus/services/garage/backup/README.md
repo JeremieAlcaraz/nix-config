@@ -25,6 +25,21 @@ Never run `restic unlock` automatically. The guarded unlock mode requires every 
 
 On 2026-07-31, snapshot `de30958d` completed after approximately 29 minutes (1.313 GiB, host `lotus`, tags `garage,daisy`). The following prune failed while requesting an exclusive operation. A read-only diagnosis at 15:59 UTC found no running Restic/rclone process and two local shared locks: PID `184287` created at 15:06 UTC (recent, below the one-hour stale threshold) and PID `66332` created on 2026-07-19 (classified `stale_candidate`). Because the complete lock set was not yet eligible, no unlock was attempted.
 
+### Live rollout validation — 2026-07-31
+
+After explicit approval, both stale locks were removed through the guarded exact-set workflow and a second read-only diagnosis returned `lock_count=0` with no Restic/rclone process. Commit `40c9ed37` was then applied to Lotus.
+
+The validation run completed successfully:
+
+- snapshot: `b35fda06` (`b35fda06a8248fca2a5820551b26c7dc1b5f3f30725349a02c19342a30be2079`);
+- 2,273 files and 1,409,790,527 bytes processed;
+- 4,926,354 bytes added, 804,815 bytes packed;
+- backup duration: 14.37 seconds using the persistent cache;
+- prune completed successfully in the same service invocation;
+- final status and progress artifacts were `0600`, owned by `root:root`;
+- no locks or Restic/rclone processes remained after completion;
+- the previous missing-cache warning did not recur.
+
 Applying the shared unit on Lotus remains an explicit runtime operation:
 
 ```bash
