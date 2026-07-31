@@ -107,11 +107,27 @@ restore_json="$(ssh -o BatchMode=yes "$GARAGE_HOST" \
   "SNAPSHOT=$(printf '%q' "$SNAPSHOT") EXPECTED_SHA=$(printf '%q' "$EXPECTED_SHA") EXPECTED_SIZE=$(printf '%q' "$EXPECTED_SIZE") bash -s" <<'REMOTE'
 set -euo pipefail
 source_root=/opt/daisy-apps/garage/data
-match=""
-while IFS= read -r candidate; do
-  [[ "$(sha256sum "$candidate" | awk '{print $1}')" == "$EXPECTED_SHA" ]] && { match="$candidate"; break; }
-done < <(find "$source_root" -type f -size "${EXPECTED_SIZE}c")
-[[ -n "$match" ]] || { echo 'matching live Garage block not found' >&2; exit 1; }
+match_json="$(python3 - "$source_root" <<'PY'
+import base64, json, os, sys
+root = sys.argv[1]
+needle = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+for directory, _, files in os.walk(root):
+    for name in files:
+        path = os.path.join(directory, name)
+        try:
+            with open(path, 'rb') as handle:
+                data = handle.read()
+        except OSError:
+            continue
+        offset = data.find(needle)
+        if offset >= 0:
+            print(json.dumps({'path': path, 'offset': offset}))
+            raise SystemExit(0)
+raise SystemExit('matching live Garage object bytes not found')
+PY
+)"
+match="$(jq -er .path <<<"$match_json")"
+offset="$(jq -er .offset <<<"$match_json")"
 restore="/tmp/mimifit-garage-cert-$SNAPSHOT"
 rm -rf "$restore"; mkdir -p "$restore" /root/.cache/restic-certification
 if ! timeout 600 env HOME=/root XDG_CACHE_HOME=/root/.cache/restic-certification RESTIC_PASSWORD_FILE=/root/.config/restic/password \
@@ -121,9 +137,16 @@ if ! timeout 600 env HOME=/root XDG_CACHE_HOME=/root/.cache/restic-certification
 fi
 restored="$restore$match"
 [[ -f "$restored" ]]
-[[ "$(stat -c %s "$restored")" == "$EXPECTED_SIZE" ]]
-[[ "$(sha256sum "$restored" | awk '{print $1}')" == "$EXPECTED_SHA" ]]
-jq -nc --arg snapshot "$SNAPSHOT" --arg live_file "$match" --arg restored_file "$restored" '{garage_snapshot:$snapshot,garage_live_file:$live_file,garage_restored_file:$restored_file,garage_restored_bytes_verified:true}'
+python3 - "$restored" "$offset" "$EXPECTED_SIZE" "$EXPECTED_SHA" <<'PY'
+import hashlib, sys
+path, offset, size, expected = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+with open(path, 'rb') as handle:
+    handle.seek(offset)
+    recovered = handle.read(size)
+if len(recovered) != size or hashlib.sha256(recovered).hexdigest() != expected:
+    raise SystemExit('restored Garage object bytes differ')
+PY
+jq -nc --arg snapshot "$SNAPSHOT" --arg live_file "$match" --argjson offset "$offset" --arg restored_file "$restored" '{garage_snapshot:$snapshot,garage_live_file:$live_file,garage_live_offset:$offset,garage_restored_file:$restored_file,garage_restored_bytes_verified:true}'
 REMOTE
 )"
 
