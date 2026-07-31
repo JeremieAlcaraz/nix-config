@@ -225,10 +225,14 @@ fi
 grep -Fq "install -d -o root -g root -m 0700 /root/.cache/restic '/var/lib/\${APP}-restic-backup'" "$INSTALLER"
 grep -Fq 'UMask=0077' "$INSTALLER"
 grep -Fq 'RestartPreventExitStatus=4' "$INSTALLER"
+grep -Fq '99-daisy-restic-pre-backup.conf' "$INSTALLER"
+grep -Fq "rm -f '/etc/systemd/system/\${SERVICE}.d/prepare.conf'" "$INSTALLER"
 grep -Fq 'RESTIC_PROGRESS_FPS=0.1' "$INSTALLER"
 grep -Fq 'restic-trigger.sh' "$INSTALLER"
 grep -Fq 'restic-lock-diagnostics.sh' "$INSTALLER"
 grep -Fq 'app-restic-run.sh" garage' "$CERTIFIER"
+grep -Fq 'pre_backup: /opt/daisy-apps/content/prepare-backup-source.sh' "$ROOT/hosts/azalea/services/content/backup/config.yaml"
+[[ ! -e "$ROOT/hosts/azalea/services/content/content-restic-backup.override.conf" ]]
 # shellcheck disable=SC2016
 if grep -Fq 'systemctl start "$service"' "$CERTIFIER"; then
   echo 'certifier still contains a blocking systemctl start' >&2

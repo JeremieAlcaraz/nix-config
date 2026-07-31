@@ -133,7 +133,6 @@ StartLimitBurst=${START_LIMIT_BURST}
 Type=oneshot
 UMask=0077
 EnvironmentFile=${REMOTE_APP}/restic-backup.env
-${PRE_BACKUP_LINE}
 ExecStart=${REMOTE_SHARED}/restic-backup.sh
 Restart=on-failure
 RestartPreventExitStatus=4
@@ -152,6 +151,14 @@ Unit=${SERVICE}
 [Install]
 WantedBy=timers.target
 EOF
+install -d -o root -g root -m 0755 '/etc/systemd/system/${SERVICE}.d'
+rm -f '/etc/systemd/system/${SERVICE}.d/prepare.conf'
+cat > '/etc/systemd/system/${SERVICE}.d/99-daisy-restic-pre-backup.conf' <<EOF
+[Service]
+ExecStartPre=
+${PRE_BACKUP_LINE}
+EOF
+chmod 0644 '/etc/systemd/system/${SERVICE}.d/99-daisy-restic-pre-backup.conf'
 systemctl daemon-reload
 systemctl enable --now '${TIMER}'
 test \"\$(stat -c %a /root/.cache/restic)\" = 700
