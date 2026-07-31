@@ -566,7 +566,15 @@ Lancer un backup manuel avec une attente bornée :
 ./hosts/daisy/scripts/app-restic-run.sh memos violet 1800
 ```
 
-Le helper déclenche le service avec `systemctl start --no-block`, ou suit le job existant si le backup est déjà actif. Il retourne `completed`, `failed` ou `timed_out_but_running`. Dans ce dernier cas, le backup continue dans systemd : ne pas le tuer et ne pas en démarrer un second. Suivre sa progression avec `just daisy-app-restic-status <app> <host>`.
+Le helper déclenche le service avec `systemctl start --no-block`, ou suit le job existant si le backup est déjà actif. Il retourne `completed`, `snapshot_succeeded_prune_failed`, `failed` ou `timed_out_but_running`. Dans ce dernier cas, le backup continue dans systemd : ne pas le tuer et ne pas en démarrer un second. Suivre sa progression avec `just daisy-app-restic-status <app> <host>`.
+
+Si le snapshot réussit mais que le prune échoue, diagnostiquer les verrous sans mutation :
+
+```bash
+just daisy-app-restic-locks garage lotus
+```
+
+Ne jamais lancer automatiquement `restic unlock`. La remédiation versionnée exige que tous les verrous soient des candidats locaux anciens, aucun processus `restic`/`rclone`, l'ensemble exact des IDs et le token de confirmation produits par le diagnostic en lecture seule. Le code de sortie service `4` empêche systemd de refaire inutilement tout le snapshot.
 
 Si le service a épuisé ses retries, le helper réinitialise son compteur avant un nouveau démarrage. Diagnostiquer néanmoins la cause racine avant de relancer. `gardenia` / Twenty reste volontairement en pause et ne doit pas être démarré sans demande explicite.
 

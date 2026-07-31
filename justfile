@@ -453,6 +453,9 @@ daisy-app-restic-install app ct_host source repo schedule mode='dry-run':
 daisy-app-restic-status app ct_host repo='':
 	./hosts/daisy/scripts/app-restic-status.sh "{{app}}" "{{ct_host}}" "{{repo}}"
 
+daisy-app-restic-locks app ct_host repo='' mode='diagnose' lock_id='' confirmation='':
+	./hosts/daisy/scripts/app-restic-locks.sh "{{app}}" "{{ct_host}}" "{{repo}}" "{{mode}}" "{{lock_id}}" "{{confirmation}}"
+
 daisy-restic-rclone target='canary' mode='dry-run':
 	./hosts/daisy/scripts/restic-rclone-rollout.sh "{{target}}" "{{mode}}"
 

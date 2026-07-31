@@ -13,6 +13,18 @@ just daisy-app-restic-status garage lotus
 
 The bounded runner follows an already-active backup instead of launching a duplicate. A timeout reports `timed_out_but_running`; the systemd service continues independently and must not be killed merely because the caller stopped waiting.
 
+A successful snapshot with failed retention is reported separately as `snapshot_succeeded_prune_failed`; systemd records exit code `4` without retrying the complete backup. Lock inspection is read-only by default:
+
+```bash
+just daisy-app-restic-locks garage lotus
+```
+
+Never run `restic unlock` automatically. The guarded unlock mode requires every repository lock to be a verified local stale candidate, no running Restic/rclone process, the exact diagnosed lock-ID set and the confirmation token emitted by the read-only diagnosis.
+
+### Observation from MimiFit certification
+
+On 2026-07-31, snapshot `de30958d` completed after approximately 29 minutes (1.313 GiB, host `lotus`, tags `garage,daisy`). The following prune failed while requesting an exclusive operation. A read-only diagnosis at 15:59 UTC found no running Restic/rclone process and two local shared locks: PID `184287` created at 15:06 UTC (recent, below the one-hour stale threshold) and PID `66332` created on 2026-07-19 (classified `stale_candidate`). Because the complete lock set was not yet eligible, no unlock was attempted.
+
 Applying the shared unit on Lotus remains an explicit runtime operation:
 
 ```bash

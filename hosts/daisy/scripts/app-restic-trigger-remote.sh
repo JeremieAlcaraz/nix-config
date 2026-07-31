@@ -78,7 +78,15 @@ while true; do
         exit 0
       fi
 
-      if [[ -s "$STATUS_FILE" ]] && jq -e . "$STATUS_FILE" >/dev/null 2>&1; then
+      if [[ -s "$STATUS_FILE" ]] && jq -e '.state == "snapshot_succeeded_prune_failed"' "$STATUS_FILE" >/dev/null 2>&1; then
+        jq -c \
+          --arg service "$SERVICE" \
+          --arg result "$result" \
+          --argjson followed_existing "$followed_existing" \
+          --argjson waited_seconds "$elapsed" \
+          '. + {service:$service,systemd_result:$result,followed_existing:$followed_existing,waited_seconds:$waited_seconds,backup_continues:false}' \
+          "$STATUS_FILE"
+      elif [[ -s "$STATUS_FILE" ]] && jq -e . "$STATUS_FILE" >/dev/null 2>&1; then
         jq -c \
           --arg service "$SERVICE" \
           --arg result "$result" \

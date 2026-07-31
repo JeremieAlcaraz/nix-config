@@ -40,6 +40,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 BACKUP_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-backup.sh"
 PROGRESS_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-json-progress.sh"
 TRIGGER_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-trigger-remote.sh"
+LOCK_DIAGNOSTIC_SCRIPT="${ROOT}/hosts/daisy/scripts/app-restic-lock-diagnostics.sh"
 REMOTE_SHARED="/opt/daisy-apps/_shared"
 REMOTE_APP="/opt/daisy-apps/${APP}"
 SERVICE="${APP}-restic-backup.service"
@@ -80,7 +81,8 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "if ! command -v res
 scp -q "${BACKUP_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-backup.sh"
 scp -q "${PROGRESS_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-json-progress.sh"
 scp -q "${TRIGGER_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-trigger.sh"
-ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod 0755 '${REMOTE_SHARED}/restic-backup.sh' '${REMOTE_SHARED}/restic-json-progress.sh' '${REMOTE_SHARED}/restic-trigger.sh'"
+scp -q "${LOCK_DIAGNOSTIC_SCRIPT}" "root@${CT_HOST}:${REMOTE_SHARED}/restic-lock-diagnostics.sh"
+ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "chmod 0755 '${REMOTE_SHARED}/restic-backup.sh' '${REMOTE_SHARED}/restic-json-progress.sh' '${REMOTE_SHARED}/restic-trigger.sh' '${REMOTE_SHARED}/restic-lock-diagnostics.sh'"
 if [[ -n "$PRE_BACKUP" ]]; then
   ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "test -x '$PRE_BACKUP'" || {
     echo "declared pre-backup executable is missing on $CT_HOST: $PRE_BACKUP" >&2
@@ -109,7 +111,9 @@ RESTIC_CACHE_DIR=/root/.cache/restic
 STATE_DIR=/var/lib/${APP}-restic-backup
 PROGRESS_FILE=/var/lib/${APP}-restic-backup/progress.json
 STATUS_FILE=/var/lib/${APP}-restic-backup/status.json
+LOCK_STATUS_FILE=/var/lib/${APP}-restic-backup/locks.json
 PROGRESS_PARSER=${REMOTE_SHARED}/restic-json-progress.sh
+LOCK_DIAGNOSTIC=${REMOTE_SHARED}/restic-lock-diagnostics.sh
 PROGRESS_INTERVAL_SECONDS=30
 RESTIC_PROGRESS_FPS=0.1
 LOG_FILE=/var/log/${APP}-restic-backup.log
@@ -132,6 +136,7 @@ EnvironmentFile=${REMOTE_APP}/restic-backup.env
 ${PRE_BACKUP_LINE}
 ExecStart=${REMOTE_SHARED}/restic-backup.sh
 Restart=on-failure
+RestartPreventExitStatus=4
 RestartSec=${RETRY_DELAY}
 EOF
 cat > /etc/systemd/system/${TIMER} <<EOF

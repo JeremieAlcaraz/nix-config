@@ -26,7 +26,29 @@ Déclenchement synchrone borné :
 
 Le déclencheur utilise `systemctl start --no-block`. Si le service est déjà actif, il suit l'invocation existante. À expiration du délai, il retourne `timed_out_but_running` et laisse le backup systemd continuer : il ne tue jamais Restic et ne démarre jamais une seconde invocation.
 
-États de sortie : `completed`, `failed` et `timed_out_but_running`. La progression est envoyée sur stderr et le résultat JSON final sur stdout.
+États de sortie : `completed`, `snapshot_succeeded_prune_failed`, `failed` et `timed_out_but_running`. La progression est envoyée sur stderr et le résultat JSON final sur stdout.
+
+### Verrous et échec du prune
+
+Un snapshot réussi suivi d'un échec de `forget --prune` n'est pas une réussite complète : le status final devient `snapshot_succeeded_prune_failed`, le service sort avec le code `4`, et systemd ne relance pas automatiquement tout le backup (`RestartPreventExitStatus=4`).
+
+Le diagnostic de verrous est en lecture seule par défaut :
+
+```bash
+just daisy-app-restic-locks garage lotus
+```
+
+Il liste l'âge, l'hôte, le PID, le caractère exclusif et la présence éventuelle du processus propriétaire, sans afficher le repository ni les arguments de processus. Un verrou local ancien sans processus correspondant est seulement classé `stale_candidate` ; il n'est jamais supprimé automatiquement.
+
+La remédiation refuse d'agir si un processus `restic`/`rclone` tourne, si un verrou appartient à un autre hôte, si un verrou n'est pas assez ancien ou si l'ensemble fourni diffère du diagnostic. Lorsque tous les verrous sont des candidats locaux périmés, le rapport fournit l'ensemble exact et un token de confirmation :
+
+```bash
+just daisy-app-restic-locks garage lotus \
+  rclone:gdrive_capsule:garage unlock <LOCK_IDS_CSV> \
+  <CONFIRMATION_FROM_DIAGNOSIS>
+```
+
+Cette commande utilise `restic unlock` sans `--remove-all`, puis vérifie qu'aucun verrou ne subsiste.
 
 ## Historique : migration depuis Poppy
 

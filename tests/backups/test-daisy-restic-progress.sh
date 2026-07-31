@@ -5,6 +5,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PARSER="$ROOT/hosts/daisy/scripts/app-restic-json-progress.sh"
 BACKUP="$ROOT/hosts/daisy/scripts/app-restic-backup.sh"
 TRIGGER="$ROOT/hosts/daisy/scripts/app-restic-trigger-remote.sh"
+DIAGNOSTIC="$ROOT/hosts/daisy/scripts/app-restic-lock-diagnostics.sh"
+LOCKS="$ROOT/hosts/daisy/scripts/app-restic-locks.sh"
 INSTALLER="$ROOT/hosts/daisy/scripts/app-restic-install.sh"
 CERTIFIER="$ROOT/hosts/anemone/scripts/certify-pocketbase-s3.sh"
 TMP="$(mktemp -d)"
@@ -35,15 +37,34 @@ fi
 # and never logs a repository URL that could contain credentials.
 cat >"$TMP/bin/restic" <<'EOF'
 #!/usr/bin/env bash
-if [[ "$1" == backup ]]; then
-  cat "$RESTIC_FIXTURE"
-  exit 0
-fi
-if [[ "$1" == forget ]]; then
-  echo 'forget/prune fixture complete'
-  exit 0
-fi
-exit 2
+case "$1" in
+  backup)
+    cat "$RESTIC_FIXTURE"
+    ;;
+  forget)
+    if [[ "${RESTIC_FORGET_FAIL:-0}" == 1 ]]; then
+      echo 'repository is already locked' >&2
+      exit 11
+    fi
+    echo 'forget/prune fixture complete'
+    ;;
+  list)
+    [[ ! -e "${RESTIC_UNLOCKED_FILE:-/nonexistent}" ]] || exit 0
+    if [[ -n "${RESTIC_LOCK_IDS:-}" ]]; then tr ',' '\n' <<<"$RESTIC_LOCK_IDS"; else printf '%s\n' "${RESTIC_LOCK_ID:-lock-fixture}"; fi
+    ;;
+  cat)
+    jq -nc \
+      --arg time "${RESTIC_LOCK_TIME:-2026-07-19T10:00:00Z}" \
+      --arg hostname "${RESTIC_LOCK_HOST:-$(hostname -s)}" \
+      --arg username root \
+      --argjson pid "${RESTIC_LOCK_PID:-66332}" \
+      '{time:$time,exclusive:true,hostname:$hostname,username:$username,pid:$pid}'
+    ;;
+  unlock)
+    : >"$RESTIC_UNLOCKED_FILE"
+    ;;
+  *) exit 2 ;;
+esac
 EOF
 cat >"$TMP/bin/install" <<'EOF'
 #!/usr/bin/env bash
@@ -88,12 +109,12 @@ if [[ "$1" == show && "$*" == *ActiveState* ]]; then
   case "$SYSTEMCTL_SCENARIO" in
     existing) if (( count < 3 )); then echo active; else echo inactive; fi ;;
     timeout) echo active ;;
-    new|failed) echo inactive ;;
+    new|failed|prune_failed) echo inactive ;;
   esac
   exit 0
 fi
 if [[ "$1" == show && "$*" == *Result* ]]; then
-  [[ "$SYSTEMCTL_SCENARIO" == failed ]] && echo exit-code || echo success
+  [[ "$SYSTEMCTL_SCENARIO" == failed || "$SYSTEMCTL_SCENARIO" == prune_failed ]] && echo exit-code || echo success
   exit 0
 fi
 exit 0
@@ -130,12 +151,83 @@ if trigger_case failed 10 failed >"$TMP/failed.json"; then
   exit 1
 fi
 jq -e '.state == "failed" and .systemd_result == "exit-code"' "$TMP/failed.json" >/dev/null
+if trigger_case prune_failed 10 snapshot_succeeded_prune_failed >"$TMP/prune-trigger.json"; then
+  echo 'expected snapshot/prune partial failure to return non-zero' >&2
+  exit 1
+fi
+jq -e '.state == "snapshot_succeeded_prune_failed" and .systemd_result == "exit-code"' "$TMP/prune-trigger.json" >/dev/null
+
+# Lock diagnostics classify ownership/age/process state and never unlock by default.
+mkdir -p "$TMP/lock-bin"
+cat >"$TMP/lock-bin/date" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${1:-}" == +%s ]]; then echo 2000000000; exit 0; fi
+if [[ "${1:-}" == -d ]]; then echo 1900000000; exit 0; fi
+if [[ "${1:-}" == -u ]]; then echo '2033-05-18T03:33:20Z'; exit 0; fi
+exec /bin/date "$@"
+EOF
+cat >"$TMP/lock-bin/ps" <<'EOF'
+#!/usr/bin/env bash
+[[ "${LOCK_PROCESS_RUNNING:-0}" == 1 ]] || exit 1
+echo restic
+EOF
+cat >"$TMP/lock-bin/pgrep" <<'EOF'
+#!/usr/bin/env bash
+[[ "${LOCK_PROCESS_RUNNING:-0}" == 1 ]]
+EOF
+chmod +x "$TMP/lock-bin/date" "$TMP/lock-bin/ps" "$TMP/lock-bin/pgrep"
+rm -f "$TMP/unlocked"
+lock_report="$(PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo diagnose)"
+jq -e '.lock_count == 1 and .any_backup_process_running == false and .locks[0].classification == "stale_candidate" and .locks[0].remediation_allowed == true and .guarded_unlock.eligible == true' <<<"$lock_report" >/dev/null
+lock_set="$(jq -er .guarded_unlock.lock_ids_csv <<<"$lock_report")"
+unlock_confirmation="$(jq -er .guarded_unlock.confirmation <<<"$lock_report")"
+[[ ! -e "$TMP/unlocked" ]]
+if PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo unlock "$lock_set" WRONG >/dev/null 2>&1; then
+  echo 'unlock accepted without exact confirmation' >&2
+  exit 1
+fi
+PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo unlock "$lock_set" "$unlock_confirmation" | jq -e '.action == "unlocked"' >/dev/null
+[[ -e "$TMP/unlocked" ]]
+rm -f "$TMP/unlocked"
+multi_report="$(PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_LOCK_IDS=lock-a,lock-b RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo diagnose)"
+jq -e '.lock_count == 2 and .guarded_unlock.eligible == true' <<<"$multi_report" >/dev/null
+multi_set="$(jq -er .guarded_unlock.lock_ids_csv <<<"$multi_report")"
+multi_confirmation="$(jq -er .guarded_unlock.confirmation <<<"$multi_report")"
+PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_LOCK_IDS=lock-a,lock-b RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo unlock "$multi_set" "$multi_confirmation" | jq -e '.action == "unlocked"' >/dev/null
+[[ -e "$TMP/unlocked" ]]
+rm -f "$TMP/unlocked"
+active_report="$(PATH="$TMP/lock-bin:$TMP/bin:$PATH" LOCK_PROCESS_RUNNING=1 RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_UNLOCKED_FILE="$TMP/unlocked" RESTIC_PASSWORD_FILE="$TMP/password" "$DIAGNOSTIC" garage fixture-repo diagnose)"
+jq -e '.any_backup_process_running == true and .locks[0].classification == "active_local_process" and .locks[0].remediation_allowed == false' <<<"$active_report" >/dev/null
+
+# A successful snapshot followed by failed prune is retained and fails closed
+# with exit 4, while diagnostics remain read-only.
+rm -f "$TMP/state/progress.json" "$TMP/state/status.json" "$TMP/state/locks.json" "$TMP/unlocked"
+if PATH="$TMP/lock-bin:$TMP/bin:$PATH" RESTIC_FIXTURE="$TMP/restic.jsonl" RESTIC_FORGET_FAIL=1 RESTIC_UNLOCKED_FILE="$TMP/unlocked" \
+  APP_NAME=garage RESTIC_REPO='rclone:credential@example.invalid:secret-repository' RESTIC_SOURCE="$TMP/source" \
+  RESTIC_PASSWORD_FILE="$TMP/password" RESTIC_CACHE_DIR="$TMP/cache" STATE_DIR="$TMP/state" \
+  PROGRESS_FILE="$TMP/state/progress.json" STATUS_FILE="$TMP/state/status.json" LOCK_STATUS_FILE="$TMP/state/locks.json" \
+  PROGRESS_PARSER="$PARSER" LOCK_DIAGNOSTIC="$DIAGNOSTIC" LOG_FILE="$TMP/prune-failed.log" "$BACKUP"; then
+  echo 'expected prune failure to return exit 4' >&2
+  exit 1
+else
+  [[ "$?" == 4 ]]
+fi
+jq -e '.state == "snapshot_succeeded_prune_failed" and .prune_state == "failed" and .snapshot_id == "abcdef0123456789"' "$TMP/state/status.json" >/dev/null
+jq -e '.locks[0].classification == "stale_candidate"' "$TMP/state/locks.json" >/dev/null
+[[ "$(mode_of "$TMP/state/locks.json")" == 600 ]]
+[[ ! -e "$TMP/unlocked" ]]
+if grep -q 'credential@example.invalid' "$TMP/prune-failed.log"; then
+  echo 'repository value leaked from prune failure' >&2
+  exit 1
+fi
 
 # Installation and MimiFit integration remain declarative and bounded.
 grep -Fq "install -d -o root -g root -m 0700 /root/.cache/restic '/var/lib/\${APP}-restic-backup'" "$INSTALLER"
 grep -Fq 'UMask=0077' "$INSTALLER"
+grep -Fq 'RestartPreventExitStatus=4' "$INSTALLER"
 grep -Fq 'RESTIC_PROGRESS_FPS=0.1' "$INSTALLER"
 grep -Fq 'restic-trigger.sh' "$INSTALLER"
+grep -Fq 'restic-lock-diagnostics.sh' "$INSTALLER"
 grep -Fq 'app-restic-run.sh" garage' "$CERTIFIER"
 # shellcheck disable=SC2016
 if grep -Fq 'systemctl start "$service"' "$CERTIFIER"; then
@@ -143,7 +235,7 @@ if grep -Fq 'systemctl start "$service"' "$CERTIFIER"; then
   exit 1
 fi
 
-for script in "$PARSER" "$BACKUP" "$TRIGGER" "$ROOT/hosts/daisy/scripts/app-restic-run.sh" "$INSTALLER" "$ROOT/hosts/daisy/scripts/app-restic-status.sh" "$CERTIFIER"; do
+for script in "$PARSER" "$BACKUP" "$TRIGGER" "$DIAGNOSTIC" "$LOCKS" "$ROOT/hosts/daisy/scripts/app-restic-run.sh" "$INSTALLER" "$ROOT/hosts/daisy/scripts/app-restic-status.sh" "$CERTIFIER"; do
   bash -n "$script"
 done
 

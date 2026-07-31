@@ -17,11 +17,20 @@ RESTIC_CACHE_DIR="${RESTIC_CACHE_DIR:-${XDG_CACHE_HOME}/restic}"
 STATE_DIR="${STATE_DIR:-/var/lib/${APP_NAME}-restic-backup}"
 PROGRESS_FILE="${PROGRESS_FILE:-${STATE_DIR}/progress.json}"
 STATUS_FILE="${STATUS_FILE:-${STATE_DIR}/status.json}"
+LOCK_STATUS_FILE="${LOCK_STATUS_FILE:-${STATE_DIR}/locks.json}"
 PROGRESS_PARSER="${PROGRESS_PARSER:-/opt/daisy-apps/_shared/restic-json-progress.sh}"
+LOCK_DIAGNOSTIC="${LOCK_DIAGNOSTIC:-/opt/daisy-apps/_shared/restic-lock-diagnostics.sh}"
 PROGRESS_INTERVAL_SECONDS="${PROGRESS_INTERVAL_SECONDS:-30}"
 RESTIC_PROGRESS_FPS="${RESTIC_PROGRESS_FPS:-0.1}"
 
 export HOME XDG_CACHE_HOME RESTIC_CACHE_DIR RESTIC_PROGRESS_FPS
+prune_output=""
+lock_temporary=""
+cleanup_temporary_files() {
+  [[ -z "$prune_output" ]] || rm -f "$prune_output"
+  [[ -z "$lock_temporary" ]] || rm -f "$lock_temporary"
+}
+trap cleanup_temporary_files EXIT
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG_FILE"
@@ -98,28 +107,50 @@ if [[ "${RESTIC_FORGET:-1}" == 1 ]]; then
     chmod 0600 "$temporary"
     mv -f "$temporary" "$PROGRESS_FILE"
   fi
+  prune_output="${STATE_DIR}/prune-output.tmp.$$"
+  : >"$prune_output"
+  chmod 0600 "$prune_output"
   if RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_FILE" restic forget \
     --repo "$RESTIC_REPO" \
     --host "$RESTIC_HOST" \
     --keep-daily "$KEEP_DAILY" \
     --prune \
-    2>&1 | tee -a "$LOG_FILE"; then
+    >"$prune_output" 2>&1; then
     prune_state=completed
     log "[OK] Prune complete"
   else
     prune_state=failed
-    log "[WARN] Prune failed"
+    log "[ERROR] Snapshot succeeded but prune failed; diagnostic details retained without repository credentials"
+    if [[ -x "$LOCK_DIAGNOSTIC" ]]; then
+      lock_temporary="${LOCK_STATUS_FILE}.tmp.$$"
+      if RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_FILE" RESTIC_CACHE_DIR="$RESTIC_CACHE_DIR" \
+        "$LOCK_DIAGNOSTIC" "$APP_NAME" "$RESTIC_REPO" diagnose >"$lock_temporary"; then
+        chmod 0600 "$lock_temporary"
+        mv -f "$lock_temporary" "$LOCK_STATUS_FILE"
+      else
+        rm -f "$lock_temporary"
+        log "[WARN] Restic lock diagnostics failed"
+      fi
+    fi
   fi
+  rm -f "$prune_output"
 fi
 
+final_state=completed
+[[ "$prune_state" != failed ]] || final_state=snapshot_succeeded_prune_failed
 if [[ -s "$STATUS_FILE" ]] && jq -e . "$STATUS_FILE" >/dev/null 2>&1; then
   temporary="${STATUS_FILE}.tmp.$$"
-  jq -c --arg prune_state "$prune_state" '. + {prune_state:$prune_state}' "$STATUS_FILE" >"$temporary"
+  jq -c --arg prune_state "$prune_state" --arg state "$final_state" '. + {state:$state,prune_state:$prune_state}' "$STATUS_FILE" >"$temporary"
   chmod 0600 "$temporary"
   mv -f "$temporary" "$STATUS_FILE"
   cp "$STATUS_FILE" "${PROGRESS_FILE}.tmp.$$"
   chmod 0600 "${PROGRESS_FILE}.tmp.$$"
   mv -f "${PROGRESS_FILE}.tmp.$$" "$PROGRESS_FILE"
+fi
+
+if [[ "$prune_state" == failed ]]; then
+  log "=== ${APP_NAME} restic snapshot done; prune failed ==="
+  exit 4
 fi
 
 log "=== ${APP_NAME} restic backup done ==="

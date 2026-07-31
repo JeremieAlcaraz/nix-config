@@ -27,6 +27,7 @@ timer="${APP}-restic-backup.timer"
 state_dir="/var/lib/${APP}-restic-backup"
 progress_file="${state_dir}/progress.json"
 status_file="${state_dir}/status.json"
+locks_file="${state_dir}/locks.json"
 cache_dir=/root/.cache/restic
 hostname="$(hostname -s)"
 
@@ -35,7 +36,7 @@ systemctl list-timers "$timer" --no-pager || true
 echo
 echo '== service state =='
 systemctl show "$service" \
-  -p ActiveState -p SubState -p Result -p NRestarts -p Restart -p RestartUSec \
+  -p ActiveState -p SubState -p Result -p ExecMainCode -p ExecMainStatus -p NRestarts -p Restart -p RestartUSec \
   -p StartLimitBurst -p StartLimitIntervalUSec --no-pager || true
 
 echo
@@ -54,6 +55,18 @@ if [[ -s "$status_file" ]] && jq -e . "$status_file" >/dev/null 2>&1; then
   jq '{state,completed_at,finished_at,snapshot_id,total_files_processed,total_bytes_processed,data_added,data_added_packed,total_duration,prune_state,exit_code}' "$status_file"
 else
   echo 'No final status artifact is available yet.'
+fi
+
+echo
+echo '== lock diagnostics =='
+if [[ -s "$locks_file" ]] && jq -e . "$locks_file" >/dev/null 2>&1; then
+  stat -c 'mode=%a owner=%U:%G updated=%y' "$locks_file"
+  jq '{generated_at,any_backup_process_running,lock_count,locks}' "$locks_file"
+else
+  echo 'No retained lock diagnostic is available.'
+fi
+if [[ -x /opt/daisy-apps/_shared/restic-lock-diagnostics.sh ]]; then
+  echo "Refresh diagnostics with: just daisy-app-restic-locks $APP $hostname"
 fi
 
 echo
