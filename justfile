@@ -64,11 +64,22 @@ obsolete-paths-check:
 repository-architecture-check:
 	python3 ./tests/repository/test-architecture.py
 
+# Historical default: complete sequential offline coverage.
 inventory-guardrails:
-	./scripts/inventory/run-guardrails.sh
+	./scripts/inventory/run-guardrails.sh --profile full
+
+inventory-guardrails-quick:
+	./scripts/inventory/run-guardrails.sh --profile quick
+
+inventory-guardrails-host host:
+	./scripts/inventory/run-guardrails.sh --profile host --host {{host}}
+
+inventory-guardrails-full:
+	./scripts/inventory/run-guardrails.sh --profile full
 
 inventory-guardrails-test:
 	./tests/inventory/test-inventory-guardrails.sh
+	./tests/inventory/test-guardrail-profiles.sh
 
 mimosa-content-release-test:
 	python3 ./hosts/mimosa/services/j12zdotcom/content-release-control.test.py -v

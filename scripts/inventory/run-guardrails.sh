@@ -7,93 +7,216 @@ cd "$ROOT"
 # shellcheck source=./guardrail-runner-lib.sh
 source "$ROOT/scripts/inventory/guardrail-runner-lib.sh"
 
+PROFILE="full"
+HOST=""
+LIST_ONLY=0
+SELECTED_HOST_STEPS=0
+
+usage() {
+  cat >&2 <<'EOF'
+Usage:
+  run-guardrails.sh [--profile quick|host|full] [--host HOST] [--list]
+
+Profiles:
+  quick  Fast global repository invariants only.
+  host   quick plus the offline validator/adapter fixtures owned by HOST.
+  full   Every offline guardrail, sequentially (historical default).
+
+Options:
+  --host HOST  Required with --profile host; refused for quick/full.
+  --list       Print the selected commands without executing them.
+  -h, --help   Show this help.
+
+The historical no-argument invocation remains equivalent to --profile full.
+No profile runs a live fleet certification.
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --profile)
+      [[ $# -ge 2 ]] || { usage; exit 2; }
+      PROFILE="$2"
+      shift 2
+      ;;
+    --host)
+      [[ $# -ge 2 ]] || { usage; exit 2; }
+      HOST="$2"
+      shift 2
+      ;;
+    --list)
+      LIST_ONLY=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "inventory guardrails: unknown argument: $1" >&2
+      usage
+      exit 2
+      ;;
+  esac
+done
+
+case "$PROFILE" in
+  quick|host|full) ;;
+  *)
+    echo "inventory guardrails: invalid profile: $PROFILE (expected quick, host or full)" >&2
+    exit 2
+    ;;
+esac
+
+if [[ "$PROFILE" == host ]]; then
+  [[ "$HOST" =~ ^[a-z][a-z0-9-]*$ ]] || {
+    echo "inventory guardrails: --profile host requires --host <known-host>" >&2
+    exit 2
+  }
+  [[ -f "$ROOT/hosts/$HOST/inventory.yaml" ]] || {
+    echo "inventory guardrails: unknown host: $HOST" >&2
+    exit 2
+  }
+elif [[ -n "$HOST" ]]; then
+  echo "inventory guardrails: --host is only valid with --profile host" >&2
+  exit 2
+fi
+
 run() {
   guardrail_run "$*" "$@"
 }
 
-for command in python3 yq jq rg uvx timeout; do
-  command -v "$command" >/dev/null 2>&1 || {
-    if [[ "$command" == timeout ]] && command -v gtimeout >/dev/null 2>&1; then
-      continue
-    fi
-    echo "inventory guardrails: missing required command: $command" >&2
-    exit 1
-  }
-done
+# step <scope> <owner> <command> [args...]
+#
+# scope=quick: an invariant required for every profile.
+# scope=full: an offline fixture/contract kept for complete coverage only.
+# scope=host: an offline validator/adapter owned by one host. The host profile
+# runs only matching owner steps; full runs every owner step sequentially.
+step() {
+  local scope="$1" owner="$2"
+  shift 2
+  local selected=0
 
-guardrail_init_run
-trap guardrail_print_summary EXIT
+  case "$PROFILE:$scope" in
+    quick:quick|host:quick|full:quick|full:full|full:host)
+      selected=1
+      ;;
+    host:host)
+      if [[ "$owner" == "$HOST" ]]; then
+        selected=1
+        SELECTED_HOST_STEPS=$((SELECTED_HOST_STEPS + 1))
+      fi
+      ;;
+  esac
 
-run python3 ./tests/repository/test-architecture.py
-run ./scripts/inventory/check-schema-v1.sh
-run python3 ./tests/inventory/test-validator.py
-run python3 ./scripts/inventory/validate-host-inventory.py --strict
+  [[ "$selected" -eq 1 ]] || return 0
+  if [[ "$LIST_ONLY" -eq 1 ]]; then
+    printf '%s\t%s\t' "$scope" "$owner"
+    printf '%q ' "$@"
+    printf '\n'
+  else
+    run "$@"
+  fi
+}
 
-run python3 ./tests/inventory/test-host-skeleton.py
-run python3 ./scripts/inventory/check-host-skeleton.py
+if [[ "$LIST_ONLY" -eq 0 ]]; then
+  for command in python3 yq jq rg uvx timeout; do
+    command -v "$command" >/dev/null 2>&1 || {
+      if [[ "$command" == timeout ]] && command -v gtimeout >/dev/null 2>&1; then
+        continue
+      fi
+      echo "inventory guardrails: missing required command: $command" >&2
+      exit 1
+    }
+  done
 
-run python3 ./scripts/inventory/generate-fleet-index.py --check
-run python3 ./tests/inventory/test-fleet-index-reconciliation.py
-run python3 ./tests/inventory/test-notion-machines-reconciliation.py
+  guardrail_init_run
+  trap guardrail_print_summary EXIT
+fi
+
+# Keep this schedule in the historical execution order. A full profile must
+# remain coverage-equivalent to the former no-argument monolithic runner.
+step quick global python3 ./tests/repository/test-architecture.py
+step full global ./scripts/inventory/check-schema-v1.sh
+step full global python3 ./tests/inventory/test-validator.py
+step quick global python3 ./scripts/inventory/validate-host-inventory.py --strict
+
+step full global python3 ./tests/inventory/test-host-skeleton.py
+step quick global python3 ./scripts/inventory/check-host-skeleton.py
+
+step quick global python3 ./scripts/inventory/generate-fleet-index.py --check
+step full global python3 ./tests/inventory/test-fleet-index-reconciliation.py
+step full global python3 ./tests/inventory/test-notion-machines-reconciliation.py
 
 secret_validation_mode="${INVENTORY_SECRET_VALIDATION_MODE:-decrypt}"
-case "$secret_validation_mode" in
-  decrypt)
-    run python3 ./scripts/secrets/check-secret-guardrails.py
-    ;;
-  structural)
-    run python3 ./scripts/secrets/check-secret-guardrails.py --skip-decrypt
-    ;;
-  *)
-    echo "inventory guardrails: invalid INVENTORY_SECRET_VALIDATION_MODE: $secret_validation_mode" >&2
-    exit 1
-    ;;
+case "$secret_validation_mode" in decrypt|structural) ;; *)
+  echo "inventory guardrails: invalid INVENTORY_SECRET_VALIDATION_MODE: $secret_validation_mode" >&2
+  exit 1
 esac
-run ./tests/secrets/test-atomic-secret-write.sh
+# quick/host validate encrypted shape and ownership without requiring an Age
+# identity. Full preserves the historical configurable decrypt/structural mode.
+if [[ "$PROFILE" != full ]]; then
+  secret_validation_mode=structural
+fi
+if [[ "$secret_validation_mode" == decrypt ]]; then
+  step quick global python3 ./scripts/secrets/check-secret-guardrails.py
+else
+  step quick global python3 ./scripts/secrets/check-secret-guardrails.py --skip-decrypt
+fi
+step full global ./tests/secrets/test-atomic-secret-write.sh
 
-run ./tests/inventory/test-anemone-promotion.sh
-run ./tests/inventory/test-daisy-guest-index.sh
-run ./tests/inventory/test-daisy-simple-host-promotion.sh
-run ./tests/inventory/test-daisy-stateful-host-promotion.sh
-run ./tests/inventory/test-lxc-host-reconstruction.sh
-run ./tests/inventory/test-lxc-host-tooling.sh
-run python3 ./tests/inventory/test-lxc-host-creation-workflow.py
-run ./tests/inventory/test-lavender-android-builder.sh
-run python3 ./tests/inventory/test-lxc-lifecycle-flags.py
-run ./tests/inventory/test-nixos-template-pair.sh
-run python3 ./tests/inventory/test-qemu-host-identity.py
-run python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix
-run python3 ./tests/inventory/test-fleet-certification-harness.py
-run ./tests/inventory/test-edelweiss-certification-adapter.sh
-run ./tests/inventory/test-verbena-certification-adapter.sh
-run ./tests/inventory/test-seedling-certification-adapter.sh
-run python3 ./tests/inventory/test-ts-device-find.py
-run python3 ./tests/inventory/test-ts-device-delete.py
-run ./tests/inventory/test-anemone-certification-adapter.sh
-run ./tests/inventory/test-aster-certification-adapter.sh
-run python3 ./tests/inventory/test-ts-authkey-create.py
-run python3 ./tests/inventory/test-ts-authkey-revoke.py
-run ./tests/inventory/test-azalea-certification-adapter.sh
-run python3 ./tests/inventory/test-bellflower-restore-validator.py
-run ./tests/inventory/test-bellflower-certification-adapter.sh
-run python3 ./tests/inventory/test-calendula-restore-validator.py
-run ./tests/inventory/test-calendula-certification-adapter.sh
-run ./tests/inventory/test-camellia-reconstruction-contract.sh
-run python3 ./tests/inventory/test-carnation-restore-validator.py
-run ./tests/inventory/test-carnation-certification-adapter.sh
-run python3 ./tests/inventory/test-clover-restore-validator.py
-run ./tests/inventory/test-clover-certification-adapter.sh
-run python3 ./tests/inventory/test-cosmos-restore-validator.py
-run ./tests/inventory/test-cosmos-certification-adapter.sh
-run python3 ./tests/inventory/test-dahlia-restore-validator.py
-run ./tests/inventory/test-dahlia-certification-adapter.sh
-run ./tests/inventory/test-dandelion-restore-validator.sh
-run ./tests/inventory/test-dandelion-certification-adapter.sh
-run python3 ./tests/inventory/test-freesia-restore-validator.py
-run ./tests/inventory/test-freesia-certification-adapter.sh
-run ./tests/inventory/test-remaining-fleet-normalization.sh
-run python3 ./scripts/inventory/check-obsolete-paths.py
-run ./tests/inventory/test-inventory-guardrails.sh
-run ./tests/inventory/test-guardrail-instrumentation.sh
+step host anemone ./tests/inventory/test-anemone-promotion.sh
+step full global ./tests/inventory/test-daisy-guest-index.sh
+step full global ./tests/inventory/test-daisy-simple-host-promotion.sh
+step full global ./tests/inventory/test-daisy-stateful-host-promotion.sh
+step full global ./tests/inventory/test-lxc-host-reconstruction.sh
+step full global ./tests/inventory/test-lxc-host-tooling.sh
+step full global python3 ./tests/inventory/test-lxc-host-creation-workflow.py
+step host lavender ./tests/inventory/test-lavender-android-builder.sh
+step full global python3 ./tests/inventory/test-lxc-lifecycle-flags.py
+step full global ./tests/inventory/test-nixos-template-pair.sh
+step full global python3 ./tests/inventory/test-qemu-host-identity.py
+step quick global python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix
+step full global python3 ./tests/inventory/test-fleet-certification-harness.py
+step host edelweiss ./tests/inventory/test-edelweiss-certification-adapter.sh
+step host verbena ./tests/inventory/test-verbena-certification-adapter.sh
+step host seedling ./tests/inventory/test-seedling-certification-adapter.sh
+step full global python3 ./tests/inventory/test-ts-device-find.py
+step full global python3 ./tests/inventory/test-ts-device-delete.py
+step host anemone ./tests/inventory/test-anemone-certification-adapter.sh
+step host aster ./tests/inventory/test-aster-certification-adapter.sh
+step full global python3 ./tests/inventory/test-ts-authkey-create.py
+step full global python3 ./tests/inventory/test-ts-authkey-revoke.py
+step host azalea ./tests/inventory/test-azalea-certification-adapter.sh
+step host bellflower python3 ./tests/inventory/test-bellflower-restore-validator.py
+step host bellflower ./tests/inventory/test-bellflower-certification-adapter.sh
+step host calendula python3 ./tests/inventory/test-calendula-restore-validator.py
+step host calendula ./tests/inventory/test-calendula-certification-adapter.sh
+step host camellia ./tests/inventory/test-camellia-reconstruction-contract.sh
+step host carnation python3 ./tests/inventory/test-carnation-restore-validator.py
+step host carnation ./tests/inventory/test-carnation-certification-adapter.sh
+step host clover python3 ./tests/inventory/test-clover-restore-validator.py
+step host clover ./tests/inventory/test-clover-certification-adapter.sh
+step host cosmos python3 ./tests/inventory/test-cosmos-restore-validator.py
+step host cosmos ./tests/inventory/test-cosmos-certification-adapter.sh
+step host dahlia python3 ./tests/inventory/test-dahlia-restore-validator.py
+step host dahlia ./tests/inventory/test-dahlia-certification-adapter.sh
+step host dandelion ./tests/inventory/test-dandelion-restore-validator.sh
+step host dandelion ./tests/inventory/test-dandelion-certification-adapter.sh
+step host freesia python3 ./tests/inventory/test-freesia-restore-validator.py
+step host freesia ./tests/inventory/test-freesia-certification-adapter.sh
+step full global ./tests/inventory/test-remaining-fleet-normalization.sh
+step quick global python3 ./scripts/inventory/check-obsolete-paths.py
+step quick global ./tests/inventory/test-inventory-guardrails.sh
+step full global ./tests/inventory/test-guardrail-instrumentation.sh
+step full global ./tests/inventory/test-guardrail-profiles.sh
 
-printf '\nInventory guardrails passed (offline, no SSH/Notion/Nix mutation).\n'
+if [[ "$PROFILE" == host && "$SELECTED_HOST_STEPS" -eq 0 ]]; then
+  echo "inventory guardrails: no dedicated offline validator/adapter exists for $HOST yet; quick invariants were selected only" >&2
+fi
+
+if [[ "$LIST_ONLY" -eq 0 ]]; then
+  printf '\nInventory guardrails passed: profile=%s' "$PROFILE"
+  [[ -n "$HOST" ]] && printf ' host=%s' "$HOST"
+  printf ' (offline, no SSH/Notion/Nix mutation).\n'
+fi

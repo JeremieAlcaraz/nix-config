@@ -40,7 +40,41 @@ The workflow pins Mike Farah `yq` v4.48.2, `just` v1.40.0 and uv v0.9.7, and ins
 - records `name`, `status` (`PASS`/`FAIL`/`TIMEOUT`), `duration_seconds`, `exit_code`, `log` path and `timeout_seconds` as one JSON line per step in `results.jsonl` inside that run directory;
 - prints a slowest-first summary and the report path at the end of the run (via an `EXIT` trap, so it still prints even when the suite fails fast).
 
-A failing or timed-out step still stops the whole suite immediately (`set -e` fail-fast is preserved); the report only adds visibility, it does not change which steps run or their pass/fail semantics. This is deliberately scoped to instrumentation only: selecting a subset of tests (`--profile quick|host|full`, #652), removing fixture waits (#653) and parallelizing independent adapters (#654) are separate stories. `tests/inventory/test-guardrail-instrumentation.sh` exercises a passing step, a failing step, an artificially hung step and secret non-leakage against the library directly.
+Sub-second timing uses Bash 5's `EPOCHREALTIME` when available, then a portable `date`/Python fallback. This keeps the same runner compatible with macOS `/bin/bash` 3.2 as resolved by the repository's login-shell `just` recipes and with current Linux CI shells.
+
+A failing or timed-out step still stops the whole suite immediately (`set -e` fail-fast is preserved); the report only adds visibility, it does not change which steps run or their pass/fail semantics. `tests/inventory/test-guardrail-instrumentation.sh` exercises a passing step, a failing step, an artificially hung step and secret non-leakage against the library directly.
+
+## Guardrail profiles (epic #650, story #652)
+
+The runner exposes three deterministic offline profiles:
+
+```bash
+# Fast global invariants: inventory/schema relationships, host skeleton,
+# generated fleet index, structural secret ownership, certification matrix,
+# obsolete paths and guardrail self-tests.
+just inventory-guardrails-quick
+
+# quick plus the restore validator/certification adapter fixtures owned by one host.
+just inventory-guardrails-host freesia
+
+# Complete sequential offline coverage (historical behavior).
+just inventory-guardrails-full
+just inventory-guardrails  # compatibility alias for full
+```
+
+The equivalent direct interface is `run-guardrails.sh --profile quick|host|full [--host HOST]`. `--host` is required for `host` and refused for the other profiles. An unknown host fails before any test starts. `--list` prints the selected commands without executing them and exists for deterministic coverage tests and diagnostics.
+
+`quick` and `host` always use structural secret validation (`--skip-decrypt`) so they do not depend on a local Age identity. `full` preserves the historical `INVENTORY_SECRET_VALIDATION_MODE=decrypt|structural` behavior. None of the profiles runs `run-host-certification.sh` or performs a live certification.
+
+A known inventory host without a dedicated offline validator/adapter is accepted by the `host` profile, runs the quick invariants, and emits an explicit warning. This is the expected state for Fuchsia before its #627 adapter is authored; profile selection must not create or improvise that adapter.
+
+Measured warm/local baselines on Marigold after #652:
+
+- `quick`: 57.07s (budget `<60s` met);
+- `host --host freesia`: 106.99s (budget `<180s` met; adapter 55.55s);
+- `host --host bellflower`: 99.88s (budget `<180s` met; adapter 49.37s).
+
+While #627 remains on hold pending completion of all #650 stories, these profiles are validation primitives only. Once #650 is fully validated, the intended serial certification workflow is `quick` plus the current host profile for each result, with `full` reserved for milestones and cross-cutting guardrail changes. Removing real fixture waits (#653), parallelizing isolated full-profile jobs (#654) and distributing adapters in CI (#655) remain separate stories.
 
 ## Offline versus live checks
 

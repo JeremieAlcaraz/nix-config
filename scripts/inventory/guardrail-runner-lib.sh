@@ -16,11 +16,6 @@
 #   (quick/host/full) and worker isolation belong to later stories
 #   (#652-#654), not to this one.
 
-if [[ "${BASH_VERSINFO[0]:-0}" -lt 5 ]]; then
-  echo "guardrail-runner-lib: requires bash >= 5 (found ${BASH_VERSION:-unknown}); on macOS install and invoke a modern bash (e.g. 'brew install bash')." >&2
-  exit 1
-fi
-
 GUARDRAIL_STEP_TIMEOUT_SECONDS="${GUARDRAIL_STEP_TIMEOUT_SECONDS:-600}"
 GUARDRAIL_RUN_DIR="${GUARDRAIL_RUN_DIR:-}"
 GUARDRAIL_RESULTS_FILE=""
@@ -62,6 +57,23 @@ _guardrail_slug() {
   printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-120
 }
 
+_guardrail_now() {
+  if [[ -n "${EPOCHREALTIME:-}" ]]; then
+    printf '%s\n' "$EPOCHREALTIME"
+    return 0
+  fi
+  local value
+  value="$(date +%s.%N 2>/dev/null || true)"
+  if [[ "$value" =~ ^[0-9]+\.[0-9]+$ ]]; then
+    printf '%s\n' "$value"
+    return 0
+  fi
+  # Python is already a required inventory-guardrail dependency. This
+  # fallback keeps sub-second timing portable to macOS Bash 3.2 and older
+  # date implementations without weakening timeout/status behavior.
+  python3 -c 'import time; print(f"{time.time():.9f}")'
+}
+
 # guardrail_run <name> <command> [args...]
 # Runs <command>, capturing combined stdout/stderr to a per-step log while
 # still streaming it live, under a per-step timeout. Returns the wrapped
@@ -82,7 +94,7 @@ guardrail_run() {
   log="$GUARDRAIL_RUN_DIR/${slug}.log"
 
   printf '\n==> %s\n' "$name"
-  start="$EPOCHREALTIME"
+  start="$(_guardrail_now)"
   local had_errexit=0
   case $- in *e*) had_errexit=1 ;; esac
   set +e
@@ -91,7 +103,7 @@ guardrail_run() {
   if [[ "$had_errexit" -eq 1 ]]; then
     set -e
   fi
-  end="$EPOCHREALTIME"
+  end="$(_guardrail_now)"
   duration="$(awk -v a="$start" -v b="$end" 'BEGIN{printf "%.3f", (b - a)}')"
 
   if [[ "$status" -eq 0 ]]; then

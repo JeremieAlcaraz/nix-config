@@ -13,10 +13,6 @@ fail() {
   exit 1
 }
 
-if [[ "${BASH_VERSINFO[0]:-0}" -lt 5 ]]; then
-  fail "this test requires bash >= 5 (found ${BASH_VERSION:-unknown})"
-fi
-
 test -f "$LIB" || fail "missing $LIB"
 
 tmp="$(mktemp -d)"
