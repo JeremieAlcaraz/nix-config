@@ -108,7 +108,7 @@ fi
 print_plan
 # shellcheck disable=SC2016
 existing_json="$(aws --endpoint-url "$GARAGE_S3_ENDPOINT" s3api list-objects-v2 --bucket "$GARAGE_BUCKET" --output json)"
-existing="$(jq 'length(.Contents // [])' <<<"$existing_json")"
+existing="$(jq '(.Contents // []) | length' <<<"$existing_json")"
 if [[ "$existing" != 0 ]]; then
   jq -e 'all((.Contents // [])[]; .Key | contains("cert_"))' <<<"$existing_json" >/dev/null || {
     echo "production bucket contains non-certification objects" >&2
