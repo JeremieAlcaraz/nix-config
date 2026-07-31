@@ -28,7 +28,8 @@ DRY RUN: deploy native MimiFit PocketBase to Anemone
   bind:              127.0.0.1:8090 only
   persistent data:   /var/lib/mimifit/pb_data (preserved)
   publication:       none; Tailscale Serve remains disabled
-  backup gate:       upgrades blocked until #147 configures backup
+  backup gate:       fresh encrypted Restic snapshot before release change
+  S3 prerequisite:   /etc/mimifit/pocketbase-encryption.env must exist (0600)
 
 Apply would verify the pinned Git commit and Linux archive checksum locally,
 stage an immutable release, apply migrations explicitly, atomically switch the
@@ -94,6 +95,10 @@ find "$work_dir/bundle" -name '._*' -delete
   echo "required auth migration is missing from release" >&2
   exit 1
 }
+[[ -f "$work_dir/bundle/release/pb_migrations/$MIMIFIT_SPARSE_MEDIA_MIGRATION" ]] || {
+  echo "required sparse catalogue/media migration is missing from release" >&2
+  exit 1
+}
 [[ ! -e "$work_dir/bundle/release/pb_migrations/1785167742_ownership_probe.js" ]] || {
   echo "refusing to deploy test-only ownership fixture migration" >&2
   exit 1
@@ -104,7 +109,7 @@ tar --no-xattrs -C "$work_dir/bundle" -czf - . | tailscale ssh "root@$HOST" "uma
 
 log "converging native systemd runtime"
 tailscale ssh "root@$HOST" \
-  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
+  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") SPARSE_MEDIA_MIGRATION=$(printf '%q' "$MIMIFIT_SPARSE_MEDIA_MIGRATION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
 set -euo pipefail
 
 service="mimifit-pocketbase.service"
@@ -145,6 +150,7 @@ fi
 grep -qx "$SOURCE_REF" "$candidate/SOURCE_REF"
 grep -qx "$RELEASE_ID" "$candidate/RELEASE_ID"
 [[ -f "$candidate/pb_migrations/$AUTH_MIGRATION" ]]
+[[ -f "$candidate/pb_migrations/$SPARSE_MEDIA_MIGRATION" ]]
 [[ ! -e "$candidate/pb_migrations/1785167742_ownership_probe.js" ]]
 [[ ! -e "$candidate/pb_migrations/1785167743_operational_fixtures.js" ]]
 
@@ -202,11 +208,27 @@ rollback() {
   fi
 }
 
-if ! runuser -u mimifit -- "$target/pocketbase" migrate up \
+[[ -s /etc/mimifit/pocketbase-encryption.env ]] || {
+  rollback
+  echo "missing PocketBase encryption environment; run the approved S3 secret sync first" >&2
+  exit 1
+}
+[[ "$(stat -c '%U:%G:%a' /etc/mimifit/pocketbase-encryption.env)" = "root:root:600" ]] || {
+  rollback
+  echo "PocketBase encryption environment must be root:root mode 0600" >&2
+  exit 1
+}
+# shellcheck disable=SC1091
+source /etc/mimifit/pocketbase-encryption.env
+export MIMIFIT_POCKETBASE_ENCRYPTION_KEY
+[[ ${#MIMIFIT_POCKETBASE_ENCRYPTION_KEY} = 32 ]]
+
+if ! runuser -u mimifit -- env MIMIFIT_POCKETBASE_ENCRYPTION_KEY="$MIMIFIT_POCKETBASE_ENCRYPTION_KEY" "$target/pocketbase" migrate up \
   --dir="$data_dir" \
   --migrationsDir="$target/pb_migrations" \
   --hooksDir="$target/pb_hooks" \
   --automigrate=false \
+  --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY \
   --dev=false >/dev/null; then
   rollback
   echo "PocketBase migration failed; previous service restored when available" >&2
@@ -219,12 +241,13 @@ fi
 non_installer_count="$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email != '__pbinstaller@example.com';")"
 if [[ "$non_installer_count" = 0 ]]; then
   bootstrap_password="Aa9!$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
-  if ! runuser -u mimifit -- "$target/pocketbase" superuser upsert \
+  if ! runuser -u mimifit -- env MIMIFIT_POCKETBASE_ENCRYPTION_KEY="$MIMIFIT_POCKETBASE_ENCRYPTION_KEY" "$target/pocketbase" superuser upsert \
     bootstrap-disabled@example.invalid "$bootstrap_password" \
     --dir="$data_dir" \
     --migrationsDir="$target/pb_migrations" \
     --hooksDir="$target/pb_hooks" \
     --automigrate=false \
+    --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY \
     --dev=false >/dev/null; then
     unset bootstrap_password
     rollback

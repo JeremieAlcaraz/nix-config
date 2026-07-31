@@ -139,7 +139,29 @@ just garage-mimifit-pocketbase-lab credentials
 
 The helper creates `mimifit-pocketbase-files-lab` and `mimifit-pocketbase-files-lab-app`. The key has read/write access only to this LAB bucket. Credentials are written mode `0600` to `~/.local/state/mimifit-pocketbase/dev-live/s3.env` and never printed. PocketBase owns object names and lifecycle; the older `mimifit-media` vault is only a possible migration source.
 
-The LAB gate empties all objects after verification but retains the isolated bucket/key for deterministic reruns. Production file storage requires a separate approval and bucket/key. Garage data is covered by `garage-restic-backup.timer`; official PocketBase backups do not contain S3-hosted uploaded files.
+The LAB gate empties all objects after verification but retains the isolated bucket/key for deterministic reruns. Garage data is covered by `garage-restic-backup.timer`; official PocketBase backups do not contain S3-hosted uploaded files.
+
+## MimiFit PocketBase production media bucket
+
+Issue MimiFit #168 owns the separately approved production workflow:
+
+```bash
+just garage-mimifit-pocketbase-prod
+just garage-mimifit-pocketbase-prod apply MIMIFIT-POCKETBASE-PROD
+just garage-mimifit-pocketbase-prod check
+just garage-mimifit-pocketbase-prod credentials MIMIFIT-POCKETBASE-PROD
+```
+
+The workflow creates `mimifit-pocketbase-files-prod` and the scoped key
+`mimifit-pocketbase-files-prod-app` on `lotus`. It fails closed if that key is
+granted on any other bucket. Credentials are rendered only to
+`~/.local/state/mimifit-pocketbase/prod-live/s3.env` with mode `0600` and are
+then transferred into Anemone's SOPS-backed workload secret workflow.
+
+The production bucket must remain empty until synthetic PocketBase certification
+passes. Personal catalogue media is imported only during the separately approved
+#164 canonical cutover. Never reuse `mimifit-pocketbase-files-lab` or
+`mimifit-media` for PocketBase production-owned files.
 
 ## Backups
 

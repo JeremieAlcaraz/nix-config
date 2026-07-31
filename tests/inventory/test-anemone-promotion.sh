@@ -17,6 +17,8 @@ for path in \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
+  "$HOST/scripts/sync-pocketbase-s3-secrets.sh" \
+  "$HOST/scripts/configure-pocketbase-s3.sh" \
   "$HOST/services/mimifit/README.md" \
   "$HOST/services/mimifit/release.conf" \
   "$HOST/services/mimifit/pocketbase.service" \
@@ -41,6 +43,8 @@ for path in \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
+  "$HOST/scripts/sync-pocketbase-s3-secrets.sh" \
+  "$HOST/scripts/configure-pocketbase-s3.sh" \
   "$HOST/services/mimifit/check.sh" \
   "$HOST/services/mimifit/backup/check.sh" \
   "$HOST/services/mimifit/backup/prepare-backup-source.sh" \
@@ -72,7 +76,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke daisy-mimifit-provision daisy-mimifit-host-check; do
+for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config daisy-mimifit-provision daisy-mimifit-host-check; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -91,6 +95,8 @@ PATH="$fake_bin:$PATH" "$HOST/scripts/provision.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/apply.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/setup-backup.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/restore-smoke.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/sync-pocketbase-s3-secrets.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/configure-pocketbase-s3.sh" dry-run >/dev/null
 (
   cd "$ROOT"
   PATH="$fake_bin:$PATH" just anemone-provision >/dev/null
@@ -102,8 +108,11 @@ PATH="$fake_bin:$PATH" "$HOST/scripts/restore-smoke.sh" dry-run >/dev/null
 ! grep -Fq 'not implemented' "$HOST/scripts/apply.sh" || fail "MimiFit apply still contains the placeholder refusal"
 grep -Fq '127.0.0.1:8090' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service is not loopback-only"
 grep -Fq 'User=mimifit' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service does not use the dedicated user"
+grep -Fq 'EnvironmentFile=/etc/mimifit/pocketbase-encryption.env' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase encryption environment is missing"
+grep -Fq -- '--encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase settings encryption flag is missing"
 grep -Fq 'POCKETBASE_VERSION=0.39.9' "$HOST/services/mimifit/release.conf" || fail "PocketBase version pin is missing"
 grep -Fq 'POCKETBASE_LINUX_AMD64_SHA256=4c5a1a' "$HOST/services/mimifit/release.conf" || fail "PocketBase checksum pin is missing"
+grep -Fq 'MIMIFIT_SPARSE_MEDIA_MIGRATION=1785167751_sparse_catalog_media.js' "$HOST/services/mimifit/release.conf" || fail "sparse catalogue/media migration gate is missing"
 [[ "$(yq -r '.spec.backup.required' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not required after runtime deployment"
 [[ "$(yq -r '.spec.backup.configured' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not marked configured"
 [[ "$(yq -r '.spec.backup.strategy' "$HOST/inventory.yaml")" == "restic" ]] || fail "backup strategy is not Restic"

@@ -8,8 +8,10 @@ Type=simple
 User=mimifit
 Group=mimifit
 WorkingDirectory=/opt/mimifit/current
+EnvironmentFile=/etc/mimifit/pocketbase-encryption.env
 ExecStartPre=/usr/bin/test -x /opt/mimifit/current/pocketbase
-ExecStart=/opt/mimifit/current/pocketbase serve --http=127.0.0.1:8090 --dir=/var/lib/mimifit/pb_data --migrationsDir=/opt/mimifit/current/pb_migrations --hooksDir=/opt/mimifit/current/pb_hooks --automigrate=false --hooksWatch=false --dev=false
+ExecStartPre=/usr/bin/test -s /etc/mimifit/pocketbase-encryption.env
+ExecStart=/opt/mimifit/current/pocketbase serve --http=127.0.0.1:8090 --dir=/var/lib/mimifit/pb_data --migrationsDir=/opt/mimifit/current/pb_migrations --hooksDir=/opt/mimifit/current/pb_hooks --automigrate=false --hooksWatch=false --dev=false --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY
 Restart=on-failure
 RestartSec=5s
 TimeoutStartSec=60s
