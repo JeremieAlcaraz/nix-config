@@ -68,10 +68,17 @@ import json
 import os
 
 config = json.loads(os.environ["SERVE_CONFIG"])
-services = config.get("services", {})
+services = config.get("services", config.get("Services", {}))
 expected = services.get("svc:mimifit-pocketbase", {})
-endpoint = expected.get("endpoints", {}).get("tcp:443", "")
-assert endpoint.rstrip("/") == "http://127.0.0.1:8090", endpoint
+if "endpoints" in expected:
+    endpoints = [expected.get("endpoints", {}).get("tcp:443", "")]
+else:
+    endpoints = [
+        handler.get("Proxy", "")
+        for web in expected.get("Web", {}).values()
+        for handler in web.get("Handlers", {}).values()
+    ]
+assert [value.rstrip("/") for value in endpoints] == ["http://127.0.0.1:8090"], endpoints
 assert set(services) == {"svc:mimifit-pocketbase"}, sorted(services)
 PY
 funnel_config="$(tailscale funnel status --json)"
@@ -80,7 +87,18 @@ import json
 import os
 
 config = json.loads(os.environ["FUNNEL_CONFIG"])
-assert "mimifit-pocketbase" not in json.dumps(config), config
+
+def funnel_enabled(value):
+    if isinstance(value, dict):
+        return any(
+            ("funnel" in str(key).lower() and bool(child)) or funnel_enabled(child)
+            for key, child in value.items()
+        )
+    if isinstance(value, list):
+        return any(funnel_enabled(child) for child in value)
+    return False
+
+assert not funnel_enabled(config), config
 PY
 ! command -v docker >/dev/null 2>&1
 ! command -v podman >/dev/null 2>&1

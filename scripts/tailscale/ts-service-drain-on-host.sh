@@ -35,7 +35,8 @@ import json
 import os
 
 config = json.loads(os.environ["SERVE_CONFIG"])
-assert os.environ["SVC"] not in config.get("services", {}), config
+services = config.get("services", config.get("Services", {}))
+assert os.environ["SVC"] not in services, config
 PY
 REMOTE
     echo "Drained and removed HTTPS 443 for $SVC on $HOST"
