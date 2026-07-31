@@ -175,7 +175,7 @@ stage=foreign-file-denial
 foreign_code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$base_file?token=$token_b"); [[ "$foreign_code" == 404 ]] || { echo "unexpected foreign file response: $foreign_code" >&2; exit 1; }
 stage=pocketbase-backup
 backup_name="prod_s3_certification_$(date -u +%Y%m%dT%H%M%SZ).zip"
-code=$(request POST /api/backups "$admin_token" "$(jq -nc --arg name "$backup_name" '{name:$name}')"); [[ "$code" == 204 ]]
+code=$(request POST /api/backups "$admin_token" "$(jq -nc --arg name "$backup_name" '{name:$name}')"); [[ "$code" == 204 ]] || { echo "PocketBase backup create failed: HTTP $code" >&2; cat "$response" >&2; exit 1; }
 for _ in $(seq 1 100); do [[ -s "$data/backups/$backup_name" ]] && break; sleep .25; done
 [[ -s "$data/backups/$backup_name" ]]
 jq -nc --arg record_id "$record_id" --arg owner_a_id "$owner_a_id" --arg owner_b_id "$owner_b_id" --arg filename "$filename" --arg sha256 "$sha" --argjson size "$size" --arg backup "$backup_name" '{record_id:$record_id,owner_a_id:$owner_a_id,owner_b_id:$owner_b_id,filename:$filename,sha256:$sha256,size:$size,pocketbase_backup:$backup,protected_owner_download:true,protected_foreign_denied:true,thumbnail_verified:true,pocketbase_backup_created:true}'
