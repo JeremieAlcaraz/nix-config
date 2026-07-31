@@ -15,8 +15,8 @@ EXPECTED_SHA="431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460"
 EXPECTED_SIZE=68
 
 case "$MODE" in
-  dry-run|apply) ;;
-  *) echo "Usage: $0 [dry-run|apply] [${REQUIRED_CONFIRMATION}]" >&2; exit 2 ;;
+  dry-run|apply|cleanup) ;;
+  *) echo "Usage: $0 [dry-run|apply|cleanup] [${REQUIRED_CONFIRMATION}]" >&2; exit 2 ;;
 esac
 
 cat <<EOF_PLAN
@@ -37,6 +37,18 @@ EOF_PLAN
   echo "apply requires exact confirmation: $0 apply $REQUIRED_CONFIRMATION" >&2
   exit 2
 }
+if [[ "$MODE" == cleanup ]]; then
+  [[ -f "$EVIDENCE" ]] || { echo "certification evidence missing" >&2; exit 1; }
+  completed_snapshot="$(jq -er .garage_snapshot "$EVIDENCE")"
+  [[ "$completed_snapshot" =~ ^[a-f0-9]{8}$ ]] || { echo "invalid certification snapshot id" >&2; exit 1; }
+  ssh -o BatchMode=yes "$GARAGE_HOST" "rm -rf '/tmp/mimifit-garage-cert-$completed_snapshot'"
+  jq '. + {restore_temp_cleaned:true}' "$EVIDENCE" >"$EVIDENCE.tmp"
+  mv "$EVIDENCE.tmp" "$EVIDENCE"
+  chmod 600 "$EVIDENCE"
+  echo "Temporary Garage certification restore removed."
+  exit 0
+fi
+
 [[ -f "$GARAGE_ENV" && "$(stat -f '%Lp' "$GARAGE_ENV")" == 600 ]] || {
   echo "missing mode-0600 Garage production credentials" >&2
   exit 1
