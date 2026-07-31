@@ -50,7 +50,7 @@ SOURCE_DIR="$(cd "$SOURCE_DIR" && pwd)"
 
 [[ "$PROFILE" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || { echo "invalid profile: $PROFILE" >&2; exit 2; }
 case "$PROFILE" in
-  mimifit-test|mimifit-debug|mimifit-lab|mimifit-lint|project|project-*) ;;
+  mimifit-test|mimifit-debug|mimifit-lab|mimifit-lab-test-apks|mimifit-lint|project|project-*) ;;
   *) echo "unsupported profile: $PROFILE" >&2; exit 2 ;;
 esac
 

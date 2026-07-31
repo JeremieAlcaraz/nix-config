@@ -14,9 +14,10 @@ fail() { echo "Lavender Android builder test failed: $*" >&2; exit 1; }
 
 [[ -f "$HOST/services/android-builder/config.yaml.template" ]] || fail "runner config template is missing"
 grep -Fq ':app:testLabUnitTest :app:compileLabAndroidTestKotlin' "$PROFILES" || fail "MimiFit unit and instrumentation compile tasks are missing"
-[[ "$(grep -Fc './gradlew --no-daemon --no-watch-fs' "$PROFILES")" == 4 ]] || fail "MimiFit Gradle daemons can outlive the SSH build boundary"
+[[ "$(grep -Fc './gradlew --no-daemon --no-watch-fs' "$PROFILES")" == 5 ]] || fail "MimiFit Gradle daemons can outlive the SSH build boundary"
 grep -Fq ':app:assembleDebug' "$PROFILES" || fail "MimiFit debug build task is missing"
 grep -Fq ':app:assembleLab' "$PROFILES" || fail "MimiFit lab build task is missing"
+grep -Fq ':app:assembleLab :app:assembleLabAndroidTest' "$PROFILES" || fail "MimiFit LAB app/test APK profile is missing"
 [[ "$(grep -Fc ':app:lintDebug' "$PROFILES")" == 1 ]] || fail "lint must have exactly one profile invocation"
 grep -Fq '20m nix develop' "$PROFILES" || fail "lint timeout is not bounded"
 grep -Fq 'nix develop -c bash -c' "$PROFILES" || fail "MimiFit profiles bypass the required flake"

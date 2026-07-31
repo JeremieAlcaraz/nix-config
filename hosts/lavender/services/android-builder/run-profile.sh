@@ -29,6 +29,9 @@ case "$PROFILE" in
   mimifit-lab)
     command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab')
     ;;
+  mimifit-lab-test-apks)
+    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab :app:assembleLabAndroidTest')
+    ;;
   mimifit-lint)
     # Intentionally one bounded attempt. Never retry a wedged lint automatically.
     command=(timeout --foreground --signal=TERM --kill-after=2m 20m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:lintDebug')
@@ -54,7 +57,7 @@ case "$PROFILE" in
     ;;
   *)
     echo "unknown profile: $PROFILE" >&2
-    echo "expected: mimifit-test, mimifit-debug, mimifit-lab, mimifit-lint, project, project-<name>" >&2
+    echo "expected: mimifit-test, mimifit-debug, mimifit-lab, mimifit-lab-test-apks, mimifit-lint, project, project-<name>" >&2
     exit 2
     ;;
 esac

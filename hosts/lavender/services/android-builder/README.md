@@ -19,6 +19,7 @@ Lavender is a native Linux build boundary for Android-producing projects. It han
 | `mimifit-test` | `:app:testLabUnitTest :app:compileLabAndroidTestKotlin` | 30 min |
 | `mimifit-debug` | `:app:assembleDebug` | 45 min |
 | `mimifit-lab` | `:app:assembleLab` | 45 min |
+| `mimifit-lab-test-apks` | `:app:assembleLab :app:assembleLabAndroidTest` | 45 min |
 | `mimifit-lint` | one `:app:lintDebug` attempt | 20 min |
 
 The lint profile never retries automatically. A timeout is reported as a failure so an agent cannot waste another thirty minutes repeating a wedged lint task.
