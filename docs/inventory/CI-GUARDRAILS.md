@@ -31,6 +31,17 @@ The guardrail runner validates:
 
 The workflow pins Mike Farah `yq` v4.48.2, `just` v1.40.0 and uv v0.9.7, and installs only `jq`, `ripgrep`, `curl` and CA certificates in addition to the runner's Python and shell environment. It does not rely on tools inherited from a particular runner image.
 
+## Guardrail instrumentation (epic #650, story #651)
+
+`scripts/inventory/run-guardrails.sh` sources `scripts/inventory/guardrail-runner-lib.sh` so every step is measured instead of silently taking as long as it takes. For each step the runner:
+
+- captures combined stdout/stderr to a dedicated log file under a per-run artifact directory (`$TMPDIR/infra-guardrail-run.XXXXXX` by default, or `GUARDRAIL_RUN_DIR` if set);
+- applies a per-step timeout (`GUARDRAIL_STEP_TIMEOUT_SECONDS`, default 600s) so a hung test is killed and clearly reported instead of hanging the whole suite;
+- records `name`, `status` (`PASS`/`FAIL`/`TIMEOUT`), `duration_seconds`, `exit_code`, `log` path and `timeout_seconds` as one JSON line per step in `results.jsonl` inside that run directory;
+- prints a slowest-first summary and the report path at the end of the run (via an `EXIT` trap, so it still prints even when the suite fails fast).
+
+A failing or timed-out step still stops the whole suite immediately (`set -e` fail-fast is preserved); the report only adds visibility, it does not change which steps run or their pass/fail semantics. This is deliberately scoped to instrumentation only: selecting a subset of tests (`--profile quick|host|full`, #652), removing fixture waits (#653) and parallelizing independent adapters (#654) are separate stories. `tests/inventory/test-guardrail-instrumentation.sh` exercises a passing step, a failing step, an artificially hung step and secret non-leakage against the library directly.
+
 ## Offline versus live checks
 
 The mandatory CI path is deliberately offline:

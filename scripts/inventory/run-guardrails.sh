@@ -4,17 +4,25 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=./guardrail-runner-lib.sh
+source "$ROOT/scripts/inventory/guardrail-runner-lib.sh"
+
 run() {
-  printf '\n==> %s\n' "$*"
-  "$@"
+  guardrail_run "$*" "$@"
 }
 
-for command in python3 yq jq rg uvx; do
+for command in python3 yq jq rg uvx timeout; do
   command -v "$command" >/dev/null 2>&1 || {
+    if [[ "$command" == timeout ]] && command -v gtimeout >/dev/null 2>&1; then
+      continue
+    fi
     echo "inventory guardrails: missing required command: $command" >&2
     exit 1
   }
 done
+
+guardrail_init_run
+trap guardrail_print_summary EXIT
 
 run python3 ./tests/repository/test-architecture.py
 run ./scripts/inventory/check-schema-v1.sh
@@ -86,5 +94,6 @@ run ./tests/inventory/test-freesia-certification-adapter.sh
 run ./tests/inventory/test-remaining-fleet-normalization.sh
 run python3 ./scripts/inventory/check-obsolete-paths.py
 run ./tests/inventory/test-inventory-guardrails.sh
+run ./tests/inventory/test-guardrail-instrumentation.sh
 
 printf '\nInventory guardrails passed (offline, no SSH/Notion/Nix mutation).\n'
