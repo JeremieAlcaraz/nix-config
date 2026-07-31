@@ -62,7 +62,26 @@ listeners="$(ss -ltnH '( sport = :8090 )')"
 grep -Eq '127\.0\.0\.1:8090' <<<"$listeners"
 ! grep -Eq '(0\.0\.0\.0:8090|\[::\]:8090|100\.[0-9.]+:8090)' <<<"$listeners"
 
-tailscale serve status 2>&1 | grep -q 'No serve config'
+serve_config="$(tailscale serve get-config --all)"
+SERVE_CONFIG="$serve_config" python3 - <<'PY'
+import json
+import os
+
+config = json.loads(os.environ["SERVE_CONFIG"])
+services = config.get("services", {})
+expected = services.get("svc:mimifit-pocketbase", {})
+endpoint = expected.get("endpoints", {}).get("tcp:443", "")
+assert endpoint.rstrip("/") == "http://127.0.0.1:8090", endpoint
+assert set(services) == {"svc:mimifit-pocketbase"}, sorted(services)
+PY
+funnel_config="$(tailscale funnel status --json)"
+FUNNEL_CONFIG="$funnel_config" python3 - <<'PY'
+import json
+import os
+
+config = json.loads(os.environ["FUNNEL_CONFIG"])
+assert "mimifit-pocketbase" not in json.dumps(config), config
+PY
 ! command -v docker >/dev/null 2>&1
 ! command -v podman >/dev/null 2>&1
 ! command -v containerd >/dev/null 2>&1
