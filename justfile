@@ -460,6 +460,9 @@ daisy-garage-check:
 daisy-garage-ensure-tts-models:
 	./hosts/daisy/scripts/garage-ensure-tts-models.sh
 
+garage-mimifit-pocketbase-lab mode='dry-run' output='':
+	DEV_STORAGE_APP=mimifit-pocketbase DEV_STORAGE_BUCKET=mimifit-pocketbase-files-lab DEV_STORAGE_KEY_NAME=mimifit-pocketbase-files-lab-app ./hosts/lotus/services/garage/ensure-inspiration-dev.sh "{{mode}}" "{{output}}"
+
 garage-inspiration-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-inspiration-dev.sh "{{mode}}" "{{output}}"
 

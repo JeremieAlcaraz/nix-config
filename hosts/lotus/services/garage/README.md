@@ -126,6 +126,21 @@ ssh root@lotus 'podman exec garage /garage bucket delete --yes brand-dev'
 rm -f ~/.local/state/brand/dev-live/s3.env
 ```
 
+## MimiFit PocketBase media LAB bucket
+
+MimiFit #167 uses an isolated PocketBase-owned file bucket for synthetic and explicitly approved rehearsal traffic:
+
+```bash
+just garage-mimifit-pocketbase-lab              # repository-only plan
+just garage-mimifit-pocketbase-lab apply        # create/converge bucket + scoped key
+just garage-mimifit-pocketbase-lab check
+just garage-mimifit-pocketbase-lab credentials
+```
+
+The helper creates `mimifit-pocketbase-files-lab` and `mimifit-pocketbase-files-lab-app`. The key has read/write access only to this LAB bucket. Credentials are written mode `0600` to `~/.local/state/mimifit-pocketbase/dev-live/s3.env` and never printed. PocketBase owns object names and lifecycle; the older `mimifit-media` vault is only a possible migration source.
+
+The LAB gate empties all objects after verification but retains the isolated bucket/key for deterministic reruns. Production file storage requires a separate approval and bucket/key. Garage data is covered by `garage-restic-backup.timer`; official PocketBase backups do not contain S3-hosted uploaded files.
+
 ## Backups
 
 The `tts-models` bucket stores private Pocket TTS model artifacts mirrored by the `tts` project under the same `kyutai/...` object layout as its local `models/` tree. It is private and should only be accessed through the dedicated `tts-models-app` key.
