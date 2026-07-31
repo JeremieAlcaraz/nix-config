@@ -19,6 +19,7 @@ for path in \
   "$HOST/scripts/restore-smoke.sh" \
   "$HOST/scripts/sync-pocketbase-s3-secrets.sh" \
   "$HOST/scripts/configure-pocketbase-s3.sh" \
+  "$HOST/scripts/certify-pocketbase-s3.sh" \
   "$HOST/services/mimifit/README.md" \
   "$HOST/services/mimifit/release.conf" \
   "$HOST/services/mimifit/pocketbase.service" \
@@ -45,6 +46,7 @@ for path in \
   "$HOST/scripts/restore-smoke.sh" \
   "$HOST/scripts/sync-pocketbase-s3-secrets.sh" \
   "$HOST/scripts/configure-pocketbase-s3.sh" \
+  "$HOST/scripts/certify-pocketbase-s3.sh" \
   "$HOST/services/mimifit/check.sh" \
   "$HOST/services/mimifit/backup/check.sh" \
   "$HOST/services/mimifit/backup/prepare-backup-source.sh" \
@@ -76,7 +78,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config daisy-mimifit-provision daisy-mimifit-host-check; do
+for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify daisy-mimifit-provision daisy-mimifit-host-check; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -97,6 +99,7 @@ PATH="$fake_bin:$PATH" "$HOST/scripts/setup-backup.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/restore-smoke.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/sync-pocketbase-s3-secrets.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/configure-pocketbase-s3.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/certify-pocketbase-s3.sh" dry-run >/dev/null
 (
   cd "$ROOT"
   PATH="$fake_bin:$PATH" just anemone-provision >/dev/null

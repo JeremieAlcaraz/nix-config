@@ -472,6 +472,9 @@ anemone-mimifit-s3-secrets mode='dry-run' confirmation='':
 anemone-mimifit-s3-config mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/configure-pocketbase-s3.sh "{{mode}}" "{{confirmation}}"
 
+anemone-mimifit-s3-certify mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/certify-pocketbase-s3.sh "{{mode}}" "{{confirmation}}"
+
 garage-inspiration-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-inspiration-dev.sh "{{mode}}" "{{output}}"
 
