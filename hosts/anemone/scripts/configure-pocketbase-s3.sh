@@ -122,7 +122,7 @@ jq -e --arg bucket "$EXPECTED_BUCKET" --arg endpoint "$EXPECTED_ENDPOINT" '.s3.e
 
 # A successful settings save with the encryption environment rewrites the
 # settings database value as ciphertext rather than plaintext JSON.
-settings_value="$(sqlite3 "$data_dir/data.db" "SELECT value FROM _params WHERE key='settings';")"
+settings_value="$(sqlite3 "$data_dir/data.db" "SELECT value FROM _params WHERE id='settings';")"
 ! jq -e . >/dev/null 2>&1 <<<"$settings_value"
 
 cleanup
