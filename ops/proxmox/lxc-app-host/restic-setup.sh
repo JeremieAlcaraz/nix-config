@@ -32,7 +32,7 @@ command -v yq >/dev/null 2>&1 || { echo "yq is required" >&2; exit 1; }
 SOURCE="$(yq -r '.source' "$CONFIG")"
 REPOSITORY="$(yq -r '.repository' "$CONFIG")"
 SCHEDULE="$(yq -r '.schedule' "$CONFIG")"
-PRE_BACKUP="$(yq -r '.pre_backup // ""' "$CONFIG")"
+PRE_BACKUP="$(yq -r '.pre_backup // .consistency.pre_backup // ""' "$CONFIG")"
 [[ "$SOURCE" == /* ]] || { echo "backup source must be absolute" >&2; exit 1; }
 [[ -z "$PRE_BACKUP" || "$PRE_BACKUP" == /* ]] || { echo "pre_backup must be an absolute remote path" >&2; exit 1; }
 [[ "$REPOSITORY" == "rclone:gdrive_capsule:$WORKLOAD" ]] || { echo "unexpected backup repository: $REPOSITORY" >&2; exit 1; }

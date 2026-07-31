@@ -14,6 +14,10 @@ grep -Fq 'schedule: "*-*-* 04:10:00"' "$BACKUP_DIR/config.yaml"
 grep -Fq 'pre_backup: /opt/daisy-apps/cal-worker/prepare-backup-source.sh' "$BACKUP_DIR/config.yaml"
 grep -Fq 'rclone:gdrive_capsule:cal-worker' "$BACKUP_DIR/README.md"
 
+# The generic Restic convergence path must preserve the nested consistency hook.
+setup_plan="$("$ROOT/ops/proxmox/lxc-app-host/restic-setup.sh" --host primrose --workload cal-worker dry-run)"
+grep -Fq 'pre-backup:    /opt/daisy-apps/cal-worker/prepare-backup-source.sh' <<<"$setup_plan"
+
 # The declared schedule must not collide with the other gdrive_capsule apps.
 for config in "$ROOT"/hosts/*/services/*/backup/config.yaml; do
   [[ "$config" == "$BACKUP_DIR/config.yaml" ]] && continue
