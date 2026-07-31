@@ -174,7 +174,7 @@ code=$(curl -sS --max-time 30 -o "$work/thumb" -w '%{http_code}' "$base_file?tok
 stage=foreign-file-denial
 foreign_code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$base_file?token=$token_b"); [[ "$foreign_code" == 404 ]] || { echo "unexpected foreign file response: $foreign_code" >&2; exit 1; }
 stage=pocketbase-backup
-backup_name="prod_s3_certification_$(date -u +%Y%m%dT%H%M%SZ).zip"
+backup_name="prod_s3_certification.zip"
 code=$(request POST /api/backups "$admin_token" "$(jq -nc --arg name "$backup_name" '{name:$name}')"); [[ "$code" == 204 ]] || { echo "PocketBase backup create failed: HTTP $code" >&2; cat "$response" >&2; exit 1; }
 for _ in $(seq 1 100); do [[ -s "$data/backups/$backup_name" ]] && break; sleep .25; done
 [[ -s "$data/backups/$backup_name" ]]
