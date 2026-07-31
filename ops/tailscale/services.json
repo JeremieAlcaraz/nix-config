@@ -64,6 +64,12 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
+      "name": "mimifit-pocketbase",
+      "host": "root@anemone",
+      "port": 8090,
+      "autoApproveTag": "tag:newmachine"
+    },
+    {
       "name": "j12z-surrealdb",
       "host": "mimosa",
       "port": 8000,

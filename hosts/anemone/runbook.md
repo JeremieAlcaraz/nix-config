@@ -12,8 +12,9 @@ Operate CT132 as the dedicated MimiFit PocketBase host without mixing the Daisy 
 - PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service`.
 - Service user: non-login `mimifit`.
 - Bind: loopback-only `127.0.0.1:8090`.
+- Private endpoint: `https://host.tailnet.example/`.
+- Tailscale publication: `svc:mimifit-pocketbase` HTTPS 443 to loopback port 8090.
 - Persistent data: `/var/lib/mimifit/pb_data`.
-- No Tailscale Serve or `svc:*` publication exists.
 - Docker, Podman, containerd and nested OCI runtimes are forbidden.
 
 ## Deploy or converge
@@ -49,7 +50,8 @@ Expected results:
 - the #145 migration is applied exactly once;
 - no test fixture migration, real recovery/application user or personal record exists;
 - the only superuser is the sealed `bootstrap-disabled@example.invalid` placeholder with a discarded random password;
-- no Tailscale publication or OCI runtime exists;
+- `svc:mimifit-pocketbase` is the only Tailscale Serve mapping and targets `http://127.0.0.1:8090`;
+- no Tailscale Funnel or OCI runtime exists;
 - the encrypted Restic timer is enabled and active;
 - the latest off-host snapshot is less than 36 hours old and matches the recorded success marker.
 
@@ -95,6 +97,25 @@ Manual rollback using the verified backup contract:
 5. run `just anemone-check`.
 
 Never delete or replace `/var/lib/mimifit/pb_data` implicitly.
+
+### Private endpoint rollback
+
+Drain and remove only the MimiFit service endpoint, never the complete Serve
+configuration:
+
+```bash
+just ts-service-drain mimifit-pocketbase root@anemone
+just ts-service-drain mimifit-pocketbase root@anemone apply
+```
+
+PocketBase remains healthy on loopback. Restore the declaration only through:
+
+```bash
+just ts-service-add mimifit-pocketbase root@anemone 8090 tag:newmachine
+just anemone-check
+```
+
+Do not use `tailscale serve reset`, `tailscale up --reset` or Funnel.
 
 ## Backup and restore
 

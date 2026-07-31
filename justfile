@@ -376,6 +376,9 @@ ts-service-ensure service port:
 ts-service-add service host port tag='tag:newmachine' mode='http':
 	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}} --mode {{mode}}
 
+ts-service-drain service host mode='dry-run':
+	./scripts/tailscale/ts-service-drain-on-host.sh {{host}} {{service}} {{mode}}
+
 # Proxmox crocus over Tailscale Serve (machine hostname, no svc:* VIP)
 crocus-proxmox-serve:
 	ssh crocus 'tailscale serve --yes --bg --https=443 https+insecure://127.0.0.1:8006'

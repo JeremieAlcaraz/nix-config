@@ -9,6 +9,8 @@ MimiFit is the private native PocketBase workload assigned to the dedicated `ane
 - Service: `mimifit-pocketbase.service`
 - User: dedicated non-login `mimifit` account
 - Bind: `127.0.0.1:8090` only
+- Private endpoint: `https://host.tailnet.example/`
+- Tailscale service: `svc:mimifit-pocketbase` on HTTPS 443, proxied to loopback
 - Releases: `/opt/mimifit/releases/<source>-pb<version>`
 - Active release: `/opt/mimifit/current`
 - Persistent data: `/var/lib/mimifit/pb_data`
@@ -50,10 +52,31 @@ Repeated applies of the same release preserve `pb_data`. A release change with p
 
 ## Recovery contract
 
-PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only immediately before the approved personal-data cutover. No Tailscale Serve or `svc:*` publication exists.
+PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only immediately before the approved personal-data cutover. The private Tailscale publication does not create users or expose records without PocketBase authentication.
 
 `inventory.yaml` declares the encrypted Restic backup as required and configured. Daily snapshots are retained for 7 days and 4 weeks in the dedicated off-CT `gdrive_capsule:mimifit` repository. Restore rehearsals remain isolated and never replace production data. PocketBase
 metadata recovery and Garage object recovery are certified independently because
 PocketBase backup ZIPs exclude files stored in S3.
+
+## Private Tailscale publication
+
+The Android production transport reaches PocketBase only through the declared
+`svc:mimifit-pocketbase` Tailscale Service. Tailscale terminates HTTPS 443 and
+proxies to `http://127.0.0.1:8090`; PocketBase never binds a LAN, Tailnet or
+public interface. The service is declared in `ops/tailscale/services.json` and
+must be converged only through `just ts-service-add`.
+
+Verification:
+
+```bash
+just ts-policy-sync
+just anemone-check
+tailscale ping -c 1 host.tailnet.example
+curl -fsS https://host.tailnet.example/api/health
+```
+
+Targeted rollback drains the service and removes only its HTTPS endpoint; it
+must never use `tailscale serve reset` because that could remove unrelated
+services. PocketBase and `/var/lib/mimifit/pb_data` remain running and unchanged.
 
 See [`backup/README.md`](./backup/README.md) for backup, restore and recovery operations and [`../../runbook.md`](../../runbook.md) for runtime rollback.

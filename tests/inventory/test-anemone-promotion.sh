@@ -80,7 +80,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check; do
+for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check ts-service-add ts-service-drain; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -135,5 +135,7 @@ grep -Fq 'Docker, Podman, containerd' "$HOST/README.md" || fail "OCI runtime bou
 grep -Fq '/opt/mimifit/current' "$HOST/runbook.md" || fail "release symlink rollback is not documented"
 grep -Fq 'anemone-restore-smoke' "$HOST/runbook.md" || fail "isolated restore operation is not documented"
 grep -Fq 'fresh successful snapshot ID' "$HOST/runbook.md" || fail "pre-upgrade backup gate is not documented"
+grep -Fq 'svc:mimifit-pocketbase' "$HOST/runbook.md" || fail "private Tailscale service is not documented"
+grep -Fq 'ts-service-drain' "$HOST/runbook.md" || fail "targeted Tailscale rollback is not documented"
 
 printf 'anemone promotion tests: host layout, aliases and dry-run isolation passed\n'
