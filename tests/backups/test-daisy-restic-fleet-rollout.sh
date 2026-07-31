@@ -57,6 +57,10 @@ if [[ "$host" == "root@alpha" && "${FAKE_ACTIVE:-0}" == 1 && "$command" != *EXPE
   echo 'active_state=active'
   exit 20
 fi
+if [[ "$host" == "root@alpha" && "${FAKE_PACKAGE:-0}" == 1 && "$command" != *EXPECTED_BACKUP* ]]; then
+  echo 'package_process_running=true'
+  exit 24
+fi
 if [[ "$command" == *EXPECTED_BACKUP* ]]; then
   cat <<OUT
 host=${host#root@}
@@ -65,6 +69,7 @@ service_active_state=inactive
 service_result=success
 restart_prevent_exit_status=4
 backup_process_count=0
+package_process_count=0
 lock_count=0
 cache_mode=700
 cache_owner=root:root
@@ -106,6 +111,11 @@ if env "${common[@]}" "$ROLLOUT" apply beta custom ROLL-OUT-RESTIC-beta-custom >
 fi
 if env "${common[@]}" FAKE_ACTIVE=1 "$ROLLOUT" apply alpha app ROLL-OUT-RESTIC-alpha-app >/dev/null 2>&1; then
   echo 'active backup apply was accepted' >&2
+  exit 1
+fi
+[[ ! -e "$TMP/setup.log" ]]
+if env "${common[@]}" FAKE_PACKAGE=1 "$ROLLOUT" apply alpha app ROLL-OUT-RESTIC-alpha-app >/dev/null 2>&1; then
+  echo 'active package operation apply was accepted' >&2
   exit 1
 fi
 [[ ! -e "$TMP/setup.log" ]]

@@ -93,6 +93,7 @@ checksum() { [[ -f "$1" ]] && sha256sum "$1" | awk '{print $1}' || echo missing;
 mode() { [[ -e "$1" ]] && stat -c %a "$1" || echo missing; }
 owner() { [[ -e "$1" ]] && stat -c %U:%G "$1" || echo missing; }
 process_count="$( (pgrep -x restic || true; pgrep -x rclone || true) | sort -u | awk 'NF' | wc -l | tr -d ' ')"
+package_process_count="$( (pgrep -x apt || true; pgrep -x apt-get || true; pgrep -x dpkg || true) | sort -u | awk 'NF' | wc -l | tr -d ' ')"
 lock_count=unknown
 if [[ -s /root/.config/restic/password ]]; then
   if locks="$(RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic list locks --no-lock --repo "$REPO" 2>/dev/null)"; then
@@ -107,6 +108,7 @@ printf 'restart_prevent_exit_status=%s\n' "$(value "$SERVICE" RestartPreventExit
 printf 'timer_active_state=%s\n' "$(value "$TIMER" ActiveState)"
 printf 'timer_unit_state=%s\n' "$(value "$TIMER" UnitFileState)"
 printf 'backup_process_count=%s\n' "$process_count"
+printf 'package_process_count=%s\n' "$package_process_count"
 printf 'lock_count=%s\n' "$lock_count"
 printf 'cache_mode=%s\n' "$(mode /root/.cache/restic)"
 printf 'cache_owner=%s\n' "$(owner /root/.cache/restic)"
@@ -159,6 +161,7 @@ set -euo pipefail
 active="$(systemctl show "$SERVICE" -p ActiveState --value 2>/dev/null || echo unknown)"
 case "$active" in active|activating|reloading) echo "active_state=$active"; exit 20 ;; esac
 if pgrep -x restic >/dev/null 2>&1 || pgrep -x rclone >/dev/null 2>&1; then echo 'backup_process_running=true'; exit 21; fi
+if pgrep -x apt >/dev/null 2>&1 || pgrep -x apt-get >/dev/null 2>&1 || pgrep -x dpkg >/dev/null 2>&1; then echo 'package_process_running=true'; exit 24; fi
 locks="$(RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic list locks --no-lock --repo "$REPO" 2>/dev/null)" || { echo 'lock_diagnosis=failed'; exit 22; }
 [[ -z "$locks" ]] || { echo 'repository_locks_present=true'; exit 23; }
 echo 'preflight=clean'
