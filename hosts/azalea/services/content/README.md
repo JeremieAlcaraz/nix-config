@@ -53,9 +53,9 @@ just daisy-content-native-deploy azalea apply
 - Tags: `content`, `daisy`
 - Source: `/opt/daisy-apps/content/backup-source`
 - Pre-backup: `/opt/daisy-apps/content/prepare-backup-source.sh`
-- Verified snapshots: `fa3091d3` before native migration, `286bad88` after native migration, `36dbac5e` after the j12zcontent build repoint
+- Verified snapshots: `fa3091d3` before native migration, `286bad88` after native migration, `36dbac5e` after the j12zcontent build repoint, `f3437267` after the shared Restic contract rollout
 
-The backup source intentionally contains the published tree, KiwiFS state, derived state, and metadata. The canonical Markdown checkout remains Git-backed and is not the primary backup source.
+The backup source intentionally contains the published tree, KiwiFS state, derived state, and metadata. The canonical Markdown checkout remains Git-backed and is not the primary backup source. The pre-backup hook is declared in `backup/config.yaml` and installed through the managed `99-daisy-restic-pre-backup.conf`; the former runtime-only `prepare.conf` drift was removed by #668.
 
 ## Checks
 

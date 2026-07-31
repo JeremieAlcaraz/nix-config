@@ -38,17 +38,15 @@ The backup uses the standard Daisy app pattern with a transactional pre-step: `p
 
 ## Runtime boundaries
 
-Credential rollout (pinned rclone + `gdrive_capsule` config + Restic password), then unit installation:
+The shared rollout derives the source, repository, schedule and transactional pre-backup hook from inventory-owned configuration:
 
 ```bash
-./hosts/daisy/scripts/restic-rclone-rollout.sh primrose dry-run
-./hosts/daisy/scripts/restic-rclone-rollout.sh primrose apply
-
-RESTIC_PRE_BACKUP=/opt/daisy-apps/cal-worker/prepare-backup-source.sh \
-  just daisy-app-restic-install cal-worker primrose \
-  /opt/daisy-apps/cal-worker/backup-source \
-  rclone:gdrive_capsule:cal-worker '*-*-* 04:10:00' apply
+just daisy-restic-fleet-rollout audit primrose
+just daisy-restic-fleet-rollout apply primrose cal-worker \
+  ROLL-OUT-RESTIC-primrose-cal-worker
 ```
+
+There is no global apply mode. The target apply refuses active jobs, package operations and repository locks.
 
 First snapshot and isolated restore remain separately approved operations.
 
@@ -71,7 +69,14 @@ The restore stays under `/var/tmp/primrose-restore-smoke.*` and never touches `/
 
 ## Validation evidence
 
-Validated under #638 on 2026-07-24:
+Validated under #668 on 2026-07-31 with shared cache/progress/status helpers:
+
+- transactional `ExecStartPre` completed successfully;
+- snapshot `dfe017f2` processed 2,244,608 bytes in 14.41 seconds;
+- prune completed;
+- final artifacts are mode `0600` and no lock/process remained.
+
+Previously validated under #638 on 2026-07-24:
 
 - repository initialized: `eb83779f40`;
 - certified snapshot: `86bf3633` (744 KiB);
