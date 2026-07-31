@@ -107,9 +107,17 @@ fi
 
 print_plan
 # shellcheck disable=SC2016
-existing="$(aws --endpoint-url "$GARAGE_S3_ENDPOINT" s3api list-objects-v2 --bucket "$GARAGE_BUCKET" --query 'length(Contents || `[]`)' --output text)"
-[[ "$existing" == 0 ]] || { echo "production bucket must be empty before certification" >&2; exit 1; }
+existing_json="$(aws --endpoint-url "$GARAGE_S3_ENDPOINT" s3api list-objects-v2 --bucket "$GARAGE_BUCKET" --output json)"
+existing="$(jq 'length(.Contents // [])' <<<"$existing_json")"
+if [[ "$existing" != 0 ]]; then
+  jq -e 'all((.Contents // [])[]; .Key | contains("cert_"))' <<<"$existing_json" >/dev/null || {
+    echo "production bucket contains non-certification objects" >&2
+    exit 1
+  }
+  echo "Resuming after an interrupted synthetic certification run." >&2
+fi
 
+echo "[certification] seeding PocketBase protected fixture" >&2
 remote_json="$(tailscale ssh "root@$HOST" bash -s <<'REMOTE'
 set -euo pipefail
 source /etc/mimifit/pocketbase-encryption.env
@@ -125,17 +133,22 @@ owner_b_email="s3-cert-owner-b@example.invalid"
 owner_password="Aa9!$(od -An -N32 -tx1 /dev/urandom | tr -d ' \n')"
 work=$(mktemp -d)
 response="$work/response"
-cleanup() { "$binary" superuser delete "$admin_email" --dir="$data" --migrationsDir="$migrations" --hooksDir="$hooks" --automigrate=false --dev=false --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY >/dev/null 2>&1 || true; rm -rf "$work"; unset admin_password owner_password; }
+stage=bootstrap
+cleanup() { local rc=$?; [[ "$rc" == 0 ]] || echo "remote certification failed at stage: $stage" >&2; "$binary" superuser delete "$admin_email" --dir="$data" --migrationsDir="$migrations" --hooksDir="$hooks" --automigrate=false --dev=false --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY >/dev/null 2>&1 || true; rm -rf "$work"; unset admin_password owner_password; }
 trap cleanup EXIT
+stage=temporary-superuser
 "$binary" superuser upsert "$admin_email" "$admin_password" --dir="$data" --migrationsDir="$migrations" --hooksDir="$hooks" --automigrate=false --dev=false --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY >/dev/null
 request() { local method=$1 path=$2 auth=${3:-} payload=${4:-}; local args=(-sS --max-time 60 -o "$response" -w '%{http_code}' -X "$method"); [[ -z "$auth" ]] || args+=(-H "Authorization: $auth"); [[ -z "$payload" ]] || args+=(-H 'Content-Type: application/json' --data "$payload"); curl "${args[@]}" "http://127.0.0.1:8090$path"; }
+stage=admin-authentication
 code=$(request POST /api/collections/_superusers/auth-with-password '' "$(jq -nc --arg identity "$admin_email" --arg password "$admin_password" '{identity:$identity,password:$password}')"); [[ "$code" == 200 ]]; admin_token=$(jq -er .token "$response")
 create_user() { local email=$1; code=$(request POST /api/collections/users/records "$admin_token" "$(jq -nc --arg email "$email" --arg password "$owner_password" '{email:$email,password:$password,passwordConfirm:$password,verified:true}')"); [[ "$code" == 200 ]]; jq -er .id "$response"; }
 # Remove stale synthetic users from an interrupted run.
+stage=stale-fixture-cleanup
 for email in "$owner_a_email" "$owner_b_email"; do
   filter=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote("email=\""+sys.argv[1]+"\""))' "$email")
   code=$(request GET "/api/collections/users/records?perPage=1&filter=$filter" "$admin_token"); [[ "$code" == 200 ]]; stale=$(jq -r '.items[0].id // ""' "$response"); [[ -z "$stale" ]] || { code=$(request DELETE "/api/collections/users/records/$stale" "$admin_token"); [[ "$code" == 204 ]]; }
 done
+stage=user-creation
 owner_a_id=$(create_user "$owner_a_email"); owner_b_id=$(create_user "$owner_b_email")
 auth_user() { code=$(request POST /api/collections/users/auth-with-password '' "$(jq -nc --arg identity "$1" --arg password "$owner_password" '{identity:$identity,password:$password}')"); [[ "$code" == 200 ]]; jq -er .token "$response"; }
 owner_a_token=$(auth_user "$owner_a_email"); owner_b_token=$(auth_user "$owner_b_email")
@@ -144,6 +157,7 @@ iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAA
 PNG
 sha=$(sha256sum "$work/cert.png" | awk '{print $1}'); size=$(stat -c %s "$work/cert.png")
 manifest=$(jq -nc --arg sha "$sha" --argjson size "$size" '[{position:0,sha256:$sha,size:$size,mime:"image/png",origin:"synthetic",original_name:"cert.png"}]')
+stage=record-and-file-upload
 code=$(curl -sS --max-time 60 -o "$response" -w '%{http_code}' -X POST -H "Authorization: $owner_a_token" \
   -F "owner=$owner_a_id" -F 'client_id=prod-s3-certification' -F 'name=Production S3 certification' \
   -F 'level=beginner' -F 'category=strength' -F 'is_custom=true' -F 'source=custom' \
@@ -151,11 +165,15 @@ code=$(curl -sS --max-time 60 -o "$response" -w '%{http_code}' -X POST -H "Autho
   http://127.0.0.1:8090/api/collections/exercise_catalog/records); [[ "$code" == 200 ]]
 record_id=$(jq -er .id "$response"); filename=$(jq -er '.images[0]' "$response")
 file_token() { code=$(request POST /api/files/token "$1"); [[ "$code" == 200 ]]; jq -er .token "$response"; }
+stage=file-token-creation
 token_a=$(file_token "$owner_a_token"); token_b=$(file_token "$owner_b_token")
+stage=protected-file-download
 base_file="http://127.0.0.1:8090/api/files/exercise_catalog/$record_id/$filename"
 code=$(curl -sS --max-time 30 -o "$work/download" -w '%{http_code}' "$base_file?token=$token_a"); [[ "$code" == 200 ]]; [[ "$(sha256sum "$work/download" | awk '{print $1}')" == "$sha" ]]
 code=$(curl -sS --max-time 30 -o "$work/thumb" -w '%{http_code}' "$base_file?token=$token_a&thumb=160x120f"); [[ "$code" == 200 && -s "$work/thumb" ]]
-foreign_code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$base_file?token=$token_b"); [[ "$foreign_code" == 404 ]]
+stage=foreign-file-denial
+foreign_code=$(curl -sS --max-time 30 -o /dev/null -w '%{http_code}' "$base_file?token=$token_b"); [[ "$foreign_code" == 404 ]] || { echo "unexpected foreign file response: $foreign_code" >&2; exit 1; }
+stage=pocketbase-backup
 backup_name="prod_s3_certification_$(date -u +%Y%m%dT%H%M%SZ).zip"
 code=$(request POST /api/backups "$admin_token" "$(jq -nc --arg name "$backup_name" '{name:$name}')"); [[ "$code" == 204 ]]
 for _ in $(seq 1 100); do [[ -s "$data/backups/$backup_name" ]] && break; sleep .25; done
@@ -165,6 +183,7 @@ cleanup; trap - EXIT
 REMOTE
 )"
 
+echo "[certification] verifying live Garage object bytes" >&2
 record_id="$(jq -er .record_id <<<"$remote_json")"
 filename="$(jq -er .filename <<<"$remote_json")"
 expected_sha="$(jq -er .sha256 <<<"$remote_json")"
@@ -177,6 +196,7 @@ aws --endpoint-url "$GARAGE_S3_ENDPOINT" s3api get-object --bucket "$GARAGE_BUCK
 [[ "$(stat -f %z "$tmp_dir/live-object")" == "$expected_size" ]]
 [[ "$(shasum -a 256 "$tmp_dir/live-object" | awk '{print $1}')" == "$expected_sha" ]]
 
+echo "[certification] creating and restoring a fresh Garage Restic snapshot" >&2
 restore_json="$(ssh -o BatchMode=yes "$GARAGE_HOST" \
   "EXPECTED_SHA=$(printf '%q' "$expected_sha") EXPECTED_SIZE=$(printf '%q' "$expected_size") bash -s" <<'REMOTE'
 set -euo pipefail
