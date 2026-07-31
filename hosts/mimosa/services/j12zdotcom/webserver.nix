@@ -300,10 +300,10 @@ EOF
         ];
         ExecStartPre = [
           "${pkgs.coreutils}/bin/mkdir -p ${astroAssetsRoot}/_astro"
-          "${pkgs.bash}/bin/bash -lc 'if [ -d ${sitePackage}/client/_astro ]; then ${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership,timestamps ${sitePackage}/client/_astro/. ${astroAssetsRoot}/_astro/; fi'"
+          "${pkgs.bash}/bin/bash -lc 'if [ -d ${sitePackage}/client/_astro ]; then ${pkgs.coreutils}/bin/cp -r --remove-destination --no-preserve=mode,ownership,timestamps ${sitePackage}/client/_astro/. ${astroAssetsRoot}/_astro/; fi'"
           # Refresh the currently active partial-SSG assets before pruning so a
           # long-lived content release survives an unrelated service restart.
-          "${pkgs.bash}/bin/bash -lc 'if [ -d ${contentReleaseRoot}/current/_astro ]; then ${pkgs.coreutils}/bin/cp -r --no-preserve=mode,ownership,timestamps ${contentReleaseRoot}/current/_astro/. ${astroAssetsRoot}/_astro/; fi'"
+          "${pkgs.bash}/bin/bash -lc 'if [ -d ${contentReleaseRoot}/current/_astro ]; then ${pkgs.coreutils}/bin/cp -r --remove-destination --no-preserve=mode,ownership,timestamps ${contentReleaseRoot}/current/_astro/. ${astroAssetsRoot}/_astro/; fi'"
           "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -type f -mtime +${toString astroAssetsRetentionDays} -delete"
           "${pkgs.findutils}/bin/find ${astroAssetsRoot}/_astro -mindepth 1 -type d -empty -delete"
         ];
