@@ -35,6 +35,11 @@ export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
 command -v restic >/dev/null
 command -v curl >/dev/null
 [[ -x /usr/local/libexec/mimifit-validate-restored-backup ]]
+[[ -r /etc/mimifit/pocketbase-encryption.env ]]
+# shellcheck disable=SC1091
+source /etc/mimifit/pocketbase-encryption.env
+export MIMIFIT_POCKETBASE_ENCRYPTION_KEY
+[[ ${#MIMIFIT_POCKETBASE_ENCRYPTION_KEY} = 32 ]]
 
 production_pid="$(systemctl show -p MainPID --value mimifit-pocketbase.service)"
 production_release="$(readlink -f /opt/mimifit/current)"
@@ -67,6 +72,7 @@ runuser -u mimifit -- "$production_release/pocketbase" serve \
   --migrationsDir="$production_release/pb_migrations" \
   --hooksDir="$production_release/pb_hooks" \
   --automigrate=false \
+  --encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY \
   --dev=false \
   --http=127.0.0.1:18090 \
   >"$restore_root/pocketbase.log" 2>&1 &
@@ -84,6 +90,10 @@ if [[ "$healthy" != 1 ]]; then
   exit 1
 fi
 curl -fsS --max-time 10 http://127.0.0.1:18090/api/health | jq -e '.code == 200' >/dev/null
+settings_value="$(sqlite3 "$restored_source/pb_data/data.db" "SELECT value FROM _params WHERE id='settings';")"
+! jq -e . >/dev/null 2>&1 <<<"$settings_value"
+[[ "$(sqlite3 "$restored_source/pb_data/data.db" 'SELECT count(*) FROM users;')" = 0 ]]
+[[ "$(sqlite3 "$restored_source/pb_data/data.db" "SELECT count(*) FROM _migrations WHERE file='1785167751_sparse_catalog_media.js';")" = 1 ]]
 
 kill "$smoke_pid"
 wait "$smoke_pid" 2>/dev/null || true
