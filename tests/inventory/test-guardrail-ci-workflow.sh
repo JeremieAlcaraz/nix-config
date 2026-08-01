@@ -26,8 +26,12 @@ grep -Fq 'run-guardrail-budget.sh quick 60 artifacts/quick' "$WORKFLOW"
 grep -Fq 'run-guardrail-budget.sh host 180' "$WORKFLOW"
 grep -Fq 'run-guardrail-budget.sh full 480 artifacts/full' "$FULL_WORKFLOW"
 grep -Fq 'GUARDRAIL_WORKERS: "4"' "$FULL_WORKFLOW"
-grep -Fq 'actions/upload-artifact@v4' "$WORKFLOW"
-grep -Fq 'actions/upload-artifact@v4' "$FULL_WORKFLOW"
+grep -Fq 'actions/upload-artifact@v3' "$WORKFLOW"
+grep -Fq 'actions/upload-artifact@v3' "$FULL_WORKFLOW"
+if grep -Fq 'actions/upload-artifact@v4' "$WORKFLOW" "$FULL_WORKFLOW"; then
+  echo 'Gitea 1.26 does not support upload-artifact v4' >&2
+  exit 1
+fi
 grep -Fq 'if: always()' "$WORKFLOW"
 grep -Fq 'if: always()' "$FULL_WORKFLOW"
 
