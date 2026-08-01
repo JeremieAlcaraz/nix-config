@@ -6,11 +6,16 @@ cd "$ROOT"
 
 # shellcheck source=./guardrail-runner-lib.sh
 source "$ROOT/scripts/inventory/guardrail-runner-lib.sh"
+# shellcheck source=./guardrail-parallel-lib.sh
+source "$ROOT/scripts/inventory/guardrail-parallel-lib.sh"
 
 PROFILE="full"
 HOST=""
 LIST_ONLY=0
 SELECTED_HOST_STEPS=0
+GUARDRAIL_WORKERS="${GUARDRAIL_WORKERS:-4}"
+PARALLEL_MANIFEST_DIR=""
+PARALLEL_JOBS_DIR=""
 
 usage() {
   cat >&2 <<'EOF'
@@ -114,6 +119,11 @@ step() {
     printf '%s\t%s\t' "$scope" "$owner"
     printf '%q ' "$@"
     printf '\n'
+  elif [[ "$PROFILE" == full && "$scope" == host ]]; then
+    {
+      printf '%q ' "$@"
+      printf '\n'
+    } >>"$PARALLEL_MANIFEST_DIR/$owner.commands"
   else
     run "$@"
   fi
@@ -132,6 +142,15 @@ if [[ "$LIST_ONLY" -eq 0 ]]; then
 
   guardrail_init_run
   trap guardrail_print_summary EXIT
+  if [[ "$PROFILE" == full ]]; then
+    [[ "$GUARDRAIL_WORKERS" =~ ^[1-4]$ ]] || {
+      echo "inventory guardrails: GUARDRAIL_WORKERS must be between 1 and 4" >&2
+      exit 2
+    }
+    PARALLEL_MANIFEST_DIR="$GUARDRAIL_RUN_DIR/manifests"
+    PARALLEL_JOBS_DIR="$GUARDRAIL_RUN_DIR/jobs"
+    mkdir -p "$PARALLEL_MANIFEST_DIR" "$PARALLEL_JOBS_DIR"
+  fi
 fi
 
 # Keep this schedule in the historical execution order. A full profile must
@@ -215,9 +234,26 @@ step quick global python3 ./scripts/inventory/check-obsolete-paths.py
 step quick global ./tests/inventory/test-inventory-guardrails.sh
 step full global ./tests/inventory/test-guardrail-instrumentation.sh
 step full global ./tests/inventory/test-guardrail-profiles.sh
+step full global ./tests/inventory/test-guardrail-parallel.sh
 
 if [[ "$PROFILE" == host && "$SELECTED_HOST_STEPS" -eq 0 ]]; then
   echo "inventory guardrails: no dedicated offline validator/adapter exists for $HOST yet; quick invariants were selected only" >&2
+fi
+
+if [[ "$LIST_ONLY" -eq 0 && "$PROFILE" == full ]]; then
+  printf '\nRunning host-owned offline fixtures with %s isolated worker(s).\n' "$GUARDRAIL_WORKERS"
+  git_state_before="$({ git rev-parse HEAD; git status --porcelain=v1 -z --untracked-files=all; git diff --binary HEAD; } | git hash-object --stdin)"
+  parallel_status=0
+  guardrail_run_parallel_manifests "$PARALLEL_MANIFEST_DIR" "$PARALLEL_JOBS_DIR" "$GUARDRAIL_RESULTS_FILE" "$GUARDRAIL_WORKERS" || parallel_status=$?
+  git_state_after="$({ git rev-parse HEAD; git status --porcelain=v1 -z --untracked-files=all; git diff --binary HEAD; } | git hash-object --stdin)"
+  if [[ "$git_state_before" != "$git_state_after" || -e "$ROOT/.git/index.lock" ]]; then
+    echo "inventory guardrails: parallel fixtures modified shared Git state" >&2
+    exit 1
+  fi
+  if [[ "$parallel_status" -ne 0 ]]; then
+    echo "inventory guardrails: one or more host fixture jobs failed" >&2
+    exit 1
+  fi
 fi
 
 if [[ "$LIST_ONLY" -eq 0 ]]; then

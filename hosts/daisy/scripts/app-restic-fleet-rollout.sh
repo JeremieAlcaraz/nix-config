@@ -64,6 +64,21 @@ find_row() {
   awk -F'|' -v host="$wanted_host" -v workload="$wanted_workload" '$1 == workload && $3 == host {print; found=1} END {if (!found) exit 1}' <<<"$rows"
 }
 
+remote_preflight() {
+  local host="$1" repo="$2" service="$3"
+  "${REMOTE[@]}" "root@$host" \
+    "REPO=$(printf '%q' "$repo") SERVICE=$(printf '%q' "$service") bash -s" <<'REMOTE'
+set -euo pipefail
+active="$(systemctl show "$SERVICE" -p ActiveState --value 2>/dev/null || echo unknown)"
+case "$active" in active|activating|reloading) echo "active_state=$active"; exit 20 ;; esac
+if pgrep -x restic >/dev/null 2>&1 || pgrep -x rclone >/dev/null 2>&1; then echo 'backup_process_running=true'; exit 21; fi
+if pgrep -x apt >/dev/null 2>&1 || pgrep -x apt-get >/dev/null 2>&1 || pgrep -x dpkg >/dev/null 2>&1; then echo 'package_process_running=true'; exit 24; fi
+locks="$(RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic list locks --no-lock --repo "$REPO" 2>/dev/null)" || { echo 'lock_diagnosis=failed'; exit 22; }
+[[ -z "$locks" ]] || { echo 'repository_locks_present=true'; exit 23; }
+echo 'preflight=clean'
+REMOTE
+}
+
 print_plan() {
   printf 'HOST\tWORKLOAD\tSTATE\tCLASSIFICATION\tCONFIRMATION\n'
   while IFS='|' read -r workload _ctid host _timer _service _repo expected_state; do
@@ -158,19 +173,14 @@ case "$MODE" in
     required="ROLL-OUT-RESTIC-${host}-${workload}"
     [[ "$confirmation" == "$required" ]] || { echo "apply requires exact confirmation: $required" >&2; exit 2; }
 
-    preflight="$("${REMOTE[@]}" "root@$host" \
-      "REPO=$(printf '%q' "$repo") SERVICE=$(printf '%q' "$service") bash -s" <<'REMOTE'
-set -euo pipefail
-active="$(systemctl show "$SERVICE" -p ActiveState --value 2>/dev/null || echo unknown)"
-case "$active" in active|activating|reloading) echo "active_state=$active"; exit 20 ;; esac
-if pgrep -x restic >/dev/null 2>&1 || pgrep -x rclone >/dev/null 2>&1; then echo 'backup_process_running=true'; exit 21; fi
-if pgrep -x apt >/dev/null 2>&1 || pgrep -x apt-get >/dev/null 2>&1 || pgrep -x dpkg >/dev/null 2>&1; then echo 'package_process_running=true'; exit 24; fi
-locks="$(RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic list locks --no-lock --repo "$REPO" 2>/dev/null)" || { echo 'lock_diagnosis=failed'; exit 22; }
-[[ -z "$locks" ]] || { echo 'repository_locks_present=true'; exit 23; }
-echo 'preflight=clean'
-REMOTE
-    )" || { rc=$?; printf '%s\n' "$preflight" >&2; echo "apply preflight failed for $host/$workload (rc=$rc)" >&2; exit "$rc"; }
-    printf '%s\n' "$preflight"
+    if preflight="$(remote_preflight "$host" "$repo" "$service")"; then
+      printf '%s\n' "$preflight"
+    else
+      rc=$?
+      printf '%s\n' "$preflight" >&2
+      echo "apply preflight failed for $host/$workload (rc=$rc)" >&2
+      exit "$rc"
+    fi
     "$SETUP" --host "$host" --workload "$workload" apply
     remote_audit "$host" "$workload" "$repo" "$service" "$timer"
     ;;

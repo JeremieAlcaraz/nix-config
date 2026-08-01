@@ -5,7 +5,8 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 python3 "$ROOT/scripts/inventory/validate-host-inventory.py" --strict >"$tmp/strict.out"
-grep -q 'SUMMARY v1=41 legacy=0 ok=41 warn=0 fail=0' "$tmp/strict.out"
+inventory_count="$(find "$ROOT/hosts" -mindepth 2 -maxdepth 2 -name inventory.yaml | wc -l | tr -d ' ')"
+grep -q "SUMMARY v1=$inventory_count legacy=0 ok=$inventory_count warn=0 fail=0" "$tmp/strict.out"
 
 expected_hosts=(
   acacia aster bellflower calendula camellia carnation clover crocus dandelion
