@@ -86,6 +86,23 @@ All positive, collision, restore-failure, runtime-failure and cleanup-failure ad
 
 Measured on Marigold during #653, `quick` completed in 19.97 seconds and a concurrent-load `host --host freesia` run completed in 129.47 seconds, below their `<60s` and `<180s` budgets. The complete sequential certification fixture recipe completed in 449.55 seconds (7m29s) with every positive and negative scenario green. #654 still owns four-worker isolation, aggregate failure behavior and repeatable `<8m` full-profile validation.
 
+## Four-worker full profile (epic #650, story #654)
+
+The `full` profile now keeps only `quick` invariants sequential. Every full-only fixture becomes an independent worker job, while a host's restore validator and certification adapter remain grouped sequentially in one owner job. `GUARDRAIL_WORKERS` defaults to `4` and refuses values above the safety cap.
+
+Each job receives its own directories below the run artifact root:
+
+- `TMPDIR=.../jobs/<owner>/tmp`;
+- `XDG_STATE_HOME=.../jobs/<owner>/state`;
+- per-step logs and `results.jsonl` below `.../jobs/<owner>/run`;
+- one deterministic owner console log.
+
+Failures are aggregated only after already-running jobs finish, so one failing adapter cannot hide completed evidence from another. The parent report merges every child JSONL result. Before and after the pool, the runner fingerprints `HEAD`, tracked diffs and untracked state; any persistent Git mutation or `.git/index.lock` fails the run.
+
+`tests/inventory/test-guardrail-parallel.sh` proves one-worker and four-worker coverage, actual overlap, isolated temp/state roots, aggregation of one injected failure while sibling jobs finish, and refusal of a fifth worker. Live `run-host-certification.sh` is not involved and remains strictly serial.
+
+A clean detached worktree validation on Marigold completed the entire four-worker full profile successfully in **229.67 seconds (3m50s)**, well below the `<8m` budget, with all fixture and negative-path results present in the merged report.
+
 ## Offline versus live checks
 
 The mandatory CI path is deliberately offline:
