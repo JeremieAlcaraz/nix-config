@@ -16,7 +16,7 @@ OSS Observatory UI is restored from former `poppy` onto a dedicated lightweight 
 - Ops runtime: native Node.js systemd service inside the CT, using CT-local Tailscale SSH
 - Local UI port: `3010`
 - Local ops port: `8788`
-- Source: `oss-observatory` commit `e2b9f65ec56700c36a295c1ffd628fcc3ddbc3e7`
+- Source: `oss-observatory` commit `b6375b43826a80c5057a7098afca00cb5a694d25`
 - Rollback image: `host.tailnet.example/jeremiealcaraz/oss-observatory:main-42acab472ff2@sha256:ccd2ece2e7767aae2908f58e7f0051fd409bcf5d65ee708f98f91618734fd890`
 
 The CT uses the flower hostname `cosmos`; the application name remains only the Tailscale service name `svc:oss`.
