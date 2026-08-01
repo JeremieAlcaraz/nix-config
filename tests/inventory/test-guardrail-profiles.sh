@@ -98,6 +98,7 @@ assert_contains "$tmp/full.out" "test-edelweiss-certification-adapter.sh"
 assert_contains "$tmp/full.out" "test-freesia-certification-adapter.sh"
 assert_contains "$tmp/full.out" "test-guardrail-instrumentation.sh"
 assert_contains "$tmp/full.out" "test-guardrail-parallel.sh"
+assert_contains "$tmp/full.out" "test-guardrail-ci-workflow.sh"
 
 # Repository entrypoints expose all three profiles while preserving the
 # historical inventory-guardrails recipe as full.

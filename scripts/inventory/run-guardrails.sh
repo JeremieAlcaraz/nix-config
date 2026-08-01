@@ -243,6 +243,7 @@ step quick global ./tests/inventory/test-inventory-guardrails.sh
 step full global ./tests/inventory/test-guardrail-instrumentation.sh
 step full global ./tests/inventory/test-guardrail-profiles.sh
 step full global ./tests/inventory/test-guardrail-parallel.sh
+step full global ./tests/inventory/test-guardrail-ci-workflow.sh
 
 if [[ "$PROFILE" == host && "$SELECTED_HOST_STEPS" -eq 0 ]]; then
   echo "inventory guardrails: no dedicated offline validator/adapter exists for $HOST yet; quick invariants were selected only" >&2

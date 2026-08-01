@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+WORKFLOW="$ROOT/.gitea/workflows/inventory-guardrails.yml"
+FULL_WORKFLOW="$ROOT/.gitea/workflows/inventory-guardrails-full.yml"
+INSTALLER="$ROOT/.gitea/workflows/scripts/install-inventory-tools.sh"
+RUNNER="$ROOT/scripts/inventory/run-guardrails.sh"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+# The checked-in static matrix is derived from the runner's host ownership and
+# must include every host owner exactly once.
+"$RUNNER" --profile full --list |
+  awk -F '\t' '$1 == "host" {print $2}' | sort -u >"$tmp/expected-hosts"
+yq -r '.jobs.adapter.strategy.matrix.host[]' "$WORKFLOW" | sort >"$tmp/workflow-hosts"
+cmp -s "$tmp/expected-hosts" "$tmp/workflow-hosts" || {
+  echo 'Gitea adapter matrix drifted from run-guardrails host ownership' >&2
+  diff -u "$tmp/expected-hosts" "$tmp/workflow-hosts" >&2 || true
+  exit 1
+}
+[[ "$(wc -l <"$tmp/workflow-hosts" | tr -d ' ')" -eq "$(sort -u "$tmp/workflow-hosts" | wc -l | tr -d ' ')" ]]
+
+[[ "$(yq -r '.jobs.adapter.strategy."fail-fast"' "$WORKFLOW")" == false ]]
+grep -Fq 'run-guardrail-budget.sh quick 60 artifacts/quick' "$WORKFLOW"
+grep -Fq 'run-guardrail-budget.sh host 180' "$WORKFLOW"
+grep -Fq 'run-guardrail-budget.sh full 480 artifacts/full' "$FULL_WORKFLOW"
+grep -Fq 'GUARDRAIL_WORKERS: "4"' "$FULL_WORKFLOW"
+grep -Fq 'actions/upload-artifact@v4' "$WORKFLOW"
+grep -Fq 'actions/upload-artifact@v4' "$FULL_WORKFLOW"
+grep -Fq 'if: always()' "$WORKFLOW"
+grep -Fq 'if: always()' "$FULL_WORKFLOW"
+
+# Full is an explicit milestone workflow, not an automatic duplicate of every
+# quick+matrix pull request run.
+[[ "$(yq -r '.on | has("workflow_dispatch")' "$FULL_WORKFLOW")" == true ]]
+[[ "$(yq -r '.on | has("push")' "$FULL_WORKFLOW")" == false ]]
+[[ "$(yq -r '.on | has("pull_request")' "$FULL_WORKFLOW")" == false ]]
+
+# Tool versions remain pinned and shared by every job.
+grep -Fq 'yq/releases/download/v4.48.2' "$INSTALLER"
+grep -Fq 'just/releases/download/1.40.0' "$INSTALLER"
+[[ "$(grep -Fc 'astral-sh/setup-uv@v6' "$WORKFLOW")" -eq 3 ]]
+[[ "$(grep -Fc 'version: "0.9.7"' "$WORKFLOW")" -eq 3 ]]
+grep -Fq 'astral-sh/setup-uv@v6' "$FULL_WORKFLOW"
+grep -Fq 'version: "0.9.7"' "$FULL_WORKFLOW"
+
+# Mandatory CI remains offline; these workflow surfaces must never introduce
+# infrastructure mutation commands.
+if rg -n '(ssh|pvesh|pct[[:space:]]+(create|start|stop|destroy|set)|qm[[:space:]]+(clone|start|stop|destroy|set)|tailscale[[:space:]]+(up|login|set|serve)|ntn[[:space:]])' \
+  "$WORKFLOW" "$FULL_WORKFLOW" "$INSTALLER"; then
+  echo 'inventory CI workflow contains a live infrastructure command' >&2
+  exit 1
+fi
+
+"$ROOT/tests/inventory/test-guardrail-budget.sh"
+echo 'Guardrail CI workflow tests passed'
