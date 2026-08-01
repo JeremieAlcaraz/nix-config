@@ -107,6 +107,12 @@
       "evidence": [
         "docs/inventory/FUCHSIA-CERTIFICATION-2026-08-01.md"
       ]
+    },
+    "gardenia": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/GARDENIA-CERTIFICATION-2026-08-01.md"
+      ]
     }
   },
   "host_adapters": {
