@@ -22,6 +22,12 @@ cmp -s "$tmp/expected-hosts" "$tmp/workflow-hosts" || {
 [[ "$(wc -l <"$tmp/workflow-hosts" | tr -d ' ')" -eq "$(sort -u "$tmp/workflow-hosts" | wc -l | tr -d ' ')" ]]
 
 [[ "$(yq -r '.jobs.adapter.strategy."fail-fast"' "$WORKFLOW")" == false ]]
+for covered_path in '.gitea/workflows/scripts/**' 'tests/backups/**' 'tests/repository/**'; do
+  [[ "$(grep -Fc -- "- $covered_path" "$WORKFLOW")" -eq 2 ]] || {
+    echo "inventory workflow must trigger on push and pull request for $covered_path" >&2
+    exit 1
+  }
+done
 grep -Fq 'run-guardrail-budget.sh quick 60 artifacts/quick' "$WORKFLOW"
 grep -Fq 'run-guardrail-budget.sh host 180' "$WORKFLOW"
 grep -Fq 'run-guardrail-budget.sh full 480 /tmp/inventory-full' "$FULL_WORKFLOW"
@@ -53,10 +59,13 @@ grep -Fq 'just/releases/download/1.40.0' "$INSTALLER"
 [[ "$(grep -Fc 'version: "0.9.7"' "$WORKFLOW")" -eq 3 ]]
 grep -Fq 'astral-sh/setup-uv@v6' "$FULL_WORKFLOW"
 grep -Fq 'version: "0.9.7"' "$FULL_WORKFLOW"
-grep -Fq 'actions/setup-go@v5' "$WORKFLOW"
+[[ "$(grep -Fc 'actions/setup-go@v5' "$WORKFLOW")" -eq 1 ]]
+grep -Fq "if: matrix.host == 'calendula'" "$WORKFLOW"
 grep -Fq 'go-version: "1.26.3"' "$WORKFLOW"
+grep -Fq 'cache: false' "$WORKFLOW"
 grep -Fq 'actions/setup-go@v5' "$FULL_WORKFLOW"
 grep -Fq 'go-version: "1.26.3"' "$FULL_WORKFLOW"
+grep -Fq 'cache: false' "$FULL_WORKFLOW"
 
 # Mandatory CI remains offline; these workflow surfaces must never introduce
 # infrastructure mutation commands.
