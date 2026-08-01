@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2031
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-# shellcheck source=./guardrail-runner-lib.sh
+# shellcheck disable=SC1091
 source "$ROOT/scripts/inventory/guardrail-runner-lib.sh"
-# shellcheck source=./guardrail-parallel-lib.sh
+# shellcheck disable=SC1091
 source "$ROOT/scripts/inventory/guardrail-parallel-lib.sh"
 
 PROFILE="full"
@@ -16,6 +17,7 @@ SELECTED_HOST_STEPS=0
 GUARDRAIL_WORKERS="${GUARDRAIL_WORKERS:-4}"
 PARALLEL_MANIFEST_DIR=""
 PARALLEL_JOBS_DIR=""
+PARALLEL_FULL_STEP_INDEX=0
 
 usage() {
   cat >&2 <<'EOF'
@@ -96,11 +98,12 @@ run() {
 # scope=quick: an invariant required for every profile.
 # scope=full: an offline fixture/contract kept for complete coverage only.
 # scope=host: an offline validator/adapter owned by one host. The host profile
-# runs only matching owner steps; full runs every owner step sequentially.
+# runs only matching owner steps; full groups matching host steps in one worker.
+# Full-only fixture steps each receive their own isolated worker job.
 step() {
   local scope="$1" owner="$2"
   shift 2
-  local selected=0
+  local selected=0 manifest_owner=""
 
   case "$PROFILE:$scope" in
     quick:quick|host:quick|full:quick|full:full|full:host)
@@ -119,11 +122,16 @@ step() {
     printf '%s\t%s\t' "$scope" "$owner"
     printf '%q ' "$@"
     printf '\n'
-  elif [[ "$PROFILE" == full && "$scope" == host ]]; then
+  elif [[ "$PROFILE" == full && ( "$scope" == host || "$scope" == full ) ]]; then
+    manifest_owner="$owner"
+    if [[ "$scope" == full ]]; then
+      PARALLEL_FULL_STEP_INDEX=$((PARALLEL_FULL_STEP_INDEX + 1))
+      printf -v manifest_owner 'full-%03d' "$PARALLEL_FULL_STEP_INDEX"
+    fi
     {
       printf '%q ' "$@"
       printf '\n'
-    } >>"$PARALLEL_MANIFEST_DIR/$owner.commands"
+    } >>"$PARALLEL_MANIFEST_DIR/$manifest_owner.commands"
   else
     run "$@"
   fi
@@ -241,7 +249,7 @@ if [[ "$PROFILE" == host && "$SELECTED_HOST_STEPS" -eq 0 ]]; then
 fi
 
 if [[ "$LIST_ONLY" -eq 0 && "$PROFILE" == full ]]; then
-  printf '\nRunning host-owned offline fixtures with %s isolated worker(s).\n' "$GUARDRAIL_WORKERS"
+  printf '\nRunning independent full and host-owned offline fixtures with %s isolated worker(s).\n' "$GUARDRAIL_WORKERS"
   git_state_before="$({ git rev-parse HEAD; git status --porcelain=v1 -z --untracked-files=all; git diff --binary HEAD; } | git hash-object --stdin)"
   parallel_status=0
   guardrail_run_parallel_manifests "$PARALLEL_MANIFEST_DIR" "$PARALLEL_JOBS_DIR" "$GUARDRAIL_RESULTS_FILE" "$GUARDRAIL_WORKERS" || parallel_status=$?

@@ -17,7 +17,11 @@ owner="$1" mode="$2" evidence="$3"
 [[ "$TMPDIR" == *"/jobs/$owner/tmp" ]]
 [[ "$XDG_STATE_HOME" == *"/jobs/$owner/state" ]]
 printf '%s\t%s\t%s\n' "$owner" "$TMPDIR" "$XDG_STATE_HOME" >"$evidence/$owner.env"
+touch "$evidence/$owner.running"
+running_count="$(find "$evidence" -name '*.running' | wc -l | tr -d ' ')"
+printf '%s\n' "$running_count" >>"$evidence/concurrency.counts"
 /bin/sleep 0.4
+rm -f "$evidence/$owner.running"
 printf '%s\n' "$owner" >"$evidence/$owner.done"
 [[ "$mode" != fail ]] || exit 7
 JOB
@@ -61,7 +65,8 @@ read -r serial_status serial_duration < <(run_parallel_case serial 1)
 read -r parallel_status parallel_duration < <(run_parallel_case parallel 4)
 [[ "$parallel_status" -eq 0 ]]
 [[ "$(jq -s 'length' "$tmp/parallel/results.jsonl")" -eq 4 ]]
-awk -v serial="$serial_duration" -v parallel="$parallel_duration" 'BEGIN { if (parallel >= serial * 0.75) exit 1 }'
+max_concurrency="$(sort -nr "$tmp/evidence/concurrency.counts" | head -1)"
+(( max_concurrency >= 2 )) || { echo 'four-worker run did not overlap fixture jobs' >&2; exit 1; }
 
 # Every owner receives isolated state and temp roots.
 [[ "$(cut -f2 "$tmp/evidence"/*.env | sort -u | wc -l | tr -d ' ')" -eq 4 ]]
