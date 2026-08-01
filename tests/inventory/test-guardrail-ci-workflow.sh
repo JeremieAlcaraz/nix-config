@@ -24,7 +24,12 @@ cmp -s "$tmp/expected-hosts" "$tmp/workflow-hosts" || {
 [[ "$(yq -r '.jobs.adapter.strategy."fail-fast"' "$WORKFLOW")" == false ]]
 grep -Fq 'run-guardrail-budget.sh quick 60 artifacts/quick' "$WORKFLOW"
 grep -Fq 'run-guardrail-budget.sh host 180' "$WORKFLOW"
-grep -Fq 'run-guardrail-budget.sh full 480 artifacts/full' "$FULL_WORKFLOW"
+grep -Fq 'run-guardrail-budget.sh full 480 /tmp/inventory-full' "$FULL_WORKFLOW"
+grep -Fq 'path: /tmp/inventory-full' "$FULL_WORKFLOW"
+if grep -Fq 'artifacts/full' "$FULL_WORKFLOW"; then
+  echo 'full workflow artifacts must remain outside the Git worktree' >&2
+  exit 1
+fi
 grep -Fq 'GUARDRAIL_WORKERS: "4"' "$FULL_WORKFLOW"
 grep -Fq 'actions/upload-artifact@v3' "$WORKFLOW"
 grep -Fq 'actions/upload-artifact@v3' "$FULL_WORKFLOW"
