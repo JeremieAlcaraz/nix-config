@@ -101,6 +101,12 @@
       "evidence": [
         "docs/inventory/FREESIA-CERTIFICATION-2026-07-28.md"
       ]
+    },
+    "fuchsia": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/FUCHSIA-CERTIFICATION-2026-08-01.md"
+      ]
     }
   },
   "host_adapters": {

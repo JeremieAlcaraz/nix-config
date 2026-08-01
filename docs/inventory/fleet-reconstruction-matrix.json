@@ -9,12 +9,12 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "fuchsia",
+  "recommended_first_pilot": "gardenia",
   "result_counts": {
     "N/A": 3,
-    "PASS": 9,
+    "PASS": 10,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 24
+    "PENDING": 23
   },
   "rows": [
     {
@@ -454,14 +454,16 @@
       },
       "blocker": null,
       "environment": "production",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/FUCHSIA-CERTIFICATION-2026-08-01.md"
+      ],
       "host": "fuchsia",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 117,
-      "result": "PENDING",
+      "result": "PASS",
       "secrets": {
         "manifest": "secrets/fuchsia.yaml.example",
         "provider": "runtime-env",

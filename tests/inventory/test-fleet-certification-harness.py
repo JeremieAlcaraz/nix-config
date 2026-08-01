@@ -36,7 +36,7 @@ def main() -> None:
         "read-only": 6,
         "negative-contract": 3,
     }
-    assert matrix["result_counts"] == {"PENDING": 24, "N/A": 3, "PASS": 9, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {"PENDING": 23, "N/A": 3, "PASS": 10, "PASS-NO-RESTORE": 6}
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
