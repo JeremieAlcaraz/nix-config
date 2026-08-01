@@ -3,6 +3,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HOST="$ROOT/hosts/anemone"
+SECRETS_FILE="$HOST/services/mimifit/secrets/mimifit.yaml"
+SOPS_VALIDATOR="$ROOT/scripts/secrets/validate-sops-manifest.sh"
+SOPS_VALIDATOR_TEST="$ROOT/tests/secrets/test-sops-manifest-validation.sh"
 
 fail() { echo "anemone promotion test failed: $*" >&2; exit 1; }
 
@@ -66,6 +69,10 @@ import sys
 compile(Path(sys.argv[1]).read_text(), sys.argv[1], "exec")
 PY
 done
+[[ -x "$SOPS_VALIDATOR" ]] || fail "SOPS manifest validator is not executable"
+[[ -x "$SOPS_VALIDATOR_TEST" ]] || fail "SOPS manifest validator test is not executable"
+bash -n "$SOPS_VALIDATOR"
+bash -n "$SOPS_VALIDATOR_TEST"
 
 if find "$HOST/services" -name inventory.yaml -print -quit | grep -q .; then
   fail "service directory contains a nested host inventory"
@@ -124,7 +131,15 @@ grep -Fq 'MIMIFIT_SPARSE_MEDIA_MIGRATION=1785167751_sparse_catalog_media.js' "$H
 [[ "$(yq -r '.spec.backup.strategy' "$HOST/inventory.yaml")" == "restic" ]] || fail "backup strategy is not Restic"
 [[ "$(yq -r '.retention.keep_daily' "$HOST/services/mimifit/backup/config.yaml")" == "7" ]] || fail "daily retention is not 7"
 [[ "$(yq -r '.retention.keep_weekly' "$HOST/services/mimifit/backup/config.yaml")" == "4" ]] || fail "weekly retention is not 4"
-sops --decrypt "$HOST/services/mimifit/secrets/mimifit.yaml" >/dev/null || fail "SOPS backup secret cannot be decrypted"
+"$SOPS_VALIDATOR_TEST" >/dev/null
+"$SOPS_VALIDATOR" "${INVENTORY_SECRET_VALIDATION_MODE:-decrypt}" "$SECRETS_FILE" \
+  .backup.restic_password \
+  .pocketbase.encryption_key \
+  .pocketbase.s3_endpoint \
+  .pocketbase.s3_bucket \
+  .pocketbase.s3_access_key_id \
+  .pocketbase.s3_secret_access_key \
+  >/dev/null || fail "SOPS backup and PocketBase secret validation failed"
 
 if rg -n 'hosts/daisy/apps/mimifit|daisy/apps/mimifit' \
   "$ROOT/justfile" "$ROOT/hosts/anemone" "$ROOT/hosts/daisy/inventory.yaml" "$ROOT/hosts/daisy/apps/README.md" >/dev/null; then

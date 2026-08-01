@@ -93,7 +93,11 @@ just inventory-notion-check
 
 These commands require infrastructure or Notion access and are not executed for untrusted pull requests. Their fixture equivalents are mandatory in CI.
 
-Production SOPS manifests are not decrypted in CI. The workflow sets `INVENTORY_SECRET_VALIDATION_MODE=structural`, so `check-secret-guardrails.py --skip-decrypt` validates ownership, paths, encrypted shape and examples without requiring an Age identity. The default mode remains `decrypt` and fails closed when SOPS or its identity is unavailable. `secret-atomic-write-test` uses a fake SOPS implementation to exercise failure, signal and permission handling.
+Production SOPS manifests are not decrypted in CI. The workflow sets `INVENTORY_SECRET_VALIDATION_MODE=structural`, so `check-secret-guardrails.py --skip-decrypt` validates ownership, paths, encrypted shape and examples without requiring an Age identity. Host-specific tests must honor the same mode rather than calling `sops --decrypt` unconditionally.
+
+Anemone's promotion test delegates its workload manifest check to `scripts/secrets/validate-sops-manifest.sh`. In `structural` mode, the helper verifies SOPS metadata, at least one well-formed Age recipient/envelope, an encrypted SOPS MAC, and `ENC[...]` values for every declared Restic/PocketBase/Garage sensitive path. It never recovers plaintext. In `decrypt` mode (the authorized local default), it runs a real `sops --decrypt` and fails when no valid Age identity is available. `tests/secrets/test-sops-manifest-validation.sh` covers valid structure, missing metadata, plaintext rejection, invalid mode, successful/failed decrypt command behavior and missing Age identity.
+
+The default mode remains `decrypt` and fails closed when SOPS or its identity is unavailable. `secret-atomic-write-test` uses a fake SOPS implementation to exercise failure, signal and permission handling.
 
 Full local decryption remains explicit and may use an authorized key file without printing it:
 
