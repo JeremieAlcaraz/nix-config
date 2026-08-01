@@ -74,7 +74,7 @@ Measured warm/local baselines on Marigold after #652:
 - `host --host freesia`: 106.99s (budget `<180s` met; adapter 55.55s);
 - `host --host bellflower`: 99.88s (budget `<180s` met; adapter 49.37s).
 
-While #627 remains on hold pending completion of all #650 stories, these profiles are validation primitives only. Once #650 is fully validated, the intended serial certification workflow is `quick` plus the current host profile for each result, with `full` reserved for milestones and cross-cutting guardrail changes. Parallelizing isolated full-profile jobs (#654) and distributing adapters in CI (#655) remain separate stories.
+While #627 remains on hold pending completion of all #650 stories, these profiles are validation primitives only. The intended serial certification workflow is `quick` plus the current host profile for each result, with `full` reserved for milestones and cross-cutting guardrail changes. Stories #654 and #655 now provide the isolated four-worker milestone and the distributed CI execution described below.
 
 ## Fixture-only wait elimination (epic #650, story #653)
 
@@ -84,7 +84,7 @@ The gate is deliberately two-part: `CERTIFICATION_FIXTURE_MODE=1` and `CERTIFICA
 
 All positive, collision, restore-failure, runtime-failure and cleanup-failure adapter scenarios remain fail-closed. `tests/inventory/test-certification-fixture-mode.sh` proves the gate is explicit, malformed durations remain rejected and the live runner cannot opt in. The fixture suite also exposed jq object-value expressions that were accepted by newer jq but rejected by the login-shell jq; Bellflower, Carnation and Calendula now parenthesize those array expressions portably.
 
-Measured on Marigold during #653, `quick` completed in 19.97 seconds and a concurrent-load `host --host freesia` run completed in 129.47 seconds, below their `<60s` and `<180s` budgets. The complete sequential certification fixture recipe completed in 449.55 seconds (7m29s) with every positive and negative scenario green. #654 still owns four-worker isolation, aggregate failure behavior and repeatable `<8m` full-profile validation.
+Measured on Marigold during #653, `quick` completed in 19.97 seconds and a concurrent-load `host --host freesia` run completed in 129.47 seconds, below their `<60s` and `<180s` budgets. The complete sequential certification fixture recipe completed in 449.55 seconds (7m29s) with every positive and negative scenario green. Four-worker isolation, aggregate failure behavior and runner-side budget validation were subsequently completed by #654 and #655.
 
 ## Four-worker full profile (epic #650, story #654)
 
@@ -102,6 +102,19 @@ Failures are aggregated only after already-running jobs finish, so one failing a
 `tests/inventory/test-guardrail-parallel.sh` proves one-worker and four-worker coverage, actual overlap, isolated temp/state roots, aggregation of one injected failure while sibling jobs finish, and refusal of a fifth worker. Live `run-host-certification.sh` is not involved and remains strictly serial.
 
 A clean detached worktree validation on Marigold completed the entire four-worker full profile successfully in **229.67 seconds (3m50s)**, well below the `<8m` budget, with all fixture and negative-path results present in the merged report.
+
+## Distributed Gitea Actions guardrails (epic #650, story #655)
+
+`.gitea/workflows/inventory-guardrails.yml` runs a quick global job and a static, fail-fast-disabled matrix for the 16 hosts that own offline adapter or validator fixtures. Every row enforces its own budget through `run-guardrail-budget.sh`: quick `<60s`, host `<180s`. Logs, merged JSONL results and `budget.json` are uploaded as `inventory-quick` or `inventory-host-<host>` artifacts. A separate checkout verifies that generated inventory files remain clean.
+
+`.gitea/workflows/inventory-guardrails-full.yml` is an explicit milestone workflow. It runs the full profile with four workers, structural secret validation and a `<480s` budget. Its artifacts live at `/tmp/inventory-full`, outside the checkout, so the strict shared-Git-state fingerprint still detects real fixture writes instead of the workflow's own logs. Gitea 1.26 requires `actions/upload-artifact@v3`; the workflows also install pinned uv `0.9.7` and Go `1.26.3` for the build-backed Calendula fixture.
+
+Runner evidence on 2026-08-01:
+
+- matrix run `6472`: quick **35s**, generated-state check green, 16/16 host rows green; slowest row Anemone **1m15s**, below `<180s`; 17 artifacts published;
+- full milestone run `6488`: **110.993s**, below `<480s`, all fixtures green, shared Git state clean, `inventory-full` published.
+
+The workflows remain offline: they do not call the live certification runner, SSH, Notion, Proxmox or Tailscale. Matrix failures are localized to the owning host while sibling rows continue and publish their evidence.
 
 ## Offline versus live checks
 
