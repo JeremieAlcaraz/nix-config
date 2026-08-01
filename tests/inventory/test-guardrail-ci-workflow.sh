@@ -48,6 +48,10 @@ grep -Fq 'just/releases/download/1.40.0' "$INSTALLER"
 [[ "$(grep -Fc 'version: "0.9.7"' "$WORKFLOW")" -eq 3 ]]
 grep -Fq 'astral-sh/setup-uv@v6' "$FULL_WORKFLOW"
 grep -Fq 'version: "0.9.7"' "$FULL_WORKFLOW"
+grep -Fq 'actions/setup-go@v5' "$WORKFLOW"
+grep -Fq 'go-version: "1.26.3"' "$WORKFLOW"
+grep -Fq 'actions/setup-go@v5' "$FULL_WORKFLOW"
+grep -Fq 'go-version: "1.26.3"' "$FULL_WORKFLOW"
 
 # Mandatory CI remains offline; these workflow surfaces must never introduce
 # infrastructure mutation commands.
