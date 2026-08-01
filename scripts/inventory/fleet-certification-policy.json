@@ -240,9 +240,9 @@
       "production_node": "crocus",
       "production_ctid": 117,
       "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
-      "matrix_source_commit": "3c2b27795f411fe428780c93268ce6eb351df6a5",
+      "matrix_source_commit": "d392468e13a1493ccebd638e0e62bdb04232b2b6",
       "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
-      "synthetic_runtime_sha256": "cfef99353205484551cbe69bb2e719946dc0ae0180868cd191e358bff4483128"
+      "synthetic_runtime_sha256": "f7cd252a6944db3146301097ef765f0becd7ac4d9554a5e684702bc563f7603b"
     },
     "freesia": {
       "script": "scripts/inventory/certification-adapters/freesia.sh",
