@@ -32,6 +32,9 @@ jq -e 'length == 1 and .[0].id != null and (.[] | .tags | index("pocketbase"))' 
 snapshot_id="$(jq -r '.[0].id' <<<"$latest")"
 recorded_id="$(jq -r '.id' /var/lib/mimifit-backup/last-success.json)"
 [[ "$snapshot_id" = "$recorded_id" ]]
+snapshot_time="$(jq -r '.[0].time' <<<"$latest")"
+jq -nc --arg snapshot_id "$snapshot_id" --arg snapshot_time "$snapshot_time" \
+  '{snapshot_id:$snapshot_id,snapshot_time:$snapshot_time}'
 python3 - "$latest" <<'PY'
 from datetime import datetime, timezone
 import json, sys
