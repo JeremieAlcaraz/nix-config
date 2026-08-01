@@ -2,6 +2,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/tests/inventory/lib/certification-fixture-mode.sh"
+certification_fixture_mode_enable
 grep -q 'worktree add --detach' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
 grep -q 'npm pack --ignore-scripts' "$ROOT/hosts/aster/scripts/install-pi-release.sh"
 ! grep -q 'npm run release:local' "$ROOT/hosts/aster/scripts/install-pi-release.sh"

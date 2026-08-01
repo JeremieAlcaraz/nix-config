@@ -74,7 +74,17 @@ Measured warm/local baselines on Marigold after #652:
 - `host --host freesia`: 106.99s (budget `<180s` met; adapter 55.55s);
 - `host --host bellflower`: 99.88s (budget `<180s` met; adapter 49.37s).
 
-While #627 remains on hold pending completion of all #650 stories, these profiles are validation primitives only. Once #650 is fully validated, the intended serial certification workflow is `quick` plus the current host profile for each result, with `full` reserved for milestones and cross-cutting guardrail changes. Removing real fixture waits (#653), parallelizing isolated full-profile jobs (#654) and distributing adapters in CI (#655) remain separate stories.
+While #627 remains on hold pending completion of all #650 stories, these profiles are validation primitives only. Once #650 is fully validated, the intended serial certification workflow is `quick` plus the current host profile for each result, with `full` reserved for milestones and cross-cutting guardrail changes. Parallelizing isolated full-profile jobs (#654) and distributing adapters in CI (#655) remain separate stories.
+
+## Fixture-only wait elimination (epic #650, story #653)
+
+Offline certification tests source `tests/inventory/lib/certification-fixture-mode.sh`, which prepends a test-owned `sleep` primitive to `PATH`. The primitive removes wall-clock delay from simulated polling, shutdown and health loops while preserving numeric argument validation.
+
+The gate is deliberately two-part: `CERTIFICATION_FIXTURE_MODE=1` and `CERTIFICATION_FIXTURE_PROOF=offline-test-only`. The fixture `sleep` refuses execution without both values. Production adapters are unchanged, remote command strings retain their real waits, and `scripts/inventory/run-host-certification.sh` contains no reference to the fixture mode or its PATH. Therefore an approved live certification continues to use normal runtime polling and shutdown delays.
+
+All positive, collision, restore-failure, runtime-failure and cleanup-failure adapter scenarios remain fail-closed. `tests/inventory/test-certification-fixture-mode.sh` proves the gate is explicit, malformed durations remain rejected and the live runner cannot opt in. The fixture suite also exposed jq object-value expressions that were accepted by newer jq but rejected by the login-shell jq; Bellflower, Carnation and Calendula now parenthesize those array expressions portably.
+
+Measured on Marigold during #653, `quick` completed in 19.97 seconds and a concurrent-load `host --host freesia` run completed in 129.47 seconds, below their `<60s` and `<180s` budgets. The complete sequential certification fixture recipe completed in 449.55 seconds (7m29s) with every positive and negative scenario green. #654 still owns four-worker isolation, aggregate failure behavior and repeatable `<8m` full-profile validation.
 
 ## Offline versus live checks
 

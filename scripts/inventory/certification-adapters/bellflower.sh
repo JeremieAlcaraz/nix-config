@@ -123,9 +123,9 @@ capture_observed() {
           volumes: [], snapshots: [], tailscale_auth_keys: [], tailscale_routes: [],
           tailscale_devices: (if $ts != null then [{id: $ts.id, name: $ts.hostname}] else [] end),
           restore_paths: [], databases: [], buckets: [], temporary_users: [],
-          secret_files: $remote_staging
+          secret_files: ($remote_staging
             + (if $password_exists then [{path: $local_password}] else [] end)
-            + (if $rclone_exists then [{path: $local_rclone}] else [] end),
+            + (if $rclone_exists then [{path: $local_rclone}] else [] end)),
           local_artifacts: (if $work_exists then [{path: $work_dir}] else [] end)
         }
       }

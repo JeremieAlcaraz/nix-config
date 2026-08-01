@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${CERTIFICATION_FIXTURE_MODE:-0}" != 1 || "${CERTIFICATION_FIXTURE_PROOF:-}" != offline-test-only ]]; then
+  echo 'fixture sleep refused outside the explicit offline certification mode' >&2
+  exit 97
+fi
+
+# Preserve argument validation so malformed waits still fail closed, while
+# eliminating wall-clock delay from simulated polling/shutdown/health loops.
+[[ $# -eq 1 && "$1" =~ ^[0-9]+([.][0-9]+)?$ ]] || {
+  echo 'fixture sleep accepts exactly one non-negative numeric duration' >&2
+  exit 2
+}
+exit 0

@@ -181,6 +181,7 @@ step full global python3 ./tests/inventory/test-lxc-lifecycle-flags.py
 step full global ./tests/inventory/test-nixos-template-pair.sh
 step full global python3 ./tests/inventory/test-qemu-host-identity.py
 step quick global python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix
+step quick global ./tests/inventory/test-certification-fixture-mode.sh
 step full global python3 ./tests/inventory/test-fleet-certification-harness.py
 step host edelweiss ./tests/inventory/test-edelweiss-certification-adapter.sh
 step host verbena ./tests/inventory/test-verbena-certification-adapter.sh
