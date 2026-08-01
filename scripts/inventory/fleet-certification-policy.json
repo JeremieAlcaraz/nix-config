@@ -250,6 +250,21 @@
       "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
       "synthetic_runtime_sha256": "f7cd252a6944db3146301097ef765f0becd7ac4d9554a5e684702bc563f7603b"
     },
+    "gardenia": {
+      "script": "scripts/inventory/certification-adapters/gardenia.sh",
+      "target_node": "daisy",
+      "temporary_object_id": 9126,
+      "temporary_name": "gardenia-cert",
+      "storage": "local-zfs",
+      "os_template": "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst",
+      "disk_gb": 32,
+      "network_policy": "real-join",
+      "production_node": "daisy",
+      "production_ctid": 126,
+      "twenty_image": "docker.io/twentycrm/twenty:v1.18.1@sha256:eecaa506a4158833160f164b89a5c0a1c47dc347e74832339884fe26aeae17dd",
+      "postgres_image": "docker.io/library/postgres:16@sha256:67d92986b34dce02e7a8fc0c3cbed2f905356d74c8e52b96b898e48b18e20018",
+      "redis_image": "docker.io/library/redis:7-alpine@sha256:b1addbe72465a718643cff9e60a58e6df1841e29d6d7d60c9a85d8d72f08d1a7"
+    },
     "freesia": {
       "script": "scripts/inventory/certification-adapters/freesia.sh",
       "target_node": "daisy",

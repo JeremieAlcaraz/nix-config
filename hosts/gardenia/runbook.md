@@ -1,6 +1,6 @@
 # Gardenia reconstruction and resume runbook
 
-Gardenia is Daisy CT126 and owns Twenty CRM. Its desired state is `stopped`; normal checks must not start it or require its Tailscale identity to be online.
+Gardenia is Daisy CT126 and owns Twenty CRM. Its desired state remains `stopped`; normal checks must not start it or require its Tailscale identity to be online. The production guest runs Debian 13, which is therefore the reconstruction template even when the currently observed CT/runtime state is temporarily `running`. Desired and observed lifecycle state must not be conflated, and certification must preserve the observed production state byte-for-byte.
 
 ## Safe validation
 

@@ -28,7 +28,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [foxglove](foxglove/) | proxmox-lxc | retired | none | crocus/109 | debian 13 | — |
 | [freesia](freesia/) | proxmox-lxc | active | production | daisy/125 | debian 13 | dashboard |
 | [fuchsia](fuchsia/) | proxmox-lxc | active | production | crocus/117 | debian 13 | matrix-meta |
-| [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 12 | twenty |
+| [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty |
 | [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway |
 | [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
