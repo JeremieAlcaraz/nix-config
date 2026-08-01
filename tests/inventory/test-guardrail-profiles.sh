@@ -35,6 +35,7 @@ export INVENTORY_SECRET_VALIDATION_MODE=structural
 "$RUNNER" --profile quick --list >"$tmp/quick.out" 2>"$tmp/quick.err"
 "$RUNNER" --profile host --host freesia --list >"$tmp/freesia.out" 2>"$tmp/freesia.err"
 "$RUNNER" --profile host --host fuchsia --list >"$tmp/fuchsia.out" 2>"$tmp/fuchsia.err"
+"$RUNNER" --profile host --host larkspur --list >"$tmp/larkspur.out" 2>"$tmp/larkspur.err"
 "$RUNNER" --profile full --list >"$tmp/full.out" 2>"$tmp/full.err"
 "$RUNNER" --list >"$tmp/legacy.out" 2>"$tmp/legacy.err"
 
@@ -56,11 +57,19 @@ assert_not_contains "$tmp/freesia.out" "dandelion-certification-adapter"
 assert_not_contains "$tmp/freesia.out" "carnation-restore-validator"
 test ! -s "$tmp/freesia.err" || fail "Freesia profile emitted an unexpected warning"
 
-# Fuchsia is a known PENDING inventory row but deliberately has no adapter yet
-# (creating it belongs to #627). Its profile remains selectable and safe: only
-# quick invariants are selected and the missing dedicated fixture is explicit.
-cmp -s "$tmp/quick.out" "$tmp/fuchsia.out" || fail "Fuchsia without an adapter must select exactly the quick invariants"
-assert_contains "$tmp/fuchsia.err" "no dedicated offline validator/adapter exists for fuchsia yet"
+# Fuchsia now has a dedicated adapter/validator pair (#627); its profile must
+# select exactly those two owned steps in addition to the quick invariants.
+assert_contains "$tmp/fuchsia.out" $'host\tfuchsia\tpython3 ./tests/inventory/test-fuchsia-restore-validator.py'
+assert_contains "$tmp/fuchsia.out" $'host\tfuchsia\t./tests/inventory/test-fuchsia-certification-adapter.sh'
+[[ "$(grep -c $'^host\tfuchsia\t' "$tmp/fuchsia.out")" -eq 2 ]] || fail "Fuchsia profile did not select exactly two owned steps"
+test ! -s "$tmp/fuchsia.err" || fail "Fuchsia profile emitted an unexpected warning"
+
+# Larkspur is a known PENDING inventory row but deliberately has no adapter
+# yet (creating it belongs to a future #627 row). Its profile remains
+# selectable and safe: only quick invariants are selected and the missing
+# dedicated fixture is explicit.
+cmp -s "$tmp/quick.out" "$tmp/larkspur.out" || fail "Larkspur without an adapter must select exactly the quick invariants"
+assert_contains "$tmp/larkspur.err" "no dedicated offline validator/adapter exists for larkspur yet"
 
 # Unknown/malformed hosts and invalid argument combinations fail before any
 # test executes or is listed.

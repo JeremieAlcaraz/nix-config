@@ -229,6 +229,21 @@
       "cliproxyapi_url": "https://github.com/router-for-me/CLIProxyAPI/releases/download/v7.1.19/CLIProxyAPI_7.1.19_linux_amd64.tar.gz",
       "cliproxyapi_sha256": "5f31fd131f582322013965348392799c3aa25947e8d8eea602df1643b29150a6"
     },
+    "fuchsia": {
+      "script": "scripts/inventory/certification-adapters/fuchsia.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9117,
+      "temporary_name": "fuchsia-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 117,
+      "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
+      "matrix_source_commit": "3c2b27795f411fe428780c93268ce6eb351df6a5",
+      "setup_runtime_sha256": "022d6cb45f1e6cf77041236b6c5e35aa3853484124e6e7ba86eea45cf0acce64",
+      "synthetic_runtime_sha256": "cfef99353205484551cbe69bb2e719946dc0ae0180868cd191e358bff4483128"
+    },
     "freesia": {
       "script": "scripts/inventory/certification-adapters/freesia.sh",
       "target_node": "daisy",

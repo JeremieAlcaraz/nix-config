@@ -237,6 +237,8 @@ step host dandelion ./tests/inventory/test-dandelion-restore-validator.sh
 step host dandelion ./tests/inventory/test-dandelion-certification-adapter.sh
 step host freesia python3 ./tests/inventory/test-freesia-restore-validator.py
 step host freesia ./tests/inventory/test-freesia-certification-adapter.sh
+step host fuchsia python3 ./tests/inventory/test-fuchsia-restore-validator.py
+step host fuchsia ./tests/inventory/test-fuchsia-certification-adapter.sh
 step full global ./tests/inventory/test-remaining-fleet-normalization.sh
 step quick global python3 ./scripts/inventory/check-obsolete-paths.py
 step quick global ./tests/inventory/test-inventory-guardrails.sh
