@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/tests/inventory/lib/certification-fixture-mode.sh"
+certification_fixture_mode_enable
 APPLY="$ROOT/hosts/camellia/scripts/apply.sh"
 SERVICE="$ROOT/hosts/camellia/services/j12z-admin"
 ADAPTER="$ROOT/scripts/inventory/certification-adapters/camellia.sh"

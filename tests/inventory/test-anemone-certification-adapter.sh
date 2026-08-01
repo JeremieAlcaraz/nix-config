@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/tests/inventory/lib/certification-fixture-mode.sh"
+certification_fixture_mode_enable
 RUNNER="$ROOT/scripts/inventory/run-host-certification.sh"
 PLANNER="$ROOT/scripts/inventory/plan-fleet-certification.py"
 TMP="$(mktemp -d)"
