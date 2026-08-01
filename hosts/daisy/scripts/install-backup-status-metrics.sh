@@ -48,5 +48,5 @@ run systemctl systemctl start daisy-backup-status-metrics.service
 if [[ "${MODE}" == "apply" ]]; then
   systemctl status daisy-backup-status-metrics.timer --no-pager
   test -s /var/lib/prometheus/node-exporter/daisy_backup_status.prom
-  grep -E '^(daisy_backup_timer_active|daisy_backup_service_failed|daisy_backup_timer_last_trigger_seconds|daisy_backup_check_success)' /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head -20
+  grep -E '^(daisy_backup_timer_active|daisy_backup_service_failed|daisy_backup_partial_failure|daisy_backup_repository_lock_count|daisy_backup_cache_size_bytes|daisy_backup_check_success)' /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head -30
 fi

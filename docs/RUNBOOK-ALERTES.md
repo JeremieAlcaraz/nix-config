@@ -648,8 +648,8 @@ Investiguer avec les logs et envisager un remplacement.
 |---|---|
 | **Severite** | critical (email + Telegram) |
 | **Hosts couverts par alertes Grafana** | `dandelion` pour les unités historiques ; CT Daisy pour les backups applicatifs |
-| **Backups applicatifs couverts par le rapport hebdo** | CT Daisy : `lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily` |
-| **Mécanisme alertes Grafana** | métriques `node_systemd_*` via Node Exporter |
+| **Backups applicatifs couverts par le rapport hebdo** | Inventaire Daisy dérivé, incluant les 10 workloads au contrat Restic partagé et les implémentations custom/paused sans fausse alerte d'artifact |
+| **Mécanisme alertes Grafana** | métriques `node_systemd_*` et `daisy_backup_*` via Node Exporter |
 | **Mécanisme rapport CT Daisy** | collecteur `daisy-backup-status-metrics.timer` sur `daisy` → Node Exporter textfile → VictoriaMetrics |
 | **Seuil stale** | dernier déclenchement timer > 36h |
 | **Poppy** | hôte retiré ; aucun PBS de remplacement n'est attendu et aucune métrique ne doit être scrapée |
@@ -668,6 +668,13 @@ quand le host expose encore ses métriques.
 - Alerte : "Restic snapshots count too high"
 - Alerte : "Restic snapshots scrape failed"
 - Alerte : "Restic snapshots collector stale"
+- Alerte : "Daisy workload backup noncompliant"
+- Alerte : "Daisy backup collector stale"
+- Alerte : "Daisy backup snapshot failed"
+- Alerte : "Daisy snapshot succeeded but prune failed"
+- Alerte : "Daisy Restic repository lock stale"
+- Alerte : "Daisy Restic cache noncompliant"
+- Alerte : "Daisy backup status artifact stale"
 - Un backup quotidien ou un prune Restic n'est plus exécuté correctement.
 - Si l'alerte se résout avec une alerte `Host unreachable`, suspecter un trou de scrape plutôt qu'un défaut backup.
 
@@ -703,11 +710,33 @@ ssh root@gardenia 'systemctl status twenty-restic-backup.timer twenty-restic-bac
 ssh root@cosmos 'systemctl status oss-restic-backup.timer oss-restic-backup.service --no-pager'
 ssh root@azalea 'systemctl status content-restic-backup.timer content-restic-backup.service --no-pager'
 ssh root@lily 'systemctl status documents-restic-backup.timer documents-restic-backup.service --no-pager'
+ssh root@primrose 'systemctl status cal-worker-restic-backup.timer cal-worker-restic-backup.service --no-pager'
 ```
+
+### Résultats, locks et cache Daisy
+
+Le collecteur distingue désormais :
+
+- `daisy_backup_outcome{outcome="failed"}` : aucun snapshot valide ;
+- `daisy_backup_partial_failure=1` : snapshot réussi mais prune échoué ;
+- `daisy_backup_repository_lock_count` et `daisy_backup_oldest_lock_age_seconds` : diagnostic retenu, sans interroger Drive toutes les cinq minutes ;
+- conformité et taille de `/root/.cache/restic` ;
+- présence et ancienneté des artifacts mode `0600`.
+
+Le seuil d'investigation du cache est **1 GiB**. Ce seuil déclenche une alerte warning mais aucun nettoyage automatique. Diagnostiquer d'abord avec `du`, `restic cache` et le runbook du workload.
+
+Pour un échec de prune ou un lock ancien :
+
+```bash
+just daisy-app-restic-status <app> <ct-host>
+just daisy-app-restic-locks <app> <ct-host>
+```
+
+Ne jamais exécuter automatiquement `restic unlock`. Utiliser uniquement le workflow gardé avec l'ensemble exact des IDs et le token émis par le diagnostic.
 
 ### Retries automatiques Daisy
 
-Les services `*-restic-backup.service` des CT Daisy actifs réessaient automatiquement trois fois après l'échec initial, avec un délai de 15 minutes. La limite est de quatre démarrages sur deux heures. Pendant l'attente systemd `auto-restart`, le collecteur garde `daisy_backup_service_failed=1` afin que le rapport ne repasse pas prématurément au vert.
+Les services `*-restic-backup.service` des CT Daisy actifs réessaient automatiquement trois fois après un échec de snapshot, avec un délai de 15 minutes. Le code `4` (`snapshot_succeeded_prune_failed`) est explicitement exclu des retries afin de ne pas créer un snapshot dupliqué. Pendant l'attente systemd `auto-restart`, le collecteur garde `daisy_backup_service_failed=1` afin que le rapport ne repasse pas prématurément au vert.
 
 Contrôler l'état et le compteur avec :
 
@@ -716,13 +745,13 @@ just daisy-app-restic-status <app> <ct-host>
 ssh root@<ct-host> 'systemctl show <app>-restic-backup.service -p ActiveState -p SubState -p Result -p NRestarts'
 ```
 
-Après épuisement des retries, corriger la cause puis réinitialiser explicitement la limite avant une relance immédiate :
+Après épuisement des retries, corriger la cause puis utiliser le déclencheur borné, qui réinitialise la limite uniquement avant une nouvelle invocation et suit un job déjà actif :
 
 ```bash
-ssh root@<ct-host> 'systemctl reset-failed <app>-restic-backup.service && systemctl start <app>-restic-backup.service'
+./hosts/daisy/scripts/app-restic-run.sh <app> <ct-host> 1800
 ```
 
-Sans intervention, le timer quotidien suivant pourra de nouveau lancer le service une fois la fenêtre de deux heures expirée.
+Un timeout laisse le backup continuer dans systemd. Sans intervention, le timer quotidien suivant pourra de nouveau lancer le service une fois la fenêtre de deux heures expirée.
 
 ### Causes frequentes
 
@@ -737,14 +766,11 @@ Sans intervention, le timer quotidien suivant pourra de nouveau lancer le servic
 
 1. Lire les logs de l'unité en alerte.
 2. Corriger la cause racine.
-3. Relancer uniquement le service nécessaire si c'est sûr. Pour un service Daisy ayant épuisé ses retries, utiliser d'abord `reset-failed` :
-   ```bash
-   ssh <host> 'sudo systemctl reset-failed <unit>.service && sudo systemctl start <unit>.service'
-   ```
+3. Relancer uniquement le service nécessaire si c'est sûr. Pour un service Daisy, utiliser `app-restic-run.sh` afin d'éviter un blocage ou un doublon.
 4. Si l'alerte concerne `restic_snapshots_count`, vérifier le prune central puis le nombre de snapshots par repo.
 5. Si l'alerte concerne `restic_snapshots_scrape_success` ou `restic_snapshots_metrics_last_run_seconds`, vérifier `restic-snapshots-metrics.service` et les erreurs rclone/restic dans `/var/log/restic-snapshots-metrics.log`.
-6. Pour Poppy, garder le flux déclaré : modifier ce repo puis utiliser `just poppy-dry-run` / `just poppy-apply` si un fichier systemd/script doit changer.
-7. Vérifier que le timer redevient actif, que `restic_snapshots_count` est revenu sous le seuil, que `restic_snapshots_scrape_success` vaut `1`, que `restic_snapshots_metrics_last_run_seconds` est récent, et que l'alerte se résout.
+6. Poppy est hors du runtime backup actif ; ne pas réintroduire ses anciens chemins.
+7. Vérifier que le timer redevient actif, que l'artifact final est récent, que snapshot/prune sont conformes, que les locks sont à zéro et que l'alerte se résout.
 
 ---
 

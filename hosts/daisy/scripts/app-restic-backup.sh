@@ -47,6 +47,14 @@ atomic_status() {
   mv -f "${PROGRESS_FILE}.tmp.$$" "$PROGRESS_FILE"
 }
 
+atomic_lock_status() {
+  local payload="$1"
+  local temporary="${LOCK_STATUS_FILE}.tmp.$$"
+  printf '%s\n' "$payload" >"$temporary"
+  chmod 0600 "$temporary"
+  mv -f "$temporary" "$LOCK_STATUS_FILE"
+}
+
 install -d -o root -g root -m 0700 "$RESTIC_CACHE_DIR" "$STATE_DIR"
 
 if [[ ! -f "$RESTIC_PASSWORD_FILE" ]]; then
@@ -117,6 +125,8 @@ if [[ "${RESTIC_FORGET:-1}" == 1 ]]; then
     --prune \
     >"$prune_output" 2>&1; then
     prune_state=completed
+    lock_status="$(jq -nc --arg app "$APP_NAME" --arg generated_at "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" '{app:$app,generated_at:$generated_at,source:"successful_prune",any_backup_process_running:false,lock_count:0,locks:[]}')"
+    atomic_lock_status "$lock_status"
     log "[OK] Prune complete"
   else
     prune_state=failed

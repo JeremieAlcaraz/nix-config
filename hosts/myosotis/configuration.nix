@@ -833,6 +833,321 @@ in
               description = "Le timer attendu {{ $labels.name }} n'est plus exposé par Node Exporter alors que le host est joignable.";
             };
           }
+          # 9a.0a. Workload backup Daisy non conforme (critical → email + telegram)
+          {
+            uid = "daisy-backup-noncompliant";
+            title = "Daisy workload backup noncompliant";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    daisy_backup_service_failed{host="daisy"} == 1
+                    or (daisy_backup_timer_active{host="daisy"} == 0 and daisy_backup_expected_active{host="daisy"} == 1)
+                    or (daisy_backup_check_success{host="daisy"} == 0 and daisy_backup_paused{host="daisy"} == 0)
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "threshold"; expression = "B"; conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }]; refId = "C"; };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Backup Daisy non conforme : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le timer/service est en échec, inactif ou invisible pour le collecteur Daisy.";
+            };
+          }
+          # 9a.0b. Collecteur backup Daisy muet (critical → email + telegram)
+          {
+            uid = "daisy-backup-collector-stale";
+            title = "Daisy backup collector stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(time() - daisy_backup_status_collector_last_run_seconds{host="daisy"}) or ((up{job="node",host="daisy"} == 1) * 999999 unless on(host) daisy_backup_status_collector_last_run_seconds{host="daisy"})'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "threshold"; expression = "B"; conditions = [{ evaluator = { type = "gt"; params = [ 3600 ]; }; }]; refId = "C"; };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "15m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Collecteur backup Daisy trop ancien";
+              description = "Le collecteur n'a pas produit de métriques depuis plus d'une heure alors que Daisy est joignable.";
+            };
+          }
+          # 9a.1. Snapshot Daisy totalement échoué (critical → email + telegram)
+          {
+            uid = "daisy-backup-snapshot-failed";
+            title = "Daisy backup snapshot failed";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''daisy_backup_outcome{host="daisy",outcome="failed",expected_state="active"} == 1'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "5m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Snapshot Daisy échoué : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le backup n'a pas produit de snapshot valide. Vérifier le service {{ $labels.service }} et l'artifact status.json.";
+            };
+          }
+          # 9a.2. Snapshot réussi mais prune échoué (critical → email + telegram)
+          {
+            uid = "daisy-backup-prune-partial-failure";
+            title = "Daisy snapshot succeeded but prune failed";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''daisy_backup_partial_failure{host="daisy",expected_state="active"} == 1'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "5m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Snapshot Daisy réussi, prune échoué : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Les données sont protégées mais la rétention a échoué. Diagnostiquer les locks sans lancer d'unlock automatique.";
+            };
+          }
+          # 9a.3. Verrou Restic Daisy ancien (critical → email + telegram)
+          {
+            uid = "daisy-restic-lock-stale";
+            title = "Daisy Restic repository lock stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(daisy_backup_repository_lock_count{host="daisy",expected_state="active"} > 0) and on(app,ct_host) (daisy_backup_oldest_lock_age_seconds{host="daisy",expected_state="active"} > 3600)'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 7200; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Lock Restic ancien : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le diagnostic retient {{ $values.B }} lock(s) dont un âgé de plus d'une heure. Vérifier les processus avant toute remédiation gardée.";
+            };
+          }
+          # 9a.4. Cache Restic Daisy non conforme ou excessif (warning → Slack)
+          {
+            uid = "daisy-restic-cache-noncompliant";
+            title = "Daisy Restic cache noncompliant";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    daisy_backup_shared_contract{host="daisy",expected_state="active"} == 1
+                    and on(app,ct_host) (
+                      daisy_backup_cache_present{host="daisy",expected_state="active"} == 0
+                      or daisy_backup_cache_mode_compliant{host="daisy",expected_state="active"} == 0
+                      or daisy_backup_cache_owner_compliant{host="daisy",expected_state="active"} == 0
+                      or daisy_backup_cache_size_bytes{host="daisy",expected_state="active"} > 1073741824
+                    )
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 3600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "30m";
+            labels = { severity = "warning"; area = "backup"; };
+            annotations = {
+              summary = "Cache Restic à vérifier : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le cache est absent, mal permissionné ou dépasse 1 GiB. Inspecter avant tout nettoyage explicite; ne jamais supprimer automatiquement.";
+            };
+          }
+          # 9a.5. Artifact backup Daisy absent ou trop ancien (critical → email + telegram)
+          {
+            uid = "daisy-backup-status-stale";
+            title = "Daisy backup status artifact stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    daisy_backup_status_artifact_present{host="daisy",expected_state="active"} == 0
+                    or (time() - daisy_backup_status_artifact_mtime_seconds{host="daisy",expected_state="active"} > 129600)
+                  )
+                  and on(app,ct_host) (daisy_backup_shared_contract{host="daisy",expected_state="active"} == 1)
+                  and on(app,ct_host) (daisy_backup_check_success{host="daisy",expected_state="active"} == 1)'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "15m";
+            labels = { severity = "critical"; area = "backup"; };
+            annotations = {
+              summary = "Artifact backup absent ou ancien : {{ $labels.app }} ({{ $labels.ct_host }})";
+              description = "Le CT est observable mais son status.json est absent ou âgé de plus de 36 heures.";
+            };
+          }
           # 9b. Backup workload Crocus non conforme (critical → email + telegram)
           {
             uid = "crocus-backup-noncompliant";

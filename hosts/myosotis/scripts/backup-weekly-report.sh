@@ -57,6 +57,16 @@ human_age() {
   fi
 }
 
+human_bytes() {
+  local bytes="${1%.*}"
+  if [[ -z "$bytes" || ! "$bytes" =~ ^[0-9]+$ ]]; then echo 'n/a'; return; fi
+  awk -v bytes="$bytes" 'BEGIN {
+    split("B KiB MiB GiB TiB", units, " "); value=bytes+0; unit=1;
+    while (value >= 1024 && unit < 5) { value /= 1024; unit++ }
+    if (unit == 1) printf "%d %s", value, units[unit]; else printf "%.1f %s", value, units[unit]
+  }'
+}
+
 native_age_label() {
   local age="${1%.*}"
   # A newly installed systemd timer reports last_trigger=0 until its first
@@ -201,6 +211,17 @@ daisy_failed_json="$(query_vm 'daisy_backup_service_failed{host="daisy"}')"
 daisy_check_json="$(query_vm 'daisy_backup_check_success{host="daisy"}')"
 daisy_paused_json="$(query_vm 'daisy_backup_paused{host="daisy"}')"
 daisy_age_json="$(query_vm 'time() - daisy_backup_timer_last_trigger_seconds{host="daisy"}')"
+daisy_shared_json="$(query_vm 'daisy_backup_shared_contract{host="daisy"}')"
+daisy_partial_json="$(query_vm 'daisy_backup_partial_failure{host="daisy"}')"
+daisy_snapshot_json="$(query_vm 'daisy_backup_snapshot_success{host="daisy"}')"
+daisy_prune_json="$(query_vm 'daisy_backup_prune_success{host="daisy"}')"
+daisy_duration_json="$(query_vm 'daisy_backup_last_duration_seconds{host="daisy"}')"
+daisy_bytes_json="$(query_vm 'daisy_backup_last_processed_bytes{host="daisy"}')"
+daisy_locks_json="$(query_vm 'daisy_backup_repository_lock_count{host="daisy"}')"
+daisy_cache_present_json="$(query_vm 'daisy_backup_cache_present{host="daisy"}')"
+daisy_cache_mode_json="$(query_vm 'daisy_backup_cache_mode_compliant{host="daisy"}')"
+daisy_cache_owner_json="$(query_vm 'daisy_backup_cache_owner_compliant{host="daisy"}')"
+daisy_cache_size_json="$(query_vm 'daisy_backup_cache_size_bytes{host="daisy"}')"
 
 daisy_metric_count="$(jq '.data.result | length' <<<"${daisy_active_json}")"
 if (( daisy_metric_count > 0 )); then
@@ -209,35 +230,48 @@ if (( daisy_metric_count > 0 )); then
     --argjson failed "$(jq '.data.result' <<<"${daisy_failed_json}")" \
     --argjson check "$(jq '.data.result' <<<"${daisy_check_json}")" \
     --argjson paused "$(jq '.data.result' <<<"${daisy_paused_json}")" \
-    --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" '
+    --argjson age "$(jq '.data.result' <<<"${daisy_age_json}")" \
+    --argjson shared "$(jq '.data.result' <<<"${daisy_shared_json}")" \
+    --argjson partial "$(jq '.data.result' <<<"${daisy_partial_json}")" \
+    --argjson snapshot "$(jq '.data.result' <<<"${daisy_snapshot_json}")" \
+    --argjson prune "$(jq '.data.result' <<<"${daisy_prune_json}")" \
+    --argjson duration "$(jq '.data.result' <<<"${daisy_duration_json}")" \
+    --argjson bytes "$(jq '.data.result' <<<"${daisy_bytes_json}")" \
+    --argjson locks "$(jq '.data.result' <<<"${daisy_locks_json}")" \
+    --argjson cache_present "$(jq '.data.result' <<<"${daisy_cache_present_json}")" \
+    --argjson cache_mode "$(jq '.data.result' <<<"${daisy_cache_mode_json}")" \
+    --argjson cache_owner "$(jq '.data.result' <<<"${daisy_cache_owner_json}")" \
+    --argjson cache_size "$(jq '.data.result' <<<"${daisy_cache_size_json}")" '
       def key: .metric.app + "|" + .metric.ct_host;
       def map_values($rows): reduce $rows[] as $r ({}; .[$r | key] = ($r.value[1]));
-      (map_values($failed)) as $failed_map |
-      (map_values($check)) as $check_map |
-      (map_values($paused)) as $paused_map |
-      (map_values($age)) as $age_map |
-      $active[]? |
-      (key) as $k |
+      (map_values($failed)) as $failed_map | (map_values($check)) as $check_map |
+      (map_values($paused)) as $paused_map | (map_values($age)) as $age_map |
+      (map_values($shared)) as $shared_map | (map_values($partial)) as $partial_map |
+      (map_values($snapshot)) as $snapshot_map | (map_values($prune)) as $prune_map |
+      (map_values($duration)) as $duration_map | (map_values($bytes)) as $bytes_map |
+      (map_values($locks)) as $locks_map | (map_values($cache_present)) as $cache_present_map |
+      (map_values($cache_mode)) as $cache_mode_map | (map_values($cache_owner)) as $cache_owner_map |
+      (map_values($cache_size)) as $cache_size_map |
+      $active[]? | (key) as $k |
       [
-        .metric.app,
-        .metric.ct_host,
-        .metric.timer,
-        .metric.service,
-        .metric.repo,
-        .value[1],
-        ($failed_map[$k] // "n/a"),
-        ($check_map[$k] // "n/a"),
-        ($paused_map[$k] // "0"),
-        ($age_map[$k] // "n/a")
+        .metric.app, .metric.ct_host, .metric.timer, .metric.service,
+        .value[1], ($failed_map[$k] // "n/a"), ($check_map[$k] // "n/a"),
+        ($paused_map[$k] // "0"), ($age_map[$k] // "n/a"),
+        ($shared_map[$k] // "0"), ($partial_map[$k] // "0"),
+        ($snapshot_map[$k] // "0"), ($prune_map[$k] // "0"),
+        ($duration_map[$k] // "0"), ($bytes_map[$k] // "0"),
+        ($locks_map[$k] // "0"),
+        (if (($cache_present_map[$k] // "0") == "1" and ($cache_mode_map[$k] // "0") == "1" and ($cache_owner_map[$k] // "0") == "1") then "1" else "0" end),
+        ($cache_size_map[$k] // "0")
       ] | @tsv
     ' | sort >"${DAISY_ROWS}"
 else
   : >"${DAISY_ROWS}"
 fi
 
-awk -F '\t' '($9 != "1" && $9 != "1.0") && (($6 != "1" && $6 != "1.0") || ($7 == "1" || $7 == "1.0") || ($8 != "1" && $8 != "1.0")) {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
+awk -F '\t' '($8 != "1" && $8 != "1.0") && (($5 != "1" && $5 != "1.0") || ($6 == "1" || $6 == "1.0") || ($7 != "1" && $7 != "1.0") || (($10 == "1" || $10 == "1.0") && (($11 == "1" || $11 == "1.0") || ($12 != "1" && $12 != "1.0") || ($13 != "1" && $13 != "1.0") || ($16+0 > 0) || ($17 != "1" && $17 != "1.0")))) {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
 daisy_total="$(wc -l <"${DAISY_ROWS}" | tr -d ' ')"
-daisy_ok="$(awk -F '\t' '(($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0")) || ($9 == "1" || $9 == "1.0") {n++} END {print n+0}' "${DAISY_ROWS}")"
+daisy_ok="$(awk -F '\t' '(($8 == "1" || $8 == "1.0") || (($5 == "1" || $5 == "1.0") && ($6 != "1" && $6 != "1.0") && ($7 == "1" || $7 == "1.0") && (($10 != "1" && $10 != "1.0") || (($11 != "1" && $11 != "1.0") && ($12 == "1" || $12 == "1.0") && ($13 == "1" || $13 == "1.0") && ($16+0 == 0) && ($17 == "1" || $17 == "1.0"))))) {n++} END {print n+0}' "${DAISY_ROWS}")"
 daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 
 # Crocus workload metrics.
@@ -284,10 +318,6 @@ awk -F '\t' '($9 != "1" && $9 != "1.0") && (($6 != "1" && $6 != "1.0") || ($7 ==
 crocus_total="$(wc -l <"${CROCUS_ROWS}" | tr -d ' ')"
 crocus_ok="$(awk -F '\t' '(($6 == "1" || $6 == "1.0") && ($7 != "1" && $7 != "1.0") && ($8 == "1" || $8 == "1.0")) || ($9 == "1" || $9 == "1.0") {n++} END {print n+0}' "${CROCUS_ROWS}")"
 crocus_problem_count="$(wc -l <"${CROCUS_PROBLEM_ROWS}" | tr -d ' ')"
-
-# Poppy is intentionally scoped out while not monitored.
-poppy_up_json="$(query_vm 'up{job="node",host="poppy"}')"
-poppy_up_count="$(jq '.data.result | length' <<<"${poppy_up_json}")"
 
 # Monitoring availability and disk usage for Node Exporter hosts.
 up_json="$(query_vm "up{job=\"node\",host=~\"${NODE_BACKUP_HOSTS_REGEX}\"}")"
@@ -370,8 +400,9 @@ esac
     if (( daisy_metric_count == 0 )); then
       echo '- ⚠️ Métriques Daisy indisponibles : vérifier daisy-backup-status-metrics.timer sur daisy'
     elif (( daisy_problem_count > 0 )); then
-      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
-        printf -- '- ❌ Daisy %s / %s : active=%s failed=%s check=%s dernier=%s\n' "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "$(daisy_age_label "${check}" "${age}")"
+      while IFS=$'\t' read -r app ct_host _timer _service active failed check _paused age shared partial snapshot prune duration bytes locks cache_ok cache_size; do
+        printf -- '- ❌ Daisy %s / %s : active=%s failed=%s check=%s snapshot=%s prune=%s partial=%s locks=%s cache=%s dernier=%s\n' \
+          "$(friendly_app "${app}")" "${ct_host}" "${active}" "${failed}" "${check}" "${snapshot}" "${prune}" "${partial}" "${locks}" "${cache_ok}" "$(daisy_age_label "${check}" "${age}")"
       done <"${DAISY_PROBLEM_ROWS}"
     fi
     if (( crocus_metric_count == 0 )); then
@@ -393,18 +424,20 @@ esac
   if (( daisy_metric_count == 0 )); then
     echo '- ⚠️ métriques Daisy indisponibles'
   else
-    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
+    while IFS=$'\t' read -r app ct_host _timer _service active failed check paused age shared partial snapshot prune duration bytes locks cache_ok cache_size; do
       row_status="ok"
       age_label="$(daisy_age_label "${check}" "${age}")"
+      detail="snapshot=${snapshot} prune=${prune} durée=${duration%.*}s données=$(human_bytes "${bytes}") locks=${locks} cache=$(human_bytes "${cache_size}")"
       if is_one "${paused}"; then
         row_status="info"
         age_label="en pause"
+        detail="contrat custom/paused"
       elif ! is_one "${check}"; then
         row_status="warning"
-      elif ! is_one "${active}" || is_one "${failed}"; then
+      elif ! is_one "${active}" || is_one "${failed}" || is_one "${partial}" || { is_one "${shared}" && { ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); }; }; then
         row_status="critical"
       fi
-      printf -- '- %s %-16s %-9s dernier run: %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}"
+      printf -- '- %s %-16s %-9s dernier run: %s — %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}" "${detail}"
     done <"${DAISY_ROWS}"
   fi
   printf '\n'
@@ -447,11 +480,7 @@ esac
   printf '\n'
 
   echo 'Notes'
-  if (( poppy_up_count > 0 )); then
-    echo '- Poppy expose de nouveau Node Exporter : réévaluer les checks Restic Poppy (#486).'
-  else
-    echo '- Poppy Restic est volontairement suspendu tant que Poppy est hors monitoring (#486).'
-  fi
+  echo '- Poppy est hors du runtime backup actif ; les métriques de référence sont Daisy, Crocus, Dandelion et Mimosa.'
   echo "- Runbook : docs/RUNBOOK-ALERTES.md"
   echo "- Grafana : ${GRAFANA_PUBLIC_URL}"
 } >"${TEXT_REPORT_FILE}"
@@ -537,9 +566,9 @@ EOF
     if (( daisy_metric_count == 0 )); then
       echo '        <li>⚠️ Métriques Daisy indisponibles : vérifier <code>daisy-backup-status-metrics.timer</code>.</li>'
     elif (( daisy_problem_count > 0 )); then
-      while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check _paused age; do
-        printf '        <li>❌ Daisy <strong>%s</strong> / %s : active=%s failed=%s check=%s dernier=%s</li>\n' \
-          "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${check}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
+      while IFS=$'\t' read -r app ct_host _timer _service active failed check _paused age shared partial snapshot prune duration bytes locks cache_ok cache_size; do
+        printf '        <li>❌ Daisy <strong>%s</strong> / %s : active=%s failed=%s snapshot=%s prune=%s partial=%s locks=%s cache=%s dernier=%s</li>\n' \
+          "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${active}")" "$(html_escape "${failed}")" "$(html_escape "${snapshot}")" "$(html_escape "${prune}")" "$(html_escape "${partial}")" "$(html_escape "${locks}")" "$(html_escape "${cache_ok}")" "$(html_escape "$(daisy_age_label "${check}" "${age}")")"
       done <"${DAISY_PROBLEM_ROWS}"
     fi
     if (( crocus_metric_count == 0 )); then
@@ -562,21 +591,23 @@ EOF
   cat <<'EOF'
       <h2>Backups récents — Daisy</h2>
       <table>
-        <thead><tr><th>Statut</th><th>Application</th><th>CT</th><th>Dernier run</th></tr></thead>
+        <thead><tr><th>Statut</th><th>Application</th><th>CT</th><th>Dernier run</th><th>Snapshot / prune</th><th>Données / cache</th></tr></thead>
         <tbody>
 EOF
   if (( daisy_metric_count == 0 )); then
-    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="3">Métriques Daisy indisponibles</td></tr>'
+    echo '          <tr><td><span class="pill warning">⚠️</span></td><td colspan="5">Métriques Daisy indisponibles</td></tr>'
   else
-    while IFS=$'\t' read -r app ct_host _timer _service _repo active failed check paused age; do
+    while IFS=$'\t' read -r app ct_host _timer _service active failed check paused age shared partial snapshot prune duration bytes locks cache_ok cache_size; do
       row_status="ok"
       row_label="OK"
       age_label="$(daisy_age_label "${check}" "${age}")"
-      if is_one "${paused}"; then row_status="info"; row_label="Pause"; age_label="volontairement en pause"; fi
+      outcome_label="snapshot=${snapshot}, prune=${prune}, locks=${locks}"
+      size_label="$(human_bytes "${bytes}") / cache $(human_bytes "${cache_size}")"
+      if is_one "${paused}"; then row_status="info"; row_label="Pause"; age_label="volontairement en pause"; outcome_label="custom/paused"; size_label="n/a"; fi
       if ! is_one "${check}" && ! is_one "${paused}"; then row_status="warning"; row_label="Check KO"; fi
-      if ! is_one "${active}" && ! is_one "${paused}" || is_one "${failed}"; then row_status="critical"; row_label="Action"; fi
-      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
-        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")"
+      if { ! is_one "${active}" && ! is_one "${paused}"; } || is_one "${failed}" || is_one "${partial}" || { is_one "${shared}" && { ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); }; }; then row_status="critical"; row_label="Action"; fi
+      printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
+        "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")" "$(html_escape "${outcome_label}")" "$(html_escape "${size_label}")"
     done <"${DAISY_ROWS}"
   fi
 
@@ -637,7 +668,7 @@ EOF
 
       <h2>Notes</h2>
       <div class="note">
-        <p>$(if (( poppy_up_count > 0 )); then html_escape "Poppy expose de nouveau Node Exporter : réévaluer les checks Restic Poppy (#486)."; else html_escape "Poppy Restic est volontairement suspendu tant que Poppy est hors monitoring (#486)."; fi)</p>
+        <p>$(html_escape "Poppy est hors du runtime backup actif ; les métriques de référence sont Daisy, Crocus, Dandelion et Mimosa.")</p>
         <p>Runbook : <code>docs/RUNBOOK-ALERTES.md</code><br>Grafana : <a href="$(html_escape "${GRAFANA_PUBLIC_URL}")">$(html_escape "${GRAFANA_PUBLIC_URL}")</a></p>
       </div>
     </div>

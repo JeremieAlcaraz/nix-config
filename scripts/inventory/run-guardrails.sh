@@ -169,6 +169,8 @@ step host anemone ./tests/inventory/test-anemone-promotion.sh
 step full global ./tests/inventory/test-daisy-guest-index.sh
 step full global ./tests/backups/test-daisy-restic-progress.sh
 step full global ./tests/backups/test-daisy-restic-fleet-rollout.sh
+step full global ./tests/backups/test-daisy-backup-status-metrics.sh
+step full global ./tests/backups/test-daisy-backup-alerting.sh
 step full global ./tests/inventory/test-daisy-simple-host-promotion.sh
 step full global ./tests/inventory/test-daisy-stateful-host-promotion.sh
 step full global ./tests/inventory/test-lxc-host-reconstruction.sh

@@ -532,13 +532,19 @@ Pour Documents, un backup vide est cohérent tant qu'aucun artefact n'existe. V�
 
 Le statut de ces timers est exposé à Myosotis par le collecteur `daisy-backup-status-metrics.timer` installé sur l'hôte `daisy`. Son inventaire `/etc/daisy/backup-inventory.tsv` est installé depuis l'artefact généré `hosts/daisy/generated/backup-inventory.tsv`, dérivé des inventaires first-class et de leurs `backup/config.yaml`; aucune table CT/app n'est maintenue dans le collecteur. Il interroge les CTs localement avec `lxc-attach`, écrit `/var/lib/prometheus/node-exporter/daisy_backup_status.prom`, puis VictoriaMetrics scrape ces métriques via Node Exporter.
 
+Pour les workloads au contrat partagé, le collecteur lit uniquement les artifacts CT-locaux : résultat snapshot/prune, durée, octets traités, phase courante, diagnostic de locks et conformité/taille du cache. Il ne contacte jamais les repositories Drive pendant sa boucle de cinq minutes et n'exporte plus leur URL comme label. Les implémentations custom restent visibles via timer/service mais sont exclues des alertes d'artifacts partagés.
+
+Le cache déclenche une investigation à partir de 1 GiB. Aucun cache n'est supprimé automatiquement : inspecter d'abord sa taille et l'identité du repository, puis appliquer explicitement la procédure Restic adaptée.
+
 Chaque service Restic actif effectue au maximum trois retries après l'essai initial, espacés de 15 minutes. La limite systemd autorise quatre démarrages sur une fenêtre de deux heures : après quatre échecs, le service reste en échec jusqu'au prochain timer quotidien ou à une intervention explicite. Le collecteur conserve `daisy_backup_service_failed=1` pendant l'état `auto-restart`, jusqu'à la réussite d'un retry.
 
 `Twenty` / `gardenia` est volontairement en pause : CT arrêté à la demande de l'utilisateur, `expected_state="paused"` dans le collecteur. Ne pas redémarrer CT 126 sans demande explicite.
 
-Vérifier le collecteur :
+Déployer puis vérifier le collecteur :
 
 ```bash
+just daisy-backup-metrics-deploy dry-run
+just daisy-backup-metrics-deploy apply daisy
 ssh root@daisy 'systemctl status daisy-backup-status-metrics.timer daisy-backup-status-metrics.service --no-pager'
 ssh root@daisy 'grep -E "^daisy_backup_" /var/lib/prometheus/node-exporter/daisy_backup_status.prom | head -30'
 ssh myosotis 'curl -fsS -G http://127.0.0.1:8428/api/v1/query --data-urlencode "query=daisy_backup_timer_active{host=\"daisy\"}" | jq .data.result'

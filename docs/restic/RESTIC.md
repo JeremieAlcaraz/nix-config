@@ -28,9 +28,25 @@ Le déclencheur utilise `systemctl start --no-block`. Si le service est déjà a
 
 États de sortie : `completed`, `snapshot_succeeded_prune_failed`, `failed` et `timed_out_but_running`. La progression est envoyée sur stderr et le résultat JSON final sur stdout.
 
+### Taille et nettoyage du cache
+
+Le monitoring signale un cache partagé supérieur à **1 GiB** comme seuil d'investigation, sans suppression automatique. Inspecter d'abord :
+
+```bash
+ssh root@<host> 'du -sh /root/.cache/restic && RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic cache --repo rclone:gdrive_capsule:<app>'
+```
+
+Après avoir vérifié qu'aucun backup Restic/rclone n'est actif et que les entrées proposées sont d'anciens caches de repositories, le nettoyage explicite supporté est :
+
+```bash
+ssh root@<host> 'RESTIC_PASSWORD_FILE=/root/.config/restic/password RESTIC_CACHE_DIR=/root/.cache/restic restic cache --cleanup --max-age 30 --repo rclone:gdrive_capsule:<app>'
+```
+
+Ne jamais remplacer cette commande par un `rm -rf /root/.cache/restic` automatisé.
+
 ### Verrous et échec du prune
 
-Un snapshot réussi suivi d'un échec de `forget --prune` n'est pas une réussite complète : le status final devient `snapshot_succeeded_prune_failed`, le service sort avec le code `4`, et systemd ne relance pas automatiquement tout le backup (`RestartPreventExitStatus=4`).
+Un snapshot réussi suivi d'un échec de `forget --prune` n'est pas une réussite complète : le status final devient `snapshot_succeeded_prune_failed`, le service sort avec le code `4`, et systemd ne relance pas automatiquement tout le backup (`RestartPreventExitStatus=4`). Après un prune réussi, `locks.json` est remplacé atomiquement par un diagnostic mode `0600` avec `lock_count=0`, afin qu'un ancien incident ne reste pas visible comme un lock actif.
 
 Le diagnostic de verrous est en lecture seule par défaut :
 

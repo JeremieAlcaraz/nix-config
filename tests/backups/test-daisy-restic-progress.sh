@@ -84,6 +84,8 @@ PATH="$TMP/bin:$PATH" RESTIC_FIXTURE="$TMP/restic.jsonl" APP_NAME=garage \
   PROGRESS_FILE="$TMP/state/progress.json" STATUS_FILE="$TMP/state/status.json" \
   PROGRESS_PARSER="$PARSER" LOG_FILE="$TMP/backup.log" "$BACKUP"
 jq -e '.state == "completed" and .prune_state == "completed"' "$TMP/state/status.json" >/dev/null
+jq -e '.source == "successful_prune" and .lock_count == 0 and (.locks | length) == 0' "$TMP/state/locks.json" >/dev/null
+[[ "$(mode_of "$TMP/state/locks.json")" == 600 ]]
 [[ "$(mode_of "$TMP/cache")" == 700 ]]
 if grep -q 'credential@example.invalid' "$TMP/backup.log"; then
   echo 'repository value leaked into backup log' >&2

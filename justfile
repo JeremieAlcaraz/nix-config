@@ -297,6 +297,15 @@ daisy-restic-fleet-rollout action='plan' host='' workload='' confirmation='':
 daisy-restic-fleet-rollout-test:
 	./tests/backups/test-daisy-restic-fleet-rollout.sh
 
+daisy-backup-metrics-test:
+	./tests/backups/test-daisy-backup-status-metrics.sh
+
+daisy-backup-alerting-test:
+	./tests/backups/test-daisy-backup-alerting.sh
+
+daisy-backup-metrics-deploy mode='dry-run' confirmation='':
+	./hosts/daisy/scripts/deploy-backup-status-metrics.sh "{{mode}}" "{{confirmation}}"
+
 crocus-backup-metrics-install mode='dry-run':
 	./hosts/crocus/scripts/install-backup-status-metrics.sh {{mode}}
 
