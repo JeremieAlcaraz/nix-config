@@ -668,6 +668,8 @@ quand le host expose encore ses métriques.
 - Alerte : "Restic snapshots count too high"
 - Alerte : "Restic snapshots scrape failed"
 - Alerte : "Restic snapshots collector stale"
+- Alerte P0 immédiate : "P0 Dandelion Gitea backup failed"
+- Alerte P0 de fraîcheur : "P0 Dandelion Gitea backup stale" (> 26 h sans snapshot cohérent)
 - Alerte : "Daisy workload backup noncompliant"
 - Alerte : "Daisy backup collector stale"
 - Alerte : "Daisy backup snapshot failed"

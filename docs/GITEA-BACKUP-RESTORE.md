@@ -18,7 +18,15 @@ Configuration actuelle :
 
 Le script effectue le préflight Drive et ouvre/initialise le repository avant d'arrêter Gitea. Lors du premier run, il précharge les blocs de `/var/lib/gitea` pendant que Gitea reste en ligne, puis crée le snapshot cohérent pendant l'arrêt court. Un trap redémarre Gitea en cas de succès, d'échec ou d'interruption.
 
-Commandes d'exploitation :
+Commande gardée recommandée pour une sauvegarde immédiate depuis le dépôt infra :
+
+```bash
+./hosts/dandelion/scripts/gitea-restic-run-now.sh RUN-GITEA-BACKUP-NOW
+```
+
+Elle refuse un doublon Restic/rclone, attend la fin du service et vérifie qu'un nouveau snapshot cohérent a réellement été créé.
+
+Commandes d'exploitation sur Dandelion :
 
 ```bash
 sudo systemctl start gitea-restic-backup.service

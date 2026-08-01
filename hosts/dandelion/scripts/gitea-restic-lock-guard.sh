@@ -34,7 +34,7 @@ printf 'lock_ids=%s\n' "$(IFS=,; echo "${locks[*]:-none}")"
 
 latest_snapshot() {
   restic snapshots --json --latest 1 --tag gitea-coherent |
-    jq -r 'if length == 0 then "latest_snapshot=none" else "latest_snapshot_time=" + .[0].time + "\nlatest_snapshot_id=" + .[0].short_id end'
+    jq -r 'if length == 0 then "latest_snapshot=none" else max_by(.time) | "latest_snapshot_time=" + .time + "\nlatest_snapshot_id=" + .short_id end'
 }
 latest_snapshot
 

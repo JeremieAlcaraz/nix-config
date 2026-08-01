@@ -121,6 +121,50 @@ EOF
       '';
     };
 
+    systemd.services.gitea-restic-metrics-seed = {
+      description = "Seed local metrics from the latest coherent Gitea Restic snapshot";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "network-online.target" "gitea-restic-rclone-config.service" ];
+      wants = [ "network-online.target" ];
+      requires = [ "gitea-restic-rclone-config.service" ];
+      environment = commonEnvironment;
+      path = with pkgs; [ coreutils jq rclone restic ];
+      serviceConfig = {
+        Type = "oneshot";
+        User = "root";
+        UMask = "0077";
+        TimeoutStartSec = 600;
+      };
+      script = ''
+        set -euo pipefail
+        status_dir=/var/lib/gitea-restic-backup
+        metrics_dir=/var/lib/prometheus-node-exporter-text-files
+        install -d -m 0700 "$status_dir"
+        install -d -m 0755 "$metrics_dir"
+        latest_json="$(restic snapshots --json --latest 1 --tag gitea-coherent)"
+        latest_time="$(jq -r 'max_by(.time).time // empty' <<<"$latest_json")"
+        test -n "$latest_time"
+        latest_epoch="$(date -d "$latest_time" +%s)"
+        printf '%s\n' "$latest_epoch" >"$status_dir/last-success-epoch.tmp"
+        chmod 0600 "$status_dir/last-success-epoch.tmp"
+        mv -f "$status_dir/last-success-epoch.tmp" "$status_dir/last-success-epoch"
+        tmp="$(mktemp "$metrics_dir/gitea_restic_backup.prom.tmp.XXXXXX")"
+        cat >"$tmp" <<EOF
+# HELP gitea_restic_backup_last_run_success Whether the latest Gitea backup invocation completed coherently.
+# TYPE gitea_restic_backup_last_run_success gauge
+gitea_restic_backup_last_run_success 1
+# HELP gitea_restic_backup_last_attempt_timestamp_seconds Unix timestamp when the latest Gitea backup invocation started.
+# TYPE gitea_restic_backup_last_attempt_timestamp_seconds gauge
+gitea_restic_backup_last_attempt_timestamp_seconds $latest_epoch
+# HELP gitea_restic_backup_last_success_timestamp_seconds Unix timestamp of the latest locally confirmed coherent Gitea backup.
+# TYPE gitea_restic_backup_last_success_timestamp_seconds gauge
+gitea_restic_backup_last_success_timestamp_seconds $latest_epoch
+EOF
+        chmod 0644 "$tmp"
+        mv -f "$tmp" "$metrics_dir/gitea_restic_backup.prom"
+      '';
+    };
+
     systemd.services.gitea-restic-backup = {
       description = "Create a coherent PostgreSQL and Gitea Restic snapshot";
       after = [

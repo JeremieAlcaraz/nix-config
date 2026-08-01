@@ -627,6 +627,92 @@ in
               description = "Uptime : {{ $values.B }} secondes";
             };
           }
+          # 5a. Backup Gitea Dandelion échoué (P0 immédiat → email + telegram)
+          {
+            uid = "dandelion-gitea-backup-failed-p0";
+            title = "P0 Dandelion Gitea backup failed";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    node_systemd_unit_state{host="dandelion",name="gitea-restic-backup.service",state="failed"} == 1
+                    or gitea_restic_backup_last_run_success{host="dandelion"} == 0
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "threshold"; expression = "B"; conditions = [{ evaluator = { type = "gt"; params = [ 0.5 ]; }; }]; refId = "C"; };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Alerting";
+            for = "0s";
+            labels = { severity = "critical"; priority = "p0"; area = "backup"; host = "dandelion"; };
+            annotations = {
+              summary = "P0 — la sauvegarde Gitea de Dandelion a échoué";
+              description = "Intervention immédiate requise : vérifier gitea-restic-backup.service et la fraîcheur du dernier snapshot cohérent.";
+            };
+          }
+          # 5b. Dernier snapshot Gitea Dandelion trop ancien ou métrique absente (P0)
+          {
+            uid = "dandelion-gitea-backup-stale-p0";
+            title = "P0 Dandelion Gitea backup stale";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''(
+                    time() - gitea_restic_backup_last_success_timestamp_seconds{host="dandelion"}
+                  ) or (
+                    (up{job="node",host="dandelion"} == 1) * 999999
+                    unless on(host) gitea_restic_backup_last_success_timestamp_seconds{host="dandelion"}
+                  )'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 172800; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "threshold"; expression = "B"; conditions = [{ evaluator = { type = "gt"; params = [ 93600 ]; }; }]; refId = "C"; };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Alerting";
+            for = "5m";
+            labels = { severity = "critical"; priority = "p0"; area = "backup"; host = "dandelion"; };
+            annotations = {
+              summary = "P0 — aucun snapshot Gitea Dandelion récent";
+              description = "Le dernier snapshot cohérent date de plus de 26 heures, ou sa métrique de fraîcheur a disparu alors que Dandelion est joignable.";
+            };
+          }
           # 6. Service backup/prune en failed (critical → email + telegram)
           {
             uid = "backup-service-failed";

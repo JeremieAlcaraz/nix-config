@@ -27,9 +27,13 @@ STAGING_ROOT="${STAGING_ROOT:-/var/backups/gitea-restic}"
 LOCK_FILE="${LOCK_FILE:-/run/lock/gitea-restic-backup.lock}"
 MIN_FREE_KB="${MIN_FREE_KB:-2097152}"
 BACKUP_HOST="${BACKUP_HOST:-$($HOSTNAME_BIN)}"
+STATUS_DIR="${STATUS_DIR:-/var/lib/gitea-restic-backup}"
+METRICS_FILE="${METRICS_FILE:-/var/lib/prometheus-node-exporter-text-files/gitea_restic_backup.prom}"
+LAST_SUCCESS_FILE="$STATUS_DIR/last-success-epoch"
 
 export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG
 
+ATTEMPT_EPOCH="$($DATE_BIN +%s)"
 RUN_ID="$($DATE_BIN -u +%Y%m%dT%H%M%SZ)"
 RUN_DIR="$STAGING_ROOT/current"
 PREFLIGHT_FILE=""
@@ -48,12 +52,43 @@ restart_gitea() {
   fi
 }
 
+write_metrics() {
+  local rc="$1" success=0 last_success=0 tmp
+  mkdir -p "$STATUS_DIR" "$(dirname "$METRICS_FILE")"
+  chmod 0700 "$STATUS_DIR"
+  if [[ "$rc" -eq 0 && "$BACKUP_SUCCEEDED" -eq 1 ]]; then
+    success=1
+    last_success="$($DATE_BIN +%s)"
+    printf '%s\n' "$last_success" >"$LAST_SUCCESS_FILE.tmp"
+    chmod 0600 "$LAST_SUCCESS_FILE.tmp"
+    mv -f "$LAST_SUCCESS_FILE.tmp" "$LAST_SUCCESS_FILE"
+  elif [[ -s "$LAST_SUCCESS_FILE" ]]; then
+    read -r last_success <"$LAST_SUCCESS_FILE"
+  fi
+  [[ "$last_success" =~ ^[0-9]+$ ]] || last_success=0
+  tmp="$(mktemp "${METRICS_FILE}.tmp.XXXXXX")"
+  cat >"$tmp" <<EOF
+# HELP gitea_restic_backup_last_run_success Whether the latest Gitea backup invocation completed coherently.
+# TYPE gitea_restic_backup_last_run_success gauge
+gitea_restic_backup_last_run_success $success
+# HELP gitea_restic_backup_last_attempt_timestamp_seconds Unix timestamp when the latest Gitea backup invocation started.
+# TYPE gitea_restic_backup_last_attempt_timestamp_seconds gauge
+gitea_restic_backup_last_attempt_timestamp_seconds $ATTEMPT_EPOCH
+# HELP gitea_restic_backup_last_success_timestamp_seconds Unix timestamp of the latest locally confirmed coherent Gitea backup.
+# TYPE gitea_restic_backup_last_success_timestamp_seconds gauge
+gitea_restic_backup_last_success_timestamp_seconds $last_success
+EOF
+  chmod 0644 "$tmp"
+  mv -f "$tmp" "$METRICS_FILE"
+}
+
 cleanup() {
   local rc=$?
   trap - EXIT INT TERM
   restart_gitea || rc=1
   [[ -n "$PREFLIGHT_FILE" ]] && rm -f "$PREFLIGHT_FILE"
   rm -rf "$RUN_DIR"
+  write_metrics "$rc" || { log "failed to publish backup metrics"; rc=1; }
   if [[ "$rc" -eq 0 && "$BACKUP_SUCCEEDED" -eq 1 ]]; then
     log "coherent Restic snapshot completed"
   else

@@ -189,6 +189,8 @@ jq -r '.data.result[]? | select(.value[1] | tonumber > 0.5) | [.metric.host, .me
 
 timer_active_json="$(query_vm "node_systemd_unit_state{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\",state=\"active\"}")"
 timer_last_json="$(query_vm "time() - node_systemd_timer_last_trigger_seconds{host=~\"${NODE_BACKUP_HOSTS_REGEX}\",name=~\"${NODE_BACKUP_TIMERS_REGEX}\"}")"
+gitea_snapshot_age_json="$(query_vm 'time() - gitea_restic_backup_last_success_timestamp_seconds{host="dandelion"}')"
+gitea_snapshot_age="$(jq -r '.data.result[0].value[1] // "n/a"' <<<"${gitea_snapshot_age_json}")"
 
 jq -n -r \
   --argjson active "$(jq '.data.result' <<<"${timer_active_json}")" \
@@ -366,6 +368,7 @@ esac
   printf -- '- Alertes actionables : %s\n' "${backup_firing_count}"
   printf -- '- Services backup en échec : %s\n' "${failed_count}"
   printf -- '- Timers directs Dandelion/Mimosa actifs : %s/%s\n' "${historical_active}" "${expected_native_timers}"
+  printf -- '- Dernier snapshot cohérent Gitea : il y a %s\n' "$(native_age_label "${gitea_snapshot_age}")"
   if (( daisy_metric_count > 0 )); then
     printf -- '- Backups Daisy conformes : %s/%s\n' "${daisy_ok}" "${daisy_total}"
   else
@@ -474,6 +477,9 @@ esac
       row_status="ok"
       is_one "${active}" || row_status="critical"
       age_label="$(native_age_label "${age}")"
+      if [[ "${host}" == dandelion && "${unit}" == gitea-restic-backup.timer && "${gitea_snapshot_age}" != n/a ]]; then
+        age_label="$(native_age_label "${gitea_snapshot_age}") (snapshot cohérent)"
+      fi
       if [[ "${age_label}" == "n/a" ]]; then
         printf -- '- %s %-32s %-9s dernier déclenchement: n/a (nouveau timer)\n' "$(status_icon "${row_status}")" "$(friendly_unit "${unit}")" "${host}"
       else
@@ -662,6 +668,9 @@ EOF
       row_label="OK"
       if ! is_one "${active}"; then row_status="critical"; row_label="Inactif"; fi
       age_label="$(native_age_label "${age}")"
+      if [[ "${host}" == dandelion && "${unit}" == gitea-restic-backup.timer && "${gitea_snapshot_age}" != n/a ]]; then
+        age_label="$(native_age_label "${gitea_snapshot_age}") (snapshot cohérent)"
+      fi
       if [[ "${age_label}" == "n/a" ]]; then
         age_label="nouveau timer — pas encore déclenché par le calendrier"
       else
