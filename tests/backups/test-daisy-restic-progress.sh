@@ -99,7 +99,15 @@ fi
 # Test the remote trigger contract with a fake systemd implementation.
 cat >"$TMP/bin/stat" <<'EOF'
 #!/usr/bin/env bash
-if [[ "${1:-}" == -c && "${2:-}" == %Y ]]; then /usr/bin/stat -f %m "$3"; else exec /usr/bin/stat "$@"; fi
+if [[ "${1:-}" == -c && "${2:-}" == %Y ]]; then
+  if /usr/bin/stat -c %Y "$3" >/dev/null 2>&1; then
+    /usr/bin/stat -c %Y "$3"
+  else
+    /usr/bin/stat -f %m "$3"
+  fi
+else
+  exec /usr/bin/stat "$@"
+fi
 EOF
 cat >"$TMP/bin/sleep" <<'EOF'
 #!/usr/bin/env bash
