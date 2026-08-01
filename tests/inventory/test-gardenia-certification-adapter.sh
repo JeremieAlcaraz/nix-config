@@ -84,7 +84,7 @@ elif "chmod 600 '/tmp/gardenia-cert" in command:
 elif "rm -f" in command and "/tmp/gardenia-cert" in command:
     pass
 elif "apt-get update && apt-get install" in command:
-    assert "podman" in command and "restic" in command
+    assert "podman" in command and "aardvark-dns" in command and "restic" in command
 elif "curl -fsSL https://rclone.org/install.sh" in command:
     pass
 elif "pct exec '9126' -- sh -lc" in command and command.count("hostname") == 1 and "test" in command:

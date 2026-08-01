@@ -262,7 +262,7 @@ atomic_json_update '.phases.create = "PASS" | .phases.tailscale_join = "PASS"'
 
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'test \"\$(hostname)\" = \"$TEMP_NAME\"'" >/dev/null
 
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y --no-install-recommends podman curl ca-certificates unzip restic postgresql-client'" >"$EVIDENCE_DIR/bootstrap.log" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'export DEBIAN_FRONTEND=noninteractive; apt-get update && apt-get install -y --no-install-recommends podman aardvark-dns curl ca-certificates unzip restic postgresql-client'" >"$EVIDENCE_DIR/bootstrap.log" 2>&1
 atomic_json_update '.phases.bootstrap = "PASS"'
 
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'curl -fsSL https://rclone.org/install.sh | bash'" >>"$EVIDENCE_DIR/bootstrap.log" 2>&1
