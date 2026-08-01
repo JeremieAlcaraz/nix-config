@@ -36,6 +36,22 @@ sudo SMOKE_DATABASE=gitea_restore_smoke_622 gitea-restic-restore-smoke
 
 Le smoke script supprime toujours le répertoire restauré et la base temporaire à la fin. Il refuse les noms de bases système et la base `gitea` de production.
 
+### Verrou Restic obsolète
+
+Diagnostiquer sans mutation et relever l'ID complet ainsi que la date du dernier snapshot :
+
+```bash
+./hosts/dandelion/scripts/gitea-restic-lock-guard.sh diagnose
+```
+
+Après validation explicite de cet ID, le workflow gardé refuse d'agir si l'ensemble des locks a changé, si Restic/rclone ou un backup/prune est actif, si le PID existe encore, si le lock appartient à un autre host ou s'il date de moins d'une heure. Il retire ensuite uniquement les locks jugés obsolètes par Restic et relance le check :
+
+```bash
+./hosts/dandelion/scripts/gitea-restic-lock-guard.sh apply <full-lock-id> UNLOCK-GITEA-<full-lock-id>
+```
+
+Cette commande ne crée pas de nouveau snapshot. Une relance manuelle de `gitea-restic-backup.service` reste une opération séparée nécessitant une approbation explicite.
+
 ### Snapshot final pour la bascule LXC
 
 Le cutover VM → LXC exige un snapshot supplémentaire créé **après le gel des écritures**, immédiatement avant la restauration finale. Voir `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
