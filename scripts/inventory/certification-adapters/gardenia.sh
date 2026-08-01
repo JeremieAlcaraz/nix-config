@@ -307,11 +307,11 @@ jq -e '.status == "ok" and .dump_bytes > 0 and .schema_bytes > 0 and (.storage_f
 # Import the production dump into a disposable PostgreSQL container only. The
 # restored Twenty application and worker are never started, avoiding cron,
 # messaging, calendar, S3 or any other external activity.
-remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; podman network create gardenia-restore >/dev/null; podman run -d --name gardenia-restore-db --network gardenia-restore -e POSTGRES_PASSWORD=cert-pass -e POSTGRES_DB=default \"$POSTGRES_IMAGE\" >/dev/null; for i in \$(seq 1 30); do podman exec gardenia-restore-db pg_isready -U postgres -d default >/dev/null 2>&1 && break; sleep 2; done; podman exec gardenia-restore-db pg_isready -U postgres -d default >/dev/null; cat \"$RESTORED_ROOT/db/default.dump\" | podman exec -i gardenia-restore-db pg_restore --no-owner --no-privileges -U postgres -d default; podman exec gardenia-restore-db psql -U postgres -d default -Atc \"select count(*) from pg_catalog.pg_tables where schemaname = '\''public'\''\"'" >"$EVIDENCE_DIR/restored-db-validation.txt" 2>&1
+remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; podman network create gardenia-restore >/dev/null; podman run -d --name gardenia-restore-db --network gardenia-restore -e POSTGRES_PASSWORD=cert-pass -e POSTGRES_DB=default \"$POSTGRES_IMAGE\" >/dev/null; for i in \$(seq 1 30); do podman exec gardenia-restore-db pg_isready -U postgres -d default >/dev/null 2>&1 && break; sleep 2; done; podman exec gardenia-restore-db pg_isready -U postgres -d default >/dev/null; cat \"$RESTORED_ROOT/db/default.dump\" | podman exec -i gardenia-restore-db pg_restore --no-owner --no-privileges -U postgres -d default; podman exec gardenia-restore-db psql -U postgres -d default -Atc \"select count(*) from pg_catalog.pg_tables where schemaname not in ('\''pg_catalog'\'', '\''information_schema'\'')\"'" >"$EVIDENCE_DIR/restored-db-validation.txt" 2>&1
 RESTORED_TABLES="$(tail -1 "$EVIDENCE_DIR/restored-db-validation.txt")"
-[[ "$RESTORED_TABLES" =~ ^[1-9][0-9]*$ ]] || { echo "restored Gardenia database has no public tables" >&2; exit 1; }
+[[ "$RESTORED_TABLES" =~ ^[1-9][0-9]*$ ]] || { echo "restored Gardenia database has no non-system tables" >&2; exit 1; }
 remote "$TARGET_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'podman rm -f gardenia-restore-db >/dev/null; podman network rm gardenia-restore >/dev/null'"
-atomic_json_update ".phases.restore = \"PASS\" | .baseline.restored_snapshot = \"$LATEST_SNAPSHOT\" | .baseline.restored_public_tables = $RESTORED_TABLES"
+atomic_json_update ".phases.restore = \"PASS\" | .baseline.restored_snapshot = \"$LATEST_SNAPSHOT\" | .baseline.restored_non_system_tables = $RESTORED_TABLES"
 
 # Runtime proof uses completely fresh state and disables background jobs and
 # external integrations. Restored production data is never mounted here.

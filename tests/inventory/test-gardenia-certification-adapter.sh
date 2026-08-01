@@ -259,7 +259,7 @@ run_case success env >"$TMP/success.log"
 [[ ! -e "$AUTHKEY_STATE" ]]
 [[ ! -e "$TMP/success-state/infra/fleet-certification/active-ledger.json" ]]
 history="$(find "$TMP/success-state/infra/fleet-certification/history" -name '*-gardenia.json' -print -quit)"
-jq -e '.status == "CLEAN" and .phases.restore == "PASS" and .phases.synthetic_runtime == "PASS" and .phases.health == "PASS" and .phases.production_immutable == "PASS" and .phases.images_pulled == "PASS" and .baseline.restored_public_tables == 42' "$history" >/dev/null
+jq -e '.status == "CLEAN" and .phases.restore == "PASS" and .phases.synthetic_runtime == "PASS" and .phases.health == "PASS" and .phases.production_immutable == "PASS" and .phases.images_pulled == "PASS" and .baseline.restored_non_system_tables == 42' "$history" >/dev/null
 if grep -E "pct (destroy|stop|shutdown|set) '126'" "$TMP/success-commands.log"; then
   echo "production Gardenia CT was mutated during certification" >&2
   exit 1
