@@ -849,7 +849,7 @@ in
                     daisy_backup_service_failed{host="daisy"} == 1
                     or (daisy_backup_timer_active{host="daisy"} == 0 and daisy_backup_expected_active{host="daisy"} == 1)
                     or (daisy_backup_check_success{host="daisy"} == 0 and daisy_backup_paused{host="daisy"} == 0)
-                  )'';
+                  ) and on(app,ct_host,ctid,expected_state,service,timer) (daisy_backup_shared_contract{host="daisy"} == 1)'';
                   instant = true;
                   refId = "A";
                 };

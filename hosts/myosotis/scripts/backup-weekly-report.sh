@@ -269,9 +269,9 @@ else
   : >"${DAISY_ROWS}"
 fi
 
-awk -F '\t' '($8 != "1" && $8 != "1.0") && (($5 != "1" && $5 != "1.0") || ($6 == "1" || $6 == "1.0") || ($7 != "1" && $7 != "1.0") || (($10 == "1" || $10 == "1.0") && (($11 == "1" || $11 == "1.0") || ($12 != "1" && $12 != "1.0") || ($13 != "1" && $13 != "1.0") || ($16+0 > 0) || ($17 != "1" && $17 != "1.0")))) {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
+awk -F '\t' '($8 != "1" && $8 != "1.0") && ($10 == "1" || $10 == "1.0") && (($5 != "1" && $5 != "1.0") || ($6 == "1" || $6 == "1.0") || ($7 != "1" && $7 != "1.0") || ($11 == "1" || $11 == "1.0") || ($12 != "1" && $12 != "1.0") || ($13 != "1" && $13 != "1.0") || ($16+0 > 0) || ($17 != "1" && $17 != "1.0")) {print}' "${DAISY_ROWS}" >"${DAISY_PROBLEM_ROWS}"
 daisy_total="$(wc -l <"${DAISY_ROWS}" | tr -d ' ')"
-daisy_ok="$(awk -F '\t' '(($8 == "1" || $8 == "1.0") || (($5 == "1" || $5 == "1.0") && ($6 != "1" && $6 != "1.0") && ($7 == "1" || $7 == "1.0") && (($10 != "1" && $10 != "1.0") || (($11 != "1" && $11 != "1.0") && ($12 == "1" || $12 == "1.0") && ($13 == "1" || $13 == "1.0") && ($16+0 == 0) && ($17 == "1" || $17 == "1.0"))))) {n++} END {print n+0}' "${DAISY_ROWS}")"
+daisy_ok="$(awk -F '\t' '(($8 == "1" || $8 == "1.0") || ($10 != "1" && $10 != "1.0") || (($5 == "1" || $5 == "1.0") && ($6 != "1" && $6 != "1.0") && ($7 == "1" || $7 == "1.0") && ($11 != "1" && $11 != "1.0") && ($12 == "1" || $12 == "1.0") && ($13 == "1" || $13 == "1.0") && ($16+0 == 0) && ($17 == "1" || $17 == "1.0"))) {n++} END {print n+0}' "${DAISY_ROWS}")"
 daisy_problem_count="$(wc -l <"${DAISY_PROBLEM_ROWS}" | tr -d ' ')"
 
 # Crocus workload metrics.
@@ -432,9 +432,13 @@ esac
         row_status="info"
         age_label="en pause"
         detail="contrat custom/paused"
+      elif ! is_one "${shared}"; then
+        row_status="ok"
+        age_label="n/a"
+        detail="contrat custom — suivi spécifique"
       elif ! is_one "${check}"; then
         row_status="warning"
-      elif ! is_one "${active}" || is_one "${failed}" || is_one "${partial}" || { is_one "${shared}" && { ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); }; }; then
+      elif ! is_one "${active}" || is_one "${failed}" || is_one "${partial}" || ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); then
         row_status="critical"
       fi
       printf -- '- %s %-16s %-9s dernier run: %s — %s\n' "$(status_icon "${row_status}")" "$(friendly_app "${app}")" "${ct_host}" "${age_label}" "${detail}"
@@ -603,9 +607,15 @@ EOF
       age_label="$(daisy_age_label "${check}" "${age}")"
       outcome_label="snapshot=${snapshot}, prune=${prune}, locks=${locks}"
       size_label="$(human_bytes "${bytes}") / cache $(human_bytes "${cache_size}")"
-      if is_one "${paused}"; then row_status="info"; row_label="Pause"; age_label="volontairement en pause"; outcome_label="custom/paused"; size_label="n/a"; fi
-      if ! is_one "${check}" && ! is_one "${paused}"; then row_status="warning"; row_label="Check KO"; fi
-      if { ! is_one "${active}" && ! is_one "${paused}"; } || is_one "${failed}" || is_one "${partial}" || { is_one "${shared}" && { ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); }; }; then row_status="critical"; row_label="Action"; fi
+      if is_one "${paused}"; then
+        row_status="info"; row_label="Pause"; age_label="volontairement en pause"; outcome_label="custom/paused"; size_label="n/a"
+      elif ! is_one "${shared}"; then
+        row_status="ok"; row_label="Custom"; age_label="n/a"; outcome_label="suivi spécifique"; size_label="n/a"
+      elif ! is_one "${check}"; then
+        row_status="warning"; row_label="Check KO"
+      elif ! is_one "${active}" || is_one "${failed}" || is_one "${partial}" || ! is_one "${snapshot}" || ! is_one "${prune}" || ! is_one "${cache_ok}" || (( ${locks%.*} > 0 )); then
+        row_status="critical"; row_label="Action"
+      fi
       printf '          <tr><td><span class="pill %s">%s %s</span></td><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>\n' \
         "${row_status}" "$(status_icon "${row_status}")" "$(html_escape "${row_label}")" "$(html_escape "$(friendly_app "${app}")")" "$(html_escape "${ct_host}")" "$(html_escape "${age_label}")" "$(html_escape "${outcome_label}")" "$(html_escape "${size_label}")"
     done <"${DAISY_ROWS}"
