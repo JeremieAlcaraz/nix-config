@@ -140,6 +140,21 @@
       "storage": "local-zfs",
       "network_policy": "link-down"
     },
+    "larkspur": {
+      "script": "scripts/inventory/certification-adapters/larkspur.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9118,
+      "temporary_name": "larkspur-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 118,
+      "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
+      "matrix_source_commit": "d392468e13a1493ccebd638e0e62bdb04232b2b6",
+      "setup_runtime_sha256": "f759cb4be028fbbaba1cdd82b78161af39e99fc33725ee0751c47b0cabfec3a4",
+      "synthetic_runtime_sha256": "887cef9a68fe187f1751146f08b14f83509bb8849153a489a23f655896cf2ea5"
+    },
     "hyacinth": {
       "script": "scripts/inventory/certification-adapters/hyacinth.sh",
       "source_node": "crocus",
