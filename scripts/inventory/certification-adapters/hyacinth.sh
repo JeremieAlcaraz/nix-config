@@ -292,7 +292,17 @@ atomic_json_update '.phases.restore = "PASS"'
 # to Telegram/Matrix/Clover and starts no gateway.
 remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; mkdir -p /root/hermes-runtime-restored; restored_state=\$(find \"$RESTORE_TARGET\" -name state.db -print -quit); cp \"\$restored_state\" /root/hermes-runtime-restored/state.db; cp \"$RESTORE_TARGET\"/*/config.yaml /root/hermes-runtime-restored/config.yaml 2>/dev/null || find \"$RESTORE_TARGET\" -name config.yaml -exec cp {} /root/hermes-runtime-restored/config.yaml \\;; chmod 700 /root/hermes-runtime-restored; chmod 600 /root/hermes-runtime-restored/state.db /root/hermes-runtime-restored/config.yaml'" >"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
 remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'cd /root/c/hermes-agent && HERMES_HOME=/root/hermes-runtime-restored venv/bin/python -m hermes_cli.main doctor 2>&1 | tail -80'" >>"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; sqlite3 /root/hermes-runtime-restored/state.db \"PRAGMA integrity_check;\" | grep -qx ok; ! pgrep -f \"hermes_cli.main gateway\" >/dev/null'" >"$EVIDENCE_DIR/health.log" 2>&1
+HEALTH_SCRIPT=$(cat <<'REMOTE'
+set -eu
+sqlite3 /root/hermes-runtime-restored/state.db "PRAGMA integrity_check;" | grep -qx ok
+self_pid=$$
+if pgrep -f "hermes_cli.main gateway" | grep -vx "$self_pid" | grep -q .; then
+  echo "unexpected gateway process detected on disposable clone" >&2
+  exit 1
+fi
+REMOTE
+)
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc $(printf '%q' "$HEALTH_SCRIPT")" >"$EVIDENCE_DIR/health.log" 2>&1
 atomic_json_update '.phases.synthetic_runtime = "PASS" | .phases.health = "PASS"'
 
 production_after="$(remote "$PRODUCTION_NODE" "pvesh get /nodes/$PRODUCTION_NODE/lxc/$PRODUCTION_CTID/config --output-format=json" | jq 'del(.digest)')"
