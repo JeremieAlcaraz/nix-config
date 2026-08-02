@@ -182,6 +182,31 @@ POST /client/v4/zones/{zone_id}/purge_cache
 
 Single-file purge supports at most 100 URLs per request on non-Enterprise plans; the controller batches accordingly. It never calls `purge_everything`.
 
+## Monthly rose ticket refresh
+
+`j12zdotcom-monthly-rose-tickets.timer` calls the idempotent Core endpoint once a day at 06:05 UTC, with up to 10 minutes of randomized delay. A daily safety trigger is intentional: the first successful run refreshes wallets for the current month, while later runs return `status=already-current`. This automatically recovers from a transient outage without waiting for the following month.
+
+The service authenticates with `CRON_SECRET` when configured and otherwise reuses the existing internal `CORE_REMINDER_TRIGGER_SECRET`. The endpoint fails closed when neither secret exists. Secret values are never written to the journal.
+
+Read-only checks:
+
+```bash
+systemctl list-timers j12zdotcom-monthly-rose-tickets.timer --all --no-pager
+systemctl status j12zdotcom-monthly-rose-tickets.timer --no-pager
+journalctl -u j12zdotcom-monthly-rose-tickets.service -n 50 --no-pager
+```
+
+A failed request makes the oneshot fail and retry every 15 minutes, up to eight attempts per day. Mimosa's Promtail collector forwards the error journal entry for operational visibility. `Persistent=true` also catches up a missed timer after downtime.
+
+Manual recovery uses the declared service rather than calling SurrealDB directly:
+
+```bash
+sudo systemctl start j12zdotcom-monthly-rose-tickets.service
+sudo systemctl status j12zdotcom-monthly-rose-tickets.service --no-pager
+```
+
+After a recovery, verify the API log reports the expected month and wallet count. Re-running the service in the same month must report `status=already-current` and `updated=0`.
+
 ## Tests
 
 Local controller tests:

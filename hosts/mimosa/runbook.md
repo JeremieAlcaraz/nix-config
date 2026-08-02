@@ -27,6 +27,29 @@ ssh mimosa 'sudo j12z-content-release status --root /var/lib/j12zdotcom-content-
 
 Activation and rollback are explicit runtime mutations and must use the declared systemd units; never replace `current` manually.
 
+## Renouvellement mensuel des tickets roses J12Z
+
+Le renouvellement métier est mensuel et idempotent. Un timer de sécurité l'appelle chaque jour à 06:05 UTC afin qu'une indisponibilité temporaire le premier du mois se corrige automatiquement dès le prochain passage.
+
+Contrôles non destructifs :
+
+```bash
+ssh mimosa 'systemctl list-timers j12zdotcom-monthly-rose-tickets.timer --all --no-pager'
+ssh mimosa 'systemctl status j12zdotcom-monthly-rose-tickets.timer --no-pager'
+ssh mimosa 'journalctl -u j12zdotcom-monthly-rose-tickets.service -n 50 --no-pager'
+```
+
+Rattrapage manuel déclaré :
+
+```bash
+ssh mimosa 'sudo systemctl start j12zdotcom-monthly-rose-tickets.service'
+ssh mimosa 'sudo systemctl status j12zdotcom-monthly-rose-tickets.service --no-pager'
+```
+
+Une première exécution réussie dans le mois indique `status=credited`. Les exécutions suivantes doivent indiquer `status=already-current` avec `updated=0`. Toute erreur HTTP, réponse invalide ou absence de secret fait échouer l'unité ; systemd réessaie toutes les 15 minutes et Promtail collecte le journal d'erreur.
+
+Le renouvellement remet le solde à au moins la quantité de campagne sans diminuer un crédit rose exceptionnel supérieur.
+
 ## Backup et restauration SurrealDB
 
 La base `j12zdotcom` reste colocalisée sur Mimosa et n'écoute que sur `127.0.0.1:8000`. Un export logique cohérent est sauvegardé chaque jour par Restic dans `rclone:gdrive_crocus:mimosa-j12zdotcom-surrealdb`.

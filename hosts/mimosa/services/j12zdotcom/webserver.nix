@@ -21,6 +21,32 @@ let
   astroAssetsRoot = "${appRoot}/astro-assets";
   astroAssetsRetentionDays = 14;
 
+  monthlyRoseTicketRefresh = pkgs.writeShellScript "j12zdotcom-monthly-rose-tickets" ''
+    set -euo pipefail
+
+    secret="$CORE_REMINDER_TRIGGER_SECRET"
+    if [ -n "''${CRON_SECRET:-}" ]; then
+      secret="$CRON_SECRET"
+    fi
+
+    response="$(${pkgs.curl}/bin/curl \
+      --fail-with-body \
+      --silent \
+      --show-error \
+      --max-time 30 \
+      --request POST \
+      --header "x-cron-secret: $secret" \
+      http://127.0.0.1:3000/api/cron/tickets/monthly)"
+
+    success="$(printf '%s' "$response" | ${pkgs.jq}/bin/jq -er '.success == true')"
+    updated="$(printf '%s' "$response" | ${pkgs.jq}/bin/jq -er '.updated | numbers')"
+    month="$(printf '%s' "$response" | ${pkgs.jq}/bin/jq -er '.month | strings')"
+    status="$(printf '%s' "$response" | ${pkgs.jq}/bin/jq -er '.status // "credited" | strings')"
+
+    test "$success" = true
+    echo "j12zdotcom monthly rose tickets: month=$month status=$status updated=$updated"
+  '';
+
   astroAssetsServer = pkgs.writeText "j12z-astro-assets-server.mjs" ''
     import { createReadStream, existsSync, statSync } from 'node:fs'
     import { createServer } from 'node:http'
@@ -243,6 +269,45 @@ EOF
         PrivateTmp = true;
         ProtectSystem = "strict";
         ReadWritePaths = [ appRoot "/run/j12zdotcom" ];
+      };
+    };
+
+    # Daily safety trigger for the idempotent monthly refresh. Running every day
+    # makes a transient API or host outage self-healing instead of waiting until
+    # the following month. Only the first successful run of a month updates
+    # wallets; subsequent runs report status=already-current.
+    systemd.services.j12zdotcom-monthly-rose-tickets = {
+      description = "Refresh monthly J12Z rose tickets";
+      after = [ "j12zdotcom-core.service" ];
+      requires = [ "j12zdotcom-core.service" ];
+      unitConfig = {
+        StartLimitIntervalSec = 86400;
+        StartLimitBurst = 8;
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        User = "j12zdotcom";
+        Group = "j12zdotcom";
+        EnvironmentFile = [ runtimeEnvFile secretEnvFile ];
+        ExecStart = monthlyRoseTicketRefresh;
+        Restart = "on-failure";
+        RestartSec = "15min";
+        TimeoutStartSec = 60;
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        ProtectSystem = "strict";
+      };
+    };
+
+    systemd.timers.j12zdotcom-monthly-rose-tickets = {
+      description = "Daily safeguard for the monthly J12Z rose ticket refresh";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        # Mimosa uses UTC; the refresh runs at 06:05 UTC every day.
+        OnCalendar = "*-*-* 06:05:00";
+        Persistent = true;
+        RandomizedDelaySec = "10min";
+        Unit = "j12zdotcom-monthly-rose-tickets.service";
       };
     };
 
