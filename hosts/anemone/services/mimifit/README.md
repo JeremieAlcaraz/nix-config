@@ -52,7 +52,7 @@ Repeated applies of the same release preserve `pb_data`. A release change with p
 
 ## Recovery contract
 
-PocketBase is installed with the #145 single-user authorization migration, but no real application or recovery account and no personal record is created. A sealed `bootstrap-disabled@example.invalid` superuser with a random discarded password prevents PocketBase from emitting a first-run installer token; it is not usable for login and will be replaced only immediately before the approved personal-data cutover. The private Tailscale publication does not create users or expose records without PocketBase authentication.
+PocketBase is installed with the #145 single-user authorization migration. Before the approved personal-data cutover, a sealed `bootstrap-disabled@example.invalid` superuser prevented PocketBase from emitting installer tokens. Production now contains the approved application and recovery identities; convergence accepts that promoted state while still requiring at least one non-installer superuser and rejecting `__pbinstaller@example.com`. The private Tailscale publication exposes no records without PocketBase authentication.
 
 `inventory.yaml` declares the encrypted Restic backup as required and configured. Daily snapshots are retained for 7 days and 4 weeks in the dedicated off-CT `gdrive_capsule:mimifit` repository. Restore rehearsals remain isolated and never replace production data. PocketBase
 metadata recovery and Garage object recovery are certified independently because

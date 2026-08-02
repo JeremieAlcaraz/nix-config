@@ -256,7 +256,7 @@ if [[ "$non_installer_count" = 0 ]]; then
   fi
   unset bootstrap_password
 fi
-[[ "$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email = 'bootstrap-disabled@example.invalid';")" = 1 ]]
+[[ "$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email != '__pbinstaller@example.com';")" -ge 1 ]]
 [[ "$(sqlite3 "$data_dir/data.db" "SELECT count(*) FROM _superusers WHERE email = '__pbinstaller@example.com';")" = 0 ]]
 
 install -m 0644 "$unpack/mimifit-pocketbase.service" "/etc/systemd/system/$service"

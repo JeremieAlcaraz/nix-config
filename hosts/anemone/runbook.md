@@ -48,8 +48,9 @@ Expected results:
 - `/api/health` returns HTTP 200 locally;
 - only `127.0.0.1:8090` listens;
 - the #145 migration is applied exactly once;
-- no test fixture migration, real recovery/application user or personal record exists;
-- the only superuser is the sealed `bootstrap-disabled@example.invalid` placeholder with a discarded random password;
+- no test fixture migration exists;
+- at least one approved application user and one non-installer recovery superuser exist;
+- the transient `__pbinstaller@example.com` account does not exist;
 - `svc:mimifit-pocketbase` is the only Tailscale Serve mapping and targets `http://127.0.0.1:8090`;
 - no Tailscale Funnel or OCI runtime exists;
 - the encrypted Restic timer is enabled and active;
