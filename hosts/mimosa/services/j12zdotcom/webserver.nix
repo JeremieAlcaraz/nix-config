@@ -303,7 +303,7 @@ EOF
       description = "Daily safeguard for the monthly J12Z rose ticket refresh";
       wantedBy = [ "timers.target" ];
       timerConfig = {
-        # Mimosa uses UTC; the refresh runs at 06:05 UTC every day.
+        # Mimosa uses Europe/Paris; the refresh runs at 06:05 local time every day.
         OnCalendar = "*-*-* 06:05:00";
         Persistent = true;
         RandomizedDelaySec = "10min";

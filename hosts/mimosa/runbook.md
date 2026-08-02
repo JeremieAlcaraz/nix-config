@@ -29,7 +29,7 @@ Activation and rollback are explicit runtime mutations and must use the declared
 
 ## Renouvellement mensuel des tickets roses J12Z
 
-Le renouvellement métier est mensuel et idempotent. Un timer de sécurité l'appelle chaque jour à 06:05 UTC afin qu'une indisponibilité temporaire le premier du mois se corrige automatiquement dès le prochain passage.
+Le renouvellement métier est mensuel et idempotent. Un timer de sécurité l'appelle chaque jour à 06:05 Europe/Paris afin qu'une indisponibilité temporaire le premier du mois se corrige automatiquement dès le prochain passage.
 
 Contrôles non destructifs :
 
