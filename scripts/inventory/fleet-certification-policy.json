@@ -119,6 +119,12 @@
       "evidence": [
         "docs/inventory/HYACINTH-CERTIFICATION-2026-08-02.md"
       ]
+    },
+    "larkspur": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/LARKSPUR-CERTIFICATION-2026-08-02.md"
+      ]
     }
   },
   "host_adapters": {

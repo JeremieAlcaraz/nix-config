@@ -9,12 +9,12 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "larkspur",
+  "recommended_first_pilot": "lavender",
   "result_counts": {
     "N/A": 3,
-    "PASS": 12,
+    "PASS": 13,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 21
+    "PENDING": 20
   },
   "rows": [
     {
@@ -541,14 +541,16 @@
       },
       "blocker": null,
       "environment": "production",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/LARKSPUR-CERTIFICATION-2026-08-02.md"
+      ],
       "host": "larkspur",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 118,
-      "result": "PENDING",
+      "result": "PASS",
       "secrets": {
         "manifest": "secrets/larkspur.yaml.example",
         "provider": "runtime-env",
