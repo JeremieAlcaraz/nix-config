@@ -44,6 +44,8 @@ JSON
 
 RESTIC_PASSWORD_SOURCE="$TMP/local-restic-password"
 printf 'fixture-restic-password\n' >"$RESTIC_PASSWORD_SOURCE"
+RCLONE_CONFIG_SOURCE="$TMP/local-rclone.conf"
+printf '[gdrive_backup]\ntype = drive\n' >"$RCLONE_CONFIG_SOURCE"
 
 cat >"$TMP/bin/ssh" <<PY
 #!/usr/bin/env python3
@@ -176,8 +178,6 @@ elif "HERMES_HOME=/root/hermes-runtime-restored venv/bin/python -m hermes_cli.ma
 elif "PRAGMA integrity_check" in command:
     if not (remote_fs / "markers" / "doctor-ran").exists():
         raise SystemExit(6)
-elif "pct exec '113' -- cat /root/.config/rclone/rclone.conf" in command:
-    print("[gdrive_backup]\\ntype = drive\\n")
 elif "rm -rf" in command and "hermes-runtime-restored" in command:
     pass
 elif "find /tmp -maxdepth 1" in command and "hyacinth-cert-" in command:
@@ -259,20 +259,14 @@ run_case() {
   FAKE_PVE_STATE="$vm" FAKE_REMOTE_FS="$remote_fs" FAKE_SOURCE_CONFIG="$SOURCE_CONFIG" FAKE_PRODUCTION_CONFIG="$PRODUCTION_CONFIG" \
   FAKE_DEVICE_STATE="$DEVICE_STATE" FAKE_SNAPSHOT_JSON="$SNAPSHOT_JSON" FAKE_COMMAND_LOG="$command_log" \
   TS_DEVICE_FIND="$TMP/bin/ts-device-find.py" TS_DEVICE_DELETE="$TMP/bin/ts-device-delete.py" \
+  HYACINTH_RCLONE_CONFIG_SOURCE="$RCLONE_CONFIG_SOURCE" \
+  HYACINTH_RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_SOURCE" \
   HOME="$TMP/home-$name" \
   PATH="$TMP/bin:$PATH" \
   "$@" "$RUNNER" hyacinth apply "$confirmation"
 }
 
-setup_restic_password() {
-  local home="$1"
-  mkdir -p "$home/c/agents/harness/hermes-runtime"
-  cp "$RESTIC_PASSWORD_SOURCE" "$home/c/agents/harness/hermes-runtime/.restic-password"
-  chmod 600 "$home/c/agents/harness/hermes-runtime/.restic-password"
-}
-
 rm -f "$DEVICE_STATE"
-setup_restic_password "$TMP/home-success"
 run_case success env >"$TMP/success.log"
 [[ ! -e "$TMP/success-vm" ]]
 [[ ! -e "$DEVICE_STATE" ]]
@@ -291,21 +285,18 @@ fi
 
 rm -f "$DEVICE_STATE"
 printf 'stopped\n' >"$TMP/collision-vm"
-setup_restic_password "$TMP/home-collision"
 if run_case collision env >"$TMP/collision.log" 2>&1; then echo "expected collision failure" >&2; exit 1; fi
 [[ -e "$TMP/collision-vm" ]]
 ! grep -q 'pct clone' "$TMP/collision-commands.log"
 [[ "$(jq -r .status "$TMP/collision-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 rm -f "$DEVICE_STATE"
-setup_restic_password "$TMP/home-restore-fail"
 if run_case restore-fail env FAKE_RESTORE_FAIL=1 >"$TMP/restore-fail.log" 2>&1; then echo "expected restore failure" >&2; exit 1; fi
 [[ ! -e "$TMP/restore-fail-vm" ]]
 [[ ! -e "$DEVICE_STATE" ]]
 [[ "$(jq -r .status "$TMP/restore-fail-state/infra/fleet-certification/active-ledger.json")" == CLEANUP-BLOCKED ]]
 
 rm -f "$DEVICE_STATE"
-setup_restic_password "$TMP/home-install-fail"
 if run_case install-fail env FAKE_INSTALL_FAIL=1 >"$TMP/install-fail.log" 2>&1; then echo "expected install failure" >&2; exit 1; fi
 [[ ! -e "$TMP/install-fail-vm" ]]
 [[ ! -e "$DEVICE_STATE" ]]
