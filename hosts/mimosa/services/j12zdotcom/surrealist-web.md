@@ -1,0 +1,155 @@
+# Architecture — Surrealist Web privé
+
+Statut : accepté le 2026-08-02 dans [j12zdotcom#1264](https://host.tailnet.example/jeremiealcaraz/j12zdotcom/issues/1264).
+
+## Objectif
+
+Fournir l'application Surrealist Web à l'adresse `https://surrealist.jeremiealcaraz.com` pour consulter et manipuler la base de production J12Z depuis un navigateur connecté au tailnet.
+
+Cette URL désigne l'application d'administration. Elle n'est pas le nom public d'un endpoint SurrealDB brut.
+
+## Décisions
+
+- Surrealist Web et SurrealDB restent colocalisés sur Mimosa.
+- SurrealDB conserve son écoute exclusive sur `127.0.0.1:8000`.
+- Surrealist est livré comme SPA statique épinglée et reproductible ; aucun Docker ou runtime applicatif supplémentaire n'est introduit.
+- Un service Tailscale distinct, `svc:j12z-surrealist`, porte l'accès HTTPS de l'application sur le port 443.
+- Le DNS public `surrealist.jeremiealcaraz.com` pointe vers le TailVIP de ce service. Cette adresse n'est routable que depuis le tailnet.
+- Le service Tailscale transmet le TCP 443 sans terminer TLS vers Caddy sur Mimosa. Caddy présente le certificat du domaine obtenu par challenge DNS Cloudflare.
+- Caddy sert la SPA et reverse-proxy uniquement les routes SurrealDB explicitement nécessaires vers `127.0.0.1:8000`.
+- Le compte quotidien est un utilisateur SurrealDB database-level `EDITOR` sur `prod/j12z`. Le compte `root` n'est pas utilisé dans le navigateur.
+- Le service existant `svc:j12z-surrealdb` sur le port 8000 est conservé comme accès Tailscale pour Surrealist Desktop et les outils opérateur.
+- Aucun Cloudflare Tunnel, Funnel ou listener Internet public n'est ajouté.
+
+## Flux réseau
+
+```text
+Navigateur autorisé dans le tailnet
+  |
+  | DNS: surrealist.jeremiealcaraz.com -> TailVIP svc:j12z-surrealist
+  | TCP 443 dans Tailscale
+  v
+svc:j12z-surrealist
+  |
+  | TCP forward brut, TLS préservé
+  v
+Caddy sur Mimosa, listener loopback dédié
+  |-- routes UI       -> fichiers statiques Surrealist Web
+  `-- routes DB       -> http://127.0.0.1:8000
+                              |
+                              `-- SurrealDB prod/j12z
+```
+
+Le navigateur exécute Surrealist. La connexion à la base part donc du navigateur et traverse le service Tailscale ; elle n'est pas une connexion serveur-à-serveur implicite entre la SPA et `localhost`.
+
+## Contrat de routage same-origin
+
+La connexion Surrealist est configurée avec :
+
+```text
+Protocol: wss
+Hostname: surrealist.jeremiealcaraz.com
+Namespace: prod
+Database: j12z
+Auth level: Database
+Role: EDITOR
+```
+
+Surrealist 3.9.9 construit automatiquement l'endpoint RPC sous `/rpc` et vérifie la version sous `/version`. Certaines fonctions utilisent des endpoints HTTP dédiés.
+
+| Route | Usage | Traitement cible |
+| --- | --- | --- |
+| `/rpc` | connexion RPC HTTP/WebSocket, authentification, requêtes, live queries | reverse proxy SurrealDB avec upgrade WebSocket |
+| `/version` | détection de version et feature gates | reverse proxy SurrealDB |
+| `/health` | smoke check opérateur | reverse proxy SurrealDB |
+| `/import` | import SurrealQL/SDK depuis le navigateur | reverse proxy SurrealDB |
+| `/export` | export de la base depuis Surrealist | reverse proxy SurrealDB |
+| `/graphql` | vue GraphQL lorsqu'elle est activée pour la base | reverse proxy SurrealDB |
+| `/ml/import` | import SurrealML | reverse proxy SurrealDB |
+| `/ml/export/*` | export SurrealML | reverse proxy SurrealDB |
+| toute autre route | navigation et assets Surrealist | fichiers statiques puis fallback SPA vers `index.html` |
+
+Les routes SurrealDB `/signin`, `/signup`, `/sql` ou une publication générale de `/*` ne font pas partie du contrat. Ne pas proxyfier toute l'origine vers SurrealDB : cela entrerait notamment en conflit avec les routes de navigation de la SPA et augmenterait inutilement la surface exposée.
+
+## Compatibilité retenue
+
+La production exécute SurrealDB `3.0.5`.
+
+La release Surrealist `3.9.9` :
+
+- déclare explicitement le support de SurrealDB 3 à partir de `3.0.0-alpha.1` ;
+- sélectionne le parseur SurrealQL v3 pour les versions `>= 3.0.0-alpha.1` ;
+- utilise `surrealdb.js ^2.0.3` pour les connexions distantes ;
+- conserve les vues Query, Explorer, Designer, graphes, fonctions et GraphQL dans l'application web.
+
+Cette lecture de source valide la compatibilité architecturale. Elle ne remplace pas le smoke test fonctionnel de la release réellement empaquetée, prévu dans les stories suivantes.
+
+Référence inspectée : tag officiel `surrealist-v3.9.9`, commit `859d17973fb223b0200d7798a39cb55bb40cc737`.
+
+## Modèle d'accès
+
+Deux contrôles indépendants s'appliquent :
+
+1. **Réseau** — `svc:j12z-surrealist:443` est joignable uniquement depuis les membres autorisés du tailnet selon la policy déclarative `ops/tailscale/services.json`.
+2. **Base** — SurrealDB exige l'utilisateur database-level `EDITOR` et son secret pour `prod/j12z`.
+
+Le secret :
+
+- est généré et stocké dans SOPS côté infrastructure ;
+- n'est jamais inclus dans le build statique, le DNS, Caddy ou la configuration publique du service ;
+- est saisi dans Surrealist depuis un navigateur de confiance ;
+- doit être rotatable sans reconstruire la SPA.
+
+Surrealist Web persiste sa configuration, y compris les informations de connexion, dans IndexedDB du navigateur. En conséquence :
+
+- ne pas configurer la connexion sur une machine ou un profil navigateur partagé ;
+- protéger la session locale du poste ;
+- révoquer ou faire tourner le secret après perte d'un appareil ou suspicion de compromission ;
+- ne pas exporter une sauvegarde de configuration Surrealist contenant les données sensibles.
+
+Le rôle `EDITOR` peut modifier et supprimer des données et ressources de la base. Il ne possède pas les privilèges IAM de `OWNER`, mais il ne constitue pas un mode lecture seule. Les sauvegardes Restic et le runbook de restauration restent le filet de sécurité contre une erreur opérateur.
+
+## Modèle de menace
+
+| Menace | Contrôle |
+| --- | --- |
+| Accès depuis Internet | TailVIP non routable hors tailnet, aucun Funnel/Tunnel, service limité au TCP 443 |
+| Exposition directe de SurrealDB | écoute maintenue sur `127.0.0.1:8000`, proxy sélectif uniquement |
+| Mixed content ou WebSocket non chiffré | origine unique HTTPS/WSS avec certificat public valide |
+| Compromission du compte `root` | identité database-level `EDITOR` dédiée |
+| Vol du secret dans les assets | aucun secret injecté au build ; secret SOPS saisi côté navigateur |
+| Vol du profil navigateur | rotation du compte EDITOR, appareils de confiance uniquement |
+| Proxy trop large | allowlist des routes DB ; fallback SPA pour le reste |
+| Mise à jour Surrealist incompatible | version et hash épinglés, smoke test et rollback |
+| Erreur de manipulation via l'UI | sauvegardes existantes, compte non-OWNER, procédure de restauration |
+| Panne de Mimosa | Surrealist et la base partagent volontairement le même domaine de panne ; Desktop reste un client alternatif après restauration du host |
+
+## Matrice d'accès attendue
+
+| Origine | Résultat attendu |
+| --- | --- |
+| Navigateur d'un membre autorisé du tailnet vers `https://surrealist.jeremiealcaraz.com` | application accessible |
+| Même navigateur sans identifiants SurrealDB | application accessible, base inaccessible |
+| Client hors tailnet vers le domaine | TailVIP inaccessible |
+| Internet vers le port 8000 de Mimosa | inaccessible |
+| Surrealist Web vers `/rpc` en WSS | connexion et reconnexion fonctionnelles |
+| Surrealist Desktop vers `host.tailnet.example:8000` | accès existant conservé |
+
+## Vérifications non destructives de cette décision
+
+- La configuration NixOS démarre SurrealDB avec `--bind 127.0.0.1:8000`.
+- Le service `host.tailnet.example:8000/health` répond dans le tailnet.
+- `surrealist.jeremiealcaraz.com` ne possède pas encore d'enregistrement DNS : aucune exposition n'a été créée par cette story.
+- Le service Tailscale existant est déclaré dans `ops/tailscale/services.json` et publié depuis Mimosa.
+- Le code officiel Surrealist 3.9.9 utilise `/rpc`, `/version`, `/graphql`, `/export` et les routes SurrealML listées ci-dessus ; les imports utilisent l'endpoint `/import` du SDK.
+
+## Frontières d'implémentation
+
+Cette décision ne déploie rien. Les stories suivantes portent séparément :
+
+1. le packaging reproductible de Surrealist Web ;
+2. Caddy, le certificat, le DNS et `svc:j12z-surrealist` ;
+3. le compte database-level `EDITOR` et son secret SOPS ;
+4. les smoke tests UI, RPC, graphes, fonctions, import/export et rollback.
+
+Aucune commande Nix, mutation DNS, modification ACL ou commande `tailscale serve` ne doit être exécutée dans la story d'architecture.

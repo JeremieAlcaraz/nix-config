@@ -19,6 +19,14 @@ Mimosa runs the J12Z Astro/Web and Core services. Hawthorn remains the public Ca
 
 No request evaluates MDX. The normal Astro application remains the fallback only for routes outside the active content boundary.
 
+## Private Surrealist studio
+
+The accepted architecture for `https://surrealist.jeremiealcaraz.com` is documented in [`surrealist-web.md`](./surrealist-web.md).
+
+Surrealist Web remains a static, pinned workload on Mimosa. A dedicated Tailscale Service carries raw TCP 443 to a loopback Caddy listener, which serves the SPA and selectively proxies the required SurrealDB routes to `127.0.0.1:8000`. SurrealDB stays loopback-only, the existing `svc:j12z-surrealdb:8000` Desktop endpoint remains available, and no public Cloudflare Tunnel or Funnel is introduced.
+
+The browser workflow uses a database-scoped `EDITOR` identity for `prod/j12z`; it never embeds or uses the SurrealDB `root` credentials.
+
 ## Release filesystem
 
 ```text
