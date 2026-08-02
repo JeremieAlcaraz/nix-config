@@ -208,6 +208,9 @@ rollback() {
   fi
 }
 
+rollback_armed=1
+trap 'status=$?; if [[ "$rollback_armed" = 1 ]]; then rollback; fi; exit "$status"' ERR
+
 [[ -s /etc/mimifit/pocketbase-encryption.env ]] || {
   rollback
   echo "missing PocketBase encryption environment; run the approved S3 secret sync first" >&2
@@ -286,6 +289,8 @@ if [[ "$healthy" != 1 ]]; then
   exit 1
 fi
 
+rollback_armed=0
+trap - ERR
 rm -rf "$unpack"
 rm -f "$REMOTE_ARCHIVE"
 trap - EXIT
