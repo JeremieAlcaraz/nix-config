@@ -134,6 +134,21 @@
       "storage": "local-zfs",
       "network_policy": "link-down"
     },
+    "hyacinth": {
+      "script": "scripts/inventory/certification-adapters/hyacinth.sh",
+      "source_node": "crocus",
+      "source_vmid": 106,
+      "temporary_object_id": 9113,
+      "temporary_name": "hyacinth-cert",
+      "storage": "local-zfs",
+      "network_policy": "real-join",
+      "production_node": "crocus",
+      "production_ctid": 113,
+      "hermes_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/hermes-agent.git",
+      "hermes_source_commit": "46d029a801a39df4eb139778d11d8ecfb4d80854",
+      "hermes_main_sha256": "f25e3100e0ba174bc5aa409a8e67ef2010d1132ac7fb705bb184f87ce4cada73",
+      "hermes_pyproject_sha256": "118d2e654d8ae78815da55b5439ff163007959de6adc64dd936c34b095effefb"
+    },
     "seedling": {
       "script": "scripts/inventory/certification-adapters/seedling.sh",
       "source_node": "crocus",

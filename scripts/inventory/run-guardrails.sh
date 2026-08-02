@@ -241,6 +241,8 @@ step host fuchsia python3 ./tests/inventory/test-fuchsia-restore-validator.py
 step host fuchsia ./tests/inventory/test-fuchsia-certification-adapter.sh
 step host gardenia python3 ./tests/inventory/test-gardenia-restore-validator.py
 step host gardenia ./tests/inventory/test-gardenia-certification-adapter.sh
+step host hyacinth python3 ./tests/inventory/test-hyacinth-restore-validator.py
+step host hyacinth ./tests/inventory/test-hyacinth-certification-adapter.sh
 step full global ./tests/inventory/test-remaining-fleet-normalization.sh
 step quick global python3 ./scripts/inventory/check-obsolete-paths.py
 step quick global ./tests/inventory/test-inventory-guardrails.sh
