@@ -9,12 +9,12 @@
     "read-only": 6,
     "template-clone": 3
   },
-  "recommended_first_pilot": "hyacinth",
+  "recommended_first_pilot": "larkspur",
   "result_counts": {
     "N/A": 3,
-    "PASS": 11,
+    "PASS": 12,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 22
+    "PENDING": 21
   },
   "rows": [
     {
@@ -512,14 +512,16 @@
       },
       "blocker": null,
       "environment": "lab",
-      "evidence": [],
+      "evidence": [
+        "docs/inventory/HYACINTH-CERTIFICATION-2026-08-02.md"
+      ],
       "host": "hyacinth",
       "hypervisor": "crocus",
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 113,
-      "result": "PENDING",
+      "result": "PASS",
       "secrets": {
         "manifest": "secrets/hyacinth.yaml.example",
         "provider": "runtime-env",

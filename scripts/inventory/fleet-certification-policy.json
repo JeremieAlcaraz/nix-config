@@ -113,6 +113,12 @@
       "evidence": [
         "docs/inventory/GARDENIA-CERTIFICATION-2026-08-01.md"
       ]
+    },
+    "hyacinth": {
+      "result": "PASS",
+      "evidence": [
+        "docs/inventory/HYACINTH-CERTIFICATION-2026-08-02.md"
+      ]
     }
   },
   "host_adapters": {
