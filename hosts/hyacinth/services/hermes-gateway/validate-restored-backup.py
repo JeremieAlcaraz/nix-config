@@ -45,6 +45,18 @@ def main() -> int:
     if integrity != "ok":
         raise SystemExit(f"restored state.db failed integrity check: {integrity}")
 
+    for extra_db in ("kanban.db", "verification_evidence.db", "response_store.db"):
+        found = next(root.rglob(extra_db), None)
+        if found is None:
+            raise SystemExit(f"missing restored {extra_db}")
+        conn = sqlite3.connect(f"file:{found}?mode=ro&immutable=1", uri=True)
+        try:
+            result = conn.execute("PRAGMA integrity_check").fetchone()[0]
+        finally:
+            conn.close()
+        if result != "ok":
+            raise SystemExit(f"restored {extra_db} failed integrity check: {result}")
+
     sessions = json.loads(sessions_json.read_text())
     auth = json.loads(auth_json.read_text())
     if not isinstance(sessions, (dict, list)):

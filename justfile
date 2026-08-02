@@ -622,17 +622,17 @@ hyacinth-workspaces-git-access:
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 
-hyacinth-backup-dry-run:
-	./hosts/hyacinth/scripts/backup-state.sh --dry-run
+hyacinth-backup-setup-dry-run:
+	./hosts/hyacinth/scripts/setup-backup.sh dry-run
 
-hyacinth-backup:
-	./hosts/hyacinth/scripts/backup-state.sh
+hyacinth-backup-setup mode='check':
+	./hosts/hyacinth/scripts/setup-backup.sh {{mode}}
 
-hyacinth-backup-check:
-	./hosts/hyacinth/scripts/check-backup.sh
+hyacinth-restore-smoke-dry-run:
+	./hosts/hyacinth/scripts/restore-smoke.sh dry-run
 
-hyacinth-restore-smoke:
-	./hosts/hyacinth/scripts/restore-smoke.sh
+hyacinth-restore-smoke mode='dry-run':
+	./hosts/hyacinth/scripts/restore-smoke.sh {{mode}}
 
 # ── camellia: private j12z admin CT ─────────────────────────────────
 camellia-provision:

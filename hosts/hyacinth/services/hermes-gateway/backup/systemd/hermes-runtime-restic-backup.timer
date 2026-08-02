@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup timer for Hyacinth Hermes runtime
+
+[Timer]
+OnCalendar=*-*-* 03:10:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=hermes-runtime-restic-backup.service
+
+[Install]
+WantedBy=timers.target

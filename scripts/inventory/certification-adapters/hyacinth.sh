@@ -245,37 +245,31 @@ remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'cd /root/c/hermes-agent 
 grep -qx 1 "$EVIDENCE_DIR/venv-install.log" || { echo "disposable Hermes venv failed to import hermes_cli.main" >&2; exit 1; }
 atomic_json_update '.phases.source_install = "PASS"'
 
-# Unlike the other certified workloads, Hyacinth's Restic backup runs from
-# Marigold (see hosts/hyacinth/scripts/backup-state.sh), not from the CT
-# itself. Production CT113 has no local rclone.conf/Restic password to copy;
-# the certification credential source is Marigold's own local rclone config
-# and the documented local Restic password file, matching the real backup
-# job's own credential source exactly.
+# Hyacinth now backs up natively on CT113, matching every other certified
+# workload: the backup job runs on the production CT itself, with its own
+# local Restic/rclone credentials, superseding the retired Marigold-pull
+# mechanism (#673).
 remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'mkdir -p /root/.config/rclone /root/.config/restic'"
-rclone_conf_source="${HYACINTH_RCLONE_CONFIG_SOURCE:-$HOME/.config/rclone/rclone.conf}"
-[[ -s "$rclone_conf_source" ]] || { echo "missing local rclone configuration: $rclone_conf_source" >&2; exit 1; }
-cp "$rclone_conf_source" "$WORK_DIR/rclone.conf"
+remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- cat /root/.config/rclone/rclone.conf" >"$WORK_DIR/rclone.conf"
 chmod 0600 "$WORK_DIR/rclone.conf"
 scp -q "$WORK_DIR/rclone.conf" "root@$SOURCE_NODE:$CROCUS_PREFIX-rclone.conf"
 remote "$SOURCE_NODE" "pct push '$TEMP_CTID' '$CROCUS_PREFIX-rclone.conf' /root/.config/rclone/rclone.conf --perms 0600 && rm -f '$CROCUS_PREFIX-rclone.conf'"
 shred -u "$WORK_DIR/rclone.conf" 2>/dev/null || rm -f "$WORK_DIR/rclone.conf"
 
-restic_password_source="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes-runtime/.restic-password}"
-[[ -s "$restic_password_source" ]] || { echo "missing local Restic password file: $restic_password_source" >&2; exit 1; }
-cp "$restic_password_source" "$WORK_DIR/restic-password"
+remote "$PRODUCTION_NODE" "pct exec '$PRODUCTION_CTID' -- cat /root/.config/restic/hyacinth-hermes-runtime-password" >"$WORK_DIR/restic-password"
 chmod 0600 "$WORK_DIR/restic-password"
 scp -q "$WORK_DIR/restic-password" "root@$SOURCE_NODE:$CROCUS_PREFIX-restic-password"
 remote "$SOURCE_NODE" "pct push '$TEMP_CTID' '$CROCUS_PREFIX-restic-password' /root/.config/restic/password --perms 0600 && rm -f '$CROCUS_PREFIX-restic-password'"
 shred -u "$WORK_DIR/restic-password" 2>/dev/null || rm -f "$WORK_DIR/restic-password"
 atomic_json_update '.phases.restore_credentials_staged = "PASS"'
 
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'RESTIC_PASSWORD_FILE=/root/.config/restic/password RCLONE_CONFIG=/root/.config/rclone/rclone.conf restic snapshots --no-lock --repo rclone:gdrive_backup:hermes-hyacinth-runtime --host hyacinth --tag hermes --tag hyacinth --tag runtime --json'" >"$EVIDENCE_DIR/snapshots-before-restore.json"
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'RESTIC_PASSWORD_FILE=/root/.config/restic/password RCLONE_CONFIG=/root/.config/rclone/rclone.conf restic snapshots --no-lock --repo rclone:gdrive_crocus:hyacinth-hermes-runtime --host hyacinth --tag hyacinth --tag hermes-gateway --json'" >"$EVIDENCE_DIR/snapshots-before-restore.json"
 jq -e 'type == "array" and length > 0' "$EVIDENCE_DIR/snapshots-before-restore.json" >/dev/null || { echo "no readable production snapshots for hyacinth runtime" >&2; exit 1; }
 LATEST_SNAPSHOT="$(jq -r 'sort_by(.time) | last | .short_id' "$EVIDENCE_DIR/snapshots-before-restore.json")"
 [[ "$LATEST_SNAPSHOT" =~ ^[0-9a-f]{8}$ ]] || { echo "could not select Hyacinth restore snapshot" >&2; exit 1; }
 atomic_json_update ".baseline.restored_snapshot = \"$LATEST_SNAPSHOT\""
 
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'rm -rf \"$RESTORE_TARGET\" && mkdir -p \"$RESTORE_TARGET\" && RESTIC_PASSWORD_FILE=/root/.config/restic/password RCLONE_CONFIG=/root/.config/rclone/rclone.conf restic restore latest --no-lock --repo rclone:gdrive_backup:hermes-hyacinth-runtime --host hyacinth --tag hermes --tag hyacinth --tag runtime --target \"$RESTORE_TARGET\"'" >"$EVIDENCE_DIR/restore.log" 2>&1
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'rm -rf \"$RESTORE_TARGET\" && mkdir -p \"$RESTORE_TARGET\" && RESTIC_PASSWORD_FILE=/root/.config/restic/password RCLONE_CONFIG=/root/.config/rclone/rclone.conf restic restore latest --no-lock --repo rclone:gdrive_crocus:hyacinth-hermes-runtime --host hyacinth --tag hyacinth --tag hermes-gateway --target \"$RESTORE_TARGET\"'" >"$EVIDENCE_DIR/restore.log" 2>&1
 validator_staging="$CROCUS_PREFIX-validator.py"
 scp -q "$RESTORE_VALIDATOR" "root@$SOURCE_NODE:$validator_staging"
 remote "$SOURCE_NODE" "pct push '$TEMP_CTID' '$validator_staging' /root/validate-restored-backup.py --perms 0755 && rm -f '$validator_staging'"
@@ -290,7 +284,7 @@ atomic_json_update '.phases.restore = "PASS"'
 # config/module code against real backed-up runtime data through the
 # read-only `hermes doctor` diagnostic path, which performs no network I/O
 # to Telegram/Matrix/Clover and starts no gateway.
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; mkdir -p /root/hermes-runtime-restored; restored_state=\$(find \"$RESTORE_TARGET\" -name state.db -print -quit); cp \"\$restored_state\" /root/hermes-runtime-restored/state.db; cp \"$RESTORE_TARGET\"/*/config.yaml /root/hermes-runtime-restored/config.yaml 2>/dev/null || find \"$RESTORE_TARGET\" -name config.yaml -exec cp {} /root/hermes-runtime-restored/config.yaml \\;; chmod 700 /root/hermes-runtime-restored; chmod 600 /root/hermes-runtime-restored/state.db /root/hermes-runtime-restored/config.yaml'" >"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'set -eu; mkdir -p /root/hermes-runtime-restored; restored_state=\$(find \"$RESTORE_TARGET\" -name state.db -print -quit); restored_config=\$(find \"$RESTORE_TARGET\" -name config.yaml -print -quit); cp \"\$restored_state\" /root/hermes-runtime-restored/state.db; cp \"\$restored_config\" /root/hermes-runtime-restored/config.yaml; chmod 700 /root/hermes-runtime-restored; chmod 600 /root/hermes-runtime-restored/state.db /root/hermes-runtime-restored/config.yaml'" >"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
 remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'cd /root/c/hermes-agent && HERMES_HOME=/root/hermes-runtime-restored venv/bin/python -m hermes_cli.main doctor 2>&1 | tail -80'" >>"$EVIDENCE_DIR/synthetic-runtime.log" 2>&1
 HEALTH_SCRIPT=$(cat <<'REMOTE'
 set -eu

@@ -42,10 +42,7 @@ cat >"$PRODUCTION_CONFIG" <<'JSON'
 {"hostname":"hyacinth","unprivileged":1,"features":"nesting=1","rootfs":"local-zfs:basevol-106-disk-0/subvol-113-disk-0,size=100G","tags":"crocus;ct;hermes;hyacinth;lab;runner","cores":2,"memory":2048,"swap":2048}
 JSON
 
-RESTIC_PASSWORD_SOURCE="$TMP/local-restic-password"
-printf 'fixture-restic-password\n' >"$RESTIC_PASSWORD_SOURCE"
-RCLONE_CONFIG_SOURCE="$TMP/local-rclone.conf"
-printf '[gdrive_backup]\ntype = drive\n' >"$RCLONE_CONFIG_SOURCE"
+
 
 cat >"$TMP/bin/ssh" <<PY
 #!/usr/bin/env python3
@@ -100,6 +97,10 @@ elif re.search(r"pct status '?9113'?", command):
     print("status: " + status())
 elif "pct exec '113'" in command and "hermes-gateway.service" in command:
     print("MainPID=1234\\nActiveState=active\\nSubState=running\\n1")
+elif "pct exec '113' -- cat /root/.config/rclone/rclone.conf" in command:
+    print("[gdrive_crocus]\\ntype = drive\\n")
+elif "pct exec '113' -- cat /root/.config/restic/hyacinth-hermes-runtime-password" in command:
+    print("fixture-restic-password")
 elif "pct clone" in command:
     if exists():
         raise SystemExit(3)
@@ -152,11 +153,13 @@ elif "restic restore latest" in command:
     (restore_dir / "auth.json").write_text(json.dumps({"k": "v"}))
     (restore_dir / ".env").write_text("HERMES_HOME=/fixture\\n")
     (restore_dir / "config.yaml").write_text("model:\\n  default: fixture\\n")
+    (restore_dir / "SOUL.md").write_text("fixture soul")
     import sqlite3
-    conn = sqlite3.connect(restore_dir / "state.db")
-    conn.execute("CREATE TABLE fixture (id INTEGER PRIMARY KEY)")
-    conn.commit()
-    conn.close()
+    for name in ("state.db", "kanban.db", "verification_evidence.db", "response_store.db"):
+        conn = sqlite3.connect(restore_dir / name)
+        conn.execute("CREATE TABLE fixture (id INTEGER PRIMARY KEY)")
+        conn.commit()
+        conn.close()
 elif "python3 /root/validate-restored-backup.py" in command:
     m = re.search(r"validate-restored-backup\.py '([^']+)'", command)
     restored_root = guest_path(m.group(1))
@@ -259,8 +262,6 @@ run_case() {
   FAKE_PVE_STATE="$vm" FAKE_REMOTE_FS="$remote_fs" FAKE_SOURCE_CONFIG="$SOURCE_CONFIG" FAKE_PRODUCTION_CONFIG="$PRODUCTION_CONFIG" \
   FAKE_DEVICE_STATE="$DEVICE_STATE" FAKE_SNAPSHOT_JSON="$SNAPSHOT_JSON" FAKE_COMMAND_LOG="$command_log" \
   TS_DEVICE_FIND="$TMP/bin/ts-device-find.py" TS_DEVICE_DELETE="$TMP/bin/ts-device-delete.py" \
-  HYACINTH_RCLONE_CONFIG_SOURCE="$RCLONE_CONFIG_SOURCE" \
-  HYACINTH_RESTIC_PASSWORD_FILE="$RESTIC_PASSWORD_SOURCE" \
   HOME="$TMP/home-$name" \
   PATH="$TMP/bin:$PATH" \
   "$@" "$RUNNER" hyacinth apply "$confirmation"

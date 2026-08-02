@@ -1,61 +1,111 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-RESTIC_REPOSITORY="${HYACINTH_RESTIC_REPOSITORY:-rclone:gdrive_backup:hermes-hyacinth-runtime}"
-RESTIC_PASSWORD_FILE="${HYACINTH_RESTIC_PASSWORD_FILE:-~/code/agents/harness/hermes-runtime/.restic-password}"
-RESTORE_DIR="${HYACINTH_RESTORE_SMOKE_DIR:-}"
-KEEP_RESTORE="${HYACINTH_RESTORE_SMOKE_KEEP:-0}"
+MODE="${1:-dry-run}"
+CONFIRMATION="${2:-}"
+case "$MODE" in
+  dry-run|apply) ;;
+  *) echo "usage: $0 [dry-run|apply] [hyacinth]" >&2; exit 2 ;;
+esac
 
-log() { printf '[hyacinth-restore-smoke] %s\n' "$*"; }
-fail() { printf '[hyacinth-restore-smoke] ERROR: %s\n' "$*" >&2; exit 1; }
+cat <<'EOF'
+Hyacinth isolated restore-smoke plan
+  repository: rclone:gdrive_crocus:hyacinth-hermes-runtime
+  snapshot:   latest host=hyacinth tags=hyacinth,hermes-gateway
+  target:     a new temporary directory inside Hyacinth
+  checks:     manifest hashes, SQLite integrity for all four databases, sessions/auth/config/env presence
+  cleanup:    remove the temporary restore directory on exit
+  production: the live gateway and /root/.local/state/hermes-runtime remain untouched;
+              the restored copy is never loaded by a running Hermes process
+EOF
 
-command -v restic >/dev/null || fail "restic is required"
-[[ -f "$RESTIC_PASSWORD_FILE" ]] || fail "missing Restic password file: $RESTIC_PASSWORD_FILE"
-
-export RESTIC_REPOSITORY
-export RESTIC_PASSWORD_FILE
-
-if [[ -z "$RESTORE_DIR" ]]; then
-  RESTORE_DIR="$(mktemp -d)"
+if [[ "$MODE" == dry-run ]]; then
+  echo "DRY RUN: no SSH connection, repository read or temporary restore was performed."
+  exit 0
 fi
-cleanup() {
-  if [[ "$KEEP_RESTORE" != "1" && -n "$RESTORE_DIR" ]]; then
-    rm -rf "$RESTORE_DIR"
-  fi
+
+[[ "$CONFIRMATION" == hyacinth ]] || {
+  echo "apply requires exact confirmation: $0 apply hyacinth" >&2
+  exit 2
 }
+
+tailscale ssh root@hyacinth 'bash -s' <<'REMOTE'
+set -euo pipefail
+ENV_FILE=/etc/hyacinth/hermes-runtime-restic-backup.env
+[[ -r "$ENV_FILE" ]] || { echo "missing backup environment" >&2; exit 1; }
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+[[ "$RESTIC_REPOSITORY" == "rclone:gdrive_crocus:hyacinth-hermes-runtime" ]] || {
+  echo "refusing unexpected repository" >&2
+  exit 2
+}
+export RESTIC_REPOSITORY RESTIC_PASSWORD_FILE RCLONE_CONFIG XDG_CACHE_HOME
+RESTORE_DIR="$(mktemp -d /var/tmp/hyacinth-restore-smoke.XXXXXX)"
+cleanup() { rm -rf "$RESTORE_DIR"; }
 trap cleanup EXIT
 
-log "restoring latest hyacinth runtime snapshot to $RESTORE_DIR"
 restic restore latest \
-  --tag hermes --tag hyacinth --tag runtime \
+  --host hyacinth \
+  --tag hyacinth \
+  --tag hermes-gateway \
   --target "$RESTORE_DIR"
 
-find_one() {
-  local pattern="$1"
-  find "$RESTORE_DIR" -path "$pattern" -type f | head -1
-}
+ROOT="$(find "$RESTORE_DIR" -type d -path '*/var/lib/hyacinth-backup/hermes-runtime' -print -quit)"
+[[ -n "$ROOT" ]] || { echo "restored staging root missing" >&2; exit 1; }
 
-STATE_DB="$(find_one '*/state.db')"
-USER_MD="$(find_one '*/memories/USER.md')"
-SESSIONS_JSON="$(find_one '*/sessions/sessions.json')"
-AUTH_JSON="$(find_one '*/auth.json')"
-ENV_FILE="$(find_one '*/.env')"
+python3 - "$ROOT" <<'PY'
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import sys
 
-[[ -n "$STATE_DB" ]] || fail "restored state.db not found"
-[[ -n "$USER_MD" ]] || fail "restored memories/USER.md not found"
-[[ -n "$SESSIONS_JSON" ]] || fail "restored sessions/sessions.json not found"
-[[ -n "$AUTH_JSON" ]] || fail "restored auth.json not found"
-[[ -n "$ENV_FILE" ]] || fail "restored .env not found"
+root = Path(sys.argv[1])
+manifest = json.load((root / "manifest.json").open())
+assert manifest["format"] == 1
+assert manifest["consistency"] == "sqlite-online-backup; no-gateway-pause"
+assert manifest["file_count"] == len(manifest["entries"])
 
-if command -v sqlite3 >/dev/null; then
-  log "checking restored SQLite integrity"
-  sqlite3 "$STATE_DB" 'PRAGMA integrity_check;' | grep -qx 'ok'
-fi
+def digest(path: Path) -> str:
+    value = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
 
-log "restore smoke OK"
-log "state_db=$STATE_DB"
-log "user_memory=$USER_MD"
-log "sessions=$SESSIONS_JSON"
-if [[ "$KEEP_RESTORE" = "1" ]]; then
-  log "kept restore dir: $RESTORE_DIR"
-fi
+for entry in manifest["entries"]:
+    path = root / entry["path"]
+    assert path.is_file(), f"missing restored file: {entry['path']}"
+    assert path.stat().st_size == entry["size_bytes"], f"size mismatch: {entry['path']}"
+    assert digest(path) == entry["sha256"], f"checksum mismatch: {entry['path']}"
+
+sqlite_tables = {}
+for name in ("state.db", "kanban.db", "verification_evidence.db", "response_store.db"):
+    database = root / name
+    assert database.is_file(), f"missing restored database: {name}"
+    connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)
+    try:
+        integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
+        assert integrity == "ok", f"{name} failed integrity check: {integrity}"
+        sqlite_tables[name] = connection.execute(
+            "SELECT count(*) FROM sqlite_master WHERE type = 'table'"
+        ).fetchone()[0]
+    finally:
+        connection.close()
+
+assert (root / "auth.json").is_file()
+json.load((root / "auth.json").open())
+assert (root / ".env").is_file()
+assert (root / "config.yaml").is_file()
+assert (root / "SOUL.md").is_file()
+sessions_dir = root / "sessions"
+assert sessions_dir.is_dir() and any(sessions_dir.iterdir())
+memories_dir = root / "memories"
+assert memories_dir.is_dir() and any(memories_dir.iterdir())
+
+print(
+    f"restore smoke OK: files={manifest['file_count']} bytes={manifest['total_bytes']} "
+    f"duration_seconds={manifest['duration_seconds']} sqlite_tables={sqlite_tables}"
+)
+PY
+REMOTE

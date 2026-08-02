@@ -221,74 +221,47 @@ Expected:
 
 ## Back up live runtime state
 
-Run from `marigold` in the infra repo. The backup source is the live CT runtime under `/root/.local/state/hermes-runtime`, not marigold's local Hermes checkout.
+See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
 
 ```bash
-just hyacinth-backup-dry-run
-just hyacinth-backup
-just hyacinth-backup-check
-just hyacinth-restore-smoke
+just hyacinth-backup-setup-dry-run
+just hyacinth-backup-setup apply
+just hyacinth-restore-smoke-dry-run
+just hyacinth-restore-smoke apply
 ```
 
-Default repository:
+Repository:
 
 ```txt
-rclone:gdrive_backup:hermes-hyacinth-runtime
+rclone:gdrive_crocus:hyacinth-hermes-runtime
 ```
 
-Default password file:
+Backed up runtime state, each SQLite database copied through the SQLite online backup API for a consistent point-in-time copy:
 
-```txt
-~/code/agents/harness/hermes-runtime/.restic-password
-```
-
-Override with:
-
-```bash
-export HYACINTH_RESTIC_REPOSITORY='rclone:gdrive_backup:hermes-hyacinth-runtime'
-export HYACINTH_RESTIC_PASSWORD_FILE='/path/to/restic-password'
-```
-
-Backed up runtime state:
-
-- `state.db` via a consistent SQLite snapshot created inside the CT;
-- `memories/`;
-- `sessions/`;
-- `cron/`;
-- `.env`, `auth.json`, `config.yaml`, `SOUL.md`;
-- gateway/channel/platform metadata when present (`channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `pairing/`, `platforms/`).
+- `state.db`, `kanban.db`, `verification_evidence.db`, `response_store.db`;
+- `config.yaml`, `SOUL.md`, `.env`, `auth.json`, `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `skill-review-branches.json`, `plannotator-confirmations.json`;
+- `cron/`, `memories/`, `pairing/`, `platforms/`, `sessions/`, `plannotator-sessions/`.
 
 Not backed up by this Restic job:
 
 - Hermes source code under `/root/c/hermes-agent`;
 - versioned skill files under `/root/c/agents/harness/hermes-runtime/skills/`;
-- logs, transient backup folders, caches, venvs, node modules, `.skills_prompt_snapshot.json`, and Restic password files.
+- logs, caches, lock/PID files and SQLite WAL/SHM sidecar files.
 
-This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. When Git-native skills are enabled for the runner, a restored runtime snapshot must be combined with a fresh `agents` checkout (or branch) for skill content.
-
-The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
+This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
 
 Restore guidance for Git-native skill work:
 
-1. Validate the latest mutable runtime snapshot with `just hyacinth-restore-smoke` before any real restore. This command restores into a temporary directory only; it does not recover the live runtime in place.
-2. For an actual recovery, restore mutable runtime state with the dedicated full restore procedure once one exists.
+1. Validate the latest mutable runtime snapshot with `just hyacinth-restore-smoke apply` before any real restore. This command restores into a temporary directory only; it does not recover the live runtime in place.
+2. For an actual recovery, follow the dedicated production restore procedure in `services/hermes-gateway/backup/README.md`.
 3. Restore/version skills separately from Git (`jeremiealcaraz/agents`), not from Restic.
 4. If Hermes patched a skill before a disaster and it was not committed/pushed, expect that skill patch to be absent from Restic; recover it from Git history/branches/PRs, not from the runtime snapshot.
-5. Before implementing symlinks or bind mounts for Git-native skills, keep the Restic source list focused on mutable state so backups do not start capturing Git-managed worktrees.
 
-Legacy marigold runtime backup status:
+Retired Marigold-pull mechanism (superseded under #673):
 
-- `com.jeremiealcaraz.hermes-restic-backup` is retired and must stay unloaded from launchd;
-- the old repository `rclone:gdrive_backup:hermes` is not the live gateway runtime backup source anymore;
-- the old active LaunchAgent plist was moved to `~/Library/LaunchAgents/disabled/`;
-- stale local marigold backup work/log files were moved under `~/Library/Application Support/hermes-retired-marigold-runtime/`;
-- do not re-enable the marigold job unless the live runtime ownership model changes again.
-
-Retention is not applied by default. To apply the declared retention policy after a backup:
-
-```bash
-HYACINTH_RESTIC_FORGET=1 just hyacinth-backup
-```
+- `hosts/hyacinth/scripts/backup-state.sh` and `hosts/hyacinth/scripts/check-backup.sh` are removed;
+- that mechanism pulled runtime state from the CT and ran `restic backup` from Marigold, using Marigold-local credentials; it silently stopped producing snapshots after the companion macOS LaunchAgent was disabled on 2026-05-28;
+- `com.jeremiealcaraz.hermes-restic-backup` remains retired and unloaded from launchd; do not re-enable it.
 
 ## Logs
 

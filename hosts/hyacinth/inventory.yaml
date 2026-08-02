@@ -98,9 +98,10 @@
     "backup": {
       "required": true,
       "configured": true,
-      "strategy": "native",
-      "configuration": "scripts/backup-state.sh",
-      "restore_runbook": "runbook.md"
+      "strategy": "restic",
+      "source": "services/hermes-gateway/backup",
+      "restore_runbook": "services/hermes-gateway/backup/README.md",
+      "configuration": "services/hermes-gateway/backup/config.yaml"
     },
     "secrets": {
       "required": true,

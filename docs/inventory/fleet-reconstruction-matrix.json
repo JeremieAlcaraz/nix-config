@@ -508,7 +508,7 @@
       "backup": {
         "configured": true,
         "required": true,
-        "strategy": "native"
+        "strategy": "restic"
       },
       "blocker": null,
       "environment": "lab",

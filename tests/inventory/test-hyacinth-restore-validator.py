@@ -24,10 +24,11 @@ def build_valid_root(root: Path) -> None:
     (snapshot / "auth.json").write_text(json.dumps({"openrouter": "fixture"}))
     (snapshot / ".env").write_text("HERMES_HOME=/fixture\n")
     (snapshot / "config.yaml").write_text("model:\n  default: fixture\n")
-    connection = sqlite3.connect(snapshot / "state.db")
-    connection.execute("CREATE TABLE fixture (id INTEGER PRIMARY KEY)")
-    connection.commit()
-    connection.close()
+    for name in ("state.db", "kanban.db", "verification_evidence.db", "response_store.db"):
+        connection = sqlite3.connect(snapshot / name)
+        connection.execute("CREATE TABLE fixture (id INTEGER PRIMARY KEY)")
+        connection.commit()
+        connection.close()
 
 
 def run_validator(root: Path) -> subprocess.CompletedProcess[str]:
@@ -76,6 +77,13 @@ def main() -> None:
         build_valid_root(root)
         db_path = root / "var/folders/tmp/snapshot" / "state.db"
         db_path.write_bytes(b"not a sqlite database")
+        result = run_validator(root)
+        assert result.returncode != 0
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / "restored"
+        build_valid_root(root)
+        (root / "var/folders/tmp/snapshot" / "kanban.db").unlink()
         result = run_validator(root)
         assert result.returncode != 0
 

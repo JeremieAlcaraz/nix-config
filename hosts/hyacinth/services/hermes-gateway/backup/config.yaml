@@ -1,0 +1,52 @@
+strategy: restic
+source: /var/lib/hyacinth-backup/hermes-runtime
+repository: rclone:gdrive_crocus:hyacinth-hermes-runtime
+schedule: "*-*-* 03:10:00"
+randomized_delay: 10m
+retention:
+  keep_daily: 7
+  keep_weekly: 8
+  keep_monthly: 12
+consistency:
+  pause_containers: []
+sources:
+  hermes_home: /root/.local/state/hermes-runtime
+  sqlite_databases:
+    - state.db
+    - kanban.db
+    - verification_evidence.db
+    - response_store.db
+  files:
+    - config.yaml
+    - SOUL.md
+    - .env
+    - auth.json
+    - channel_directory.json
+    - gateway_state.json
+    - matrix_threads.json
+    - skill-review-branches.json
+    - plannotator-confirmations.json
+  directories:
+    - cron
+    - memories
+    - pairing
+    - platforms
+    - sessions
+    - plannotator-sessions
+exclude:
+  - logs
+  - cache
+  - audio_cache
+  - image_cache
+  - context_length_cache.yaml
+  - models_dev_cache.json
+  - .skills_prompt_snapshot.json
+  - skills
+  - node
+  - bin
+  - gateway.lock
+  - gateway.pid
+  - auth.lock
+  - kanban.db.*.lock
+  - state.db-shm
+  - state.db-wal
