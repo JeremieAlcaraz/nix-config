@@ -239,6 +239,12 @@ in
         locations = {
           "@astro".extraConfig = proxyToAstro;
 
+          # Internal automation calls Core directly on 127.0.0.1:3000. Never
+          # expose the monthly mutation endpoint through the public gateway.
+          "= /api/cron/tickets/monthly".extraConfig = ''
+            return 404;
+          '';
+
           "= /blog".extraConfig = redirectWhenActive "/blog/";
           "^~ /blog/".extraConfig = contentLocation;
 
