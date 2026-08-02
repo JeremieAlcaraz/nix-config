@@ -151,9 +151,9 @@
       "production_node": "crocus",
       "production_ctid": 118,
       "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
-      "matrix_source_commit": "d392468e13a1493ccebd638e0e62bdb04232b2b6",
+      "matrix_source_commit": "a6d0bc5036c1f5a8e62e211adfdca0ecc312a82a",
       "setup_runtime_sha256": "f759cb4be028fbbaba1cdd82b78161af39e99fc33725ee0751c47b0cabfec3a4",
-      "synthetic_runtime_sha256": "887cef9a68fe187f1751146f08b14f83509bb8849153a489a23f655896cf2ea5"
+      "synthetic_runtime_sha256": "2650c0bbb09a359b423a9a0f284082a2f010344661a0d08be0a08b3201be4667"
     },
     "hyacinth": {
       "script": "scripts/inventory/certification-adapters/hyacinth.sh",
