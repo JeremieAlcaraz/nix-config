@@ -151,7 +151,7 @@
       "production_node": "crocus",
       "production_ctid": 118,
       "matrix_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/matrix.git",
-      "matrix_source_commit": "a6d0bc5036c1f5a8e62e211adfdca0ecc312a82a",
+      "matrix_source_commit": "3f965571e67d35fc7f460b2844b3120d61eda2e8",
       "setup_runtime_sha256": "f759cb4be028fbbaba1cdd82b78161af39e99fc33725ee0751c47b0cabfec3a4",
       "synthetic_runtime_sha256": "2650c0bbb09a359b423a9a0f284082a2f010344661a0d08be0a08b3201be4667"
     },
