@@ -27,6 +27,8 @@ Surrealist Web remains a static, pinned workload on Mimosa. A dedicated Tailscal
 
 The browser workflow uses a database-scoped `EDITOR` identity for `prod/j12z`; it never embeds or uses the SurrealDB `root` credentials.
 
+The reproducible static package is defined by [`surrealist-web-package.nix`](./surrealist-web-package.nix) and exposed as the flake output `packages.x86_64-linux.surrealist-web`. Packaging alone does not create a listener, virtual host, DNS record, Tailscale Service or database identity; those remain separate stories.
+
 ## Release filesystem
 
 ```text

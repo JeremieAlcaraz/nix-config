@@ -86,6 +86,37 @@ Cette lecture de source valide la compatibilité architecturale. Elle ne remplac
 
 Référence inspectée : tag officiel `surrealist-v3.9.9`, commit `859d17973fb223b0200d7798a39cb55bb40cc737`.
 
+## Packaging reproductible
+
+Le package statique est défini dans `surrealist-web-package.nix` et exposé par le flake sous `packages.x86_64-linux.surrealist-web`.
+
+Le contrat de provenance est volontairement strict :
+
+- version applicative : `3.9.9` ;
+- tag upstream : `surrealist-v3.9.9` ;
+- commit : `859d17973fb223b0200d7798a39cb55bb40cc737` ;
+- archive source GitHub vérifiée par SHA-256 ;
+- dépendances installées depuis le `bun.lock` upstream avec `--frozen-lockfile` dans une dérivation fixed-output ;
+- graphe de build web officiel : `bun run build`, soit `tsc && vite build` ; le sandbox Nix appelle directement ces deux outils avec Node.js ;
+- résultat : uniquement le contenu statique de `dist/`, avec présence obligatoire de `index.html`.
+
+Le build utilise le binaire officiel `bun-linux-x64-baseline` 1.2.8, correspondant au `packageManager` upstream et vérifié par SHA-256. Le variant baseline reste compatible avec le CPU x86-64-v2 de Magnolia. La date injectée par Vite est fixée à l'horodatage du commit épinglé (`2026-07-31T17:37:02Z`) afin que deux builds produisent les mêmes chunks et les mêmes hashes. Une mise à jour de Bun, de la source ou des dépendances doit faire échouer les hashes plutôt que modifier silencieusement l'artefact.
+
+Aucun endpoint, namespace, database, utilisateur ou secret n'est injecté au build. La connexion reste une configuration locale du navigateur.
+
+### Mise à jour
+
+1. choisir explicitement un nouveau tag officiel ;
+2. vérifier la release, le commit, la licence et la compatibilité SurrealDB ;
+3. mettre à jour version, révision et hash de l'archive ;
+4. reconstruire la dérivation de dépendances et remplacer uniquement son hash attendu ;
+5. construire deux fois `.#surrealist-web` sur Magnolia et comparer les chemins de sortie ;
+6. exécuter les smokes fonctionnels avant toute activation par Caddy.
+
+### Rollback
+
+Le rollback consiste à rétablir le commit infrastructure précédent, reconstruire `.#surrealist-web`, puis réactiver la génération NixOS précédente lors de la story de publication. Aucun état de base de données n'appartient à ce package statique.
+
 ## Modèle d'accès
 
 Deux contrôles indépendants s'appliquent :

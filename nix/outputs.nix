@@ -4,6 +4,10 @@ let
   system = "x86_64-linux";
 
   # Home Manager on Darwin needs unfree packages and the unstable overlay.
+  pkgsLinux = import nixpkgs {
+    inherit system;
+  };
+
   pkgsDarwin = import nixpkgs {
     system = "aarch64-darwin";
     config.allowUnfree = true;
@@ -17,6 +21,10 @@ let
     ];
   };
 in {
+  packages.${system}.surrealist-web = import ../hosts/mimosa/services/j12zdotcom/surrealist-web-package.nix {
+    pkgs = pkgsLinux;
+  };
+
   nixosConfigurations = {
     # Magnolia - Infrastructure Proxmox
     magnolia = nixpkgs.lib.nixosSystem {
