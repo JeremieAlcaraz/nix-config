@@ -92,6 +92,7 @@ pkgs.stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [
     bun
+    pkgs.gzip
     pkgs.nodejs_22
   ];
 
@@ -115,6 +116,22 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p "$out"
     cp -R dist/. "$out/"
     test -s "$out/index.html"
+
+    # Upstream emits gzip-compressed WebAssembly bytes while retaining the
+    # .wasm filename. Static servers then advertise application/wasm without a
+    # matching Content-Encoding header, so instantiateStreaming sees 1f 8b
+    # instead of the required 00 61 73 6d magic. Normalize every WASM asset to
+    # its raw deterministic representation before publication.
+    while IFS= read -r wasm; do
+      magic="$(od -An -tx1 -N4 "$wasm" | tr -d ' \n')"
+      if [ "$magic" = "1f8b0800" ]; then
+        gzip -dc "$wasm" > "$wasm.raw"
+        mv "$wasm.raw" "$wasm"
+        magic="$(od -An -tx1 -N4 "$wasm" | tr -d ' \n')"
+      fi
+      test "$magic" = "0061736d"
+    done < <(find "$out" -type f -name '*.wasm' -print)
+
     runHook postInstall
   '';
 
