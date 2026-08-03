@@ -19,6 +19,7 @@ for path in \
   "$HOST/scripts/apply.sh" \
   "$HOST/scripts/apply-assistant.sh" \
   "$HOST/scripts/sync-assistant-secrets.sh" \
+  "$HOST/scripts/diagnose-assistant.sh" \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
@@ -53,6 +54,7 @@ for path in \
   "$HOST/scripts/apply.sh" \
   "$HOST/scripts/apply-assistant.sh" \
   "$HOST/scripts/sync-assistant-secrets.sh" \
+  "$HOST/scripts/diagnose-assistant.sh" \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
@@ -97,7 +99,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-assistant-secrets anemone-assistant-apply anemone-assistant-build anemone-assistant-check anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check ts-service-add ts-service-drain; do
+for recipe in anemone-provision anemone-apply anemone-assistant-secrets anemone-assistant-apply anemone-assistant-build anemone-assistant-check anemone-assistant-diagnose anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check ts-service-add ts-service-drain; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 

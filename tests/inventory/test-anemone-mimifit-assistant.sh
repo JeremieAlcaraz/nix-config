@@ -10,6 +10,7 @@ fail() { echo "anemone assistant test failed: $*" >&2; exit 1; }
 for path in \
   "$HOST/scripts/apply-assistant.sh" \
   "$HOST/scripts/sync-assistant-secrets.sh" \
+  "$HOST/scripts/diagnose-assistant.sh" \
   "$SERVICE_DIR/assistant-check.sh" \
   "$SERVICE_DIR/assistant-preflight.sh" \
   "$SERVICE_DIR/mimifit-assistant.service" \
@@ -20,6 +21,7 @@ done
 for path in \
   "$HOST/scripts/apply-assistant.sh" \
   "$HOST/scripts/sync-assistant-secrets.sh" \
+  "$HOST/scripts/diagnose-assistant.sh" \
   "$SERVICE_DIR/assistant-check.sh" \
   "$SERVICE_DIR/assistant-preflight.sh"; do
   [[ -x "$path" ]] || fail "script is not executable: ${path#"$ROOT"/}"
@@ -46,7 +48,7 @@ grep -Fq 'root:root 0600' <<<"$secret_plan" || fail "secret plan omits runtime p
 grep -Fq 'Neither mode prints the key' <<<"$secret_plan" || fail "secret plan omits redaction contract"
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-assistant-secrets anemone-assistant-apply anemone-assistant-build anemone-assistant-check; do
+for recipe in anemone-assistant-secrets anemone-assistant-apply anemone-assistant-build anemone-assistant-check anemone-assistant-diagnose; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 

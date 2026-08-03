@@ -83,6 +83,7 @@ Expected results:
 ```bash
 tailscale ssh root@anemone 'journalctl -u mimifit-pocketbase.service -n 100 --no-pager'
 tailscale ssh root@anemone 'journalctl -u mimifit-assistant.service -n 100 --no-pager'
+just anemone-assistant-diagnose
 ```
 
 Logs must not contain passwords, PocketBase tokens or provider keys.

@@ -227,13 +227,14 @@ else
 fi
 
 install -m 0644 "$unpack/$SERVICE" "/etc/systemd/system/$SERVICE"
-previous="$(readlink -f "$current_link" 2>/dev/null || true)"
+previous="$(readlink -e "$current_link" 2>/dev/null || true)"
 was_active=0
 if systemctl is-active --quiet "$SERVICE"; then was_active=1; fi
 
 rollback() {
   if [[ -n "$previous" && -d "$previous" ]]; then
-    ln -sfn "$previous" /opt/mimifit-assistant/.current.rollback
+    rm -f /opt/mimifit-assistant/.current.rollback
+    ln -s "$previous" /opt/mimifit-assistant/.current.rollback
     mv -Tf /opt/mimifit-assistant/.current.rollback "$current_link"
     systemctl daemon-reload
     systemctl restart "$SERVICE" || true
@@ -247,7 +248,8 @@ rollback() {
 
 rollback_armed=1
 trap 'status=$?; if [[ "$rollback_armed" == 1 ]]; then rollback; fi; exit "$status"' ERR
-ln -sfn "$target" /opt/mimifit-assistant/.current.new
+rm -f /opt/mimifit-assistant/.current.new
+ln -s "$target" /opt/mimifit-assistant/.current.new
 mv -Tf /opt/mimifit-assistant/.current.new "$current_link"
 systemctl daemon-reload
 systemctl enable "$SERVICE" >/dev/null

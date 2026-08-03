@@ -440,6 +440,9 @@ anemone-assistant-build:
 anemone-assistant-check:
 	./hosts/anemone/services/mimifit/assistant-check.sh
 
+anemone-assistant-diagnose:
+	./hosts/anemone/scripts/diagnose-assistant.sh
+
 anemone-check:
 	./hosts/anemone/scripts/check.sh
 
