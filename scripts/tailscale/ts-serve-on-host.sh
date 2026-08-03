@@ -28,22 +28,32 @@ SVC="$2"
 HOST_NAME="$3"
 MODE="$4"
 
-# Accept any HTTP response (incl. 4xx from S3/auth-gated services) — just check reachability.
+# HTTP modes accept any response (including auth-gated 4xx). Raw TCP mode
+# deliberately checks only the socket: a TLS backend may reject probes whose
+# SNI does not match its private custom domain.
 case "${MODE}" in
   http|tls-terminated-tcp)
     CHECK_URL="http://127.0.0.1:${PORT}"
     CURL_FLAGS=()
+    HTTP_CODE=$(curl "${CURL_FLAGS[@]}" -o /dev/null -s -w "%{http_code}" --max-time 5 "${CHECK_URL}" || true)
     ;;
-  https-insecure|tcp)
+  https-insecure)
     CHECK_URL="https://127.0.0.1:${PORT}"
     CURL_FLAGS=(-k)
+    HTTP_CODE=$(curl "${CURL_FLAGS[@]}" -o /dev/null -s -w "%{http_code}" --max-time 5 "${CHECK_URL}" || true)
+    ;;
+  tcp)
+    if timeout 5 bash -c "</dev/tcp/127.0.0.1/${PORT}" >/dev/null 2>&1; then
+      HTTP_CODE=200
+    else
+      HTTP_CODE=000
+    fi
     ;;
   *)
     echo "ERROR: unsupported Tailscale serve mode for ${SVC}: ${MODE}" >&2
     exit 1
     ;;
 esac
-HTTP_CODE=$(curl "${CURL_FLAGS[@]}" -o /dev/null -s -w "%{http_code}" --max-time 5 "${CHECK_URL}" || true)
 if [[ -z "${HTTP_CODE}" || "${HTTP_CODE}" == "000" ]]; then
   echo "ERROR: backend not reachable on ${HOST_NAME}:127.0.0.1:${PORT}" >&2
   exit 1
