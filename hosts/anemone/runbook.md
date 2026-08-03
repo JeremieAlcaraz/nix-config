@@ -45,7 +45,15 @@ just anemone-assistant-secrets
 just anemone-assistant-apply
 ```
 
-After the exact secret confirmation has been approved, converge the root-only environment and release:
+Before the assistant can create durable proposals, review the PocketBase release plan. The pinned source includes the proposal and custom-catalogue migrations required by the assistant. Applying it triggers the existing fresh encrypted backup gate before any migration:
+
+```bash
+just anemone-apply
+# apply only after the separate PocketBase migration approval
+just anemone-apply apply
+```
+
+After the exact assistant secret confirmation has been approved, converge the root-only environment and release:
 
 ```bash
 just anemone-assistant-secrets prepare MIMIFIT-ASSISTANT-PROD

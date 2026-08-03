@@ -67,6 +67,8 @@ settings convergence. Personal data and media remain outside this workflow.
 
 Repeated PocketBase applies preserve `pb_data`. A PocketBase release change with persistent state first requires `mimifit-restic-backup.service` to create and record a fresh encrypted off-host snapshot; deployment stops before candidate installation or migration if that backup fails.
 
+PocketBase must first run the source release containing migrations `1785167753_workout_ai_proposals.js` and `1785167754_catalog_ai_proposals.js`; otherwise authenticated assistant tool calls fail closed because no durable proposal route exists. Promoting that PocketBase release uses the normal fresh encrypted backup gate before migration.
+
 The assistant has its own apply and rollback path. Its release is built from the exact pnpm lockfile, contains only compiled production files and dependencies, and embeds a checksum-verified Node.js runtime. Switching or rolling back the assistant does not migrate, stop or restart PocketBase. Missing provider configuration makes the assistant fail closed.
 
 ## Provider and data boundary

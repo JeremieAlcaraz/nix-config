@@ -145,6 +145,8 @@ grep -Fq -- '--encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY' "$HOST/services/
 grep -Fq 'POCKETBASE_VERSION=0.39.9' "$HOST/services/mimifit/release.conf" || fail "PocketBase version pin is missing"
 grep -Fq 'POCKETBASE_LINUX_AMD64_SHA256=4c5a1a' "$HOST/services/mimifit/release.conf" || fail "PocketBase checksum pin is missing"
 grep -Fq 'MIMIFIT_SPARSE_MEDIA_MIGRATION=1785167751_sparse_catalog_media.js' "$HOST/services/mimifit/release.conf" || fail "sparse catalogue/media migration gate is missing"
+grep -Fq 'MIMIFIT_ASSISTANT_PROPOSAL_MIGRATION=1785167753_workout_ai_proposals.js' "$HOST/services/mimifit/release.conf" || fail "assistant proposal migration gate is missing"
+grep -Fq 'MIMIFIT_ASSISTANT_CATALOG_MIGRATION=1785167754_catalog_ai_proposals.js' "$HOST/services/mimifit/release.conf" || fail "assistant catalogue migration gate is missing"
 [[ "$(yq -r '.spec.backup.required' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not required after runtime deployment"
 [[ "$(yq -r '.spec.backup.configured' "$HOST/inventory.yaml")" == "true" ]] || fail "backup is not marked configured"
 [[ "$(yq -r '.spec.backup.strategy' "$HOST/inventory.yaml")" == "restic" ]] || fail "backup strategy is not Restic"
