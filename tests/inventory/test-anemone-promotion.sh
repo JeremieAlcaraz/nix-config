@@ -156,6 +156,7 @@ grep -Fq 'MIMIFIT_SPARSE_MEDIA_MIGRATION=1785167751_sparse_catalog_media.js' "$H
   .pocketbase.s3_bucket \
   .pocketbase.s3_access_key_id \
   .pocketbase.s3_secret_access_key \
+  .assistant.openai_api_key \
   >/dev/null || fail "SOPS backup and PocketBase secret validation failed"
 
 if rg -n 'hosts/daisy/apps/mimifit|daisy/apps/mimifit' \

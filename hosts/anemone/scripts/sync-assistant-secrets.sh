@@ -81,7 +81,7 @@ prepare_manifest() {
   sops set --value-file "$SECRETS_FILE" '["assistant"]' "$secret_json" >/dev/null
   sops -d "$SECRETS_FILE" >"$tmp_dir/verified.yaml"
   chmod 600 "$tmp_dir/verified.yaml"
-  yq -e '.assistant.openai_api_key | startswith("sk-") and length >= 23 and length <= 515 and test("^sk-[A-Za-z0-9_-]+$")' "$tmp_dir/verified.yaml" >/dev/null
+  yq -e '(.assistant.openai_api_key | test("^sk-[A-Za-z0-9_-]+$")) and ((.assistant.openai_api_key | length) >= 23) and ((.assistant.openai_api_key | length) <= 515)' "$tmp_dir/verified.yaml" >/dev/null
   unset OPENAI_API_KEY
   rm -rf "$tmp_dir"
   trap - RETURN
