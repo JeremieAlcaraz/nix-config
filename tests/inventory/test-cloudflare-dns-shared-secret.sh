@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COMMON="$ROOT/secrets/common.yaml"
 CAMELLIA_SECRET="$ROOT/hosts/camellia/secrets/camellia.yaml"
 CAMELLIA_APPLY="$ROOT/hosts/camellia/scripts/apply.sh"
-MIMOSA_WEBSERVER="$ROOT/hosts/mimosa/services/j12zdotcom/webserver.nix"
+MIMOSA_SURREALIST="$ROOT/hosts/mimosa/services/j12zdotcom/surrealist-web.nix"
 SECRET_KEY='jeremiealcaraz_dns_api_token'
 
 bash -n "$CAMELLIA_APPLY"
@@ -25,10 +25,10 @@ if grep -Fq "'[\"camellia\"][\"cloudflare_env\"]'" "$CAMELLIA_APPLY"; then
   exit 1
 fi
 
-grep -Fq 'commonSecretFile = ../../../../secrets/common.yaml;' "$MIMOSA_WEBSERVER"
-grep -Fq '"cloudflare/jeremiealcaraz_dns_api_token" = {' "$MIMOSA_WEBSERVER"
-grep -Fq 'sopsFile = commonSecretFile;' "$MIMOSA_WEBSERVER"
-grep -Fq 'mode = "0400";' "$MIMOSA_WEBSERVER"
+grep -Fq 'commonSecretFile = ../../../../secrets/common.yaml;' "$MIMOSA_SURREALIST"
+grep -Fq '"cloudflare/jeremiealcaraz_dns_api_token" = {' "$MIMOSA_SURREALIST"
+grep -Fq 'sopsFile = commonSecretFile;' "$MIMOSA_SURREALIST"
+grep -Fq 'mode = "0400";' "$MIMOSA_SURREALIST"
 
 secret_manifests="$({
   find "$ROOT/hosts" "$ROOT/secrets" -type f -name '*.yaml' -print0 \
