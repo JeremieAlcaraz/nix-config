@@ -65,8 +65,10 @@ assert services["j12z-surrealdb"]["servePort"] == 8000
 PY
 
 grep -Fq 'choices=["http", "https-insecure", "tls-terminated-tcp", "tcp"]' "$SERVICE_ADD"
+grep -Fq 'TAILSCALE=(sudo -n tailscale)' "$SERVE_HOST"
 grep -Fq 'timeout 5 bash -c "</dev/tcp/127.0.0.1/${PORT}"' "$SERVE_HOST"
 grep -Fq 'SERVE_ARGS=(--tcp=443 "tcp://127.0.0.1:${PORT}")' "$SERVE_HOST"
+grep -Fq 'ERROR: tailscale serve failed for ${SVC} with exit code ${SERVE_RC}' "$SERVE_HOST"
 grep -Fq 'tcp) OFF_FLAG="--tcp=443"' "$DRAIN_HOST"
 
 printf 'Mimosa Surrealist endpoint contract tests passed\n'
