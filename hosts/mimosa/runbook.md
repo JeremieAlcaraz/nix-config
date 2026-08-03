@@ -45,11 +45,54 @@ Rollback : drainer d'abord uniquement le service Surrealist avec `just ts-servic
 L'identité navigateur est réconciliée par `j12zdotcom-surrealist-editor.service`. Contrôles non destructifs :
 
 ```bash
+./hosts/mimosa/services/j12zdotcom/scripts/surrealist-endpoint-smoke.sh
 ssh mimosa 'systemctl status j12zdotcom-surrealist-editor.service --no-pager'
 ssh mimosa 'journalctl -u j12zdotcom-surrealist-editor.service -n 50 --no-pager'
+ssh mimosa 'ss -ltn | grep -E "127.0.0.1:(8000|8443)"'
 ```
 
 Le journal doit uniquement indiquer `user=surrealist_editor scope=prod/j12z role=EDITOR`, jamais le mot de passe. Pour une rotation, modifier `j12zdotcom_surrealist_editor/password` avec SOPS puis déployer Mimosa ; vérifier ensuite que l'ancien secret est refusé. Pour une révocation permanente, désactiver d'abord le reconciler dans Nix, déployer, puis supprimer l'utilisateur au niveau database. Voir `services/j12zdotcom/README.md` pour la commande de copie presse-papiers et les champs de connexion.
+
+Limitations attendues : GraphQL n'est pas configuré ; l'import production est refusé à `EDITOR` ; Functions et Parameters sont vides. Un export opérateur doit toujours utiliser `--only`, une liste explicite de tables et `--records false` sauf besoin approuvé. Ne jamais exporter des tables contenant de la PII dans le dépôt, les logs ou un artefact CI.
+
+Fallback Surrealist Desktop :
+
+```text
+Protocol: ws
+Hostname: host.tailnet.example:8000
+Namespace: prod
+Database: j12z
+Auth level: Database
+Username: surrealist_editor
+```
+
+Vérifier d'abord `curl -fsS http://host.tailnet.example:8000/health`. Le fallback utilise la même identité database-level et n'autorise pas root.
+
+### Rollback du studio
+
+Le package SPA ne possède aucun état serveur. Un rollback du studio ne restaure donc jamais la base : la restauration SurrealDB reste la procédure Restic séparée décrite plus bas.
+
+1. Pour couper immédiatement l'accès navigateur, drainer uniquement `j12z-surrealist` avec le workflow déclaré `just ts-service-drain j12z-surrealist mimosa apply`. Cette mutation nécessite une approbation explicite.
+2. Identifier la génération courante et une génération candidate :
+
+   ```bash
+   ssh mimosa 'readlink -f /run/current-system; sudo nix-env --list-generations -p /nix/var/nix/profiles/system'
+   ```
+
+3. Conserver le chemin courant, activer temporairement la candidate avec son `switch-to-configuration test`, puis exécuter le smoke endpoint. Cette activation runtime nécessite une approbation explicite :
+
+   ```bash
+   current=/nix/store/...-nixos-system-mimosa-...
+   candidate=/nix/var/nix/profiles/system-<generation>-link
+   sudo "$candidate/bin/switch-to-configuration" test
+   # smoke Surrealist
+   sudo "$current/bin/switch-to-configuration" test
+   ```
+
+4. Pour rendre le rollback permanent, rétablir le commit infrastructure retenu, préconstruire Mimosa sur Magnolia, puis switcher Mimosa selon le flux cache-first habituel.
+5. Après retour : vérifier SPA, `/health`, `/version`, deux upgrades `/rpc`, l'identité `EDITOR`, le fallback Desktop et l'absence d'unités en échec.
+
+Ne jamais utiliser un rollback du studio comme substitut à une restauration de données. Ne jamais réinitialiser Tailscale ou élargir le proxy pendant un incident.
 
 ## Editorial static releases
 

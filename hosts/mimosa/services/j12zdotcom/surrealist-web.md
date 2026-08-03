@@ -82,7 +82,7 @@ La release Surrealist `3.9.9` :
 - utilise `surrealdb.js ^2.0.3` pour les connexions distantes ;
 - conserve les vues Query, Explorer, Designer, graphes, fonctions et GraphQL dans l'application web.
 
-Cette lecture de source valide la compatibilité architecturale. Elle ne remplace pas le smoke test fonctionnel de la release réellement empaquetée, prévu dans les stories suivantes.
+Cette lecture de source a été complétée par la validation fonctionnelle de la release réellement empaquetée décrite plus bas.
 
 Référence inspectée : tag officiel `surrealist-v3.9.9`, commit `859d17973fb223b0200d7798a39cb55bb40cc737`.
 
@@ -189,13 +189,58 @@ Le changement Nix, la policy et le registre Tailscale restent déclaratifs. Leur
 - Le CNAME souhaité est `surrealist.jeremiealcaraz.com -> host.tailnet.example`, sans proxy Cloudflare.
 - Le code officiel Surrealist 3.9.9 utilise `/rpc`, `/version`, `/graphql`, `/export` et les routes SurrealML listées ci-dessus ; les imports utilisent l'endpoint `/import` du SDK.
 
+## Validation fonctionnelle et sécurité — infra#677
+
+Validation réalisée le 2026-08-03 avec Surrealist Web 3.9.9, SurrealDB 3.0.5 et l'identité database-level `surrealist_editor`.
+
+| Surface | Résultat | Preuve ou limite |
+| --- | --- | --- |
+| SPA et assets | validé | HTML 200, bundle corrigé et WASM `*-raw.wasm`; rendu Overview sans erreur console |
+| Sécurité HTTP | validé | HSTS et `X-Robots-Tag: noindex, nofollow, noarchive` présents |
+| `/health` et `/version` | validé | HTTP 200, version `surrealdb-3.0.5` |
+| `/rpc` | validé | upgrade WebSocket 101 deux fois, puis requêtes après rechargement complet de la page |
+| Query | validé | contexte `prod/j12z`, agrégats métier, fonctions natives, traversée de graphe et transaction annulée |
+| Explorer | validé | 29 tables visibles sans ouvrir de données personnelles |
+| Designer | validé | graphe des 29 tables et relations rendu dans le navigateur |
+| Functions | validé avec limite | vue opérationnelle ; aucune fonction custom actuellement définie |
+| Parameters / analyzers | validé avec limite | inventaire sûr via `object::keys`; aucune ressource définie |
+| GraphQL | non configuré, documenté | route authentifiée joignable mais HTTP 400 `NotConfigured`; `(INFO FOR DATABASE).configs` est vide. Aucun élargissement n'est effectué dans cette story |
+| Export production | validé dans un périmètre contrôlé | export authentifié limité au schéma de `event_registration`, `records=false`, sans utilisateur ni PII |
+| Import production | refus attendu | le rôle `EDITOR` reçoit HTTP 403, y compris pour un import vide ; ne pas utiliser root dans le navigateur pour contourner ce contrôle |
+| Round-trip import/export | validé hors production | deux instances SurrealDB en mémoire, table synthétique unique, export `--only`, validation, import et comparaison |
+| Reconnexion | validé | rechargement navigateur, reconnexion avec la session stockée et nouvelle requête réussie |
+| Expiration de session | validé par contrat | `$session.exp` est renseigné et l'identité est déclarée avec une session maximale de 12 h ; une session expirée doit se réauthentifier selon le contrat SurrealDB |
+| Rotation | validé | infra#676 a remplacé le secret ; ancien secret refusé localement et en WSS |
+| Hors tailnet | validé | le CNAME public existe mais sa cible MagicDNS renvoie NXDOMAIN via un résolveur public |
+| Fallback Desktop | validé | `/health`, signin database-level et requête authentifiée via `host.tailnet.example:8000` |
+| Vue Authentication | non ouverte volontairement | SurrealDB 3.0.5 précède la rédaction systématique des passhash ajoutée en 3.2.2 ; utiliser les inspections ciblées documentées |
+
+La transaction UI de smoke test a créé un schéma et un enregistrement synthétiques dans une transaction explicitement annulée. La vérification suivante a retourné `NONE` pour `issue_677_smoke`. Aucune table ou donnée de test ne subsiste.
+
+Les scripts reproductibles sont :
+
+- `scripts/surrealist-endpoint-smoke.sh` pour l'origine HTTPS, les headers, le RPC, la frontière des routes et le DNS public ;
+- `scripts/surrealist-import-export-smoke.sh` pour le round-trip synthétique sur deux bases en mémoire.
+
+Les requêtes métier sans PII validées dans l'interface sont conservées dans [`surrealist-queries.md`](./surrealist-queries.md).
+
+### Limites confirmées
+
+- Le bouton **Import database** est présent dans Explorer, mais l'import est refusé à `EDITOR`. C'est une réduction de privilèges voulue, pas une panne du proxy.
+- GraphQL nécessite un `DEFINE CONFIG GRAPHQL` explicite et une décision séparée sur les tables/fonctions exposées. L'activer automatiquement avec `AUTO` élargirait la surface et reste hors scope.
+- Les vues Functions et Parameters sont opérationnelles mais vides tant qu'aucune ressource custom n'est définie.
+- Surrealist conserve la connexion dans IndexedDB. La connexion temporaire utilisée pour cette validation a été supprimée du profil navigateur à la fin du test.
+
+Références officielles consultées :
+
+- [Authentication — database-level users](https://surrealdb.com/docs/learn/security/authentication/authentication) ;
+- [SurrealDB CLI export](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/export) ;
+- [SurrealDB CLI import](https://surrealdb.com/docs/reference/cli/surrealdb-cli/commands/import) ;
+- [DEFINE CONFIG GRAPHQL](https://surrealdb.com/docs/reference/query-language/statements/define/config#define-config-graphql) ;
+- [Database functions](https://surrealdb.com/docs/reference/query-language/functions/database-functions).
+
 ## Frontières d'implémentation
 
-Cette décision ne déploie rien. Les stories suivantes portent séparément :
+La décision d'architecture initiale séparait volontairement quatre lots : packaging reproductible, endpoint privé, identité `EDITOR`, puis validation opérationnelle. Ces lots sont désormais réalisés par infra#675, infra#676 et infra#677 sous l'epic infra#674.
 
-1. le packaging reproductible de Surrealist Web ;
-2. Caddy, le certificat, le DNS et `svc:j12z-surrealist` ;
-3. le compte database-level `EDITOR` et son secret SOPS ;
-4. les smoke tests UI, RPC, graphes, fonctions, import/export et rollback.
-
-Aucune commande Nix, mutation DNS, modification ACL ou commande `tailscale serve` ne doit être exécutée dans la story d'architecture.
+Les futures modifications de version, DNS, ACL, Tailscale Serve, privilèges ou exposition GraphQL restent des changements indépendants soumis à leur propre validation et, pour les mutations runtime, à une approbation explicite.

@@ -246,6 +246,7 @@ step host larkspur ./tests/inventory/test-larkspur-certification-adapter.sh
 step host mimosa ./tests/inventory/test-mimosa-surrealist-package.sh
 step host mimosa ./tests/inventory/test-mimosa-surrealist-endpoint.sh
 step host mimosa ./tests/inventory/test-mimosa-surrealist-editor.sh
+step host mimosa ./tests/inventory/test-mimosa-surrealist-operations.sh
 step host hyacinth python3 ./tests/inventory/test-hyacinth-restore-validator.py
 step host hyacinth ./tests/inventory/test-hyacinth-certification-adapter.sh
 step full global ./tests/inventory/test-remaining-fleet-normalization.sh
