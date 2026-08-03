@@ -10,11 +10,14 @@ Operate CT132 as the dedicated MimiFit PocketBase host without mixing the Daisy 
 - Resources: 2 vCPU, 2048 MiB RAM, 2048 MiB swap, sparse 100 GiB ZFS rootfs.
 - SSH access is Tailscale-only.
 - PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service`.
-- Service user: non-login `mimifit`.
-- Bind: loopback-only `127.0.0.1:8090`.
-- Private endpoint: `https://host.tailnet.example/`.
-- Tailscale publication: `svc:mimifit-pocketbase` HTTPS 443 to loopback port 8090.
+- PocketBase user: non-login `mimifit`; bind: `127.0.0.1:8090`.
+- PocketBase endpoint: `https://host.tailnet.example/` via `svc:mimifit-pocketbase`.
 - Persistent data: `/var/lib/mimifit/pb_data`.
+- The review-first assistant runs natively as `mimifit-assistant.service`.
+- Assistant user: non-login `mimifit-assistant`; bind: `127.0.0.1:8091`.
+- Assistant endpoint: `https://host.tailnet.example/` via `svc:mimifit-assistant`.
+- Assistant releases: `/opt/mimifit-assistant/releases/<release-id>` with atomic `current` symlink.
+- Assistant persistent data: none; durable proposals remain in PocketBase.
 - Docker, Podman, containerd and nested OCI runtimes are forbidden.
 
 ## Deploy or converge
@@ -31,9 +34,26 @@ Apply only after explicit approval:
 just anemone-apply apply
 ```
 
-The apply flow verifies the pinned MimiFit Git commit and PocketBase Linux checksum, stages an immutable release, applies migrations explicitly, switches `/opt/mimifit/current` atomically, enables systemd and validates local health.
+The PocketBase apply flow verifies the pinned MimiFit Git commit and PocketBase Linux checksum, stages an immutable release, applies migrations explicitly, switches `/opt/mimifit/current` atomically, enables systemd and validates local health.
 
-A repeated apply of the same release is supported and preserves `pb_data`. Before changing a release with persistent state, the apply flow starts the encrypted backup service and requires a fresh successful snapshot ID before candidate installation or migration.
+A repeated PocketBase apply preserves `pb_data`. Before changing its stateful release, the flow starts the encrypted backup service and requires a fresh successful snapshot ID before candidate installation or migration.
+
+Review the assistant plans independently:
+
+```bash
+just anemone-assistant-secrets
+just anemone-assistant-apply
+```
+
+After the exact secret confirmation has been approved, converge the root-only environment and release:
+
+```bash
+just anemone-assistant-secrets prepare MIMIFIT-ASSISTANT-PROD
+just anemone-assistant-secrets apply MIMIFIT-ASSISTANT-PROD
+just anemone-assistant-apply apply
+```
+
+The assistant flow archives the exact source commit, installs the locked pnpm graph, builds and whitelists compiled production assets, verifies the official Node.js archive checksum, switches only `/opt/mimifit-assistant/current`, and validates both assistant and PocketBase health. It never migrates or restarts PocketBase.
 
 ## Verify
 
@@ -45,13 +65,15 @@ Expected results:
 
 - placement, resources, OS and Tailscale identities match inventory;
 - `mimifit-pocketbase.service` is enabled and active as user `mimifit`;
-- `/api/health` returns HTTP 200 locally;
-- only `127.0.0.1:8090` listens;
+- `mimifit-assistant.service` is enabled and active as user `mimifit-assistant`;
+- both `/api/health` and assistant `/health` return HTTP 200 locally;
+- only `127.0.0.1:8090` and `127.0.0.1:8091` listen;
 - the #145 migration is applied exactly once;
 - no test fixture migration exists;
 - at least one approved application user and one non-installer recovery superuser exist;
 - the transient `__pbinstaller@example.com` account does not exist;
-- `svc:mimifit-pocketbase` is the only Tailscale Serve mapping and targets `http://127.0.0.1:8090`;
+- `svc:mimifit-pocketbase` targets `http://127.0.0.1:8090`;
+- `svc:mimifit-assistant` targets `http://127.0.0.1:8091`;
 - no Tailscale Funnel or OCI runtime exists;
 - the encrypted Restic timer is enabled and active;
 - the latest off-host snapshot is less than 36 hours old and matches the recorded success marker.
@@ -60,15 +82,25 @@ Expected results:
 
 ```bash
 tailscale ssh root@anemone 'journalctl -u mimifit-pocketbase.service -n 100 --no-pager'
+tailscale ssh root@anemone 'journalctl -u mimifit-assistant.service -n 100 --no-pager'
 ```
 
-Logs must not contain passwords or auth tokens.
+Logs must not contain passwords, PocketBase tokens or provider keys.
 
 ## Restart validation
 
 ```bash
 tailscale ssh root@anemone 'systemctl restart mimifit-pocketbase.service'
 just anemone-check
+```
+
+Assistant-only restart and failure-boundary validation:
+
+```bash
+tailscale ssh root@anemone 'systemctl restart mimifit-assistant.service'
+just anemone-assistant-check
+tailscale ssh root@anemone 'systemctl stop mimifit-assistant.service && curl -fsS http://127.0.0.1:8090/api/health'
+tailscale ssh root@anemone 'systemctl start mimifit-assistant.service'
 ```
 
 For a CT reboot:
@@ -99,6 +131,16 @@ Manual rollback using the verified backup contract:
 
 Never delete or replace `/var/lib/mimifit/pb_data` implicitly.
 
+### Assistant rollback
+
+The assistant is stateless and has an independent symlink:
+
+```text
+/opt/mimifit-assistant/current -> /opt/mimifit-assistant/releases/<release-id>
+```
+
+A failed candidate automatically restores the previous assistant symlink. Manual rollback stops only `mimifit-assistant.service`, selects a previously verified assistant release, restarts that service, and runs `just anemone-assistant-check`. PocketBase and `pb_data` must remain untouched.
+
 ### Private endpoint rollback
 
 Drain and remove only the MimiFit service endpoint, never the complete Serve
@@ -107,12 +149,15 @@ configuration:
 ```bash
 just ts-service-drain mimifit-pocketbase root@anemone
 just ts-service-drain mimifit-pocketbase root@anemone apply
+just ts-service-drain mimifit-assistant root@anemone
+just ts-service-drain mimifit-assistant root@anemone apply
 ```
 
 PocketBase remains healthy on loopback. Restore the declaration only through:
 
 ```bash
 just ts-service-add mimifit-pocketbase root@anemone 8090 tag:newmachine
+just ts-service-add mimifit-assistant root@anemone 8091 tag:newmachine
 just anemone-check
 ```
 

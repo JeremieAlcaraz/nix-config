@@ -79,7 +79,7 @@ else:
         for handler in web.get("Handlers", {}).values()
     ]
 assert [value.rstrip("/") for value in endpoints] == ["http://127.0.0.1:8090"], endpoints
-assert set(services) == {"svc:mimifit-pocketbase"}, sorted(services)
+assert set(services).issubset({"svc:mimifit-pocketbase", "svc:mimifit-assistant"}), sorted(services)
 PY
 funnel_config="$(tailscale funnel status --json)"
 FUNNEL_CONFIG="$funnel_config" python3 - <<'PY'

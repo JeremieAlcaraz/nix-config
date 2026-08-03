@@ -1,6 +1,6 @@
 # Anemone
 
-Anemone is the dedicated Proxmox LXC host for the private MimiFit PocketBase service.
+Anemone is the dedicated Proxmox LXC host for the private MimiFit PocketBase and review-first assistant services.
 
 ## Identity
 
@@ -19,13 +19,18 @@ PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service` under the dedi
 - Bind: `127.0.0.1:8090` only
 - Active release: `/opt/mimifit/current`
 - Persistent state: `/var/lib/mimifit/pb_data`
-- Tailscale publication: none
+- Tailscale service: `svc:mimifit-pocketbase`
 - Backup: encrypted Restic repository `rclone:gdrive_capsule:mimifit`, 7 daily and 4 weekly snapshots
-- Real accounts and personal data: none
 
-The #145 authorization migration is applied, while test-only fixture migrations are excluded from deployment. A non-login bootstrap placeholder with a discarded random password suppresses PocketBase's installer token until the real recovery account is created immediately before the approved personal-data cutover.
+The review-first assistant runs independently as `mimifit-assistant.service` under the non-login `mimifit-assistant` user.
 
-The inventory declares `backup.required: true` and `backup.configured: false`. Issue #147 must establish encrypted off-host backup and prove restore before real account creation, personal data or Tailscale publication.
+- Bind: `127.0.0.1:8091` only
+- Active release: `/opt/mimifit-assistant/current`
+- Persistent state: none
+- Tailscale service: `svc:mimifit-assistant`
+- Provider credential: SOPS-encrypted and rendered to a root-only environment file
+
+The approved application and recovery identities and canonical MimiFit data live in PocketBase. Test-only fixture migrations remain excluded from production releases. Backup and restore are configured and certified independently from the stateless assistant runtime.
 
 MimiFit uses a native PocketBase binary managed by systemd. Docker, Podman, containerd and other nested OCI runtimes are forbidden.
 
@@ -33,9 +38,11 @@ MimiFit uses a native PocketBase binary managed by systemd. Docker, Podman, cont
 
 ```bash
 just anemone-provision        # base-host dry-run
-just anemone-apply            # PocketBase deployment dry-run
-just anemone-apply apply      # explicit runtime mutation
-just anemone-check            # read-only host and workload verification
+just anemone-apply                      # PocketBase deployment dry-run
+just anemone-assistant-secrets          # assistant secret dry-run
+just anemone-assistant-apply            # assistant deployment dry-run
+just anemone-assistant-check            # assistant-only verification
+just anemone-check                      # read-only host and workload verification
 ```
 
 Historical compatibility aliases remain available:

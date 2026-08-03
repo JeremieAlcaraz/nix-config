@@ -17,6 +17,8 @@ for path in \
   "$HOST/runbook.md" \
   "$HOST/scripts/provision.sh" \
   "$HOST/scripts/apply.sh" \
+  "$HOST/scripts/apply-assistant.sh" \
+  "$HOST/scripts/sync-assistant-secrets.sh" \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
@@ -26,8 +28,12 @@ for path in \
   "$HOST/scripts/resume-pocketbase-s3-certification.sh" \
   "$HOST/services/mimifit/README.md" \
   "$HOST/services/mimifit/release.conf" \
+  "$HOST/services/mimifit/assistant-release.conf" \
   "$HOST/services/mimifit/pocketbase.service" \
+  "$HOST/services/mimifit/mimifit-assistant.service" \
+  "$HOST/services/mimifit/assistant-preflight.sh" \
   "$HOST/services/mimifit/check.sh" \
+  "$HOST/services/mimifit/assistant-check.sh" \
   "$HOST/services/mimifit/backup/README.md" \
   "$HOST/services/mimifit/backup/config.yaml" \
   "$HOST/services/mimifit/backup/mimifit-restic-backup.env" \
@@ -45,6 +51,8 @@ done
 for path in \
   "$HOST/scripts/provision.sh" \
   "$HOST/scripts/apply.sh" \
+  "$HOST/scripts/apply-assistant.sh" \
+  "$HOST/scripts/sync-assistant-secrets.sh" \
   "$HOST/scripts/check.sh" \
   "$HOST/scripts/setup-backup.sh" \
   "$HOST/scripts/restore-smoke.sh" \
@@ -53,6 +61,8 @@ for path in \
   "$HOST/scripts/certify-pocketbase-s3.sh" \
   "$HOST/scripts/resume-pocketbase-s3-certification.sh" \
   "$HOST/services/mimifit/check.sh" \
+  "$HOST/services/mimifit/assistant-check.sh" \
+  "$HOST/services/mimifit/assistant-preflight.sh" \
   "$HOST/services/mimifit/backup/check.sh" \
   "$HOST/services/mimifit/backup/prepare-backup-source.sh" \
   "$HOST/services/mimifit/backup/restic-backup.sh"; do
@@ -87,7 +97,7 @@ fi
 [[ "$(yq -r '.spec.notion.page_id' "$HOST/inventory.yaml")" == "3a345368-aa31-8173-a17a-cdbaa97bee3b" ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check ts-service-add ts-service-drain; do
+for recipe in anemone-provision anemone-apply anemone-assistant-secrets anemone-assistant-apply anemone-assistant-build anemone-assistant-check anemone-check anemone-backup-setup anemone-backup-now anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config anemone-mimifit-s3-certify anemone-mimifit-s3-certify-resume daisy-mimifit-provision daisy-mimifit-host-check ts-service-add ts-service-drain; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -104,6 +114,8 @@ done
 
 PATH="$fake_bin:$PATH" "$HOST/scripts/provision.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/apply.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/apply-assistant.sh" dry-run >/dev/null
+PATH="$fake_bin:$PATH" "$HOST/scripts/sync-assistant-secrets.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/setup-backup.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/restore-smoke.sh" dry-run >/dev/null
 PATH="$fake_bin:$PATH" "$HOST/scripts/sync-pocketbase-s3-secrets.sh" dry-run >/dev/null
@@ -120,6 +132,11 @@ PATH="$fake_bin:$PATH" "$HOST/scripts/resume-pocketbase-s3-certification.sh" dry
 
 ! grep -Fq 'not implemented' "$HOST/scripts/apply.sh" || fail "MimiFit apply still contains the placeholder refusal"
 grep -Fq '127.0.0.1:8090' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service is not loopback-only"
+grep -Fq 'User=mimifit-assistant' "$HOST/services/mimifit/mimifit-assistant.service" || fail "assistant service does not use its dedicated user"
+grep -Fq 'EnvironmentFile=/etc/mimifit-assistant/assistant.env' "$HOST/services/mimifit/mimifit-assistant.service" || fail "assistant environment file is missing"
+grep -Fq '/opt/mimifit-assistant/current/node/bin/node' "$HOST/services/mimifit/mimifit-assistant.service" || fail "assistant does not use its pinned Node.js runtime"
+grep -Fq 'MIMIFIT_ASSISTANT_PORT=8091' "$HOST/services/mimifit/assistant-release.conf" || fail "assistant loopback port pin is missing"
+grep -Fq 'MIMIFIT_ASSISTANT_NODE_SHA256=41cd79bb' "$HOST/services/mimifit/assistant-release.conf" || fail "assistant Node.js checksum pin is missing"
 grep -Fq 'User=mimifit' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase service does not use the dedicated user"
 grep -Fq 'EnvironmentFile=/etc/mimifit/pocketbase-encryption.env' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase encryption environment is missing"
 grep -Fq -- '--encryptionEnv=MIMIFIT_POCKETBASE_ENCRYPTION_KEY' "$HOST/services/mimifit/pocketbase.service" || fail "PocketBase settings encryption flag is missing"
