@@ -37,6 +37,12 @@ if grep -Fq 'artifacts/full' "$FULL_WORKFLOW"; then
   exit 1
 fi
 grep -Fq 'GUARDRAIL_WORKERS: "4"' "$FULL_WORKFLOW"
+
+# A single-runner backend means overlapping runs on the same ref queue up
+# instead of executing in parallel; cancel superseded runs so a burst of
+# merges does not pin the shared runner behind stale work.
+[[ "$(yq -r '.concurrency.group' "$WORKFLOW")" == 'inventory-guardrails-${{ github.ref }}' ]]
+[[ "$(yq -r '.concurrency["cancel-in-progress"]' "$WORKFLOW")" == true ]]
 grep -Fq 'actions/upload-artifact@v3' "$WORKFLOW"
 grep -Fq 'actions/upload-artifact@v3' "$FULL_WORKFLOW"
 if grep -Fq 'actions/upload-artifact@v4' "$WORKFLOW" "$FULL_WORKFLOW"; then
