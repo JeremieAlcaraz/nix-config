@@ -27,7 +27,9 @@ Surrealist Web remains a static, pinned workload on Mimosa. A dedicated Tailscal
 
 The browser workflow uses a database-scoped `EDITOR` identity for `prod/j12z`; it never embeds or uses the SurrealDB `root` credentials.
 
-The reproducible static package is defined by [`surrealist-web-package.nix`](./surrealist-web-package.nix) and exposed as the flake output `packages.x86_64-linux.surrealist-web`. Packaging alone does not create a listener, virtual host, DNS record, Tailscale Service or database identity; those remain separate stories.
+The reproducible static package is defined by [`surrealist-web-package.nix`](./surrealist-web-package.nix) and exposed as the flake output `packages.x86_64-linux.surrealist-web`. [`surrealist-web.nix`](./surrealist-web.nix) owns the loopback Caddy listener, ACME certificate and DNS reconciliation. `ops/tailscale/services.json` owns the `svc:j12z-surrealist` declaration. The database-level `EDITOR` identity remains a separate story and is never embedded in these files.
+
+The Cloudflare record is DNS-only and points to `host.tailnet.example`. Public resolvers cannot resolve that MagicDNS target; tailnet clients resolve it to the service TailVIP. Tailscale forwards TCP 443 without terminating TLS to Caddy on `127.0.0.1:8443`.
 
 ## Release filesystem
 

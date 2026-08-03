@@ -83,7 +83,7 @@ def main():
     parser.add_argument("--tag", default="tag:newmachine", help="auto-approver tag")
     parser.add_argument(
         "--mode",
-        choices=["http", "https-insecure", "tls-terminated-tcp"],
+        choices=["http", "https-insecure", "tls-terminated-tcp", "tcp"],
         default="http",
         help="tailscale serve backend mode",
     )

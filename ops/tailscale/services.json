@@ -77,6 +77,13 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
+      "name": "j12z-surrealist",
+      "host": "mimosa",
+      "port": 8443,
+      "autoApproveTag": "tag:newmachine",
+      "mode": "tcp"
+    },
+    {
       "name": "inspiration",
       "host": "root@zinnia",
       "port": 3005,

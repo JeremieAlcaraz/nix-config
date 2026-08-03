@@ -3,7 +3,7 @@ set -euo pipefail
 
 if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
   echo "Usage: $0 <host> <service> <port> [mode]" >&2
-  echo "Modes: http (default), https-insecure, tls-terminated-tcp" >&2
+  echo "Modes: http (default), https-insecure, tls-terminated-tcp, tcp" >&2
   exit 1
 fi
 
@@ -34,7 +34,7 @@ case "${MODE}" in
     CHECK_URL="http://127.0.0.1:${PORT}"
     CURL_FLAGS=()
     ;;
-  https-insecure)
+  https-insecure|tcp)
     CHECK_URL="https://127.0.0.1:${PORT}"
     CURL_FLAGS=(-k)
     ;;
@@ -61,6 +61,9 @@ case "${MODE}" in
     ;;
   tls-terminated-tcp)
     SERVE_ARGS=(--tls-terminated-tcp=443 "127.0.0.1:${PORT}")
+    ;;
+  tcp)
+    SERVE_ARGS=(--tcp=443 "tcp://127.0.0.1:${PORT}")
     ;;
   *)
     echo "ERROR: unsupported Tailscale serve mode for ${SVC}: ${MODE}" >&2

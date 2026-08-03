@@ -14,6 +14,7 @@ just ts-service-add <service> <host> <port> [tag] [mode]
 ```bash
 just ts-service-add immich poppy 2283
 just ts-service-add matrix root@larkspur 8443 tag:newmachine https-insecure
+just ts-service-add j12z-surrealist mimosa 8443 tag:newmachine tcp
 ```
 
 ## Ce que la commande fait automatiquement
@@ -56,7 +57,8 @@ Supported modes:
 
 - `http`: Tailscale terminates TLS and proxies HTTP to `http://127.0.0.1:<port>`.
 - `https-insecure`: Tailscale terminates TLS and proxies to a local HTTPS backend with a self-signed/internal certificate using `https+insecure://127.0.0.1:<port>`.
-- `tls-terminated-tcp`: Tailscale terminates TLS and forwards raw TCP to `127.0.0.1:<port>`.
+- `tls-terminated-tcp`: Tailscale terminates TLS and forwards the decrypted TCP stream to `127.0.0.1:<port>`.
+- `tcp`: Tailscale forwards raw TCP without terminating TLS using `--tcp=443 tcp://127.0.0.1:<port>`; use this when the backend Caddy instance owns the public certificate and TLS boundary.
 
 ## Pré-requis
 

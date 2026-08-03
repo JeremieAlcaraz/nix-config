@@ -5,7 +5,6 @@
 
 let
   cfg = config.mimosa.webserver;
-  commonSecretFile = ../../../../secrets/common.yaml;
 
   telegramEventsChannelUrl = "https://t.me/jeremie_events";
   sitePackage = j12zdotcom.packages.x86_64-linux.site.overrideAttrs (_: {
@@ -148,12 +147,13 @@ let
   };
 in
 {
-  imports = [ ./content-releases.nix ./surrealdb-backup.nix ];
+  imports = [ ./content-releases.nix ./surrealdb-backup.nix ./surrealist-web.nix ];
 
   options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
     services.j12zdotcom-surrealdb-restic-backup.enable = true;
+    services.j12zdotcom-surrealist-web.enable = true;
 
     users.groups.j12zdotcom = { };
     users.users.j12zdotcom = {
@@ -180,12 +180,6 @@ in
         group = "j12zdotcom";
         mode = "0440";
         restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
-      };
-      "cloudflare/jeremiealcaraz_dns_api_token" = {
-        sopsFile = commonSecretFile;
-        owner = "root";
-        group = "root";
-        mode = "0400";
       };
     };
 
