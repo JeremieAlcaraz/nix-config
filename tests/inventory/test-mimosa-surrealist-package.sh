@@ -28,6 +28,9 @@ fi
 grep -Fq 'test -s "$out/index.html"' "$PACKAGE" || fail "built SPA is not checked"
 grep -Fq 'gzip -dc "$wasm" > "$wasm.raw"' "$PACKAGE" || fail "gzip-compressed WASM assets are not normalized"
 grep -Fq 'test "$magic" = "0061736d"' "$PACKAGE" || fail "WASM magic bytes are not enforced"
+grep -Fq 'old_name="$(basename "$wasm")"' "$PACKAGE" || fail "WASM source filename is not captured"
+grep -Fq -- '-raw.wasm' "$PACKAGE" || fail "normalized WASM assets do not receive a cache-busting filename"
+grep -Fq 'substituteInPlace "$reference" --replace-fail "$old_name" "$new_name"' "$PACKAGE" || fail "generated WASM references are not rewritten"
 grep -Fq 'license = pkgs.lib.licenses.mit;' "$PACKAGE" || fail "MIT license metadata is missing"
 
 grep -Fq 'packages.${system}.surrealist-web' "$OUTPUTS" || fail "flake package output is missing"
