@@ -26,6 +26,8 @@ L'apply :
 
 Les fichiers Caddy et alerting sont sous `services/j12z-admin/`. L'ancien `apply.sh` les cherchait directement sous `hosts/camellia/`; ce chemin invalide est désormais couvert par un test de reconstruction.
 
+Le token DNS Cloudflare n'est pas propre à Camellia : il est stocké une seule fois sous `cloudflare/jeremiealcaraz_dns_api_token` dans `secrets/common.yaml`, car Mimosa l'utilise également. `hosts/camellia/secrets/camellia.yaml` conserve uniquement les secrets propres à Camellia. Pour une rotation, modifier le secret commun avec SOPS puis valider Camellia et Mimosa sans afficher la valeur.
+
 ## Renommer le node Tailscale
 
 ```bash

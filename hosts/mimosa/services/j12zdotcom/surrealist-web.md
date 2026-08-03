@@ -14,8 +14,8 @@ Cette URL désigne l'application d'administration. Elle n'est pas le nom public 
 - SurrealDB conserve son écoute exclusive sur `127.0.0.1:8000`.
 - Surrealist est livré comme SPA statique épinglée et reproductible ; aucun Docker ou runtime applicatif supplémentaire n'est introduit.
 - Un service Tailscale distinct, `svc:j12z-surrealist`, porte l'accès HTTPS de l'application sur le port 443.
-- Le DNS public `surrealist.jeremiealcaraz.com` pointe vers le TailVIP de ce service. Cette adresse n'est routable que depuis le tailnet.
-- Le service Tailscale transmet le TCP 443 sans terminer TLS vers Caddy sur Mimosa. Caddy présente le certificat du domaine obtenu par challenge DNS Cloudflare.
+- Le DNS public DNS-only `surrealist.jeremiealcaraz.com` est un CNAME vers `host.tailnet.example`, qui résout vers le TailVIP uniquement depuis le tailnet.
+- Le service Tailscale transmet le TCP 443 brut sans terminer TLS vers Caddy sur `127.0.0.1:8443` sur Mimosa. Caddy présente le certificat du domaine obtenu par challenge DNS Cloudflare.
 - Caddy sert la SPA et reverse-proxy uniquement les routes SurrealDB explicitement nécessaires vers `127.0.0.1:8000`.
 - Le compte quotidien est un utilisateur SurrealDB database-level `EDITOR` sur `prod/j12z`. Le compte `root` n'est pas utilisé dans le navigateur.
 - Le service existant `svc:j12z-surrealdb` sur le port 8000 est conservé comme accès Tailscale pour Surrealist Desktop et les outils opérateur.
@@ -166,12 +166,24 @@ Le rôle `EDITOR` peut modifier et supprimer des données et ressources de la ba
 | Surrealist Web vers `/rpc` en WSS | connexion et reconnexion fonctionnelles |
 | Surrealist Desktop vers `host.tailnet.example:8000` | accès existant conservé |
 
-## Vérifications non destructives de cette décision
+## Implémentation déclarative de l'endpoint
+
+La story `infra#675` ajoute :
+
+- `surrealist-web.nix`, qui sert le package statique depuis Caddy sur `127.0.0.1:8443` ;
+- une allowlist Caddy limitée aux routes SurrealDB documentées, avec support WebSocket natif de `reverse_proxy` sur `/rpc` ;
+- le certificat ACME DNS-01 obtenu avec le credential SOPS commun `cloudflare/jeremiealcaraz_dns_api_token` ;
+- une unité oneshot idempotente qui maintient le CNAME Cloudflare DNS-only sans imprimer le credential ;
+- `svc:j12z-surrealist:443` en mode Tailscale TCP brut, distinct de `svc:j12z-surrealdb:8000`.
+
+Le changement Nix, la policy et le registre Tailscale restent déclaratifs. Leur activation, la mutation DNS et la publication `tailscale serve` restent des opérations runtime séparées soumises à approbation explicite.
+
+## Vérifications non destructives
 
 - La configuration NixOS démarre SurrealDB avec `--bind 127.0.0.1:8000`.
 - Le service `host.tailnet.example:8000/health` répond dans le tailnet.
-- `surrealist.jeremiealcaraz.com` ne possède pas encore d'enregistrement DNS : aucune exposition n'a été créée par cette story.
-- Le service Tailscale existant est déclaré dans `ops/tailscale/services.json` et publié depuis Mimosa.
+- Le service `j12z-surrealist` est déclaré dans `ops/tailscale/services.json` avec le backend `8443`, le port de service `443` et le mode TCP brut.
+- Le CNAME souhaité est `surrealist.jeremiealcaraz.com -> host.tailnet.example`, sans proxy Cloudflare.
 - Le code officiel Surrealist 3.9.9 utilise `/rpc`, `/version`, `/graphql`, `/export` et les routes SurrealML listées ci-dessus ; les imports utilisent l'endpoint `/import` du SDK.
 
 ## Frontières d'implémentation

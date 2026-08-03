@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 HOST_DIR="${ROOT_DIR}/hosts/camellia"
 SERVICE_DIR="${HOST_DIR}/services/j12z-admin"
 SECRETS_FILE="${CAMELLIA_SECRETS_FILE:-${ROOT_DIR}/hosts/camellia/secrets/camellia.yaml}"
+COMMON_SECRETS_FILE="${CAMELLIA_COMMON_SECRETS_FILE:-${ROOT_DIR}/secrets/common.yaml}"
 TS_IP="${CAMELLIA_TS_IP:-192.0.2.20}"
 SSH_TARGET="root@${TS_IP}"
 DOMAIN="${CAMELLIA_DOMAIN:-admin.jeremiealcaraz.com}"
@@ -61,8 +62,12 @@ REMOTE
 
 log "deploying encrypted secrets to /etc/j12z-admin"
 [ -f "$SECRETS_FILE" ] || { echo "missing secrets file: $SECRETS_FILE" >&2; exit 1; }
-sops -d --extract '["camellia"]["cloudflare_env"]' "$SECRETS_FILE" \
+[ -f "$COMMON_SECRETS_FILE" ] || { echo "missing common secrets file: $COMMON_SECRETS_FILE" >&2; exit 1; }
+cloudflare_token="$(sops -d --extract '["cloudflare"]["jeremiealcaraz_dns_api_token"]' "$COMMON_SECRETS_FILE")"
+[ -n "$cloudflare_token" ] || { echo "missing shared Cloudflare DNS API token" >&2; exit 1; }
+printf 'CLOUDFLARE_API_TOKEN=%s\n' "$cloudflare_token" \
   | tailscale ssh "$SSH_TARGET" "umask 077; cat >/etc/j12z-admin/cloudflare.env"
+unset cloudflare_token
 sops -d --extract '["camellia"]["cert_alert_env"]' "$SECRETS_FILE" \
   | tailscale ssh "$SSH_TARGET" "umask 077; cat >/etc/j12z-admin/cert-alert.env"
 
@@ -95,12 +100,8 @@ systemctl restart caddy
 '
 
 log "syncing Cloudflare DNS ${DOMAIN} -> ${TS_IP}"
-cf_env="$(mktemp)"
-sops -d --extract '["camellia"]["cloudflare_env"]' "$SECRETS_FILE" > "$cf_env"
-# shellcheck disable=SC1090
-set -a; . "$cf_env"; set +a
-rm -f "$cf_env"
-: "${CLOUDFLARE_API_TOKEN:?missing CLOUDFLARE_API_TOKEN}"
+CLOUDFLARE_API_TOKEN="$(sops -d --extract '["cloudflare"]["jeremiealcaraz_dns_api_token"]' "$COMMON_SECRETS_FILE")"
+: "${CLOUDFLARE_API_TOKEN:?missing shared CLOUDFLARE_API_TOKEN}"
 zone_id="$(curl -fsS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" -H 'Content-Type: application/json' "https://api.cloudflare.com/client/v4/zones?name=${CF_ZONE}" | jq -r '.result[0].id // empty')"
 [ -n "$zone_id" ] || { echo "Cloudflare zone not found: ${CF_ZONE}" >&2; exit 1; }
 record_name="${CF_RECORD}.${CF_ZONE}"

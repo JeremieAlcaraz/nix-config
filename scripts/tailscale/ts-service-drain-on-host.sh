@@ -10,6 +10,31 @@ HOST="$1"
 SERVICE="${2#svc:}"
 MODE="${3:-dry-run}"
 SVC="svc:$SERVICE"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SERVICES_FILE="$ROOT/ops/tailscale/services.json"
+
+SERVICE_MODE="$(python3 - "$SERVICES_FILE" "$SERVICE" <<'PY'
+import json
+import sys
+
+path, name = sys.argv[1:]
+with open(path, encoding="utf-8") as handle:
+    payload = json.load(handle)
+for service in payload.get("services", []):
+    if service.get("name") == name:
+        print(service.get("mode", "http"))
+        break
+else:
+    print("http")
+PY
+)"
+
+case "$SERVICE_MODE" in
+  http|https-insecure) OFF_FLAG="--https=443" ;;
+  tls-terminated-tcp) OFF_FLAG="--tls-terminated-tcp=443" ;;
+  tcp) OFF_FLAG="--tcp=443" ;;
+  *) echo "ERROR: unsupported declared mode for $SVC: $SERVICE_MODE" >&2; exit 2 ;;
+esac
 
 case "$MODE" in
   dry-run)
@@ -18,17 +43,19 @@ Tailscale service drain plan
   host:       $HOST
   service:    $SVC
   endpoint:   HTTPS 443
+  mode:       $SERVICE_MODE
   action:     drain then remove only this endpoint
   preserves:  other Serve services, Tailscale identity, backend process and data
-  restore:    just ts-service-add $SERVICE $HOST <backend-port>
+  restore:    just ts-service-add $SERVICE $HOST <backend-port> tag:newmachine $SERVICE_MODE
 EOF
     ;;
   apply)
-    ssh "$HOST" bash -s -- "$SVC" <<'REMOTE'
+    ssh "$HOST" bash -s -- "$SVC" "$OFF_FLAG" <<'REMOTE'
 set -euo pipefail
 SVC="$1"
+OFF_FLAG="$2"
 tailscale serve drain "$SVC"
-tailscale serve --service="$SVC" --https=443 off
+tailscale serve --service="$SVC" "$OFF_FLAG" off
 config="$(tailscale serve get-config --all)"
 SERVE_CONFIG="$config" SVC="$SVC" python3 - <<'PY'
 import json

@@ -86,6 +86,8 @@ hosts/<host>/services/<workload>/secrets/<workload>.yaml.example
 
 `secrets/common.yaml` est réservé aux valeurs réellement partagées entre plusieurs hosts. Les exports OAuth bruts et autres entrées locales ignorées vivent sous `hosts/<host>/secrets/local/`.
 
+Le credential `cloudflare/jeremiealcaraz_dns_api_token` est partagé par Camellia et Mimosa pour les opérations DNS de la zone `jeremiealcaraz.com`. Camellia l'utilise pour le challenge Caddy et la réconciliation de `admin.jeremiealcaraz.com`; Mimosa le charge comme credential file pour le DNS-01 ACME et le DNS privé Surrealist. Il ne doit jamais être recopié dans un manifest host-local. Sa rotation se fait une seule fois dans `secrets/common.yaml`, puis chaque consommateur doit être validé sans imprimer la valeur déchiffrée.
+
 Les scaffolds créent uniquement les fichiers `.example`. Le manifest réel doit être créé explicitement avec `sops`; ne jamais copier un placeholder en clair puis le committer.
 
 ### Contrat des providers d'inventaire

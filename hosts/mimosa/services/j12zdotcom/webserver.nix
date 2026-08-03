@@ -147,12 +147,13 @@ let
   };
 in
 {
-  imports = [ ./content-releases.nix ./surrealdb-backup.nix ];
+  imports = [ ./content-releases.nix ./surrealdb-backup.nix ./surrealist-web.nix ];
 
   options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
     services.j12zdotcom-surrealdb-restic-backup.enable = true;
+    services.j12zdotcom-surrealist-web.enable = true;
 
     users.groups.j12zdotcom = { };
     users.users.j12zdotcom = {
@@ -172,12 +173,14 @@ in
       "d ${astroAssetsRoot}/_astro 0755 j12zdotcom j12zdotcom -"
     ];
 
-    sops.secrets."j12zdotcom-prod-env" = {
-      sopsFile = ../../secrets/mimosa.yaml;
-      owner = "j12zdotcom";
-      group = "j12zdotcom";
-      mode = "0440";
-      restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+    sops.secrets = {
+      "j12zdotcom-prod-env" = {
+        sopsFile = ../../secrets/mimosa.yaml;
+        owner = "j12zdotcom";
+        group = "j12zdotcom";
+        mode = "0440";
+        restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+      };
     };
 
     # Environnement non secret. Les secrets réels surchargent DATABASE_PASSWORD,
