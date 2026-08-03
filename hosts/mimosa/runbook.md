@@ -42,6 +42,15 @@ curl -fsS https://surrealist.jeremiealcaraz.com/version
 
 Rollback : drainer d'abord uniquement le service Surrealist avec `just ts-service-drain j12z-surrealist mimosa apply`, puis réactiver la génération NixOS précédente sur Mimosa. Le CNAME privé restant ne publie aucun backend après le drain ; sa suppression Cloudflare éventuelle reste une mutation explicite séparée. Ne jamais réinitialiser l'identité Tailscale de Mimosa.
 
+L'identité navigateur est réconciliée par `j12zdotcom-surrealist-editor.service`. Contrôles non destructifs :
+
+```bash
+ssh mimosa 'systemctl status j12zdotcom-surrealist-editor.service --no-pager'
+ssh mimosa 'journalctl -u j12zdotcom-surrealist-editor.service -n 50 --no-pager'
+```
+
+Le journal doit uniquement indiquer `user=surrealist_editor scope=prod/j12z role=EDITOR`, jamais le mot de passe. Pour une rotation, modifier `j12zdotcom_surrealist_editor/password` avec SOPS puis déployer Mimosa ; vérifier ensuite que l'ancien secret est refusé. Pour une révocation permanente, désactiver d'abord le reconciler dans Nix, déployer, puis supprimer l'utilisateur au niveau database. Voir `services/j12zdotcom/README.md` pour la commande de copie presse-papiers et les champs de connexion.
+
 ## Editorial static releases
 
 The full validation, upload, activation, status and rollback procedure is documented in [`services/j12zdotcom/README.md`](./services/j12zdotcom/README.md).

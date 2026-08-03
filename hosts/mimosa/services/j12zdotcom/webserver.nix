@@ -147,12 +147,21 @@ let
   };
 in
 {
-  imports = [ ./content-releases.nix ./surrealdb-backup.nix ./surrealist-web.nix ];
+  imports = [
+    ./content-releases.nix
+    ./surrealdb-backup.nix
+    ./surrealist-editor.nix
+    ./surrealist-web.nix
+  ];
 
   options.mimosa.webserver.enable = lib.mkEnableOption "the j12z production runtime for mimosa";
 
   config = lib.mkIf cfg.enable {
     services.j12zdotcom-surrealdb-restic-backup.enable = true;
+    services.j12zdotcom-surrealist-editor = {
+      enable = true;
+      surrealdbPackage = surrealdb_3_0_5;
+    };
     services.j12zdotcom-surrealist-web.enable = true;
 
     users.groups.j12zdotcom = { };

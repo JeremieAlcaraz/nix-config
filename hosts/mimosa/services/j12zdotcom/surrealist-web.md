@@ -141,6 +141,8 @@ Surrealist Web persiste sa configuration, y compris les informations de connexio
 
 Le rôle `EDITOR` peut modifier et supprimer des données et ressources de la base. Il ne possède pas les privilèges IAM de `OWNER`, mais il ne constitue pas un mode lecture seule. Les sauvegardes Restic et le runbook de restauration restent le filet de sécurité contre une erreur opérateur.
 
+L'identité déclarée est `surrealist_editor`. `surrealist-editor.nix` exécute `DEFINE USER OVERWRITE ... ON DATABASE ... ROLES EDITOR` après le démarrage de SurrealDB, puis vérifie une authentification `--auth-level database` sur `prod/j12z`. Le secret SOPS `j12zdotcom_surrealist_editor/password` est transmis par systemd credential et sa rotation relance automatiquement le reconciler.
+
 ## Modèle de menace
 
 | Menace | Contrôle |
