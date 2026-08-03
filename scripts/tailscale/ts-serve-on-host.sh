@@ -28,6 +28,12 @@ SVC="$2"
 HOST_NAME="$3"
 MODE="$4"
 
+if [[ "$(id -u)" -ne 0 ]] && command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then
+  TAILSCALE=(sudo -n tailscale)
+else
+  TAILSCALE=(tailscale)
+fi
+
 # HTTP modes accept any response (including auth-gated 4xx). Raw TCP mode
 # deliberately checks only the socket: a TLS backend may reject probes whose
 # SNI does not match its private custom domain.
@@ -59,8 +65,8 @@ if [[ -z "${HTTP_CODE}" || "${HTTP_CODE}" == "000" ]]; then
   exit 1
 fi
 
-tailscale serve drain "${SVC}" >/dev/null 2>&1 || true
-tailscale serve advertise "${SVC}" >/dev/null 2>&1 || true
+"${TAILSCALE[@]}" serve drain "${SVC}" >/dev/null 2>&1 || true
+"${TAILSCALE[@]}" serve advertise "${SVC}" >/dev/null 2>&1 || true
 
 case "${MODE}" in
   http)
@@ -81,13 +87,19 @@ case "${MODE}" in
     ;;
 esac
 
-OUT="$(tailscale serve --yes --bg --service="${SVC}" "${SERVE_ARGS[@]}" 2>&1 || true)"
+set +e
+OUT="$("${TAILSCALE[@]}" serve --yes --bg --service="${SVC}" "${SERVE_ARGS[@]}" 2>&1)"
+SERVE_RC=$?
+set -e
 echo "${OUT}"
 
 if echo "${OUT}" | grep -qi 'approval from an admin is required'; then
-  tailscale serve drain "${SVC}" >/dev/null 2>&1 || true
-  tailscale serve advertise "${SVC}" >/dev/null 2>&1 || true
-  tailscale serve --yes --bg --service="${SVC}" "${SERVE_ARGS[@]}"
+  "${TAILSCALE[@]}" serve drain "${SVC}" >/dev/null 2>&1 || true
+  "${TAILSCALE[@]}" serve advertise "${SVC}" >/dev/null 2>&1 || true
+  "${TAILSCALE[@]}" serve --yes --bg --service="${SVC}" "${SERVE_ARGS[@]}"
+elif [[ "${SERVE_RC}" -ne 0 ]]; then
+  echo "ERROR: tailscale serve failed for ${SVC} with exit code ${SERVE_RC}" >&2
+  exit "${SERVE_RC}"
 fi
 REMOTE
 
