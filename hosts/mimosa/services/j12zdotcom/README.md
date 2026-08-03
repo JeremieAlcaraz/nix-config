@@ -192,6 +192,8 @@ POST /client/v4/zones/{zone_id}/purge_cache
 
 Single-file purge supports at most 100 URLs per request on non-Enterprise plans; the controller batches accordingly. It never calls `purge_everything`.
 
+The Surrealist endpoint uses a different credential with DNS Edit permission. Because the same zone-level token is also required by Camellia, its canonical encrypted source is `cloudflare/jeremiealcaraz_dns_api_token` in `secrets/common.yaml`. Mimosa materializes it as a root-only SOPS secret; ACME and DNS reconciliation consume its file path and never embed the value in Nix or the SPA. Do not duplicate it in `hosts/mimosa/secrets/mimosa.yaml`.
+
 ## Monthly rose ticket refresh
 
 `j12zdotcom-monthly-rose-tickets.timer` calls the idempotent Core endpoint once a day at 06:05 Europe/Paris, with up to 10 minutes of randomized delay. A daily safety trigger is intentional: the first successful run refreshes wallets for the current month, while later runs return `status=already-current`. This automatically recovers from a transient outage without waiting for the following month.

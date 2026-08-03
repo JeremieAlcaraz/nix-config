@@ -5,6 +5,7 @@
 
 let
   cfg = config.mimosa.webserver;
+  commonSecretFile = ../../../../secrets/common.yaml;
 
   telegramEventsChannelUrl = "https://t.me/jeremie_events";
   sitePackage = j12zdotcom.packages.x86_64-linux.site.overrideAttrs (_: {
@@ -172,12 +173,20 @@ in
       "d ${astroAssetsRoot}/_astro 0755 j12zdotcom j12zdotcom -"
     ];
 
-    sops.secrets."j12zdotcom-prod-env" = {
-      sopsFile = ../../secrets/mimosa.yaml;
-      owner = "j12zdotcom";
-      group = "j12zdotcom";
-      mode = "0440";
-      restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+    sops.secrets = {
+      "j12zdotcom-prod-env" = {
+        sopsFile = ../../secrets/mimosa.yaml;
+        owner = "j12zdotcom";
+        group = "j12zdotcom";
+        mode = "0440";
+        restartUnits = [ "j12zdotcom-surrealdb.service" "j12zdotcom-core.service" "j12zdotcom.service" ];
+      };
+      "cloudflare/jeremiealcaraz_dns_api_token" = {
+        sopsFile = commonSecretFile;
+        owner = "root";
+        group = "root";
+        mode = "0400";
+      };
     };
 
     # Environnement non secret. Les secrets réels surchargent DATABASE_PASSWORD,

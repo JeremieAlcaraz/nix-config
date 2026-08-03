@@ -247,6 +247,7 @@ step host hyacinth python3 ./tests/inventory/test-hyacinth-restore-validator.py
 step host hyacinth ./tests/inventory/test-hyacinth-certification-adapter.sh
 step full global ./tests/inventory/test-remaining-fleet-normalization.sh
 step quick global python3 ./scripts/inventory/check-obsolete-paths.py
+step quick global ./tests/inventory/test-cloudflare-dns-shared-secret.sh
 step quick global ./tests/inventory/test-inventory-guardrails.sh
 step full global ./tests/inventory/test-guardrail-instrumentation.sh
 step full global ./tests/inventory/test-guardrail-profiles.sh
