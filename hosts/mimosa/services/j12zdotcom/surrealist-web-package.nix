@@ -130,7 +130,22 @@ pkgs.stdenvNoCC.mkDerivation {
         magic="$(od -An -tx1 -N4 "$wasm" | tr -d ' \n')"
       fi
       test "$magic" = "0061736d"
-    done < <(find "$out" -type f -name '*.wasm' -print)
+
+      # The upstream filename hashes the compressed bytes. Rename the raw
+      # payload and rewrite every generated reference so browsers cannot reuse
+      # an already cached gzip response under the old immutable asset URL.
+      old_name="$(basename "$wasm")"
+      new_name="''${old_name%.wasm}-raw.wasm"
+      new_path="$(dirname "$wasm")/$new_name"
+      mv "$wasm" "$new_path"
+      references="$(grep -rlF --exclude='*.wasm' "$old_name" "$out" || true)"
+      test -n "$references"
+      while IFS= read -r reference; do
+        substituteInPlace "$reference" --replace-fail "$old_name" "$new_name"
+      done <<< "$references"
+    done < <(find "$out" -type f -name '*.wasm' ! -name '*-raw.wasm' -print)
+
+    test -z "$(find "$out" -type f -name '*.wasm' ! -name '*-raw.wasm' -print -quit)"
 
     runHook postInstall
   '';
