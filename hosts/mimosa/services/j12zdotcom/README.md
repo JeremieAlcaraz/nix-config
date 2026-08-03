@@ -58,6 +58,33 @@ SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt \
 
 Rotation consists of changing only that SOPS value and deploying Mimosa. `restartUnits` reruns the idempotent `DEFINE USER OVERWRITE`; the previous password stops authenticating. For permanent revocation, first disable the reconciler declaratively, deploy that generation, then execute `REMOVE USER surrealist_editor ON DATABASE` as root. Removing the user while the reconciler remains enabled is temporary because the next service start recreates it.
 
+### Operational validation
+
+Run the non-secret endpoint smoke from a tailnet client:
+
+```bash
+./hosts/mimosa/services/j12zdotcom/scripts/surrealist-endpoint-smoke.sh
+```
+
+It checks the SPA, security headers, health/version routes, two WebSocket upgrades, the selective proxy boundary and public-DNS non-routability. It does not authenticate or mutate the database.
+
+The import/export round-trip uses two ephemeral in-memory databases and synthetic data only. Build or locate the Linux SurrealDB 3.0.5 package on Magnolia, then run:
+
+```bash
+SURREAL_BIN=/nix/store/...-surrealdb-3.0.5/bin/surreal \
+  ./hosts/mimosa/services/j12zdotcom/scripts/surrealist-import-export-smoke.sh
+```
+
+Production validation established these intentional limits:
+
+- scoped schema-only export works with `EDITOR`;
+- production import returns HTTP 403 to `EDITOR` and must not be bypassed with root browser credentials;
+- GraphQL returns `NotConfigured` because no `DEFINE CONFIG GRAPHQL` policy has been approved;
+- Functions, Parameters and analyzers are currently empty;
+- avoid the Authentication view on SurrealDB 3.0.5 because passhash redaction is only guaranteed from 3.2.2.
+
+The validated, PII-minimised query cookbook is [`surrealist-queries.md`](./surrealist-queries.md).
+
 ## Release filesystem
 
 ```text
