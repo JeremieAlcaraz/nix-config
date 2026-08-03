@@ -31,6 +31,33 @@ The reproducible static package is defined by [`surrealist-web-package.nix`](./s
 
 The Cloudflare record is DNS-only and points to `host.tailnet.example`. Public resolvers cannot resolve that MagicDNS target; tailnet clients resolve it to the service TailVIP. Tailscale forwards TCP 443 without terminating TLS to Caddy on `127.0.0.1:8443`.
 
+### Database editor identity
+
+`surrealist-editor.nix` reconciles the fixed user `surrealist_editor` as a database-level `EDITOR` on `prod/j12z`. It authenticates locally with the existing root runtime credential, receives the editor password through a systemd credential, and verifies database-level authentication after every reconciliation. Neither password is present in command arguments, logs, Nix expressions or SPA assets.
+
+Surrealist connection fields:
+
+```text
+Protocol: wss
+Hostname: surrealist.jeremiealcaraz.com
+Namespace: prod
+Database: j12z
+Auth level: Database
+Username: surrealist_editor
+```
+
+The **Sign in** button in the application header is for SurrealDB Cloud and is not used for this connection.
+
+Copy the password to the macOS clipboard without printing it:
+
+```bash
+SOPS_AGE_KEY_FILE=~/.config/sops/age/key.txt \
+  sops --decrypt --extract '["j12zdotcom_surrealist_editor"]["password"]' \
+  hosts/mimosa/secrets/mimosa.yaml | tr -d '\n' | pbcopy
+```
+
+Rotation consists of changing only that SOPS value and deploying Mimosa. `restartUnits` reruns the idempotent `DEFINE USER OVERWRITE`; the previous password stops authenticating. For permanent revocation, first disable the reconciler declaratively, deploy that generation, then execute `REMOVE USER surrealist_editor ON DATABASE` as root. Removing the user while the reconciler remains enabled is temporary because the next service start recreates it.
+
 ## Release filesystem
 
 ```text
