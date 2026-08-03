@@ -26,6 +26,8 @@ if grep -Fq 'fakeHash' "$PACKAGE"; then
   fail "dependency closure still uses a fake hash"
 fi
 grep -Fq 'test -s "$out/index.html"' "$PACKAGE" || fail "built SPA is not checked"
+grep -Fq 'gzip -dc "$wasm" > "$wasm.raw"' "$PACKAGE" || fail "gzip-compressed WASM assets are not normalized"
+grep -Fq 'test "$magic" = "0061736d"' "$PACKAGE" || fail "WASM magic bytes are not enforced"
 grep -Fq 'license = pkgs.lib.licenses.mit;' "$PACKAGE" || fail "MIT license metadata is missing"
 
 grep -Fq 'packages.${system}.surrealist-web' "$OUTPUTS" || fail "flake package output is missing"
