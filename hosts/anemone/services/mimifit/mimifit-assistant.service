@@ -12,7 +12,6 @@ WorkingDirectory=/opt/mimifit-assistant/current/app
 EnvironmentFile=/etc/mimifit-assistant/assistant.env
 ExecStartPre=/usr/bin/test -x /opt/mimifit-assistant/current/node/bin/node
 ExecStartPre=/usr/bin/test -f /opt/mimifit-assistant/current/app/dist/src/server.js
-ExecStartPre=/usr/bin/test -s /etc/mimifit-assistant/assistant.env
 ExecStartPre=/opt/mimifit-assistant/current/assistant-preflight.sh
 ExecStart=/opt/mimifit-assistant/current/node/bin/node /opt/mimifit-assistant/current/app/dist/src/server.js
 Restart=on-failure
