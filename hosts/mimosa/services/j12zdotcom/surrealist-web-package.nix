@@ -104,7 +104,8 @@ pkgs.stdenvNoCC.mkDerivation {
     # Upstream embeds new Date() into every chunk. Pin it to the tagged commit
     # timestamp so repeated builds produce byte-identical asset hashes.
     substituteInPlace vite.config.ts \
-      --replace-fail 'JSON.stringify(new Date())' 'JSON.stringify(new Date(1785519422 * 1000))'
+      --replace-fail 'JSON.stringify(new Date())' 'JSON.stringify(new Date(1785519422 * 1000))' \
+      --replace-fail 'output: {' $'output: {\n\t\t\t\t\tassetFileNames: (assetInfo) => assetInfo.names?.some((name) => name.endsWith(".wasm"))\n\t\t\t\t\t\t? "assets/[name]-rawfix-[hash][extname]"\n\t\t\t\t\t\t: "assets/[name]-[hash][extname]",'
     export HOME="$TMPDIR"
     node node_modules/typescript/bin/tsc
     node node_modules/vite/bin/vite.js build
