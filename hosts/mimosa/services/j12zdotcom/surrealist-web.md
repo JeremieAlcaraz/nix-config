@@ -98,7 +98,8 @@ Le contrat de provenance est volontairement strict :
 - archive source GitHub vérifiée par SHA-256 ;
 - dépendances installées depuis le `bun.lock` upstream avec `--frozen-lockfile` dans une dérivation fixed-output ;
 - graphe de build web officiel : `bun run build`, soit `tsc && vite build` ; le sandbox Nix appelle directement ces deux outils avec Node.js ;
-- résultat : uniquement le contenu statique de `dist/`, avec présence obligatoire de `index.html`.
+- résultat : uniquement le contenu statique de `dist/`, avec présence obligatoire de `index.html` ;
+- les assets `.wasm` que l'upstream émet gzip-compressés sous une extension WASM sont décompressés pendant l'installation, puis validés par leur magic `00 61 73 6d` afin que `WebAssembly.instantiateStreaming()` reçoive le format attendu.
 
 Le build utilise le binaire officiel `bun-linux-x64-baseline` 1.2.8, correspondant au `packageManager` upstream et vérifié par SHA-256. Le variant baseline reste compatible avec le CPU x86-64-v2 de Magnolia. La date injectée par Vite est fixée à l'horodatage du commit épinglé (`2026-07-31T17:37:02Z`) afin que deux builds produisent les mêmes chunks et les mêmes hashes. Une mise à jour de Bun, de la source ou des dépendances doit faire échouer les hashes plutôt que modifier silencieusement l'artefact.
 
