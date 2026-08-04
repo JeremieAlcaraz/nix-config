@@ -10,7 +10,7 @@ PROVIDER_DIR="${MIMIFIT_PROVIDER_DIR:-$HOME/c/pve-ct-provider}"
 MEMORY_MB="${MIMIFIT_MEMORY_MB:-2048}"
 CORES="${MIMIFIT_CORES:-2}"
 WAIT_TS_TIMEOUT="${MIMIFIT_WAIT_TS_TIMEOUT:-240}"
-TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase}"
+TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase;assistant}"
 
 log() { printf '[anemone-provision] %s\n' "$*"; }
 
@@ -85,7 +85,7 @@ fi
 
 log "converging Anemone CT configuration"
 ssh "root@$TARGET_NODE" \
-  "pct set '$CTID' --cores '$CORES' --memory '$MEMORY_MB' --swap 2048 --onboot 1 --tags '$TAGS' --description 'MimiFit PocketBase host; declarative source: ~/code/infra/hosts/anemone; native systemd runtime only; no Docker/Podman/OCI' >/dev/null"
+  "pct set '$CTID' --cores '$CORES' --memory '$MEMORY_MB' --swap 2048 --onboot 1 --tags '$TAGS' --description 'MimiFit PocketBase and review-first assistant host; declarative source: ~/code/infra/hosts/anemone; native systemd runtimes only; no Docker/Podman/OCI' >/dev/null"
 
 if ! ssh "root@$TARGET_NODE" "pct status '$CTID' | grep -q 'status: running'"; then
   ssh "root@$TARGET_NODE" "pct start '$CTID'"
