@@ -86,7 +86,7 @@ if os.environ["REQUIRE_TAILSCALE"] == "1":
     assert values == ["http://127.0.0.1:8091"], values
 else:
     assert values in ([], ["http://127.0.0.1:8091"]), values
-assert set(services).issubset({"svc:mimifit-pocketbase", "svc:mimifit-assistant"}), sorted(services)
+assert set(services).issubset({"svc:mimifit-pocketbase", "svc:mimifit-assistant", "svc:mimifit-web"}), sorted(services)
 PY
 
 funnel_config="$(tailscale funnel status --json)"

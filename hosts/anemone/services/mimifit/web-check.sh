@@ -33,7 +33,7 @@ fi
 
 caddy_config="/etc/caddy/Caddyfile"
 [ -f "$caddy_config" ]
-grep -Fq "root * $current/dist" "$caddy_config"
+grep -Fq "root * /opt/mimifit-web/current/dist" "$caddy_config"
 grep -Fq "bind 127.0.0.1" "$caddy_config"
 
 code="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:$PORT/")"
