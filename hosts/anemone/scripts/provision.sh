@@ -10,7 +10,7 @@ PROVIDER_DIR="${MIMIFIT_PROVIDER_DIR:-$HOME/c/pve-ct-provider}"
 MEMORY_MB="${MIMIFIT_MEMORY_MB:-2048}"
 CORES="${MIMIFIT_CORES:-2}"
 WAIT_TS_TIMEOUT="${MIMIFIT_WAIT_TS_TIMEOUT:-240}"
-TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase;assistant}"
+TAGS="${MIMIFIT_TAGS:-daisy;ct;production;anemone;pocketbase;assistant;web}"
 
 log() { printf '[anemone-provision] %s\n' "$*"; }
 
