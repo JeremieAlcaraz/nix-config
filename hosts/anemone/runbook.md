@@ -18,6 +18,11 @@ Operate CT132 as the dedicated MimiFit PocketBase host without mixing the Daisy 
 - Assistant endpoint: `https://host.tailnet.example/` via `svc:mimifit-assistant`.
 - Assistant releases: `/opt/mimifit-assistant/releases/<release-id>` with atomic `current` symlink.
 - Assistant persistent data: none; durable proposals remain in PocketBase.
+- The static web dashboard is served by the Debian `caddy` package as `caddy.service`.
+- Web user: non-login `caddy`; bind: `127.0.0.1:8092`.
+- Web endpoint: `https://host.tailnet.example/` via `svc:mimifit-web`.
+- Web releases: `/opt/mimifit-web/releases/<release-id>` with atomic `current` symlink.
+- Web persistent data: none; static bundle only, built with build-time-only PocketBase/assistant URLs.
 - Docker, Podman, containerd and nested OCI runtimes are forbidden.
 
 ## Deploy or converge
@@ -63,6 +68,20 @@ just anemone-assistant-apply apply
 
 The assistant flow archives the exact source commit, installs the locked pnpm graph, builds and whitelists compiled production assets, verifies the official Node.js archive checksum, switches only `/opt/mimifit-assistant/current`, and validates both assistant and PocketBase health. It never migrates or restarts PocketBase.
 
+Review the static web dashboard plan independently:
+
+```bash
+just anemone-web-apply
+```
+
+Apply only after explicit approval:
+
+```bash
+just anemone-web-apply apply
+```
+
+The web flow archives the exact source commit, installs the locked pnpm graph, builds the Vite production bundle with build-time-only `VITE_POCKETBASE_URL`/`VITE_MIMIFIT_ASSISTANT_URL`/`VITE_MIMIFIT_DEMO_MODE=false` configuration, scans the bundle for credential-like material, ensures the pinned Debian `caddy` package, switches only `/opt/mimifit-web/current`, installs the declarative Caddyfile and validates web, PocketBase and assistant health. It never migrates or restarts PocketBase or the assistant.
+
 ## Verify
 
 ```bash
@@ -82,6 +101,7 @@ Expected results:
 - the transient `__pbinstaller@example.com` account does not exist;
 - `svc:mimifit-pocketbase` targets `http://127.0.0.1:8090`;
 - `svc:mimifit-assistant` targets `http://127.0.0.1:8091`;
+- `svc:mimifit-web` targets `http://127.0.0.1:8092`;
 - no Tailscale Funnel or OCI runtime exists;
 - the encrypted Restic timer is enabled and active;
 - the latest off-host snapshot is less than 36 hours old and matches the recorded success marker.
@@ -91,6 +111,7 @@ Expected results:
 ```bash
 tailscale ssh root@anemone 'journalctl -u mimifit-pocketbase.service -n 100 --no-pager'
 tailscale ssh root@anemone 'journalctl -u mimifit-assistant.service -n 100 --no-pager'
+tailscale ssh root@anemone 'journalctl -u caddy.service -n 100 --no-pager'
 just anemone-assistant-diagnose
 ```
 
@@ -110,6 +131,13 @@ tailscale ssh root@anemone 'systemctl restart mimifit-assistant.service'
 just anemone-assistant-check
 tailscale ssh root@anemone 'systemctl stop mimifit-assistant.service && curl -fsS http://127.0.0.1:8090/api/health'
 tailscale ssh root@anemone 'systemctl start mimifit-assistant.service'
+```
+
+Web-only restart validation:
+
+```bash
+tailscale ssh root@anemone 'systemctl restart caddy.service'
+just anemone-web-check
 ```
 
 For a CT reboot:
@@ -150,6 +178,16 @@ The assistant is stateless and has an independent symlink:
 
 A failed candidate automatically restores the previous assistant symlink. Manual rollback stops only `mimifit-assistant.service`, selects a previously verified assistant release, restarts that service, and runs `just anemone-assistant-check`. PocketBase and `pb_data` must remain untouched.
 
+### Web rollback
+
+The web dashboard is stateless and has an independent symlink:
+
+```text
+/opt/mimifit-web/current -> /opt/mimifit-web/releases/<release-id>
+```
+
+A failed candidate automatically restores the previous web symlink and the previous `Caddyfile`. Manual rollback selects a previously verified web release, points the symlink at it, restarts `caddy.service`, and runs `just anemone-web-check`. PocketBase, the assistant and their persistent data must remain untouched.
+
 ### Private endpoint rollback
 
 Drain and remove only the MimiFit service endpoint, never the complete Serve
@@ -160,6 +198,8 @@ just ts-service-drain mimifit-pocketbase root@anemone
 just ts-service-drain mimifit-pocketbase root@anemone apply
 just ts-service-drain mimifit-assistant root@anemone
 just ts-service-drain mimifit-assistant root@anemone apply
+just ts-service-drain mimifit-web root@anemone
+just ts-service-drain mimifit-web root@anemone apply
 ```
 
 PocketBase remains healthy on loopback. Restore the declaration only through:
@@ -167,6 +207,7 @@ PocketBase remains healthy on loopback. Restore the declaration only through:
 ```bash
 just ts-service-add mimifit-pocketbase root@anemone 8090 tag:newmachine
 just ts-service-add mimifit-assistant root@anemone 8091 tag:newmachine
+just ts-service-add mimifit-web root@anemone 8092 tag:newmachine
 just anemone-check
 ```
 

@@ -195,6 +195,7 @@ secret-atomic-write-test:
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 	./tests/inventory/test-anemone-mimifit-assistant.sh
+	./tests/inventory/test-anemone-mimifit-web.sh
 
 daisy-simple-hosts-test:
 	./tests/inventory/test-daisy-simple-host-promotion.sh
@@ -442,6 +443,15 @@ anemone-assistant-check:
 
 anemone-assistant-diagnose:
 	./hosts/anemone/scripts/diagnose-assistant.sh
+
+anemone-web-apply mode='dry-run':
+	./hosts/anemone/scripts/apply-web.sh "{{mode}}"
+
+anemone-web-build:
+	MIMIFIT_WEB_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-web.sh apply
+
+anemone-web-check:
+	./hosts/anemone/services/mimifit/web-check.sh
 
 anemone-check:
 	./hosts/anemone/scripts/check.sh
