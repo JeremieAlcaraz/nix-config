@@ -5,12 +5,13 @@ metadata:
   name: anemone
   lifecycle: active
   environment: production
-  description: Private native PocketBase host for MimiFit
+  description: Private native PocketBase and review-first assistant host for MimiFit
   owner: jeremiealcaraz
   tags:
     - daisy
     - mimifit
     - pocketbase
+    - assistant
 
 spec:
   placement:
@@ -49,6 +50,7 @@ spec:
       - ct
       - daisy
       - pocketbase
+      - assistant
       - production
 
   os:
@@ -75,6 +77,7 @@ spec:
       runtime: native-systemd
       ports:
         pocketbase: 8090
+        assistant: 8091
       data_paths:
         - /var/lib/mimifit/pb_data
 

@@ -162,6 +162,12 @@
       "port": 8443,
       "autoApproveTag": "tag:newmachine",
       "mode": "https-insecure"
+    },
+    {
+      "name": "mimifit-assistant",
+      "host": "root@anemone",
+      "port": 8091,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

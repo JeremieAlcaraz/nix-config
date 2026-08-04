@@ -16,14 +16,31 @@ MimiFit is the private native PocketBase workload assigned to the dedicated `ane
 - Persistent data: `/var/lib/mimifit/pb_data`
 - Migrations: explicit apply with `--automigrate=false`
 
+The review-first assistant is a second isolated native runtime:
+
+- Source commit: pinned independently in `assistant-release.conf`
+- Runtime: official Node.js Linux x64 archive pinned by SHA-256
+- Service: `mimifit-assistant.service`
+- User: dedicated non-login `mimifit-assistant` account
+- Bind: `127.0.0.1:8091` only
+- Private endpoint: `https://host.tailnet.example/`
+- Tailscale service: `svc:mimifit-assistant` on HTTPS 443, proxied to loopback
+- Releases: `/opt/mimifit-assistant/releases/<source>-node<version>`
+- Active release: `/opt/mimifit-assistant/current`
+- Runtime environment: `/etc/mimifit-assistant/assistant.env` (`root:root`, `0600`)
+- Persistent state: none; proposals and canonical records remain in PocketBase
+
 The Proxmox LXC is the only container boundary. Docker, Podman, containerd and other nested OCI runtimes are forbidden.
 
 ## Deployment
 
 ```bash
-just anemone-apply        # read-only dry-run
-just anemone-apply apply  # explicit runtime convergence
-just anemone-check        # host and workload verification
+just anemone-apply                 # PocketBase read-only dry-run
+just anemone-apply apply           # explicit PocketBase convergence
+just anemone-assistant-secrets     # assistant secret dry-run
+just anemone-assistant-apply       # assistant release dry-run
+just anemone-assistant-check       # assistant-only verification
+just anemone-check                 # complete host and workload verification
 ```
 
 The apply flow downloads and verifies the official PocketBase archive, extracts the reviewed MimiFit migrations and hooks from the pinned Git commit, stages an immutable release, applies migrations, atomically switches `current`, and enables systemd.
@@ -48,7 +65,19 @@ The corresponding `apply` modes require the exact confirmation
 and secret transfer, release/schema deployment, then encrypted PocketBase S3
 settings convergence. Personal data and media remain outside this workflow.
 
-Repeated applies of the same release preserve `pb_data`. A release change with persistent state first requires `mimifit-restic-backup.service` to create and record a fresh encrypted off-host snapshot; deployment stops before candidate installation or migration if that backup fails.
+Repeated PocketBase applies preserve `pb_data`. A PocketBase release change with persistent state first requires `mimifit-restic-backup.service` to create and record a fresh encrypted off-host snapshot; deployment stops before candidate installation or migration if that backup fails.
+
+PocketBase must first run the source release containing migrations `1785167753_workout_ai_proposals.js` and `1785167754_catalog_ai_proposals.js`; otherwise authenticated assistant tool calls fail closed because no durable proposal route exists. Promoting that PocketBase release uses the normal fresh encrypted backup gate before migration.
+
+The assistant has its own apply and rollback path. Its release is built from the exact pnpm lockfile, contains only compiled production files and dependencies, and embeds a checksum-verified Node.js runtime. Switching or rolling back the assistant does not migrate, stop or restart PocketBase. Missing provider configuration makes the assistant fail closed.
+
+## Provider and data boundary
+
+The OpenAI credential is stored only in the SOPS-encrypted MimiFit workload manifest and rendered atomically to the root-only assistant environment. It never enters Git plaintext, browser assets, command arguments, health responses or logs. The provider receives only the bounded owner-scoped context selected by the application adapter. Prompts are not persisted by the infrastructure layer; durable proposal records retain bounded operations and human diffs according to the PocketBase application contract.
+
+The assistant uses the stateless Chat Completions API surface rather than provider-side response storage. OpenAI's current data-control documentation states that Chat Completions API data is not used for training, has up to 30 days of abuse-monitoring retention by default, and has no application-state retention except documented exceptions. This deployment does not claim Zero Data Retention or Modified Abuse Monitoring; either would require separate provider approval and evidence.
+
+The assistant retains no local application state. Stopping it leaves PocketBase, analytics and manual workout CRUD available. `disabled` mode remains a supported failure boundary for provider-independent health validation.
 
 ## Recovery contract
 
@@ -61,10 +90,16 @@ PocketBase backup ZIPs exclude files stored in S3.
 ## Private Tailscale publication
 
 The Android production transport reaches PocketBase only through the declared
-`svc:mimifit-pocketbase` Tailscale Service. Tailscale terminates HTTPS 443 and
+`svc:mimifit-pocketbase` Tailscale Service. Web and Telegram assistant clients reach the separate `svc:mimifit-assistant` endpoint. Tailscale terminates HTTPS 443 and
 proxies to `http://127.0.0.1:8090`; PocketBase never binds a LAN, Tailnet or
 public interface. The service is declared in `ops/tailscale/services.json` and
 must be converged only through `just ts-service-add`.
+
+The assistant service must be added only through the repository golden path:
+
+```bash
+just ts-service-add mimifit-assistant root@anemone 8091 tag:newmachine
+```
 
 Verification:
 

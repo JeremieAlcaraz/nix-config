@@ -12,7 +12,7 @@ log() { printf '[anemone-mimifit-check] %s\n' "$*"; }
 
 log "checking native PocketBase runtime on $HOST"
 tailscale ssh "root@$HOST" \
-  "PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") RELEASE_ID=$(printf '%q' "$RELEASE_ID") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") SPARSE_MEDIA_MIGRATION=$(printf '%q' "$MIMIFIT_SPARSE_MEDIA_MIGRATION") SERVICE=$(printf '%q' "$SERVICE") bash -s" <<'REMOTE'
+  "PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") RELEASE_ID=$(printf '%q' "$RELEASE_ID") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") SPARSE_MEDIA_MIGRATION=$(printf '%q' "$MIMIFIT_SPARSE_MEDIA_MIGRATION") ASSISTANT_PROPOSAL_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_PROPOSAL_MIGRATION") ASSISTANT_CATALOG_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_CATALOG_MIGRATION") SERVICE=$(printf '%q' "$SERVICE") bash -s" <<'REMOTE'
 set -euo pipefail
 
 id mimifit >/dev/null
@@ -32,6 +32,8 @@ grep -qx "$RELEASE_ID" "$current/RELEASE_ID"
 [ "$($current/pocketbase --version)" = "pocketbase version $PB_VERSION" ]
 [ -f "$current/pb_migrations/$AUTH_MIGRATION" ]
 [ -f "$current/pb_migrations/$SPARSE_MEDIA_MIGRATION" ]
+[ -f "$current/pb_migrations/$ASSISTANT_PROPOSAL_MIGRATION" ]
+[ -f "$current/pb_migrations/$ASSISTANT_CATALOG_MIGRATION" ]
 [ ! -e "$current/pb_migrations/1785167742_ownership_probe.js" ]
 [ ! -e "$current/pb_migrations/1785167743_operational_fixtures.js" ]
 
@@ -45,8 +47,12 @@ user_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db 'SELECT count(*) FROM use
 non_installer_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _superusers WHERE email != '__pbinstaller@example.com';")"
 installer_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _superusers WHERE email = '__pbinstaller@example.com';")"
 sparse_media_migration_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _migrations WHERE file='$SPARSE_MEDIA_MIGRATION';")"
+assistant_proposal_migration_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _migrations WHERE file='$ASSISTANT_PROPOSAL_MIGRATION';")"
+assistant_catalog_migration_count="$(sqlite3 /var/lib/mimifit/pb_data/data.db "SELECT count(*) FROM _migrations WHERE file='$ASSISTANT_CATALOG_MIGRATION';")"
 [ "$migration_count" = "1" ]
 [ "$sparse_media_migration_count" = "1" ]
+[ "$assistant_proposal_migration_count" = "1" ]
+[ "$assistant_catalog_migration_count" = "1" ]
 [ "$user_count" -ge 1 ]
 [ "$non_installer_count" -ge 1 ]
 [ "$installer_count" = "0" ]
@@ -79,7 +85,7 @@ else:
         for handler in web.get("Handlers", {}).values()
     ]
 assert [value.rstrip("/") for value in endpoints] == ["http://127.0.0.1:8090"], endpoints
-assert set(services) == {"svc:mimifit-pocketbase"}, sorted(services)
+assert set(services).issubset({"svc:mimifit-pocketbase", "svc:mimifit-assistant"}), sorted(services)
 PY
 funnel_config="$(tailscale funnel status --json)"
 FUNNEL_CONFIG="$funnel_config" python3 - <<'PY'

@@ -194,6 +194,7 @@ secret-atomic-write-test:
 
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
+	./tests/inventory/test-anemone-mimifit-assistant.sh
 
 daisy-simple-hosts-test:
 	./tests/inventory/test-daisy-simple-host-promotion.sh
@@ -426,6 +427,21 @@ anemone-provision mode='dry-run':
 
 anemone-apply mode='dry-run':
 	./hosts/anemone/scripts/apply.sh "{{mode}}"
+
+anemone-assistant-secrets mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/sync-assistant-secrets.sh "{{mode}}" "{{confirmation}}"
+
+anemone-assistant-apply mode='dry-run':
+	./hosts/anemone/scripts/apply-assistant.sh "{{mode}}"
+
+anemone-assistant-build:
+	MIMIFIT_ASSISTANT_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-assistant.sh apply
+
+anemone-assistant-check:
+	./hosts/anemone/services/mimifit/assistant-check.sh
+
+anemone-assistant-diagnose:
+	./hosts/anemone/scripts/diagnose-assistant.sh
 
 anemone-check:
 	./hosts/anemone/scripts/check.sh
