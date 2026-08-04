@@ -1,6 +1,6 @@
 # Anemone
 
-Anemone is the dedicated Proxmox LXC host for the private MimiFit PocketBase and review-first assistant services.
+Anemone is the dedicated Proxmox LXC host for the private MimiFit PocketBase, review-first assistant and static web dashboard services.
 
 ## Identity
 
@@ -30,7 +30,14 @@ The review-first assistant runs independently as `mimifit-assistant.service` und
 - Tailscale service: `svc:mimifit-assistant`
 - Provider credential: SOPS-encrypted and rendered to a root-only environment file
 
-The approved application and recovery identities and canonical MimiFit data live in PocketBase. Test-only fixture migrations remain excluded from production releases. Backup and restore are configured and certified independently from the stateless assistant runtime.
+The web dashboard is served as a static Vite production build by the Debian `caddy` package under the dedicated non-login `caddy` user.
+
+- Bind: `127.0.0.1:8092` only
+- Active release: `/opt/mimifit-web/current`
+- Persistent state: none; static bundle only, built with build-time-only PocketBase/assistant URLs
+- Tailscale service: `svc:mimifit-web`
+
+The approved application and recovery identities and canonical MimiFit data live in PocketBase. Test-only fixture migrations remain excluded from production releases. Backup and restore are configured and certified independently from the stateless assistant and static web runtimes.
 
 MimiFit uses a native PocketBase binary managed by systemd. Docker, Podman, containerd and other nested OCI runtimes are forbidden.
 
@@ -42,6 +49,8 @@ just anemone-apply                      # PocketBase deployment dry-run
 just anemone-assistant-secrets          # assistant secret dry-run
 just anemone-assistant-apply            # assistant deployment dry-run
 just anemone-assistant-check            # assistant-only verification
+just anemone-web-apply                  # web dashboard deployment dry-run
+just anemone-web-check                  # web-only verification
 just anemone-check                      # read-only host and workload verification
 ```
 

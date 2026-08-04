@@ -78,6 +78,7 @@ spec:
       ports:
         pocketbase: 8090
         assistant: 8091
+        web: 8092
       data_paths:
         - /var/lib/mimifit/pb_data
 

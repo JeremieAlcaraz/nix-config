@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+}
+
+:8092 {
+	bind 127.0.0.1
+
+	header {
+		-Server
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-Robots-Tag "noindex, nofollow, noarchive"
+	}
+
+	root * /opt/mimifit-web/current/dist
+	encode zstd gzip
+	try_files {path} /index.html
+	file_server
+}

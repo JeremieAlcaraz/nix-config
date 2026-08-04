@@ -168,6 +168,12 @@
       "host": "root@anemone",
       "port": 8091,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "mimifit-web",
+      "host": "root@anemone",
+      "port": 8092,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

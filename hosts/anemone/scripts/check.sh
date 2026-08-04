@@ -21,7 +21,7 @@ grep -qx 'swap: 2048' <<<"$config"
 grep -qx 'onboot: 1' <<<"$config"
 grep -Eq "^rootfs: .*subvol-${CTID}-disk-0" <<<"$config"
 ! grep -q 'basevol-106-disk-0' <<<"$config"
-for tag in daisy ct production anemone pocketbase assistant; do
+for tag in daisy ct production anemone pocketbase assistant web; do
   grep -Eq "^tags: .*($tag)(;|$)" <<<"$config"
 done
 ! grep -Eq '^tags: .*crocus(;|$)' <<<"$config"
@@ -42,6 +42,7 @@ log "checking declared backup contract"
 
 "$ROOT/hosts/anemone/services/mimifit/check.sh"
 "$ROOT/hosts/anemone/services/mimifit/assistant-check.sh"
+"$ROOT/hosts/anemone/services/mimifit/web-check.sh"
 "$ROOT/hosts/anemone/services/mimifit/backup/check.sh"
 
 log "OK"
