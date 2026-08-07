@@ -1,0 +1,9 @@
+version: "0.5"
+
+# iii engine runs as a native systemd service in the dedicated wisteria CT.
+processes:
+  iiiobservability:
+    command: "systemctl restart iiiobservability.service"
+    working_dir: "/opt/daisy-apps/iiiobservability"
+    availability:
+      restart: "no"

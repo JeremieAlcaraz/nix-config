@@ -1,0 +1,16 @@
+[Unit]
+Description=iii observability engine (Pi worker host)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+WorkingDirectory=/opt/daisy-apps/iiiobservability
+EnvironmentFile=/opt/daisy-apps/iiiobservability/.env
+ExecStartPre=/usr/bin/test -x /root/.local/bin/iii
+ExecStart=/root/.local/bin/iii --config /opt/daisy-apps/iiiobservability/config.yaml
+
+[Install]
+WantedBy=multi-user.target

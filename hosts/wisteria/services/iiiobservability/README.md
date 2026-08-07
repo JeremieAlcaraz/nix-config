@@ -12,10 +12,15 @@ Workload declaration for the iii observability stack on wisteria.
   - `/opt/daisy-apps/iiiobservability/traces` — trace export buffer (TBD)
   - `/opt/daisy-apps/iiiobservability/pi-agent` — Pi agent_dir (auth.json, models.yml, etc.) bind-mounted from host
 
-## Service files (TBD — TASK-PIIII-005)
+## Service files
 
-- `iiiobservability.service` — systemd unit for iii engine process
-- `iii-worker-pi.service` — systemd unit for the pi worker process
+- `iiiobservability.service` — systemd unit for the iii engine process. The `pi`
+  worker is not a separate systemd unit: the engine spawns and supervises it
+  as a KVM-backed microVM via `iii worker add pi` (idempotent, run by
+  `scripts/install-iii.sh` on every apply).
+- `process-compose.yml`, `.env.template`, `check.sh` — required by
+  `hosts/daisy/scripts/app-check.sh` even for native-systemd runtimes (see
+  `hosts/azalea/services/content/` for the same pattern).
 
 ## Secrets
 
