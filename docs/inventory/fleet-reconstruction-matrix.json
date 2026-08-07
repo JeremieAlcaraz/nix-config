@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 42,
+  "host_count": 43,
   "mode_counts": {
-    "lxc-reconstruction": 24,
+    "lxc-reconstruction": 25,
     "negative-contract": 3,
     "qemu-reconstruction": 6,
     "read-only": 6,
@@ -14,7 +14,7 @@
     "N/A": 3,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 20
+    "PENDING": 21
   },
   "rows": [
     {
@@ -749,6 +749,33 @@
       "storage": "local-zfs",
       "workloads": [
         "memos"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": "none"
+      },
+      "blocker": null,
+      "environment": "sandbox",
+      "evidence": [],
+      "host": "wisteria",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 154,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/wisteria.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/wisteria/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "iiiobservability"
       ]
     },
     {

@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 42,
+  "host_count": 43,
   "hosts": [
     {
       "ctid": null,
@@ -34,7 +34,7 @@
     },
     {
       "ctid": 132,
-      "description": "Private native PocketBase host for MimiFit",
+      "description": "Private native PocketBase and review-first assistant host for MimiFit",
       "environment": "production",
       "hostname": "anemone",
       "hypervisor": "daisy",
@@ -67,7 +67,9 @@
           ],
           "name": "mimifit",
           "ports": {
-            "pocketbase": 8090
+            "assistant": 8091,
+            "pocketbase": 8090,
+            "web": 8092
           },
           "runtime": "native-systemd",
           "source": "services/mimifit"
@@ -1583,6 +1585,51 @@
       "workloads": []
     },
     {
+      "ctid": 154,
+      "description": "iii observability engine + Pi worker (microVM-in-lxc), accessible via Tailscale",
+      "environment": "sandbox",
+      "hostname": "wisteria",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "wisteria",
+      "notion_page_id": "00000000-0000-0000-0000-000000000000",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 16,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "wisteria",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/iiiobservability/data",
+            "/opt/daisy-apps/iiiobservability/traces"
+          ],
+          "name": "iiiobservability",
+          "ports": {
+            "console_ui": 3000,
+            "engine_http": 49135,
+            "engine_rpc": 49134
+          },
+          "runtime": "native-systemd",
+          "source": "services/iiiobservability"
+        }
+      ]
+    },
+    {
       "ctid": 122,
       "description": "Visual inspiration and moodboard service",
       "environment": "production",
@@ -1626,5 +1673,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 30
+  "workload_count": 31
 }
