@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!--
+  Trace summary dashboard for the iii engine.
+
+  Usage:
+    1. Open this file via a Tailscale SSH tunnel to wisteria:
+         ssh -L 3113:127.0.0.1:3113 -L 3111:127.0.0.1:3111 wisteria
+    2. Then open http://localhost:3113/trace-summary.html?trace_id=<TRACE_ID>
+       (or just open this file directly with ?trace_id=... and the tunnel up)
+
+  The page calls the iii engine's REST API via the iii-console proxy at
+  http://localhost:3113/api/engine/_console/otel/traces/tree (POST with body
+  {"trace_id": "..."}). The console proxies to the engine on 3111, which is
+  hosted by the iii-http worker enabled in /opt/daisy-apps/iiiobservability/config.yaml.
+
+  Self-contained: no build step, no external dependencies. Just HTML+CSS+JS.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trace summary — iii</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --fg: #e6e6e6;
+      --muted: #888;
+      --accent: #fbbf24;
+      --ok: #4ade80;
+      --warn: #f87171;
+      --llm: #60a5fa;
+      --tool: #c084fc;
+      --engine: #4ade80;
+      --stream: #fbbf24;
+      --border: #2a3038;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           background: var(--bg); color: var(--fg); margin: 0; padding: 24px; }
+    h1 { margin: 0 0 8px 0; font-size: 1.4em; }
+    .subtitle { color: var(--muted); font-size: 0.9em; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .panel { background: #1a1f25; border: 1px solid var(--border); border-radius: 8px;
+             padding: 20px; }
+    .panel h2 { margin: 0 0 16px 0; font-size: 1.1em; color: var(--accent); }
+    .full-width { grid-column: 1 / -1; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: normal; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pie { display: flex; align-items: center; gap: 24px; }
+    .pie svg { width: 160px; height: 160px; }
+    .pie-legend { font-size: 0.95em; line-height: 1.8; }
+    .pie-legend span.swatch { display: inline-block; width: 12px; height: 12px;
+                              border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+    .bar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 0.9em; }
+    .bar-label { width: 220px; color: var(--muted); overflow: hidden;
+                 text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; background: #2a3038; height: 18px; border-radius: 3px;
+                 overflow: hidden; position: relative; }
+    .bar-fill { height: 100%; background: var(--accent); }
+    .bar-llm { background: var(--llm); }
+    .bar-tool { background: var(--tool); }
+    .bar-engine { background: var(--engine); }
+    .bar-stream { background: var(--stream); }
+    .bar-llm-host { background: #93c5fd; }
+    .bar-value { width: 80px; text-align: right; font-variant-numeric: tabular-nums; }
+    .err { color: var(--warn); padding: 16px; border: 1px solid var(--warn);
+           border-radius: 4px; }
+    .hint { color: var(--muted); font-size: 0.85em; margin-top: 12px; }
+    code { background: #2a3038; padding: 2px 6px; border-radius: 3px;
+           font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h1>Trace summary</h1>
+  <div class="subtitle" id="subtitle">loading…</div>
+
+  <div id="content" class="grid" style="display:none;">
+    <!-- Panel 1: Token usage breakdown -->
+    <div class="panel">
+      <h2>Token usage</h2>
+      <div id="usage-detail"></div>
+    </div>
+
+    <!-- Panel 2: Cache vs fresh input -->
+    <div class="panel">
+      <h2>Cache efficiency</h2>
+      <div id="cache-pie" class="pie"></div>
+      <div class="hint">Higher cache_read % = cheaper context. Cache hits are
+        priced at ~10% of fresh input tokens on most providers.</div>
+    </div>
+
+    <!-- Panel 3: Timing breakdown (full width) -->
+    <div class="panel full-width">
+      <h2>Timing breakdown</h2>
+      <div id="timing-bars"></div>
+      <div class="hint">Each bar is a span. Hover for trace_id. Click to open
+        in the iii console.</div>
+    </div>
+
+    <!-- Panel 4: Tool calls (full width) -->
+    <div class="panel full-width">
+      <h2>LLM calls</h2>
+      <table id="llm-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Provider / model</th>
+            <th>Span ID</th>
+            <th class="num">Duration</th>
+            <th class="num">Cost</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // ---- 1. Parse trace_id from URL ----
+    const params = new URLSearchParams(location.search);
+    const traceId = params.get("trace_id");
+    if (!traceId) {
+      document.getElementById("subtitle").innerHTML =
+        '<span class="err">Missing <code>?trace_id=…</code> in the URL.</span>';
+      throw new Error("no trace_id");
+    }
+    document.getElementById("subtitle").textContent = "trace_id = " + traceId;
+
+    // ---- 2. Fetch the trace tree directly from the engine REST API ----
+    // We hit the engine on http://localhost:3111 (forwarded via the Tailscale
+    // SSH tunnel) rather than /api/engine/... (proxied by the console). Direct
+    // access avoids the console proxy round-trip and is 1 fewer hop.
+    const ENGINE_BASE = "http://localhost:3111";
+    const TREE_PATH = "/_console/otel/traces/tree";
+    fetch(ENGINE_BASE + TREE_PATH, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ trace_id: traceId }),
+    })
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status + ": " + r.statusText);
+        return r.json();
+      })
+      .then(render)
+      .catch((e) => {
+        document.getElementById("subtitle").innerHTML =
+          '<span class="err">Failed to fetch trace: ' + e.message + "</span>";
+      });
+
+    // ---- 3. Rendering ----
+    function render(data) {
+      const roots = data.roots || [];
+      if (roots.length === 0) {
+        document.getElementById("subtitle").innerHTML =
+          '<span class="err">No roots found for trace_id ' + traceId + "</span>";
+        return;
+      }
+
+      // Flatten the tree
+      const spans = [];
+      function walk(s, depth) { spans.push({ ...s, depth }); (s.children || []).forEach((c) => walk(c, depth + 1)); }
+      roots.forEach((r) => walk(r, 0));
+
+      // Find the iii.invocation.output event with the usage payload
+      const usage = findUsage(spans);
+      renderUsage(usage);
+
+      const timing = computeTimings(spans);
+      renderTimings(timing);
+
+      const llmCalls = findLLMCalls(spans);
+      renderLLMTable(llmCalls, usage);
+
+      document.getElementById("content").style.display = "grid";
+    }
+
+    function findUsage(spans) {
+      for (const s of spans) {
+        for (const ev of s.events || []) {
+          for (const [k, v] of ev.attributes || []) {
+            if (k === "iii.payload.json" && v.includes('"usage"')) {
+              try {
+                const o = JSON.parse(v);
+                if (o.usage) return { ...o.usage, total_cost_usd: o.total_cost_usd, pi_session_id: o.pi_session_id, session_id: o.session_id };
+              } catch (_) {}
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function renderUsage(u) {
+      const el = document.getElementById("usage-detail");
+      if (!u) {
+        el.innerHTML = '<span style="color:var(--muted)">No usage payload found in trace events.</span>';
+        document.getElementById("cache-pie").innerHTML =
+          '<span style="color:var(--muted)">—</span>';
+        return;
+      }
+
+      const rows = [
+        ["input_tokens", u.input_tokens],
+        ["output_tokens", u.output_tokens],
+        ["cache_read_tokens", u.cache_read_tokens],
+        ["cache_write_tokens", u.cache_write_tokens],
+        ["cost_usd", u.total_cost_usd != null ? "$" + u.total_cost_usd.toFixed(6) : "—"],
+        ["session_id", u.session_id || "—"],
+        ["pi_session_id", u.pi_session_id || "—"],
+      ];
+      el.innerHTML = '<table>' + rows.map(([k, v]) =>
+        '<tr><th>' + k + '</th><td class="num">' + v + '</td></tr>').join("") + '</table>';
+
+      // Pie: cache_read vs fresh_input (input_tokens - cache_read)
+      const input = u.input_tokens || 0;
+      const cached = u.cache_read_tokens || 0;
+      const fresh = Math.max(0, input - cached);
+      const cachedPct = input > 0 ? Math.round((cached / input) * 100) : 0;
+      const freshPct = 100 - cachedPct;
+
+      const cx = 80, cy = 80, r = 70;
+      const cachedAngle = (cached / Math.max(1, input)) * 2 * Math.PI;
+      const x2 = cx + r * Math.sin(cachedAngle);
+      const y2 = cy - r * Math.cos(cachedAngle);
+      const largeArc = cachedAngle > Math.PI ? 1 : 0;
+
+      const svg = '<svg viewBox="0 0 160 160">' +
+        '<circle cx="80" cy="80" r="70" fill="#2a3038" />' +
+        (input > 0
+          ? '<path d="M ' + cx + ' ' + cy + ' L ' + cx + ' ' + (cy - r) +
+            ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2 + ' ' + y2 + ' Z" fill="var(--accent)" />'
+          : "") +
+        '<text x="80" y="78" text-anchor="middle" font-size="22" font-weight="bold">' + cachedPct + '%</text>' +
+        '<text x="80" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">cached</text>' +
+        '</svg>';
+
+      const legend =
+        '<div class="pie-legend">' +
+        '<div><span class="swatch" style="background:var(--accent)"></span>' +
+        'cached: ' + cached.toLocaleString() + ' tokens (' + cachedPct + '%)</div>' +
+        '<div><span class="swatch" style="background:#2a3038"></span>' +
+        'fresh: ' + fresh.toLocaleString() + ' tokens (' + freshPct + '%)</div>' +
+        '</div>';
+
+      document.getElementById("cache-pie").innerHTML = svg + legend;
+    }
+
+    function computeTimings(spans) {
+      // Group by span kind
+      const buckets = [];
+      let rootDurationNs = 0;
+      const rootSpan = spans.find((s) => s.depth === 0 && s.name && s.name.startsWith("execute "));
+      if (rootSpan) {
+        const dur = (rootSpan.end_time_unix_nano || 0) - (rootSpan.start_time_unix_nano || 0);
+        rootDurationNs = dur;
+      }
+
+      for (const s of spans) {
+        if (s.depth === 0) continue;
+        const dur = (s.end_time_unix_nano || 0) - (s.start_time_unix_nano || 0);
+        if (dur <= 0) continue;
+        const name = s.name || "";
+        let cls = "bar-engine";
+        if (name.startsWith("POST /")) cls = "bar-llm-host";
+        else if (name.startsWith("call stream::set")) cls = "bar-stream";
+        buckets.push({ name, dur, kind: cls, span_id: s.span_id });
+      }
+
+      // Sort by duration desc, cap at 12 bars
+      buckets.sort((a, b) => b.dur - a.dur);
+      return { buckets: buckets.slice(0, 12), rootDurationNs };
+    }
+
+    function renderTimings({ buckets, rootDurationNs }) {
+      const el = document.getElementById("timing-bars");
+      if (buckets.length === 0) {
+        el.innerHTML = '<span style="color:var(--muted)">No child spans.</span>';
+        return;
+      }
+      const max = buckets[0].dur;
+      const rootSec = (rootDurationNs / 1e9).toFixed(2);
+      el.innerHTML =
+        '<div style="color:var(--muted); margin-bottom:12px;">total wall time: <strong>' + rootSec + 's</strong></div>' +
+        buckets.map((b) => {
+          const pct = (b.dur / max) * 100;
+          const ms = (b.dur / 1e6).toFixed(2);
+          return '<div class="bar">' +
+            '<div class="bar-label" title="' + b.name + '">' + b.name + '</div>' +
+            '<div class="bar-track"><div class="bar-fill ' + b.kind + '" style="width:' + pct + '%"></div></div>' +
+            '<div class="bar-value">' + ms + ' ms</div>' +
+            '</div>';
+        }).join("");
+    }
+
+    function findLLMCalls(spans) {
+      const calls = [];
+      for (const s of spans) {
+        if ((s.name || "").startsWith("POST /")) {
+          calls.push({
+            name: s.name,
+            span_id: s.span_id,
+            duration_ns: (s.end_time_unix_nano || 0) - (s.start_time_unix_nano || 0),
+          });
+        }
+      }
+      return calls;
+    }
+
+    function renderLLMTable(calls, usage) {
+      const tbody = document.querySelector("#llm-table tbody");
+      if (calls.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">No LLM calls (no <code>POST /</code> spans).</td></tr>';
+        return;
+      }
+      const costPerCall = usage?.total_cost_usd ? usage.total_cost_usd / calls.length : null;
+      tbody.innerHTML = calls.map((c, i) => {
+        const ms = (c.duration_ns / 1e6).toFixed(2);
+        const cost = costPerCall != null ? "$" + costPerCall.toFixed(6) : "—";
+        return '<tr>' +
+          '<td class="num">' + (i + 1) + '</td>' +
+          '<td>' + c.name + '</td>' +
+          '<td><code>' + (c.span_id || "").slice(0, 12) + '…</code></td>' +
+          '<td class="num">' + ms + ' ms</td>' +
+          '<td class="num">' + cost + '</td>' +
+          '</tr>';
+      }).join("");
+    }
+  </script>
+</body>
+</html>

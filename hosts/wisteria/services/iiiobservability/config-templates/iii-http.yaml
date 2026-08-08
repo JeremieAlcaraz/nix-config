@@ -1,0 +1,33 @@
+# Template for the iii-http worker block.
+#
+# Add this to /opt/daisy-apps/iiiobservability/config.yaml on wisteria under
+# `workers:` to enable the HTTP REST API on port 3111. The iii console
+# (https://github.com/iii-hq/iii/tree/main/console) needs this REST endpoint
+# to read workers/functions/traces/calls/etc. The default iii engine config
+# (https://github.com/iii-hq/iii/blob/main/engine/config.yaml) ships this
+# block enabled; wisteria's minimal config did not.
+#
+# After adding, restart systemd:
+#   systemctl restart iiiobservability.service
+#
+# Verify:
+#   ss -tlnp | grep 3111   # should show the iii process listening
+#   curl -sI http://127.0.0.1:3111/_console/workers
+#
+# From the Mac, tunnel the port too:
+#   ssh -L 3113:127.0.0.1:3113 -L 3111:127.0.0.1:3111 wisteria
+- name: iii-http
+  config:
+    port: 3111
+    host: 127.0.0.1
+    default_timeout: 30000
+    concurrency_request_limit: 1024
+    cors:
+      allowed_origins:
+      - '*'
+      allowed_methods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - OPTIONS
