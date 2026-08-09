@@ -479,6 +479,18 @@ daisy-app-apply app ct_host='' mode='dry-run':
 daisy-native-node-deploy app ct_host mode='dry-run':
 	./hosts/daisy/scripts/app-native-node-deploy.sh "{{app}}" "{{ct_host}}" "{{mode}}"
 
+# Canonical OSS Observatory deployment. Do not parameterize the host: production
+# ownership is intentionally locked to the cosmos CT on Daisy.
+oss-deploy mode='dry-run':
+	@test "{{mode}}" = dry-run || test "{{mode}}" = apply || { echo 'usage: just oss-deploy [dry-run|apply]' >&2; exit 2; }
+	@just daisy-native-node-deploy oss cosmos "{{mode}}"
+
+oss-check:
+	@just daisy-app-check oss cosmos
+
+oss-canonical-check:
+	./scripts/daisy/check-oss-canonical.sh
+
 daisy-content-native-deploy ct_host mode='dry-run':
 	./hosts/daisy/scripts/content-native-kiwifs-deploy.sh "{{ct_host}}" "{{mode}}"
 
