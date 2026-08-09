@@ -113,7 +113,31 @@ fi
 
 command -v git >/dev/null 2>&1 || { echo "git missing locally" >&2; exit 1; }
 command -v tar >/dev/null 2>&1 || { echo "tar missing locally" >&2; exit 1; }
-command -v scp >/dev/null 2>&1 || { echo "scp missing locally" >&2; exit 1; }
+SSH_TRANSPORT="${DAISY_SSH_TRANSPORT:-ssh}"
+case "${SSH_TRANSPORT}" in
+  ssh) command -v scp >/dev/null 2>&1 || { echo "scp missing locally" >&2; exit 1; } ;;
+  tailscale) command -v tailscale >/dev/null 2>&1 || { echo "tailscale missing locally" >&2; exit 1; } ;;
+  *) echo "Invalid DAISY_SSH_TRANSPORT: ${SSH_TRANSPORT} (expected ssh or tailscale)" >&2; exit 2 ;;
+esac
+
+remote_exec() {
+  if [[ "${SSH_TRANSPORT}" == "tailscale" ]]; then
+    tailscale ssh "root@${CT_HOST}" "$@"
+  else
+    ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "$@"
+  fi
+}
+
+remote_copy() {
+  local source="$1"
+  local destination="$2"
+  if [[ "${SSH_TRANSPORT}" == "tailscale" ]]; then
+    tar -C "$(dirname "${source}")" -czf - "$(basename "${source}")" |
+      tailscale ssh "root@${CT_HOST}" "mkdir -p \"$(dirname "${destination}")\" && tar -xzf - -C \"$(dirname "${destination}")\" && mv \"$(dirname "${destination}")/$(basename "${source}")\" \"${destination}\""
+  else
+    scp -q "${source}" "root@${CT_HOST}:${destination}"
+  fi
+}
 
 workdir="$(mktemp -d)"
 # shellcheck disable=SC2329 # Invoked indirectly by the EXIT trap.
@@ -163,10 +187,10 @@ else
   tar -C "${workdir}" -czf "${shared_tar}" --files-from /dev/null
 fi
 
-printf '[deploy] copying artifacts to %s\n' "${CT_HOST}"
-scp -q "${source_tar}" "root@${CT_HOST}:${remote_source_tar}"
-scp -q "${infra_tar}" "root@${CT_HOST}:${remote_infra_tar}"
-scp -q "${shared_tar}" "root@${CT_HOST}:${remote_shared_tar}"
+printf '[deploy] copying artifacts to %s via %s\n' "${CT_HOST}" "${SSH_TRANSPORT}"
+remote_copy "${source_tar}" "${remote_source_tar}"
+remote_copy "${infra_tar}" "${remote_infra_tar}"
+remote_copy "${shared_tar}" "${remote_shared_tar}"
 
 remote_script="${workdir}/remote.sh"
 cat > "${remote_script}" <<'REMOTE'
@@ -373,7 +397,7 @@ remote_env=(
 )
 remote_cmd="${remote_env[*]} bash -s"
 
-if ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${remote_cmd}" < "${remote_script}"; then
+if remote_exec "${remote_cmd}" < "${remote_script}"; then
   exit 0
 else
   ssh_status=$?
@@ -393,7 +417,7 @@ verify_command="test -r ${marker_q} && test \"\$(cat ${marker_q})\" = ${deploy_i
 
 echo "[deploy] SSH transport closed; verifying remote completion for ${deploy_id}" >&2
 for attempt in 1 2 3; do
-  if ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "${verify_command}"; then
+  if remote_exec "${verify_command}"; then
     echo "[deploy] remote completion verified after SSH transport loss" >&2
     exit 0
   fi
