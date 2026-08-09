@@ -30,6 +30,18 @@
       "users": [
         "root"
       ]
+    },
+    {
+      "name": "gitea-actions-runner-to-cosmos-oss-deploy",
+      "src": [
+        "tag:newmachine"
+      ],
+      "dst": [
+        "tag:newmachine"
+      ],
+      "users": [
+        "root"
+      ]
     }
   ],
   "services": [
