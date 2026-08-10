@@ -554,6 +554,9 @@ anemone-mimifit-s3-certify-resume mode='dry-run' confirmation='':
 garage-inspiration-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-inspiration-dev.sh "{{mode}}" "{{output}}"
 
+garage-imagia-dev mode='dry-run' output='':
+	./hosts/lotus/services/garage/ensure-imagia-dev.sh "{{mode}}" "{{output}}"
+
 # ── aster: remote pi worker ────────────────────────────────────────
 aster-apply mode='dry-run':
 	./hosts/aster/scripts/apply.sh "{{mode}}"

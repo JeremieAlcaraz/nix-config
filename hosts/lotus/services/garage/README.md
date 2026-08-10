@@ -106,6 +106,17 @@ ssh root@lotus 'podman exec garage /garage bucket delete --yes inspiration-dev'
 rm -f ~/.local/state/inspiration/dev-live/s3.env
 ```
 
+Imagia uses the same fail-closed helper for a production-shaped development bucket:
+
+```bash
+./hosts/lotus/services/garage/ensure-imagia-dev.sh dry-run
+./hosts/lotus/services/garage/ensure-imagia-dev.sh apply
+./hosts/lotus/services/garage/ensure-imagia-dev.sh check
+./hosts/lotus/services/garage/ensure-imagia-dev.sh credentials
+```
+
+It creates `imagia-dev` and `imagia-dev-app`, grants that key read/write access only to `imagia-dev`, and writes credentials to `~/.local/state/imagia/dev-live/s3.env`. Production bucket `imagia` is never granted to the development key.
+
 Brand uses the same fail-closed helper through a dedicated wrapper:
 
 ```bash
