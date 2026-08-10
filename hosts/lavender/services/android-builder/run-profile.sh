@@ -21,20 +21,20 @@ install -d -m 0755 "$GRADLE_USER_HOME" "$npm_config_cache" "$PUB_CACHE"
 
 case "$PROFILE" in
   mimifit-test)
-    command=(timeout --foreground --signal=TERM --kill-after=2m 30m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:testLabUnitTest :app:compileLabAndroidTestKotlin')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 30m nix develop -c bash -c 'cd apps/android && ./gradlew --no-daemon --no-watch-fs :app:testLabUnitTest :app:compileLabAndroidTestKotlin')
     ;;
   mimifit-debug)
-    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:assembleDebug')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd apps/android && ./gradlew --no-daemon --no-watch-fs :app:assembleDebug')
     ;;
   mimifit-lab)
-    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd apps/android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab')
     ;;
   mimifit-lab-test-apks)
-    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab :app:assembleLabAndroidTest')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 45m nix develop -c bash -c 'cd apps/android && ./gradlew --no-daemon --no-watch-fs :app:assembleLab :app:assembleLabAndroidTest')
     ;;
   mimifit-lint)
     # Intentionally one bounded attempt. Never retry a wedged lint automatically.
-    command=(timeout --foreground --signal=TERM --kill-after=2m 20m nix develop -c bash -c 'cd android && ./gradlew --no-daemon --no-watch-fs :app:lintDebug')
+    command=(timeout --foreground --signal=TERM --kill-after=2m 20m nix develop -c bash -c 'cd apps/android && ./gradlew --no-daemon --no-watch-fs :app:lintDebug')
     ;;
   project)
     [[ -x "$WORKSPACE/scripts/lavender-build.sh" ]] || {

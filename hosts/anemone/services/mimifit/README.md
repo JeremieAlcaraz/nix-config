@@ -16,7 +16,9 @@ MimiFit is the private native PocketBase workload assigned to the dedicated `ane
 - Persistent data: `/var/lib/mimifit/pb_data`
 - Migrations: explicit apply with `--automigrate=false`
 
-The review-first assistant is a second isolated native runtime:
+The review-first assistant is a second isolated native runtime. The Telegram bridge is not a CT workload: it runs in the Pi workstation process and calls this backend through the private Tailscale endpoint. Its owner-scoped authentication file therefore belongs on the workstation at `~/.config/mimifit/telegram-assistant.env` (or the path set by `MIMIFIT_TELEGRAM_ENV_FILE`), with mode `0600`; Anemone provisioning must never copy those credentials into the CT.
+
+Assistant runtime details:
 
 - Source commit: pinned independently in `assistant-release.conf`
 - Runtime: official Node.js Linux x64 archive pinned by SHA-256
