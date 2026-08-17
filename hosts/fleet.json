@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 43,
+  "host_count": 44,
   "hosts": [
     {
       "ctid": null,
@@ -205,6 +205,51 @@
           },
           "runtime": "native-systemd",
           "source": "services/matrix-gmessages"
+        }
+      ]
+    },
+    {
+      "ctid": 155,
+      "description": "Permanent J12Z Content and KiwiFS hot-reload development host",
+      "environment": "development",
+      "hostname": "bluebell",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "bluebell",
+      "notion_page_id": "3bf45368-aa31-81ac-8fd8-d3a2176d0fcd",
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 20,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "bluebell",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/j12zcontent/repo",
+            "/var/lib/content-dev",
+            "/var/cache/content-dev"
+          ],
+          "name": "content-dev",
+          "ports": {
+            "api": 3333,
+            "ui": 5174
+          },
+          "runtime": "process-compose",
+          "source": "services/content-dev"
         }
       ]
     },
@@ -1673,5 +1718,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 31
+  "workload_count": 32
 }

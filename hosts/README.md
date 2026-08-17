@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **43**
-- Workloads : **31**
+- Hosts : **44**
+- Workloads : **32**
 
 ## Machines
 
@@ -15,6 +15,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker |
 | [azalea](azalea/) | proxmox-lxc | active | production | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
+| [bluebell](bluebell/) | proxmox-lxc | active | development | daisy/155 | debian 12 | content-dev |
 | [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | reminderd |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |
 | [carnation](carnation/) | proxmox-lxc | active | production | crocus/119 | debian 13 | matrix-instagram |

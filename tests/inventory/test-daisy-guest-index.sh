@@ -10,17 +10,19 @@ fail() { echo "Daisy guest index test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.workloads // [] | length' "$ROOT/hosts/daisy/inventory.yaml")" == 0 ]] || fail "Daisy owns workloads"
 
 index="$($INDEX --root "$ROOT" --format tsv)"
-[[ "$(wc -l <<<"$index" | tr -d ' ')" == 15 ]] || fail "expected 15 Daisy workloads"
+[[ "$(wc -l <<<"$index" | tr -d ' ')" == 17 ]] || fail "expected 17 Daisy workloads"
 expected=$(cat <<'EOF'
 android-builder lavender
 brand peony
 cal-worker primrose
 content azalea
+content-dev bluebell
 dashboard freesia
 documents lily
 garage lotus
 gitea dandelion
 gitea-large-runner tulip
+iiiobservability wisteria
 imagia dahlia
 inspiration zinnia
 memos violet
@@ -101,4 +103,4 @@ if "$INDEX" --root "$invalid" --format tsv >/dev/null 2>&1; then
   fail "traversing workload source unexpectedly indexed"
 fi
 
-printf 'Daisy guest index tests: v1 node, 15 owners, backups, aliases, ambiguity and fail-closed isolation passed\n'
+printf 'Daisy guest index tests: v1 node, 17 owners, backups, aliases, ambiguity and fail-closed isolation passed\n'

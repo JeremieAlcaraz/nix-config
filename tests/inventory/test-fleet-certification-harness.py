@@ -28,15 +28,15 @@ def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.Com
 
 def main() -> None:
     matrix = module.build_matrix(ROOT, POLICY)
-    assert matrix["host_count"] == 42
+    assert matrix["host_count"] == 44
     assert matrix["mode_counts"] == {
         "template-clone": 3,
-        "lxc-reconstruction": 24,
+        "lxc-reconstruction": 26,
         "qemu-reconstruction": 6,
         "read-only": 6,
         "negative-contract": 3,
     }
-    assert matrix["result_counts"] == {"PENDING": 20, "N/A": 3, "PASS": 13, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {"PENDING": 22, "N/A": 3, "PASS": 13, "PASS-NO-RESTORE": 6}
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
@@ -66,6 +66,8 @@ def main() -> None:
     assert by_host["marigold"]["mode"] == "read-only"
     assert by_host["lavender"]["mode"] == "lxc-reconstruction"
     assert by_host["lavender"]["result"] == "PENDING"
+    assert by_host["bluebell"]["mode"] == "lxc-reconstruction"
+    assert by_host["bluebell"]["result"] == "PENDING"
 
     with tempfile.TemporaryDirectory() as temp:
         temp_path = Path(temp)
