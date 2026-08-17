@@ -8,10 +8,15 @@ SERVICE_DIR="$ROOT/hosts/bluebell/services/content-dev"
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
 
 run_staged() {
-  local entrypoint="$1"
-  tar -C "$SERVICE_DIR" -cf - check-prerequisites.sh check.sh smoke.sh | \
-    tailscale ssh root@bluebell \
-      "set -euo pipefail; stage=\$(mktemp -d); trap 'rm -rf \"\$stage\"' EXIT; tar -C \"\$stage\" -xf -; chmod 0755 \"\$stage\"/*.sh; \"\$stage/$entrypoint\""
+  local entrypoint="$1" archive
+  archive="$(mktemp)"
+  trap 'rm -f "$archive"' RETURN
+  tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh check.sh smoke.sh
+  tailscale ssh root@bluebell \
+    "set -euo pipefail; stage=\$(mktemp -d); trap 'rm -rf \"\$stage\"' EXIT; tar -C \"\$stage\" -xf -; chmod 0755 \"\$stage\"/*.sh; \"\$stage/$entrypoint\"" \
+    < "$archive"
+  rm -f "$archive"
+  trap - RETURN
 }
 
 case "$ACTION" in

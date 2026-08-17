@@ -41,21 +41,27 @@ fi
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 1; }
 
 if [[ "$MODE" == prerequisites ]]; then
+  archive="$(mktemp)"
+  trap 'rm -f "$archive"' EXIT
+  tar -C "$SERVICE_DIR" -cf "$archive" bootstrap.sh runtime-versions.env check-prerequisites.sh
   # The quoted variables intentionally expand in the remote shell, not locally.
   # shellcheck disable=SC2016
-  tar -C "$SERVICE_DIR" -cf - bootstrap.sh runtime-versions.env check-prerequisites.sh | \
-    tailscale ssh root@bluebell \
-      'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh"; "$stage/bootstrap.sh"; "$stage/check-prerequisites.sh"'
+  tailscale ssh root@bluebell \
+    'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh"; "$stage/bootstrap.sh"; "$stage/check-prerequisites.sh"' \
+    < "$archive"
   exit 0
 fi
 
 "$ROOT/hosts/marigold/services/content-dev-sync/content-dev-sync.sh" flush
 "$ROOT/hosts/marigold/services/content-dev-sync/content-dev-sync.sh" check
 
+archive="$(mktemp)"
+trap 'rm -f "$archive"' EXIT
+tar -C "$SERVICE_DIR" -cf "$archive" \
+  bootstrap.sh runtime-versions.env check-prerequisites.sh \
+  apply-runtime.sh content-dev.conf content-dev.service check.sh smoke.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
-tar -C "$SERVICE_DIR" -cf - \
-  bootstrap.sh runtime-versions.env check-prerequisites.sh \
-  apply-runtime.sh content-dev.conf content-dev.service check.sh smoke.sh | \
-  tailscale ssh root@bluebell \
-    'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh" "$stage/apply-runtime.sh" "$stage/check.sh" "$stage/smoke.sh"; "$stage/bootstrap.sh"; "$stage/apply-runtime.sh"; "$stage/check.sh"'
+tailscale ssh root@bluebell \
+  'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh" "$stage/apply-runtime.sh" "$stage/check.sh" "$stage/smoke.sh"; "$stage/bootstrap.sh"; "$stage/apply-runtime.sh"; "$stage/check.sh"' \
+  < "$archive"
