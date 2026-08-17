@@ -34,14 +34,19 @@ EOF
 esac
 
 [[ -d "$SERVICE_DIR" ]] || { echo "missing service declaration: $SERVICE_DIR" >&2; exit 1; }
-[[ -n "${HOST_RUNTIME_ENV_FILE:-}" && -f "$HOST_RUNTIME_ENV_FILE" ]] || {
-  echo "HOST_RUNTIME_ENV_FILE must point to a local mode-0600 runner env file" >&2
-  exit 1
-}
-
-RUNTIME_FILE_SOURCE="$HOST_RUNTIME_ENV_FILE" \
-  "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" \
-  --host lavender --destination "$REMOTE_DIR/runner.env" --mode 0400 apply
+if [[ -n "${HOST_RUNTIME_ENV_FILE:-}" && -f "$HOST_RUNTIME_ENV_FILE" ]]; then
+  RUNTIME_FILE_SOURCE="$HOST_RUNTIME_ENV_FILE" \
+    "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" \
+    --host lavender --destination "$REMOTE_DIR/runner.env" --mode 0400 apply
+else
+  # Day-two service convergence must not require downloading or exposing the
+  # already-installed registration token. Bootstrap still requires the local
+  # runtime file; this path only preserves an existing protected remote file.
+  tailscale ssh root@lavender "test -s '$REMOTE_DIR/runner.env' && test \"\$(stat -c %a '$REMOTE_DIR/runner.env')\" = 400" || {
+    echo "HOST_RUNTIME_ENV_FILE is required to bootstrap a missing Lavender runner.env" >&2
+    exit 1
+  }
+fi
 
 tar --no-xattrs --exclude='./secrets' -C "$SERVICE_DIR" -cf - . | \
   tailscale ssh root@lavender "install -d -m 0755 '$REMOTE_DIR'; tar -C '$REMOTE_DIR' -xf -"
