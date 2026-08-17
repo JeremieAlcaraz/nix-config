@@ -45,14 +45,30 @@ run_as_contentdev() {
     PATH=/usr/local/bin:/usr/bin:/bin \
     GOCACHE=/var/cache/content-dev/go-build \
     GOMODCACHE=/var/cache/content-dev/go-mod \
+    GOFLAGS=-p=1 \
     GOPATH=/var/lib/content-dev/go \
     npm_config_cache=/var/cache/content-dev/npm \
     XDG_CACHE_HOME=/var/cache/content-dev/xdg \
     "$@"
 }
 
-run_as_contentdev bash -c "cd '$APP' && go mod download"
-run_as_contentdev bash -c "cd '$UI' && npm ci --no-audit --no-fund"
+run_as_contentdev bash -c "cd '$APP' && go mod download && install -d -m 0755 ./tmp && go build -o ./tmp/kiwifs ."
+
+npm_stamp=/var/lib/content-dev/npm-lock.sha256
+lock_sha="$(sha256sum "$UI/package-lock.json" | awk '{print $1}')"
+installed_sha="$(cat "$npm_stamp" 2>/dev/null || true)"
+if [[ "$installed_sha" == "$lock_sha" && -r "$UI/node_modules/.package-lock.json" ]]; then
+  echo "npm dependencies already converged for lock $lock_sha"
+else
+  if [[ -z "$installed_sha" && -r "$UI/node_modules/.package-lock.json" ]] \
+    && run_as_contentdev bash -c "cd '$UI' && npm ls --depth=0 --no-audit --no-fund >/dev/null 2>&1"; then
+    echo "adopting existing validated npm dependencies for lock $lock_sha"
+  else
+    run_as_contentdev bash -c "cd '$UI' && npm ci --no-audit --no-fund"
+  fi
+  printf '%s\n' "$lock_sha" | install -m 0644 -o contentdev -g contentdev /dev/stdin "$npm_stamp"
+fi
+
 run_as_contentdev bash -c \
   "rm -rf '$UI/dist'; install -d -m 0755 '$UI/dist'; tar -C '$UI/dist' -xzf '$APP/ui-dist.tar.gz'"
 run_as_contentdev bash -c \
