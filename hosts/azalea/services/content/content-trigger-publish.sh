@@ -9,7 +9,27 @@ if [[ -f /opt/daisy-apps/content/publish.env ]]; then
 fi
 
 SERVICE_NAME="${CONTENT_PUBLISH_SERVICE_NAME:-content-publish.service}"
+PUBLISH_SCRIPT="${CONTENT_PUBLISH_SCRIPT:-/opt/daisy-apps/content/scripts/content-pull-publish.sh}"
 STATUS_SCRIPT="${CONTENT_PUBLISH_STATUS_SCRIPT:-/opt/daisy-apps/content/scripts/content-publish-status.sh}"
+REQUESTED_COMMIT=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --commit)
+      [[ $# -ge 2 ]] || { echo "--commit requires a full Git SHA" >&2; exit 2; }
+      REQUESTED_COMMIT="$2"
+      shift 2
+      ;;
+    *)
+      echo "unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+if [[ -n "$REQUESTED_COMMIT" && ! "$REQUESTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "--commit requires a full lowercase Git SHA" >&2
+  exit 2
+fi
 
 if ! command -v systemctl >/dev/null 2>&1; then
   echo "content trigger requires systemctl" >&2
@@ -17,7 +37,12 @@ if ! command -v systemctl >/dev/null 2>&1; then
 fi
 
 start_rc=0
-systemctl start "${SERVICE_NAME}" || start_rc=$?
+if [[ -n "$REQUESTED_COMMIT" ]]; then
+  [[ -x "$PUBLISH_SCRIPT" ]] || { echo "missing executable publish script: $PUBLISH_SCRIPT" >&2; exit 1; }
+  "$PUBLISH_SCRIPT" --commit "$REQUESTED_COMMIT" || start_rc=$?
+else
+  systemctl start "${SERVICE_NAME}" || start_rc=$?
+fi
 
 if [[ "${start_rc}" -ne 0 ]]; then
   systemctl status "${SERVICE_NAME}" --no-pager --lines=80 >&2 || true
