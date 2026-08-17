@@ -144,6 +144,15 @@ install_marker() {
     < "$MARKER_SOURCE"
 }
 
+start_remote_agent_mode_guard() {
+  # Tailscale's SFTP implementation can materialize Mutagen 0.18.1's transient
+  # agent without its executable bit. Bound the workaround to first creation;
+  # it touches only root's temporary .mutagen-agent* files and expires in 20s.
+  "$SSH_BIN" "$REMOTE_HOST" \
+    "(for i in \$(seq 1 400); do chmod 0700 ~/.mutagen-agent* 2>/dev/null || true; sleep 0.05; done) >/tmp/content-dev-mutagen-agent-mode.log 2>&1 &" \
+    </dev/null
+}
+
 create_session() {
   local args=(
     sync create
@@ -164,6 +173,7 @@ create_session() {
   done
   args+=("$LOCAL_PATH" "$REMOTE")
   log "creating one-way replica: $LOCAL_PATH -> $REMOTE"
+  start_remote_agent_mode_guard
   "$MUTAGEN_BIN" "${args[@]}"
 }
 
