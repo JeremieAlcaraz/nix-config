@@ -14,7 +14,7 @@ cat > "$TMP/bin/curl" <<'CURL'
 if printf '%s\n' "$*" | grep -Fq '/api/kiwi/tree'; then
   printf '{}\n'
 else
-  printf 'MimiContent\n'
+  printf '<div id="root"></div>\n'
 fi
 CURL
 chmod +x "$TMP/app/bin/old" "$TMP/new" "$TMP/bin/systemctl" "$TMP/bin/curl"
