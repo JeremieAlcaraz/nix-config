@@ -21,9 +21,9 @@ chown -R root:root "$pkg" "$product"; find "$pkg" "$product" -type d -exec chmod
 install -d -o root -g root -m 0755 /opt/pi-telegram-channel /opt/mimifit-pi
 ln -sfn "$pkg" /opt/pi-telegram-channel/current.new; mv -Tf /opt/pi-telegram-channel/current.new /opt/pi-telegram-channel/current
 ln -sfn "$product" /opt/mimifit-pi/current.new; mv -Tf /opt/mimifit-pi/current.new /opt/mimifit-pi/current
-install -d -o root -g root -m 0700 /etc/pi-telegram-channel
-install -m 0644 "$staging/config/daemon.env" /etc/pi-telegram-channel/daemon.env
-install -m 0644 "$staging/config/isolated-runtimes.json" /etc/pi-telegram-channel/isolated-runtimes.json
+install -d -o root -g pi-telegram-channel -m 0750 /etc/pi-telegram-channel
+install -m 0640 -o root -g pi-telegram-channel "$staging/config/daemon.env" /etc/pi-telegram-channel/daemon.env
+install -m 0640 -o root -g pi-telegram-channel "$staging/config/isolated-runtimes.json" /etc/pi-telegram-channel/isolated-runtimes.json
 install -m 0644 "$staging/config/pi-telegram-channel.service" /etc/systemd/system/pi-telegram-channel.service
 install -d -o pi-telegram-channel -g pi-telegram-channel -m 0700 /var/lib/pi-telegram-channel/isolated/mimifit/agent
 systemctl daemon-reload
