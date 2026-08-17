@@ -18,8 +18,9 @@ git init --quiet -b main "$TMP/author"
 git -C "$TMP/author" config user.email test@example.invalid
 git -C "$TMP/author" config user.name test
 author="$TMP/author"
-mkdir -p "$author/content" "$author/scripts"
+mkdir -p "$author/content/.kiwi" "$author/scripts"
 printf '%s\n' '# KiwiFS content' > "$author/index.md"
+printf '%s\n' 'name = "ProbeContent"' > "$author/content/.kiwi/config.toml"
 cat > "$author/.kiwiignore" <<'IGNORE'
 justfile
 scripts/
@@ -48,6 +49,7 @@ test -L "$TMP/app/serve-root"
 test "$(readlink -f "$TMP/app/serve-root")" = "$(readlink -f "$TMP/app/releases/$first")"
 grep -Fq first "$TMP/app/serve-root/probe.md"
 test ! -e "$TMP/app/serve-root/justfile"
+grep -Fq 'ProbeContent' "$TMP/app/serve-root/.kiwi/config.toml"
 test -f "$TMP/app/releases/$first.manifest.json"
 
 echo second > "$author/content/probe.md"
