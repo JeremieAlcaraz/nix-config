@@ -83,6 +83,7 @@ command -v git >/dev/null 2>&1 || fail "missing git"
 command -v just >/dev/null 2>&1 || fail "missing just"
 command -v python3 >/dev/null 2>&1 || fail "missing python3"
 command -v rsync >/dev/null 2>&1 || fail "missing rsync"
+command -v curl >/dev/null 2>&1 || fail "missing curl"
 
 preflight_tailnet_dns
 
@@ -283,13 +284,25 @@ if [[ -n "${previous_target}" && -d "${previous_target}" && "${previous_target}"
 fi
 atomic_symlink "${RELEASE_DIR}" "${SERVE_ROOT_DIR}"
 
+wait_for_tree() {
+  for _ in $(seq 1 60); do
+    if curl -m 2 -fsS "http://127.0.0.1:3011/api/kiwi/tree" >/dev/null; then
+      return 0
+    fi
+    sleep 1
+  done
+  return 1
+}
+
 if [[ "${RESTART_SERVICE}" == "1" || -n "${REQUESTED_COMMIT}" ]]; then
   command -v systemctl >/dev/null 2>&1 || fail "content release requires systemctl"
   log "restarting ${SERVICE_NAME} for release ${PUBLISHED_HEAD}"
-  if ! systemctl restart "${SERVICE_NAME}" || ! curl -m 12 -fsS "http://127.0.0.1:3011/api/kiwi/tree" >/dev/null; then
+  if ! systemctl restart "${SERVICE_NAME}" || ! wait_for_tree; then
+    log "release service did not become ready within 60 seconds"
     if [[ -n "${previous_target}" && -d "${previous_target}" ]]; then
       atomic_symlink "${previous_target}" "${SERVE_ROOT_DIR}"
       systemctl restart "${SERVICE_NAME}" || true
+      wait_for_tree || true
     fi
     fail "release ${PUBLISHED_HEAD} failed service smoke; previous release restored"
   fi
