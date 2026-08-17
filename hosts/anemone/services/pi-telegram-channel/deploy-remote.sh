@@ -3,13 +3,14 @@ set -euo pipefail
 staging="${STAGE_DIR:?STAGE_DIR required}"
 id pi-telegram-channel >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin pi-telegram-channel
 pkg=/opt/pi-telegram-channel/releases/$RID; product=/opt/mimifit-pi/releases/$MRID
-if [[ ! -d "$pkg" ]]; then
+if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-coding-agent" ]]; then
+  rm -rf "$pkg"
   mkdir -p "$pkg"; cp -a "$staging/pkg/." "$pkg/"
   curl -fsSL "https://nodejs.org/dist/v$NODE_VERSION/$NODE_ARCHIVE" -o "$staging/node.tar.xz"
   echo "$NODE_SHA  $staging/node.tar.xz" | sha256sum -c -
   tar -xJf "$staging/node.tar.xz" -C "$staging"
   mv "$staging/node-v$NODE_VERSION-linux-x64" "$pkg/node"
-  (cd "$pkg"; "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund "tsx@$TSX_VERSION" "@earendil-works/pi-coding-agent@$PI_VERSION")
+  (cd "$pkg"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund "tsx@$TSX_VERSION" "@earendil-works/pi-coding-agent@$PI_VERSION")
   chmod 0755 "$pkg"/bin/* "$pkg/preflight.sh" "$pkg/node/bin/node"
 fi
 if [[ ! -d "$product" ]]; then
