@@ -9,8 +9,14 @@ if [[ -f /opt/daisy-apps/content/publish.env ]]; then
 fi
 # Production content has one canonical Git source; do not inherit a retired repo alias.
 CONTENT_REPO_URL="https://host.tailnet.example/jeremiealcaraz/j12zcontent.git"
-CONTENT_CONTENT_ROOT="/opt/daisy-apps/content/knowledge/content"
-export CONTENT_REPO_URL CONTENT_CONTENT_ROOT
+CONTENT_APP_DIR="/opt/daisy-apps/content"
+CONTENT_CHECKOUT_DIR="${CONTENT_APP_DIR}/knowledge"
+CONTENT_CONTENT_ROOT="${CONTENT_CHECKOUT_DIR}/content"
+CONTENT_SERVE_ROOT_DIR="${CONTENT_APP_DIR}/serve-root"
+CONTENT_RELEASES_DIR="${CONTENT_APP_DIR}/serve-root-releases"
+CONTENT_SURREAL_DIR="${CONTENT_APP_DIR}/surreal"
+export CONTENT_REPO_URL CONTENT_APP_DIR CONTENT_CHECKOUT_DIR CONTENT_CONTENT_ROOT
+export CONTENT_SERVE_ROOT_DIR CONTENT_RELEASES_DIR CONTENT_SURREAL_DIR
 
 SERVICE_NAME="${CONTENT_PUBLISH_SERVICE_NAME:-content-publish.service}"
 PUBLISH_SCRIPT="${CONTENT_PUBLISH_SCRIPT:-/opt/daisy-apps/content/content-pull-publish.sh}"
