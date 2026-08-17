@@ -69,6 +69,7 @@ for path in (models_path, settings_path):
     path.chmod(0o600)
 PY
 "
+tailscale ssh "root@$HOST" "chown pi-telegram-channel:pi-telegram-channel '$AGENT_DIR/models.json' '$AGENT_DIR/settings.json'"
 remote_url=$(printf '%q' "$CLOVER_URL")
 remote_model=$(printf '%q' "$CLOVER_MODEL")
 remote_key_path=$(printf '%q' "$KEY_PATH")
