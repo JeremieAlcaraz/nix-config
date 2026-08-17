@@ -19,7 +19,7 @@ Marigold reste l’unique checkout Git et la source autoritative. Mutagen fourni
 
 Le serveur Process Compose est désactivé. Vite utilise un port strict et une allowlist réduite au FQDN MagicDNS de Bluebell. Le backend reste loopback-only et Vite relaie `/api`, `/raw` et `/health`.
 
-Les versions et checksums sont centralisés dans [`runtime-versions.env`](./runtime-versions.env). [`bootstrap.sh`](./bootstrap.sh) installe les distributions officielles épinglées. [`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, converge les dépendances distantes, valide systemd et Process Compose, puis active l’unité.
+Les versions et checksums sont centralisés dans [`runtime-versions.env`](./runtime-versions.env). [`bootstrap.sh`](./bootstrap.sh) installe les distributions officielles épinglées. [`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, converge les dépendances distantes, restaure l’archive vendored `ui-dist.tar.gz` pour satisfaire le `go:embed` sans build Vite de production gourmand en mémoire, valide systemd et Process Compose, puis active l’unité. Le serveur Vite reste source-based et conserve le HMR.
 
 ## Frontière des stories
 

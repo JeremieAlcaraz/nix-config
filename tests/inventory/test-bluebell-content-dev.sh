@@ -55,7 +55,7 @@ if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content-dev.conf" >/d
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in 'go mod download' 'npm ci --no-audit --no-fund' 'npm run build' \
+for expected in 'go mod download' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
   'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done

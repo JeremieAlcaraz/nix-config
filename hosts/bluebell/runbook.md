@@ -70,7 +70,7 @@ L’apply :
 1. flush et vérifie Mutagen ;
 2. reconverge les prérequis checksum-pinnés ;
 3. télécharge les modules Go et exécute `npm ci` dans les caches distants ;
-4. construit l’UI embarquée nécessaire au build Go ;
+4. restaure `ui-dist.tar.gz`, l’artefact embarqué vendored nécessaire au build Go, tandis que Vite sert toujours les sources ;
 5. valide l’unité avec `systemd-analyze verify` ;
 6. valide le profil avec `process-compose --dry-run` ;
 7. active et démarre `content-dev.service` ;
