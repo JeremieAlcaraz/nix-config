@@ -40,8 +40,9 @@ for expected in \
   'KIWIFS_HOST=127.0.0.1' \
   'KIWIFS_PORT=3333' \
   'KIWIFS_VERSIONING=none' \
-  'KIWIFS_UI_HOST=host.tailnet.example' \
+  'KIWIFS_UI_HOST=__TAILSCALE_IPV4__' \
   'KIWIFS_UI_PORT=5174' \
+  'KIWIFS_UI_PROBE_HOST=__TAILSCALE_IPV4__' \
   'KIWIFS_UI_ALLOWED_HOSTS=host.tailnet.example' \
   'KIWIFS_OPEN_BROWSER=0'; do
   grep -Fqx "$expected" "$SERVICE/content-dev.conf" || fail "missing runtime env: $expected"
@@ -55,7 +56,7 @@ if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content-dev.conf" >/d
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in 'go mod download' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
+for expected in 'tailscale ip -4' "s/__TAILSCALE_IPV4__/\$tailscale_ip/g" 'go mod download' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
   'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
