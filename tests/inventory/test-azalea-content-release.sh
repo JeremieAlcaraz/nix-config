@@ -18,12 +18,12 @@ git init --quiet -b main "$TMP/author"
 git -C "$TMP/author" config user.email test@example.invalid
 git -C "$TMP/author" config user.name test
 author="$TMP/author"
-printf '%s\n' '# KiwiFS content' > "$author/index.md"
-cat > "$author/.kiwiignore" <<'IGNORE'
+mkdir -p "$author/content" "$author/scripts"
+printf '%s\n' '# KiwiFS content' > "$author/content/index.md"
+cat > "$author/content/.kiwiignore" <<'IGNORE'
 justfile
 scripts/
 IGNORE
-mkdir -p "$author/content" "$author/scripts"
 printf '%s\n' 'first' > "$author/content/probe.md"
 printf '%s\n' 'must not ship' > "$author/scripts/internal.sh"
 printf '%s\n' 'all:' > "$author/justfile"
@@ -46,7 +46,7 @@ run_publish() {
 run_publish "$first" >/dev/null
 test -L "$TMP/app/serve-root"
 test "$(readlink -f "$TMP/app/serve-root")" = "$(readlink -f "$TMP/app/releases/$first")"
-grep -Fq first "$TMP/app/serve-root/content/probe.md"
+grep -Fq first "$TMP/app/serve-root/probe.md"
 test ! -e "$TMP/app/serve-root/justfile"
 test -f "$TMP/app/releases/$first.manifest.json"
 
@@ -58,10 +58,10 @@ second="$(git -C "$author" rev-parse HEAD)"
 run_publish "$second" >/dev/null
 test "$(readlink -f "$TMP/app/serve-root")" = "$(readlink -f "$TMP/app/releases/$second")"
 test "$(readlink -f "$TMP/app/serve-root-previous")" = "$(readlink -f "$TMP/app/releases/$first")"
-grep -Fq second "$TMP/app/serve-root/content/probe.md"
+grep -Fq second "$TMP/app/serve-root/probe.md"
 
 PATH="$TMP/bin:$PATH" CONTENT_APP_DIR="$TMP/app" CONTENT_SERVICE_NAME=content.service "$ROLLBACK" >/dev/null
 test "$(readlink -f "$TMP/app/serve-root")" = "$(readlink -f "$TMP/app/releases/$first")"
-grep -Fq first "$TMP/app/serve-root/content/probe.md"
+grep -Fq first "$TMP/app/serve-root/probe.md"
 
 printf 'Azalea content release tests: exact commit, filtered manifest, atomic swap and rollback passed\n'
