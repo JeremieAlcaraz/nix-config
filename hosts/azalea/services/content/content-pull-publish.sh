@@ -274,10 +274,9 @@ print(json.dumps({'schemaVersion': '1', 'commit': sys.argv[2], 'publishedAt': sy
 PYMANIFEST
 mv "${RELEASES_DIR}/${PUBLISHED_COMMIT}.manifest.json.tmp" "${RELEASES_DIR}/${PUBLISHED_COMMIT}.manifest.json"
 if [[ -e "${RELEASE_DIR}" ]]; then
-  rm -rf "${tmp_release}"
-else
-  mv "${tmp_release}" "${RELEASE_DIR}"
+  rm -rf "${RELEASE_DIR}"
 fi
+mv "${tmp_release}" "${RELEASE_DIR}"
 
 previous_target="$(readlink -f "${SERVE_ROOT_DIR}" 2>/dev/null || true)"
 if [[ -d "${SERVE_ROOT_DIR}" && ! -L "${SERVE_ROOT_DIR}" ]]; then
