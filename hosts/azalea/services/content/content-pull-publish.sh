@@ -249,6 +249,9 @@ PYBUILDROOT
 # must already exist inside the read-only parent bind mount.
 mkdir -p "${tmp_serve_root}/.kiwi"
 cp "${CHECKOUT_DIR}/index.md" "${tmp_serve_root}/index.md"
+if [[ -f "${CONTENT_ROOT_DIR}/.kiwi/config.toml" ]]; then
+  cp "${CONTENT_ROOT_DIR}/.kiwi/config.toml" "${tmp_serve_root}/.kiwi/config.toml"
+fi
 for path in "${TECHNICAL_PATHS[@]}"; do
   if [[ -e "${tmp_serve_root}/${path}" ]]; then
     fail "technical path leaked into filtered serve-root: ${path}"
