@@ -10,7 +10,8 @@ for file in \
   "$SERVICE/apply.sh" "$SERVICE/bootstrap.sh" "$SERVICE/check.sh" \
   "$SERVICE/content-dev-sync.sh" "$SERVICE/install-launchd.sh" \
   "$SERVICE/com.j12z.content-dev-sync.plist.template" \
-  "$SERVICE/runtime-versions.env" "$MARKER"; do
+  "$SERVICE/runtime-versions.env" \
+  "$SERVICE/openssh/ssh" "$SERVICE/openssh/scp" "$MARKER"; do
   [[ -f "$file" ]] || fail "missing contract file: $file"
 done
 
@@ -106,9 +107,20 @@ exit 0
 EOF
 chmod +x "$fake/bin/ssh"
 
+cat >"$fake/bin/tailscale" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "${1:-}" == status && "${2:-}" == --json ]]
+cat <<'JSON'
+{"Peer":{"nodekey:test":{"HostName":"bluebell","DNSName":"host.tailnet.example.","TailscaleIPs":["192.0.2.20"],"sshHostKeys":["ssh-ed25519 AAAATEST"]}},"Self":null}
+JSON
+EOF
+chmod +x "$fake/bin/tailscale"
+
 export HOME="$fake/home"
 export MUTAGEN_BIN="$fake/bin/mutagen"
 export SSH_BIN="$fake/bin/ssh"
+export TAILSCALE_BIN="$fake/bin/tailscale"
 export FAKE_LOG="$log"
 export FAKE_STATE="$state"
 export CONTENT_DEV_SYNC_LOCAL_PATH="$fake/local"
@@ -118,6 +130,9 @@ export CONTENT_DEV_SYNC_MARKER_SOURCE="$MARKER"
 
 "$CONTROLLER" start >/dev/null
 "$CONTROLLER" check >/dev/null
+[[ "$(stat -f '%Lp' "$HOME/.local/state/content-dev-sync/ssh_known_hosts")" == 600 ]] || fail "dedicated known_hosts mode is not 0600"
+grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$HOME/.local/state/content-dev-sync/ssh_known_hosts" || fail "Tailscale DNS host key missing"
+grep -Fq '192.0.2.20 ssh-ed25519 AAAATEST' "$HOME/.local/state/content-dev-sync/ssh_known_hosts" || fail "Tailscale IP host key missing"
 
 for expected in \
   '<--name> <j12z-content-bluebell>' \
@@ -142,11 +157,11 @@ HOME="$fake/dry-home" "$SERVICE/apply.sh" dry-run >/dev/null
 [[ ! -e "$fake/dry-home/.local/libexec/content-dev-sync/bin/mutagen" ]] || fail "dry-run installed Mutagen"
 
 plutil -lint "$SERVICE/com.j12z.content-dev-sync.plist.template" >/dev/null
-for script in "$SERVICE"/*.sh; do
+for script in "$SERVICE"/*.sh "$SERVICE"/openssh/*; do
   bash -n "$script"
 done
 
-if rg -n 'j12z-acacia|/srv/j12zdotcom|hosts/acacia|hosts/azalea|c/dotfiles' "$SERVICE"/*.sh "$SERVICE"/*.template >/dev/null; then
+if rg -n 'j12z-acacia|/srv/j12zdotcom|hosts/acacia|hosts/azalea|c/dotfiles' "$SERVICE"/*.sh "$SERVICE"/*.template "$SERVICE"/openssh/* >/dev/null; then
   fail "sync implementation references Acacia, Azalea or dotfiles"
 fi
 

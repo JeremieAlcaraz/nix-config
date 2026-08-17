@@ -4,13 +4,20 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SESSION_NAME="${CONTENT_DEV_SYNC_SESSION:-j12z-content-bluebell}"
 LOCAL_PATH="${CONTENT_DEV_SYNC_LOCAL_PATH:-$HOME/c/j12zcontent}"
-REMOTE_HOST="${CONTENT_DEV_SYNC_REMOTE_HOST:-root@bluebell}"
+REMOTE_NODE="${CONTENT_DEV_SYNC_REMOTE_NODE:-bluebell}"
+REMOTE_HOST="${CONTENT_DEV_SYNC_REMOTE_HOST:-root@host.tailnet.example.}"
 REMOTE_PATH="${CONTENT_DEV_SYNC_REMOTE_PATH:-/srv/j12zcontent/repo}"
 REMOTE="$REMOTE_HOST:$REMOTE_PATH"
 MARKER_NAME=".CONTENT_DEV_MUTAGEN_MIRROR"
 MARKER_SOURCE="${CONTENT_DEV_SYNC_MARKER_SOURCE:-$ROOT/../../../bluebell/services/content-dev/$MARKER_NAME}"
 MUTAGEN_BIN="${MUTAGEN_BIN:-$HOME/.local/libexec/content-dev-sync/bin/mutagen}"
-SSH_BIN="${SSH_BIN:-ssh}"
+STATE_ROOT="${CONTENT_DEV_SYNC_STATE_DIR:-$HOME/.local/state/content-dev-sync}"
+MUTAGEN_DATA_DIRECTORY="${MUTAGEN_DATA_DIRECTORY:-$STATE_ROOT/mutagen}"
+CONTENT_DEV_SYNC_KNOWN_HOSTS="${CONTENT_DEV_SYNC_KNOWN_HOSTS:-$STATE_ROOT/ssh_known_hosts}"
+MUTAGEN_SSH_PATH="${MUTAGEN_SSH_PATH:-$ROOT/openssh}"
+SSH_BIN="${SSH_BIN:-$MUTAGEN_SSH_PATH/ssh}"
+TAILSCALE_BIN="${TAILSCALE_BIN:-tailscale}"
+export CONTENT_DEV_SYNC_KNOWN_HOSTS MUTAGEN_DATA_DIRECTORY MUTAGEN_SSH_PATH
 
 IGNORES=(
   "$MARKER_NAME"
@@ -83,6 +90,36 @@ require_commands() {
   command -v "$SSH_BIN" >/dev/null 2>&1 || { echo "missing SSH client: $SSH_BIN" >&2; exit 127; }
 }
 
+prepare_known_hosts() {
+  command -v "$TAILSCALE_BIN" >/dev/null 2>&1 || { echo "missing Tailscale CLI: $TAILSCALE_BIN" >&2; exit 127; }
+  command -v jq >/dev/null 2>&1 || { echo "missing command: jq" >&2; exit 127; }
+  install -d -m 0700 "$STATE_ROOT" "$MUTAGEN_DATA_DIRECTORY"
+  local candidate
+  candidate="$(mktemp "$STATE_ROOT/ssh_known_hosts.XXXXXX")"
+  chmod 0600 "$candidate"
+  if ! "$TAILSCALE_BIN" status --json | jq -er --arg host "$REMOTE_NODE" '
+    [((.Peer // {})[]), .Self]
+    | map(select(. != null and .HostName == $host))
+    | first as $peer
+    | if $peer == null or (($peer.sshHostKeys // []) | length) == 0 then
+        error("Tailscale SSH host keys unavailable for " + $host)
+      else
+        $peer.sshHostKeys[] as $key
+        | ($peer.DNSName + " " + $key),
+          ($peer.TailscaleIPs[] + " " + $key)
+      end
+  ' > "$candidate"; then
+    rm -f "$candidate"
+    return 1
+  fi
+  if [[ -f "$CONTENT_DEV_SYNC_KNOWN_HOSTS" ]] && cmp -s "$candidate" "$CONTENT_DEV_SYNC_KNOWN_HOSTS"; then
+    rm -f "$candidate"
+  else
+    mv -f "$candidate" "$CONTENT_DEV_SYNC_KNOWN_HOSTS"
+    chmod 0600 "$CONTENT_DEV_SYNC_KNOWN_HOSTS"
+  fi
+}
+
 ensure_daemon() {
   "$MUTAGEN_BIN" daemon start >/dev/null
 }
@@ -132,6 +169,7 @@ create_session() {
 
 ensure() {
   require_commands
+  prepare_known_hosts
   ensure_daemon
   ensure_paths
   install_marker
@@ -267,6 +305,8 @@ smoke() {
 
 check() {
   require_commands
+  [[ -r "$CONTENT_DEV_SYNC_KNOWN_HOSTS" ]] || { echo "missing dedicated Tailscale known_hosts" >&2; exit 1; }
+  [[ "$(stat -f '%Lp' "$CONTENT_DEV_SYNC_KNOWN_HOSTS")" == 600 ]] || { echo "unsafe known_hosts mode" >&2; exit 1; }
   [[ -d "$LOCAL_PATH" ]] || { echo "missing local source: $LOCAL_PATH" >&2; exit 1; }
   "$SSH_BIN" "$REMOTE_HOST" "test -r '$REMOTE_PATH/$MARKER_NAME' && test \"\$(stat -c %a '$REMOTE_PATH/$MARKER_NAME')\" = 444" || {
     echo "remote mirror marker missing or mutable" >&2
