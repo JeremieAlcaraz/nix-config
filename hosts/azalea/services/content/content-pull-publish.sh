@@ -128,8 +128,9 @@ fi
 log "validating content checkout"
 just --justfile "${CHECKOUT_DIR}/justfile" --working-directory "${CHECKOUT_DIR}" validate
 
-if [[ ! -f "${CHECKOUT_DIR}/index.md" ]]; then
-  fail "validated checkout is missing index.md: ${CHECKOUT_DIR}/index.md"
+CONTENT_ROOT_DIR="${CONTENT_CONTENT_ROOT:-${CHECKOUT_DIR}/content}"
+if [[ ! -f "${CONTENT_ROOT_DIR}/index.md" ]]; then
+  fail "validated checkout is missing content root index: ${CONTENT_ROOT_DIR}/index.md"
 fi
 
 PUBLISHED_COMMIT="$(git -C "${CHECKOUT_DIR}" rev-parse HEAD)"
@@ -143,12 +144,12 @@ rm -rf "${tmp_release}"
 mkdir -p "${tmp_release}"
 
 log "building filtered KiwiFS release ${PUBLISHED_HEAD} from .kiwiignore policy"
-IGNORE_FILE="${CHECKOUT_DIR}/.kiwiignore"
+IGNORE_FILE="${CONTENT_ROOT_DIR}/.kiwiignore"
 if [[ ! -f "${IGNORE_FILE}" ]]; then
   fail "validated checkout is missing .kiwiignore policy: ${IGNORE_FILE}"
 fi
 tmp_serve_root="${tmp_release}"
-python3 - "${CHECKOUT_DIR}" "${tmp_serve_root}" "${IGNORE_FILE}" "${ALWAYS_EXCLUDED_PATHS[@]}" <<'PYBUILDROOT'
+python3 - "${CONTENT_ROOT_DIR}" "${tmp_serve_root}" "${IGNORE_FILE}" "${ALWAYS_EXCLUDED_PATHS[@]}" <<'PYBUILDROOT'
 import fnmatch
 import os
 import shutil
