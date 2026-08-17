@@ -10,7 +10,7 @@ if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-co
   echo "$NODE_SHA  $staging/node.tar.xz" | sha256sum -c -
   tar -xJf "$staging/node.tar.xz" -C "$staging"
   mv "$staging/node-v$NODE_VERSION-linux-x64" "$pkg/node"
-  (cd "$pkg"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund "tsx@$TSX_VERSION" "@earendil-works/pi-coding-agent@$PI_VERSION")
+  (cd "$pkg"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" pkg delete devDependencies; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" pkg set "dependencies.tsx=$TSX_VERSION" "dependencies.@earendil-works/pi-coding-agent=$PI_VERSION"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund)
   chmod 0755 "$pkg"/bin/* "$pkg/preflight.sh" "$pkg/node/bin/node"
 fi
 if [[ ! -d "$product" ]]; then
