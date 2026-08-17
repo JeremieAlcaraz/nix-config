@@ -20,9 +20,14 @@ systemctl is-active --quiet content-dev.service
 
 for file in \
   /srv/j12zcontent/repo/apps/kiwifs/ui/node_modules/.package-lock.json \
-  /srv/j12zcontent/repo/apps/kiwifs/ui/dist/index.html; do
+  /srv/j12zcontent/repo/apps/kiwifs/ui/dist/index.html \
+  /var/lib/content-dev/npm-lock.sha256; do
   [[ -r "$file" ]] || { echo "missing derived runtime artifact: $file" >&2; exit 1; }
 done
+[[ "$(cat /var/lib/content-dev/npm-lock.sha256)" == "$(sha256sum /srv/j12zcontent/repo/apps/kiwifs/ui/package-lock.json | awk '{print $1}')" ]] || {
+  echo "npm dependency stamp does not match package-lock.json" >&2
+  exit 1
+}
 
 tailscale_ip="$(tailscale ip -4 | head -1)"
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health
