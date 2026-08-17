@@ -268,7 +268,7 @@ in
         #!/usr/bin/env bash
         set -euo pipefail
 
-        PNPM_BIN="${pnpmHome}/pnpm"
+        PNPM_BIN="${pnpmHome}/bin/pnpm"
 
         if [[ -x "$PNPM_BIN" ]]; then
           exec "$PNPM_BIN" "$@"
