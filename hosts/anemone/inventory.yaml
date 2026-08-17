@@ -82,6 +82,14 @@ spec:
       data_paths:
         - /var/lib/mimifit/pb_data
 
+    - name: pi-telegram-channel
+      source: services/pi-telegram-channel
+      runtime: native-systemd
+      ports:
+        health: 8765
+      data_paths:
+        - /var/lib/pi-telegram-channel
+
   backup:
     required: true
     configured: true

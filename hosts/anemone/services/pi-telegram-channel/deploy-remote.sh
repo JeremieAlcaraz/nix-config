@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+staging="${STAGE_DIR:?STAGE_DIR required}"
+id pi-telegram-channel >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin pi-telegram-channel
+pkg=/opt/pi-telegram-channel/releases/$RID; product=/opt/mimifit-pi/releases/$MRID
+if [[ ! -d "$pkg" ]]; then
+  mkdir -p "$pkg"; cp -a "$staging/pkg/." "$pkg/"
+  curl -fsSL "https://nodejs.org/dist/v$NODE_VERSION/$NODE_ARCHIVE" -o "$staging/node.tar.xz"
+  echo "$NODE_SHA  $staging/node.tar.xz" | sha256sum -c -
+  tar -xJf "$staging/node.tar.xz" -C "$staging"
+  mv "$staging/node-v$NODE_VERSION-linux-x64" "$pkg/node"
+  (cd "$pkg"; "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund "tsx@$TSX_VERSION" "@earendil-works/pi-coding-agent@$PI_VERSION")
+  chmod 0755 "$pkg"/bin/* "$pkg/preflight.sh" "$pkg/node/bin/node"
+fi
+if [[ ! -d "$product" ]]; then
+  mkdir -p "$product"; cp -a "$staging/product/." "$product/"
+  (cd "$product"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --prod --frozen-lockfile)
+fi
+chown -R root:root "$pkg" "$product"; find "$pkg" "$product" -type d -exec chmod 0755 {} +
+install -d -o root -g root -m 0755 /opt/pi-telegram-channel /opt/mimifit-pi
+ln -sfn "$pkg" /opt/pi-telegram-channel/current.new; mv -Tf /opt/pi-telegram-channel/current.new /opt/pi-telegram-channel/current
+ln -sfn "$product" /opt/mimifit-pi/current.new; mv -Tf /opt/mimifit-pi/current.new /opt/mimifit-pi/current
+install -d -o root -g root -m 0700 /etc/pi-telegram-channel
+install -m 0644 "$staging/config/daemon.env" /etc/pi-telegram-channel/daemon.env
+install -m 0644 "$staging/config/isolated-runtimes.json" /etc/pi-telegram-channel/isolated-runtimes.json
+install -m 0644 "$staging/config/pi-telegram-channel.service" /etc/systemd/system/pi-telegram-channel.service
+install -d -o pi-telegram-channel -g pi-telegram-channel -m 0700 /var/lib/pi-telegram-channel/isolated/mimifit/agent
+systemctl daemon-reload
+/opt/pi-telegram-channel/current/node/bin/node --version | grep -qx "v$NODE_VERSION"
+test -f /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant/index.ts
+systemd-analyze verify /etc/systemd/system/pi-telegram-channel.service
+systemctl is-enabled pi-telegram-channel.service >/dev/null 2>&1 && systemctl disable pi-telegram-channel.service >/dev/null || true
+systemctl is-active pi-telegram-channel.service >/dev/null 2>&1 && { echo "refusing to replace active production service during stage" >&2; exit 1; } || true

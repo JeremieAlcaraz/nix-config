@@ -444,6 +444,18 @@ anemone-assistant-check:
 anemone-assistant-diagnose:
 	./hosts/anemone/scripts/diagnose-assistant.sh
 
+anemone-pi-telegram-secrets mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/sync-pi-telegram-secrets.sh "{{mode}}" "{{confirmation}}"
+
+anemone-pi-telegram-stage mode='dry-run':
+	./hosts/anemone/scripts/apply-pi-telegram-channel.sh "{{mode}}"
+
+anemone-pi-telegram-cutover mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/cutover-pi-telegram-channel.sh "{{mode}}" "{{confirmation}}"
+
+anemone-pi-telegram-check:
+	./hosts/anemone/services/pi-telegram-channel/check.sh
+
 anemone-web-apply mode='dry-run':
 	./hosts/anemone/scripts/apply-web.sh "{{mode}}"
 
