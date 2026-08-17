@@ -41,6 +41,7 @@ for expected in \
   'KIWIFS_PORT=3333' \
   'KIWIFS_VERSIONING=none' \
   'GOFLAGS=-p=1' \
+  'NODE_OPTIONS=--max-old-space-size=768' \
   'KIWIFS_UI_HOST=__TAILSCALE_IPV4__' \
   'KIWIFS_UI_PORT=5174' \
   'KIWIFS_UI_PROBE_HOST=__TAILSCALE_IPV4__' \

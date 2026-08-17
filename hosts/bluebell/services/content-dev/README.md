@@ -21,7 +21,7 @@ Le serveur Process Compose est désactivé. Vite utilise un port strict et une a
 
 Les versions et checksums sont centralisés dans [`runtime-versions.env`](./runtime-versions.env). [`bootstrap.sh`](./bootstrap.sh) installe les distributions officielles épinglées. [`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, converge les dépendances distantes, restaure l’archive vendored `ui-dist.tar.gz` pour satisfaire le `go:embed` sans build Vite de production gourmand en mémoire, valide systemd et Process Compose, puis active l’unité. Le serveur Vite reste source-based et conserve le HMR.
 
-La convergence npm est indexée par le SHA-256 de `package-lock.json` sous `/var/lib/content-dev/npm-lock.sha256`; un apply identique conserve `node_modules` et les caches d’optimisation Vite. Les builds Go utilisent `GOFLAGS=-p=1` et un prébuild séquentiel afin de respecter durablement la limite de 2 Gio du CT.
+La convergence npm est indexée par le SHA-256 de `package-lock.json` sous `/var/lib/content-dev/npm-lock.sha256`; un apply identique conserve `node_modules` et les caches d’optimisation Vite. Les builds Go utilisent `GOFLAGS=-p=1` et un prébuild séquentiel. Le heap Node/Vite est borné à 768 Mio. Ces limites empêchent les phases de warm-up de saturer les 2 Gio du CT.
 
 ## Frontière des stories
 
