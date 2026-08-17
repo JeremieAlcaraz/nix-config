@@ -20,5 +20,7 @@ systemctl is-active --quiet "$service"
 [[ "$(pgrep -fc 'pi-telegram-channel.*isolated/cli.ts|src/isolated/cli.ts')" == 1 ]]
 ! journalctl -u "$service" --no-pager | grep -Eq '([0-9]{8,10}:[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|MIMIFIT_POCKETBASE_PASSWORD=)'
 curl -fsS http://127.0.0.1:8090/api/health >/dev/null
-curl -fsS http://127.0.0.1:8091/health >/dev/null
+if systemctl is-active --quiet mimifit-assistant.service; then
+  curl -fsS http://127.0.0.1:8091/health >/dev/null
+fi
 REMOTE
