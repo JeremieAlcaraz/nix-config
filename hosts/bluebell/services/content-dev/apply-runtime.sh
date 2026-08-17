@@ -16,7 +16,7 @@ done
   echo "unsafe runtime-mirror marker ownership or mode" >&2
   exit 1
 }
-for file in "$APP/go.mod" "$APP/process-compose.j12z.yaml" "$UI/package.json" "$UI/package-lock.json"; do
+for file in "$APP/go.mod" "$APP/process-compose.j12z.yaml" "$APP/ui-dist.tar.gz" "$UI/package.json" "$UI/package-lock.json"; do
   [[ -f "$file" ]] || { echo "incomplete synchronized application mirror: $file" >&2; exit 1; }
 done
 
@@ -46,7 +46,8 @@ run_as_contentdev() {
 
 run_as_contentdev bash -c "cd '$APP' && go mod download"
 run_as_contentdev bash -c "cd '$UI' && npm ci --no-audit --no-fund"
-run_as_contentdev bash -c "cd '$UI' && npm run build"
+run_as_contentdev bash -c \
+  "rm -rf '$UI/dist'; install -d -m 0755 '$UI/dist'; tar -C '$UI/dist' -xzf '$APP/ui-dist.tar.gz'"
 run_as_contentdev bash -c \
   "set -a; source /etc/content-dev/content-dev.conf; set +a; cd '$APP'; process-compose --no-server --dry-run -f process-compose.j12z.yaml"
 
