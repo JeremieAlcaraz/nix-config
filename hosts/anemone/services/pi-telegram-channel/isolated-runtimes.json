@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "id": "mimifit",
+      "displayName": "MimiFit",
+      "cwd": "/opt/mimifit-pi/current",
+      "stateDir": "/var/lib/pi-telegram-channel/isolated/mimifit",
+      "agentDir": "/var/lib/pi-telegram-channel/isolated/mimifit/agent",
+      "model": "openai-codex/gpt-5.4-mini",
+      "thinkingLevel": "medium",
+      "tools": [
+        "mimifit_context",
+        "mimifit_propose",
+        "mimifit_show_proposal",
+        "mimifit_correct_proposal",
+        "mimifit_confirm_proposal",
+        "mimifit_reject_proposal",
+        "mimifit_query"
+      ],
+      "additionalSkillPaths": [
+        "/opt/mimifit-pi/current/.pi/skills"
+      ],
+      "additionalExtensionPaths": [
+        "/opt/mimifit-pi/current/.pi/extensions"
+      ]
+    }
+  ]
+}

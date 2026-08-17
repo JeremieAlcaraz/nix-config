@@ -1,0 +1,43 @@
+[Unit]
+Description=Pi Telegram Channel daemon with MimiFit isolated worker
+After=network-online.target mimifit-pocketbase.service
+Wants=network-online.target
+Requires=mimifit-pocketbase.service
+
+[Service]
+Type=simple
+User=pi-telegram-channel
+Group=pi-telegram-channel
+WorkingDirectory=/opt/pi-telegram-channel/current
+EnvironmentFile=/etc/pi-telegram-channel/daemon.env
+EnvironmentFile=/etc/pi-telegram-channel/mimifit.env
+LoadCredential=telegram-token:/etc/pi-telegram-channel/telegram-token
+ExecStartPre=/opt/pi-telegram-channel/current/preflight.sh
+ExecStart=/opt/pi-telegram-channel/current/bin/pi-telegram-daemon
+ExecStartPost=/bin/sh -c 'for i in $(seq 1 60); do /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 1'
+Restart=on-failure
+RestartSec=2s
+TimeoutStartSec=40s
+TimeoutStopSec=6s
+StateDirectory=pi-telegram-channel
+RuntimeDirectory=pi-telegram-channel
+RuntimeDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/pi-telegram-channel /opt/mimifit-pi /etc/pi-telegram-channel
+ReadWritePaths=/var/lib/pi-telegram-channel /run/pi-telegram-channel
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+TasksMax=256
+MemoryMax=1024M
+
+[Install]
+WantedBy=multi-user.target
