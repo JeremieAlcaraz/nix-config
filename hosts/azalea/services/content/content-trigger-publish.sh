@@ -9,8 +9,8 @@ if [[ -f /opt/daisy-apps/content/publish.env ]]; then
 fi
 
 SERVICE_NAME="${CONTENT_PUBLISH_SERVICE_NAME:-content-publish.service}"
-PUBLISH_SCRIPT="${CONTENT_PUBLISH_SCRIPT:-/opt/daisy-apps/content/scripts/content-pull-publish.sh}"
-STATUS_SCRIPT="${CONTENT_PUBLISH_STATUS_SCRIPT:-/opt/daisy-apps/content/scripts/content-publish-status.sh}"
+PUBLISH_SCRIPT="${CONTENT_PUBLISH_SCRIPT:-/opt/daisy-apps/content/content-pull-publish.sh}"
+STATUS_SCRIPT="${CONTENT_PUBLISH_STATUS_SCRIPT:-/opt/daisy-apps/content/content-publish-status.sh}"
 REQUESTED_COMMIT=""
 
 while [[ $# -gt 0 ]]; do

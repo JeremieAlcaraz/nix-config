@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 EnvironmentFile=-/opt/daisy-apps/content/publish.env
-ExecStart=/opt/daisy-apps/content/scripts/content-pull-publish.sh
+ExecStart=/opt/daisy-apps/content/content-pull-publish.sh
 StandardOutput=journal
 StandardError=journal
 
