@@ -60,8 +60,8 @@ settings_path = agent / 'settings.json'
 settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
 enabled = settings.setdefault('enabledModels', [])
 model_ref = 'clover/' + model
-if model_ref not in enabled:
-    enabled.insert(0, model_ref)
+enabled[:] = [value for value in enabled if not (isinstance(value, str) and value.startswith('clover/'))]
+enabled.insert(0, model_ref)
 settings['defaultProvider'] = 'clover'
 settings['defaultModel'] = model
 settings_path.write_text(json.dumps(settings, indent=2) + '\\n')
