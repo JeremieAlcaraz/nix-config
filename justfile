@@ -546,7 +546,7 @@ daisy-app-apply app ct_host='' mode='dry-run':
 daisy-content-release commit ct_host='azalea':
 	@printf '%s\n' "{{commit}}" | grep -Eq '^[0-9a-f]{40}$' || { echo 'full lowercase commit SHA required' >&2; exit 2; }
 	tailscale ssh root@{{ct_host}} "/opt/daisy-apps/content/scripts/content-trigger-publish.sh --commit '{{commit}}'"
-	daisy-app-check content "{{ct_host}}"
+	just daisy-app-check content "{{ct_host}}"
 
 daisy-native-node-deploy app ct_host mode='dry-run':
 	./hosts/daisy/scripts/app-native-node-deploy.sh "{{app}}" "{{ct_host}}" "{{mode}}"
