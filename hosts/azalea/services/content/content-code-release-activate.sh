@@ -71,6 +71,8 @@ wait_for_app() {
 }
 
 if ! systemctl restart "$SERVICE_NAME" || ! wait_for_app; then
+  systemctl status "$SERVICE_NAME" --no-pager --lines=80 >&2 || true
+  journalctl -u "$SERVICE_NAME" --no-pager -n 80 >&2 || true
   if [[ -n "$previous" && -f "$previous" ]]; then
     atomic_symlink "$previous" "$BIN_DIR/kiwifs"
     systemctl restart "$SERVICE_NAME" || true
