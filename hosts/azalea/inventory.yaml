@@ -83,8 +83,10 @@ spec:
     configuration: services/content/backup/config.yaml
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: sops
+    manifest: secrets/azalea.yaml
+    documentation: secrets/README.md
 
   notion:
     database: Machines
