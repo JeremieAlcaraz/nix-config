@@ -2,8 +2,12 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-RUNTIME_CHECK="$ROOT/hosts/bluebell/services/content-dev/check.sh"
+SERVICE_DIR="$ROOT/hosts/bluebell/services/content-dev"
 
 "$ROOT/ops/proxmox/lxc-app-host/provision-host.sh" --host bluebell check
 
-tailscale ssh root@bluebell 'bash -s' < "$RUNTIME_CHECK"
+# The quoted variables intentionally expand in the remote shell, not locally.
+# shellcheck disable=SC2016
+tar -C "$SERVICE_DIR" -cf - check-prerequisites.sh check.sh | \
+  tailscale ssh root@bluebell \
+    'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage"/*.sh; "$stage/check.sh"'

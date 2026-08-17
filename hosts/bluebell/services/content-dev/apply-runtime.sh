@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO=/srv/j12zcontent/repo
+APP="$REPO/apps/kiwifs"
+UI="$APP/ui"
+MARKER="$REPO/.CONTENT_DEV_MUTAGEN_MIRROR"
+UNIT=content-dev.service
+
+for file in content-dev.conf content-dev.service; do
+  [[ -f "$ROOT/$file" ]] || { echo "missing runtime declaration: $file" >&2; exit 1; }
+done
+[[ -f "$MARKER" ]] || { echo "missing Mutagen runtime-mirror marker: $MARKER" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' "$MARKER")" == root:contentdev:444 ]] || {
+  echo "unsafe runtime-mirror marker ownership or mode" >&2
+  exit 1
+}
+for file in "$APP/go.mod" "$APP/process-compose.j12z.yaml" "$UI/package.json" "$UI/package-lock.json"; do
+  [[ -f "$file" ]] || { echo "incomplete synchronized application mirror: $file" >&2; exit 1; }
+done
+
+systemctl stop "$UNIT" 2>/dev/null || true
+install -d -m 0755 -o contentdev -g contentdev \
+  /var/cache/content-dev/go-build \
+  /var/cache/content-dev/go-mod \
+  /var/cache/content-dev/npm \
+  /var/cache/content-dev/xdg \
+  /var/lib/content-dev/go
+install -m 0644 -o root -g root "$ROOT/content-dev.conf" /etc/content-dev/content-dev.conf
+install -m 0644 -o root -g root "$ROOT/content-dev.service" "/etc/systemd/system/$UNIT"
+
+systemd-analyze verify "/etc/systemd/system/$UNIT"
+
+run_as_contentdev() {
+  runuser -u contentdev -- env \
+    HOME=/srv/j12zcontent \
+    PATH=/usr/local/bin:/usr/bin:/bin \
+    GOCACHE=/var/cache/content-dev/go-build \
+    GOMODCACHE=/var/cache/content-dev/go-mod \
+    GOPATH=/var/lib/content-dev/go \
+    npm_config_cache=/var/cache/content-dev/npm \
+    XDG_CACHE_HOME=/var/cache/content-dev/xdg \
+    "$@"
+}
+
+run_as_contentdev bash -c "cd '$APP' && go mod download"
+run_as_contentdev bash -c "cd '$UI' && npm ci --no-audit --no-fund"
+run_as_contentdev bash -c "cd '$UI' && npm run build"
+run_as_contentdev bash -c \
+  "set -a; source /etc/content-dev/content-dev.conf; set +a; cd '$APP'; process-compose --no-server --dry-run -f process-compose.j12z.yaml"
+
+systemctl daemon-reload
+systemctl enable --now "$UNIT"
+
+for _ in $(seq 1 180); do
+  if systemctl is-active --quiet "$UNIT" \
+    && curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health \
+    && curl --fail --silent --show-error --output /dev/null http://host.tailnet.example:5174/health; then
+    echo "content-dev runtime converged"
+    exit 0
+  fi
+  sleep 1
+done
+
+systemctl status "$UNIT" --no-pager >&2 || true
+journalctl -u "$UNIT" -n 100 --no-pager >&2 || true
+exit 1

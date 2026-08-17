@@ -1,0 +1,46 @@
+[Unit]
+Description=J12Z Content live Air and Vite development runtime
+Documentation=https://host.tailnet.example/jeremiealcaraz/infra/issues/723
+Wants=network-online.target
+After=network-online.target tailscaled.service
+Requires=tailscaled.service
+ConditionPathExists=/srv/j12zcontent/repo/.CONTENT_DEV_MUTAGEN_MIRROR
+ConditionPathExists=/srv/j12zcontent/repo/apps/kiwifs/process-compose.j12z.yaml
+
+[Service]
+Type=simple
+User=contentdev
+Group=contentdev
+WorkingDirectory=/srv/j12zcontent/repo/apps/kiwifs
+EnvironmentFile=/etc/content-dev/content-dev.conf
+ExecStart=/usr/local/bin/process-compose -t=false --no-server --ordered-shutdown --logs-truncate -f process-compose.j12z.yaml up
+Restart=always
+RestartSec=5s
+TimeoutStartSec=180s
+TimeoutStopSec=30s
+KillMode=control-group
+UMask=0022
+
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/j12zcontent/repo/apps/kiwifs
+ReadWritePaths=/srv/j12zcontent/repo/content
+ReadWritePaths=/var/cache/content-dev
+ReadWritePaths=/var/lib/content-dev
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
