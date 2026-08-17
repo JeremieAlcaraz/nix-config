@@ -19,8 +19,8 @@ git -C "$TMP/author" config user.email test@example.invalid
 git -C "$TMP/author" config user.name test
 author="$TMP/author"
 mkdir -p "$author/content" "$author/scripts"
-printf '%s\n' '# KiwiFS content' > "$author/content/index.md"
-cat > "$author/content/.kiwiignore" <<'IGNORE'
+printf '%s\n' '# KiwiFS content' > "$author/index.md"
+cat > "$author/.kiwiignore" <<'IGNORE'
 justfile
 scripts/
 IGNORE

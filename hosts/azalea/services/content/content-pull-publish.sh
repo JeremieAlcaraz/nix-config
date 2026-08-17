@@ -129,8 +129,8 @@ log "validating content checkout"
 just --justfile "${CHECKOUT_DIR}/justfile" --working-directory "${CHECKOUT_DIR}" validate
 
 CONTENT_ROOT_DIR="${CONTENT_CONTENT_ROOT:-${CHECKOUT_DIR}/content}"
-if [[ ! -f "${CONTENT_ROOT_DIR}/index.md" ]]; then
-  fail "validated checkout is missing content root index: ${CONTENT_ROOT_DIR}/index.md"
+if [[ ! -f "${CHECKOUT_DIR}/index.md" ]]; then
+  fail "validated checkout is missing repository index: ${CHECKOUT_DIR}/index.md"
 fi
 
 PUBLISHED_COMMIT="$(git -C "${CHECKOUT_DIR}" rev-parse HEAD)"
@@ -144,7 +144,7 @@ rm -rf "${tmp_release}"
 mkdir -p "${tmp_release}"
 
 log "building filtered KiwiFS release ${PUBLISHED_HEAD} from .kiwiignore policy"
-IGNORE_FILE="${CONTENT_ROOT_DIR}/.kiwiignore"
+IGNORE_FILE="${CHECKOUT_DIR}/.kiwiignore"
 if [[ ! -f "${IGNORE_FILE}" ]]; then
   fail "validated checkout is missing .kiwiignore policy: ${IGNORE_FILE}"
 fi
@@ -248,6 +248,7 @@ PYBUILDROOT
 # The container mounts kiwi-state at /data/knowledge/.kiwi. The mount target
 # must already exist inside the read-only parent bind mount.
 mkdir -p "${tmp_serve_root}/.kiwi"
+cp "${CHECKOUT_DIR}/index.md" "${tmp_serve_root}/index.md"
 for path in "${TECHNICAL_PATHS[@]}"; do
   if [[ -e "${tmp_serve_root}/${path}" ]]; then
     fail "technical path leaked into filtered serve-root: ${path}"
