@@ -5,7 +5,7 @@ HOST="${PI_TELEGRAM_HOST:-anemone}"
 CLOVER_CTID="${CLOVER_CTID:-115}"
 PROXMOX_NODE="${PROXMOX_NODE:-crocus}"
 CLOVER_URL="${CLOVER_URL:-https://host.tailnet.example/v1}"
-CLOVER_MODEL="${CLOVER_MODEL:-gpt-5.4-mini}"
+CLOVER_MODEL="${CLOVER_MODEL:-gpt-5.3-codex-spark}"
 KEY_PATH="/etc/pi-telegram-channel/clover-api-key"
 AGENT_DIR="/var/lib/pi-telegram-channel/isolated/mimifit/agent"
 
