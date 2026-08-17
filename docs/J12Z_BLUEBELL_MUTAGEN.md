@@ -35,7 +35,9 @@ just content-dev-sync-apply apply
 just content-dev-sync-smoke
 ```
 
-The pinned official Mutagen archive contains both the Darwin arm64 CLI and the remote agent bundle. The controller deliberately passes `--no-global-configuration`, making the session independent from `~/.mutagen.yml`.
+The pinned official Mutagen archive contains both the Darwin arm64 CLI and the remote agent bundle. The controller deliberately passes `--no-global-configuration` and uses a dedicated `MUTAGEN_DATA_DIRECTORY`, making the daemon and session independent from `~/.mutagen.yml` and the Acacia daemon.
+
+Mutagen's SSH transport is wrapped with `StrictHostKeyChecking=yes`. A dedicated `known_hosts` is regenerated atomically from Bluebell's `sshHostKeys` in the authenticated local Tailscale status response. Trust-on-first-use, `ssh-keyscan` and disabled host-key checking are forbidden.
 
 ## Operations
 

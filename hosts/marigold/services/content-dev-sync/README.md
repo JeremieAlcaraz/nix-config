@@ -19,7 +19,9 @@ Infra-owned Mutagen mirror from the authoritative Marigold checkout to Bluebell:
 - installation: pinned Mutagen 0.18.1 official Darwin arm64 release with SHA-256 verification;
 - global `~/.mutagen.yml` is ignored deliberately.
 
-The controller uses OpenSSH because Mutagen's official SSH transport invokes the system `ssh` and `scp` clients. Bluebell is reached over its Tailscale SSH endpoint; there is no public route or VIP.
+The controller uses OpenSSH because Mutagen's official SSH transport invokes `ssh` and `scp`. Dedicated wrappers enforce `StrictHostKeyChecking=yes` against a mode-`0600` `known_hosts` generated atomically from Bluebell's `sshHostKeys` advertised by the local Tailscale control plane. Bluebell is reached by its full MagicDNS identity; there is no trust-on-first-use, public route or VIP.
+
+`MUTAGEN_DATA_DIRECTORY` points to `~/.local/state/content-dev-sync/mutagen`, isolating this daemon and its sessions from the existing dotfiles-owned Acacia daemon.
 
 ## Commands
 
@@ -48,7 +50,7 @@ Mutagen locks ignores into a session when it is created. After changing the igno
 
 ## Safety
 
-The ignored `.CONTENT_DEV_MUTAGEN_MIRROR` marker is installed as root-owned mode `0444` on Bluebell. The smoke test uses a unique temporary directory and verifies:
+The ignored `.CONTENT_DEV_MUTAGEN_MIRROR` marker is installed as root-owned mode `0444` on Bluebell. SSH host-key rotation is accepted only after the new key appears in the authenticated Tailscale status response; raw key scanning and `StrictHostKeyChecking=no` are forbidden. The smoke test uses a unique temporary directory and verifies:
 
 1. create, update and delete propagation;
 2. excluded paths never reach beta;

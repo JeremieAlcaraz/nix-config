@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${CONTENT_DEV_SYNC_KNOWN_HOSTS:?missing dedicated Tailscale known_hosts path}"
+exec /usr/bin/scp \
+  -o "UserKnownHostsFile=$CONTENT_DEV_SYNC_KNOWN_HOSTS" \
+  -o UpdateHostKeys=no \
+  -o StrictHostKeyChecking=yes \
+  -o CanonicalizeHostname=no \
+  "$@"
