@@ -48,6 +48,17 @@ else
   }
 fi
 
+if [[ -n "${HOST_RUNTIME_KEYSTORE_FILE:-}" && -f "$HOST_RUNTIME_KEYSTORE_FILE" ]]; then
+  RUNTIME_FILE_SOURCE="$HOST_RUNTIME_KEYSTORE_FILE" \
+    "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" \
+    --host lavender --destination /var/lib/android-builder/keystores/mimifit-debug.keystore --mode 0400 apply
+else
+  tailscale ssh root@lavender "test -s /var/lib/android-builder/keystores/mimifit-debug.keystore && test \"\$(stat -c %a /var/lib/android-builder/keystores/mimifit-debug.keystore)\" = 400" || {
+    echo "HOST_RUNTIME_KEYSTORE_FILE is required to bootstrap the MimiFit debug keystore" >&2
+    exit 1
+  }
+fi
+
 tar --no-xattrs --exclude='./secrets' -C "$SERVICE_DIR" -cf - . | \
   tailscale ssh root@lavender "install -d -m 0755 '$REMOTE_DIR'; tar -C '$REMOTE_DIR' -xf -"
 
@@ -80,7 +91,9 @@ tailscale ssh root@lavender 'set -euo pipefail
     done
   fi
 
-  install -d -m 0755 /etc/nix /var/lib/android-builder/caches /var/lib/android-builder/workspaces /var/lib/android-builder/runner-work
+  install -d -m 0755 /etc/nix /var/lib/android-builder/caches /var/lib/android-builder/workspaces /var/lib/android-builder/runner-work /var/lib/android-builder/keystores
+  test -s /var/lib/android-builder/keystores/mimifit-debug.keystore
+  test "$(stat -c %a /var/lib/android-builder/keystores/mimifit-debug.keystore)" = 400
   touch /etc/nix/nix.conf
   sed -i -E "/^(experimental-features|sandbox)[[:space:]]*=/d" /etc/nix/nix.conf
   printf "%s\n" "experimental-features = nix-command flakes" "sandbox = false" >> /etc/nix/nix.conf

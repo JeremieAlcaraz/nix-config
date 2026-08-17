@@ -17,6 +17,7 @@ export NIX_CONFIG=$'experimental-features = nix-command flakes\nsandbox = false'
 export GRADLE_USER_HOME=/var/lib/android-builder/caches/gradle
 export npm_config_cache=/var/lib/android-builder/caches/npm
 export PUB_CACHE=/var/lib/android-builder/caches/pub
+export MIMIFIT_DEBUG_KEYSTORE=/var/lib/android-builder/keystores/mimifit-debug.keystore
 install -d -m 0755 "$GRADLE_USER_HOME" "$npm_config_cache" "$PUB_CACHE"
 
 case "$PROFILE" in
