@@ -218,6 +218,42 @@ host-apply host mode='dry-run':
 host-check host:
 	./hosts/{{host}}/scripts/check.sh
 
+content-dev-sync-apply mode='dry-run':
+	./hosts/marigold/services/content-dev-sync/apply.sh {{mode}}
+
+content-dev-sync-start:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh start
+
+content-dev-sync-status:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh status
+
+content-dev-sync-monitor:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh monitor
+
+content-dev-sync-flush:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh flush
+
+content-dev-sync-pause:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh pause
+
+content-dev-sync-resume:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh resume
+
+content-dev-sync-smoke:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh smoke
+
+content-dev-sync-check:
+	./hosts/marigold/services/content-dev-sync/check.sh
+
+content-dev-sync-stop:
+	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh stop
+
+content-dev-sync-launchd-check:
+	./hosts/marigold/services/content-dev-sync/install-launchd.sh check
+
+content-dev-sync-test:
+	./tests/inventory/test-content-dev-sync.sh
+
 lavender-build source profile='mimifit-test' artifact_mode='pull':
 	./hosts/lavender/scripts/build.sh --artifact-mode "{{artifact_mode}}" "{{source}}" "{{profile}}"
 

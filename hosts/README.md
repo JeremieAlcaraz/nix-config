@@ -4,14 +4,14 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **44**
-- Workloads : **32**
+- Workloads : **33**
 
 ## Machines
 
 | Host | Kind | Lifecycle | Environment | Placement | OS | Workloads |
 | --- | --- | --- | --- | --- | --- | --- |
 | [acacia](acacia/) | proxmox-qemu | active | development | crocus/133 | ubuntu 24.04 | — |
-| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit |
+| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit, pi-telegram-channel |
 | [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker |
 | [azalea](azalea/) | proxmox-lxc | active | production | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
@@ -38,7 +38,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
 | [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
 | [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache |
-| [marigold](marigold/) | physical | active | personal | external | macos | — |
+| [marigold](marigold/) | physical | active | personal | external | macos | content-dev-sync |
 | [mimosa](mimosa/) | proxmox-qemu | active | production | iris/103 | nixos 24.11 | j12zdotcom |
 | [muscari](muscari/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring |

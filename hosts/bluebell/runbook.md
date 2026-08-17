@@ -2,7 +2,7 @@
 
 ## Rôle
 
-Bluebell fournit la frontière machine du développement live de J12Z Content. Cette story installe uniquement le host et ses prérequis checksum-pinnés. La synchronisation Mutagen appartient à infra #722 ; le service Air/Vite permanent appartient à infra #723.
+Bluebell fournit la frontière machine du développement live de J12Z Content. Le host et ses prérequis checksum-pinnés relèvent de #721. La synchronisation Mutagen `one-way-replica` pilotée depuis Marigold relève de #722 ; le service Air/Vite permanent appartient à #723.
 
 ## Reconstruction
 
@@ -46,13 +46,28 @@ L’apply installe les paquets système minimaux, puis les versions checksum-pin
 /var/cache/content-dev
 ```
 
-### 4. Vérifier
+### 4. Installer le miroir Mutagen
+
+Après commit/push du contrat #722 et approbation runtime séparée, depuis Marigold :
 
 ```bash
+just content-dev-sync-apply
+just content-dev-sync-apply apply
+just content-dev-sync-smoke
+```
+
+L’apply installe la release Mutagen officielle épinglée sous `~/.local/libexec/content-dev-sync`, enregistre le LaunchAgent `com.j12z.content-dev-sync`, crée ou reprend la session `j12z-content-bluebell` et pose le marqueur distant ignoré `.CONTENT_DEV_MUTAGEN_MIRROR`.
+
+Le contrat est strictement unidirectionnel : `~/code/j12zcontent` est Alpha et `/srv/j12zcontent/repo` est Beta. Toute écriture Beta est écrasée ou supprimée. Les ignores sont figés lors de la création de la session ; leur évolution exige une revue puis un reset explicite.
+
+### 5. Vérifier
+
+```bash
+just content-dev-sync-check
 just host-check bluebell
 ```
 
-Le check est read-only. Il vérifie la frontière Proxmox et Tailscale, les versions des outils, l’utilisateur runtime, les permissions et l’absence d’unités systemd en échec.
+Les checks sont read-only. Ils vérifient la frontière Proxmox et Tailscale, les versions des outils, l’utilisateur runtime, le LaunchAgent, la session connectée, le mode `one-way-replica`, le marqueur root-owned et l’absence d’unités systemd en échec.
 
 ## Versions runtime
 
@@ -76,11 +91,20 @@ L’apply s’arrête avant installation. Ne jamais contourner `sha256sum`; vér
 
 ### Le miroir ou les caches sont corrompus
 
-Ils ne sont pas sauvegardés. Arrêter le futur runtime Air/Vite, supprimer uniquement les chemins dérivés explicitement ciblés, puis rejouer #722 et #723. La destruction complète du CT reste une opération séparée avec approbation explicite.
+Ils ne sont pas sauvegardés. Arrêter le futur runtime Air/Vite, mettre en pause `just content-dev-sync-stop`, supprimer uniquement les chemins dérivés explicitement ciblés, puis reprendre ou reconstruire #722 et #723. La destruction complète du CT reste une opération séparée avec approbation explicite.
+
+### La session est déconnectée
+
+```bash
+just content-dev-sync-status
+just content-dev-sync-resume
+just content-dev-sync-flush
+```
+
+Le LaunchAgent retente toutes les 60 secondes et le daemon Mutagen reconnecte automatiquement Beta. Ne jamais recréer la session tant qu’un simple resume suffit.
 
 ## Limites de cette story
 
-- aucune session Mutagen automatique ;
 - aucun service Air/Vite ;
 - aucun Tailscale Serve/VIP ni exposition publique ;
 - aucune modification d’Azalea ou d’Acacia ;

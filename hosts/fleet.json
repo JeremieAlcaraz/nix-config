@@ -73,6 +73,17 @@
           },
           "runtime": "native-systemd",
           "source": "services/mimifit"
+        },
+        {
+          "data_paths": [
+            "/var/lib/pi-telegram-channel"
+          ],
+          "name": "pi-telegram-channel",
+          "ports": {
+            "health": 8765
+          },
+          "runtime": "native-systemd",
+          "source": "services/pi-telegram-channel"
         }
       ]
     },
@@ -1158,7 +1169,19 @@
       "storage": null,
       "tailscale_name": "marigold",
       "vmid": null,
-      "workloads": []
+      "workloads": [
+        {
+          "data_paths": [
+            "~/.local/libexec/content-dev-sync",
+            "~/.local/log/content-dev-sync",
+            "~/.local/state/content-dev-sync"
+          ],
+          "name": "content-dev-sync",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/content-dev-sync"
+        }
+      ]
     },
     {
       "ctid": null,
@@ -1703,5 +1726,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 32
+  "workload_count": 33
 }

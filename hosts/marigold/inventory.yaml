@@ -42,7 +42,18 @@
         "jeremiealcaraz"
       ]
     },
-    "workloads": [],
+    "workloads": [
+      {
+        "name": "content-dev-sync",
+        "source": "services/content-dev-sync",
+        "runtime": "native-launchd",
+        "data_paths": [
+          "~/.local/libexec/content-dev-sync",
+          "~/.local/log/content-dev-sync",
+          "~/.local/state/content-dev-sync"
+        ]
+      }
+    ],
     "backup": {
       "required": true,
       "configured": true,

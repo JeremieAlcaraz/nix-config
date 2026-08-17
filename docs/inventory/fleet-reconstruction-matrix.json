@@ -124,7 +124,8 @@
       "source": "hosts/anemone/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "mimifit"
+        "mimifit",
+        "pi-telegram-channel"
       ]
     },
     {
@@ -1063,7 +1064,9 @@
       },
       "source": "hosts/marigold/inventory.yaml",
       "storage": "apfs",
-      "workloads": []
+      "workloads": [
+        "content-dev-sync"
+      ]
     },
     {
       "backup": {

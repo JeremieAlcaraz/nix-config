@@ -24,6 +24,13 @@ for directory in /srv/j12zcontent/repo /var/lib/content-dev /var/cache/content-d
   }
 done
 
+marker=/srv/j12zcontent/repo/.CONTENT_DEV_MUTAGEN_MIRROR
+[[ -r "$marker" ]] || { echo "missing runtime mirror marker: $marker" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' "$marker")" == root:contentdev:444 ]] || {
+  echo "unsafe runtime mirror marker ownership or mode" >&2
+  exit 1
+}
+
 if systemctl --failed --no-legend | grep -q .; then
   systemctl --failed --no-pager >&2
   exit 1

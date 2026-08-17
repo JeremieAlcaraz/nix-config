@@ -193,6 +193,7 @@ fi
 step full global ./tests/secrets/test-atomic-secret-write.sh
 
 step host anemone ./tests/inventory/test-anemone-promotion.sh
+step quick global ./tests/inventory/test-content-dev-sync.sh
 step full global ./tests/inventory/test-daisy-guest-index.sh
 step full global ./tests/backups/test-daisy-restic-progress.sh
 step full global ./tests/backups/test-daisy-restic-fleet-rollout.sh

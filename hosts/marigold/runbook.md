@@ -49,6 +49,38 @@ sudo ops/macos/autofs-nfs-mount/remove.sh nfs_vm ~/poppy-storage
 
 Sa configuration historique reste documentée dans le helper pour pouvoir reconstruire un montage similaire vers un futur serveur.
 
+## Bluebell content development mirror
+
+Repository-only review:
+
+```bash
+just content-dev-sync-apply
+just content-dev-sync-launchd-check
+```
+
+After commit/push and explicit runtime approval:
+
+```bash
+just content-dev-sync-apply apply
+just content-dev-sync-smoke
+just content-dev-sync-check
+```
+
+The apply installs pinned Mutagen under `~/.local/libexec/content-dev-sync`, renders and bootstraps `com.j12z.content-dev-sync`, and creates/resumes `j12z-content-bluebell`. It does not modify dotfiles, Acacia, Azalea or any production release workflow.
+
+Operational commands:
+
+```bash
+just content-dev-sync-status
+just content-dev-sync-monitor
+just content-dev-sync-flush
+just content-dev-sync-pause
+just content-dev-sync-resume
+just content-dev-sync-stop
+```
+
+`stop` pauses the session without deleting state. Session reset/termination and LaunchAgent removal are deliberate recovery/destruction actions and are not part of normal recipes.
+
 ## Recovery
 
 Restore access to the repository and SOPS age material, install Nix and nix-darwin, then apply `.#marigold`. Keep machine-specific secrets out of Git.

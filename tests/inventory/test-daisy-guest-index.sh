@@ -22,12 +22,12 @@ documents lily
 garage lotus
 gitea dandelion
 gitea-large-runner tulip
-iiiobservability wisteria
 imagia dahlia
 inspiration zinnia
 memos violet
 mimifit anemone
 oss cosmos
+pi-telegram-channel anemone
 twenty gardenia
 EOF
 )

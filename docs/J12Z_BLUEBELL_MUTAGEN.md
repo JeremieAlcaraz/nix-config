@@ -1,0 +1,59 @@
+# J12Z Content → Bluebell Mutagen mirror
+
+This is the infra-owned development mirror introduced by infra #722.
+
+```text
+Marigold ~/code/j12zcontent (Alpha, authoritative)
+  -> root@bluebell:/srv/j12zcontent/repo (Beta, disposable)
+```
+
+## Safety model
+
+The session uses Mutagen `one-way-replica`. Per the official synchronization documentation, Beta is an exact replica: Beta additions are deleted and Beta modifications are overwritten. No conflict can occur in this mode. Never edit Bluebell's mirror.
+
+The session ignores VCS metadata, dependencies, environments, build output, caches, `.kiwi/state`, logs and secrets. Mutagen locks ignores into the session at creation, so changing the ignore contract requires an explicitly reviewed reset.
+
+An ignored, root-owned mode `0444` marker at `/srv/j12zcontent/repo/.CONTENT_DEV_MUTAGEN_MIRROR` records the destructive contract without being removed by replication.
+
+## Ownership
+
+- Git and edits: Marigold;
+- Mutagen daemon and LaunchAgent: Marigold;
+- runtime mirror: Bluebell;
+- Air/Vite consumers: infra #723;
+- production releases: independent main-based workflows to Azalea.
+
+This session does not reuse the dotfiles `j12z-sync` command or the `j12z-acacia` session.
+
+## Rebuild
+
+```bash
+cd ~/infra
+just content-dev-sync-apply
+# review + explicit runtime approval
+just content-dev-sync-apply apply
+just content-dev-sync-smoke
+```
+
+The pinned official Mutagen archive contains both the Darwin arm64 CLI and the remote agent bundle. The controller deliberately passes `--no-global-configuration`, making the session independent from `~/.mutagen.yml`.
+
+## Operations
+
+```bash
+just content-dev-sync-status
+just content-dev-sync-monitor
+just content-dev-sync-flush
+just content-dev-sync-pause
+just content-dev-sync-resume
+just content-dev-sync-check
+just content-dev-sync-stop
+```
+
+The LaunchAgent starts at login and retries every 60 seconds. Once the session exists, the Mutagen daemon handles endpoint reconnection.
+
+## References
+
+- [Mutagen file synchronization](https://mutagen.io/documentation/synchronization/)
+- [Mutagen ignores](https://mutagen.io/documentation/synchronization/ignores/)
+- [Mutagen SSH transport](https://mutagen.io/documentation/transports/ssh/)
+- [Mutagen installation](https://mutagen.io/documentation/introduction/installation/)

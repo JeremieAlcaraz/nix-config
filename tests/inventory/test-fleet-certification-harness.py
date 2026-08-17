@@ -31,13 +31,15 @@ def main() -> None:
     assert matrix["host_count"] == 44
     assert matrix["mode_counts"] == {
         "template-clone": 3,
-        "lxc-reconstruction": 26,
+        "lxc-reconstruction": 25,
         "qemu-reconstruction": 6,
         "read-only": 6,
-        "negative-contract": 3,
+        "negative-contract": 4,
     }
-    assert matrix["result_counts"] == {"PENDING": 22, "N/A": 3, "PASS": 13, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {"PENDING": 21, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6}
     by_host = {row["host"]: row for row in matrix["rows"]}
+    assert by_host["wisteria"]["result"] == "N/A"
+    assert by_host["wisteria"]["lifecycle"] == "retired"
     assert by_host["foxglove"]["result"] == "N/A"
     assert by_host["foxglove"]["lifecycle"] == "retired"
     assert by_host["foxglove"]["evidence"] == ["hosts/foxglove/RETIREMENT.md"]

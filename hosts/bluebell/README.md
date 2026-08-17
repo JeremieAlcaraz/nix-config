@@ -1,6 +1,6 @@
 # Bluebell
 
-`bluebell` est le LXC de développement permanent de J12Z Content et KiwiFS. Il reçoit un miroir unidirectionnel du checkout local `~/code/j12zcontent` et hébergera le stack Air/Vite défini par les issues infra #722 et #723.
+`bluebell` est le LXC de développement permanent de J12Z Content et KiwiFS. Il reçoit le miroir Mutagen `one-way-replica` du checkout local `~/code/j12zcontent` défini par #722 et hébergera le stack Air/Vite défini par #723.
 
 ## Identité
 
@@ -30,6 +30,8 @@ Bluebell n’est pas un checkout Git autoritatif et ne publie rien en production
 just host-provision bluebell        # plan repository-only
 just host-apply bluebell            # plan repository-only
 just host-check bluebell            # contrôle distant read-only, après création
+just content-dev-sync-status         # état du miroir Marigold → Bluebell
+just content-dev-sync-check          # LaunchAgent + session + marqueur
 ```
 
 Les modes `apply` sont explicites. Le provisioning nécessite en plus une auth key Tailscale fournie par fichier local :
