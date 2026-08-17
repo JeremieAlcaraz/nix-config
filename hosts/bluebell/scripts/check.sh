@@ -6,8 +6,11 @@ SERVICE_DIR="$ROOT/hosts/bluebell/services/content-dev"
 
 "$ROOT/ops/proxmox/lxc-app-host/provision-host.sh" --host bluebell check
 
+archive="$(mktemp)"
+trap 'rm -f "$archive"' EXIT
+tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh check.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
-tar -C "$SERVICE_DIR" -cf - check-prerequisites.sh check.sh | \
-  tailscale ssh root@bluebell \
-    'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage"/*.sh; "$stage/check.sh"'
+tailscale ssh root@bluebell \
+  'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage"/*.sh; "$stage/check.sh"' \
+  < "$archive"
