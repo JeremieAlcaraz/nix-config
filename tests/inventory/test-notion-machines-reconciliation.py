@@ -126,6 +126,7 @@ def main() -> None:
         assert [item["title"] for item in plan["orphans"]] == ["rhizanthella 🟢"]
         bellflower_update = next(item for item in plan["updates"] if item["host"] == "bellflower")
         assert "vmid" in bellflower_update["properties"]
+        assert "name" not in bellflower_update["properties"]
         assert "services" not in bellflower_update["properties"]
         assert module.desired_value(bellflower_update["properties"]["parent"]) == ["page-crocus"]
 

@@ -1638,7 +1638,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "retired",
       "name": "wisteria",
-      "notion_page_id": null,
+      "notion_page_id": "3bf45368-aa31-81dd-b617-fbbc6c99df3d",
       "os": {
         "configuration_mode": "external",
         "distribution": "debian",

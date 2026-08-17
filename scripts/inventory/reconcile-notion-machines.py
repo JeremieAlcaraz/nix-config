@@ -278,7 +278,9 @@ def build_plan(inventories: list[Inventory], pages: list[dict[str, Any]], config
             actual_prop = (page.get("properties") or {}).get(name) or {}
             actual = current_value(actual_prop)
             expected = desired_value(value)
-            if actual != expected:
+            comparable_actual = normalized_title(actual) if name == "name" and isinstance(actual, str) else actual
+            comparable_expected = normalized_title(expected) if name == "name" and isinstance(expected, str) else expected
+            if comparable_actual != comparable_expected:
                 changed[name] = value
                 before[name] = actual
         if changed:
