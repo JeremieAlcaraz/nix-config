@@ -115,6 +115,7 @@ else
   if ! git -C "${CHECKOUT_DIR}" diff --quiet || ! git -C "${CHECKOUT_DIR}" diff --cached --quiet; then
     fail "checkout has uncommitted changes; refusing to publish"
   fi
+  git -C "${CHECKOUT_DIR}" remote set-url origin "${REPO_URL}"
   git -C "${CHECKOUT_DIR}" fetch origin "${BRANCH}"
   remote_commit="$(git -C "${CHECKOUT_DIR}" rev-parse "origin/${BRANCH}")"
   if [[ -n "${REQUESTED_COMMIT}" && "${remote_commit}" != "${REQUESTED_COMMIT}" ]]; then
