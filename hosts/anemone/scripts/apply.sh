@@ -56,15 +56,15 @@ trap cleanup EXIT
 mkdir -p "$work_dir/source" "$work_dir/bundle/release"
 
 git -C "$SOURCE_DIR" archive "$MIMIFIT_SOURCE_REF" \
-  pocketbase/VERSION pocketbase/checksums.sha256 pocketbase/pb_migrations pocketbase/pb_hooks \
+  apps/pocketbase/VERSION apps/pocketbase/checksums.sha256 apps/pocketbase/pb_migrations apps/pocketbase/pb_hooks \
   | tar -xf - -C "$work_dir/source"
 
-[[ "$(tr -d '[:space:]' < "$work_dir/source/pocketbase/VERSION")" = "$POCKETBASE_VERSION" ]] || {
+[[ "$(tr -d '[:space:]' < "$work_dir/source/apps/pocketbase/VERSION")" = "$POCKETBASE_VERSION" ]] || {
   echo "source PocketBase VERSION does not match release.conf" >&2
   exit 1
 }
 grep -Fqx "$POCKETBASE_LINUX_AMD64_SHA256  $POCKETBASE_LINUX_AMD64_ARCHIVE" \
-  "$work_dir/source/pocketbase/checksums.sha256" || {
+  "$work_dir/source/apps/pocketbase/checksums.sha256" || {
   echo "source Linux checksum does not match release.conf" >&2
   exit 1
 }
@@ -82,8 +82,8 @@ unzip -q "$archive" -d "$work_dir/pocketbase-archive"
 [[ -f "$work_dir/pocketbase-archive/pocketbase" ]] || { echo "PocketBase executable missing from archive" >&2; exit 1; }
 
 install -m 0755 "$work_dir/pocketbase-archive/pocketbase" "$work_dir/bundle/release/pocketbase"
-cp -R "$work_dir/source/pocketbase/pb_migrations" "$work_dir/bundle/release/pb_migrations"
-cp -R "$work_dir/source/pocketbase/pb_hooks" "$work_dir/bundle/release/pb_hooks"
+cp -R "$work_dir/source/apps/pocketbase/pb_migrations" "$work_dir/bundle/release/pb_migrations"
+cp -R "$work_dir/source/apps/pocketbase/pb_hooks" "$work_dir/bundle/release/pb_hooks"
 printf '%s\n' "$POCKETBASE_VERSION" > "$work_dir/bundle/release/POCKETBASE_VERSION"
 printf '%s\n' "$MIMIFIT_SOURCE_REF" > "$work_dir/bundle/release/SOURCE_REF"
 printf '%s\n' "$RELEASE_ID" > "$work_dir/bundle/release/RELEASE_ID"
