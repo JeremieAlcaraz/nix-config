@@ -2,9 +2,9 @@
 
 ## Rôle
 
-Bluebell fournit la frontière machine du développement live de J12Z Content. Le host et ses prérequis checksum-pinnés relèvent de #721. La synchronisation Mutagen `one-way-replica` pilotée depuis Marigold relève de #722 ; le service Air/Vite permanent appartient à #723.
+Bluebell est le LXC permanent de développement live J12Z Content. Marigold reste l’unique checkout Git ; Bluebell contient une réplique Mutagen destructible et un runtime systemd → Process Compose → Air/Vite.
 
-## Reconstruction
+## Reconstruction complète
 
 ### 1. Vérifier la déclaration
 
@@ -20,25 +20,24 @@ Ces commandes sont sans mutation distante par défaut.
 
 ### 2. Provisionner le LXC
 
-Après commit/push et approbation explicite du plan runtime :
+Après commit/push et approbation explicite :
 
 ```bash
 LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/key \
   just host-provision bluebell apply
 ```
 
-Le provider crée CT 155 sur Daisy depuis l’archive Debian épinglée, applique les ressources et rejoint Tailscale. Il conserve le CT en cas d’échec pour diagnostic et ne publie aucun service.
+Le provider crée CT 155 sur Daisy depuis l’archive Debian épinglée, applique les ressources et rejoint Tailscale. Aucun service public n’est créé.
 
-### 3. Installer les prérequis
+### 3. Installer les prérequis initiaux
 
-Après validation séparée du provisioning :
+Ce mode spécial brise volontairement le cycle de première reconstruction : il crée `contentdev` avant que #722 ne pose son marqueur group-owned.
 
 ```bash
-just host-apply bluebell
-just host-apply bluebell apply
+just host-apply bluebell prerequisites
 ```
 
-L’apply installe les paquets système minimaux, puis les versions checksum-pinnées de Go, Node.js LTS, Air et Process Compose. Il crée l’utilisateur non privilégié `contentdev` et les chemins reconstructibles :
+Il installe les versions checksum-pinnées de Go, Node.js, Air et Process Compose, puis crée :
 
 ```text
 /srv/j12zcontent/repo
@@ -46,54 +45,72 @@ L’apply installe les paquets système minimaux, puis les versions checksum-pin
 /var/cache/content-dev
 ```
 
+Il ne crée et ne démarre aucun runtime Air/Vite.
+
 ### 4. Installer le miroir Mutagen
 
-Après commit/push du contrat #722 et approbation runtime séparée, depuis Marigold :
+Depuis Marigold :
 
 ```bash
-just content-dev-sync-apply
 just content-dev-sync-apply apply
 just content-dev-sync-smoke
+just content-dev-sync-check
 ```
 
-L’apply installe la release Mutagen officielle épinglée sous `~/.local/libexec/content-dev-sync`, enregistre le LaunchAgent `com.j12z.content-dev-sync`, crée ou reprend la session `j12z-content-bluebell` et pose le marqueur distant ignoré `.CONTENT_DEV_MUTAGEN_MIRROR`.
+La session `j12z-content-bluebell` réplique `~/code/j12zcontent` vers `/srv/j12zcontent/repo` en `one-way-replica` et pose `.CONTENT_DEV_MUTAGEN_MIRROR` root-owned mode `0444`. Toute écriture Beta est écrasée ou supprimée.
 
-Le contrat est strictement unidirectionnel : `~/code/j12zcontent` est Alpha et `/srv/j12zcontent/repo` est Beta. Toute écriture Beta est écrasée ou supprimée. Les ignores sont figés lors de la création de la session ; leur évolution exige une revue puis un reset explicite.
+### 5. Installer le runtime permanent
 
-### 5. Vérifier
+```bash
+just host-apply bluebell apply
+```
+
+L’apply :
+
+1. flush et vérifie Mutagen ;
+2. reconverge les prérequis checksum-pinnés ;
+3. télécharge les modules Go et exécute `npm ci` dans les caches distants ;
+4. construit l’UI embarquée nécessaire au build Go ;
+5. valide l’unité avec `systemd-analyze verify` ;
+6. valide le profil avec `process-compose --dry-run` ;
+7. active et démarre `content-dev.service` ;
+8. attend les healthchecks backend et UI.
+
+## Exploitation
+
+```bash
+just content-dev-runtime-status
+just content-dev-runtime-logs
+just content-dev-runtime-check
+just content-dev-runtime-smoke
+just content-dev-runtime-restart
+```
+
+URL navigateur :
+
+```text
+http://host.tailnet.example:5174
+```
+
+Le backend `127.0.0.1:3333` n’est pas exposé ; Vite relaie les routes API. Le serveur Process Compose est désactivé.
+
+## Vérification
 
 ```bash
 just content-dev-sync-check
 just host-check bluebell
+just content-dev-runtime-check
 ```
 
-Les checks sont read-only. Ils vérifient la frontière Proxmox et Tailscale, les versions des outils, l’utilisateur runtime, le LaunchAgent, la session connectée, le mode `one-way-replica`, le marqueur root-owned et l’absence d’unités systemd en échec.
-
-## Versions runtime
-
-La source machine-readable est `services/content-dev/runtime-versions.env`. Les checksums proviennent des distributions officielles Go et Node.js et des releases officielles Air et Process Compose.
-
-Toute mise à jour doit modifier version et checksum ensemble, passer ShellCheck, puis être testée par un apply et un host check dédiés.
+Les checks confirment le CT, Tailscale, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners. `content-dev-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise.
 
 ## Pannes courantes
 
 ### Le CT est absent
 
-`just host-check bluebell` échoue avant toute tentative SSH. Rejouer le provisioning uniquement après confirmation explicite avec une nouvelle auth key Tailscale par fichier.
+`just host-check bluebell` échoue avant toute tentative SSH. Rejouer le provisioning uniquement avec une nouvelle auth key Tailscale explicitement approuvée.
 
-### Tailscale SSH ne répond pas
-
-Vérifier l’état du CT depuis Daisy et l’identité `bluebell` sans réauthentifier, reset ou republier Tailscale implicitement.
-
-### Un téléchargement ne correspond pas au checksum
-
-L’apply s’arrête avant installation. Ne jamais contourner `sha256sum`; vérifier la release officielle et mettre à jour le contrat dans une modification revue.
-
-### Le miroir ou les caches sont corrompus
-
-Ils ne sont pas sauvegardés. Arrêter le futur runtime Air/Vite, mettre en pause `just content-dev-sync-stop`, supprimer uniquement les chemins dérivés explicitement ciblés, puis reprendre ou reconstruire #722 et #723. La destruction complète du CT reste une opération séparée avec approbation explicite.
-
-### La session est déconnectée
+### La session Mutagen est déconnectée
 
 ```bash
 just content-dev-sync-status
@@ -101,12 +118,24 @@ just content-dev-sync-resume
 just content-dev-sync-flush
 ```
 
-Le LaunchAgent retente toutes les 60 secondes et le daemon Mutagen reconnecte automatiquement Beta. Ne jamais recréer la session tant qu’un simple resume suffit.
+Le LaunchAgent retente toutes les 60 secondes. Ne pas recréer la session tant qu’un resume suffit.
 
-## Limites de cette story
+### Air ou Vite échoue
 
-- aucun service Air/Vite ;
-- aucun Tailscale Serve/VIP ni exposition publique ;
-- aucune modification d’Azalea ou d’Acacia ;
+```bash
+just content-dev-runtime-logs
+just content-dev-runtime-check
+```
+
+Corriger exclusivement dans `~/code/j12zcontent` sur Marigold. Process Compose applique un restart illimité avec backoff ; systemd protège le superviseur lui-même.
+
+### Le miroir ou les caches sont corrompus
+
+Ils ne sont pas sauvegardés. Après approbation explicite : arrêter le runtime, arrêter la session Mutagen, supprimer uniquement les chemins dérivés ciblés, puis rejouer les étapes 4 et 5. Ne jamais éditer Beta ni y lancer Git.
+
+## Limites
+
+- aucun Tailscale Serve/VIP, Funnel, Cloudflare ou accès public ;
+- aucune modification d’Azalea, Acacia ou des dotfiles ;
 - aucune publication production ;
-- aucune destruction automatisée.
+- aucun reboot ou effacement implicite.

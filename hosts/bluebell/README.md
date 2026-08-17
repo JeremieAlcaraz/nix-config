@@ -1,6 +1,6 @@
 # Bluebell
 
-`bluebell` est le LXC de développement permanent de J12Z Content et KiwiFS. Il reçoit le miroir Mutagen `one-way-replica` du checkout local `~/code/j12zcontent` défini par #722 et hébergera le stack Air/Vite défini par #723.
+`bluebell` est le LXC de développement permanent de J12Z Content et KiwiFS. Il reçoit le miroir Mutagen `one-way-replica` du checkout local `~/code/j12zcontent` défini par #722 et héberge le stack systemd/Process Compose/Air/Vite défini par #723.
 
 ## Identité
 
@@ -32,6 +32,9 @@ just host-apply bluebell            # plan repository-only
 just host-check bluebell            # contrôle distant read-only, après création
 just content-dev-sync-status         # état du miroir Marigold → Bluebell
 just content-dev-sync-check          # LaunchAgent + session + marqueur
+just content-dev-runtime-status      # unité et processus Air/Vite
+just content-dev-runtime-logs        # journald du runtime
+just content-dev-runtime-check       # API, UI, listeners et isolation
 ```
 
 Les modes `apply` sont explicites. Le provisioning nécessite en plus une auth key Tailscale fournie par fichier local :
@@ -41,7 +44,7 @@ LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/key \
   just host-provision bluebell apply
 ```
 
-Cette commande reste interdite avant commit/push de la déclaration et approbation runtime distincte.
+Cette commande reste interdite avant commit/push de la déclaration et approbation runtime distincte. La première reconstruction utilise ensuite `just host-apply bluebell prerequisites`, installe #722, puis exécute `just host-apply bluebell apply` pour activer Air/Vite.
 
 ## État et sauvegarde
 

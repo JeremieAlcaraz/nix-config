@@ -254,6 +254,24 @@ content-dev-sync-launchd-check:
 content-dev-sync-test:
 	./tests/inventory/test-content-dev-sync.sh
 
+content-dev-runtime-status:
+	./hosts/bluebell/scripts/runtime.sh status
+
+content-dev-runtime-logs:
+	./hosts/bluebell/scripts/runtime.sh logs
+
+content-dev-runtime-check:
+	./hosts/bluebell/scripts/runtime.sh check
+
+content-dev-runtime-smoke:
+	./hosts/bluebell/scripts/runtime.sh smoke
+
+content-dev-runtime-restart:
+	./hosts/bluebell/scripts/runtime.sh restart
+
+content-dev-runtime-test:
+	./tests/inventory/test-bluebell-content-dev.sh
+
 lavender-build source profile='mimifit-test' artifact_mode='pull':
 	./hosts/lavender/scripts/build.sh --artifact-mode "{{artifact_mode}}" "{{source}}" "{{profile}}"
 
