@@ -157,9 +157,9 @@ run_pipeline() {
     # Delete only known output/report locations before the build. This prevents
     # a successful command that produced no new APK from exposing an older one.
     "${SSH[@]}" "$TARGET" "rm -rf \
-$(printf '%q' "$remote_dir/android/app/build/outputs") \
-$(printf '%q' "$remote_dir/android/app/build/reports") \
-$(printf '%q' "$remote_dir/android/app/build/test-results") \
+$(printf '%q' "$remote_dir/apps/android/app/build/outputs") \
+$(printf '%q' "$remote_dir/apps/android/app/build/reports") \
+$(printf '%q' "$remote_dir/apps/android/app/build/test-results") \
 $(printf '%q' "$remote_dir/build/app/outputs") \
 $(printf '%q' "$remote_dir/dist")" || return $?
   fi
@@ -183,9 +183,9 @@ $(printf '%q' "$remote_dir/dist")" || return $?
   mkdir -p "$artifact_dir"
   local relative
   for relative in \
-    android/app/build/outputs \
-    android/app/build/reports \
-    android/app/build/test-results \
+    apps/android/app/build/outputs \
+    apps/android/app/build/reports \
+    apps/android/app/build/test-results \
     build/app/outputs \
     dist; do
     if "${SSH[@]}" "$TARGET" "test -e $(printf '%q' "$remote_dir/$relative")"; then
