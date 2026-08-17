@@ -64,7 +64,7 @@ systemctl enable --now "$UNIT"
 for _ in $(seq 1 180); do
   if systemctl is-active --quiet "$UNIT" \
     && curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health \
-    && curl --fail --silent --show-error --output /dev/null http://host.tailnet.example:5174/health; then
+    && curl --fail --silent --show-error --output /dev/null "http://$tailscale_ip:5174/health"; then
     echo "content-dev runtime converged"
     exit 0
   fi

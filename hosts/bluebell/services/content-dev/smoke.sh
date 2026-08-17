@@ -3,13 +3,15 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UNIT=content-dev.service
+TAILSCALE_IP="$(tailscale ip -4 | head -1)"
+UI_HEALTH="http://$TAILSCALE_IP:5174/health"
 
 wait_for_pid_change() {
   local pattern="$1" old_pid="$2" label="$3"
   for _ in $(seq 1 120); do
     new_pid="$(pgrep -u contentdev -f "$pattern" | head -1 || true)"
     if [[ -n "$new_pid" && "$new_pid" != "$old_pid" ]] \
-      && curl --fail --silent --output /dev/null http://host.tailnet.example:5174/health; then
+      && curl --fail --silent --output /dev/null "$UI_HEALTH"; then
       echo "content-dev smoke: $label recovered ($old_pid -> $new_pid)"
       return 0
     fi
@@ -37,7 +39,7 @@ for _ in $(seq 1 120); do
   new_main_pid="$(systemctl show "$UNIT" -p MainPID --value)"
   if [[ "$new_main_pid" =~ ^[1-9][0-9]*$ && "$new_main_pid" != "$main_pid" ]] \
     && systemctl is-active --quiet "$UNIT" \
-    && curl --fail --silent --output /dev/null http://host.tailnet.example:5174/health; then
+    && curl --fail --silent --output /dev/null "$UI_HEALTH"; then
     echo "content-dev smoke: systemd recovered ($main_pid -> $new_main_pid)"
     "$ROOT/check.sh"
     echo "content-dev runtime smoke OK"

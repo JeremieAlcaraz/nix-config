@@ -24,11 +24,11 @@ for file in \
   [[ -r "$file" ]] || { echo "missing derived runtime artifact: $file" >&2; exit 1; }
 done
 
+tailscale_ip="$(tailscale ip -4 | head -1)"
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health
-curl --fail --silent --show-error --output /dev/null http://host.tailnet.example:5174/
-curl --fail --silent --show-error --output /dev/null http://host.tailnet.example:5174/health
+curl --fail --silent --show-error --output /dev/null "http://$tailscale_ip:5174/"
+curl --fail --silent --show-error --output /dev/null "http://$tailscale_ip:5174/health"
 
-tailscale_ip="$(tailscale ip -4)"
 listeners="$(ss -H -ltn)"
 grep -Fq '127.0.0.1:3333' <<<"$listeners" || { echo "backend is not loopback-only" >&2; exit 1; }
 grep -Fq "$tailscale_ip:5174" <<<"$listeners" || { echo "Vite is not bound to the Tailscale address" >&2; exit 1; }
