@@ -62,7 +62,7 @@ atomic_symlink "$release" "$BIN_DIR/kiwifs"
 
 wait_for_app() {
   for _ in $(seq 1 60); do
-    if curl -m 2 -fsS "http://127.0.0.1:3011/api/kiwi/tree" >/dev/null && curl -m 2 -fsS "http://127.0.0.1:3011/" | grep -Fq 'MimiContent'; then
+    if curl -m 2 -fsS "http://127.0.0.1:3011/api/kiwi/tree" >/dev/null && curl -m 2 -fsS "http://127.0.0.1:3011/" | grep -Fq 'id="root"'; then
       return 0
     fi
     sleep 1
