@@ -20,6 +20,13 @@ for file in "$APP/go.mod" "$APP/process-compose.j12z.yaml" "$APP/ui-dist.tar.gz"
   [[ -f "$file" ]] || { echo "incomplete synchronized application mirror: $file" >&2; exit 1; }
 done
 
+tailscale_ip="$(tailscale ip -4 | head -1)"
+[[ "$tailscale_ip" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || { echo "invalid Tailscale IPv4: $tailscale_ip" >&2; exit 1; }
+runtime_env="$(mktemp)"
+trap 'rm -f "$runtime_env"' EXIT
+sed "s/__TAILSCALE_IPV4__/$tailscale_ip/g" "$ROOT/content-dev.conf" > "$runtime_env"
+grep -Fq '__TAILSCALE_IPV4__' "$runtime_env" && { echo "unresolved runtime environment placeholder" >&2; exit 1; }
+
 systemctl stop "$UNIT" 2>/dev/null || true
 install -d -m 0755 -o contentdev -g contentdev \
   /var/cache/content-dev/go-build \
@@ -27,7 +34,7 @@ install -d -m 0755 -o contentdev -g contentdev \
   /var/cache/content-dev/npm \
   /var/cache/content-dev/xdg \
   /var/lib/content-dev/go
-install -m 0644 -o root -g root "$ROOT/content-dev.conf" /etc/content-dev/content-dev.conf
+install -m 0644 -o root -g root "$runtime_env" /etc/content-dev/content-dev.conf
 install -m 0644 -o root -g root "$ROOT/content-dev.service" "/etc/systemd/system/$UNIT"
 
 systemd-analyze verify "/etc/systemd/system/$UNIT"
