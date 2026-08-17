@@ -1631,16 +1631,16 @@
     },
     {
       "ctid": 154,
-      "description": "iii observability engine + Pi worker (microVM-in-lxc), accessible via Tailscale",
-      "environment": "sandbox",
+      "description": "Retired iii observability and Pi microVM proof of concept; historical Daisy CTID 154 is absent",
+      "environment": "none",
       "hostname": "wisteria",
       "hypervisor": "daisy",
       "kind": "proxmox-lxc",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "name": "wisteria",
-      "notion_page_id": "00000000-0000-0000-0000-000000000000",
+      "notion_page_id": null,
       "os": {
-        "configuration_mode": "scripts",
+        "configuration_mode": "external",
         "distribution": "debian",
         "family": "linux",
         "release": "12"
@@ -1655,24 +1655,9 @@
         "swap_mb": 1024
       },
       "storage": "local-zfs",
-      "tailscale_name": "wisteria",
+      "tailscale_name": null,
       "vmid": null,
-      "workloads": [
-        {
-          "data_paths": [
-            "/opt/daisy-apps/iiiobservability/data",
-            "/opt/daisy-apps/iiiobservability/traces"
-          ],
-          "name": "iiiobservability",
-          "ports": {
-            "console_ui": 3000,
-            "engine_http": 49135,
-            "engine_rpc": 49134
-          },
-          "runtime": "native-systemd",
-          "source": "services/iiiobservability"
-        }
-      ]
+      "workloads": []
     },
     {
       "ctid": 122,

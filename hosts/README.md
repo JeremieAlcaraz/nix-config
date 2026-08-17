@@ -52,7 +52,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [verbena](verbena/) | template | template | none | crocus/104 | nixos 24.11 | — |
 | [violet](violet/) | proxmox-lxc | active | production | daisy/121 | debian 12 | memos |
 | [whitelily](whitelily/) | proxmox-qemu | retired | none | muscari/102 | nixos 24.11 | — |
-| [wisteria](wisteria/) | proxmox-lxc | active | sandbox | daisy/154 | debian 12 | iiiobservability |
+| [wisteria](wisteria/) | proxmox-lxc | retired | none | daisy/154 | debian 12 | — |
 | [zinnia](zinnia/) | proxmox-lxc | active | production | daisy/122 | debian 12 | inspiration |
 
 ## Commandes

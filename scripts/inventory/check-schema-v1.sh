@@ -89,6 +89,8 @@ expect_invalid sops-example-manifest "$tmp_dir/lxc.json" \
   '.spec.secrets.manifest = "services/mimifit/secrets/mimifit.yaml.example"'
 expect_invalid none-with-documentation "$tmp_dir/lxc.json" \
   '.spec.secrets = {"required": false, "provider": "none", "documentation": "README.md"}'
+expect_invalid null-notion-page-id "$tmp_dir/lxc.json" \
+  '.spec.notion.page_id = "00000000-0000-0000-0000-000000000000"'
 
 printf 'host inventory schema v1: %d positive examples valid, %d negative cases rejected\n' \
   "${#examples[@]}" "$rejected"

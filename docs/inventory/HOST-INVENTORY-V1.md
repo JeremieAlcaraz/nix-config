@@ -493,7 +493,7 @@ notion:
   page_id: 3a345368-aa31-8173-a17a-cdbaa97bee3b
 ```
 
-`page_id` est l'identifiant stable. Depuis #594, les 41 hosts possèdent tous un binding unique et accessible. `just inventory-notion-check` compare en lecture seule la vue Machines avec Git ; `just inventory-notion-sync` produit un plan dry-run, et l'apply exige `Machines:<plan-hash>`.
+`page_id` est l'identifiant stable. Depuis #594, les hosts synchronisés possèdent un binding unique et accessible. Un host qui n'a pas encore de page omet entièrement `spec.notion` jusqu'à la synchronisation : l'UUID nul `00000000-0000-0000-0000-000000000000` et les autres placeholders ne sont jamais des bindings valides. `just inventory-notion-check` compare en lecture seule la vue Machines avec Git ; `just inventory-notion-sync` produit un plan dry-run, et l'apply exige `Machines:<plan-hash>`.
 
 Le synchroniseur gère uniquement `name`, `description`, `environment`, `status`, `type`, `nature`, `architecture`, `size_disk`, `vmid`, `tags` et `parent`. Les propriétés observées ou éditoriales comme les IP, applications, services, rôles, dossiers et SOP restent intactes. Les pages orphelines sont signalées mais ne sont jamais supprimées, archivées, déplacées ou réutilisées implicitement.
 
