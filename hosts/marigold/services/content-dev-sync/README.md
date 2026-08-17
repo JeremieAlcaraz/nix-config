@@ -23,6 +23,8 @@ The controller uses OpenSSH because Mutagen's official SSH transport invokes `ss
 
 `MUTAGEN_DATA_DIRECTORY` points to `~/.local/state/content-dev-sync/mutagen`, isolating this daemon and its sessions from the existing dotfiles-owned Acacia daemon.
 
+Mutagen 0.18.1 can receive its transient remote agent through Tailscale SFTP without the executable bit. Immediately before first session creation, the controller starts a bounded 20-second guard that applies mode `0700` only to root's `.mutagen-agent*` temporary files. It does not run during normal resume/reconnect and never touches mirror content.
+
 ## Commands
 
 From the infra repository:

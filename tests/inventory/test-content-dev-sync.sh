@@ -134,6 +134,8 @@ export CONTENT_DEV_SYNC_MARKER_SOURCE="$MARKER"
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$HOME/.local/state/content-dev-sync/ssh_known_hosts" || fail "Tailscale DNS host key missing"
 grep -Fq '192.0.2.20 ssh-ed25519 AAAATEST' "$HOME/.local/state/content-dev-sync/ssh_known_hosts" || fail "Tailscale IP host key missing"
 
+grep -Fq 'chmod 0700 ~/.mutagen-agent*' "$log" || fail "bounded remote agent mode guard was not started"
+
 for expected in \
   '<--name> <j12z-content-bluebell>' \
   '<--mode> <one-way-replica>' \

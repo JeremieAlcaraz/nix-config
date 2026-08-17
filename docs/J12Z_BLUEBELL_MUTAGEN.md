@@ -39,6 +39,8 @@ The pinned official Mutagen archive contains both the Darwin arm64 CLI and the r
 
 Mutagen's SSH transport is wrapped with `StrictHostKeyChecking=yes`. A dedicated `known_hosts` is regenerated atomically from Bluebell's `sshHostKeys` in the authenticated local Tailscale status response. Trust-on-first-use, `ssh-keyscan` and disabled host-key checking are forbidden.
 
+Tailscale SFTP can copy Mutagen 0.18.1's transient remote agent without its executable bit. First session creation therefore starts a bounded 20-second `0700` guard scoped only to root's `.mutagen-agent*` temporary files; normal reconnects do not use it.
+
 ## Operations
 
 ```bash
