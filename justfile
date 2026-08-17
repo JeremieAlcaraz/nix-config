@@ -544,7 +544,7 @@ daisy-app-apply app ct_host='' mode='dry-run':
 
 # Publish one exact validated j12zcontent commit through Azalea's atomic path.
 daisy-content-release commit ct_host='azalea':
-	@test "{{commit}}" =~ '^[0-9a-f]{40}$' || { echo 'full lowercase commit SHA required' >&2; exit 2; }
+	@printf '%s\n' "{{commit}}" | grep -Eq '^[0-9a-f]{40}$' || { echo 'full lowercase commit SHA required' >&2; exit 2; }
 	tailscale ssh root@{{ct_host}} "/opt/daisy-apps/content/scripts/content-trigger-publish.sh --commit '{{commit}}'"
 	daisy-app-check content "{{ct_host}}"
 
