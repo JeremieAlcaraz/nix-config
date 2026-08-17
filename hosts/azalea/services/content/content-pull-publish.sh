@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_DIR="${CONTENT_APP_DIR:-/root/apps/content}"
+APP_DIR="${CONTENT_APP_DIR:-/opt/daisy-apps/content}"
 CHECKOUT_DIR="${CONTENT_CHECKOUT_DIR:-${APP_DIR}/knowledge}"
 SERVE_ROOT_DIR="${CONTENT_SERVE_ROOT_DIR:-${APP_DIR}/serve-root}"
 RELEASES_DIR="${CONTENT_RELEASES_DIR:-${APP_DIR}/serve-root-releases}"
@@ -148,6 +148,7 @@ IGNORE_FILE="${CHECKOUT_DIR}/.kiwiignore"
 if [[ ! -f "${IGNORE_FILE}" ]]; then
   fail "validated checkout is missing .kiwiignore policy: ${IGNORE_FILE}"
 fi
+log "source root: ${CONTENT_ROOT_DIR}; branding config: ${CONTENT_ROOT_DIR}/.kiwi/config.toml"
 tmp_serve_root="${tmp_release}"
 python3 - "${CONTENT_ROOT_DIR}" "${tmp_serve_root}" "${IGNORE_FILE}" "${ALWAYS_EXCLUDED_PATHS[@]}" <<'PYBUILDROOT'
 import fnmatch
