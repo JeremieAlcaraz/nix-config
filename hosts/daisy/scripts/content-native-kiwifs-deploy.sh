@@ -39,6 +39,7 @@ source "${RELEASE_CONF}"
 SYSTEM_PACKAGES="${CONTENT_NATIVE_SYSTEM_PACKAGES:-ca-certificates curl git jq rsync just python3 python3-pip nodejs npm pandoc chromium}"
 NPM_GLOBAL_PACKAGES="${CONTENT_NATIVE_NPM_GLOBAL_PACKAGES:-@marp-team/marp-cli}"
 PIP_PACKAGES="${CONTENT_NATIVE_PIP_PACKAGES:-mkdocs mkdocs-material}"
+CONTENT_SOURCE_REPO="${CONTENT_SOURCE_REPO_OVERRIDE:-${CONTENT_SOURCE_REPO}}"
 
 cat <<EOF
 Daisy Content native KiwiFS deploy plan
