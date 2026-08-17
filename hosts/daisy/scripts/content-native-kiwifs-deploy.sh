@@ -148,6 +148,7 @@ install -m 0755 -o root -g root /opt/daisy-apps/content/content-pull-publish.sh 
 install -m 0755 -o root -g root /opt/daisy-apps/content/content-publish-status.sh /opt/daisy-apps/content/scripts/content-publish-status.sh
 install -m 0755 -o root -g root /opt/daisy-apps/content/content-trigger-publish.sh /opt/daisy-apps/content/scripts/content-trigger-publish.sh
 install -m 0755 -o root -g root /opt/daisy-apps/content/content-publish-rollback.sh /opt/daisy-apps/content/scripts/content-publish-rollback.sh
+install -m 0755 -o root -g root /opt/daisy-apps/content/content-code-release-activate.sh /opt/daisy-apps/content/scripts/content-code-release-activate.sh
 chmod 0755 /opt/daisy-apps/content/prepare-backup-source.sh
 chown root:root /opt/daisy-apps/content/prepare-backup-source.sh
 
