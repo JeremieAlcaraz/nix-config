@@ -107,6 +107,10 @@ find "$work_dir/bundle" -name '._*' -delete
   echo "required assistant catalogue migration is missing from release" >&2
   exit 1
 }
+[[ -f "$work_dir/bundle/release/pb_migrations/$MIMIFIT_ROUTINE_CONFIRMATION_MIGRATION" ]] || {
+  echo "required routine confirmation migration is missing from release" >&2
+  exit 1
+}
 [[ ! -e "$work_dir/bundle/release/pb_migrations/1785167742_ownership_probe.js" ]] || {
   echo "refusing to deploy test-only ownership fixture migration" >&2
   exit 1
@@ -117,7 +121,7 @@ tar --no-xattrs -C "$work_dir/bundle" -czf - . | tailscale ssh "root@$HOST" "uma
 
 log "converging native systemd runtime"
 tailscale ssh "root@$HOST" \
-  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") SPARSE_MEDIA_MIGRATION=$(printf '%q' "$MIMIFIT_SPARSE_MEDIA_MIGRATION") ASSISTANT_PROPOSAL_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_PROPOSAL_MIGRATION") ASSISTANT_CATALOG_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_CATALOG_MIGRATION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
+  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") PB_VERSION=$(printf '%q' "$POCKETBASE_VERSION") SOURCE_REF=$(printf '%q' "$MIMIFIT_SOURCE_REF") AUTH_MIGRATION=$(printf '%q' "$MIMIFIT_AUTH_MIGRATION") SPARSE_MEDIA_MIGRATION=$(printf '%q' "$MIMIFIT_SPARSE_MEDIA_MIGRATION") ASSISTANT_PROPOSAL_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_PROPOSAL_MIGRATION") ASSISTANT_CATALOG_MIGRATION=$(printf '%q' "$MIMIFIT_ASSISTANT_CATALOG_MIGRATION") ROUTINE_CONFIRMATION_MIGRATION=$(printf '%q' "$MIMIFIT_ROUTINE_CONFIRMATION_MIGRATION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
 set -euo pipefail
 
 service="mimifit-pocketbase.service"
@@ -161,6 +165,7 @@ grep -qx "$RELEASE_ID" "$candidate/RELEASE_ID"
 [[ -f "$candidate/pb_migrations/$SPARSE_MEDIA_MIGRATION" ]]
 [[ -f "$candidate/pb_migrations/$ASSISTANT_PROPOSAL_MIGRATION" ]]
 [[ -f "$candidate/pb_migrations/$ASSISTANT_CATALOG_MIGRATION" ]]
+[[ -f "$candidate/pb_migrations/$ROUTINE_CONFIRMATION_MIGRATION" ]]
 [[ ! -e "$candidate/pb_migrations/1785167742_ownership_probe.js" ]]
 [[ ! -e "$candidate/pb_migrations/1785167743_operational_fixtures.js" ]]
 
