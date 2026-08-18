@@ -176,9 +176,9 @@
       "production_object_id": 128,
       "result": "PASS",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
-        "required": false
+        "manifest": "secrets/azalea.yaml",
+        "provider": "sops",
+        "required": true
       },
       "source": "hosts/azalea/inventory.yaml",
       "storage": "local-zfs",
