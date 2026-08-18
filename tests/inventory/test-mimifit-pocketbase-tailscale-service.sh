@@ -16,7 +16,8 @@ fail() { echo "MimiFit PocketBase Tailscale service test failed: $*" >&2; exit 1
 [[ -x "$DRAIN" ]] || fail "targeted drain helper is not executable"
 bash -n "$DRAIN"
 grep -Fq 'tailscale serve drain "$SVC"' "$DRAIN" || fail "drain step missing"
-grep -Fq 'tailscale serve --service="$SVC" --https=443 off' "$DRAIN" || fail "targeted endpoint removal missing"
+grep -Fq 'http|https-insecure) OFF_FLAG="--https=443"' "$DRAIN" || fail "HTTPS endpoint selection missing"
+grep -Fq 'tailscale serve --service="$SVC" "$OFF_FLAG" off' "$DRAIN" || fail "targeted endpoint removal missing"
 ! grep -Fq 'tailscale serve reset' "$DRAIN" || fail "global Serve reset is forbidden"
 
 fake_bin="$(mktemp -d)"
