@@ -3,8 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UNIT=content-dev.service
-TAILSCALE_IP="$(tailscale ip -4 | head -1)"
-UI_HEALTH="http://$TAILSCALE_IP:5174/health"
+UI_HEALTH="http://127.0.0.1:5174/health"
 
 wait_for_pid_change() {
   local pattern="$1" old_pid="$2" label="$3"

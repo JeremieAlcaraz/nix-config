@@ -138,6 +138,12 @@
       "autoApproveTag": "tag:newmachine"
     },
     {
+      "name": "dev-content",
+      "host": "root@bluebell",
+      "port": 5174,
+      "autoApproveTag": "tag:newmachine"
+    },
+    {
       "name": "brand-assets",
       "host": "root@lotus",
       "port": 3902,

@@ -74,7 +74,25 @@ L’apply :
 5. valide l’unité avec `systemd-analyze verify` ;
 6. valide le profil avec `process-compose --dry-run` ;
 7. active et démarre `content-dev.service` ;
-8. attend les healthchecks backend et UI.
+8. attend les healthchecks backend et UI sur loopback.
+
+### 6. Publier le service de développement privé
+
+Après l’apply local et avec une approbation explicite pour la mutation Tailscale :
+
+```bash
+just ts-service-add dev-content root@bluebell 5174 tag:newmachine
+```
+
+Cette commande synchronise la politique, garantit l’identité `svc:dev-content`, l’annonce depuis Bluebell et termine HTTPS avant de relayer vers `http://127.0.0.1:5174`. Elle ne crée ni Funnel ni exposition publique.
+
+Valider ensuite :
+
+```bash
+tailscale ping -c 1 host.tailnet.example
+curl -fsS https://host.tailnet.example/health
+just content-dev-runtime-check
+```
 
 ## Exploitation
 
@@ -89,7 +107,7 @@ just content-dev-runtime-restart
 URL navigateur :
 
 ```text
-http://host.tailnet.example:5174
+https://host.tailnet.example
 ```
 
 Le backend `127.0.0.1:3333` n’est pas exposé ; Vite relaie les routes API. Le serveur Process Compose est désactivé.
@@ -102,7 +120,7 @@ just host-check bluebell
 just content-dev-runtime-check
 ```
 
-Les checks confirment le CT, Tailscale, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners. `content-dev-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise.
+Les checks confirment le CT, Tailscale, `svc:dev-content`, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners loopback. `content-dev-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise derrière le service HTTPS.
 
 ## Pannes courantes
 
@@ -135,7 +153,7 @@ Ils ne sont pas sauvegardés. Après approbation explicite : arrêter le runtime
 
 ## Limites
 
-- aucun Tailscale Serve/VIP, Funnel, Cloudflare ou accès public ;
+- seul le service privé `svc:dev-content` est autorisé ; aucun Funnel, Cloudflare ou accès public ;
 - aucune modification d’Azalea, Acacia ou des dotfiles ;
 - aucune publication production ;
 - aucun reboot ou effacement implicite.

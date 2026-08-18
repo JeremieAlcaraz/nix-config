@@ -10,6 +10,7 @@
 - OS : Debian 12, LXC non privilégié
 - Ressources : 2 vCPU, 2 Gio de RAM, 512 Mio de swap, 20 Gio sur `local-zfs`
 - Identité Tailscale : `host.tailnet.example`
+- Service de développement : `https://host.tailnet.example` (`svc:dev-content`)
 - Accès : Tailscale SSH uniquement
 - Démarrage : automatique avec Daisy
 - Workload : `services/content-dev/`

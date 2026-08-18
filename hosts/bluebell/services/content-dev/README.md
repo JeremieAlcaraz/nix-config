@@ -12,12 +12,12 @@ Marigold reste l’unique checkout Git et la source autoritative. Mutagen fourni
 - utilisateur non privilégié : `contentdev` ;
 - unité : `content-dev.service` ;
 - backend : `127.0.0.1:3333`, non accessible depuis le réseau ;
-- UI/proxy API : `http://host.tailnet.example:5174`, interface Tailscale uniquement ;
+- UI/proxy API : `https://host.tailnet.example`, service Tailscale privé `svc:dev-content` ;
 - profil partagé : `/srv/j12zcontent/repo/apps/kiwifs/process-compose.j12z.yaml` ;
 - état dérivé : `/var/lib/content-dev` ;
 - caches Go/npm/Vite : `/var/cache/content-dev` et les `node_modules` distants.
 
-Le serveur Process Compose est désactivé. Vite utilise un port strict et une allowlist réduite au FQDN MagicDNS de Bluebell. Le backend reste loopback-only et Vite relaie `/api`, `/raw` et `/health`.
+Le serveur Process Compose est désactivé. Le backend et Vite restent loopback-only ; `svc:dev-content` termine HTTPS et relaie vers `127.0.0.1:5174`. L’allowlist Vite accepte uniquement le FQDN du service, et Vite relaie `/api`, `/raw` et `/health` vers le backend.
 
 Les versions et checksums sont centralisés dans [`runtime-versions.env`](./runtime-versions.env). [`bootstrap.sh`](./bootstrap.sh) installe les distributions officielles épinglées. [`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, converge les dépendances distantes, restaure l’archive vendored `ui-dist.tar.gz` pour satisfaire le `go:embed` sans build Vite de production gourmand en mémoire, valide systemd et Process Compose, puis active l’unité. Le serveur Vite reste source-based et conserve le HMR.
 

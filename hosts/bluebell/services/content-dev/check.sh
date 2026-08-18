@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+MODE="${1:-full}"
+case "$MODE" in
+  local|full) ;;
+  *) echo "Usage: check.sh [local|full]" >&2; exit 2 ;;
+esac
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$ROOT/check-prerequisites.sh"
 
@@ -29,16 +35,16 @@ done
   exit 1
 }
 
-tailscale_ip="$(tailscale ip -4 | head -1)"
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health
-curl --fail --silent --show-error --output /dev/null "http://$tailscale_ip:5174/"
-curl --fail --silent --show-error --output /dev/null "http://$tailscale_ip:5174/health"
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:5174/
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:5174/health
 
 listeners="$(ss -H -ltn)"
 grep -Fq '127.0.0.1:3333' <<<"$listeners" || { echo "backend is not loopback-only" >&2; exit 1; }
-grep -Fq "$tailscale_ip:5174" <<<"$listeners" || { echo "Vite is not bound to the Tailscale address" >&2; exit 1; }
-if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(3333|5174)([[:space:]]|$)' <<<"$listeners"; then
-  echo "content-dev listener exposed on a wildcard address" >&2
+grep -Fq '127.0.0.1:5174' <<<"$listeners" || { echo "Vite is not loopback-only" >&2; exit 1; }
+if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(3333|5174)([[:space:]]|$)' <<<"$listeners" \
+  || grep -Eq '100\.[0-9.]+:5174([[:space:]]|$)' <<<"$listeners"; then
+  echo "content-dev listener exposed outside loopback" >&2
   exit 1
 fi
 
@@ -51,4 +57,49 @@ if systemctl --failed --no-legend | grep -q .; then
   exit 1
 fi
 
-printf 'content-dev runtime check OK: UI http://host.tailnet.example:5174\n'
+if [[ "$MODE" == full ]]; then
+  serve_config="$(tailscale serve get-config --all)"
+  SERVE_CONFIG="$serve_config" python3 - <<'PY'
+import json
+import os
+
+config = json.loads(os.environ["SERVE_CONFIG"])
+services = config.get("services", config.get("Services", {}))
+expected = services.get("svc:dev-content", {})
+if "endpoints" in expected:
+    endpoints = [expected.get("endpoints", {}).get("tcp:443", "")]
+else:
+    endpoints = [
+        handler.get("Proxy", "")
+        for web in expected.get("Web", {}).values()
+        for handler in web.get("Handlers", {}).values()
+    ]
+assert [value.rstrip("/") for value in endpoints] == ["http://127.0.0.1:5174"], endpoints
+PY
+
+  funnel_config="$(tailscale funnel status --json)"
+  FUNNEL_CONFIG="$funnel_config" python3 - <<'PY'
+import json
+import os
+
+config = json.loads(os.environ["FUNNEL_CONFIG"])
+
+def funnel_enabled(value):
+    if isinstance(value, dict):
+        return any(
+            ("funnel" in str(key).lower() and bool(child)) or funnel_enabled(child)
+            for key, child in value.items()
+        )
+    if isinstance(value, list):
+        return any(funnel_enabled(child) for child in value)
+    return False
+
+assert not funnel_enabled(config), config
+PY
+fi
+
+if [[ "$MODE" == full ]]; then
+  printf 'content-dev runtime check OK: UI https://host.tailnet.example\n'
+else
+  printf 'content-dev local runtime check OK: UI http://127.0.0.1:5174\n'
+fi
