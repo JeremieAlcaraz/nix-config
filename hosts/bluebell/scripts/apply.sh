@@ -26,7 +26,7 @@ Bluebell persistent content-dev runtime plan
   state root:    /var/lib/content-dev
   cache root:    /var/cache/content-dev
   backend:       127.0.0.1:3333 (loopback only)
-  browser UI:    http://host.tailnet.example:5174 (Tailscale only)
+  browser UI:    https://host.tailnet.example (svc:dev-content)
   supervisor:    systemd -> Process Compose -> Air + Vite
 EOF
 
@@ -63,5 +63,5 @@ tar -C "$SERVICE_DIR" -cf "$archive" \
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell \
-  'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh" "$stage/apply-runtime.sh" "$stage/check.sh" "$stage/smoke.sh"; "$stage/bootstrap.sh"; "$stage/apply-runtime.sh"; "$stage/check.sh"' \
+  'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage/bootstrap.sh" "$stage/check-prerequisites.sh" "$stage/apply-runtime.sh" "$stage/check.sh" "$stage/smoke.sh"; "$stage/bootstrap.sh"; "$stage/apply-runtime.sh"; "$stage/check.sh" local' \
   < "$archive"

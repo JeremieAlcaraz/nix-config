@@ -28,6 +28,9 @@ case "$ACTION" in
     ;;
   check)
     run_staged check.sh
+    tailscale ping -c 1 host.tailnet.example >/dev/null
+    curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/
+    curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/health
     ;;
   smoke)
     run_staged smoke.sh

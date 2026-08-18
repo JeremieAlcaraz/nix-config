@@ -14,3 +14,7 @@ tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh check.sh
 tailscale ssh root@bluebell \
   'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar -C "$stage" -xf -; chmod 0755 "$stage"/*.sh; "$stage/check.sh"' \
   < "$archive"
+
+tailscale ping -c 1 host.tailnet.example >/dev/null
+curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/
+curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/health

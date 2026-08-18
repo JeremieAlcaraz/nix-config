@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/bluebell/services/content-dev"
 HOST_SCRIPTS="$ROOT/hosts/bluebell/scripts"
+TAILSCALE_SERVICES="$ROOT/ops/tailscale/services.json"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 for file in \
@@ -42,9 +43,9 @@ for expected in \
   'KIWIFS_VERSIONING=none' \
   'GOFLAGS=-p=1' \
   'NODE_OPTIONS=--max-old-space-size=768' \
-  'KIWIFS_UI_HOST=__TAILSCALE_IPV4__' \
+  'KIWIFS_UI_HOST=127.0.0.1' \
   'KIWIFS_UI_PORT=5174' \
-  'KIWIFS_UI_PROBE_HOST=__TAILSCALE_IPV4__' \
+  'KIWIFS_UI_PROBE_HOST=127.0.0.1' \
   'KIWIFS_UI_ALLOWED_HOSTS=host.tailnet.example' \
   'KIWIFS_OPEN_BROWSER=0'; do
   grep -Fqx "$expected" "$SERVICE/content-dev.conf" || fail "missing runtime env: $expected"
@@ -58,18 +59,30 @@ if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content-dev.conf" >/d
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in 'tailscale ip -4' "s/__TAILSCALE_IPV4__/\$tailscale_ip/g" 'go mod download' 'go build -o ./tmp/kiwifs .' 'npm-lock.sha256' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
-  'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now'; do
+for expected in "grep -Fq '__TAILSCALE_IPV4__'" 'go mod download' 'go build -o ./tmp/kiwifs .' 'npm-lock.sha256' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
+  'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now' 'http://127.0.0.1:5174/health'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
 
 grep -Fq 'content-dev-sync.sh" flush' "$HOST_SCRIPTS/apply.sh" || fail "apply does not flush Mutagen first"
 grep -Fq 'content-dev-sync.sh" check' "$HOST_SCRIPTS/apply.sh" || fail "apply does not verify Mutagen"
 grep -Fq 'dry-run|prerequisites|apply' "$HOST_SCRIPTS/apply.sh" || fail "reconstruction prerequisite mode missing"
+grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must validate loopback before the Tailscale service exists"
+
+[[ "$(jq '[.services[] | select(.name == "dev-content")] | length' "$TAILSCALE_SERVICES")" == "1" ]] || fail "dev-content service declaration missing or duplicated"
+[[ "$(jq -r '.services[] | select(.name == "dev-content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "wrong dev-content service host"
+[[ "$(jq -r '.services[] | select(.name == "dev-content") | .port' "$TAILSCALE_SERVICES")" == "5174" ]] || fail "wrong dev-content backend port"
+[[ "$(jq -r '.services[] | select(.name == "dev-content") | .autoApproveTag' "$TAILSCALE_SERVICES")" == "tag:newmachine" ]] || fail "wrong dev-content auto-approval boundary"
+
+grep -Fq 'tailscale serve get-config --all' "$SERVICE/check.sh" || fail "live service configuration check missing"
+grep -Fq 'svc:dev-content' "$SERVICE/check.sh" || fail "dev-content service identity check missing"
+grep -Fq 'http://127.0.0.1:5174' "$SERVICE/check.sh" || fail "loopback proxy target check missing"
+grep -Fq 'tailscale funnel status --json' "$SERVICE/check.sh" || fail "Funnel absence check missing"
 
 dry_run="$("$HOST_SCRIPTS/apply.sh" dry-run)"
 grep -Fq 'DRY RUN: no SSH connection' <<<"$dry_run" || fail "dry-run boundary missing"
 grep -Fq 'systemd -> Process Compose -> Air + Vite' <<<"$dry_run" || fail "runtime plan incomplete"
+grep -Fq 'https://host.tailnet.example' <<<"$dry_run" || fail "secure service URL missing from runtime plan"
 
 if rg -n 'hosts/(acacia|azalea)|j12z-acacia|c/dotfiles|/srv/j12zdotcom' \
   "$SERVICE" "$HOST_SCRIPTS/apply.sh" "$HOST_SCRIPTS/runtime.sh" >/dev/null; then
