@@ -66,4 +66,9 @@ PATH="$TMP/bin:$PATH" CONTENT_APP_DIR="$TMP/app" CONTENT_SERVICE_NAME=content.se
 test "$(readlink -f "$TMP/app/serve-root")" = "$(readlink -f "$TMP/app/releases/$first")"
 grep -Fq first "$TMP/app/serve-root/probe.md"
 
+app_apply="$ROOT/hosts/daisy/scripts/app-apply.sh"
+grep -Fq -- "--exclude 'serve-root'" "$app_apply"
+grep -Fq -- "--exclude 'serve-root-previous'" "$app_apply"
+grep -Fq -- "--exclude 'serve-root-releases/'" "$app_apply"
+
 printf 'Azalea content release tests: exact commit, filtered manifest, atomic swap and rollback passed\n'

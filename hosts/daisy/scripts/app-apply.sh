@@ -59,7 +59,10 @@ rsync -az --delete --no-owner --no-group \
   --exclude 'storage/' \
   --exclude 'uploads/' \
   --exclude 'knowledge/' \
+  --exclude 'serve-root' \
   --exclude 'serve-root/' \
+  --exclude 'serve-root-previous' \
+  --exclude 'serve-root-releases/' \
   --exclude 'kiwi-state/' \
   --exclude 'surreal/' \
   --exclude 'backup-source/' \
@@ -82,6 +85,8 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 "root@${CT_HOST}" "
     ! -name 'uploads' \
     ! -name 'knowledge' \
     ! -name 'serve-root' \
+    ! -name 'serve-root-previous' \
+    ! -name 'serve-root-releases' \
     ! -name 'kiwi-state' \
     ! -name 'surreal' \
     ! -name 'backup-source' \

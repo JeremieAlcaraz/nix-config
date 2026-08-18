@@ -9,7 +9,6 @@ SURREAL_DIR="${CONTENT_SURREAL_DIR:-${APP_DIR}/surreal}"
 REPO_URL="${CONTENT_REPO_URL:-https://host.tailnet.example/jeremiealcaraz/j12zcontent.git}"
 BRANCH="${CONTENT_BRANCH:-main}"
 REQUESTED_COMMIT="${CONTENT_PUBLISH_COMMIT:-}"
-RESTART_SERVICE="${CONTENT_RESTART_SERVICE:-0}"
 SERVICE_NAME="${CONTENT_SERVICE_NAME:-content.service}"
 
 TECHNICAL_PATHS=(
@@ -139,6 +138,18 @@ if [[ -n "${REQUESTED_COMMIT}" && "${PUBLISHED_COMMIT}" != "${REQUESTED_COMMIT}"
 fi
 PUBLISHED_HEAD="${PUBLISHED_COMMIT:0:12}"
 RELEASE_DIR="${RELEASES_DIR}/${PUBLISHED_COMMIT}"
+active_head=""
+if [[ -f "${SERVE_ROOT_DIR}/.content-published-commit" ]]; then
+  active_head="$(tr -d '\n' < "${SERVE_ROOT_DIR}/.content-published-commit")"
+fi
+if [[ -z "${REQUESTED_COMMIT}" && "${active_head}" == "${PUBLISHED_COMMIT}" ]]; then
+  if curl -m 5 -fsS "http://127.0.0.1:3011/api/kiwi/tree" >/dev/null 2>&1 \
+    && curl -m 5 -fsS "http://127.0.0.1:3011/raw/assets/mimicontent-logo.png" >/dev/null 2>&1; then
+    log "release ${PUBLISHED_HEAD} is already active and healthy; nothing to publish"
+    exit 0
+  fi
+  log "release ${PUBLISHED_HEAD} is active but unhealthy; rebuilding it"
+fi
 tmp_release="${RELEASES_DIR}/.${PUBLISHED_COMMIT}.tmp.$$"
 rm -rf "${tmp_release}"
 mkdir -p "${tmp_release}"
@@ -300,20 +311,16 @@ wait_for_tree() {
   return 1
 }
 
-if [[ "${RESTART_SERVICE}" == "1" || -n "${REQUESTED_COMMIT}" ]]; then
-  command -v systemctl >/dev/null 2>&1 || fail "content release requires systemctl"
-  log "restarting ${SERVICE_NAME} for release ${PUBLISHED_HEAD}"
-  if ! systemctl restart "${SERVICE_NAME}" || ! wait_for_tree; then
-    log "release service did not become ready within 60 seconds"
-    if [[ -n "${previous_target}" && -d "${previous_target}" ]]; then
-      atomic_symlink "${previous_target}" "${SERVE_ROOT_DIR}"
-      systemctl restart "${SERVICE_NAME}" || true
-      wait_for_tree || true
-    fi
-    fail "release ${PUBLISHED_HEAD} failed service smoke; previous release restored"
+command -v systemctl >/dev/null 2>&1 || fail "content release requires systemctl"
+log "restarting ${SERVICE_NAME} for release ${PUBLISHED_HEAD}"
+if ! systemctl restart "${SERVICE_NAME}" || ! wait_for_tree; then
+  log "release service did not become ready within 60 seconds"
+  if [[ -n "${previous_target}" && -d "${previous_target}" ]]; then
+    atomic_symlink "${previous_target}" "${SERVE_ROOT_DIR}"
+    systemctl restart "${SERVICE_NAME}" || true
+    wait_for_tree || true
   fi
-else
-  log "release staged without service restart"
+  fail "release ${PUBLISHED_HEAD} failed service smoke; previous release restored"
 fi
 
 python3 - "${RELEASES_DIR}" <<'PYRETENTION'

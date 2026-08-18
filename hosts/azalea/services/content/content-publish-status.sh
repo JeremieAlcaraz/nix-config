@@ -8,7 +8,7 @@ if [[ -f /opt/daisy-apps/content/publish.env ]]; then
   set +a
 fi
 
-APP_DIR="${CONTENT_APP_DIR:-/root/apps/content}"
+APP_DIR="${CONTENT_APP_DIR:-/opt/daisy-apps/content}"
 CHECKOUT_DIR="${CONTENT_CHECKOUT_DIR:-${APP_DIR}/knowledge}"
 SERVE_ROOT_DIR="${CONTENT_SERVE_ROOT_DIR:-${APP_DIR}/serve-root}"
 SERVICE_NAME="${CONTENT_SERVICE_NAME:-content.service}"
@@ -61,7 +61,7 @@ if [[ -d "${CHECKOUT_DIR}/.git" ]]; then
   fi
   poppy_head="$(git -C "${CHECKOUT_DIR}" rev-parse --short=12 HEAD 2>/dev/null || true)"
   branch="$(git -C "${CHECKOUT_DIR}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
-  origin_head="$(git -C "${CHECKOUT_DIR}" rev-parse --short=12 origin/${branch:-main} 2>/dev/null || true)"
+  origin_head="$(git -C "${CHECKOUT_DIR}" rev-parse --short=12 origin/"${branch:-main}" 2>/dev/null || true)"
 else
   errors+=("missing_checkout")
 fi
