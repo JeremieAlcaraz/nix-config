@@ -141,7 +141,8 @@
       "name": "dev-content",
       "host": "root@bluebell",
       "port": 5174,
-      "autoApproveTag": "tag:newmachine"
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
     },
     {
       "name": "brand-assets",

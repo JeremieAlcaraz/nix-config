@@ -13,7 +13,7 @@ SVC="svc:$SERVICE"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICES_FILE="$ROOT/ops/tailscale/services.json"
 
-SERVICE_MODE="$(python3 - "$SERVICES_FILE" "$SERVICE" <<'PY'
+IFS='|' read -r SERVICE_MODE TRANSPORT < <(python3 - "$SERVICES_FILE" "$SERVICE" <<'PY'
 import json
 import sys
 
@@ -22,12 +22,18 @@ with open(path, encoding="utf-8") as handle:
     payload = json.load(handle)
 for service in payload.get("services", []):
     if service.get("name") == name:
-        print(service.get("mode", "http"))
+        print(f'{service.get("mode", "http")}|{service.get("transport", "ssh")}')
         break
 else:
-    print("http")
+    print("http|ssh")
 PY
-)"
+)
+
+case "$TRANSPORT" in
+  ssh) REMOTE_SHELL=(ssh) ;;
+  tailscale-ssh) REMOTE_SHELL=(tailscale ssh) ;;
+  *) echo "ERROR: unsupported declared transport for $SVC: $TRANSPORT" >&2; exit 2 ;;
+esac
 
 case "$SERVICE_MODE" in
   http|https-insecure) OFF_FLAG="--https=443" ;;
@@ -46,11 +52,12 @@ Tailscale service drain plan
   mode:       $SERVICE_MODE
   action:     drain then remove only this endpoint
   preserves:  other Serve services, Tailscale identity, backend process and data
-  restore:    just ts-service-add $SERVICE $HOST <backend-port> tag:newmachine $SERVICE_MODE
+  transport:  $TRANSPORT
+  restore:    just ts-service-add $SERVICE $HOST <backend-port> tag:newmachine $SERVICE_MODE $TRANSPORT
 EOF
     ;;
   apply)
-    ssh "$HOST" bash -s -- "$SVC" "$OFF_FLAG" <<'REMOTE'
+    "${REMOTE_SHELL[@]}" "$HOST" bash -s -- "$SVC" "$OFF_FLAG" <<'REMOTE'
 set -euo pipefail
 SVC="$1"
 OFF_FLAG="$2"

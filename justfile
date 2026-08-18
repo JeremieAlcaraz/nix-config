@@ -444,8 +444,8 @@ ts-serve host service port mode='http':
 ts-service-ensure service port:
 	./scripts/tailscale/ts-service-ensure.py {{service}} {{port}}
 
-ts-service-add service host port tag='tag:newmachine' mode='http':
-	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}} --mode {{mode}}
+ts-service-add service host port tag='tag:newmachine' mode='http' transport='ssh':
+	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}} --mode {{mode}} --transport {{transport}}
 
 ts-service-drain service host mode='dry-run':
 	./scripts/tailscale/ts-service-drain-on-host.sh {{host}} {{service}} {{mode}}

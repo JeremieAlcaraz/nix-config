@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
-  echo "Usage: $0 <host> <service> <port> [mode]" >&2
+if [ "$#" -lt 3 ] || [ "$#" -gt 5 ]; then
+  echo "Usage: $0 <host> <service> <port> [mode] [transport]" >&2
   echo "Modes: http (default), https-insecure, tls-terminated-tcp, tcp" >&2
+  echo "Transports: ssh (default), tailscale-ssh" >&2
   exit 1
 fi
 
@@ -11,7 +12,14 @@ HOST="$1"
 SERVICE="$2"
 PORT="$3"
 MODE="${4:-http}"
+TRANSPORT="${5:-ssh}"
 SVC="svc:${SERVICE#svc:}"
+
+case "$TRANSPORT" in
+  ssh) REMOTE_SHELL=(ssh) ;;
+  tailscale-ssh) REMOTE_SHELL=(tailscale ssh) ;;
+  *) echo "ERROR: unsupported remote transport: $TRANSPORT" >&2; exit 2 ;;
+esac
 
 echo "Configuring Tailscale service ${SVC} on ${HOST} -> 127.0.0.1:${PORT}"
 
@@ -20,7 +28,7 @@ echo "Configuring Tailscale service ${SVC} on ${HOST} -> 127.0.0.1:${PORT}"
 # 2) drain+advertise to clear stale pending states
 # 3) serve --service
 # 4) if approval warning appears, retry drain+advertise+serve once
-ssh "$HOST" bash -s -- "$PORT" "$SVC" "$HOST" "$MODE" <<'REMOTE'
+"${REMOTE_SHELL[@]}" "$HOST" bash -s -- "$PORT" "$SVC" "$HOST" "$MODE" <<'REMOTE'
 set -euo pipefail
 
 PORT="$1"
@@ -104,4 +112,4 @@ fi
 REMOTE
 
 echo "Service status on ${HOST}:"
-ssh "$HOST" "tailscale serve status --json"
+"${REMOTE_SHELL[@]}" "$HOST" "tailscale serve status --json"

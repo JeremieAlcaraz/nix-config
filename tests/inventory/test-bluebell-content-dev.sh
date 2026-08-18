@@ -73,7 +73,10 @@ grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must 
 [[ "$(jq -r '.services[] | select(.name == "dev-content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "wrong dev-content service host"
 [[ "$(jq -r '.services[] | select(.name == "dev-content") | .port' "$TAILSCALE_SERVICES")" == "5174" ]] || fail "wrong dev-content backend port"
 [[ "$(jq -r '.services[] | select(.name == "dev-content") | .autoApproveTag' "$TAILSCALE_SERVICES")" == "tag:newmachine" ]] || fail "wrong dev-content auto-approval boundary"
+[[ "$(jq -r '.services[] | select(.name == "dev-content") | .transport' "$TAILSCALE_SERVICES")" == "tailscale-ssh" ]] || fail "wrong dev-content remote transport"
 
+grep -Fq 'tailscale-ssh) REMOTE_SHELL=(tailscale ssh)' "$ROOT/scripts/tailscale/ts-serve-on-host.sh" || fail "Tailscale SSH serve transport missing"
+grep -Fq 'tailscale-ssh) REMOTE_SHELL=(tailscale ssh)' "$ROOT/scripts/tailscale/ts-service-drain-on-host.sh" || fail "Tailscale SSH drain transport missing"
 grep -Fq 'tailscale serve get-config --all' "$SERVICE/check.sh" || fail "live service configuration check missing"
 grep -Fq 'svc:dev-content' "$SERVICE/check.sh" || fail "dev-content service identity check missing"
 grep -Fq 'http://127.0.0.1:5174' "$SERVICE/check.sh" || fail "loopback proxy target check missing"

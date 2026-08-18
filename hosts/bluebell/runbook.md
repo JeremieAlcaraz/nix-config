@@ -81,7 +81,7 @@ L’apply :
 Après l’apply local et avec une approbation explicite pour la mutation Tailscale :
 
 ```bash
-just ts-service-add dev-content root@bluebell 5174 tag:newmachine
+just ts-service-add dev-content root@bluebell 5174 tag:newmachine http tailscale-ssh
 ```
 
 Cette commande synchronise la politique, garantit l’identité `svc:dev-content`, l’annonce depuis Bluebell et termine HTTPS avant de relayer vers `http://127.0.0.1:5174`. Elle ne crée ni Funnel ni exposition publique.
