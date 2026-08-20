@@ -64,6 +64,8 @@ source "$SERVICE_DIR/assistant-release.conf"
 [[ "$MIMIFIT_ASSISTANT_POCKETBASE_URL" == "http://127.0.0.1:8090" ]] || fail "assistant does not use local PocketBase"
 
 service="$SERVICE_DIR/mimifit-assistant.service"
+grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' "$service" || fail "assistant must request PocketBase without being stopped alongside it"
+! grep -Fqx 'Requires=mimifit-pocketbase.service' "$service" || fail "assistant must survive the PocketBase backup stop/start cycle"
 for value in \
   'User=mimifit-assistant' \
   'Group=mimifit-assistant' \
