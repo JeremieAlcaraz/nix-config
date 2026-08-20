@@ -1,8 +1,7 @@
 [Unit]
 Description=MimiFit review-first assistant native service
 After=network-online.target mimifit-pocketbase.service
-Wants=network-online.target
-Requires=mimifit-pocketbase.service
+Wants=network-online.target mimifit-pocketbase.service
 
 [Service]
 Type=simple
