@@ -29,7 +29,7 @@ esac
 for repo_ref in "$AGENTS:$PI_TELEGRAM_AGENTS_SOURCE_REF" "$MIMIFIT:$PI_TELEGRAM_MIMIFIT_SOURCE_REF"; do repo=${repo_ref%%:*}; ref=${repo_ref#*:}; git -C "$repo" cat-file -e "$ref^{commit}"; done
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; mkdir -p "$tmp/pkg" "$tmp/product" "$tmp/config"
 git -C "$AGENTS" archive "$PI_TELEGRAM_AGENTS_SOURCE_REF" packages/pi-telegram-channel | tar -xf - -C "$tmp/pkg" --strip-components=2
-git -C "$MIMIFIT" archive "$PI_TELEGRAM_MIMIFIT_SOURCE_REF" .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml .pi apps/assistants/custom-ai-sdk | tar -xf - -C "$tmp/product"
+git -C "$MIMIFIT" archive "$PI_TELEGRAM_MIMIFIT_SOURCE_REF" .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml .pi apps/assistants/core apps/assistants/custom-ai-sdk | tar -xf - -C "$tmp/product"
 install -m 0755 "$DIR/preflight.sh" "$tmp/pkg/preflight.sh"
 install -m 0644 "$DIR/daemon.env" "$DIR/isolated-runtimes.json" "$DIR/pi-telegram-channel.service" "$tmp/config/"
 install -m 0755 "$DIR/deploy-remote.sh" "$tmp/config/deploy-remote.sh"

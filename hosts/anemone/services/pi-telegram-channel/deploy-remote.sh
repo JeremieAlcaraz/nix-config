@@ -15,7 +15,7 @@ if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-co
 fi
 if [[ ! -d "$product" ]]; then
   mkdir -p "$product"; cp -a "$staging/product/." "$product/"
-  (cd "$product"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --prod --frozen-lockfile)
+  (cd "$product"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --frozen-lockfile; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm --filter @mimifit/assistant-core build; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --prod --frozen-lockfile)
 fi
 chown -R root:root "$pkg" "$product"; find "$pkg" "$product" -type d -exec chmod 0755 {} +
 install -d -o root -g root -m 0755 /opt/pi-telegram-channel /opt/mimifit-pi
@@ -28,7 +28,7 @@ install -m 0644 "$staging/config/pi-telegram-channel.service" /etc/systemd/syste
 install -d -o pi-telegram-channel -g pi-telegram-channel -m 0700 /var/lib/pi-telegram-channel/isolated/mimifit/agent
 systemctl daemon-reload
 /opt/pi-telegram-channel/current/node/bin/node --version | grep -qx "v$NODE_VERSION"
-test -f /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant/index.ts
+test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 systemd-analyze verify /etc/systemd/system/pi-telegram-channel.service
 systemctl is-enabled pi-telegram-channel.service >/dev/null 2>&1 && systemctl disable pi-telegram-channel.service >/dev/null || true
 systemctl is-active pi-telegram-channel.service >/dev/null 2>&1 && { echo "refusing to replace active production service during stage" >&2; exit 1; } || true

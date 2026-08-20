@@ -11,5 +11,5 @@ set -euo pipefail
 [[ -x /opt/pi-telegram-channel/current/node/bin/node ]]
 [[ -x /opt/pi-telegram-channel/current/bin/pi-telegram-daemon ]]
 [[ -f /opt/mimifit-pi/current/.pi/skills/mimifit-assistant/SKILL.md ]]
-[[ -f /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant/index.ts ]]
+[[ -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts ]]
 [[ "$(stat -c '%a' /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json)" == 600 ]]
