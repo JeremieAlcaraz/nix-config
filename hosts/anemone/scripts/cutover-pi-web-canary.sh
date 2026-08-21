@@ -30,7 +30,7 @@ systemctl disable --now "$service"
 ! systemctl is-active --quiet "$service"
 [[ "$(systemctl show -p MainPID --value "$service")" == 0 ]]
 curl -fsS http://127.0.0.1:8090/api/health >/dev/null
-curl -fsS http://127.0.0.1:8091/health | jq -e '\''.runtime == "custom-ai-sdk"'\'' >/dev/null
+curl -fsS http://127.0.0.1:8091/health | jq -e '\''.status == "ok" and .mode == "openai" and .providerConfigured == true and .canonicalWritesAllowed == false'\'' >/dev/null
 ! ss -ltn | grep -q '\'':8093 '\''
 echo "Pi Web canary stopped; custom-ai-sdk rollback remains healthy"
 '
