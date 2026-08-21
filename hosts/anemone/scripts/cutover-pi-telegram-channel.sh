@@ -43,7 +43,11 @@ test ! -S /run/pi-telegram-channel/daemon.sock
 pb_pid="$(systemctl show -p MainPID --value mimifit-pocketbase.service)"
 legacy_pid="$(systemctl show -p MainPID --value mimifit-assistant.service)"
 canary_state="$(systemctl is-active mimifit-pi-web-canary.service || true)"
-systemctl enable --now pi-telegram-channel.service
+if ! systemctl enable --now pi-telegram-channel.service; then
+  journalctl -u pi-telegram-channel.service -n 60 --no-pager >&2 || true
+  systemctl disable --now pi-telegram-channel.service
+  exit 1
+fi
 healthy=0
 for _ in $(seq 1 80); do
   if /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && systemctl is-active --quiet pi-telegram-channel.service; then healthy=1; break; fi
