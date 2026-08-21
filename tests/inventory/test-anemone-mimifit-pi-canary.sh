@@ -10,6 +10,7 @@ fail() { echo "anemone MimiFit Pi canary test failed: $*" >&2; exit 1; }
 for path in \
   "$HOST/scripts/apply-pi-web-canary.sh" \
   "$HOST/scripts/cutover-pi-web-canary.sh" \
+  "$HOST/scripts/smoke-pi-web-canary.sh" \
   "$CANARY/check.sh" \
   "$CANARY/preflight.sh" \
   "$CANARY/mimifit-pi-web-canary.service" \
@@ -18,7 +19,7 @@ for path in \
   "$CANARY/README.md"; do
   [[ -f "$path" ]] || fail "missing ${path#"$ROOT"/}"
 done
-for path in "$HOST/scripts/apply-pi-web-canary.sh" "$HOST/scripts/cutover-pi-web-canary.sh" "$CANARY/check.sh" "$CANARY/preflight.sh"; do
+for path in "$HOST/scripts/apply-pi-web-canary.sh" "$HOST/scripts/cutover-pi-web-canary.sh" "$HOST/scripts/smoke-pi-web-canary.sh" "$CANARY/check.sh" "$CANARY/preflight.sh"; do
   [[ -x "$path" ]] || fail "script is not executable: ${path#"$ROOT"/}"
   bash -n "$path"
 done
@@ -41,9 +42,12 @@ grep -Fq 'no Tailscale route' <<<"$plan" || fail "dry-run omits publication boun
 grep -Fq 'No SSH, build, service, secret, Tailscale or data mutation' <<<"$plan" || fail "dry-run mutation boundary is unclear"
 cutover_plan="$(PATH="$fake_bin:$PATH" "$HOST/scripts/cutover-pi-web-canary.sh" dry-run)"
 grep -Fq 'MIMIFIT-PI-WEB-CANARY' <<<"$cutover_plan" || fail "canary confirmation is undocumented"
+smoke_plan="$(PATH="$fake_bin:$PATH" "$HOST/scripts/smoke-pi-web-canary.sh" dry-run)"
+grep -Fq 'MIMIFIT-PI-WEB-LIVE-SMOKE' <<<"$smoke_plan" || fail "live smoke confirmation is undocumented"
+grep -Fq 'never call confirmation' <<<"$smoke_plan" || fail "live smoke canonical-write boundary is missing"
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-pi-web-canary-stage anemone-pi-web-canary-build anemone-pi-web-canary-cutover anemone-pi-web-canary-check; do
+for recipe in anemone-pi-web-canary-stage anemone-pi-web-canary-build anemone-pi-web-canary-cutover anemone-pi-web-canary-check anemone-pi-web-canary-smoke; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
@@ -77,6 +81,9 @@ grep -Fq 'production PIDs unchanged' "$HOST/scripts/apply-pi-web-canary.sh" || f
 grep -Fq 'no Tailscale route' "$HOST/scripts/apply-pi-web-canary.sh" || fail "stage publication boundary is missing"
 grep -Fq 'systemctl restart "$service"' "$HOST/scripts/cutover-pi-web-canary.sh" || fail "restart rehearsal is missing"
 grep -Fq 'MIMIFIT-PI-WEB-CANARY' "$HOST/scripts/cutover-pi-web-canary.sh" || fail "cutover confirmation is missing"
+grep -Fq 'MIMIFIT-PI-WEB-LIVE-SMOKE' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "live smoke confirmation is missing"
+! grep -Eq '/confirm|CONFIRM_WORKOUT_AI_PROPOSAL' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "live smoke contains a canonical confirmation path"
+grep -Fq 'REJECT_WORKOUT_AI_PROPOSAL' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "safe rejection cleanup is missing"
 
 telegram_service="$TELEGRAM/pi-telegram-channel.service"
 grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' "$telegram_service" || fail "Telegram soft PocketBase dependency is missing"

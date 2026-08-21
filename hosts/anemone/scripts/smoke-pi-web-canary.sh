@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+set -euo pipefail
+MODE="${1:-dry-run}"
+CONFIRMATION="${2:-}"
+HOST="${MIMIFIT_PI_WEB_HOST:-anemone}"
+CONFIRM="MIMIFIT-PI-WEB-LIVE-SMOKE"
+
+case "$MODE" in
+  dry-run)
+    cat <<EOF
+DRY RUN: execute one authenticated Pi Web canary lifecycle on $HOST.
+  - call mimifit_query through HTTP/UIMessageStream
+  - create one temporary custom-exercise proposal
+  - prove its catalogue record does not exist
+  - reject it in a separate Web turn and replay rejection
+  - never call confirmation or canonical workout/catalogue mutation routes
+Confirmation required: $CONFIRM
+No request, proposal, credential, service or data mutation was performed.
+EOF
+    exit 0
+    ;;
+  apply)
+    [[ "$CONFIRMATION" == "$CONFIRM" ]] || { echo "confirmation must be $CONFIRM" >&2; exit 2; }
+    ;;
+  *) echo "Usage: $0 [dry-run|apply] [confirmation]" >&2; exit 2 ;;
+esac
+
+tailscale ssh "root@$HOST" 'set -euo pipefail
+service=mimifit-pi-web-canary.service
+systemctl is-active --quiet "$service"
+curl -fsS http://127.0.0.1:8093/health | jq -e '\''.runtime == "pi"'\'' >/dev/null
+set -a
+# shellcheck disable=SC1091
+source /etc/pi-telegram-channel/mimifit.env
+set +a
+[[ -n "${MIMIFIT_POCKETBASE_IDENTITY:-}" && -n "${MIMIFIT_POCKETBASE_PASSWORD:-}" ]]
+work="$(mktemp -d /run/mimifit-pi-web-canary/smoke.XXXXXX)"
+cleanup() { rm -rf "$work"; }
+trap cleanup EXIT
+chmod 700 "$work"
+
+auth="$(curl -fsS --max-time 15 http://127.0.0.1:8090/api/collections/users/auth-with-password \
+  -H "content-type: application/json" \
+  --data "$(jq -cn --arg identity "$MIMIFIT_POCKETBASE_IDENTITY" --arg password "$MIMIFIT_POCKETBASE_PASSWORD" '\''{identity:$identity,password:$password}'\'')")"
+token="$(jq -er .token <<<"$auth")"
+owner="$(jq -er .record.id <<<"$auth")"
+unset auth MIMIFIT_POCKETBASE_IDENTITY MIMIFIT_POCKETBASE_PASSWORD
+[[ "$token" =~ ^[A-Za-z0-9._-]{16,4096}$ && "$owner" =~ ^[A-Za-z0-9_-]+$ ]]
+
+chat() {
+  local text="$1" output="$2" request_id="$3"
+  jq -cn --arg text "$text" '\''{
+    resource:{scope:"mimifit",channel:"web",workoutClientIds:[],catalogClientIds:[],includeNotes:false},
+    messages:[{id:"canary-user",role:"user",parts:[{type:"text",text:$text}]}]
+  }'\'' >"$work/request.json"
+  curl -fsS --max-time 180 -N http://127.0.0.1:8093/api/chat \
+    -H "authorization: Bearer $token" \
+    -H "content-type: application/json" \
+    -H "x-request-id: $request_id" \
+    --data-binary @"$work/request.json" >"$output"
+  ! grep -Eq '\''server-only|MIMIFIT_POCKETBASE_PASSWORD|sk-[A-Za-z0-9_-]{20,}|cpa_[A-Za-z0-9_-]{8,}'\'' "$output"
+}
+
+suffix="$(date +%s)_$RANDOM"
+query_out="$work/query.stream"
+chat "Appelle mimifit_query pour résumer mes séances récentes. N’invente aucune donnée." "$query_out" "canary_query_$suffix"
+grep -q '\''mimifit_query'\'' "$query_out"
+
+client_id="pi_canary_$suffix"
+proposal_out="$work/proposal.stream"
+chat "Crée uniquement une proposition review-first pour un exercice personnalisé temporaire nommé Pi Canary $suffix avec le client ID $client_id. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
+proposal_id="$(python3 - "$proposal_out" <<'PY'
+import json, sys
+
+def walk(value):
+    if isinstance(value, dict):
+        if value.get("status") == "proposed" and isinstance(value.get("id"), str):
+            return value["id"]
+        for nested in value.values():
+            found = walk(nested)
+            if found:
+                return found
+    elif isinstance(value, list):
+        for nested in value:
+            found = walk(nested)
+            if found:
+                return found
+    return None
+
+for line in open(sys.argv[1]):
+    if not line.startswith("data: "):
+        continue
+    raw = line[6:].strip()
+    if raw == "[DONE]":
+        continue
+    try:
+        found = walk(json.loads(raw))
+    except json.JSONDecodeError:
+        continue
+    if found:
+        print(found)
+        raise SystemExit(0)
+raise SystemExit(1)
+PY
+)"
+[[ "$proposal_id" =~ ^[A-Za-z0-9_-]{1,64}$ ]]
+proposal_url="http://127.0.0.1:8090/api/mimifit/v1/assistant/proposals/$proposal_id"
+proposal_json="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url")"
+[[ "$(jq -r .proposal.status <<<"$proposal_json")" == proposed ]]
+actual_client_id="$(jq -er '\''.proposal.operations[] | select(.type == "catalog_create") | .target_client_id'\'' <<<"$proposal_json")"
+count="$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/exercise_catalog/records \
+  -H "authorization: $token" \
+  --data-urlencode perPage=1 \
+  --data-urlencode "filter=client_id = \"$actual_client_id\"" | jq -er .totalItems)"
+[[ "$count" == 0 ]]
+
+reject_out="$work/reject.stream"
+chat "Rejette exactement la proposition $proposal_id." "$reject_out" "canary_reject_$suffix"
+status="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url" | jq -er .proposal.status)"
+if [[ "$status" != rejected ]]; then
+  curl -fsS --max-time 15 -X POST -H "authorization: $token" -H "content-type: application/json" \
+    --data "$(jq -cn --arg id "canary_cleanup_$suffix" '\''{request_id:$id,confirmation:"REJECT_WORKOUT_AI_PROPOSAL"}'\'')" \
+    "$proposal_url/reject" >/dev/null
+  echo "Web rejection turn failed; proposal was safely rejected by cleanup" >&2
+  exit 1
+fi
+replay_out="$work/replay.stream"
+chat "Rejette exactement la proposition $proposal_id à nouveau." "$replay_out" "canary_replay_$suffix"
+[[ "$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url" | jq -er .proposal.status)" == rejected ]]
+[[ "$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/exercise_catalog/records -H "authorization: $token" --data-urlencode perPage=1 --data-urlencode "filter=client_id = \"$actual_client_id\"" | jq -er .totalItems)" == 0 ]]
+unset token proposal_json
+trap - EXIT
+rm -rf "$work"
+echo "Pi Web live smoke passed: query, proposal, zero canonical writes, separate-turn rejection and replay validated"
+'

@@ -510,6 +510,9 @@ anemone-pi-web-canary-cutover mode='dry-run' confirmation='':
 anemone-pi-web-canary-check:
 	./hosts/anemone/services/mimifit/pi-web-canary/check.sh
 
+anemone-pi-web-canary-smoke mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/smoke-pi-web-canary.sh "{{mode}}" "{{confirmation}}"
+
 anemone-pi-telegram-secrets mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/sync-pi-telegram-secrets.sh "{{mode}}" "{{confirmation}}"
 

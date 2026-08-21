@@ -37,6 +37,7 @@ After reviewed commits and separate production approval:
 just anemone-pi-web-canary-stage stage
 just anemone-pi-web-canary-cutover apply MIMIFIT-PI-WEB-CANARY
 just anemone-pi-web-canary-check
+just anemone-pi-web-canary-smoke apply MIMIFIT-PI-WEB-LIVE-SMOKE
 ```
 
 Rollback:
@@ -49,4 +50,4 @@ Stage leaves the service disabled/stopped and proves that PocketBase, the legacy
 
 ## Reviewed lifecycle
 
-A live proposal lifecycle uses an authenticated owner request and ends in correction/rejection/replay. It must demonstrate zero canonical write before confirmation. A real confirmation is excluded unless a separate disposable operation and explicit approval are supplied.
+The confirmation-gated live smoke uses an authenticated owner request, calls `mimifit_query`, creates a temporary custom-exercise proposal, proves zero canonical write, then rejects and replays rejection in separate Web turns. If the model does not reject, the script safely rejects the proposal through the bounded review endpoint before failing. The script contains no confirmation call; a real confirmation is excluded unless a separate disposable operation and explicit approval are supplied.
