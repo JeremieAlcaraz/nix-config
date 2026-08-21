@@ -90,6 +90,8 @@ grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' "$telegram_se
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' "$telegram_service" || fail "Telegram would stop during PocketBase backups"
 grep -Fq 'refusing to replace active production service during stage' "$TELEGRAM/deploy-remote.sh" || fail "active Telegram staging refusal is missing"
 grep -Fq 'rollback-pre-unified' "$TELEGRAM/deploy-remote.sh" || fail "previous Telegram artifact preservation is missing"
+grep -Fq 'export CI=true' "$TELEGRAM/deploy-remote.sh" || fail "non-interactive pnpm convergence is missing"
+grep -Fq 'DEPLOY_READY' "$TELEGRAM/deploy-remote.sh" || fail "partial Telegram product release guard is missing"
 grep -Fq 'previous Telegram runtime artifacts restored' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram artifact rollback is missing"
 grep -Fq 'poller remains stopped and disabled' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram rollback could restart the old poller"
 grep -Fq "== 1" "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "single-poller assertion is missing"

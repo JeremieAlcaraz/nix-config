@@ -29,9 +29,12 @@ if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-co
   (cd "$pkg"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" pkg delete devDependencies; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" pkg set "dependencies.tsx=$TSX_VERSION" "dependencies.@earendil-works/pi-coding-agent=$PI_VERSION"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/npm" install --omit=dev --ignore-scripts --no-audit --no-fund)
   chmod 0755 "$pkg"/bin/* "$pkg/preflight.sh" "$pkg/node/bin/node"
 fi
-if [[ ! -d "$product" ]]; then
+if [[ ! -f "$product/DEPLOY_READY" ]]; then
+  rm -rf "$product"
   mkdir -p "$product"; cp -a "$staging/product/." "$product/"
-  (cd "$product"; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --frozen-lockfile; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm --filter @mimifit/assistant-core build; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --prod --frozen-lockfile)
+  (cd "$product"; export CI=true; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --frozen-lockfile; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm --filter @mimifit/assistant-core build; PATH="$pkg/node/bin:$PATH" "$pkg/node/bin/corepack" pnpm install --prod --frozen-lockfile)
+  test -f "$product/.pi/extensions/mimifit/index.ts"
+  : >"$product/DEPLOY_READY"
 fi
 chown -R root:root "$pkg" "$product"; find "$pkg" "$product" -type d -exec chmod 0755 {} +
 install -d -o root -g root -m 0755 /opt/pi-telegram-channel /opt/mimifit-pi
