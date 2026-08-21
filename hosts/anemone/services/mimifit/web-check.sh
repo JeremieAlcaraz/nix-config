@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 source "$ROOT/hosts/anemone/services/mimifit/web-release.conf"
 HOST="${MIMIFIT_HOST:-anemone}"
 RELEASE_ID="${MIMIFIT_WEB_SOURCE_REF:0:12}"
+ASSISTANT_URL="${MIMIFIT_WEB_ASSISTANT_URL}"
 REQUIRE_TAILSCALE="${MIMIFIT_REQUIRE_WEB_TAILSCALE:-1}"
 TAILSCALE_URL="${MIMIFIT_WEB_TAILSCALE_URL:-https://host.tailnet.example}"
 
@@ -13,7 +14,7 @@ log() { printf '[anemone-web-check] %s\n' "$*"; }
 
 log "checking isolated native static web runtime on $HOST"
 tailscale ssh "root@$HOST" \
-  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") SOURCE_REF=$(printf '%q' "$MIMIFIT_WEB_SOURCE_REF") PORT=$(printf '%q' "$MIMIFIT_WEB_PORT") bash -s" <<'REMOTE'
+  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") SOURCE_REF=$(printf '%q' "$MIMIFIT_WEB_SOURCE_REF") PORT=$(printf '%q' "$MIMIFIT_WEB_PORT") ASSISTANT_PORT=$(printf '%q' "$MIMIFIT_WEB_ASSISTANT_BACKEND_PORT") bash -s" <<'REMOTE'
 set -euo pipefail
 
 id caddy >/dev/null
@@ -40,6 +41,7 @@ code="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "http://127.0.0.1:
 [ "$code" = "200" ]
 body="$(curl -fsS --max-time 5 "http://127.0.0.1:$PORT/")"
 grep -qi 'MimiFit' <<<"$body"
+curl -fsS --max-time 5 "http://127.0.0.1:$ASSISTANT_PORT/health" | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
 
 listeners="$(ss -ltnH "( sport = :$PORT )")"
 [ "$(printf '%s\n' "$listeners" | grep -c .)" = "1" ]
@@ -80,6 +82,7 @@ if [[ "$REQUIRE_TAILSCALE" == 1 ]]; then
   log "checking private Tailscale HTTPS health"
   code="$(curl -fsS --max-time 15 -o /dev/null -w '%{http_code}' "$TAILSCALE_URL/")"
   [[ "$code" == "200" ]]
+  curl -fsS --max-time 15 "$ASSISTANT_URL/health" | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
 fi
 
 log "OK"
