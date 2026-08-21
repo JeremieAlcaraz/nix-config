@@ -97,6 +97,8 @@ grep -Fq 'DEPLOY_READY' "$TELEGRAM/deploy-remote.sh" || fail "partial Telegram p
 grep -Fq 'previous Telegram runtime artifacts restored' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram artifact rollback is missing"
 grep -Fq 'poller remains stopped and disabled' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram rollback could restart the old poller"
 grep -Fq "== 1" "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "single-poller assertion is missing"
+grep -Fq "[p]ython3.*pi_telegram_channel" "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "poller assertion can match its own pgrep command"
+grep -Fq "[p]ython3.*pi_telegram_channel" "$TELEGRAM/check.sh" || fail "poller health check can match its own pgrep command"
 grep -Fq '.pi/extensions/mimifit/index.ts' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "unified extension gate is missing"
 
 [[ "$(yq -r '.spec.workloads[] | select(.name == "mimifit") | .ports.pi_web_canary' "$HOST/inventory.yaml")" == 8093 ]] || fail "canary inventory port is missing"

@@ -13,7 +13,7 @@ service=pi-telegram-channel.service
 rollback=/var/lib/pi-telegram-channel/rollback-pre-unified
 systemctl disable --now "$service"
 test ! -S /run/pi-telegram-channel/daemon.sock
-[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]
+[[ "$(pgrep -fc '\''[p]ython3.*pi_telegram_channel'\'' || true)" == 0 ]]
 test -f "$rollback/READY"
 package_release="$(cat "$rollback/package-release")"
 product_release="$(cat "$rollback/product-release")"
@@ -38,7 +38,7 @@ test -s /etc/pi-telegram-channel/mimifit.env
 test -s /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
-[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]
+[[ "$(pgrep -fc '\''[p]ython3.*pi_telegram_channel'\'' || true)" == 0 ]]
 test ! -S /run/pi-telegram-channel/daemon.sock
 pb_pid="$(systemctl show -p MainPID --value mimifit-pocketbase.service)"
 legacy_pid="$(systemctl show -p MainPID --value mimifit-assistant.service)"
@@ -54,7 +54,7 @@ if [[ "$healthy" != 1 ]]; then
   systemctl disable --now pi-telegram-channel.service
   exit 1
 fi
-[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'')" == 1 ]]
+[[ "$(pgrep -fc '\''[p]ython3.*pi_telegram_channel'\'')" == 1 ]]
 [[ "$(systemctl show -p MainPID --value mimifit-pocketbase.service)" == "$pb_pid" ]]
 [[ "$(systemctl show -p MainPID --value mimifit-assistant.service)" == "$legacy_pid" ]]
 [[ "$(systemctl is-active mimifit-pi-web-canary.service || true)" == "$canary_state" ]]

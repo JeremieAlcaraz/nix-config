@@ -20,7 +20,7 @@ grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
 /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck | grep -q '"status": "ok"'
-[[ "$(pgrep -fc 'python3.*pi_telegram_channel')" == 1 ]]
+[[ "$(pgrep -fc '[p]ython3.*pi_telegram_channel')" == 1 ]]
 [[ "$(pgrep -fc 'pi-telegram-channel.*isolated/cli.ts|src/isolated/cli.ts')" == 1 ]]
 ! journalctl -u "$service" --no-pager | grep -Eq '([0-9]{8,10}:[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|MIMIFIT_POCKETBASE_PASSWORD=)'
 curl -fsS http://127.0.0.1:8090/api/health >/dev/null
