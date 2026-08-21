@@ -35,9 +35,24 @@ source /etc/pi-telegram-channel/mimifit.env
 set +a
 [[ -n "${MIMIFIT_POCKETBASE_IDENTITY:-}" && -n "${MIMIFIT_POCKETBASE_PASSWORD:-}" ]]
 work="$(mktemp -d /run/mimifit-pi-web-canary/smoke.XXXXXX)"
-cleanup() { rm -rf "$work"; }
+proposal_id=""
+token=""
+proposal_url=""
+cleanup() {
+  if [[ -n "$proposal_id" && -n "$proposal_url" && -n "$token" ]]; then
+    status="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url" 2>/dev/null | jq -r .proposal.status 2>/dev/null || true)"
+    if [[ "$status" == proposed ]]; then
+      curl -fsS --max-time 15 -X POST -H "authorization: $token" -H "content-type: application/json" \
+        --data "$(jq -cn --arg id "canary_emergency_cleanup_$(date +%s)" '\''{request_id:$id,confirmation:"REJECT_WORKOUT_AI_PROPOSAL"}'\'')" \
+        "$proposal_url/reject" >/dev/null 2>&1 || true
+      echo "[smoke] emergency rejection attempted for pending temporary proposal" >&2
+    fi
+  fi
+  rm -rf "$work"
+}
 trap cleanup EXIT
 chmod 700 "$work"
+echo "[smoke] authenticate owner"
 
 auth="$(curl -fsS --max-time 15 http://127.0.0.1:8090/api/collections/users/auth-with-password \
   -H "content-type: application/json" \
@@ -63,11 +78,13 @@ chat() {
 
 suffix="$(date +%s)_$RANDOM"
 query_out="$work/query.stream"
+echo "[smoke] query through Pi"
 chat "Appelle mimifit_query pour résumer mes séances récentes. N’invente aucune donnée." "$query_out" "canary_query_$suffix"
 grep -q '\''mimifit_query'\'' "$query_out"
 
 client_id="pi_canary_$suffix"
 proposal_out="$work/proposal.stream"
+echo "[smoke] create review-first temporary proposal"
 chat "Crée uniquement une proposition review-first pour un exercice personnalisé temporaire nommé Pi Canary $suffix avec le client ID $client_id. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
 proposal_id="$(python3 - "$proposal_out" <<'PY'
 import json, sys
@@ -113,8 +130,10 @@ count="$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/exe
   --data-urlencode perPage=1 \
   --data-urlencode "filter=client_id = \"$actual_client_id\"" | jq -er .totalItems)"
 [[ "$count" == 0 ]]
+echo "[smoke] zero canonical catalogue writes proved"
 
 reject_out="$work/reject.stream"
+echo "[smoke] reject in separate Web turn"
 chat "Rejette exactement la proposition $proposal_id." "$reject_out" "canary_reject_$suffix"
 status="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url" | jq -er .proposal.status)"
 if [[ "$status" != rejected ]]; then
@@ -125,6 +144,7 @@ if [[ "$status" != rejected ]]; then
   exit 1
 fi
 replay_out="$work/replay.stream"
+echo "[smoke] replay rejection"
 chat "Rejette exactement la proposition $proposal_id à nouveau." "$replay_out" "canary_replay_$suffix"
 [[ "$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url" | jq -er .proposal.status)" == rejected ]]
 [[ "$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/exercise_catalog/records -H "authorization: $token" --data-urlencode perPage=1 --data-urlencode "filter=client_id = \"$actual_client_id\"" | jq -er .totalItems)" == 0 ]]
