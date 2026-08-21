@@ -94,6 +94,8 @@ grep -Fq 'refusing to replace active production service during stage' "$TELEGRAM
 grep -Fq 'rollback-pre-unified' "$TELEGRAM/deploy-remote.sh" || fail "previous Telegram artifact preservation is missing"
 grep -Fq 'export CI=true' "$TELEGRAM/deploy-remote.sh" || fail "non-interactive pnpm convergence is missing"
 grep -Fq 'DEPLOY_READY' "$TELEGRAM/deploy-remote.sh" || fail "partial Telegram product release guard is missing"
+grep -Fq 'PREFLIGHT_SHA=' "$HOST/scripts/apply-pi-telegram-channel.sh" || fail "Telegram release identity ignores injected preflight changes"
+grep -Fq -- '-pre${PREFLIGHT_SHA:0:12}-node' "$HOST/scripts/apply-pi-telegram-channel.sh" || fail "Telegram release path is not preflight-immutable"
 grep -Fq 'previous Telegram runtime artifacts restored' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram artifact rollback is missing"
 grep -Fq 'poller remains stopped and disabled' "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "Telegram rollback could restart the old poller"
 grep -Fq "== 1" "$HOST/scripts/cutover-pi-telegram-channel.sh" || fail "single-poller assertion is missing"
