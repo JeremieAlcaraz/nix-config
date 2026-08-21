@@ -153,6 +153,20 @@ for line in open(sys.argv[1]):
     message = value.get("errorText")
     if isinstance(message, str):
         event["error"] = re.sub(r"[A-Za-z0-9._-]{40,}", "[REDACTED]", message)[:240]
+    safe_result = {}
+    def collect(node):
+        if isinstance(node, dict):
+            for key, nested in node.items():
+                if key in {"status", "code", "reply", "id", "presentation"} and isinstance(nested, str):
+                    safe_result.setdefault(key, re.sub(r"[A-Za-z0-9._-]{80,}", "[REDACTED]", nested)[:300])
+                else:
+                    collect(nested)
+        elif isinstance(node, list):
+            for nested in node:
+                collect(nested)
+    collect(value.get("output"))
+    if safe_result:
+        event["result"] = safe_result
     if event and event not in seen:
         seen.append(event)
 for event in seen[-20:]:
