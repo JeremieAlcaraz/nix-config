@@ -19,7 +19,7 @@ grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' /etc/systemd/system/mimifit-pi-web-canary.service
 curl -fsS http://127.0.0.1:$MIMIFIT_PI_WEB_PORT/health | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
 curl -fsS http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null
-curl -fsS http://127.0.0.1:8091/health | jq -e '.status == "ok" and .runtime == "custom-ai-sdk"' >/dev/null
+curl -fsS http://127.0.0.1:8091/health | jq -e '.status == "ok" and .mode == "openai" and .providerConfigured == true and .canonicalWritesAllowed == false' >/dev/null
 ! tailscale serve status --json | grep -q '127.0.0.1:$MIMIFIT_PI_WEB_PORT'
 ! journalctl -u "\$service" --no-pager | grep -Eq '([0-9]{8,10}:[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|cpa_[A-Za-z0-9_-]{8,}|MIMIFIT_POCKETBASE_PASSWORD=)'
 REMOTE
