@@ -48,6 +48,24 @@ just anemone-pi-web-canary-cutover rollback MIMIFIT-PI-WEB-CANARY
 
 Stage leaves the service disabled/stopped and proves that PocketBase, the legacy assistant and Telegram retain their prior PID/state. Apply starts and restart-tests only the canary. Neither command publishes port 8093 or assigns production traffic.
 
+## Test manuel Web sans publication
+
+Dans un premier terminal :
+
+```bash
+ssh -N -L 18093:127.0.0.1:8093 root@anemone
+```
+
+Dans le checkout MimiFit, lancer une UI locale pointant sur PocketBase production et le tunnel canary :
+
+```bash
+VITE_POCKETBASE_URL=https://host.tailnet.example \
+VITE_MIMIFIT_ASSISTANT_URL=http://127.0.0.1:18093 \
+nix develop .#web -c pnpm web:dev -- --host 127.0.0.1
+```
+
+Ouvrir `http://127.0.0.1:5173`, se connecter normalement, puis tester texte, contexte, requêtes et une proposition rejetée. Le Web de production continue d'utiliser `custom-ai-sdk` pendant ce test.
+
 ## Reviewed lifecycle
 
 The confirmation-gated live smoke uses an authenticated owner request, calls `mimifit_query`, creates a temporary custom-exercise proposal, proves zero canonical write, then rejects and replays rejection in separate Web turns. If the model does not reject, the script safely rejects the proposal through the bounded review endpoint before failing. The script contains no confirmation call; a real confirmation is excluded unless a separate disposable operation and explicit approval are supplied.
