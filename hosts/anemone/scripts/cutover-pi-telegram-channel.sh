@@ -8,7 +8,28 @@ case "$MODE" in
  *) echo "Usage: $0 [dry-run|apply|rollback] [confirmation]" >&2; exit 2;;
 esac
 if [[ "$MODE" == rollback ]]; then
-  tailscale ssh "root@$HOST" 'set -euo pipefail; systemctl disable --now pi-telegram-channel.service; test ! -S /run/pi-telegram-channel/daemon.sock; [[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]; echo "new production poller stopped and disabled"'
+  tailscale ssh "root@$HOST" 'set -euo pipefail
+service=pi-telegram-channel.service
+rollback=/var/lib/pi-telegram-channel/rollback-pre-unified
+systemctl disable --now "$service"
+test ! -S /run/pi-telegram-channel/daemon.sock
+[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]
+test -f "$rollback/READY"
+package_release="$(cat "$rollback/package-release")"
+product_release="$(cat "$rollback/product-release")"
+[[ "$package_release" == /opt/pi-telegram-channel/releases/* && -d "$package_release" ]]
+[[ "$product_release" == /opt/mimifit-pi/releases/* && -d "$product_release" ]]
+ln -sfn "$package_release" /opt/pi-telegram-channel/current.rollback
+mv -Tf /opt/pi-telegram-channel/current.rollback /opt/pi-telegram-channel/current
+ln -sfn "$product_release" /opt/mimifit-pi/current.rollback
+mv -Tf /opt/mimifit-pi/current.rollback /opt/mimifit-pi/current
+install -m 0640 -o root -g pi-telegram-channel "$rollback/daemon.env" /etc/pi-telegram-channel/daemon.env
+install -m 0640 -o root -g pi-telegram-channel "$rollback/isolated-runtimes.json" /etc/pi-telegram-channel/isolated-runtimes.json
+install -m 0644 "$rollback/pi-telegram-channel.service" /etc/systemd/system/pi-telegram-channel.service
+systemctl daemon-reload
+! systemctl is-active --quiet "$service"
+echo "previous Telegram runtime artifacts restored; poller remains stopped and disabled"
+'
   exit 0
 fi
 tailscale ssh "root@$HOST" 'set -euo pipefail

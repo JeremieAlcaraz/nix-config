@@ -17,10 +17,10 @@ just anemone-pi-telegram-cutover apply MIMIFIT-PI-TELEGRAM-CUTOVER
 just anemone-pi-telegram-check
 ```
 
-Stage never starts polling and refuses to replace an active service. Cutover proves that no other local poller or daemon socket exists, then fails closed on startup/health failure. Rollback always disables the new service first:
+Stage never starts polling and refuses to replace an active service. Before switching the immutable package/product symlinks or configuration, it preserves the previous releases, profile and unit under root-only `/var/lib/pi-telegram-channel/rollback-pre-unified`. Cutover proves that no other local poller or daemon socket exists, then fails closed on startup/health failure. Rollback always disables the new service first, restores those previous artifacts, and deliberately leaves the previous poller stopped:
 
 ```bash
 just anemone-pi-telegram-cutover rollback MIMIFIT-PI-TELEGRAM-CUTOVER
 ```
 
-Never run rollback restoration of a legacy poller until the new service is fully stopped. No Tailscale/public listener is required; health binds to loopback only.
+Never start the restored previous poller until the new service is fully stopped and its socket is absent. No Tailscale/public listener is required; health binds to loopback only.
