@@ -185,6 +185,8 @@ for line in open(sys.argv[1]):
             for key, nested in node.items():
                 if key in {"status", "code", "reply", "id", "presentation"} and isinstance(nested, str):
                     safe_result.setdefault(key, re.sub(r"[A-Za-z0-9._-]{80,}", "[REDACTED]", nested)[:300])
+                elif key == "fields" and isinstance(nested, list) and all(isinstance(field, str) for field in nested):
+                    safe_result.setdefault(key, nested[:12])
                 else:
                     collect(nested)
         elif isinstance(node, list):
