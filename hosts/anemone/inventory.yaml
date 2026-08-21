@@ -77,12 +77,11 @@ spec:
       runtime: native-systemd
       ports:
         pocketbase: 8090
-        assistant: 8091
+        assistant: 8093
         web: 8092
-        pi_web_canary: 8093
       data_paths:
         - /var/lib/mimifit/pb_data
-        - /var/lib/mimifit-pi-web-canary
+        - /var/lib/mimifit-pi-web
 
     - name: pi-telegram-channel
       source: services/pi-telegram-channel

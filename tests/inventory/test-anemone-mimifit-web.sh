@@ -73,7 +73,7 @@ grep -Fq 'previous web release restored' "$HOST/scripts/apply-web.sh" || fail "w
 grep -Fq 'PocketBase and the assistant were not restarted' "$HOST/scripts/apply-web.sh" || fail "PocketBase/assistant failure boundary is missing"
 grep -Fq 'refusing to build a production web release with demo mode enabled' "$HOST/scripts/apply-web.sh" || fail "demo-mode production guard is missing"
 
-grep -Fq 'https://host.tailnet.example' "$SERVICE_DIR/assistant-release.conf" || fail "assistant allowed origins do not include the web endpoint"
+grep -Fq 'https://host.tailnet.example' "$SERVICE_DIR/pi-web/runtime.env" || fail "assistant allowed origins do not include the web endpoint"
 
 if rg -n 'sk-[A-Za-z0-9][A-Za-z0-9_-]{19,}' "$HOST" \
   -g '!services/mimifit/secrets/mimifit.yaml' >/dev/null; then

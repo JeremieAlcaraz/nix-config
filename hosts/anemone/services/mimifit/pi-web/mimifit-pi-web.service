@@ -1,24 +1,24 @@
 [Unit]
-Description=MimiFit Pi Web isolated canary
+Description=MimiFit Pi Web production assistant
 After=network-online.target mimifit-pocketbase.service
 Wants=network-online.target mimifit-pocketbase.service
 
 [Service]
 Type=simple
-User=mimifit-pi-web-canary
-Group=mimifit-pi-web-canary
-WorkingDirectory=/opt/mimifit-pi-web-canary/current/product
-EnvironmentFile=/etc/mimifit-pi-web-canary/canary.env
+User=mimifit-pi-web
+Group=mimifit-pi-web
+WorkingDirectory=/opt/mimifit-pi-web/current/product
+EnvironmentFile=/etc/mimifit-pi-web/runtime.env
 LoadCredential=clover-api-key:/etc/pi-telegram-channel/clover-api-key
-ExecStartPre=/opt/mimifit-pi-web-canary/current/preflight.sh
-ExecStart=/opt/mimifit-pi-web-canary/current/node/bin/node /opt/mimifit-pi-web-canary/current/product/apps/assistants/custom-ai-sdk/dist/src/server.js
+ExecStartPre=/opt/mimifit-pi-web/current/preflight.sh
+ExecStart=/opt/mimifit-pi-web/current/node/bin/node /opt/mimifit-pi-web/current/product/apps/assistants/pi-web/dist/src/server.js
 Restart=on-failure
 RestartSec=3s
 TimeoutStartSec=40s
 TimeoutStopSec=20s
-StateDirectory=mimifit-pi-web-canary
+StateDirectory=mimifit-pi-web
 StateDirectoryMode=0700
-RuntimeDirectory=mimifit-pi-web-canary
+RuntimeDirectory=mimifit-pi-web
 RuntimeDirectoryMode=0700
 UMask=0077
 NoNewPrivileges=true
@@ -43,8 +43,8 @@ SystemCallArchitectures=native
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 CapabilityBoundingSet=
 AmbientCapabilities=
-ReadOnlyPaths=/opt/mimifit-pi-web-canary /etc/mimifit-pi-web-canary
-ReadWritePaths=/var/lib/mimifit-pi-web-canary /run/mimifit-pi-web-canary
+ReadOnlyPaths=/opt/mimifit-pi-web /etc/mimifit-pi-web
+ReadWritePaths=/var/lib/mimifit-pi-web /run/mimifit-pi-web
 LimitNOFILE=4096
 MemoryMax=1024M
 TasksMax=256

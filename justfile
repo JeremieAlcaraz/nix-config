@@ -194,7 +194,7 @@ secret-atomic-write-test:
 
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
-	./tests/inventory/test-anemone-mimifit-assistant.sh
+	./tests/inventory/test-anemone-mimifit-pi-web.sh
 	./tests/inventory/test-anemone-mimifit-web.sh
 
 daisy-simple-hosts-test:
@@ -483,38 +483,23 @@ anemone-provision mode='dry-run':
 anemone-apply mode='dry-run':
 	./hosts/anemone/scripts/apply.sh "{{mode}}"
 
-anemone-assistant-secrets mode='dry-run' confirmation='':
-	./hosts/anemone/scripts/sync-assistant-secrets.sh "{{mode}}" "{{confirmation}}"
-
-anemone-assistant-apply mode='dry-run':
-	./hosts/anemone/scripts/apply-assistant.sh "{{mode}}"
-
-anemone-assistant-build:
-	MIMIFIT_ASSISTANT_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-assistant.sh apply
-
 anemone-assistant-check:
 	./hosts/anemone/services/mimifit/assistant-check.sh
 
-anemone-assistant-diagnose:
-	./hosts/anemone/scripts/diagnose-assistant.sh
+anemone-pi-web-stage mode='dry-run':
+	./hosts/anemone/scripts/apply-pi-web.sh "{{mode}}"
 
-anemone-pi-web-canary-stage mode='dry-run':
-	./hosts/anemone/scripts/apply-pi-web-canary.sh "{{mode}}"
+anemone-pi-web-build:
+	MIMIFIT_PI_WEB_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-pi-web.sh stage
 
-anemone-pi-web-canary-build:
-	MIMIFIT_PI_WEB_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-pi-web-canary.sh stage
+anemone-pi-web-check:
+	./hosts/anemone/services/mimifit/pi-web/check.sh
 
-anemone-pi-web-canary-cutover mode='dry-run' confirmation='':
-	./hosts/anemone/scripts/cutover-pi-web-canary.sh "{{mode}}" "{{confirmation}}"
+anemone-pi-web-finalize mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/finalize-pi-web.sh "{{mode}}" "{{confirmation}}"
 
-anemone-pi-web-canary-check:
-	./hosts/anemone/services/mimifit/pi-web-canary/check.sh
-
-anemone-pi-web-production-cutover mode='dry-run' confirmation='':
-	./hosts/anemone/scripts/cutover-pi-web-production.sh "{{mode}}" "{{confirmation}}"
-
-anemone-pi-web-canary-smoke mode='dry-run' confirmation='':
-	./hosts/anemone/scripts/smoke-pi-web-canary.sh "{{mode}}" "{{confirmation}}"
+anemone-pi-web-smoke mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/smoke-pi-web.sh "{{mode}}" "{{confirmation}}"
 
 anemone-pi-telegram-secrets mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/sync-pi-telegram-secrets.sh "{{mode}}" "{{confirmation}}"

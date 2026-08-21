@@ -22,13 +22,13 @@ PocketBase `0.39.9` runs natively as `mimifit-pocketbase.service` under the dedi
 - Tailscale service: `svc:mimifit-pocketbase`
 - Backup: encrypted Restic repository `rclone:gdrive_capsule:mimifit`, 7 daily and 4 weekly snapshots
 
-The review-first assistant runs independently as `mimifit-assistant.service` under the non-login `mimifit-assistant` user.
+The review-first assistant runs independently as `mimifit-pi-web.service` under the non-login `mimifit-pi-web` user.
 
-- Bind: `127.0.0.1:8091` only
-- Active release: `/opt/mimifit-assistant/current`
-- Persistent state: none
+- Bind: `127.0.0.1:8093` only
+- Active release: `/opt/mimifit-pi-web/current`
+- Persistent Pi state: `/var/lib/mimifit-pi-web/agent`
 - Tailscale service: `svc:mimifit-assistant`
-- Provider credential: SOPS-encrypted and rendered to a root-only environment file
+- Provider credential: systemd `LoadCredential`; no application-owned OpenAI secret
 
 The web dashboard is served as a static Vite production build by the Debian `caddy` package under the dedicated non-login `caddy` user.
 
@@ -46,9 +46,9 @@ MimiFit uses a native PocketBase binary managed by systemd. Docker, Podman, cont
 ```bash
 just anemone-provision        # base-host dry-run
 just anemone-apply                      # PocketBase deployment dry-run
-just anemone-assistant-secrets          # assistant secret dry-run
-just anemone-assistant-apply            # assistant deployment dry-run
-just anemone-assistant-check            # assistant-only verification
+just anemone-pi-web-stage               # immutable Pi Web release dry-run
+just anemone-pi-web-finalize            # final service migration dry-run
+just anemone-pi-web-check               # assistant-only verification
 just anemone-web-apply                  # web dashboard deployment dry-run
 just anemone-web-check                  # web-only verification
 just anemone-check                      # read-only host and workload verification

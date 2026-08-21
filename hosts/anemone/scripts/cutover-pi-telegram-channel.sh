@@ -41,8 +41,8 @@ test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
 [[ "$(pgrep -fc '\''[p]ython3.*pi_telegram_channel'\'' || true)" == 0 ]]
 test ! -S /run/pi-telegram-channel/daemon.sock
 pb_pid="$(systemctl show -p MainPID --value mimifit-pocketbase.service)"
-legacy_pid="$(systemctl show -p MainPID --value mimifit-assistant.service)"
-canary_state="$(systemctl is-active mimifit-pi-web-canary.service || true)"
+web_pid="$(systemctl show -p MainPID --value mimifit-pi-web.service)"
+web_state="$(systemctl is-active mimifit-pi-web.service || true)"
 if ! systemctl enable --now pi-telegram-channel.service; then
   journalctl -u pi-telegram-channel.service -n 60 --no-pager >&2 || true
   systemctl disable --now pi-telegram-channel.service
@@ -60,7 +60,7 @@ if [[ "$healthy" != 1 ]]; then
 fi
 [[ "$(pgrep -fc '\''[p]ython3.*pi_telegram_channel'\'')" == 1 ]]
 [[ "$(systemctl show -p MainPID --value mimifit-pocketbase.service)" == "$pb_pid" ]]
-[[ "$(systemctl show -p MainPID --value mimifit-assistant.service)" == "$legacy_pid" ]]
-[[ "$(systemctl is-active mimifit-pi-web-canary.service || true)" == "$canary_state" ]]
+[[ "$(systemctl show -p MainPID --value mimifit-pi-web.service)" == "$web_pid" ]]
+[[ "$(systemctl is-active mimifit-pi-web.service || true)" == "$web_state" ]]
 '
 echo "Pi Telegram production poller enabled; exactly one poller is active and legacy pollers must remain stopped."

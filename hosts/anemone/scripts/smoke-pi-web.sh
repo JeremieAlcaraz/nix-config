@@ -26,7 +26,7 @@ EOF
 esac
 
 tailscale ssh "root@$HOST" 'set -euo pipefail
-service=mimifit-pi-web-canary.service
+service=mimifit-pi-web.service
 systemctl is-active --quiet "$service"
 curl -fsS http://127.0.0.1:8093/health | jq -e '\''.runtime == "pi"'\'' >/dev/null
 set -a
@@ -34,7 +34,7 @@ set -a
 source /etc/pi-telegram-channel/mimifit.env
 set +a
 [[ -n "${MIMIFIT_POCKETBASE_IDENTITY:-}" && -n "${MIMIFIT_POCKETBASE_PASSWORD:-}" ]]
-work="$(mktemp -d /run/mimifit-pi-web-canary/smoke.XXXXXX)"
+work="$(mktemp -d /run/mimifit-pi-web/smoke.XXXXXX)"
 proposal_id=""
 token=""
 proposal_url=""
