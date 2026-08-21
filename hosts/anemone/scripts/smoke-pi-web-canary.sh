@@ -173,6 +173,9 @@ for line in open(sys.argv[1]):
     if not isinstance(value, dict):
         continue
     event = {key: value.get(key) for key in ("type", "toolName", "state") if isinstance(value.get(key), str)}
+    event["keys"] = sorted(value.keys())
+    if isinstance(value.get("input"), dict):
+        event["syntheticInput"] = value["input"]
     message = value.get("errorText")
     if isinstance(message, str):
         event["error"] = re.sub(r"[A-Za-z0-9._-]{40,}", "[REDACTED]", message)[:240]
