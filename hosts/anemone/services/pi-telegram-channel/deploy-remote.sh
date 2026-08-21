@@ -4,6 +4,21 @@ staging="${STAGE_DIR:?STAGE_DIR required}"
 systemctl is-active --quiet pi-telegram-channel.service && { echo "refusing to replace active production service during stage" >&2; exit 1; }
 id pi-telegram-channel >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin pi-telegram-channel
 pkg=/opt/pi-telegram-channel/releases/$RID; product=/opt/mimifit-pi/releases/$MRID
+rollback=/var/lib/pi-telegram-channel/rollback-pre-unified
+if [[ ! -e "$rollback/READY" ]]; then
+  previous_pkg="$(readlink -f /opt/pi-telegram-channel/current 2>/dev/null || true)"
+  previous_product="$(readlink -f /opt/mimifit-pi/current 2>/dev/null || true)"
+  [[ "$previous_pkg" == /opt/pi-telegram-channel/releases/* && -d "$previous_pkg" ]]
+  [[ "$previous_product" == /opt/mimifit-pi/releases/* && -d "$previous_product" ]]
+  install -d -o root -g root -m 0700 "$rollback"
+  printf '%s\n' "$previous_pkg" >"$rollback/package-release"
+  printf '%s\n' "$previous_product" >"$rollback/product-release"
+  install -m 0600 /etc/pi-telegram-channel/daemon.env "$rollback/daemon.env"
+  install -m 0600 /etc/pi-telegram-channel/isolated-runtimes.json "$rollback/isolated-runtimes.json"
+  install -m 0600 /etc/systemd/system/pi-telegram-channel.service "$rollback/pi-telegram-channel.service"
+  : >"$rollback/READY"
+  chmod 0600 "$rollback/READY" "$rollback/package-release" "$rollback/product-release"
+fi
 if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-coding-agent" ]]; then
   rm -rf "$pkg"
   mkdir -p "$pkg"; cp -a "$staging/pkg/." "$pkg/"
