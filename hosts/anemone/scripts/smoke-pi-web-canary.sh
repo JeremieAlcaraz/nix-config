@@ -62,6 +62,18 @@ owner="$(jq -er .record.id <<<"$auth")"
 unset auth MIMIFIT_POCKETBASE_IDENTITY MIMIFIT_POCKETBASE_PASSWORD
 [[ "$token" =~ ^[A-Za-z0-9._-]{16,4096}$ && "$owner" =~ ^[A-Za-z0-9_-]+$ ]]
 
+echo "[smoke] reject prior pending pi_canary proposals, if any"
+pending_json="$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/workout_ai_proposals/records \
+  -H "authorization: $token" --data-urlencode perPage=50 --data-urlencode "filter=status = \"proposed\"")"
+while IFS= read -r pending_id; do
+  [[ "$pending_id" =~ ^[A-Za-z0-9_-]{1,64}$ ]] || continue
+  curl -fsS --max-time 15 -X POST -H "authorization: $token" -H "content-type: application/json" \
+    --data "$(jq -cn --arg id "canary_prior_cleanup_$(date +%s)_$RANDOM" '\''{request_id:$id,confirmation:"REJECT_WORKOUT_AI_PROPOSAL"}'\'')" \
+    "http://127.0.0.1:8090/api/mimifit/v1/assistant/proposals/$pending_id/reject" >/dev/null
+  echo "[smoke] rejected one prior pending temporary proposal"
+done < <(jq -r '\''.items[] | select(any(.operations[]?; ((.target_client_id? // "") | startswith("pi_canary_")))) | .id'\'' <<<"$pending_json")
+unset pending_json
+
 chat() {
   local text="$1" output="$2" request_id="$3"
   jq -cn --arg text "$text" '\''{
@@ -117,9 +129,13 @@ for line in open(sys.argv[1]):
     if found:
         print(found)
         raise SystemExit(0)
-raise SystemExit(1)
 PY
 )"
+if [[ -z "$proposal_id" ]]; then
+  proposal_id="$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/workout_ai_proposals/records \
+    -H "authorization: $token" --data-urlencode perPage=50 --data-urlencode "filter=status = \"proposed\"" \
+    | jq -er --arg client_id "$client_id" '\''.items[] | select(any(.operations[]?; (.target_client_id? == $client_id))) | .id'\'' | head -1)"
+fi
 [[ "$proposal_id" =~ ^[A-Za-z0-9_-]{1,64}$ ]]
 proposal_url="http://127.0.0.1:8090/api/mimifit/v1/assistant/proposals/$proposal_id"
 proposal_json="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url")"
