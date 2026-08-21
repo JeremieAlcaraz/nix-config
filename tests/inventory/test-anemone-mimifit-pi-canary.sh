@@ -85,6 +85,7 @@ grep -Fq 'MIMIFIT-PI-WEB-CANARY' "$HOST/scripts/cutover-pi-web-canary.sh" || fai
 grep -Fq 'MIMIFIT-PI-WEB-LIVE-SMOKE' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "live smoke confirmation is missing"
 ! grep -Eq '/confirm|CONFIRM_WORKOUT_AI_PROPOSAL' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "live smoke contains a canonical confirmation path"
 grep -Fq 'REJECT_WORKOUT_AI_PROPOSAL' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "safe rejection cleanup is missing"
+grep -Fq 'emergency rejection attempted' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "pending live-smoke proposal cleanup is missing"
 
 telegram_service="$TELEGRAM/pi-telegram-channel.service"
 grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' "$telegram_service" || fail "Telegram soft PocketBase dependency is missing"
