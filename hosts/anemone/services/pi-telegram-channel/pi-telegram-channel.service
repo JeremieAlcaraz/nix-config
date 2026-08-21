@@ -4,7 +4,7 @@ After=network-online.target mimifit-pocketbase.service
 Wants=network-online.target mimifit-pocketbase.service
 
 [Service]
-Type=simple
+Type=exec
 User=pi-telegram-channel
 Group=pi-telegram-channel
 WorkingDirectory=/opt/pi-telegram-channel/current

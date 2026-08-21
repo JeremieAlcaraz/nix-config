@@ -88,6 +88,8 @@ grep -Fq 'REJECT_WORKOUT_AI_PROPOSAL' "$HOST/scripts/smoke-pi-web-canary.sh" || 
 grep -Fq 'emergency rejection attempted' "$HOST/scripts/smoke-pi-web-canary.sh" || fail "pending live-smoke proposal cleanup is missing"
 
 telegram_service="$TELEGRAM/pi-telegram-channel.service"
+grep -Fqx 'Type=exec' "$telegram_service" || fail "Telegram credentials can race with ExecStartPost unless Type=exec is used"
+! grep -Fqx 'Type=simple' "$telegram_service" || fail "Telegram service retains the credential-unsafe simple service type"
 grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' "$telegram_service" || fail "Telegram soft PocketBase dependency is missing"
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' "$telegram_service" || fail "Telegram would stop during PocketBase backups"
 grep -Fq 'refusing to replace active production service during stage' "$TELEGRAM/deploy-remote.sh" || fail "active Telegram staging refusal is missing"
