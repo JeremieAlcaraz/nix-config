@@ -42,8 +42,8 @@ active="$($INDEX --root "$ROOT" --format active-backup-targets)"
 [[ "$(wc -l <<<"$active" | tr -d ' ')" == 12 ]] || fail "expected 12 active backup targets"
 ! grep -q '^gardenia:' <<<"$active" || fail "Gardenia leaked into active backup targets"
 
-fake="$(mktemp -d)"; fixture="$(mktemp -d)"; invalid="$(mktemp -d)"
-trap 'rm -rf "$fake" "$fixture" "$invalid"' EXIT
+fake="$(mktemp -d)"; fixture="$(mktemp -d)"; invalid="$(mktemp -d)"; backup_fixture="$(mktemp -d)"
+trap 'rm -rf "$fake" "$fixture" "$invalid" "$backup_fixture"' EXIT
 mkdir -p "$fake/bin"
 for command in ssh scp rsync tailscale sops; do
   cat >"$fake/bin/$command" <<'EOF'
@@ -103,4 +103,27 @@ if "$INDEX" --root "$invalid" --format tsv >/dev/null 2>&1; then
   fail "traversing workload source unexpectedly indexed"
 fi
 
-printf 'Daisy guest index tests: v1 node, 17 owners, backups, aliases, ambiguity and fail-closed isolation passed\n'
+mkdir -p "$backup_fixture/hosts/multi/services/app/backup" "$backup_fixture/hosts/multi/services/worker"
+cat >"$backup_fixture/hosts/multi/inventory.yaml" <<'EOF'
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+metadata: {name: multi, lifecycle: active}
+spec:
+  placement: {hypervisor: daisy, ctid: 205}
+  lxc: {expected_state: running}
+  workloads:
+    - {name: app, source: services/app}
+    - {name: worker, source: services/worker}
+  backup:
+    required: true
+    configured: true
+    configuration: services/app/backup/config.yaml
+EOF
+cat >"$backup_fixture/hosts/multi/services/app/backup/config.yaml" <<'EOF'
+repository: rclone:test:app
+source: /var/lib/app
+EOF
+multi_backup="$($INDEX --root "$backup_fixture" --format backup-tsv)"
+[[ "$multi_backup" == app\|205\|multi\|app-restic-backup.timer\|app-restic-backup.service\|rclone:test:app\|active ]] || fail "multi-workload backup owner was not derived from its configuration path"
+
+printf 'Daisy guest index tests: v1 node, 17 owners, backups, multi-workload ownership, aliases, ambiguity and fail-closed isolation passed\n'

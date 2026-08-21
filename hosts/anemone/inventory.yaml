@@ -79,8 +79,10 @@ spec:
         pocketbase: 8090
         assistant: 8091
         web: 8092
+        pi_web_canary: 8093
       data_paths:
         - /var/lib/mimifit/pb_data
+        - /var/lib/mimifit-pi-web-canary
 
     - name: pi-telegram-channel
       source: services/pi-telegram-channel

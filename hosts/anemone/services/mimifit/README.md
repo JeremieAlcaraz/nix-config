@@ -16,7 +16,9 @@ MimiFit is the private native PocketBase workload assigned to the dedicated `ane
 - Persistent data: `/var/lib/mimifit/pb_data`
 - Migrations: explicit apply with `--automigrate=false`
 
-The review-first assistant is a second isolated native runtime. The Telegram bridge is not a CT workload: it runs in the Pi workstation process and calls this backend through the private Tailscale endpoint. Its owner-scoped authentication file therefore belongs on the workstation at `~/.config/mimifit/telegram-assistant.env` (or the path set by `MIMIFIT_TELEGRAM_ENV_FILE`), with mode `0600`; Anemone provisioning must never copy those credentials into the CT.
+The review-first assistant is a second isolated native runtime. The production Telegram bridge is the separately declared `pi-telegram-channel` workload on Anemone: one daemon owns the bot poller and supervises one isolated Pi worker. Its token, owner authentication and mutable sessions remain under root-owned `/etc/pi-telegram-channel` and `/var/lib/pi-telegram-channel`; they are never copied into Web state or Git.
+
+The issue #204 Web canary is declared under `services/mimifit/pi-web-canary`. It binds only to `127.0.0.1:8093`, uses its own user and `/var/lib/mimifit-pi-web-canary/agent`, and loads the shared `.pi/extensions/mimifit` plus `@mimifit/assistant-core`. Staging leaves it disabled and creates no Tailscale publication. Rollback stops only the canary while this legacy `custom-ai-sdk` service remains available.
 
 Assistant runtime details:
 
@@ -42,6 +44,8 @@ just anemone-apply apply           # explicit PocketBase convergence
 just anemone-assistant-secrets     # assistant secret dry-run
 just anemone-assistant-apply       # assistant release dry-run
 just anemone-assistant-check       # assistant-only verification
+just anemone-pi-web-canary-stage   # canary dry-run; stage is explicit
+just anemone-pi-web-canary-cutover # start/rollback dry-run; exact confirmation required
 just anemone-check                 # complete host and workload verification
 ```
 

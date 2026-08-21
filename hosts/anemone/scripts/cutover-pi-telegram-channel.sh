@@ -8,8 +8,34 @@ case "$MODE" in
  *) echo "Usage: $0 [dry-run|apply|rollback] [confirmation]" >&2; exit 2;;
 esac
 if [[ "$MODE" == rollback ]]; then
-  tailscale ssh "root@$HOST" 'set -euo pipefail; systemctl disable --now pi-telegram-channel.service; test ! -S /run/pi-telegram-channel/daemon.sock; echo "new production poller stopped and disabled"'
+  tailscale ssh "root@$HOST" 'set -euo pipefail; systemctl disable --now pi-telegram-channel.service; test ! -S /run/pi-telegram-channel/daemon.sock; [[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]; echo "new production poller stopped and disabled"'
   exit 0
 fi
-tailscale ssh "root@$HOST" 'set -euo pipefail; test -s /etc/pi-telegram-channel/telegram-token; test -s /etc/pi-telegram-channel/mimifit.env; test -s /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json; systemctl enable --now pi-telegram-channel.service; for i in $(seq 1 80); do /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && systemctl is-active --quiet pi-telegram-channel.service && exit 0; sleep .5; done; journalctl -u pi-telegram-channel.service -n 60 --no-pager >&2; systemctl disable --now pi-telegram-channel.service; exit 1'
-echo "Pi Telegram production poller enabled; legacy poller must remain stopped."
+tailscale ssh "root@$HOST" 'set -euo pipefail
+test -s /etc/pi-telegram-channel/telegram-token
+test -s /etc/pi-telegram-channel/mimifit.env
+test -s /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json
+test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
+test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
+[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'' || true)" == 0 ]]
+test ! -S /run/pi-telegram-channel/daemon.sock
+pb_pid="$(systemctl show -p MainPID --value mimifit-pocketbase.service)"
+legacy_pid="$(systemctl show -p MainPID --value mimifit-assistant.service)"
+canary_state="$(systemctl is-active mimifit-pi-web-canary.service || true)"
+systemctl enable --now pi-telegram-channel.service
+healthy=0
+for _ in $(seq 1 80); do
+  if /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && systemctl is-active --quiet pi-telegram-channel.service; then healthy=1; break; fi
+  sleep .5
+done
+if [[ "$healthy" != 1 ]]; then
+  journalctl -u pi-telegram-channel.service -n 60 --no-pager >&2 || true
+  systemctl disable --now pi-telegram-channel.service
+  exit 1
+fi
+[[ "$(pgrep -fc '\''python3.*pi_telegram_channel'\'')" == 1 ]]
+[[ "$(systemctl show -p MainPID --value mimifit-pocketbase.service)" == "$pb_pid" ]]
+[[ "$(systemctl show -p MainPID --value mimifit-assistant.service)" == "$legacy_pid" ]]
+[[ "$(systemctl is-active mimifit-pi-web-canary.service || true)" == "$canary_state" ]]
+'
+echo "Pi Telegram production poller enabled; exactly one poller is active and legacy pollers must remain stopped."

@@ -63,11 +63,13 @@
       "workloads": [
         {
           "data_paths": [
-            "/var/lib/mimifit/pb_data"
+            "/var/lib/mimifit/pb_data",
+            "/var/lib/mimifit-pi-web-canary"
           ],
           "name": "mimifit",
           "ports": {
             "assistant": 8091,
+            "pi_web_canary": 8093,
             "pocketbase": 8090,
             "web": 8092
           },

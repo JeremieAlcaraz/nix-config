@@ -15,6 +15,10 @@ systemctl is-active --quiet "$service"
 [[ "$(stat -c '%U:%G:%a' /etc/pi-telegram-channel/telegram-token)" == root:root:600 ]]
 [[ "$(stat -c '%U:%G:%a' /etc/pi-telegram-channel/mimifit.env)" == root:pi-telegram-channel:640 ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json)" == pi-telegram-channel:pi-telegram-channel:600 ]]
+grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
+! grep -Fqx 'Requires=mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
+test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
+test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
 /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck | grep -q '"status": "ok"'
 [[ "$(pgrep -fc 'python3.*pi_telegram_channel')" == 1 ]]
 [[ "$(pgrep -fc 'pi-telegram-channel.*isolated/cli.ts|src/isolated/cli.ts')" == 1 ]]

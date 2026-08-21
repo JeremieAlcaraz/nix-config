@@ -112,8 +112,15 @@ def backup_rows(root: Path, records: list[dict], active_only: bool) -> list[dict
         if not isinstance(configuration, str):
             fail(f"configured backup lacks configuration path: {record['host']}")
         same_host = [item for item in records if item["host"] == record["host"]]
-        if len(same_host) != 1:
-            fail(f"host-level backup is ambiguous across workloads: {record['host']}")
+        owners = [
+            item
+            for item in same_host
+            if configuration == item["source"] or configuration.startswith(f"{item['source']}/")
+        ]
+        if len(owners) != 1:
+            fail(f"host-level backup owner is ambiguous across workloads: {record['host']}")
+        if owners[0] is not record:
+            continue
         config_path = root / "hosts" / record["host"] / configuration
         if not config_path.is_file():
             fail(f"backup configuration is absent: {config_path.relative_to(root)}")

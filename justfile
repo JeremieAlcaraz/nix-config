@@ -498,6 +498,18 @@ anemone-assistant-check:
 anemone-assistant-diagnose:
 	./hosts/anemone/scripts/diagnose-assistant.sh
 
+anemone-pi-web-canary-stage mode='dry-run':
+	./hosts/anemone/scripts/apply-pi-web-canary.sh "{{mode}}"
+
+anemone-pi-web-canary-build:
+	MIMIFIT_PI_WEB_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-pi-web-canary.sh stage
+
+anemone-pi-web-canary-cutover mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/cutover-pi-web-canary.sh "{{mode}}" "{{confirmation}}"
+
+anemone-pi-web-canary-check:
+	./hosts/anemone/services/mimifit/pi-web-canary/check.sh
+
 anemone-pi-telegram-secrets mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/sync-pi-telegram-secrets.sh "{{mode}}" "{{confirmation}}"
 
