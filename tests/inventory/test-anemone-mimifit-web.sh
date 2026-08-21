@@ -52,6 +52,7 @@ source "$SERVICE_DIR/web-release.conf"
 [[ "$MIMIFIT_WEB_PORT" == "8092" ]] || fail "unexpected web port pin"
 [[ "$MIMIFIT_WEB_POCKETBASE_URL" == "https://host.tailnet.example" ]] || fail "web build does not target the private PocketBase endpoint"
 [[ "$MIMIFIT_WEB_ASSISTANT_URL" == "https://host.tailnet.example" ]] || fail "web build does not target the private assistant endpoint"
+[[ "$MIMIFIT_WEB_ASSISTANT_BACKEND_PORT" == "8093" ]] || fail "web health gate does not target the Pi production backend"
 [[ "$MIMIFIT_WEB_DEMO_MODE" == "false" ]] || fail "web build must not default to demo mode"
 
 caddyfile="$SERVICE_DIR/Caddyfile"
@@ -63,6 +64,7 @@ grep -Fq 'try_files {path} /index.html' "$caddyfile" || fail "Caddyfile is missi
 
 # shellcheck disable=SC2016 # Match the literal guarded command in the deploy script.
 grep -Fq '"$COREPACK_BIN" pnpm install --frozen-lockfile' "$HOST/scripts/apply-web.sh" || fail "locked install is missing"
+grep -Fq 'apps/web' "$HOST/scripts/apply-web.sh" || fail "web deploy does not archive the current workspace path"
 grep -Fq 'pnpm --filter @mimifit/web build' "$HOST/scripts/apply-web.sh" || fail "web build step is missing"
 grep -Fq "iname '*.env'" "$HOST/scripts/apply-web.sh" || fail "environment-file bundle rejection is missing"
 grep -Fq 'credential-like material' "$HOST/scripts/apply-web.sh" || fail "credential scan gate is missing"

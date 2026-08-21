@@ -81,7 +81,7 @@ chmod 700 "$work_dir"
 mkdir -p "$work_dir/source" "$work_dir/bundle/release"
 
 git -C "$SOURCE_DIR" archive "$MIMIFIT_WEB_SOURCE_REF" \
-  .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml web \
+  .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml apps/web \
   | tar -xf - -C "$work_dir/source"
 
 [[ "$(jq -r .packageManager "$work_dir/source/package.json")" == "pnpm@11.18.0" ]] || {
@@ -103,7 +103,7 @@ log "installing the exact locked dependency graph and building the web bundle"
     "$COREPACK_BIN" pnpm --filter @mimifit/web build
 )
 
-cp -a "$work_dir/source/web/dist" "$work_dir/bundle/release/dist"
+cp -a "$work_dir/source/apps/web/dist" "$work_dir/bundle/release/dist"
 printf '%s\n' "$MIMIFIT_WEB_SOURCE_REF" >"$work_dir/bundle/release/SOURCE_REF"
 printf '%s\n' "$RELEASE_ID" >"$work_dir/bundle/release/RELEASE_ID"
 install -m 0644 "$SERVICE_DIR/Caddyfile" "$work_dir/bundle/Caddyfile"
@@ -130,7 +130,7 @@ tar --no-xattrs -C "$work_dir/bundle" -czf - . | tailscale ssh "root@$HOST" "uma
 
 log "converging isolated native static web runtime"
 tailscale ssh "root@$HOST" \
-  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") SOURCE_REF=$(printf '%q' "$MIMIFIT_WEB_SOURCE_REF") PORT=$(printf '%q' "$MIMIFIT_WEB_PORT") CADDY_APT_VERSION=$(printf '%q' "$MIMIFIT_WEB_CADDY_APT_VERSION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
+  "RELEASE_ID=$(printf '%q' "$RELEASE_ID") SOURCE_REF=$(printf '%q' "$MIMIFIT_WEB_SOURCE_REF") PORT=$(printf '%q' "$MIMIFIT_WEB_PORT") ASSISTANT_PORT=$(printf '%q' "$MIMIFIT_WEB_ASSISTANT_BACKEND_PORT") CADDY_APT_VERSION=$(printf '%q' "$MIMIFIT_WEB_CADDY_APT_VERSION") REMOTE_ARCHIVE=$(printf '%q' "$REMOTE_ARCHIVE") bash -s" <<'REMOTE'
 set -euo pipefail
 
 release_root="/opt/mimifit-web/releases"
@@ -224,7 +224,7 @@ if [[ "$healthy" != 1 ]]; then
   exit 1
 fi
 curl -fsS --max-time 5 http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null
-curl -fsS --max-time 5 http://127.0.0.1:8091/health | jq -e '.status == "ok"' >/dev/null
+curl -fsS --max-time 5 "http://127.0.0.1:$ASSISTANT_PORT/health" | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
 
 rollback_armed=0
 trap - ERR

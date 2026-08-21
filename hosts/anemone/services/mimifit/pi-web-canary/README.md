@@ -1,6 +1,6 @@
 # MimiFit Pi Web canary
 
-Isolated loopback-only Web canary for issue #204. It runs the pinned MimiFit Pi runtime, `.pi/extensions/mimifit` and `@mimifit/assistant-core` without replacing `mimifit-assistant.service`.
+Isolated loopback-only Pi Web runtime introduced as the #204 canary and promoted to the production assistant route by #205. It runs the pinned MimiFit Pi runtime, `.pi/extensions/mimifit` and `@mimifit/assistant-core`; the legacy `mimifit-assistant.service` remains an immutable stopped rollback during the stability window.
 
 ## Boundaries
 
@@ -11,8 +11,8 @@ Isolated loopback-only Web canary for issue #204. It runs the pinned MimiFit Pi 
 - Mutable state: `/var/lib/mimifit-pi-web-canary/agent`
 - Config: `/etc/mimifit-pi-web-canary/canary.env`
 - Provider credential: systemd `LoadCredential` from the existing root-owned Clover key
-- Publication: none; no Tailscale route is created
-- Rollback: stop/disable the canary; production stays on `custom-ai-sdk`
+- Publication after #205 cutover: `svc:mimifit-assistant` proxies HTTPS to loopback port `8093`
+- Rollback: restart the preserved legacy service and repoint only `svc:mimifit-assistant` to `8091`
 
 The Web canary and Telegram worker have different users, state directories, session stores, locks and process trees. They share only immutable product code and the owner-authorized PocketBase API.
 
@@ -23,6 +23,7 @@ Dry-runs:
 ```bash
 just anemone-pi-web-canary-stage
 just anemone-pi-web-canary-cutover
+just anemone-pi-web-production-cutover
 ```
 
 Build-only validation:
@@ -38,12 +39,13 @@ just anemone-pi-web-canary-stage stage
 just anemone-pi-web-canary-cutover apply MIMIFIT-PI-WEB-CANARY
 just anemone-pi-web-canary-check
 just anemone-pi-web-canary-smoke apply MIMIFIT-PI-WEB-LIVE-SMOKE
+just anemone-pi-web-production-cutover apply MIMIFIT-PI-WEB-PRODUCTION
 ```
 
-Rollback:
+Production route rollback:
 
 ```bash
-just anemone-pi-web-canary-cutover rollback MIMIFIT-PI-WEB-CANARY
+just anemone-pi-web-production-cutover rollback MIMIFIT-PI-WEB-PRODUCTION
 ```
 
 Stage leaves the service disabled/stopped and proves that PocketBase, the legacy assistant and Telegram retain their prior PID/state. Apply starts and restart-tests only the canary. Neither command publishes port 8093 or assigns production traffic.
@@ -64,7 +66,7 @@ VITE_MIMIFIT_ASSISTANT_URL=http://127.0.0.1:18093 \
 nix develop .#web -c pnpm web:dev -- --host 127.0.0.1
 ```
 
-Ouvrir `http://127.0.0.1:5173`, se connecter normalement, puis tester texte, contexte, requêtes et une proposition rejetée. Le Web de production continue d'utiliser `custom-ai-sdk` pendant ce test.
+Ouvrir `http://127.0.0.1:5173`, se connecter normalement, puis tester texte, contexte, requêtes et une proposition rejetée. Before promotion this exercises the unpublished canary; after promotion the public Web uses the same immutable Pi release through the normal assistant hostname.
 
 ## Reviewed lifecycle
 

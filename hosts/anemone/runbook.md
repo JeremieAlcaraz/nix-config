@@ -13,10 +13,10 @@ Operate CT132 as the dedicated MimiFit PocketBase host without mixing the Daisy 
 - PocketBase user: non-login `mimifit`; bind: `127.0.0.1:8090`.
 - PocketBase endpoint: `https://host.tailnet.example/` via `svc:mimifit-pocketbase`.
 - Persistent data: `/var/lib/mimifit/pb_data`.
-- The review-first assistant runs natively as `mimifit-assistant.service`.
-- Assistant user: non-login `mimifit-assistant`; bind: `127.0.0.1:8091`.
-- Assistant endpoint: `https://host.tailnet.example/` via `svc:mimifit-assistant`.
-- Assistant releases: `/opt/mimifit-assistant/releases/<release-id>` with atomic `current` symlink.
+- The production review-first assistant runs as isolated Pi service `mimifit-pi-web-canary.service` during the #205 stability window.
+- Production Pi user/state: `mimifit-pi-web-canary`, bind `127.0.0.1:8093`, state `/var/lib/mimifit-pi-web-canary/agent`.
+- Assistant endpoint: `https://host.tailnet.example/` via `svc:mimifit-assistant` targeting port `8093`.
+- Legacy rollback: stopped `mimifit-assistant.service` on `127.0.0.1:8091`, with `/opt/mimifit-assistant/current` and its root-only environment preserved.
 - Assistant persistent data: none; durable proposals remain in PocketBase.
 - The static web dashboard is served by the Debian `caddy` package as `caddy.service`.
 - Web user: non-login `caddy`; bind: `127.0.0.1:8092`.
@@ -100,7 +100,7 @@ Expected results:
 - at least one approved application user and one non-installer recovery superuser exist;
 - the transient `__pbinstaller@example.com` account does not exist;
 - `svc:mimifit-pocketbase` targets `http://127.0.0.1:8090`;
-- `svc:mimifit-assistant` targets `http://127.0.0.1:8091`;
+- `svc:mimifit-assistant` targets `http://127.0.0.1:8093`;
 - `svc:mimifit-web` targets `http://127.0.0.1:8092`;
 - no Tailscale Funnel or OCI runtime exists;
 - the encrypted Restic timer is enabled and active;

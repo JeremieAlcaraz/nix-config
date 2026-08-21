@@ -18,7 +18,7 @@ MimiFit is the private native PocketBase workload assigned to the dedicated `ane
 
 The review-first assistant is a second isolated native runtime. The production Telegram bridge is the separately declared `pi-telegram-channel` workload on Anemone: one daemon owns the bot poller and supervises one isolated Pi worker. Its token, owner authentication and mutable sessions remain under root-owned `/etc/pi-telegram-channel` and `/var/lib/pi-telegram-channel`; they are never copied into Web state or Git.
 
-The issue #204 Web canary is declared under `services/mimifit/pi-web-canary`. It binds only to `127.0.0.1:8093`, uses its own user and `/var/lib/mimifit-pi-web-canary/agent`, and loads the shared `.pi/extensions/mimifit` plus `@mimifit/assistant-core`. Staging leaves it disabled and creates no Tailscale publication. Rollback stops only the canary while this legacy `custom-ai-sdk` service remains available.
+The issue #204 Web canary is declared under `services/mimifit/pi-web-canary`. It binds only to `127.0.0.1:8093`, uses its own user and `/var/lib/mimifit-pi-web-canary/agent`, and loads the shared `.pi/extensions/mimifit` plus `@mimifit/assistant-core`. Issue #205 promotes that validated immutable runtime behind `svc:mimifit-assistant`; the legacy `custom-ai-sdk` service is then stopped but its unit, root-only environment and release stay available for immediate route rollback during the stability window.
 
 Assistant runtime details:
 
