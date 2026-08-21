@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 staging="${STAGE_DIR:?STAGE_DIR required}"
+systemctl is-active --quiet pi-telegram-channel.service && { echo "refusing to replace active production service during stage" >&2; exit 1; }
 id pi-telegram-channel >/dev/null 2>&1 || useradd --system --user-group --home-dir /nonexistent --shell /usr/sbin/nologin pi-telegram-channel
 pkg=/opt/pi-telegram-channel/releases/$RID; product=/opt/mimifit-pi/releases/$MRID
 if [[ ! -x "$pkg/node/bin/node" || ! -d "$pkg/node_modules/@earendil-works/pi-coding-agent" ]]; then
@@ -31,4 +32,4 @@ systemctl daemon-reload
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 systemd-analyze verify /etc/systemd/system/pi-telegram-channel.service
 systemctl is-enabled pi-telegram-channel.service >/dev/null 2>&1 && systemctl disable pi-telegram-channel.service >/dev/null || true
-systemctl is-active pi-telegram-channel.service >/dev/null 2>&1 && { echo "refusing to replace active production service during stage" >&2; exit 1; } || true
+! systemctl is-active --quiet pi-telegram-channel.service

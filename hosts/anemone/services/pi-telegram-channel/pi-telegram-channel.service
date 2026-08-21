@@ -1,8 +1,7 @@
 [Unit]
 Description=Pi Telegram Channel daemon with MimiFit isolated worker
 After=network-online.target mimifit-pocketbase.service
-Wants=network-online.target
-Requires=mimifit-pocketbase.service
+Wants=network-online.target mimifit-pocketbase.service
 
 [Service]
 Type=simple
