@@ -76,6 +76,7 @@ done
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' "$service" || fail "canary would stop during PocketBase backups"
 grep -Fqx 'MIMIFIT_ASSISTANT_RUNTIME=pi' "$CANARY/canary.env" || fail "canary runtime is not Pi"
 grep -Fqx 'MIMIFIT_PI_AGENT_DIR=/var/lib/mimifit-pi-web-canary/agent' "$CANARY/canary.env" || fail "canary state is not isolated"
+grep -Fq 'http://127.0.0.1:5173,http://localhost:5173,https://host.tailnet.example' "$CANARY/canary.env" || fail "canary test origins are missing or unbounded"
 grep -Fq 'refusing to stage over an active canary' "$HOST/scripts/apply-pi-web-canary.sh" || fail "active canary stage refusal is missing"
 grep -Fq 'production PIDs unchanged' "$HOST/scripts/apply-pi-web-canary.sh" || fail "production PID evidence is missing"
 grep -Fq 'no Tailscale route' "$HOST/scripts/apply-pi-web-canary.sh" || fail "stage publication boundary is missing"
