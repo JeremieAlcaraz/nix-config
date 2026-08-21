@@ -510,6 +510,9 @@ anemone-pi-telegram-stage mode='dry-run':
 anemone-pi-telegram-cutover mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/cutover-pi-telegram-channel.sh "{{mode}}" "{{confirmation}}"
 
+anemone-pi-telegram-cleanup mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/cleanup-pi-telegram-releases.sh "{{mode}}" "{{confirmation}}"
+
 anemone-pi-telegram-check:
 	./hosts/anemone/services/pi-telegram-channel/check.sh
 
