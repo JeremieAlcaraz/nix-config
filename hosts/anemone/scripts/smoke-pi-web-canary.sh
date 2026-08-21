@@ -96,8 +96,31 @@ grep -q '\''mimifit_query'\'' "$query_out"
 
 client_id="pi_canary_$suffix"
 proposal_out="$work/proposal.stream"
+proposal_input="$(jq -cn --arg client_id "$client_id" --arg name "Pi Canary $suffix" '\''{
+  operations:[{
+    type:"catalog_create",
+    target_client_id:$client_id,
+    definition:{
+      client_id:$client_id,
+      name:$name,
+      force:"static",
+      level:"beginner",
+      mechanic:"isolation",
+      equipment:"other",
+      primary_muscles:["abdominals"],
+      secondary_muscles:[],
+      category:"strength",
+      instructions:["Positionne-toi puis effectue le mouvement de façon contrôlée."]
+    }
+  }],
+  diff:{
+    summary:("Créer l’exercice temporaire " + $name),
+    changes:[{path:("/exercise_catalog/" + $client_id),after:$name}]
+  }
+}'\'')"
 echo "[smoke] create review-first temporary proposal"
-chat "Crée uniquement une proposition review-first pour un exercice personnalisé temporaire nommé Pi Canary $suffix avec le client ID $client_id. Utilise exactement : niveau beginner, mécanique isolation, équipement other, muscle principal abdominals, aucun muscle secondaire, catégorie strength, et l’instruction Positionne-toi puis effectue le mouvement de façon contrôlée. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
+chat "Appelle mimifit_propose exactement avec cet objet JSON, sans modifier ni ajouter aucun champ : $proposal_input. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
+unset proposal_input
 proposal_id="$(python3 - "$proposal_out" <<'PY'
 import json, sys
 
