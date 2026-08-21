@@ -97,7 +97,7 @@ grep -q '\''mimifit_query'\'' "$query_out"
 client_id="pi_canary_$suffix"
 proposal_out="$work/proposal.stream"
 echo "[smoke] create review-first temporary proposal"
-chat "Crée uniquement une proposition review-first pour un exercice personnalisé temporaire nommé Pi Canary $suffix avec le client ID $client_id. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
+chat "Crée uniquement une proposition review-first pour un exercice personnalisé temporaire nommé Pi Canary $suffix avec le client ID $client_id. Utilise exactement : niveau beginner, mécanique isolation, équipement other, muscle principal abdominals, aucun muscle secondaire, catégorie strength, et l’instruction Positionne-toi puis effectue le mouvement de façon contrôlée. Ne confirme rien." "$proposal_out" "canary_propose_$suffix"
 proposal_id="$(python3 - "$proposal_out" <<'PY'
 import json, sys
 
@@ -134,9 +134,33 @@ PY
 if [[ -z "$proposal_id" ]]; then
   proposal_id="$(curl -fsS --get --max-time 15 http://127.0.0.1:8090/api/collections/workout_ai_proposals/records \
     -H "authorization: $token" --data-urlencode perPage=50 --data-urlencode "filter=status = \"proposed\"" \
-    | jq -er --arg client_id "$client_id" '\''.items[] | select(any(.operations[]?; (.target_client_id? == $client_id))) | .id'\'' | head -1)"
+    | jq -r --arg client_id "$client_id" '\''.items[] | select(any(.operations[]?; (.target_client_id? == $client_id))) | .id'\'' | head -1)"
 fi
-[[ "$proposal_id" =~ ^[A-Za-z0-9_-]{1,64}$ ]]
+if [[ ! "$proposal_id" =~ ^[A-Za-z0-9_-]{1,64}$ ]]; then
+  python3 - "$proposal_out" <<'PY' >&2
+import json, re, sys
+seen = []
+for line in open(sys.argv[1]):
+    if not line.startswith("data: "):
+        continue
+    try:
+        value = json.loads(line[6:])
+    except json.JSONDecodeError:
+        continue
+    if not isinstance(value, dict):
+        continue
+    event = {key: value.get(key) for key in ("type", "toolName", "state") if isinstance(value.get(key), str)}
+    message = value.get("errorText")
+    if isinstance(message, str):
+        event["error"] = re.sub(r"[A-Za-z0-9._-]{40,}", "[REDACTED]", message)[:240]
+    if event and event not in seen:
+        seen.append(event)
+for event in seen[-20:]:
+    print("[smoke diagnostic] " + json.dumps(event, ensure_ascii=False))
+PY
+  echo "[smoke] no durable temporary proposal was created" >&2
+  exit 1
+fi
 proposal_url="http://127.0.0.1:8090/api/mimifit/v1/assistant/proposals/$proposal_id"
 proposal_json="$(curl -fsS --max-time 15 -H "authorization: $token" "$proposal_url")"
 [[ "$(jq -r .proposal.status <<<"$proposal_json")" == proposed ]]
