@@ -26,7 +26,9 @@ just anemone-pi-web-apply
 just anemone-web-apply
 ```
 
-PocketBase deployment and migration remain behind the existing fresh encrypted backup gate. Pi Web staging builds one exact MimiFit commit, locked dependencies and checksum-pinned Node runtime while the current service stays active. The confirmation-gated apply atomically switches the release and configuration, preserves Web Pi session state in place, validates local and public health, and restores the previous release on failure. PocketBase, Caddy and Telegram PIDs must remain unchanged.
+PocketBase deployment and migration remain behind the existing fresh encrypted backup gate. Pi Web staging builds one exact MimiFit commit, locked dependencies and checksum-pinned Node runtime while the current service stays active. Stage/apply/rollback share one host lock and refuse to overwrite armed recovery evidence. The confirmation-gated apply atomically switches the release and configuration, preserves Web Pi session state in place, validates local and public health, and restores the previous release on failure. PocketBase, Caddy and Telegram PIDs must remain unchanged.
+
+If an operator process is interrupted while `/opt/mimifit-pi-web/.update-rollback` remains armed, do not stage another candidate. Restore explicitly with `just anemone-pi-web-apply rollback MIMIFIT-PI-WEB-PRODUCTION-UPDATE`; if restoration fails, keep the evidence and inspect the service before any further mutation.
 
 The Web deploy builds one exact source commit with production PocketBase and assistant URLs, atomically switches `/opt/mimifit-web/current`, validates Caddy and rolls back that symlink on failure.
 

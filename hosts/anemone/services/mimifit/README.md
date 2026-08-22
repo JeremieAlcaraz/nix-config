@@ -24,7 +24,7 @@ just anemone-web-check
 just anemone-check
 ```
 
-All apply operations are dry-run or confirmation-gated. Pi Web staging keeps the active service available; apply preserves its session state and rolls back the release/configuration on failed health checks. PocketBase migrations and backup operations remain separate. The Pi Web live smoke never confirms a proposal: it queries, creates a temporary pending proposal, proves zero canonical writes, rejects it and replays rejection.
+All apply operations are dry-run or confirmation-gated. Pi Web staging keeps the active service available; a shared host lock serializes stage/apply/rollback, and armed recovery evidence blocks further staging. Apply preserves session state and rolls back release/configuration on failed health checks. PocketBase migrations and backup operations remain separate. The Pi Web live smoke never confirms a proposal: it queries, creates a temporary pending proposal, proves zero canonical writes, rejects it and replays rejection.
 
 The static Web bundle contains only public service origins. PocketBase settings encryption, S3 credentials and Restic credentials remain SOPS-encrypted and are rendered only by their dedicated scripts.
 

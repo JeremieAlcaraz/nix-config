@@ -22,6 +22,14 @@ just anemone-pi-web-check
 just anemone-pi-web-smoke
 ```
 
-Staging installs an immutable candidate while the current service remains active and leaves `/var/lib/mimifit-pi-web/agent` untouched. The exact-confirmation production apply switches the release and non-secret configuration atomically, validates local and public health, preserves PocketBase/Caddy/Telegram PIDs, and restores the previous release on failure.
+Staging installs an immutable candidate while the current service remains active and leaves `/var/lib/mimifit-pi-web/agent` untouched. Every stage, apply, finalize and rollback is serialized by `/run/lock/mimifit-pi-web-deploy.lock`. The exact-confirmation production apply creates `/opt/mimifit-pi-web/.update-rollback` exclusively, switches release and non-secret configuration, validates local and public health, preserves PocketBase/Caddy/Telegram PIDs, and restores the previous release on failure. Stage and apply fail closed while recovery evidence remains armed.
+
+After an interrupted operator process, explicitly restore the armed release with:
+
+```bash
+just anemone-pi-web-apply rollback MIMIFIT-PI-WEB-PRODUCTION-UPDATE
+```
+
+Rollback evidence is deleted only after the restored local and public service pass health checks. A failed rollback retains that evidence for diagnosis.
 
 The live smoke contains no confirmation path and can create only a temporary proposal followed by rejection and replay.

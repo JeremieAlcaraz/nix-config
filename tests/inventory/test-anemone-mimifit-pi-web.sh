@@ -12,6 +12,10 @@ for path in \
   "$HOST/scripts/smoke-pi-web.sh" \
   "$PI_WEB/check.sh" \
   "$PI_WEB/preflight.sh" \
+  "$PI_WEB/stage-update-remote.sh" \
+  "$PI_WEB/apply-update-remote.sh" \
+  "$PI_WEB/rollback-update-remote.sh" \
+  "$PI_WEB/finalize-update-remote.sh" \
   "$PI_WEB/mimifit-pi-web.service" \
   "$PI_WEB/runtime.env" \
   "$PI_WEB/release.conf" \
@@ -19,7 +23,7 @@ for path in \
   [[ -f "$path" ]] || fail "missing ${path#"$ROOT"/}"
 done
 [[ ! -e "$HOST/scripts/finalize-pi-web.sh" ]] || fail "consumed finalization script remains"
-for path in "$APPLY" "$HOST/scripts/smoke-pi-web.sh" "$PI_WEB/check.sh" "$PI_WEB/preflight.sh"; do
+for path in "$APPLY" "$HOST/scripts/smoke-pi-web.sh" "$PI_WEB/check.sh" "$PI_WEB/preflight.sh" "$PI_WEB"/*-update-remote.sh; do
   [[ -x "$path" ]] || fail "script is not executable: ${path#"$ROOT"/}"
   bash -n "$path"
 done
@@ -35,14 +39,15 @@ plan="$(PATH="$fake_bin:$PATH" "$APPLY" dry-run)"
 grep -Fq '127.0.0.1:8093 only' <<<"$plan" || fail "plan omits loopback boundary"
 grep -Fq '/var/lib/mimifit-pi-web/agent (preserved in place)' <<<"$plan" || fail "plan omits state preservation"
 grep -Fq 'current service stays' <<<"$plan" || fail "plan omits zero-downtime staging"
-grep -Fq 'restores the previous release/configuration on failure' <<<"$plan" || fail "plan omits rollback"
+grep -Fq 'restores on failure' <<<"$plan" || fail "plan omits rollback"
 if PATH="$fake_bin:$PATH" "$APPLY" apply WRONG >/dev/null 2>&1; then
   fail "production apply accepted an invalid confirmation"
 fi
 
 cat >"$fake_bin/tailscale" <<'EOF'
 #!/usr/bin/env bash
-printf 'tailscale-call\n' >>"$FAKE_CALLS"
+printf '%s\n' "$*" >>"$FAKE_CALLS"
+cat >/dev/null || true
 exit 0
 EOF
 cat >"$fake_bin/curl" <<'EOF'
@@ -54,11 +59,18 @@ chmod +x "$fake_bin/curl"
 calls="$fake_bin/calls"
 FAKE_CALLS="$calls" PATH="$fake_bin:$PATH" "$APPLY" apply MIMIFIT-PI-WEB-PRODUCTION-UPDATE >/dev/null
 [[ "$(wc -l <"$calls" | tr -d ' ')" == 2 ]] || fail "successful apply did not switch then finalize"
+[[ "$(grep -c 'flock -n' "$calls")" == 2 ]] || fail "successful apply phases do not share the deployment lock"
 : >"$calls"
 if FAKE_CALLS="$calls" FAKE_PUBLIC_FAIL=1 PATH="$fake_bin:$PATH" "$APPLY" apply MIMIFIT-PI-WEB-PRODUCTION-UPDATE >/dev/null 2>&1; then
   fail "apply ignored public health failure"
 fi
-[[ "$(wc -l <"$calls" | tr -d ' ')" == 2 ]] || fail "public health failure did not invoke remote rollback"
+[[ "$(wc -l <"$calls" | tr -d ' ')" == 3 ]] || fail "public health failure did not inspect and invoke remote rollback"
+[[ "$(grep -c 'flock -n' "$calls")" == 2 ]] || fail "failed apply and rollback do not share the deployment lock"
+: >"$calls"
+FAKE_CALLS="$calls" PATH="$fake_bin:$PATH" "$APPLY" rollback MIMIFIT-PI-WEB-PRODUCTION-UPDATE >/dev/null
+[[ "$(grep -c 'flock -n' "$calls")" == 1 ]] || fail "explicit rollback is not locked"
+
+"$ROOT/tests/inventory/test-anemone-pi-web-update-state-machine.sh"
 
 summary="$(cd "$ROOT" && just --summary)"
 for recipe in anemone-pi-web-stage anemone-pi-web-build anemone-pi-web-apply anemone-pi-web-check anemone-pi-web-smoke; do
@@ -91,17 +103,26 @@ grep -Fqx 'MIMIFIT_PI_AGENT_DIR=/var/lib/mimifit-pi-web/agent' "$PI_WEB/runtime.
 
 for required in \
   'MIMIFIT-PI-WEB-PRODUCTION-UPDATE' \
-  'systemctl is-active --quiet "$SERVICE"' \
-  'staged="$base/.staged-update"' \
-  'rollback="$base/.update-rollback"' \
-  'target" == "$base/releases/$EXPECTED_RID"' \
+  'flock -n' \
   'rollback_remote' \
-  'mv -Tf "$base/current.new" "$base/current"' \
+  'CRITICAL: Pi Web rollback failed' \
   'current production service and boundary PIDs are unchanged'; do
-  grep -Fq "$required" "$APPLY" || fail "steady-state update gate missing: $required"
+  grep -Fq "$required" "$APPLY" || fail "steady-state orchestration gate missing: $required"
+done
+for required in \
+  'mkdir -m 0700 "$rollback"' \
+  'refusing Pi Web apply: an update rollback is already armed' \
+  'target" == "$base/releases/$expected_rid"'; do
+  grep -Fq "$required" "$PI_WEB/apply-update-remote.sh" || fail "remote apply gate missing: $required"
+done
+for required in \
+  'systemctl start "$service"' \
+  '[[ "$healthy" == 1 ]]' \
+  'Recovery evidence is removed only after'; do
+  grep -Fq "$required" "$PI_WEB/rollback-update-remote.sh" || fail "remote rollback gate missing: $required"
 done
 for boundary in mimifit-pocketbase.service pi-telegram-channel.service caddy.service; do
-  grep -Fq "systemctl show -p MainPID --value $boundary" "$APPLY" || fail "PID boundary missing: $boundary"
+  rg -l "systemctl show -p MainPID --value $boundary" "$PI_WEB"/*-update-remote.sh >/dev/null || fail "PID boundary missing: $boundary"
 done
 ! grep -Eq 'rm -rf /var/lib/mimifit-pi-web/agent|cp -a .*/agent' "$APPLY" || fail "update path replaces or merges Web session state"
 ! rg -n 'mimifit-pi-web-canary|mimifit-assistant\.service' "$HOST/scripts" "$HOST/services/mimifit" "$HOST/README.md" "$HOST/runbook.md" >/dev/null || fail "post-cutover service reference remains"
