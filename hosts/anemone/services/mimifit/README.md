@@ -16,7 +16,7 @@ Pi is the only MimiFit model/tool runtime. AI SDK remains only the browser strea
 just anemone-apply
 just anemone-pi-web-stage
 just anemone-pi-web-build
-just anemone-pi-web-finalize
+just anemone-pi-web-apply
 just anemone-pi-web-check
 just anemone-pi-web-smoke
 just anemone-web-apply
@@ -24,7 +24,7 @@ just anemone-web-check
 just anemone-check
 ```
 
-All apply/finalize operations are dry-run or confirmation-gated. PocketBase migrations and backup operations remain separate. The Pi Web live smoke never confirms a proposal: it queries, creates a temporary pending proposal, proves zero canonical writes, rejects it and replays rejection.
+All apply operations are dry-run or confirmation-gated. Pi Web staging keeps the active service available; apply preserves its session state and rolls back the release/configuration on failed health checks. PocketBase migrations and backup operations remain separate. The Pi Web live smoke never confirms a proposal: it queries, creates a temporary pending proposal, proves zero canonical writes, rejects it and replays rejection.
 
 The static Web bundle contains only public service origins. PocketBase settings encryption, S3 credentials and Restic credentials remain SOPS-encrypted and are rendered only by their dedicated scripts.
 

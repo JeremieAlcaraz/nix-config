@@ -17,11 +17,11 @@ The host accepts only `MIMIFIT_ASSISTANT_RUNTIME=pi`. AI SDK remains the `UIMess
 ```bash
 just anemone-pi-web-stage
 just anemone-pi-web-build
-just anemone-pi-web-finalize
+just anemone-pi-web-apply
 just anemone-pi-web-check
 just anemone-pi-web-smoke
 ```
 
-Staging installs an immutable stopped candidate and copies the existing Web Pi session state. Finalization briefly stops the promoted canary process, resynchronizes state, starts this final service on the same loopback port, validates the unchanged public route, then deletes superseded canary and OpenAI host artifacts. The destructive finalization requires exact confirmation.
+Staging installs an immutable candidate while the current service remains active and leaves `/var/lib/mimifit-pi-web/agent` untouched. The exact-confirmation production apply switches the release and non-secret configuration atomically, validates local and public health, preserves PocketBase/Caddy/Telegram PIDs, and restores the previous release on failure.
 
 The live smoke contains no confirmation path and can create only a temporary proposal followed by rejection and replay.

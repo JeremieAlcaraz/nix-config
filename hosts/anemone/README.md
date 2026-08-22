@@ -46,8 +46,8 @@ MimiFit uses a native PocketBase binary managed by systemd. Docker, Podman, cont
 ```bash
 just anemone-provision        # base-host dry-run
 just anemone-apply                      # PocketBase deployment dry-run
-just anemone-pi-web-stage               # immutable Pi Web release dry-run
-just anemone-pi-web-finalize            # final service migration dry-run
+just anemone-pi-web-stage               # immutable candidate dry-run
+just anemone-pi-web-apply               # guarded production update dry-run
 just anemone-pi-web-check               # assistant-only verification
 just anemone-web-apply                  # web dashboard deployment dry-run
 just anemone-web-check                  # web-only verification

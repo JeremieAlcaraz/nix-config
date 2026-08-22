@@ -492,11 +492,11 @@ anemone-pi-web-stage mode='dry-run':
 anemone-pi-web-build:
 	MIMIFIT_PI_WEB_BUILD_ONLY=1 ./hosts/anemone/scripts/apply-pi-web.sh stage
 
+anemone-pi-web-apply mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/apply-pi-web.sh "{{mode}}" "{{confirmation}}"
+
 anemone-pi-web-check:
 	./hosts/anemone/services/mimifit/pi-web/check.sh
-
-anemone-pi-web-finalize mode='dry-run' confirmation='':
-	./hosts/anemone/scripts/finalize-pi-web.sh "{{mode}}" "{{confirmation}}"
 
 anemone-pi-web-smoke mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/smoke-pi-web.sh "{{mode}}" "{{confirmation}}"

@@ -22,11 +22,11 @@ Review dry-runs:
 ```bash
 just anemone-apply
 just anemone-pi-web-stage
-just anemone-pi-web-finalize
+just anemone-pi-web-apply
 just anemone-web-apply
 ```
 
-PocketBase deployment and migration remain behind the existing fresh encrypted backup gate. Pi Web staging builds one exact MimiFit commit, locked dependencies and checksum-pinned Node runtime. Finalization copies Web Pi session state, switches the service on the existing port and validates public health before deleting superseded artifacts.
+PocketBase deployment and migration remain behind the existing fresh encrypted backup gate. Pi Web staging builds one exact MimiFit commit, locked dependencies and checksum-pinned Node runtime while the current service stays active. The confirmation-gated apply atomically switches the release and configuration, preserves Web Pi session state in place, validates local and public health, and restores the previous release on failure. PocketBase, Caddy and Telegram PIDs must remain unchanged.
 
 The Web deploy builds one exact source commit with production PocketBase and assistant URLs, atomically switches `/opt/mimifit-web/current`, validates Caddy and rolls back that symlink on failure.
 

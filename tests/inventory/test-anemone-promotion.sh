@@ -30,7 +30,7 @@ done
 [[ "$(yq -r '.spec.workloads[0].runtime' "$HOST/inventory.yaml")" == native-systemd ]]
 
 summary="$(cd "$ROOT" && just --summary)"
-for recipe in anemone-provision anemone-apply anemone-assistant-check anemone-pi-web-stage anemone-pi-web-finalize anemone-check anemone-backup-setup anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config ts-service-add ts-service-drain; do
+for recipe in anemone-provision anemone-apply anemone-assistant-check anemone-pi-web-stage anemone-pi-web-apply anemone-check anemone-backup-setup anemone-restore-smoke anemone-mimifit-s3-secrets anemone-mimifit-s3-config ts-service-add ts-service-drain; do
   grep -qw "$recipe" <<<"$summary" || fail "missing just recipe $recipe"
 done
 
