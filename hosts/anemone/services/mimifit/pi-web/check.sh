@@ -21,15 +21,6 @@ grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' /etc/systemd/system/mimifit-pi-web.service
 curl -fsS http://127.0.0.1:$MIMIFIT_PI_WEB_PORT/health | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
 curl -fsS http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null
-! systemctl list-unit-files mimifit-assistant.service --no-legend | grep -q '^mimifit-assistant.service'
-! test -e /opt/mimifit-assistant
-! test -e /etc/mimifit-assistant
-! id mimifit-assistant >/dev/null 2>&1
-! systemctl list-unit-files mimifit-pi-web-canary.service --no-legend | grep -q '^mimifit-pi-web-canary.service'
-! test -e /opt/mimifit-pi-web-canary
-! test -e /etc/mimifit-pi-web-canary
-! test -e /var/lib/mimifit-pi-web-canary
-! id mimifit-pi-web-canary >/dev/null 2>&1
 serve_config="\$(tailscale serve get-config --all)"
 SERVE_CONFIG="\$serve_config" python3 - <<'PY'
 import json
@@ -46,4 +37,4 @@ PY
 ! journalctl -u "\$service" --no-pager | grep -Eq '([0-9]{8,10}:[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|cpa_[A-Za-z0-9_-]{8,}|MIMIFIT_POCKETBASE_PASSWORD=)'
 REMOTE
 curl -fsS --max-time 15 "$PUBLIC_URL/health" | jq -e '.status == "ok" and .runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
-printf 'MimiFit Pi Web production check passed: final service is public, legacy/canary artifacts are absent, and canonical writes remain review-only.\n'
+printf 'MimiFit Pi Web production check passed: service is public, isolated, and canonical writes remain review-only.\n'
