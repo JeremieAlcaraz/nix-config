@@ -7,20 +7,27 @@ Native systemd workload for the production `mimifit_assistant_bot`. One daemon o
 ```bash
 just anemone-pi-telegram-stage
 just anemone-pi-telegram-secrets
+just anemone-pi-telegram-prepare
 just anemone-pi-telegram-cutover
 
-# after reviewed commit and explicit production approval
+# initial install, after reviewed commit and explicit production approval
 just anemone-pi-telegram-stage stage
 just anemone-pi-telegram-secrets prepare MIMIFIT-PI-TELEGRAM-PROD
 just anemone-pi-telegram-secrets apply MIMIFIT-PI-TELEGRAM-PROD
 just anemone-pi-telegram-cutover apply MIMIFIT-PI-TELEGRAM-CUTOVER
 just anemone-pi-telegram-check
+
+# steady-state update of the sole production poller
+just anemone-pi-telegram-prepare stop MIMIFIT-PI-TELEGRAM-CUTOVER
+just anemone-pi-telegram-stage stage
+just anemone-pi-telegram-cutover apply MIMIFIT-PI-TELEGRAM-CUTOVER
+just anemone-pi-telegram-check
 ```
 
-Stage never starts polling and refuses to replace an active service. Before switching the immutable package/product symlinks or configuration, it preserves the previous releases, profile and unit under root-only `/var/lib/pi-telegram-channel/rollback-pre-unified`. Cutover proves that no other local poller or daemon socket exists, then fails closed on startup/health failure. Rollback always disables the new service first, restores those previous artifacts, and deliberately leaves the previous poller stopped:
+The prepare step verifies PocketBase, Pi Web and Caddy PID boundaries before stopping the sole poller and waits for both its process and socket to disappear. Stage never starts polling and refuses to replace an active service. Before switching the immutable package/product symlinks or configuration, it preserves the previous releases, profile and unit under root-only `/var/lib/pi-telegram-channel/rollback-pre-unified`. Cutover proves that no other local poller or daemon socket exists, then fails closed on startup/health failure. Rollback always disables the new service first, restores those previous artifacts, and deliberately leaves the previous poller stopped:
 
 ```bash
 just anemone-pi-telegram-cutover rollback MIMIFIT-PI-TELEGRAM-CUTOVER
 ```
 
-Never start the restored previous poller until the new service is fully stopped and its socket is absent. No Tailscale/public listener is required; health binds to loopback only.
+Never start the restored previous poller until the new service is fully stopped and its socket is absent. If staging aborts, run the guarded rollback and then `just anemone-pi-telegram-prepare resume MIMIFIT-PI-TELEGRAM-CUTOVER`; resume validates health, exactly one poller and unchanged PocketBase/Pi Web/Caddy PIDs. No Tailscale/public listener is required; health binds to loopback only.

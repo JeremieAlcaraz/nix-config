@@ -507,6 +507,9 @@ anemone-pi-telegram-secrets mode='dry-run' confirmation='':
 anemone-pi-telegram-stage mode='dry-run':
 	./hosts/anemone/scripts/apply-pi-telegram-channel.sh "{{mode}}"
 
+anemone-pi-telegram-prepare mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/prepare-pi-telegram-update.sh "{{mode}}" "{{confirmation}}"
+
 anemone-pi-telegram-cutover mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/cutover-pi-telegram-channel.sh "{{mode}}" "{{confirmation}}"
 
