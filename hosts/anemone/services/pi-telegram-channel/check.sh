@@ -15,6 +15,26 @@ systemctl is-active --quiet "$service"
 [[ "$(stat -c '%U:%G:%a' /etc/pi-telegram-channel/telegram-token)" == root:root:600 ]]
 [[ "$(stat -c '%U:%G:%a' /etc/pi-telegram-channel/mimifit.env)" == root:pi-telegram-channel:640 ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json)" == pi-telegram-channel:pi-telegram-channel:600 ]]
+dpkg-query -W -f='${db:Status-Status}' resolvconf | grep -qx installed
+[[ -L /etc/resolv.conf ]]
+[[ "$(readlink -f /etc/resolv.conf)" == /run/resolvconf/resolv.conf ]]
+test -f /etc/.pve-ignore.resolv.conf
+model_config=/var/lib/pi-telegram-channel/isolated/mimifit/agent/models.json
+mapfile -t model_endpoint < <(python3 - "$model_config" <<'PY'
+import json, sys
+from urllib.parse import urlparse
+base = json.load(open(sys.argv[1], encoding="utf-8"))["providers"]["clover"]["baseUrl"].rstrip("/")
+parsed = urlparse(base)
+if parsed.scheme != "https" or not parsed.hostname:
+    raise SystemExit(1)
+print(parsed.hostname)
+print(base + "/models")
+PY
+)
+[[ "${#model_endpoint[@]}" == 2 ]]
+getent hosts "${model_endpoint[0]}" >/dev/null
+getent hosts api.telegram.org >/dev/null
+curl -sS -o /dev/null --connect-timeout 5 --max-time 10 "${model_endpoint[1]}"
 grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
