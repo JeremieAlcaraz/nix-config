@@ -82,6 +82,9 @@ set -e
 # transport after the detached convergence unit has been accepted. Only that
 # transport status is deferred to the reconnect/result checks below.
 [[ "$launch_status" == 0 || "$launch_status" == 255 ]] || exit "$launch_status"
+# Do not mistake the still-open pre-restart control connection for recovery.
+# The detached unit intentionally waits two seconds before restarting tailscaled.
+sleep 3
 
 connected=0
 for _ in $(seq 1 80); do
