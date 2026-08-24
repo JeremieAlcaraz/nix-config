@@ -21,6 +21,7 @@ grep -q 'resolvconf --enable-updates' "$SCRIPT"
 grep -q 'touch /etc/.pve-ignore.resolv.conf' "$SCRIPT"
 grep -q 'systemd-run --unit=anemone-tailscale-dns-converge' "$SCRIPT"
 grep -q 'systemctl restart tailscaled.service' "$SCRIPT"
+grep -q 'launch_status.*255' "$SCRIPT"
 ! grep -Eq 'tailscale (up --reset|up .*--reset)' "$SCRIPT"
 ! grep -Eq '100\.[0-9]+\.[0-9]+\.[0-9]+' "$SCRIPT"
 for boundary in mimifit-pocketbase.service mimifit-pi-web.service caddy.service pi-telegram-channel.service; do
