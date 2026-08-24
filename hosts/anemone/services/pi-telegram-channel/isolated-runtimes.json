@@ -7,7 +7,7 @@
       "cwd": "/opt/mimifit-pi/current",
       "stateDir": "/var/lib/pi-telegram-channel/isolated/mimifit",
       "agentDir": "/var/lib/pi-telegram-channel/isolated/mimifit/agent",
-      "model": "clover/gpt-5.4",
+      "model": "clover/gpt-5.6-luna",
       "thinkingLevel": "medium",
       "tools": [
         "mimifit_context",
