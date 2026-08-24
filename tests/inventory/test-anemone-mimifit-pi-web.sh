@@ -83,7 +83,7 @@ source "$PI_WEB/release.conf"
 [[ "$MIMIFIT_PI_WEB_NODE_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "Node checksum is not pinned"
 [[ "$MIMIFIT_PI_WEB_PORT" == 8093 ]] || fail "unexpected Pi Web port"
 [[ "$MIMIFIT_PI_WEB_POCKETBASE_URL" == http://127.0.0.1:8090 ]] || fail "PocketBase is not loopback"
-[[ "$MIMIFIT_PI_WEB_MODEL" == clover/gpt-5.3-codex-spark ]] || fail "unexpected model"
+[[ "$MIMIFIT_PI_WEB_MODEL" == clover/gpt-5.6-luna ]] || fail "unexpected model"
 
 service="$PI_WEB/mimifit-pi-web.service"
 for value in \
