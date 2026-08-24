@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export COPYFILE_DISABLE=1
+export COPY_EXTENDED_ATTRIBUTES_DISABLE=1
 MODE="${1:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 DIR="$ROOT/hosts/anemone/services/pi-telegram-channel"
