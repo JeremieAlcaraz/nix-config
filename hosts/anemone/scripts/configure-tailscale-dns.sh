@@ -50,6 +50,7 @@ piweb_pid="$(jq -r .piweb <<<"$before")"
 caddy_pid="$(jq -r .caddy <<<"$before")"
 telegram_pid="$(jq -r .telegram <<<"$before")"
 
+set +e
 tailscale ssh "root@$HOST" "STATE_DIR=$(printf '%q' "$STATE_DIR") CLOVER_HOST=$(printf '%q' "$CLOVER_HOST") PUBLIC_HOST=$(printf '%q' "$PUBLIC_HOST") bash -s" <<'REMOTE'
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -75,6 +76,12 @@ systemctl reset-failed anemone-tailscale-dns-converge.service >/dev/null 2>&1 ||
 systemd-run --unit=anemone-tailscale-dns-converge --collect --no-block \
   /bin/bash -c "set -euo pipefail; sleep 2; systemctl restart tailscaled.service; for _ in \$(seq 1 40); do if getent hosts '$CLOVER_HOST' >/dev/null 2>&1 && getent hosts '$PUBLIC_HOST' >/dev/null 2>&1; then printf ok >/run/anemone-tailscale-dns-converge.result; exit 0; fi; sleep .5; done; printf failed >/run/anemone-tailscale-dns-converge.result; exit 1" >/dev/null
 REMOTE
+launch_status=$?
+set -e
+# Restarting the remote tailscaled process can close its own Tailscale SSH
+# transport after the detached convergence unit has been accepted. Only that
+# transport status is deferred to the reconnect/result checks below.
+[[ "$launch_status" == 0 || "$launch_status" == 255 ]] || exit "$launch_status"
 
 connected=0
 for _ in $(seq 1 80); do
