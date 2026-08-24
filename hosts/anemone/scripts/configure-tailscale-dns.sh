@@ -60,8 +60,19 @@ if [[ ! -e "$STATE_DIR/resolv.conf.before" ]]; then
   stat -c '%F %a %U:%G %N' /etc/resolv.conf >"$STATE_DIR/resolv.conf.before.meta"
   chmod 0600 "$STATE_DIR/resolv.conf.before" "$STATE_DIR/resolv.conf.before.meta"
 fi
-apt-get update >/dev/null
-apt-get install -y --no-install-recommends resolvconf >/dev/null
+restart_required=0
+if ! dpkg-query -W -f='${db:Status-Status}' resolvconf 2>/dev/null | grep -qx installed \
+  || [[ ! -L /etc/resolv.conf ]] \
+  || [[ "$(readlink -f /etc/resolv.conf 2>/dev/null || true)" != /run/resolvconf/resolv.conf ]] \
+  || [[ ! -f /etc/.pve-ignore.resolv.conf ]] \
+  || ! getent hosts "$CLOVER_HOST" >/dev/null 2>&1 \
+  || ! getent hosts "$PUBLIC_HOST" >/dev/null 2>&1; then
+  restart_required=1
+fi
+if ! dpkg-query -W -f='${db:Status-Status}' resolvconf 2>/dev/null | grep -qx installed; then
+  apt-get update >/dev/null
+  apt-get install -y --no-install-recommends resolvconf >/dev/null
+fi
 command -v resolvconf >/dev/null
 resolvconf --enable-updates
 resolvconf -u
@@ -71,10 +82,14 @@ chmod 0644 /etc/.pve-ignore.resolv.conf
 [[ -L /etc/resolv.conf ]]
 [[ "$(readlink -f /etc/resolv.conf)" == /run/resolvconf/resolv.conf ]]
 rm -f /run/anemone-tailscale-dns-converge.result
+if [[ "$restart_required" == 0 ]]; then
+  printf ok >/run/anemone-tailscale-dns-converge.result
+  exit 0
+fi
 systemctl stop anemone-tailscale-dns-converge.service >/dev/null 2>&1 || true
 systemctl reset-failed anemone-tailscale-dns-converge.service >/dev/null 2>&1 || true
 systemd-run --unit=anemone-tailscale-dns-converge --collect --no-block \
-  /bin/bash -c "set -euo pipefail; sleep 2; systemctl restart tailscaled.service; for _ in \$(seq 1 40); do if getent hosts '$CLOVER_HOST' >/dev/null 2>&1 && getent hosts '$PUBLIC_HOST' >/dev/null 2>&1; then break; fi; sleep .5; done; getent hosts '$CLOVER_HOST' >/dev/null; getent hosts '$PUBLIC_HOST' >/dev/null; while read -r service port; do curl -sS -o /dev/null --max-time 5 http://127.0.0.1:\$port; tailscale serve drain svc:\$service >/dev/null 2>&1 || true; tailscale serve advertise svc:\$service >/dev/null; tailscale serve --yes --bg --service=svc:\$service --https=443 http://127.0.0.1:\$port >/dev/null; done <<'SERVICES'
+  /bin/bash -c "set -euo pipefail; sleep 2; systemctl restart tailscaled.service; for _ in \$(seq 1 60); do if getent hosts '$CLOVER_HOST' >/dev/null 2>&1 && getent hosts '$PUBLIC_HOST' >/dev/null 2>&1 && tailscale status --json | jq -e '.BackendState == \"Running\" and .Self.Online == true' >/dev/null; then break; fi; sleep .5; done; getent hosts '$CLOVER_HOST' >/dev/null; getent hosts '$PUBLIC_HOST' >/dev/null; tailscale status --json | jq -e '.BackendState == \"Running\" and .Self.Online == true' >/dev/null; sleep 5; while read -r service port; do curl -sS -o /dev/null --max-time 5 http://127.0.0.1:\$port; tailscale serve drain svc:\$service >/dev/null 2>&1 || true; tailscale serve advertise svc:\$service >/dev/null; tailscale serve --yes --bg --service=svc:\$service --https=443 http://127.0.0.1:\$port >/dev/null; done <<'SERVICES'
 mimifit-pocketbase 8090
 mimifit-assistant 8093
 mimifit-web 8092
@@ -125,7 +140,15 @@ done
 echo "Anemone MagicDNS converged through resolvconf; application PID boundaries are unchanged."
 REMOTE
 
-curl -fsS --max-time 20 https://host.tailnet.example/api/health >/dev/null
-curl -fsS --max-time 20 https://host.tailnet.example/health \
-  | jq -e '.runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null
-curl -fsS --max-time 20 https://host.tailnet.example/health >/dev/null
+public_healthy=0
+for _ in $(seq 1 30); do
+  if curl -fsS --max-time 5 https://host.tailnet.example/api/health >/dev/null \
+    && curl -fsS --max-time 5 https://host.tailnet.example/health \
+      | jq -e '.runtime == "pi" and .canonicalWritesAllowed == false' >/dev/null \
+    && curl -fsS --max-time 5 https://host.tailnet.example/health >/dev/null; then
+    public_healthy=1
+    break
+  fi
+  sleep 1
+done
+[[ "$public_healthy" == 1 ]] || { echo "MimiFit Tailscale service advertisements did not recover" >&2; exit 1; }
