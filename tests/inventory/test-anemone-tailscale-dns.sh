@@ -21,6 +21,10 @@ grep -q 'resolvconf --enable-updates' "$SCRIPT"
 grep -q 'touch /etc/.pve-ignore.resolv.conf' "$SCRIPT"
 grep -q 'systemd-run --unit=anemone-tailscale-dns-converge' "$SCRIPT"
 grep -q 'systemctl restart tailscaled.service' "$SCRIPT"
+for service in mimifit-pocketbase mimifit-assistant mimifit-web; do
+  grep -q "tailscale serve.*svc:.*service\|$service" "$SCRIPT"
+done
+grep -q 'host.tailnet.example/health' "$SCRIPT"
 grep -q 'launch_status.*255' "$SCRIPT"
 ! grep -Eq 'tailscale (up --reset|up .*--reset)' "$SCRIPT"
 ! grep -Eq '100\.[0-9]+\.[0-9]+\.[0-9]+' "$SCRIPT"
