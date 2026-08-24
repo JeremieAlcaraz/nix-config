@@ -2,9 +2,12 @@
 
 Native systemd workload for the production `mimifit_assistant_bot`. One daemon owns Telegram polling and supervises one persistent `pi-isolated:mimifit` worker. Product skills/extensions come from the pinned MimiFit release through `.pi/extensions/mimifit` and `@mimifit/assistant-core`; mutable sessions and Pi auth remain under `/var/lib/pi-telegram-channel`. Its soft `Wants` dependency keeps the poller alive across the planned PocketBase backup stop/start cycle.
 
+Anemone uses ifupdown/dhclient, so Debian `resolvconf` owns `/etc/resolv.conf` and composes LAN/public DNS with Tailscale MagicDNS. `/etc/.pve-ignore.resolv.conf` prevents Proxmox from replacing that managed symlink when the CT starts. The Telegram preflight and production check derive the Clover hostname from the private agent model configuration, require normal host resolution and probe TLS connectivity without sending the model credential.
+
 ## Safe sequence
 
 ```bash
+just anemone-tailscale-dns
 just anemone-pi-telegram-stage
 just anemone-pi-telegram-secrets
 just anemone-pi-telegram-prepare
@@ -16,6 +19,9 @@ just anemone-pi-telegram-secrets prepare MIMIFIT-PI-TELEGRAM-PROD
 just anemone-pi-telegram-secrets apply MIMIFIT-PI-TELEGRAM-PROD
 just anemone-pi-telegram-cutover apply MIMIFIT-PI-TELEGRAM-CUTOVER
 just anemone-pi-telegram-check
+
+# one-time/durable DNS convergence before model-backed cutover
+just anemone-tailscale-dns apply ANEMONE-TAILSCALE-DNS-CONVERGE
 
 # steady-state update of the sole production poller
 just anemone-pi-telegram-prepare stop MIMIFIT-PI-TELEGRAM-CUTOVER

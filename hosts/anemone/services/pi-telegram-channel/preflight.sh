@@ -17,4 +17,19 @@ fail() {
 [[ -x /opt/pi-telegram-channel/current/bin/pi-telegram-daemon ]] || fail daemon_runtime
 [[ -f /opt/mimifit-pi/current/.pi/skills/mimifit-assistant/SKILL.md ]] || fail assistant_skill
 [[ -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts ]] || fail assistant_extension
-[[ "$(stat -c '%a' /var/lib/pi-telegram-channel/isolated/mimifit/agent/auth.json)" == 600 ]] || fail agent_auth_mode
+agent_dir=/var/lib/pi-telegram-channel/isolated/mimifit/agent
+[[ "$(stat -c '%a' "$agent_dir/auth.json")" == 600 ]] || fail agent_auth_mode
+mapfile -t model_endpoint < <(python3 - "$agent_dir/models.json" <<'PY'
+import json, sys
+from urllib.parse import urlparse
+base = json.load(open(sys.argv[1], encoding="utf-8"))["providers"]["clover"]["baseUrl"].rstrip("/")
+parsed = urlparse(base)
+if parsed.scheme != "https" or not parsed.hostname:
+    raise SystemExit(1)
+print(parsed.hostname)
+print(base + "/models")
+PY
+)
+[[ "${#model_endpoint[@]}" == 2 ]] || fail model_config
+getent hosts "${model_endpoint[0]}" >/dev/null || fail model_dns
+curl -sS -o /dev/null --connect-timeout 5 --max-time 10 "${model_endpoint[1]}" || fail model_endpoint

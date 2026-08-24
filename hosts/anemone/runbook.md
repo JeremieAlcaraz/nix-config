@@ -88,6 +88,22 @@ A fresh successful snapshot ID is mandatory before PocketBase upgrades. Assistan
 
 ## Tailscale recovery
 
+If Telegram receives updates but Pi returns a model connectivity error, distinguish public transport DNS from tailnet model DNS:
+
+```bash
+tailscale ssh root@anemone 'getent hosts api.telegram.org; getent hosts host.tailnet.example; tailscale dns status'
+just anemone-tailscale-dns
+```
+
+A regular `/etc/resolv.conf` containing only the LAN router indicates that dhclient or Proxmox replaced MagicDNS ownership. Repair only through the reviewed convergence command:
+
+```bash
+just anemone-tailscale-dns apply ANEMONE-TAILSCALE-DNS-CONVERGE
+just anemone-pi-telegram-check
+```
+
+The command installs Debian `resolvconf`, preserves a root-only copy of the previous resolver, creates Proxmox's documented `/etc/.pve-ignore.resolv.conf` guard, restarts only local `tailscaled`, waits for Tailscale SSH to return, and proves application PID boundaries did not change. Do not hard-code Clover's TailVIP or edit `/etc/resolv.conf` directly.
+
 Use targeted service commands only:
 
 ```bash
