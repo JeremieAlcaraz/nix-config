@@ -5,7 +5,7 @@ HOST="${PI_TELEGRAM_HOST:-anemone}"
 CLOVER_CTID="${CLOVER_CTID:-115}"
 PROXMOX_NODE="${PROXMOX_NODE:-crocus}"
 CLOVER_URL="${CLOVER_URL:-https://host.tailnet.example/v1}"
-CLOVER_MODEL="${CLOVER_MODEL:-gpt-5.3-codex-spark}"
+CLOVER_MODEL="${CLOVER_MODEL:-gpt-5.4}"
 KEY_PATH="/etc/pi-telegram-channel/clover-api-key"
 AGENT_DIR="/var/lib/pi-telegram-channel/isolated/mimifit/agent"
 
@@ -77,9 +77,12 @@ tailscale ssh "root@$HOST" "CLOVER_URL=$remote_url CLOVER_MODEL=$remote_model KE
 set -euo pipefail
 test -s "$KEY_PATH"
 test "$(stat -c %a "$KEY_PATH")" = 640
-curl -fsS --max-time 20 \
-  -H "Authorization: Bearer $(cat "$KEY_PATH")" \
-  "$CLOVER_URL/models" |
-  jq -e --arg model "$CLOVER_MODEL" '.data | map(.id) | index($model)' >/dev/null
+key="$(cat "$KEY_PATH")"
+models="$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -fsS --config - --max-time 20 "$CLOVER_URL/models")"
+jq -e --arg model "$CLOVER_MODEL" '.data | map(.id) | index($model)' <<<"$models" >/dev/null
+payload="$(jq -nc --arg model "$CLOVER_MODEL" '{model:$model,input:"Reply only OK.",max_output_tokens:16}')"
+response="$(printf 'header = "Authorization: Bearer %s"\nheader = "Content-Type: application/json"\n' "$key" | curl -fsS --config - --max-time 60 -d "$payload" "$CLOVER_URL/responses")"
+unset key
+jq -e '.status == "completed" and .error == null' <<<"$response" >/dev/null
 REMOTE
 log "OK: MimiFit isolated worker configured for clover/$CLOVER_MODEL"
