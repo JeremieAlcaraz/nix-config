@@ -95,6 +95,7 @@ check_no_unauthorized_app_grants() {
   grants="$(app_grants)"
   while IFS=$'\t' read -r permissions bucket_id aliases; do
     [[ -n "$permissions" ]] || continue
+    aliases="${aliases%,}"
     case "$aliases" in
       "$BUCKET"|"$BRAND_BUCKET") ;;
       *)
@@ -114,6 +115,7 @@ check_app_grant_set() {
   ' <<<"$key_info")"
   while IFS=$'\t' read -r permissions bucket_id aliases; do
     [[ -n "$permissions" ]] || continue
+    aliases="${aliases%,}"
     row_count=$((row_count + 1))
     case "$aliases" in
       "$BUCKET") [[ "$permissions" == "RW" ]] || {
