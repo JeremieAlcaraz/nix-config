@@ -136,7 +136,7 @@ check_app_grant_set() {
     echo "Key ${KEY_NAME} must have exactly two bucket grants." >&2
     return 1
   }
-  grep -Fq 'Can create buckets: false' <<<"$key_info" || {
+  grep -Eq '^Can create buckets:[[:space:],]*false[[:space:],]*$' <<<"$key_info" || {
     echo "Key ${KEY_NAME} must not create buckets." >&2
     return 1
   }

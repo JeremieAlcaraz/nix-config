@@ -48,6 +48,7 @@ grep -Fq 'bucket allow --read "$brand_bucket" --key "$key_name"' "$SCRIPT" || fa
 grep -Fq 'key deny --create-bucket "$key_name"' "$SCRIPT" || fail "create-bucket deny is missing"
 grep -Fq 'bucket allow --read --write "$bucket" --key "$worker_key_id"' "$SCRIPT" || fail "thumbnail worker grant is missing"
 grep -Fq 'aliases="${aliases%,}"' "$SCRIPT" || fail "Garage table alias normalization is missing"
+grep -Fq "Can create buckets:[[:space:],]*false" "$SCRIPT" || fail "Garage non-TTY key capability normalization is missing"
 ! grep -Eq 'bucket allow[^\n]*--owner' "$SCRIPT" || fail "script contains an owner grant"
 
 grep -Fq 'GARAGE_THUMBNAIL_BUCKETS": "memos,twenty,mimifit-media,inspiration,imagia,brand,j12z-assets,social-media-factory-assets"' "$RENDERER" || fail "thumbnail renderer declaration is missing"
