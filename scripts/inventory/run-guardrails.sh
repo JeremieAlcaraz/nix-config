@@ -204,6 +204,7 @@ step full global ./tests/backups/test-daisy-backup-status-metrics.sh
 step full global ./tests/backups/test-daisy-backup-alerting.sh
 step full global ./tests/inventory/test-daisy-simple-host-promotion.sh
 step full global ./tests/inventory/test-daisy-stateful-host-promotion.sh
+step quick global ./tests/inventory/test-social-media-factory-garage-storage.sh
 step full global ./tests/inventory/test-lxc-host-reconstruction.sh
 step full global ./tests/inventory/test-lxc-host-tooling.sh
 step full global python3 ./tests/inventory/test-lxc-host-creation-workflow.py

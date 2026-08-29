@@ -624,6 +624,9 @@ garage-mimifit-pocketbase-lab mode='dry-run' output='':
 garage-mimifit-pocketbase-prod mode='dry-run' confirmation='' output='':
 	./hosts/lotus/services/garage/ensure-mimifit-pocketbase-prod.sh "{{mode}}" "{{confirmation}}" "{{output}}"
 
+garage-social-media-factory mode='dry-run' confirmation='' output='':
+	./hosts/lotus/services/garage/ensure-social-media-factory-assets.sh "{{mode}}" "{{confirmation}}" "{{output}}"
+
 anemone-mimifit-s3-secrets mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/sync-pocketbase-s3-secrets.sh "{{mode}}" "{{confirmation}}"
 

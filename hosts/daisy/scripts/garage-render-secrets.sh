@@ -56,7 +56,7 @@ values = {
     "S3_REGION": "garage",
     "S3_ACCESS_KEY_ID": access_key,
     "S3_SECRET_ACCESS_KEY": secret_key,
-    "GARAGE_THUMBNAIL_BUCKETS": "memos,twenty,mimifit-media,inspiration,imagia,brand,j12z-assets",
+    "GARAGE_THUMBNAIL_BUCKETS": "memos,twenty,mimifit-media,inspiration,imagia,brand,j12z-assets,social-media-factory-assets",
     "GARAGE_THUMBNAIL_INTERVAL_SECONDS": "300",
     "GARAGE_THUMBNAIL_MAX_DIMENSION": "512",
     "GARAGE_THUMBNAIL_QUALITY": "75",

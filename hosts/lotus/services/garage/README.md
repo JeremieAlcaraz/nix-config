@@ -174,6 +174,73 @@ passes. Personal catalogue media is imported only during the separately approved
 #164 canonical cutover. Never reuse `mimifit-pocketbase-files-lab` or
 `mimifit-media` for PocketBase production-owned files.
 
+## Social Media Factory assets
+
+Social Media Factory owns the private `social-media-factory-assets` bucket and uses the dedicated `social-media-factory-app` key. The key has read/write access to its own bucket, read-only access to `brand`, no owner or bucket-creation permission, and no grant on any third bucket. The application server is the only S3 client; browsers receive same-origin proxied content and never receive these credentials.
+
+Repository-only planning is the default and performs no SSH connection:
+
+```bash
+just garage-social-media-factory
+```
+
+After reviewing that plan, runtime convergence and local credential rendering require the exact approval token:
+
+```bash
+just garage-social-media-factory apply SMF-GARAGE-APPLY
+```
+
+The command creates or converges the bucket and key, explicitly removes write/owner permission from the Brand grant, grants the existing thumbnail worker read/write access to the owned bucket, adds the bucket to the worker's reconciled list, restarts the worker, and writes the application credentials to `~/.local/state/social-media-factory/garage/s3.env` with mode `0600`. It fails before mutation when an existing application key has any undeclared bucket grant.
+
+Read-only checks and separately approved credential refresh are available as:
+
+```bash
+just garage-social-media-factory check
+just garage-social-media-factory credentials SMF-GARAGE-CREDENTIALS
+```
+
+Synthetic certification is a distinct mutation gate because it uploads and removes a unique object in the owned bucket:
+
+```bash
+just garage-social-media-factory certify SMF-GARAGE-CERTIFY
+```
+
+Certification checks an upload/download SHA-256 round trip, owned-bucket listing, an existing Brand read, denied Brand write, denied access to `inspiration`, creation of `_thumbs/<source-key>.webp`, and explicit cleanup of the owned synthetic original and thumbnail. It never deletes from Brand. A Brand write unexpectedly succeeding is treated as a critical incident and stops certification.
+
+Garage Restic backs up the complete `/opt/daisy-apps/garage/data` tree, so the bucket is included without a bucket-specific backup job. During restore, restore Garage metadata and object data first, confirm both declared grants, then render the application credentials and restart thumbnail reconciliation. See `backup/README.md`.
+
+Rollback is destructive and is never automatic. First stop application writes and confirm the bucket is empty. Never delete the bucket while it contains objects and never modify or delete the `brand` bucket.
+
+Read-only empty-bucket gate using the local application credentials:
+
+```bash
+set -a
+source ~/.local/state/social-media-factory/garage/s3.env
+set +a
+aws --endpoint-url "$GARAGE_S3_ENDPOINT" --region garage s3api list-objects-v2 \
+  --bucket "$GARAGE_UPLOAD_BUCKET" --max-keys 1 --query 'KeyCount'
+# Continue only when the result is exactly 0.
+```
+
+After a separate approval for these exact destructive commands:
+
+```bash
+ssh root@lotus bash -s <<'REMOTE'
+set -euo pipefail
+garage=(podman exec -e RUST_LOG=error garage /garage)
+source /opt/daisy-apps/garage/thumbnail-worker.env
+worker_key_id="$S3_ACCESS_KEY_ID"
+"${garage[@]}" bucket deny --read --write --owner social-media-factory-assets --key social-media-factory-app
+"${garage[@]}" bucket deny --read --write --owner brand --key social-media-factory-app
+"${garage[@]}" bucket deny --read --write --owner social-media-factory-assets --key "$worker_key_id"
+"${garage[@]}" key delete --yes social-media-factory-app
+"${garage[@]}" bucket delete --yes social-media-factory-assets
+REMOTE
+rm -f ~/.local/state/social-media-factory/garage/s3.env
+```
+
+Finally revert the repository declaration from `GARAGE_THUMBNAIL_BUCKETS`; then, with separate runtime approval, run `just daisy-garage-render-secrets apply` and restart `garage-thumbnail-worker.service`. The order prevents the worker from retaining a grant or scanning a deleted bucket.
+
 ## Backups
 
 The `tts-models` bucket stores private Pocket TTS model artifacts mirrored by the `tts` project under the same `kyutai/...` object layout as its local `models/` tree. It is private and should only be accessed through the dedicated `tts-models-app` key.

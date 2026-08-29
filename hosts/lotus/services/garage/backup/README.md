@@ -2,6 +2,15 @@
 
 Garage data is backed up from `/opt/daisy-apps/garage/data` to `rclone:gdrive_capsule:garage` by `garage-restic-backup.timer` at 01:20 UTC plus jitter.
 
+The `social-media-factory-assets` bucket is stored inside this same Garage data tree and therefore inherits the global snapshot, retention and restore workflow; it must not receive a separate Restic job. Its restore ordering is:
+
+1. restore the complete Garage metadata and object data into a temporary directory;
+2. validate and activate the restored Garage tree using the normal restore boundary below;
+3. verify that `social-media-factory-app` has `RW` only on `social-media-factory-assets` and `R` only on `brand`;
+4. render the local application credentials again instead of restoring a plaintext runtime file;
+5. verify the thumbnail-worker grant/list and restart reconciliation;
+6. run the separately approved synthetic S3 certification before application cutover.
+
 ## Cache, progress and manual runs
 
 The service uses the persistent mode-`0700` cache `/root/.cache/restic`. Current progress and the final summary are retained as mode-`0600` JSON artifacts under `/var/lib/garage-restic-backup/`.
