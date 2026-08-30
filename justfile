@@ -235,37 +235,37 @@ live-mirror-test:
 	./tests/inventory/test-live-mirror.sh
 
 content-dev-sync-apply mode='dry-run':
-	./hosts/marigold/services/content-dev-sync/apply.sh {{mode}}
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-dev-sync/live-mirror.json {{mode}}
 
 content-dev-sync-start:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh start
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json start
 
 content-dev-sync-status:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh status
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json status
 
 content-dev-sync-monitor:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh monitor
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json monitor
 
 content-dev-sync-flush:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh flush
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json flush
 
 content-dev-sync-pause:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh pause
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json pause
 
 content-dev-sync-resume:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh resume
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json resume
 
 content-dev-sync-smoke:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh smoke
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json smoke
 
 content-dev-sync-check:
-	./hosts/marigold/services/content-dev-sync/check.sh
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json check
 
 content-dev-sync-stop:
-	./hosts/marigold/services/content-dev-sync/content-dev-sync.sh stop
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json stop
 
 content-dev-sync-launchd-check:
-	./hosts/marigold/services/content-dev-sync/install-launchd.sh check
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/content-dev-sync/live-mirror.json check
 
 content-dev-sync-test:
 	./tests/inventory/test-content-dev-sync.sh

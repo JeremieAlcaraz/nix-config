@@ -44,7 +44,7 @@ Ne jamais supprimer un state directory, terminer une session ou nettoyer la beta
 
 ## Canari j12zcontent / Bluebell
 
-La migration #748 doit préserver exactement :
+La migration #748 a préservé exactement :
 
 - session `j12z-content-bluebell` ;
 - ancien state directory intact `~/.local/state/content-dev-sync` pour rollback ;
@@ -53,37 +53,29 @@ La migration #748 doit préserver exactement :
 - destination `/srv/j12zcontent/repo` et marker existant ;
 - toutes les exclusions historiques, ajoutées aux exclusions communes.
 
-La session historique ne contient pas toutes les exclusions communes et Mutagen 0.18.1 ne propose pas de commande d’édition de session. Le profil utilise donc `replace` : l’ancienne session sera pausée, jamais terminée, tandis que la nouvelle session de même nom sera créée dans le state directory partagé après inspection alpha/beta et approbation.
+La session historique ne contenait pas toutes les exclusions communes et Mutagen 0.18.1 ne propose pas de commande d’édition. Le profil a donc utilisé `replace`. Le préflight a aussi découvert deux sessions historiques de même nom ; elles ont toutes deux été pausées et conservées sans `terminate` ni `reset`. Une seule session partagée est active dans le nouvel état.
 
-L’ancien dossier `hosts/marigold/services/content-dev-sync/` et son state directory restent le rollback jusqu’aux smokes et tests de reconnexion réussis. Air, Vite, les données et le runtime Bluebell restent hors scope.
+La comparaison rsync dry-run avant et après bascule n’a trouvé aucune différence actionnable ni suppression beta-only. Create/update/delete, exclusions, écrasement beta, pause/reprise/flush, reconnexion LaunchAgent et marker `root:contentdev:444` ont réussi. Air, Vite, les données et le runtime Bluebell n’ont pas été modifiés.
 
-### Commandes de bascule futures — ne pas exécuter sans approbation
+Le contrôleur dupliqué a été retiré après ces validations. Son implémentation reste récupérable dans Git au commit `a9934935` et l’ancien state directory reste intact.
 
-Après inspection alpha/beta et approbation exacte :
+### Rollback d’urgence — approbation séparée obligatoire
 
-```bash
-profile=hosts/marigold/services/content-dev-sync/live-mirror.json
-
-# Décharger d’abord l’ancien contrôleur pour éviter qu’il ne reprenne la session,
-# puis pauser celle-ci sans la terminer.
-./hosts/marigold/services/content-dev-sync/install-launchd.sh remove
-just content-dev-sync-stop
-
-# Créer la session de même nom dans le nouvel état isolé et charger le plist partagé.
-LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED=1 \
-  just live-mirror-apply "$profile" apply
-
-just live-mirror "$profile" smoke
-just live-mirror "$profile" check
-```
-
-Rollback, également soumis à approbation :
+Restaurer le contrôleur historique dans un chemin durable, puis basculer vers son état pausé :
 
 ```bash
 profile=hosts/marigold/services/content-dev-sync/live-mirror.json
+rollback_root="$HOME/.local/libexec/content-dev-sync-rollback/source"
+mkdir -p "$rollback_root"
+git archive a9934935 hosts/marigold/services/content-dev-sync \
+  | tar -x -C "$rollback_root"
+legacy="$rollback_root/hosts/marigold/services/content-dev-sync"
+
 just live-mirror "$profile" stop
 ./ops/mutagen/live-mirror/launchd.sh "$profile" remove
-./hosts/marigold/services/content-dev-sync/install-launchd.sh apply
-just content-dev-sync-resume
-just content-dev-sync-check
+"$legacy/install-launchd.sh" apply
+"$legacy/content-dev-sync.sh" resume
+"$legacy/content-dev-sync.sh" check
 ```
+
+Ne pas supprimer ensuite les anciens ou nouveaux états sans une approbation de nettoyage distincte.

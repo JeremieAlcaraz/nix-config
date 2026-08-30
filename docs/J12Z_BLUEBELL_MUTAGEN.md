@@ -27,27 +27,18 @@ This session does not reuse the dotfiles `j12z-sync` command or the `j12z-acacia
 
 ## Migration canari #748
 
-Le profil cible est `hosts/marigold/services/content-dev-sync/live-mirror.json`. Les validations repository-only sont :
+Le canari utilise désormais le moteur partagé `ops/mutagen/live-mirror/` avec le profil `hosts/marigold/services/content-dev-sync/live-mirror.json`.
 
-```bash
-cd ~/infra
-just live-mirror-validate hosts/marigold/services/content-dev-sync/live-mirror.json
-just live-mirror-apply hosts/marigold/services/content-dev-sync/live-mirror.json
-just live-mirror-launchd hosts/marigold/services/content-dev-sync/live-mirror.json
-```
+La session historique ne possédait pas toutes les exclusions obligatoires et Mutagen 0.18.1 ne permet pas d’éditer une session. La migration a donc utilisé la stratégie réversible `replace` :
 
-Ces commandes restent en dry-run et ne touchent ni Mutagen, ni launchd, ni Bluebell. Le contrôleur historique reste actif jusqu’à une bascule séparément approuvée.
+- l’ancien LaunchAgent a été déchargé avant la pause pour éviter une reprise concurrente ;
+- les deux sessions historiques découvertes dans `~/.local/state/content-dev-sync` restent intactes et pausées ;
+- une seule session de même nom est active dans `~/.local/state/live-mirror/content-dev-sync` ;
+- aucun `terminate` ou `reset` n’a été exécuté.
 
-La session historique ne possède pas toutes les exclusions obligatoires du moteur partagé et Mutagen 0.18.1 ne permet pas de l’éditer. La migration utilise donc `replace` :
+Le contrôleur historique a été retiré après réussite des smokes et de la reconnexion. Il reste récupérable au commit `a9934935`; voir `docs/live-mirrors/MIGRATION.md` pour le rollback.
 
-- arrêter l’ancien LaunchAgent pour empêcher toute reprise concurrente ;
-- pauser sa session dans `~/.local/state/content-dev-sync` sans la terminer ;
-- créer la session de même nom dans `~/.local/state/live-mirror/content-dev-sync` ;
-- conserver intégralement l’ancien état et le contrôleur pour rollback.
-
-Voir `docs/live-mirrors/MIGRATION.md` avant toute commande runtime.
-
-## Rebuild historique avant bascule
+## Rebuild
 
 ```bash
 cd ~/infra
