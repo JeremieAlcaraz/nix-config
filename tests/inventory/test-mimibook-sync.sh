@@ -21,6 +21,7 @@ done
 grep -Fq 'RUNTIME MIRROR — DO NOT EDIT HERE' "$MARKER" || fail "mirror marker warning missing"
 grep -Fq 'never commits or pushes Git changes' "$MARKER" || fail "Git authority warning missing"
 grep -Fq 'beta cache retained after source delete' "$CONTROLLER" || fail "beta-owned cache retention smoke is missing"
+grep -Fq 'rm -f "$local_file"' "$CONTROLLER" || fail "smoke must delete the synchronized file without deleting its cache-owning parent"
 
 fake="$(mktemp -d)"
 trap 'rm -rf "$fake"' EXIT
