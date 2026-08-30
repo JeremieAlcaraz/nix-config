@@ -77,6 +77,9 @@ runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH="$PATH" \
   COREPACK_HOME="$COREPACK_HOME" \
+  NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public" \
+  npm_config_store_dir="$CACHE_ROOT/pnpm-store" \
+  CI=true \
   MIMIBOOK_DATA_ROOT="$STATE_ROOT" \
   PDF_REVIEW_CHAT_ENABLED=false \
   sh -c 'set -eu; cd "$1"; pnpm --dir packages/book-project run build; for manifest in books/*/book.yaml; do book_root=${manifest%/book.yaml}; node packages/book-project/dist/src/cli.js compile --book-root "$book_root" --output-root build; done; exec python3 scripts/prepare_mimibook_runtime.py --live' \

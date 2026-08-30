@@ -45,6 +45,8 @@ fi
 for expected in \
   'WorkingDirectory=/srv/mimibook/repo' \
   'PDF_REVIEW_CHAT_ENABLED=false' \
+  'NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public' \
+  'npm_config_store_dir=/var/cache/mimibook/pnpm-store' \
   'process-compose.mimibook.yaml' \
   'MIMIBOOK_PORT=8765' 'MIMIBOOK_BACKEND_PORT=8766' \
   'MIMIBOOK_REVIEW_PORT=5173' 'MIMIBOOK_COVER_PORT=5174' \
