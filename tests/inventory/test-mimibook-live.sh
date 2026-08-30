@@ -34,6 +34,7 @@ done
 grep -Fq 'MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"' "$SERVICE/install-runtime.sh" || fail "marker prerequisite missing"
 grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker ownership guard missing"
 grep -Fq "pnpm install --frozen-lockfile" "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
+grep -Fq 'compile --book-root "$book_root" --output-root build' "$SERVICE/install-runtime.sh" || fail "fresh-mirror book compilation missing"
 grep -Fq 'NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public"' "$SERVICE/install-runtime.sh" || fail "public package routing is not isolated"
 grep -Fq '@jeremie:registry=http://host.tailnet.example:3000/' "$SERVICE/npmrc.public" || fail "public scoped registry drift"
 if rg -ni '(_auth|authToken|password|token=)' "$SERVICE/npmrc.public" >/dev/null; then fail "credentials found in public npm routing"; fi
