@@ -79,3 +79,17 @@ just live-mirror "$profile" stop
 ```
 
 Ne pas supprimer ensuite les anciens ou nouveaux états sans une approbation de nettoyage distincte.
+
+## Mimibook / Buttercup
+
+La migration #749 a utilisé la même stratégie réversible `replace` :
+
+- session `mimibook-buttercup` et label `com.jeremiealcaraz.mimibook-sync` préservés ;
+- ancien état `~/.local/state/mimibook-sync` pausé et intact ;
+- nouvel état `~/.local/state/live-mirror/mimibook-sync` actif ;
+- destination `/srv/mimibook/repo`, owner `mimibook` et marker préservés ;
+- contrôleur historique récupérable au commit `3d6dcf7d`.
+
+La bascule a validé create/update/delete, exclusions obligatoires, écrasement beta, pause/reprise, récupération de la session existante et reconnexion du LaunchAgent. Aucun runtime Mimibook, Serve, backup ou état `/var/lib/mimibook` n’a été modifié.
+
+Le rollback suit la procédure générique ci-dessus en restaurant `hosts/marigold/services/mimibook-sync` depuis `3d6dcf7d`, puis en reprenant l’état historique. Il exige une approbation séparée.

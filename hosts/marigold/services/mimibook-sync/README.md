@@ -59,3 +59,7 @@ Le miroir exclut VCS, secrets et credentials, `node_modules`, environnements Pyt
 Review Core reste sous `/var/lib/mimibook`, hors racine miroir. Les caches distants appartiennent à `/var/cache/mimibook` ou aux chemins ignorés du miroir.
 
 Le marqueur `.MIMIBOOK_MUTAGEN_MIRROR` est installé root-owned, groupe `mimibook`, mode `0444`. Le smoke borné vérifie create/update/delete, exclusions, conservation d’un cache beta et écrasement d’une écriture beta sans altérer l’alpha.
+
+## Validation live #749
+
+La bascule a pausé le LaunchAgent et la session historiques avant de créer l’état partagé. Une seule session partagée est active. Les smokes create/update/delete, exclusions et écrasement beta, puis pause/reprise, reconnexion et LaunchAgent ont réussi. L’ancien état reste intact pour rollback ; le contrôleur historique est récupérable au commit `3d6dcf7d`.
