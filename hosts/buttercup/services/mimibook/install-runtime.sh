@@ -48,6 +48,15 @@ if [[ ! -x "$BIN_DIR/process-compose" ]] || ! "$BIN_DIR/process-compose" version
 fi
 
 typst_archive="typst-x86_64-unknown-linux-musl.tar.xz"
+just_archive="just-${JUST_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+if [[ ! -x "$BIN_DIR/just" ]] || [[ "$("$BIN_DIR/just" --version 2>/dev/null || true)" != "just $JUST_VERSION" ]]; then
+  curl -fsSL "https://github.com/casey/just/releases/download/${JUST_VERSION}/${just_archive}" -o "$tmp/$just_archive"
+  printf '%s  %s\n' "$JUST_LINUX_AMD64_SHA256" "$tmp/$just_archive" | sha256sum -c --status
+  mkdir -p "$tmp/just"
+  tar -xzf "$tmp/$just_archive" -C "$tmp/just"
+  install -m 0755 "$tmp/just/just" "$BIN_DIR/just"
+fi
+
 if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null || true)" != "typst $TYPST_VERSION" ]]; then
   curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/${typst_archive}" -o "$tmp/$typst_archive"
   printf '%s  %s\n' "$TYPST_LINUX_X64_SHA256" "$tmp/$typst_archive" | sha256sum -c --status
@@ -88,6 +97,7 @@ runuser -u mimibook -- env \
 [[ "$("$NODE_ROOT/bin/node" --version)" == "v$NODE_VERSION" ]]
 [[ "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
 "$BIN_DIR/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
+[[ "$("$BIN_DIR/just" --version)" == "just $JUST_VERSION" ]]
 [[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
 pandoc --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
 pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
