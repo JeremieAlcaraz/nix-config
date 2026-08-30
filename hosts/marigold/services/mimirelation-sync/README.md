@@ -34,27 +34,29 @@ Le socle partagé exclut VCS, `.env*`, secrets, dépendances, caches, logs, `var
 
 Les données réelles `/var/lib/mimirelation/pb_data` sont hors de la beta et hors scope de #735.
 
-## Commandes repository-only
+## Commandes
 
 ```bash
 just mimirelation-sync-validate
-just mimirelation-sync-apply
-just mimirelation-sync-launchd-check
+just mimirelation-sync-apply          # dry-run par défaut
 just mimirelation-sync-test
-```
-
-`apply` utilise `dry-run` par défaut. Aucun SSH, Tailscale, Mutagen, LaunchAgent ou fichier distant n’est modifié pendant cette phase.
-
-## Commandes runtime
-
-Après commit/push, vérification de Jasmine et approbation explicite :
-
-```bash
-just mimirelation-sync-apply apply
+just mimirelation-sync-status
+just mimirelation-sync-monitor
+just mimirelation-sync-flush
+just mimirelation-sync-pause
+just mimirelation-sync-resume
 just mimirelation-sync-smoke
 just mimirelation-sync-check
+just mimirelation-sync-stop
+just mimirelation-sync-launchd-check
 ```
 
+Toute reconstruction par `just mimirelation-sync-apply apply` reste soumise à une approbation runtime explicite.
+
 Commandes d’exploitation : `start`, `status`, `monitor`, `flush`, `pause`, `resume` et `stop`. `stop` est un alias de pause. Aucune commande normale `terminate` ou `reset` n’est exposée.
+
+## Validation live #735
+
+L’activation a validé une unique session active, create/update/delete, exclusions, écrasement beta, pause/reprise/flush, reconnexion LaunchAgent et disponibilité de la dernière réplique pendant une pause du contrôleur. Le marker est `root:mimirelation:444`, `pb_migrations` est répliqué et `/var/lib/mimirelation/pb_data` reste extérieur et intact.
 
 Le runtime Process Compose (#732), les données/backup (#733) et la publication Tailscale (#734) restent séparés.

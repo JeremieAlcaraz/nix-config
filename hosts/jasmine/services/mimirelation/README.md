@@ -1,6 +1,6 @@
 # MimiRelation sur Jasmine
 
-Jasmine est le host personnel canonique de MimiRelation. Le code reste édité exclusivement dans `~/code/relation` sur Marigold et le profil infra #735 déclare sa réplication `one-way-replica` vers `/srv/mimirelation/repo`. Après activation séparément approuvée, Jasmine conservera la dernière réplique disponible même lorsque Marigold est hors ligne.
+Jasmine est le host personnel canonique de MimiRelation. Le code reste édité exclusivement dans `~/code/relation` sur Marigold et le profil infra #735 le réplique en `one-way-replica` vers `/srv/mimirelation/repo`. Jasmine conserve la dernière réplique disponible lorsque le contrôleur Marigold est pausé ou hors ligne.
 
 ## Frontières
 
@@ -15,7 +15,7 @@ Le bootstrap de cette story crée uniquement l’utilisateur non-login et ces fr
 
 ## Contrat de livraison
 
-- infra #735 : profil Mutagen partagé Marigold → Jasmine et marqueur de miroir immuable ;
+- infra #735 : profil Mutagen partagé Marigold → Jasmine et marqueur immuable, activés et validés ;
 - infra #732 : Node.js, PocketBase, Process Compose, systemd, Vite HMR et checks runtime ;
 - infra #733 : transfert du snapshot, Restic et restore isolé ;
 - infra #734 : publication privée `svc:mimirelation` sur `https://host.tailnet.example`.

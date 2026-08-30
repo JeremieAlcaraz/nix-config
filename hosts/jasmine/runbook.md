@@ -70,7 +70,13 @@ just mimirelation-sync-apply
 just mimirelation-sync-test
 ```
 
-L’activation `just mimirelation-sync-apply apply` reste soumise à une approbation distincte après vérification live de la frontière host. Elle ne démarre aucun runtime et ne touche pas `pb_data`.
+La session est active avec un state directory et un LaunchAgent isolés sur Marigold. Toute reconstruction par `just mimirelation-sync-apply apply` reste soumise à une approbation distincte. Elle ne démarre aucun runtime et ne touche pas `pb_data`.
+
+```bash
+just mimirelation-sync-status
+just mimirelation-sync-check
+just mimirelation-sync-launchd-check
+```
 
 ## 5. Installer le runtime
 
