@@ -144,6 +144,13 @@ export MIMIBOOK_SYNC_MARKER_SOURCE="$MARKER"
 
 "$CONTROLLER" start >/dev/null
 "$CONTROLLER" check >/dev/null
+"$CONTROLLER" pause >/dev/null
+"$CONTROLLER" resume >/dev/null
+"$CONTROLLER" stop >/dev/null
+"$CONTROLLER" start >/dev/null
+[[ "$(grep -Fc 'mutagen <sync> <create>' "$log")" == 1 ]] || fail "existing session was recreated instead of recovered"
+[[ "$(grep -Fc 'mutagen <sync> <pause> <mimibook-buttercup>' "$log")" == 2 ]] || fail "pause/stop fixture coverage is incomplete"
+[[ "$(grep -Fc 'mutagen <sync> <resume> <mimibook-buttercup>' "$log")" -ge 2 ]] || fail "resume/recovery fixture coverage is incomplete"
 known_hosts="$HOME/.local/state/mimibook-sync/ssh_known_hosts"
 [[ "$(stat -f '%Lp' "$known_hosts")" == 600 ]] || fail "dedicated known_hosts mode is not 0600"
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$known_hosts" || fail "Tailscale DNS host key missing"
