@@ -8,7 +8,7 @@ SERVICE_DIR="$ROOT/hosts/jasmine/services/mimirelation"
 
 archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
-tar -C "$SERVICE_DIR" -cf "$archive" check-host.sh
+tar --no-xattrs -C "$SERVICE_DIR" -cf "$archive" check-host.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
 tailscale ssh root@jasmine \
