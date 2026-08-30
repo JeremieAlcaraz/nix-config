@@ -3,37 +3,58 @@ set -euo pipefail
 
 SERVICE="mimibook.service"
 BASE_URL="http://127.0.0.1:8765"
-APP_ROOT="/opt/daisy-apps/mimibook/app"
+SOURCE_ROOT="/srv/mimibook/repo"
+INSTALL_ROOT="/opt/infra/mimibook"
+# shellcheck disable=SC1091
+source "$INSTALL_ROOT/runtime-versions.conf"
 
 systemctl is-active --quiet "$SERVICE"
 systemctl is-enabled --quiet "$SERVICE"
-[[ "$(systemctl show -p User --value "$SERVICE")" == "mimibook" ]]
-[[ "$(/opt/daisy-apps/mimibook/node/bin/node --version)" == "v22.14.0" ]]
-[[ "$(/usr/local/bin/typst --version)" == "typst 0.13.1" ]]
-[[ -f "$APP_ROOT/build/le-monde-va-vite-pas-nous/book-cover-context.json" ]]
-[[ -f "$APP_ROOT/apps/book-pdf-review/public/le-monde-va-vite-pas-nous/book.pdf" ]]
+[[ "$(systemctl show -p User --value "$SERVICE")" == mimibook ]]
+[[ "$(systemctl show -p Group --value "$SERVICE")" == mimibook ]]
+[[ "$(systemctl show -p WorkingDirectory --value "$SERVICE")" == "$SOURCE_ROOT" ]]
+systemctl cat "$SERVICE" | grep -Fq 'process-compose.mimibook.yaml'
+systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
 
-health="$(curl -fsS --max-time 5 "$BASE_URL/__health")"
-python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["status"]=="ok" and p["service"]=="mimibook" and p["books"]' <<<"$health"
-curl -fsS --max-time 5 "$BASE_URL/" | grep -Fq 'Mimibook'
-curl -fsS --max-time 5 "$BASE_URL/review" | grep -Fq '<div id="root"></div>'
-curl -fsS --max-time 5 "$BASE_URL/cover" | grep -Fq '/cover-assets/assets/'
+[[ -f "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR" ]]
+[[ "$(stat -c '%U:%G:%a' "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR")" == root:mimibook:444 ]]
+[[ ! -e "$SOURCE_ROOT/.git" ]]
+[[ "$($INSTALL_ROOT/node/bin/node --version)" == "v$NODE_VERSION" ]]
+[[ "$(COREPACK_HOME=/var/cache/mimibook/corepack "$INSTALL_ROOT/node/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
+"$INSTALL_ROOT/bin/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
+[[ "$($INSTALL_ROOT/bin/typst --version)" == "typst $TYPST_VERSION" ]]
+pandoc --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
+pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
 
-listen="$(ss -H -ltn 'sport = :8765')"
-grep -Fq '127.0.0.1:8765' <<<"$listen"
-if grep -Fq '0.0.0.0:8765' <<<"$listen"; then
-  echo "Mimibook must not listen on every interface" >&2
-  exit 1
-fi
-if systemctl --failed --no-legend | grep -Fq "$SERVICE"; then
-  echo "Mimibook is present in systemd's failed units" >&2
-  exit 1
-fi
-for runtime in docker podman nerdctl; do
-  if command -v "$runtime" >/dev/null 2>&1; then
-    echo "Unexpected nested container runtime: $runtime" >&2
+health="$(curl -fsS --max-time 10 "$BASE_URL/__health")"
+python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["status"]=="ok" and p["mode"]=="live" and p["books"]' <<<"$health"
+curl -fsS --max-time 10 "$BASE_URL/" | grep -Fq 'Mimibook'
+curl -fsS --max-time 10 "$BASE_URL/review/" | grep -Fq '/review/@vite/client'
+curl -fsS --max-time 10 "$BASE_URL/cover/" | grep -Fq '/cover/@vite/client'
+curl -fsS --max-time 10 "$BASE_URL/__cover-context" | python3 -c 'import json,sys; assert json.load(sys.stdin)'
+curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is False and p["providers"] == []'
+
+for port in 8765 8766 5173 5174; do
+  listen="$(ss -H -ltn "sport = :$port")"
+  grep -Fq "127.0.0.1:$port" <<<"$listen"
+  if grep -Eq "(^|[[:space:]])(0\.0\.0\.0|\[::\]):$port" <<<"$listen"; then
+    echo "Mimibook port $port is exposed beyond loopback" >&2
     exit 1
   fi
 done
 
-echo "Mimibook runtime check passed"
+for command in 'dev:watch' 'apps/book-pdf-review/webapp' 'apps/book-cover' 'dev:proxy'; do
+  pgrep -u mimibook -af "$command" >/dev/null || { echo "missing supervised process: $command" >&2; exit 1; }
+done
+if systemctl --failed --no-legend | grep -Fq "$SERVICE"; then
+  echo "Mimibook is present in systemd failed units" >&2
+  exit 1
+fi
+for runtime in docker podman nerdctl; do
+  if command -v "$runtime" >/dev/null 2>&1; then
+    echo "unexpected nested container runtime: $runtime" >&2
+    exit 1
+  fi
+done
+
+printf 'Mimibook live runtime check passed\n'

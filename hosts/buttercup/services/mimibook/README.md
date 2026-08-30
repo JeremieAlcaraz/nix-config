@@ -1,29 +1,39 @@
 # Mimibook sur Buttercup
 
-Cette déclaration prépare le workspace live Mimibook synchronisé depuis l’unique checkout Git de Marigold.
-
-## Miroir source
+Buttercup exécute le workspace live canonique directement depuis le miroir Mutagen :
 
 ```text
-Marigold:  ~/code/mimibook
-Buttercup: /srv/mimibook/repo
-Mode:      Mutagen one-way-replica
+Marigold ~/code/mimibook
+  -> /srv/mimibook/repo sur Buttercup
+  -> systemd -> Process Compose
+       -> Hono watch 127.0.0.1:8766
+       -> PDF Review Vite HMR 127.0.0.1:5173
+       -> Book Cover Vite HMR 127.0.0.1:5174
+       -> proxy unique 127.0.0.1:8765
 ```
 
-`prepare-mirror.sh` crée l’utilisateur non-login `mimibook` ainsi que le miroir, les caches et l’état durable. Le contrôleur [`../../../../marigold/services/mimibook-sync/`](../../../../marigold/services/mimibook-sync/) installe ensuite le marqueur `.MIMIBOOK_MUTAGEN_MIRROR` root-owned mode `0444` et synchronise les sources avec les modes `0644/0755`.
+Le profil applicatif autoritatif reste `process-compose.mimibook.yaml` dans le dépôt Mimibook. Infra ne le duplique pas : `mimibook.service` le lance depuis `/srv/mimibook/repo`.
 
-Marigold reste autoritatif. Le miroir est reconstructible et ne doit jamais être édité. Mutagen ne committe et ne pousse jamais Git.
+## Frontières
 
-## Frontières de données
-
-- source reconstructible : `/srv/mimibook/repo` ;
-- dépendances et caches : `/var/cache/mimibook` et chemins ignorés du miroir ;
+- source autoritative : `~/code/mimibook` sur Marigold ;
+- miroir reconstructible : `/srv/mimibook/repo` ;
+- dépendances et caches : chemins ignorés du miroir et `/var/cache/mimibook` ;
 - état durable Review Core : `/var/lib/mimibook` ;
-- publication prévue : `svc:mimibook`, gérée séparément ;
-- secrets : aucun ; le chat IA restera désactivé par défaut.
+- runtime épinglé : `/opt/infra/mimibook` ;
+- chat IA : désactivé, sans credential applicatif ;
+- publication `svc:mimibook`, backup et Notion : issues séparées.
 
-`.git`, `.env*`, secrets, `node_modules`, bases SQLite, caches, logs et sorties générées sont exclus du miroir. Les fichiers ignorés côté Buttercup sont conservés entre les synchronisations.
+Le runtime refuse de converger sans marker `.MIMIBOOK_MUTAGEN_MIRROR` en `root:mimibook:444`. Il ne clone aucun dépôt, ne fabrique aucun artefact de release et ne committe/pousse jamais Git.
 
-## Phase suivante
+## Commandes
 
-L’issue infra#737 remplacera le contrat de release natif historique (`release.conf`, unité statique et helper de déploiement) par systemd → Process Compose → Hono watch + deux Vite HMR + proxy loopback. Ces fichiers historiques ne doivent pas être appliqués entre-temps.
+```bash
+just host-apply buttercup                 # dry-run repository-only
+just host-apply buttercup apply           # approbation runtime obligatoire
+just host-check buttercup                 # lecture seule
+just mimibook-runtime-smoke               # rebuild PDF + tests de récupération
+just mimibook-runtime-test                # fixture offline
+```
+
+Le smoke live teste les routes picker/review/cover, le rebuild PDF, la récupération du backend par Process Compose et la récupération globale par systemd. Les quatre listeners doivent rester strictement loopback et Docker/Podman/nerdctl doivent rester absents.

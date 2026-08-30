@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1091,SC2016 # Fixture sources pins and matches literal shell contracts.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+HOST="$ROOT/hosts/buttercup"
+SERVICE="$HOST/services/mimibook"
+fail() { echo "mimibook-live test failed: $*" >&2; exit 1; }
+
+for file in \
+  "$SERVICE/runtime-versions.conf" "$SERVICE/install-runtime.sh" \
+  "$SERVICE/deploy-live.sh" "$SERVICE/mimibook.service" \
+  "$SERVICE/check.sh" "$SERVICE/smoke.sh" \
+  "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh" "$HOST/scripts/smoke.sh"; do
+  [[ -f "$file" ]] || fail "missing runtime contract: $file"
+done
+[[ ! -e "$SERVICE/release.conf" ]] || fail "immutable release contract remains"
+[[ ! -e "$SERVICE/process-compose.yml" ]] || fail "product Process Compose profile is duplicated in Infra"
+
+for script in "$SERVICE"/*.sh "$HOST/scripts"/*.sh; do bash -n "$script"; done
+plan="$("$HOST/scripts/apply.sh" dry-run)"
+grep -Fq 'systemd -> Process Compose -> Hono watch + two Vite HMR + proxy' <<<"$plan" || fail "dry-run plan misses supervisor topology"
+grep -Fq 'No Git clone' <<<"$plan" || fail "dry-run does not declare source authority"
+grep -Fq 'DRY RUN: no SSH' <<<"$plan" || fail "dry-run safety boundary missing"
+
+source "$SERVICE/runtime-versions.conf"
+[[ "$NODE_VERSION" == 22.14.0 && "$PNPM_VERSION" == 11.20.0 ]] || fail "Node/pnpm pins drifted"
+[[ "$PROCESS_COMPOSE_VERSION" == 1.116.0 ]] || fail "Process Compose pin drifted"
+[[ "$TYPST_VERSION" == 0.13.1 ]] || fail "Typst pin drifted"
+[[ "$PANDOC_VERSION" == 2.17.1.1 && "$POPPLER_VERSION" == 22.12.0 ]] || fail "PDF tool pins drifted"
+for checksum in NODE_LINUX_X64_SHA256 PROCESS_COMPOSE_LINUX_AMD64_SHA256 TYPST_LINUX_X64_SHA256; do
+  [[ "${!checksum}" =~ ^[0-9a-f]{64}$ ]] || fail "invalid checksum: $checksum"
+done
+
+grep -Fq 'MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"' "$SERVICE/install-runtime.sh" || fail "marker prerequisite missing"
+grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker ownership guard missing"
+grep -Fq 'pnpm --dir "$SOURCE_ROOT" install --frozen-lockfile' "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
+if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" >/dev/null; then
+  fail "runtime still contains artifact/checkout deployment"
+fi
+
+for expected in \
+  'WorkingDirectory=/srv/mimibook/repo' \
+  'PDF_REVIEW_CHAT_ENABLED=false' \
+  'process-compose.mimibook.yaml' \
+  'MIMIBOOK_PORT=8765' 'MIMIBOOK_BACKEND_PORT=8766' \
+  'MIMIBOOK_REVIEW_PORT=5173' 'MIMIBOOK_COVER_PORT=5174' \
+  'ReadWritePaths=/srv/mimibook/repo /var/cache/mimibook /var/lib/mimibook' \
+  'ProtectSystem=strict' 'NoNewPrivileges=true'; do
+  grep -Fq "$expected" "$SERVICE/mimibook.service" || fail "systemd contract missing: $expected"
+done
+
+for route in '/__health' '/review/' '/cover/' '/__cover-context' '/__chat-capabilities'; do
+  grep -Fq "$route" "$SERVICE/check.sh" || fail "health route missing: $route"
+done
+for port in 8765 8766 5173 5174; do
+  grep -Fq "$port" "$SERVICE/check.sh" || fail "listener check missing: $port"
+done
+for runtime in docker podman nerdctl; do grep -Fq "$runtime" "$SERVICE/check.sh" || fail "container-runtime absence check missing: $runtime"; done
+grep -Fq '/__rebuild' "$SERVICE/smoke.sh" || fail "PDF rebuild smoke missing"
+grep -Fq 'Process Compose did not recover the backend' "$SERVICE/smoke.sh" || fail "child recovery smoke missing"
+grep -Fq 'systemd did not recover Process Compose' "$SERVICE/smoke.sh" || fail "systemd recovery smoke missing"
+
+[[ "$(yq -r '.spec.resources.cores' "$HOST/inventory.yaml")" == 4 ]] || fail "CPU drift"
+[[ "$(yq -r '.spec.resources.memory_mb' "$HOST/inventory.yaml")" == 4096 ]] || fail "RAM drift"
+[[ "$(yq -r '.spec.resources.swap_mb' "$HOST/inventory.yaml")" == 2048 ]] || fail "swap drift"
+[[ "$(yq -r '.spec.resources.disk_gb' "$HOST/inventory.yaml")" == 32 ]] || fail "disk drift"
+for recipe in mimibook-runtime-smoke mimibook-runtime-test; do rg -q "^${recipe}:" "$ROOT/justfile" || fail "missing recipe: $recipe"; done
+
+printf 'mimibook-live tests: mirror authority, pinned runtime, systemd topology, loopback routes, recovery and dry-run passed\n'

@@ -1,38 +1,84 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-NODE_VERSION="22.14.0"
-NODE_ARCHIVE="node-v${NODE_VERSION}-linux-x64.tar.xz"
-NODE_SHA256="69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec"
-NODE_ROOT="/opt/daisy-apps/mimibook/node"
-TYPST_VERSION="0.13.1"
-TYPST_ARCHIVE="typst-x86_64-unknown-linux-musl.tar.xz"
-TYPST_SHA256="7d214bfeffc2e585dc422d1a09d2b144969421281e8c7f5d784b65fc69b5673f"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
+source "$ROOT/runtime-versions.conf"
+SOURCE_ROOT="${MIMIBOOK_SOURCE_ROOT:-/srv/mimibook/repo}"
+INSTALL_ROOT="${MIMIBOOK_INSTALL_ROOT:-/opt/infra/mimibook}"
+BIN_DIR="$INSTALL_ROOT/bin"
+NODE_ROOT="$INSTALL_ROOT/node"
+CACHE_ROOT="${MIMIBOOK_CACHE_ROOT:-/var/cache/mimibook}"
+STATE_ROOT="${MIMIBOOK_DATA_ROOT:-/var/lib/mimibook}"
+MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"
 
-id mimibook >/dev/null 2>&1 || useradd --system --user-group --home-dir /var/lib/mimibook --shell /usr/sbin/nologin mimibook
-install -d -o mimibook -g mimibook -m 0750 /var/lib/mimibook
+[[ "$(id -u)" == 0 ]] || { echo "install-runtime must run as root" >&2; exit 1; }
+[[ -f "$MARKER" ]] || { echo "refusing runtime convergence without $MARKER" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' "$MARKER")" == root:mimibook:444 ]] || { echo "unsafe Mimibook mirror marker" >&2; exit 1; }
+[[ -f "$SOURCE_ROOT/process-compose.mimibook.yaml" ]] || { echo "missing canonical live profile in mirror" >&2; exit 1; }
+[[ -f "$SOURCE_ROOT/pnpm-lock.yaml" ]] || { echo "missing pnpm lockfile in mirror" >&2; exit 1; }
+
+install -d -m 0755 -o root -g root "$INSTALL_ROOT" "$BIN_DIR"
+install -d -m 0750 -o mimibook -g mimibook "$CACHE_ROOT" "$STATE_ROOT"
+
+apt-get update >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y \
+  ca-certificates curl xz-utils python3 pandoc poppler-utils fontconfig procps iproute2 >/tmp/mimibook-runtime-apt.log 2>&1
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+cleanup() { rm -rf "$tmp"; }
+trap cleanup EXIT
 
-if [[ ! -x "$NODE_ROOT/bin/node" ]] || [[ "$($NODE_ROOT/bin/node --version 2>/dev/null || true)" != "v$NODE_VERSION" ]]; then
-  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ARCHIVE}" -o "$tmp/$NODE_ARCHIVE"
-  echo "$NODE_SHA256  $tmp/$NODE_ARCHIVE" | sha256sum -c -
-  tar -xJf "$tmp/$NODE_ARCHIVE" -C "$tmp"
+node_archive="node-v${NODE_VERSION}-linux-x64.tar.xz"
+if [[ ! -x "$NODE_ROOT/bin/node" ]] || [[ "$("$NODE_ROOT/bin/node" --version 2>/dev/null || true)" != "v$NODE_VERSION" ]]; then
+  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${node_archive}" -o "$tmp/$node_archive"
+  printf '%s  %s\n' "$NODE_LINUX_X64_SHA256" "$tmp/$node_archive" | sha256sum -c --status
+  tar -xJf "$tmp/$node_archive" -C "$tmp"
   rm -rf "$NODE_ROOT"
   mv "$tmp/node-v${NODE_VERSION}-linux-x64" "$NODE_ROOT"
   chown -R root:root "$NODE_ROOT"
 fi
 
-if [[ ! -x /usr/local/bin/typst ]] || [[ "$(/usr/local/bin/typst --version 2>/dev/null || true)" != "typst $TYPST_VERSION" ]]; then
-  curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/${TYPST_ARCHIVE}" -o "$tmp/$TYPST_ARCHIVE"
-  echo "$TYPST_SHA256  $tmp/$TYPST_ARCHIVE" | sha256sum -c -
-  tar -xJf "$tmp/$TYPST_ARCHIVE" -C "$tmp"
-  install -m 0755 "$tmp/typst-x86_64-unknown-linux-musl/typst" /usr/local/bin/typst
+process_archive="process-compose_linux_amd64.tar.gz"
+if [[ ! -x "$BIN_DIR/process-compose" ]] || ! "$BIN_DIR/process-compose" version 2>/dev/null | grep -Fq "v$PROCESS_COMPOSE_VERSION"; then
+  curl -fsSL "https://github.com/F1bonacc1/process-compose/releases/download/v${PROCESS_COMPOSE_VERSION}/${process_archive}" -o "$tmp/$process_archive"
+  printf '%s  %s\n' "$PROCESS_COMPOSE_LINUX_AMD64_SHA256" "$tmp/$process_archive" | sha256sum -c --status
+  tar -xzf "$tmp/$process_archive" -C "$tmp"
+  install -m 0755 "$tmp/process-compose" "$BIN_DIR/process-compose"
 fi
 
-export PATH="$NODE_ROOT/bin:$PATH"
-export CI=true
-corepack pnpm install --frozen-lockfile
-node --version | grep -qx "v$NODE_VERSION"
-typst --version | grep -qx "typst $TYPST_VERSION"
+typst_archive="typst-x86_64-unknown-linux-musl.tar.xz"
+if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null || true)" != "typst $TYPST_VERSION" ]]; then
+  curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/${typst_archive}" -o "$tmp/$typst_archive"
+  printf '%s  %s\n' "$TYPST_LINUX_X64_SHA256" "$tmp/$typst_archive" | sha256sum -c --status
+  tar -xJf "$tmp/$typst_archive" -C "$tmp"
+  install -m 0755 "$tmp/typst-x86_64-unknown-linux-musl/typst" "$BIN_DIR/typst"
+fi
+
+export PATH="$NODE_ROOT/bin:$BIN_DIR:$PATH"
+export COREPACK_HOME="$CACHE_ROOT/corepack"
+install -d -m 0750 -o mimibook -g mimibook "$COREPACK_HOME" "$CACHE_ROOT/pnpm-store"
+corepack enable
+corepack prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
+
+runuser -u mimibook -- env \
+  HOME=/srv/mimibook \
+  PATH="$PATH" \
+  COREPACK_HOME="$COREPACK_HOME" \
+  CI=true \
+  pnpm --dir "$SOURCE_ROOT" install --frozen-lockfile --store-dir "$CACHE_ROOT/pnpm-store"
+runuser -u mimibook -- env \
+  HOME=/srv/mimibook \
+  PATH="$PATH" \
+  COREPACK_HOME="$COREPACK_HOME" \
+  MIMIBOOK_DATA_ROOT="$STATE_ROOT" \
+  PDF_REVIEW_CHAT_ENABLED=false \
+  python3 "$SOURCE_ROOT/scripts/prepare_mimibook_runtime.py" --live
+
+[[ "$("$NODE_ROOT/bin/node" --version)" == "v$NODE_VERSION" ]]
+[[ "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
+"$BIN_DIR/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
+[[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
+pandoc --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
+pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
+printf 'Mimibook live runtime dependencies converged\n'

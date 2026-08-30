@@ -1,30 +1,38 @@
 [Unit]
-Description=Mimibook editorial workspace
+Description=Mimibook canonical live-development workspace
 Documentation=https://host.tailnet.example/jeremiealcaraz/mimibook
 After=network-online.target tailscaled.service
 Wants=network-online.target tailscaled.service
+ConditionPathExists=/srv/mimibook/repo/.MIMIBOOK_MUTAGEN_MIRROR
+ConditionPathExists=/srv/mimibook/repo/process-compose.mimibook.yaml
 
 [Service]
 Type=simple
 User=mimibook
 Group=mimibook
-WorkingDirectory=/opt/daisy-apps/mimibook/app
-Environment=NODE_ENV=production
-Environment=HOST=127.0.0.1
-Environment=PORT=8765
-Environment=MIMIBOOK_LAUNCHPAD=true
+WorkingDirectory=/srv/mimibook/repo
+Environment=HOME=/srv/mimibook
+Environment=NODE_ENV=development
+Environment=CI=true
+Environment=MIMIBOOK_PORT=8765
+Environment=MIMIBOOK_BACKEND_PORT=8766
+Environment=MIMIBOOK_REVIEW_PORT=5173
+Environment=MIMIBOOK_COVER_PORT=5174
+Environment=MIMIBOOK_CANONICAL_HOST=host.tailnet.example
 Environment=MIMIBOOK_DATA_ROOT=/var/lib/mimibook
 Environment=PDF_REVIEW_CHAT_ENABLED=false
-Environment=PDF_REVIEW_UI=webapp
-Environment=PDF_REVIEW_REPO_ROOT=/opt/daisy-apps/mimibook/app
-Environment=PATH=/opt/daisy-apps/mimibook/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
-ExecStart=/opt/daisy-apps/mimibook/node/bin/node /opt/daisy-apps/mimibook/app/apps/book-pdf-review/chat/dist/server/server.js
-Restart=on-failure
-RestartSec=5s
-TimeoutStartSec=60s
-TimeoutStopSec=30s
+Environment=COREPACK_HOME=/var/cache/mimibook/corepack
+Environment=PATH=/opt/infra/mimibook/node/bin:/opt/infra/mimibook/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/infra/mimibook/bin/process-compose --disable-dotenv --no-server --ordered-shutdown -t=false -f /srv/mimibook/repo/process-compose.mimibook.yaml
+Restart=always
+RestartSec=3s
+TimeoutStartSec=120s
+TimeoutStopSec=45s
+KillMode=control-group
 StateDirectory=mimibook
 StateDirectoryMode=0750
+CacheDirectory=mimibook
+CacheDirectoryMode=0750
 UMask=0027
 
 NoNewPrivileges=true
@@ -47,7 +55,7 @@ RestrictSUIDSGID=true
 LockPersonality=true
 CapabilityBoundingSet=
 SystemCallArchitectures=native
-ReadWritePaths=/var/lib/mimibook /opt/daisy-apps/mimibook/app
+ReadWritePaths=/srv/mimibook/repo /var/cache/mimibook /var/lib/mimibook
 
 [Install]
 WantedBy=multi-user.target

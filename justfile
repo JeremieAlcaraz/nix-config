@@ -312,6 +312,12 @@ mimirelation-sync-test:
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 
+mimibook-runtime-smoke:
+	./hosts/buttercup/scripts/smoke.sh
+
+mimibook-runtime-test:
+	./tests/inventory/test-mimibook-live.sh
+
 mimibook-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimibook-sync/live-mirror.json --repo-root "$PWD"
 

@@ -5,7 +5,7 @@ La sauvegarde est **requise mais pas encore configurée**. Le dépôt Git `mimib
 ## Périmètre à préserver
 
 - `/var/lib/mimibook/*.sqlite` et fichiers SQLite associés (`-wal`, `-shm`) ;
-- aucun checkout applicatif : `/opt/daisy-apps/mimibook/app` est reconstruit depuis le commit épinglé ;
+- aucun miroir applicatif : `/srv/mimibook/repo` est reconstructible depuis Git via Mutagen et reste hors backup ;
 - aucun secret applicatif à ce stade ;
 - les préférences et brouillons Book Cover restent dans le navigateur et ne sont pas couverts par le host.
 
