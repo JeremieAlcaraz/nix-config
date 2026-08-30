@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infra.jeremiealcaraz.com/schemas/live-mirror/v1.json",
+  "title": "Infra live-mirror profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["api_version", "id", "source", "destination", "ownership", "marker", "session", "log_directory", "launch_agent", "ignores", "compatibility"],
+  "properties": {
+    "api_version": {"const": "infra.jeremiealcaraz.com/live-mirror/v1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$"},
+    "source": {"type": "string", "minLength": 1},
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node", "host", "path"],
+      "properties": {
+        "node": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+        "host": {"type": "string", "pattern": "^[a-z_][a-z0-9_-]{0,31}@[A-Za-z0-9][A-Za-z0-9.-]*$"},
+        "path": {"type": "string", "pattern": "^/[A-Za-z0-9._/-]+$", "not": {"const": "/"}}
+      }
+    },
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["owner", "group"],
+      "properties": {
+        "owner": {"type": "string", "pattern": "^[a-z_][a-z0-9_-]{0,31}$"},
+        "group": {"type": "string", "pattern": "^[a-z_][a-z0-9_-]{0,31}$"}
+      }
+    },
+    "marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "source"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^\\.[A-Za-z0-9._-]+$"},
+        "source": {"type": "string", "minLength": 1}
+      }
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "state_directory"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,62}$"},
+        "state_directory": {"type": "string", "minLength": 1}
+      }
+    },
+    "log_directory": {"type": "string", "minLength": 1},
+    "launch_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {"label": {"type": "string", "minLength": 1}}
+    },
+    "ignores": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "not": {"pattern": "^!"}}
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "legacy_controller", "legacy_state_directory", "legacy_session_name", "legacy_launch_agent_label"],
+      "properties": {
+        "strategy": {"enum": ["new", "reuse"]},
+        "legacy_controller": {"type": ["string", "null"]},
+        "legacy_state_directory": {"type": ["string", "null"]},
+        "legacy_session_name": {"type": ["string", "null"]},
+        "legacy_launch_agent_label": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

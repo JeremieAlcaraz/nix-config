@@ -1,0 +1,36 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "example-mirror",
+  "source": "~/code/example-app",
+  "destination": {
+    "node": "example",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/example/repo"
+  },
+  "ownership": {
+    "owner": "example",
+    "group": "example"
+  },
+  "marker": {
+    "name": ".EXAMPLE_MUTAGEN_MIRROR",
+    "source": "ops/mutagen/live-mirror/profiles/example.marker"
+  },
+  "session": {
+    "name": "example-mirror",
+    "state_directory": "~/.local/state/live-mirror/example-mirror"
+  },
+  "log_directory": "~/.local/log/live-mirror/example-mirror",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.live-mirror.example-mirror"
+  },
+  "ignores": [
+    "/generated-preview"
+  ],
+  "compatibility": {
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
+  }
+}

@@ -1,0 +1,55 @@
+# VCS and operating-system metadata
+.git
+.svn
+.hg
+.DS_Store
+result
+
+# Secrets and local credentials
+.env
+.env.*
+secrets
+_secrets
+*.pem
+*.key
+*.p12
+*.age
+*.token
+.netrc
+.npmrc
+.pypirc
+auth.json
+credentials.json
+
+# Dependencies and virtual environments
+node_modules
+.bin
+.venv
+venv
+
+# Build output and caches
+dist
+build
+target
+tmp
+.tmp
+.cache
+cache
+caches
+.turbo
+.vite
+.astro
+coverage
+__pycache__
+*.pyc
+*.log
+logs
+
+# Application-owned data
+var
+data
+storage
+uploads
+pb_data
+*.sqlite
+*.sqlite-*

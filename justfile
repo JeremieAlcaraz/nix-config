@@ -219,6 +219,21 @@ host-apply host mode='dry-run':
 host-check host:
 	./hosts/{{host}}/scripts/check.sh
 
+live-mirror profile action:
+	./ops/mutagen/live-mirror/live-mirror.sh {{profile}} {{action}}
+
+live-mirror-apply profile mode='dry-run':
+	./ops/mutagen/live-mirror/apply.sh {{profile}} {{mode}}
+
+live-mirror-launchd profile mode='dry-run':
+	./ops/mutagen/live-mirror/launchd.sh {{profile}} {{mode}}
+
+live-mirror-validate profile:
+	./ops/mutagen/live-mirror/profile.py validate {{profile}} --repo-root "$PWD"
+
+live-mirror-test:
+	./tests/inventory/test-live-mirror.sh
+
 content-dev-sync-apply mode='dry-run':
 	./hosts/marigold/services/content-dev-sync/apply.sh {{mode}}
 
