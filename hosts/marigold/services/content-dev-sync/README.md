@@ -25,9 +25,21 @@ The controller uses OpenSSH because Mutagen's official SSH transport invokes `ss
 
 Mutagen 0.18.1 can receive its transient remote agent through Tailscale SFTP without the executable bit. Immediately before first session creation, the controller starts a bounded 20-second guard that applies mode `0700` only to root's `.mutagen-agent*` temporary files. It does not run during normal resume/reconnect and never touches mirror content.
 
-## Commands
+## Contrôleur actif et profil partagé
 
-From the infra repository:
+Le contrôleur historique de ce dossier reste actif tant que la bascule #748 n’a pas été explicitement approuvée et validée. Le profil cible est `live-mirror.json` ; sa validation et son rendu LaunchAgent sont sans effet runtime :
+
+```bash
+just live-mirror-validate hosts/marigold/services/content-dev-sync/live-mirror.json
+just live-mirror-apply hosts/marigold/services/content-dev-sync/live-mirror.json
+just live-mirror-launchd hosts/marigold/services/content-dev-sync/live-mirror.json
+```
+
+Les exclusions communes sont un sur-ensemble du contrat verrouillé dans la session historique. Mutagen 0.18.1 ne sait pas éditer une session : le profil utilise donc la stratégie réversible `replace`. L’ancienne session sera pausée et conservée dans `~/.local/state/content-dev-sync`; la nouvelle session de même nom utilisera `~/.local/state/live-mirror/content-dev-sync`. Aucune terminaison ou remise à zéro n’est nécessaire.
+
+## Commandes historiques actives
+
+Depuis le dépôt infra :
 
 ```bash
 just content-dev-sync-apply          # dry-run
@@ -48,7 +60,7 @@ just content-dev-sync-stop
 
 The session ignores VCS metadata plus local dependencies, Python environments, build output, caches, logs, `.kiwi/state`, `.env*`, `_secrets` and `secrets` directories. Ignored beta paths are retained, allowing #723 to keep `node_modules` and build caches on Bluebell.
 
-Mutagen locks ignores into a session when it is created. After changing the ignore contract, review the destructive impact and explicitly reset the session.
+Mutagen verrouille les ignores à la création. Le contrôleur partagé ne remet pas la session historique à zéro : il utilise un state directory distinct et conserve l’ancien état comme rollback après inspection alpha/beta et approbation de la bascule.
 
 ## Safety
 

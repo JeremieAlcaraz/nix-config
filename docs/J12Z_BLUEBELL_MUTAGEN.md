@@ -1,6 +1,6 @@
 # J12Z Content → Bluebell Mutagen mirror
 
-This is the infra-owned development mirror introduced by infra #722.
+This is the infra-owned development mirror introduced by infra #722 and the canary selected by infra #748 for the shared `live-mirror` controller.
 
 ```text
 Marigold ~/code/j12zcontent (Alpha, authoritative)
@@ -25,7 +25,29 @@ An ignored, root-owned mode `0444` marker at `/srv/j12zcontent/repo/.CONTENT_DEV
 
 This session does not reuse the dotfiles `j12z-sync` command or the `j12z-acacia` session.
 
-## Rebuild
+## Migration canari #748
+
+Le profil cible est `hosts/marigold/services/content-dev-sync/live-mirror.json`. Les validations repository-only sont :
+
+```bash
+cd ~/infra
+just live-mirror-validate hosts/marigold/services/content-dev-sync/live-mirror.json
+just live-mirror-apply hosts/marigold/services/content-dev-sync/live-mirror.json
+just live-mirror-launchd hosts/marigold/services/content-dev-sync/live-mirror.json
+```
+
+Ces commandes restent en dry-run et ne touchent ni Mutagen, ni launchd, ni Bluebell. Le contrôleur historique reste actif jusqu’à une bascule séparément approuvée.
+
+La session historique ne possède pas toutes les exclusions obligatoires du moteur partagé et Mutagen 0.18.1 ne permet pas de l’éditer. La migration utilise donc `replace` :
+
+- pauser l’ancienne session dans `~/.local/state/content-dev-sync` sans la terminer ;
+- arrêter son LaunchAgent ;
+- créer la session de même nom dans `~/.local/state/live-mirror/content-dev-sync` ;
+- conserver intégralement l’ancien état et le contrôleur pour rollback.
+
+Voir `docs/live-mirrors/MIGRATION.md` avant toute commande runtime.
+
+## Rebuild historique avant bascule
 
 ```bash
 cd ~/infra

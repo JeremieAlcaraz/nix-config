@@ -63,7 +63,7 @@
       "additionalProperties": false,
       "required": ["strategy", "legacy_controller", "legacy_state_directory", "legacy_session_name", "legacy_launch_agent_label"],
       "properties": {
-        "strategy": {"enum": ["new", "reuse"]},
+        "strategy": {"enum": ["new", "reuse", "replace"]},
         "legacy_controller": {"type": ["string", "null"]},
         "legacy_state_directory": {"type": ["string", "null"]},
         "legacy_session_name": {"type": ["string", "null"]},

@@ -164,6 +164,8 @@ grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$state_b/ssh_known_hosts"
 for action in '<sync> <create>' '<sync> <list>' '<sync> <monitor>' '<sync> <flush>' '<sync> <pause>' '<sync> <resume>'; do
   grep -Fq "$action" "$log" || fail "fake Mutagen coverage missing: $action"
 done
+grep -Fq "install -m 0444 -o root -g 'mirror'" "$log" || fail "remote marker is not root-owned"
+
 for expected in \
   '<--mode> <one-way-replica>' '<--ignore-vcs>' '<--no-global-configuration>' \
   '<--ignore> <.git>' '<--ignore> <.env>' '<--ignore> <node_modules>' \
@@ -196,6 +198,13 @@ jq '.compatibility={strategy:"reuse",legacy_controller:"ops/legacy/controller.sh
 jq '.session.name="changed-session"' "$fake/reuse.json" >"$fake/reuse-drift.json"
 if "$PROFILE_TOOL" validate "$fake/reuse-drift.json" --repo-root "$ROOT" >/dev/null 2>&1; then
   fail "reuse profile accepted session identity drift"
+fi
+jq '.compatibility.strategy="replace" | .session.state_directory="~/.local/state/live-mirror/replacement"' \
+  "$fake/reuse.json" >"$fake/replace.json"
+"$PROFILE_TOOL" validate "$fake/replace.json" --repo-root "$ROOT" >/dev/null
+jq '.session.state_directory=.compatibility.legacy_state_directory' "$fake/replace.json" >"$fake/replace-shared-state.json"
+if "$PROFILE_TOOL" validate "$fake/replace-shared-state.json" --repo-root "$ROOT" >/dev/null 2>&1; then
+  fail "replace profile accepted the legacy state directory"
 fi
 
 # Apply is covered end-to-end with fake Mutagen/SSH/Tailscale/launchctl and temp paths.

@@ -168,8 +168,8 @@ def validate(profile: dict[str, Any], *, repo_root: Path) -> None:
 
     compatibility = profile["compatibility"]
     strategy = require_string(compatibility["strategy"], "compatibility.strategy")
-    if strategy not in {"new", "reuse"}:
-        fail("compatibility.strategy must be 'new' or 'reuse'")
+    if strategy not in {"new", "reuse", "replace"}:
+        fail("compatibility.strategy must be 'new', 'reuse' or 'replace'")
     legacy_fields = (
         "legacy_controller", "legacy_state_directory", "legacy_session_name",
         "legacy_launch_agent_label",
@@ -180,18 +180,24 @@ def validate(profile: dict[str, Any], *, repo_root: Path) -> None:
     }
     if strategy == "new" and any(legacy_values.values()):
         fail("new profiles must not declare legacy compatibility values")
-    if strategy == "reuse":
+    if strategy in {"reuse", "replace"}:
         if not all(legacy_values.values()):
-            fail("reuse profiles require every legacy compatibility value")
+            fail(f"{strategy} profiles require every legacy compatibility value")
         legacy_state = expand_local_path(
             legacy_values["legacy_state_directory"],
             "compatibility.legacy_state_directory",
             repo_root=repo_root,
         )
-        if legacy_state != str(state) or legacy_values["legacy_session_name"] != session_name:
-            fail("reuse profiles must preserve the exact legacy state directory and session name")
+        if not Path(legacy_state).is_relative_to(home / ".local" / "state"):
+            fail(f"compatibility.legacy_state_directory must stay below {home / '.local' / 'state'}")
+        if legacy_values["legacy_session_name"] != session_name:
+            fail(f"{strategy} profiles must preserve the exact legacy session name")
         if legacy_values["legacy_launch_agent_label"] != label:
-            fail("reuse profiles must preserve the exact legacy LaunchAgent label")
+            fail(f"{strategy} profiles must preserve the exact legacy LaunchAgent label")
+        if strategy == "reuse" and legacy_state != str(state):
+            fail("reuse profiles must preserve the exact legacy state directory")
+        if strategy == "replace" and legacy_state == str(state):
+            fail("replace profiles require a new isolated state directory for reversible rollback")
         expand_local_path(
             legacy_values["legacy_controller"],
             "compatibility.legacy_controller",

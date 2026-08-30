@@ -1,0 +1,39 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "content-dev-sync",
+  "source": "~/code/j12zcontent",
+  "destination": {
+    "node": "bluebell",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/j12zcontent/repo"
+  },
+  "ownership": {
+    "owner": "contentdev",
+    "group": "contentdev"
+  },
+  "marker": {
+    "name": ".CONTENT_DEV_MUTAGEN_MIRROR",
+    "source": "hosts/bluebell/services/content-dev/.CONTENT_DEV_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "j12z-content-bluebell",
+    "state_directory": "~/.local/state/live-mirror/content-dev-sync"
+  },
+  "log_directory": "~/.local/log/content-dev-sync",
+  "launch_agent": {
+    "label": "com.j12z.content-dev-sync"
+  },
+  "ignores": [
+    ".CONTENT_DEV_MUTAGEN_MIRROR",
+    "/exports",
+    ".kiwi/state",
+    "**/.kiwi/state"
+  ],
+  "compatibility": {
+    "strategy": "replace",
+    "legacy_controller": "hosts/marigold/services/content-dev-sync/content-dev-sync.sh",
+    "legacy_state_directory": "~/.local/state/content-dev-sync",
+    "legacy_session_name": "j12z-content-bluebell",
+    "legacy_launch_agent_label": "com.j12z.content-dev-sync"
+  }
+}

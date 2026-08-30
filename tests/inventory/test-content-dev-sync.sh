@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2088 # Profile values deliberately preserve a literal ~/ prefix.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/marigold/services/content-dev-sync"
 CONTROLLER="$SERVICE/content-dev-sync.sh"
+PROFILE="$SERVICE/live-mirror.json"
+SHARED="$ROOT/ops/mutagen/live-mirror"
 MARKER="$ROOT/hosts/bluebell/services/content-dev/.CONTENT_DEV_MUTAGEN_MIRROR"
 fail() { echo "content-dev-sync test failed: $*" >&2; exit 1; }
 
@@ -10,7 +13,7 @@ for file in \
   "$SERVICE/apply.sh" "$SERVICE/bootstrap.sh" "$SERVICE/check.sh" \
   "$SERVICE/content-dev-sync.sh" "$SERVICE/install-launchd.sh" \
   "$SERVICE/com.j12z.content-dev-sync.plist.template" \
-  "$SERVICE/runtime-versions.env" \
+  "$SERVICE/runtime-versions.env" "$PROFILE" \
   "$SERVICE/openssh/ssh" "$SERVICE/openssh/scp" "$MARKER"; do
   [[ -f "$file" ]] || fail "missing contract file: $file"
 done
@@ -18,6 +21,23 @@ done
 [[ "$(jq -r '."$defs".workload.properties.runtime.enum[]' "$ROOT/schemas/host-inventory/v1.schema.json" | grep -xc native-launchd)" == 1 ]] || fail "native-launchd runtime missing from schema"
 [[ "$(jq -r '.spec.workloads[] | select(.name=="content-dev-sync") | .runtime' "$ROOT/hosts/marigold/inventory.yaml")" == native-launchd ]] || fail "Marigold workload is not native-launchd"
 grep -Fq 'RUNTIME MIRROR — DO NOT EDIT HERE' "$MARKER" || fail "mirror marker warning missing"
+"$SHARED/profile.py" validate "$PROFILE" --repo-root "$ROOT" >/dev/null
+[[ "$(jq -r '.id' "$PROFILE")" == content-dev-sync ]] || fail "shared profile id drift"
+[[ "$(jq -r '.source' "$PROFILE")" == '~/code/j12zcontent' ]] || fail "shared alpha drift"
+[[ "$(jq -r '.destination.host + ":" + .destination.path' "$PROFILE")" == 'root@host.tailnet.example.:/srv/j12zcontent/repo' ]] || fail "shared beta drift"
+[[ "$(jq -r '.session.name' "$PROFILE")" == j12z-content-bluebell ]] || fail "shared session name drift"
+[[ "$(jq -r '.session.state_directory' "$PROFILE")" == '~/.local/state/live-mirror/content-dev-sync' ]] || fail "new state isolation drift"
+[[ "$(jq -r '.compatibility.strategy' "$PROFILE")" == replace ]] || fail "canary must use reversible replacement"
+[[ "$(jq -r '.compatibility.legacy_state_directory' "$PROFILE")" == '~/.local/state/content-dev-sync' ]] || fail "legacy rollback state drift"
+[[ "$(jq -r '.compatibility.legacy_session_name' "$PROFILE")" == j12z-content-bluebell ]] || fail "legacy session identity drift"
+[[ "$(jq -r '.compatibility.legacy_launch_agent_label' "$PROFILE")" == com.j12z.content-dev-sync ]] || fail "legacy LaunchAgent identity drift"
+for ignore in .CONTENT_DEV_MUTAGEN_MIRROR /exports .kiwi/state '**/.kiwi/state'; do
+  jq -e --arg ignore "$ignore" '.ignores | index($ignore) != null' "$PROFILE" >/dev/null || fail "legacy profile ignore missing: $ignore"
+done
+merged_ignores="$("$SHARED/profile.py" ignores "$PROFILE" --repo-root "$ROOT" --common-ignores "$SHARED/common-ignores.txt")"
+for ignore in .git .env node_modules secrets logs pb_data '*.sqlite' /exports; do
+  grep -Fxq "$ignore" <<<"$merged_ignores" || fail "mandatory or legacy merged ignore missing: $ignore"
+done
 
 fake="$(mktemp -d)"
 trap 'rm -rf "$fake"' EXIT
@@ -155,6 +175,8 @@ for expected in \
 done
 
 HOME="$fake/dry-home" "$SERVICE/apply.sh" dry-run >/dev/null
+HOME="$fake/dry-home" "$SHARED/apply.sh" "$PROFILE" dry-run >/dev/null
+HOME="$fake/dry-home" "$SHARED/launchd.sh" "$PROFILE" dry-run >/dev/null
 [[ ! -e "$fake/dry-home/Library/LaunchAgents/com.j12z.content-dev-sync.plist" ]] || fail "dry-run installed LaunchAgent"
 [[ ! -e "$fake/dry-home/.local/libexec/content-dev-sync/bin/mutagen" ]] || fail "dry-run installed Mutagen"
 
