@@ -3,6 +3,11 @@ set -euo pipefail
 
 [[ "$(hostname -s)" == jasmine ]] || { echo "unexpected hostname: $(hostname -s)" >&2; exit 1; }
 id mimirelation >/dev/null 2>&1 || { echo "missing runtime user: mimirelation" >&2; exit 1; }
+systemctl is-active --quiet ssh || { echo "ssh.service is not active" >&2; exit 1; }
+systemctl is-active --quiet tailscaled || { echo "tailscaled.service is not active" >&2; exit 1; }
+tailscale status --self >/dev/null
+failed_units="$(systemctl --failed --no-legend --plain)"
+[[ -z "$failed_units" ]] || { printf 'failed systemd units:\n%s\n' "$failed_units" >&2; exit 1; }
 
 for specification in \
   /srv/mimirelation:750 \
