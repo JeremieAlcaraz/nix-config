@@ -1,29 +1,51 @@
 version: "0.5"
 
-# OSS Observatory now runs as native systemd services in the dedicated cosmos CT.
-# The former Podman ops sidecar must not be reintroduced.
 processes:
-  oss:
-    command: "systemctl restart oss.service"
-    working_dir: "/opt/daisy-apps/oss"
+  pocketbase:
+    command: "npm run live:pb"
+    working_dir: "/opt/daisy-apps/oss/mirror"
     availability:
-      restart: "no"
+      restart: "on_failure"
+      backoff_seconds: 3
+      max_restarts: 10
+    readiness_probe:
+      http_get:
+        host: "127.0.0.1"
+        port: 8090
+        path: "/api/health"
+      initial_delay_seconds: 2
+      period_seconds: 5
+
+  web:
+    command: "npm run live:web"
+    working_dir: "/opt/daisy-apps/oss/mirror"
+    depends_on:
+      pocketbase:
+        condition: process_healthy
+    availability:
+      restart: "always"
+      backoff_seconds: 2
     readiness_probe:
       http_get:
         host: "127.0.0.1"
         port: 3010
-        path: "/api/health"
-      initial_delay_seconds: 10
-      period_seconds: 10
-  oss-ops:
-    command: "systemctl restart oss-ops.service"
-    working_dir: "/opt/daisy-apps/oss"
+        path: "/"
+      initial_delay_seconds: 3
+      period_seconds: 5
+
+  ops-bridge:
+    command: "npm run live:ops"
+    working_dir: "/opt/daisy-apps/oss/mirror"
+    depends_on:
+      pocketbase:
+        condition: process_healthy
     availability:
-      restart: "no"
+      restart: "always"
+      backoff_seconds: 2
     readiness_probe:
       http_get:
         host: "127.0.0.1"
         port: 8788
         path: "/health"
-      initial_delay_seconds: 10
-      period_seconds: 10
+      initial_delay_seconds: 3
+      period_seconds: 5

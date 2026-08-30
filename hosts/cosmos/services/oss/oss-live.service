@@ -1,0 +1,47 @@
+[Unit]
+Description=OSS Observatory canonical personal-live runtime
+Documentation=https://host.tailnet.example/jeremiealcaraz/infra/issues/743
+Wants=network-online.target
+After=network-online.target tailscaled.service
+Requires=tailscaled.service
+ConditionPathExists=/opt/daisy-apps/oss/mirror/.OSS_MUTAGEN_MIRROR
+ConditionPathExists=/opt/daisy-apps/oss/mirror/package-lock.json
+
+[Service]
+Type=simple
+User=oss
+Group=oss
+WorkingDirectory=/opt/daisy-apps/oss/mirror
+EnvironmentFile=/opt/daisy-apps/oss/.env
+EnvironmentFile=/etc/oss-live/oss-live.conf
+ExecStart=/usr/local/bin/process-compose -t=false --no-server --ordered-shutdown --logs-truncate -f /etc/oss-live/process-compose.yml up
+Restart=always
+RestartSec=5s
+TimeoutStartSec=180s
+TimeoutStopSec=30s
+KillMode=control-group
+UMask=0022
+
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/daisy-apps/oss/mirror/node_modules
+ReadWritePaths=/opt/daisy-apps/oss/cache
+ReadWritePaths=/opt/daisy-apps/oss/data
+ReadWritePaths=/opt/daisy-apps/oss/runtime
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
