@@ -66,6 +66,7 @@ runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH="$PATH" \
   COREPACK_HOME="$COREPACK_HOME" \
+  NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public" \
   CI=true \
   sh -c 'cd "$1" && exec pnpm install --frozen-lockfile --store-dir "$2"' \
   sh "$SOURCE_ROOT" "$CACHE_ROOT/pnpm-store"
