@@ -1,0 +1,2 @@
+# Public package routing only. Credentials and auth tokens are forbidden here.
+@jeremie:registry=http://host.tailnet.example:3000/api/packages/jeremiealcaraz/npm/

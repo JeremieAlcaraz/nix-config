@@ -7,7 +7,7 @@ SERVICE="$HOST/services/mimibook"
 fail() { echo "mimibook-live test failed: $*" >&2; exit 1; }
 
 for file in \
-  "$SERVICE/runtime-versions.conf" "$SERVICE/install-runtime.sh" \
+  "$SERVICE/runtime-versions.conf" "$SERVICE/npmrc.public" "$SERVICE/install-runtime.sh" \
   "$SERVICE/deploy-live.sh" "$SERVICE/mimibook.service" \
   "$SERVICE/check.sh" "$SERVICE/smoke.sh" \
   "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh" "$HOST/scripts/smoke.sh"; do
@@ -34,6 +34,9 @@ done
 grep -Fq 'MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"' "$SERVICE/install-runtime.sh" || fail "marker prerequisite missing"
 grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker ownership guard missing"
 grep -Fq "pnpm install --frozen-lockfile" "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
+grep -Fq 'NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public"' "$SERVICE/install-runtime.sh" || fail "public package routing is not isolated"
+grep -Fq '@jeremie:registry=http://host.tailnet.example:3000/' "$SERVICE/npmrc.public" || fail "public scoped registry drift"
+if rg -ni '(_auth|authToken|password|token=)' "$SERVICE/npmrc.public" >/dev/null; then fail "credentials found in public npm routing"; fi
 if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" >/dev/null; then
   fail "runtime still contains artifact/checkout deployment"
 fi
