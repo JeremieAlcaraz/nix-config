@@ -1,0 +1,40 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "mimirelation-sync",
+  "source": "~/code/relation",
+  "destination": {
+    "node": "jasmine",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/mimirelation/repo"
+  },
+  "ownership": {
+    "owner": "mimirelation",
+    "group": "mimirelation"
+  },
+  "marker": {
+    "name": ".MIMIRELATION_MUTAGEN_MIRROR",
+    "source": "hosts/jasmine/services/mimirelation/.MIMIRELATION_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "mimirelation-jasmine",
+    "state_directory": "~/.local/state/live-mirror/mimirelation-sync"
+  },
+  "log_directory": "~/.local/log/live-mirror/mimirelation-sync",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.live-mirror.mimirelation-sync"
+  },
+  "ignores": [
+    ".MIMIRELATION_MUTAGEN_MIRROR",
+    "extension/.output",
+    "extension/.wxt",
+    "extension/test-results",
+    "extension/playwright-report"
+  ],
+  "compatibility": {
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
+  }
+}
