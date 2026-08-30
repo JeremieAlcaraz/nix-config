@@ -348,8 +348,10 @@ certify_s3_contract() {
     return 1
   }
 
+  set -a
   # shellcheck disable=SC1090
   source "$OUTPUT_ENV_FILE"
+  set +a
   local tmp_dir object_key thumbnail_key uploaded=0
   tmp_dir="$(mktemp -d)"
   chmod 700 "$tmp_dir"

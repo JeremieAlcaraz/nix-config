@@ -59,6 +59,7 @@ grep -Fq 'GARAGE_SECRET_ACCESS_KEY=' "$SCRIPT" || fail "runtime secret contract 
 grep -Fq -- '--bucket "$GARAGE_BRAND_BUCKET"' "$SCRIPT" || fail "Brand negative certification is missing"
 grep -Fq -- '--bucket "$THIRD_BUCKET"' "$SCRIPT" || fail "third-bucket denial certification is missing"
 grep -Fq 'shasum -a 256' "$SCRIPT" || fail "checksum certification is missing"
+grep -Fq 'set -a' "$SCRIPT" || fail "certification credentials are not exported to AWS CLI"
 grep -Fq 'thumbnail_key="_thumbs/${object_key}.webp"' "$SCRIPT" || fail "thumbnail convention is missing"
 grep -Fq 'delete-object' "$SCRIPT" || fail "synthetic cleanup is missing"
 grep -Fq 'bucket delete --yes social-media-factory-assets' "$RUNBOOK" || fail "guarded rollback command is missing"
