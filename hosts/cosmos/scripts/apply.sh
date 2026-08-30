@@ -5,12 +5,22 @@ MODE="${1:-dry-run}"
 case "$MODE" in dry-run|apply) ;; *) echo "Usage: apply.sh [dry-run|apply]" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SERVICE_DIR="$ROOT/hosts/cosmos/services/oss"
-REMOTE_HOST="${COSMOS_SSH_HOST:-root@host.tailnet.example}"
+REMOTE_HOST="${COSMOS_SSH_HOST:-root@cosmos}"
+SSH_TRANSPORT="${COSMOS_SSH_TRANSPORT:-tailscale}"
+
+remote() {
+  case "$SSH_TRANSPORT" in
+    tailscale) tailscale ssh "$REMOTE_HOST" "$@" ;;
+    openssh) ssh -o BatchMode=yes -o ConnectTimeout=10 "$REMOTE_HOST" "$@" ;;
+    *) echo "Unsupported COSMOS_SSH_TRANSPORT: $SSH_TRANSPORT" >&2; exit 2 ;;
+  esac
+}
 
 cat <<EOF
 Cosmos OSS personal-live apply plan
   mode:          $MODE
   host:          cosmos (CT 127 on Daisy)
+  transport:     $SSH_TRANSPORT
   mirror:        /opt/daisy-apps/oss/mirror (Mutagen one-way replica)
   data:          /opt/daisy-apps/oss/data (preserved)
   runtime:       systemd -> Process Compose -> Vite/PocketBase/ops bridge
@@ -32,12 +42,11 @@ EOF
   exit 0
 fi
 
-command -v ssh >/dev/null 2>&1 || { echo "ssh is required" >&2; exit 1; }
 command -v tar >/dev/null 2>&1 || { echo "tar is required" >&2; exit 1; }
 
 tar -C "$SERVICE_DIR" \
   --exclude '.env' --exclude '.env.*' --exclude 'secrets/*.yaml' \
-  -czf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 "$REMOTE_HOST" \
+  -czf - . | remote \
   "install -d -m 0755 -o root -g root /opt/daisy-apps/oss && tar --no-same-owner -xzf - -C /opt/daisy-apps/oss && find /opt/daisy-apps/oss -maxdepth 1 -type f -name '*.sh' -exec chmod 0755 {} +"
 
-ssh -o BatchMode=yes -o ConnectTimeout=10 "$REMOTE_HOST" "/opt/daisy-apps/oss/apply-runtime.sh"
+remote "/opt/daisy-apps/oss/apply-runtime.sh"
