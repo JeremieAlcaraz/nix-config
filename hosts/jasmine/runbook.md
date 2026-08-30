@@ -60,7 +60,17 @@ Il ne pose aucun marqueur Mutagen, n’installe aucun package applicatif et ne d
 
 ## 4. Installer le miroir Mutagen
 
-Infra #735 installera la session `mimirelation-jasmine` depuis Marigold. La beta `/srv/mimirelation/repo` est reconstructible et non éditable. Ne jamais y lancer Git ni modifier les sources directement.
+Infra #735 déclare la session `mimirelation-jasmine` depuis Marigold avec `hosts/marigold/services/mimirelation-sync/live-mirror.json`. La beta `/srv/mimirelation/repo` est reconstructible et non éditable. Ne jamais y lancer Git ni modifier les sources directement.
+
+Revue sans mutation :
+
+```bash
+just mimirelation-sync-validate
+just mimirelation-sync-apply
+just mimirelation-sync-test
+```
+
+L’activation `just mimirelation-sync-apply apply` reste soumise à une approbation distincte après vérification live de la frontière host. Elle ne démarre aucun runtime et ne touche pas `pb_data`.
 
 ## 5. Installer le runtime
 

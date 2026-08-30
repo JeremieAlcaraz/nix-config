@@ -270,6 +270,45 @@ content-dev-sync-launchd-check:
 content-dev-sync-test:
 	./tests/inventory/test-content-dev-sync.sh
 
+mimirelation-sync-validate:
+	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimirelation-sync/live-mirror.json --repo-root "$PWD"
+
+mimirelation-sync-apply mode='dry-run':
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/mimirelation-sync/live-mirror.json {{mode}}
+
+mimirelation-sync-start:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json start
+
+mimirelation-sync-status:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json status
+
+mimirelation-sync-monitor:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json monitor
+
+mimirelation-sync-flush:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json flush
+
+mimirelation-sync-pause:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json pause
+
+mimirelation-sync-resume:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json resume
+
+mimirelation-sync-smoke:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json smoke
+
+mimirelation-sync-check:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json check
+
+mimirelation-sync-stop:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimirelation-sync/live-mirror.json stop
+
+mimirelation-sync-launchd-check:
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/mimirelation-sync/live-mirror.json check
+
+mimirelation-sync-test:
+	./tests/inventory/test-mimirelation-sync.sh
+
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 

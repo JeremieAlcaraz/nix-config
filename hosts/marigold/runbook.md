@@ -66,7 +66,7 @@ just content-dev-sync-smoke
 just content-dev-sync-check
 ```
 
-The apply installs pinned Mutagen under `~/.local/libexec/content-dev-sync`, renders and bootstraps `com.j12z.content-dev-sync`, and creates/resumes `j12z-content-bluebell`. It does not modify dotfiles, Acacia, Azalea or any production release workflow.
+The apply uses the pinned shared Mutagen binary, renders and bootstraps `com.j12z.content-dev-sync`, and creates/resumes `j12z-content-bluebell` in its isolated profile state. It does not modify dotfiles, Acacia, Azalea or any production release workflow.
 
 Operational commands:
 
@@ -80,6 +80,26 @@ just content-dev-sync-stop
 ```
 
 `stop` pauses the session without deleting state. Session reset/termination and LaunchAgent removal are deliberate recovery/destruction actions and are not part of normal recipes.
+
+## Jasmine MimiRelation live mirror
+
+Revue repository-only :
+
+```bash
+just mimirelation-sync-validate
+just mimirelation-sync-apply
+just mimirelation-sync-test
+```
+
+Après vérification de la frontière Jasmine et approbation runtime distincte :
+
+```bash
+just mimirelation-sync-apply apply
+just mimirelation-sync-smoke
+just mimirelation-sync-check
+```
+
+Le profil crée `mimirelation-jasmine` depuis `~/code/relation` vers `/srv/mimirelation/repo`. Son état, ses logs, son `known_hosts` et son LaunchAgent sont isolés de j12zcontent. Il ne touche jamais `/var/lib/mimirelation/pb_data`, Process Compose ou Tailscale Serve.
 
 ## Buttercup Mimibook live mirror
 

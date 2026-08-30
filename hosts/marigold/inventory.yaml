@@ -48,9 +48,18 @@
         "source": "services/content-dev-sync",
         "runtime": "native-launchd",
         "data_paths": [
-          "~/.local/libexec/content-dev-sync",
           "~/.local/log/content-dev-sync",
+          "~/.local/state/live-mirror/content-dev-sync",
           "~/.local/state/content-dev-sync"
+        ]
+      },
+      {
+        "name": "mimirelation-sync",
+        "source": "services/mimirelation-sync",
+        "runtime": "native-launchd",
+        "data_paths": [
+          "~/.local/log/live-mirror/mimirelation-sync",
+          "~/.local/state/live-mirror/mimirelation-sync"
         ]
       },
       {

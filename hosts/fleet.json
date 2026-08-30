@@ -1263,8 +1263,8 @@
       "workloads": [
         {
           "data_paths": [
-            "~/.local/libexec/content-dev-sync",
             "~/.local/log/content-dev-sync",
+            "~/.local/state/live-mirror/content-dev-sync",
             "~/.local/state/content-dev-sync"
           ],
           "name": "content-dev-sync",
@@ -1282,6 +1282,16 @@
           "ports": {},
           "runtime": "native-launchd",
           "source": "services/mimibook-sync"
+        },
+        {
+          "data_paths": [
+            "~/.local/log/live-mirror/mimirelation-sync",
+            "~/.local/state/live-mirror/mimirelation-sync"
+          ],
+          "name": "mimirelation-sync",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/mimirelation-sync"
         },
         {
           "data_paths": [
@@ -1839,5 +1849,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 37
+  "workload_count": 38
 }

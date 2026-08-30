@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **46**
-- Workloads : **37**
+- Workloads : **38**
 
 ## Machines
 
@@ -40,7 +40,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
 | [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
 | [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache |
-| [marigold](marigold/) | physical | active | personal | external | macos | content-dev-sync, mimibook-sync, oss-sync |
+| [marigold](marigold/) | physical | active | personal | external | macos | content-dev-sync, mimibook-sync, mimirelation-sync, oss-sync |
 | [mimosa](mimosa/) | proxmox-qemu | active | production | iris/103 | nixos 24.11 | j12zdotcom |
 | [muscari](muscari/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring |

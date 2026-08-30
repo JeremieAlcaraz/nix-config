@@ -1,0 +1,17 @@
+⚠️  RUNTIME MIRROR — DO NOT EDIT HERE
+
+This directory is an exact one-way replica of:
+  Marigold: ~/code/relation
+
+Runtime destination:
+  Jasmine: /srv/mimirelation/repo
+
+Authority:
+- edits and Git history belong on Marigold;
+- Jasmine is disposable runtime code;
+- Mutagen one-way-replica deletes or overwrites additions and modifications made inside this mirror;
+- PocketBase data belongs only under /var/lib/mimirelation/pb_data and must never enter this mirror;
+- the controller never commits or pushes Git changes.
+
+Managed from:
+  ~/infra/hosts/marigold/services/mimirelation-sync
