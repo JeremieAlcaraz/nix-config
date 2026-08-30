@@ -35,7 +35,8 @@ if [[ "$MODE" == check ]]; then
   remote 'set -euo pipefail
     source /etc/oss-live/runtime-versions.env
     [[ "$(node --version)" == "v${NODE_VERSION}" ]]
-    process-compose version 2>&1 | grep -Fq "v${PROCESS_COMPOSE_VERSION}"
+    process_compose_version="$(process-compose version 2>&1)"
+    grep -Fq "v${PROCESS_COMPOSE_VERSION}" <<<"$process_compose_version"
     id oss >/dev/null
     for path in \
       /opt/daisy-apps/oss/mirror \
