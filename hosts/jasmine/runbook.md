@@ -1,0 +1,112 @@
+# Runbook — Jasmine
+
+## Rôle
+
+Jasmine est le LXC personnel toujours disponible de MimiRelation. Marigold conserve le checkout Git autoritatif ; Jasmine recevra une réplique Mutagen one-way et exécutera Vite/PocketBase sous Process Compose supervisé par systemd.
+
+## État de livraison
+
+Cette déclaration livre uniquement la frontière machine et les répertoires de propriété. Les capacités sont séquencées :
+
+- host et baseline : infra #731 ;
+- miroir Mutagen : infra #735 ;
+- runtime : infra #732 ;
+- données/backup : infra #733 ;
+- publication : infra #734.
+
+## 1. Vérifier la déclaration
+
+Depuis `~/code/infra` :
+
+```bash
+just lxc-host-layout-check jasmine full
+just inventory-validate --strict
+just host-provision jasmine
+just host-apply jasmine
+```
+
+Ces commandes sont sans mutation distante par défaut.
+
+## 2. Provisionner le LXC
+
+Seulement après commit/push et approbation explicite de la commande exacte :
+
+```bash
+LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/vers/authkey \
+  just host-provision jasmine apply
+```
+
+Le provider crée CT `157` sur Daisy depuis `local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst`, avec 2 cores, 2048 Mio RAM, 512 Mio swap et 20 Gio `local-zfs`. Il crée un LXC non privilégié avec nesting, `/dev/net/tun`, DHCP sur `vmbr0`, `onboot=true` et `protection=false`.
+
+Cette opération ne déploie pas MimiRelation, ne restaure aucune donnée, ne publie aucun service Tailscale et ne modifie pas Notion.
+
+## 3. Préparer la frontière host
+
+Après provisioning et approbation séparée :
+
+```bash
+just host-apply jasmine apply
+```
+
+L’apply crée uniquement :
+
+- l’utilisateur système non-login `mimirelation` ;
+- `/srv/mimirelation/repo` ;
+- `/var/cache/mimirelation` ;
+- `/var/lib/mimirelation/pb_data` ;
+- `/var/lib/mimirelation/runtime`.
+
+Il ne pose aucun marqueur Mutagen, n’installe aucun package applicatif et ne démarre aucun service.
+
+## 4. Installer le miroir Mutagen
+
+Infra #735 installera la session `mimirelation-jasmine` depuis Marigold. La beta `/srv/mimirelation/repo` est reconstructible et non éditable. Ne jamais y lancer Git ni modifier les sources directement.
+
+## 5. Installer le runtime
+
+Infra #732 installera les versions épinglées, l’unité systemd et le profil `process-compose.mimirelation.yml`. Vite écoutera sur `127.0.0.1:5173`, PocketBase sur `127.0.0.1:8170`, et le worker AI restera sur Marigold.
+
+Les migrations PocketBase ne sont jamais déclenchées par une simple synchronisation Mutagen ; elles s’appliquent uniquement lors d’un démarrage/redémarrage intentionnel.
+
+## 6. Restaurer et sauvegarder les données
+
+Infra #733 vérifiera le snapshot produit par Relation #87, restaurera `/var/lib/mimirelation/pb_data`, puis configurera Restic. Suivre [`services/mimirelation/backup/README.md`](./services/mimirelation/backup/README.md). Ne jamais placer `pb_data` sous `/srv/mimirelation/repo`.
+
+## 7. Publier le service privé
+
+Après healthchecks loopback et approbation Tailscale séparée, infra #734 ajoutera :
+
+```text
+svc:mimirelation -> root@jasmine:5173
+https://host.tailnet.example
+```
+
+Aucun Funnel ou accès public n’est autorisé.
+
+## 8. Synchroniser Notion Machines
+
+Utiliser uniquement le synchroniseur inventory-first avec le filtre Jasmine :
+
+```bash
+just inventory-notion-sync plan "" jasmine
+```
+
+Relire le plan et son hash. L’apply exige la confirmation exacte `Machines:<plan-hash>`, crée ou met à jour uniquement la page Jasmine, puis écrit son vrai `page_id` dans `inventory.yaml`. Ne jamais créer la page manuellement ni inventer l’identifiant.
+
+## Vérifications
+
+```bash
+just host-provision jasmine check
+just host-check jasmine
+```
+
+Après les stories suivantes, compléter avec les checks Mutagen, runtime, restore et URL canonique.
+
+## Pannes et rollback
+
+- CT absent : rejouer le provisioning uniquement avec une nouvelle approbation et une auth key par fichier.
+- Baseline partielle : `prepare-host.sh` est idempotent ; relire le dry-run puis rejouer l’apply.
+- Miroir absent : réparer #735 sans toucher `pb_data`.
+- Runtime absent : traiter #732 ; ne pas improviser un service.
+- Données absentes : arrêter le runtime et suivre #733 ; ne pas seed automatiquement.
+- Destruction : aucune commande normale n’existe ; toute suppression exige une opération dédiée approuvée.

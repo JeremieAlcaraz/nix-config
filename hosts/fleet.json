@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 45,
+  "host_count": 46,
   "hosts": [
     {
       "ctid": null,
@@ -967,6 +967,52 @@
       "workloads": []
     },
     {
+      "ctid": 157,
+      "description": "Private always-on hot-reload workspace for MimiRelation",
+      "environment": "personal",
+      "hostname": "jasmine",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "jasmine",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 20,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "jasmine",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/mimirelation/repo",
+            "/var/cache/mimirelation",
+            "/var/lib/mimirelation/pb_data",
+            "/var/lib/mimirelation/runtime"
+          ],
+          "name": "mimirelation",
+          "ports": {
+            "pocketbase": 8170,
+            "web": 5173
+          },
+          "runtime": "process-compose",
+          "source": "services/mimirelation"
+        }
+      ]
+    },
+    {
       "ctid": 118,
       "description": "Matrix homeserver and federation endpoint",
       "environment": "production",
@@ -1769,5 +1815,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 34
+  "workload_count": 35
 }
