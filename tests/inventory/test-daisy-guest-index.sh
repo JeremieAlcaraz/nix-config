@@ -10,7 +10,7 @@ fail() { echo "Daisy guest index test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.workloads // [] | length' "$ROOT/hosts/daisy/inventory.yaml")" == 0 ]] || fail "Daisy owns workloads"
 
 index="$($INDEX --root "$ROOT" --format tsv)"
-[[ "$(wc -l <<<"$index" | tr -d ' ')" == 17 ]] || fail "expected 17 Daisy workloads"
+[[ "$(wc -l <<<"$index" | tr -d ' ')" == 18 ]] || fail "expected 18 Daisy workloads"
 expected=$(cat <<'EOF'
 android-builder lavender
 brand peony
@@ -25,6 +25,7 @@ gitea-large-runner tulip
 imagia dahlia
 inspiration zinnia
 memos violet
+mimibook buttercup
 mimifit anemone
 oss cosmos
 pi-telegram-channel anemone
@@ -126,4 +127,4 @@ EOF
 multi_backup="$($INDEX --root "$backup_fixture" --format backup-tsv)"
 [[ "$multi_backup" == app\|205\|multi\|app-restic-backup.timer\|app-restic-backup.service\|rclone:test:app\|active ]] || fail "multi-workload backup owner was not derived from its configuration path"
 
-printf 'Daisy guest index tests: v1 node, 17 owners, backups, multi-workload ownership, aliases, ambiguity and fail-closed isolation passed\n'
+printf 'Daisy guest index tests: v1 node, 18 owners, backups, multi-workload ownership, aliases, ambiguity and fail-closed isolation passed\n'

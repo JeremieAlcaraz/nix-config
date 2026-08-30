@@ -1,0 +1,116 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: buttercup
+  lifecycle: active
+  environment: production
+  description: Private Mimibook editorial workspace for PDF review and book-cover composition
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - mimibook
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    platform: proxmox
+    ctid: 156
+    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    clone: none
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 2
+    memory_mb: 2048
+    swap_mb: 2048
+    disk_gb: 20
+    storage: local-zfs
+
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: true
+    protection: false
+    expected_state: running
+    tags:
+      - daisy
+      - mimibook
+      - buttercup
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: buttercup
+    tailscale_name: buttercup
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: mimibook
+      source: services/mimibook
+      runtime: native-systemd
+      ports:
+        app: 8765
+      data_paths:
+        - /var/lib/mimibook
+
+  backup:
+    required: true
+    configured: false
+
+  secrets:
+    required: false
+    provider: none
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision buttercup
+      provider: pve-ct-provider
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply buttercup
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check buttercup
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: true
+      restore_documentation: services/mimibook/backup/README.md
+      sequence:
+        - provision
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

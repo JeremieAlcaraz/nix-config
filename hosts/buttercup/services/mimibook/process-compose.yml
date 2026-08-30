@@ -1,0 +1,4 @@
+# Mimibook is a single native Node.js process supervised directly by systemd.
+# This file intentionally declares no second process supervisor.
+version: "0.5"
+processes: {}

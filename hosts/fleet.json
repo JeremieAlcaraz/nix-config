@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 44,
+  "host_count": 45,
   "hosts": [
     {
       "ctid": null,
@@ -64,12 +64,11 @@
         {
           "data_paths": [
             "/var/lib/mimifit/pb_data",
-            "/var/lib/mimifit-pi-web-canary"
+            "/var/lib/mimifit-pi-web"
           ],
           "name": "mimifit",
           "ports": {
-            "assistant": 8091,
-            "pi_web_canary": 8093,
+            "assistant": 8093,
             "pocketbase": 8090,
             "web": 8092
           },
@@ -263,6 +262,48 @@
           },
           "runtime": "process-compose",
           "source": "services/content-dev"
+        }
+      ]
+    },
+    {
+      "ctid": 156,
+      "description": "Private Mimibook editorial workspace for PDF review and book-cover composition",
+      "environment": "production",
+      "hostname": "buttercup",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "buttercup",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 20,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 2048
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "buttercup",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/mimibook"
+          ],
+          "name": "mimibook",
+          "ports": {
+            "app": 8765
+          },
+          "runtime": "native-systemd",
+          "source": "services/mimibook"
         }
       ]
     },
@@ -1728,5 +1769,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 33
+  "workload_count": 34
 }

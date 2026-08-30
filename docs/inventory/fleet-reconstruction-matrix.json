@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 44,
+  "host_count": 45,
   "mode_counts": {
-    "lxc-reconstruction": 25,
+    "lxc-reconstruction": 26,
     "negative-contract": 4,
     "qemu-reconstruction": 6,
     "read-only": 6,
@@ -11,6 +11,7 @@
   },
   "recommended_first_pilot": "bluebell",
   "result_counts": {
+    "BLOCKED": 1,
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
@@ -240,6 +241,33 @@
       "storage": "local-zfs",
       "workloads": [
         "content-dev"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "production",
+      "evidence": [],
+      "host": "buttercup",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 156,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/buttercup/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimibook"
       ]
     },
     {

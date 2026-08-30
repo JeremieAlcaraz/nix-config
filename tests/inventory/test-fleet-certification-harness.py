@@ -28,15 +28,15 @@ def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.Com
 
 def main() -> None:
     matrix = module.build_matrix(ROOT, POLICY)
-    assert matrix["host_count"] == 44
+    assert matrix["host_count"] == 45
     assert matrix["mode_counts"] == {
         "template-clone": 3,
-        "lxc-reconstruction": 25,
+        "lxc-reconstruction": 26,
         "qemu-reconstruction": 6,
         "read-only": 6,
         "negative-contract": 4,
     }
-    assert matrix["result_counts"] == {"PENDING": 21, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {"PENDING": 21, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6, "BLOCKED": 1}
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["wisteria"]["result"] == "N/A"
     assert by_host["wisteria"]["lifecycle"] == "retired"
