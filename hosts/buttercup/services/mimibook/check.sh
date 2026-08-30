@@ -22,7 +22,8 @@ systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
 [[ "$($INSTALL_ROOT/node/bin/node --version)" == "v$NODE_VERSION" ]]
 [[ "$(COREPACK_HOME=/var/cache/mimibook/corepack "$INSTALL_ROOT/node/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
 "$INSTALL_ROOT/bin/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
-[[ "$($INSTALL_ROOT/bin/typst --version)" == "typst $TYPST_VERSION" ]]
+[[ "$("$INSTALL_ROOT/bin/just" --version)" == "just $JUST_VERSION" ]]
+[[ "$("$INSTALL_ROOT/bin/typst" --version)" == "typst $TYPST_VERSION" ]]
 pandoc --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
 pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
 
