@@ -1,0 +1,53 @@
+[Unit]
+Description=Mimibook editorial workspace
+Documentation=https://host.tailnet.example/jeremiealcaraz/mimibook
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=mimibook
+Group=mimibook
+WorkingDirectory=/opt/daisy-apps/mimibook/app
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=8765
+Environment=MIMIBOOK_LAUNCHPAD=true
+Environment=MIMIBOOK_DATA_ROOT=/var/lib/mimibook
+Environment=PDF_REVIEW_CHAT_ENABLED=false
+Environment=PDF_REVIEW_UI=webapp
+Environment=PDF_REVIEW_REPO_ROOT=/opt/daisy-apps/mimibook/app
+Environment=PATH=/opt/daisy-apps/mimibook/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+ExecStart=/opt/daisy-apps/mimibook/node/bin/node /opt/daisy-apps/mimibook/app/apps/book-pdf-review/chat/dist/server/server.js
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=60s
+TimeoutStopSec=30s
+StateDirectory=mimibook
+StateDirectoryMode=0750
+UMask=0027
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/mimibook /opt/daisy-apps/mimibook/app
+
+[Install]
+WantedBy=multi-user.target
