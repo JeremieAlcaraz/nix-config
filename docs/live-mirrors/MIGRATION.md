@@ -22,8 +22,8 @@ Pour chaque profil migré :
 2. comparer alpha/beta en lecture seule et préserver tout contenu beta-only ;
 3. valider le profil et le plist en dry-run ;
 4. vérifier que l’ancien contrôleur reste disponible dans Git ;
-5. pauser l’ancienne session, puis arrêter l’ancien LaunchAgent sans la terminer ;
-6. confirmer qu’aucun ancien processus controller ne subsiste ;
+5. arrêter l’ancien LaunchAgent, confirmer qu’aucun ancien processus controller ne subsiste, puis pauser l’ancienne session sans la terminer ;
+6. confirmer que la session historique est bien pausée dans son state directory intact ;
 7. pour `replace`, vérifier que le nouveau state directory est absent et que l’ancien reste intact ;
 8. seulement après approbation, appliquer le nouveau contrôleur avec `LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED=1` ;
 9. valider status, flush, create/update/delete, exclusions, écrasement beta et reconnexion.
@@ -64,9 +64,10 @@ Après inspection alpha/beta et approbation exacte :
 ```bash
 profile=hosts/marigold/services/content-dev-sync/live-mirror.json
 
-# Pauser et décharger l’ancien contrôleur sans terminer sa session.
-just content-dev-sync-stop
+# Décharger d’abord l’ancien contrôleur pour éviter qu’il ne reprenne la session,
+# puis pauser celle-ci sans la terminer.
 ./hosts/marigold/services/content-dev-sync/install-launchd.sh remove
+just content-dev-sync-stop
 
 # Créer la session de même nom dans le nouvel état isolé et charger le plist partagé.
 LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED=1 \

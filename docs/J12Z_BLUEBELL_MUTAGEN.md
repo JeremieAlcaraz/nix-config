@@ -40,8 +40,8 @@ Ces commandes restent en dry-run et ne touchent ni Mutagen, ni launchd, ni Blueb
 
 La session historique ne possède pas toutes les exclusions obligatoires du moteur partagé et Mutagen 0.18.1 ne permet pas de l’éditer. La migration utilise donc `replace` :
 
-- pauser l’ancienne session dans `~/.local/state/content-dev-sync` sans la terminer ;
-- arrêter son LaunchAgent ;
+- arrêter l’ancien LaunchAgent pour empêcher toute reprise concurrente ;
+- pauser sa session dans `~/.local/state/content-dev-sync` sans la terminer ;
 - créer la session de même nom dans `~/.local/state/live-mirror/content-dev-sync` ;
 - conserver intégralement l’ancien état et le contrôleur pour rollback.
 
