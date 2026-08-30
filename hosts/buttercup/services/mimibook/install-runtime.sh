@@ -70,13 +70,17 @@ runuser -u mimibook -- env \
   CI=true \
   sh -c 'cd "$1" && exec pnpm install --frozen-lockfile --store-dir "$2"' \
   sh "$SOURCE_ROOT" "$CACHE_ROOT/pnpm-store"
+# A fresh mirror intentionally has no ignored build/ outputs. Compile each
+# declarative book before the product live-preparation command consumes its registry.
+# shellcheck disable=SC2016 # Positional arguments are expanded by the target user's shell.
 runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH="$PATH" \
   COREPACK_HOME="$COREPACK_HOME" \
   MIMIBOOK_DATA_ROOT="$STATE_ROOT" \
   PDF_REVIEW_CHAT_ENABLED=false \
-  python3 "$SOURCE_ROOT/scripts/prepare_mimibook_runtime.py" --live
+  sh -c 'set -eu; cd "$1"; pnpm --dir packages/book-project run build; for manifest in books/*/book.yaml; do book_root=${manifest%/book.yaml}; node packages/book-project/dist/src/cli.js compile --book-root "$book_root" --output-root build; done; exec python3 scripts/prepare_mimibook_runtime.py --live' \
+  sh "$SOURCE_ROOT"
 
 [[ "$("$NODE_ROOT/bin/node" --version)" == "v$NODE_VERSION" ]]
 [[ "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
