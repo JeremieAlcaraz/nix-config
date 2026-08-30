@@ -2,9 +2,16 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HOST="${OSS_RUNTIME_HOST:-root@host.tailnet.example}"
+HOST="${OSS_RUNTIME_HOST:-root@cosmos}"
+SSH_TRANSPORT="${COSMOS_SSH_TRANSPORT:-tailscale}"
 
-remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$@"; }
+remote() {
+  case "$SSH_TRANSPORT" in
+    tailscale) tailscale ssh "$HOST" "$@" ;;
+    openssh) ssh -o BatchMode=yes -o ConnectTimeout=10 "$HOST" "$@" ;;
+    *) echo "Unsupported COSMOS_SSH_TRANSPORT: $SSH_TRANSPORT" >&2; exit 2 ;;
+  esac
+}
 
 case "${1:-}" in
   status) remote "systemctl status oss-live.service --no-pager" ;;
