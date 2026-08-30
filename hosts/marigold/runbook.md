@@ -81,6 +81,40 @@ just content-dev-sync-stop
 
 `stop` pauses the session without deleting state. Session reset/termination and LaunchAgent removal are deliberate recovery/destruction actions and are not part of normal recipes.
 
+## Buttercup Mimibook live mirror
+
+Repository-only review:
+
+```bash
+just mimibook-live-prepare
+just mimibook-sync-apply
+just mimibook-sync-test
+```
+
+Après provisioning de Buttercup et approbations runtime distinctes :
+
+```bash
+just mimibook-live-prepare apply
+just mimibook-sync-apply apply
+just mimibook-sync-smoke
+just mimibook-sync-check
+```
+
+Le premier apply distant crée uniquement l’utilisateur `mimibook` et les chemins `/srv/mimibook/repo`, `/var/cache/mimibook` et `/var/lib/mimibook`. Le second installe le Mutagen épinglé sous `~/.local/libexec/mimibook-sync`, active `com.jeremiealcaraz.mimibook-sync` et crée/reprend `mimibook-buttercup`.
+
+Commandes d’exploitation :
+
+```bash
+just mimibook-sync-status
+just mimibook-sync-monitor
+just mimibook-sync-flush
+just mimibook-sync-pause
+just mimibook-sync-resume
+just mimibook-sync-stop
+```
+
+`stop` met en pause sans supprimer la session. Les commandes destructives reset/terminate ne sont pas exposées. Le miroir n’est pas un backup et ne modifie jamais Git.
+
 ## Recovery
 
 Restore access to the repository and SOPS age material, install Nix and nix-darwin, then apply `.#marigold`. Keep machine-specific secrets out of Git.

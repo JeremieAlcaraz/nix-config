@@ -1121,6 +1121,7 @@
       "storage": "apfs",
       "workloads": [
         "content-dev-sync",
+        "mimibook-sync",
         "oss-sync"
       ]
     },

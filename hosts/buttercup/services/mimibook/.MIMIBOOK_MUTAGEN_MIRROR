@@ -1,0 +1,17 @@
+⚠️  RUNTIME MIRROR — DO NOT EDIT HERE
+
+This directory is an exact one-way replica of:
+  Marigold: ~/code/mimibook
+
+Runtime destination:
+  Buttercup: /srv/mimibook/repo
+
+Authority:
+- edits and Git history belong on Marigold;
+- Buttercup is disposable runtime source state;
+- Mutagen one-way-replica deletes or overwrites synchronized additions and modifications made on Buttercup;
+- dependencies, generated output, caches and Review Core state are explicitly excluded from the mirror;
+- Mutagen synchronizes files only and never commits or pushes Git changes.
+
+Managed from:
+  ~/infra/hosts/marigold/services/mimibook-sync

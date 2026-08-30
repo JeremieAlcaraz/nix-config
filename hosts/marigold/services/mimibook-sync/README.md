@@ -1,0 +1,56 @@
+# mimibook-sync
+
+Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Buttercup :
+
+```text
+~/code/mimibook
+  -> root@host.tailnet.example.:/srv/mimibook/repo
+```
+
+## Contrat
+
+- session : `mimibook-buttercup` ;
+- mode : `one-way-replica` ;
+- controller : Marigold ;
+- source de vérité : checkout Marigold + Git ;
+- beta : miroir runtime reconstructible sur Buttercup ;
+- auto-start : LaunchAgent `com.jeremiealcaraz.mimibook-sync` ;
+- Mutagen 0.18.1 épinglé, archive officielle Darwin arm64 vérifiée par SHA-256 ;
+- `MUTAGEN_DATA_DIRECTORY` isolé sous `~/.local/state/mimibook-sync/mutagen`.
+
+Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est généré depuis les clés SSH authentifiées par le control plane Tailscale. Aucun TOFU, scan brut ou accès public n’est autorisé.
+
+## Ordre d’activation
+
+Chaque étape requiert son approbation explicite :
+
+1. `just mimibook-live-prepare apply` crée uniquement l’utilisateur `mimibook` et les chemins vides sur Buttercup ;
+2. `just mimibook-sync-apply apply` installe Mutagen, crée la session et active le LaunchAgent ;
+3. `just mimibook-sync-smoke` valide l’autorité, les exclusions et la persistance des caches beta ;
+4. `just host-apply buttercup apply` converge ensuite le runtime live de l’issue infra#737 ;
+5. Tailscale, Notion et backup restent des opérations séparées.
+
+## Commandes normales
+
+```bash
+just mimibook-sync-apply          # dry-run
+just mimibook-sync-start
+just mimibook-sync-status
+just mimibook-sync-monitor
+just mimibook-sync-flush
+just mimibook-sync-pause
+just mimibook-sync-resume
+just mimibook-sync-smoke
+just mimibook-sync-check
+just mimibook-sync-stop           # pause sans suppression
+```
+
+Les commandes destructives `reset` et `terminate` sont volontairement absentes. Une recréation future exige une analyse de suppression beta et une approbation dédiée.
+
+## Exclusions
+
+Le miroir exclut VCS, secrets et credentials, `node_modules`, environnements Python, caches, logs, SQLite et sorties générées (`build`, `target`, `dist`, PDF Review public, bundles Book Cover). Les chemins ignorés restent disponibles côté beta afin que Buttercup conserve ses dépendances et ses builds entre deux synchronisations.
+
+Review Core reste sous `/var/lib/mimibook`, hors racine miroir. Les caches distants appartiennent à `/var/cache/mimibook` ou aux chemins ignorés du miroir.
+
+Le marqueur `.MIMIBOOK_MUTAGEN_MIRROR` est installé root-owned, groupe `mimibook`, mode `0444`. Le smoke borné vérifie create/update/delete, exclusions, conservation d’un cache beta et écrasement d’une écriture beta sans altérer l’alpha.

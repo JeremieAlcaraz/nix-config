@@ -284,9 +284,9 @@
       "platform": "proxmox",
       "resources": {
         "architecture": "amd64",
-        "cores": 2,
-        "disk_gb": 20,
-        "memory_mb": 2048,
+        "cores": 4,
+        "disk_gb": 32,
+        "memory_mb": 4096,
         "storage": "local-zfs",
         "swap_mb": 2048
       },
@@ -296,13 +296,15 @@
       "workloads": [
         {
           "data_paths": [
+            "/srv/mimibook/repo",
+            "/var/cache/mimibook",
             "/var/lib/mimibook"
           ],
           "name": "mimibook",
           "ports": {
             "app": 8765
           },
-          "runtime": "native-systemd",
+          "runtime": "process-compose",
           "source": "services/mimibook"
         }
       ]
@@ -1272,6 +1274,17 @@
         },
         {
           "data_paths": [
+            "~/.local/libexec/mimibook-sync",
+            "~/.local/log/mimibook-sync",
+            "~/.local/state/mimibook-sync"
+          ],
+          "name": "mimibook-sync",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/mimibook-sync"
+        },
+        {
+          "data_paths": [
             "~/.local/libexec/oss-sync",
             "~/.local/log/oss-sync",
             "~/.local/state/oss-sync"
@@ -1826,5 +1839,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 36
+  "workload_count": 37
 }

@@ -23,10 +23,10 @@ spec:
 
   resources:
     architecture: amd64
-    cores: 2
-    memory_mb: 2048
+    cores: 4
+    memory_mb: 4096
     swap_mb: 2048
-    disk_gb: 20
+    disk_gb: 32
     storage: local-zfs
 
   lxc:
@@ -67,10 +67,12 @@ spec:
   workloads:
     - name: mimibook
       source: services/mimibook
-      runtime: native-systemd
+      runtime: process-compose
       ports:
         app: 8765
       data_paths:
+        - /srv/mimibook/repo
+        - /var/cache/mimibook
         - /var/lib/mimibook
 
   backup:

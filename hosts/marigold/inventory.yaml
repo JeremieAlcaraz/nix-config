@@ -54,6 +54,16 @@
         ]
       },
       {
+        "name": "mimibook-sync",
+        "source": "services/mimibook-sync",
+        "runtime": "native-launchd",
+        "data_paths": [
+          "~/.local/libexec/mimibook-sync",
+          "~/.local/log/mimibook-sync",
+          "~/.local/state/mimibook-sync"
+        ]
+      },
+      {
         "name": "oss-sync",
         "source": "services/oss-sync",
         "runtime": "native-launchd",

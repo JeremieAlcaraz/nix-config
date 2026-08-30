@@ -17,3 +17,15 @@ just content-dev-sync-smoke
 ```
 
 Le checkout `~/code/j12zcontent` reste l’unique source de travail. Bluebell est une réplique runtime destructible ; Acacia et Azalea ne font pas partie de cette session.
+
+## Mimibook live mirror
+
+Le workload [`services/mimibook-sync/`](./services/mimibook-sync/) pilote une seconde session Mutagen entièrement isolée vers Buttercup. `~/code/mimibook` reste l’unique checkout Git ; `/srv/mimibook/repo` est un miroir runtime reconstructible qui conserve ses dépendances, caches et sorties générées exclues.
+
+```bash
+just mimibook-sync-status
+just mimibook-sync-monitor
+just mimibook-sync-smoke
+```
+
+Cette session utilise son propre binaire épinglé, état Mutagen, `known_hosts`, LaunchAgent et logs. Elle ne committe et ne pousse jamais Git.

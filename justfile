@@ -255,6 +255,45 @@ content-dev-sync-launchd-check:
 content-dev-sync-test:
 	./tests/inventory/test-content-dev-sync.sh
 
+mimibook-live-prepare mode='dry-run':
+	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
+
+mimibook-sync-apply mode='dry-run':
+	./hosts/marigold/services/mimibook-sync/apply.sh {{mode}}
+
+mimibook-sync-start:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh start
+
+mimibook-sync-status:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh status
+
+mimibook-sync-monitor:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh monitor
+
+mimibook-sync-flush:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh flush
+
+mimibook-sync-pause:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh pause
+
+mimibook-sync-resume:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh resume
+
+mimibook-sync-smoke:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh smoke
+
+mimibook-sync-check:
+	./hosts/marigold/services/mimibook-sync/check.sh
+
+mimibook-sync-stop:
+	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh stop
+
+mimibook-sync-launchd-check:
+	./hosts/marigold/services/mimibook-sync/install-launchd.sh check
+
+mimibook-sync-test:
+	./tests/inventory/test-mimibook-sync.sh
+
 oss-live-prepare mode='dry-run':
 	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
 
