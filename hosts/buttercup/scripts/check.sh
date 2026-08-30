@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-exec "$ROOT/hosts/daisy/scripts/app-check.sh" mimibook buttercup
+REMOTE_HOST="${BUTTERCUP_TAILSCALE_TARGET:-root@buttercup}"
+command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
+tailscale ssh "$REMOTE_HOST" '/opt/infra/mimibook/check.sh'
