@@ -27,8 +27,8 @@ source "$SERVICE/runtime-versions.conf"
 [[ "$PROCESS_COMPOSE_VERSION" == 1.116.0 ]] || fail "Process Compose pin drifted"
 [[ "$JUST_VERSION" == 1.46.0 ]] || fail "just pin drifted"
 [[ "$TYPST_VERSION" == 0.13.1 ]] || fail "Typst pin drifted"
-[[ "$PANDOC_VERSION" == 2.17.1.1 && "$POPPLER_VERSION" == 22.12.0 ]] || fail "PDF tool pins drifted"
-for checksum in NODE_LINUX_X64_SHA256 PROCESS_COMPOSE_LINUX_AMD64_SHA256 JUST_LINUX_AMD64_SHA256 TYPST_LINUX_X64_SHA256; do
+[[ "$PANDOC_VERSION" == 3.7.0.2 && "$POPPLER_VERSION" == 22.12.0 ]] || fail "PDF tool pins drifted"
+for checksum in NODE_LINUX_X64_SHA256 PROCESS_COMPOSE_LINUX_AMD64_SHA256 JUST_LINUX_AMD64_SHA256 PANDOC_LINUX_AMD64_SHA256 TYPST_LINUX_X64_SHA256; do
   [[ "${!checksum}" =~ ^[0-9a-f]{64}$ ]] || fail "invalid checksum: $checksum"
 done
 

@@ -23,7 +23,7 @@ install -d -m 0750 -o mimibook -g mimibook "$CACHE_ROOT" "$STATE_ROOT"
 
 apt-get update >/dev/null
 DEBIAN_FRONTEND=noninteractive apt-get install -y \
-  ca-certificates curl xz-utils python3 pandoc poppler-utils fontconfig procps iproute2 >/tmp/mimibook-runtime-apt.log 2>&1
+  ca-certificates curl xz-utils python3 poppler-utils fontconfig procps iproute2 >/tmp/mimibook-runtime-apt.log 2>&1
 
 tmp="$(mktemp -d)"
 cleanup() { rm -rf "$tmp"; }
@@ -55,6 +55,14 @@ if [[ ! -x "$BIN_DIR/just" ]] || [[ "$("$BIN_DIR/just" --version 2>/dev/null || 
   mkdir -p "$tmp/just"
   tar -xzf "$tmp/$just_archive" -C "$tmp/just"
   install -m 0755 "$tmp/just/just" "$BIN_DIR/just"
+fi
+
+pandoc_archive="pandoc-${PANDOC_VERSION}-linux-amd64.tar.gz"
+if [[ ! -x "$BIN_DIR/pandoc" ]] || [[ "$("$BIN_DIR/pandoc" --version 2>/dev/null | head -1 || true)" != "pandoc $PANDOC_VERSION" ]]; then
+  curl -fsSL "https://github.com/jgm/pandoc/releases/download/${PANDOC_VERSION}/${pandoc_archive}" -o "$tmp/$pandoc_archive"
+  printf '%s  %s\n' "$PANDOC_LINUX_AMD64_SHA256" "$tmp/$pandoc_archive" | sha256sum -c --status
+  tar -xzf "$tmp/$pandoc_archive" -C "$tmp"
+  install -m 0755 "$tmp/pandoc-${PANDOC_VERSION}/bin/pandoc" "$BIN_DIR/pandoc"
 fi
 
 if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null || true)" != "typst $TYPST_VERSION" ]]; then
@@ -99,6 +107,6 @@ runuser -u mimibook -- env \
 "$BIN_DIR/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
 [[ "$("$BIN_DIR/just" --version)" == "just $JUST_VERSION" ]]
 [[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
-pandoc --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
+"$BIN_DIR/pandoc" --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
 pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
 printf 'Mimibook live runtime dependencies converged\n'
