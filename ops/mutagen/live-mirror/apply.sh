@@ -21,7 +21,7 @@ EOF
   exit 0
 fi
 
-if [[ "$LIVE_MIRROR_COMPATIBILITY_STRATEGY" == reuse && "${LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED:-0}" != 1 ]]; then
+if [[ "$LIVE_MIRROR_COMPATIBILITY_STRATEGY" != new && "${LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED:-0}" != 1 ]]; then
   cat >&2 <<EOF
 live-mirror[$LIVE_MIRROR_ID]: refusing compatibility cutover without confirmation that the legacy LaunchAgent/controller is stopped.
 Inspect alpha and beta, boot out the legacy controller, then rerun with LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED=1 after explicit approval.

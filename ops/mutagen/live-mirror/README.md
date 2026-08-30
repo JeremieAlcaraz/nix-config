@@ -13,7 +13,7 @@ Voir `profiles/example.json` et `profile.schema.json`. Chaque profil fixe explic
 - le nom de session et son `state_directory` dédié ;
 - le répertoire de logs et le label LaunchAgent dédiés ;
 - uniquement des exclusions additionnelles ;
-- une stratégie de compatibilité `new` ou `reuse`.
+- une stratégie de compatibilité `new`, `reuse` ou `replace`.
 
 `profile.py` rejette les racines dangereuses, traversées `..`, identités shell ambiguës, labels incohérents et exclusions négatives. Les profils ne peuvent donc jamais annuler `common-ignores.txt`.
 
@@ -68,5 +68,7 @@ Avant une première création ou migration :
 5. demander une approbation exacte pour la commande `apply` ;
 6. exécuter les smokes, puis tester la reconnexion ;
 7. conserver l’ancien contrôleur dans Git jusqu’à validation du rollback.
+
+`reuse` conserve le state directory historique lorsque sa configuration est déjà compatible. `replace` conserve le nom de session et le label, mais crée un state directory distinct afin de garder l’ancienne session pausée comme rollback lorsque les exclusions ont changé.
 
 Voir `docs/live-mirrors/MIGRATION.md` pour le contrat de compatibilité.
