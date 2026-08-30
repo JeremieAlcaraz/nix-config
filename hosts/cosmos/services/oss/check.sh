@@ -1,85 +1,47 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PORT="${OSS_PORT:-3010}"
-ENV_FILE="${OSS_ENV_FILE:-/opt/daisy-apps/oss/.env}"
-HEALTH_URL="http://127.0.0.1:${PORT}/api/health"
-ROOT_URL="http://127.0.0.1:${PORT}/"
+MODE="${1:-full}"
+case "$MODE" in local|full) ;; *) echo "Usage: check.sh [local|full]" >&2; exit 2 ;; esac
 
-get_env_value() {
-  local key="$1"
-  awk -F= -v key="${key}" '$1 == key { print substr($0, length(key) + 2); found=1; exit } END { if (!found) exit 1 }' "${ENV_FILE}"
-}
+MIRROR=/opt/daisy-apps/oss/mirror
+MARKER="$MIRROR/.OSS_MUTAGEN_MIRROR"
 
-assert_env_value() {
-  local key="$1"
-  local expected="$2"
-  local actual=""
-  if [[ ! -r "${ENV_FILE}" ]]; then
-    echo "OSS env file is not readable: ${ENV_FILE}" >&2
-    exit 1
-  fi
-  if ! actual="$(get_env_value "${key}")"; then
-    echo "OSS env file ${ENV_FILE} is missing required non-secret key ${key}" >&2
-    exit 1
-  fi
-  if [[ "${actual}" != "${expected}" ]]; then
-    echo "OSS env key ${key} has unexpected value '${actual}'; expected '${expected}'" >&2
-    exit 1
-  fi
-}
+[[ "$(hostname -s)" == cosmos ]] || { echo "unexpected hostname: $(hostname -s)" >&2; exit 1; }
+[[ -r "$MARKER" ]] || { echo "missing mirror marker" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' "$MARKER")" == root:oss:444 ]] || { echo "unsafe mirror marker" >&2; exit 1; }
+[[ -d /opt/daisy-apps/oss/data/pb_data ]] || { echo "missing PocketBase data" >&2; exit 1; }
+[[ "$MIRROR" != /opt/daisy-apps/oss/data* ]] || { echo "data overlaps mirror" >&2; exit 1; }
 
-assert_env_value POCKETBASE_HTTP "127.0.0.1:${PORT}"
-assert_env_value POCKETBASE_DATA_DIR "/opt/daisy-apps/oss/data/pb_data"
-assert_env_value POCKETBASE_PUBLIC_DIR "/opt/daisy-apps/oss/app/dist"
-
-echo "Checking OSS Observatory health endpoint: ${HEALTH_URL}"
-health_code="$(curl -s -o /tmp/oss-health-check.out -w '%{http_code}' --max-time 10 "${HEALTH_URL}")"
-if [[ "${health_code}" != "200" ]]; then
-  echo "Unexpected health HTTP status: ${health_code}" >&2
-  head -40 /tmp/oss-health-check.out >&2 || true
+systemctl is-enabled --quiet oss-live.service
+systemctl is-active --quiet oss-live.service
+[[ "$(systemctl show oss-live.service -p User --value)" == oss ]]
+if systemctl is-active --quiet oss.service || systemctl is-active --quiet oss-ops.service; then
+  echo "legacy immutable runtime units remain active" >&2
   exit 1
 fi
 
-echo "Checking OSS Observatory root endpoint: ${ROOT_URL}"
-root_code="$(curl -s -o /tmp/oss-root-check.out -w '%{http_code}' --max-time 10 "${ROOT_URL}")"
-case "${root_code}" in
-  200|301|302|307|308) ;;
-  *)
-    echo "Unexpected root HTTP status: ${root_code}" >&2
-    head -40 /tmp/oss-root-check.out >&2 || true
-    exit 1
-    ;;
-esac
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3010/
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3010/api/health
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8788/health
+curl --fail --silent --show-error http://127.0.0.1:8788/aster/status | jq -e '.ok == true' >/dev/null
 
-systemctl is-active --quiet oss.service
-if systemctl is-active --quiet oss-proxy.service 2>/dev/null; then
-  echo "oss-proxy.service should be retired, but is still active" >&2
+listeners="$(ss -H -ltn)"
+for port in 3010 8090 8788; do
+  grep -Fq "127.0.0.1:$port" <<<"$listeners" || { echo "port $port is not loopback-only" >&2; exit 1; }
+done
+if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(3010|8090|8788)([[:space:]]|$)' <<<"$listeners"; then
+  echo "OSS listener exposed outside loopback" >&2
   exit 1
 fi
-if systemctl is-enabled --quiet oss-proxy.service 2>/dev/null; then
-  echo "oss-proxy.service should be retired, but is still enabled" >&2
-  exit 1
-fi
-if [[ -e /etc/systemd/system/oss-proxy.service || -e /opt/daisy-apps/oss/oss-proxy.service ]]; then
-  echo "oss-proxy.service should be retired, but unit files still exist" >&2
-  exit 1
-fi
-if [[ -x /opt/daisy-apps/oss/app/.bin/pocketbase ]]; then
-  /opt/daisy-apps/oss/app/.bin/pocketbase --version | grep -q '0.38.1'
+for process in process-compose vite live-pocketbase.mjs aster-ops-bridge.mjs; do
+  pgrep -u oss -f "$process" >/dev/null || { echo "missing runtime process: $process" >&2; exit 1; }
+done
+
+if [[ "$MODE" == full ]]; then
+  curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/
+  curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/api/health
+  curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/health
 fi
 
-if systemctl is-enabled --quiet oss-ops.service 2>/dev/null; then
-  echo "Checking OSS Observatory ops bridge: http://127.0.0.1:8788/health"
-  ops_code="$(curl -s -o /tmp/oss-ops-health-check.out -w '%{http_code}' --max-time 10 http://127.0.0.1:8788/health)"
-  if [[ "${ops_code}" != "200" ]]; then
-    echo "Unexpected ops bridge HTTP status: ${ops_code}" >&2
-    head -40 /tmp/oss-ops-health-check.out >&2 || true
-    exit 1
-  fi
-  systemctl is-active --quiet oss-ops.service
-else
-  ops_code="disabled"
-fi
-
-echo "OK: OSS Observatory returned health=${health_code} root=${root_code} ops=${ops_code}"
+printf 'OSS personal-live check OK (%s)\n' "$MODE"

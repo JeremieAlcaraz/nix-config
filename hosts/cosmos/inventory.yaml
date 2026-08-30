@@ -4,8 +4,8 @@ kind: proxmox-lxc
 metadata:
   name: cosmos
   lifecycle: active
-  environment: production
-  description: OSS Observatory UI and operations bridge
+  environment: personal
+  description: Canonical personal-live OSS Observatory UI and operations bridge
   owner: jeremiealcaraz
   tags:
     - daisy
@@ -38,7 +38,7 @@ spec:
     network:
       bridge: vmbr0
       ipv4: dhcp
-    onboot: false
+    onboot: true
     protection: false
     tags:
       - app
@@ -67,7 +67,7 @@ spec:
   workloads:
     - name: oss
       source: services/oss
-      runtime: native-systemd
+      runtime: process-compose
       ports:
         web: 3010
         ops: 8788
@@ -119,8 +119,8 @@ spec:
       restore_documentation: services/oss/backup/README.md
       sequence:
         - provision
-        - apply
         - restore
+        - apply
         - check
     destruction:
       policy: explicit-user-approval

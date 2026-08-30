@@ -2,43 +2,61 @@
 
 ## Purpose
 
-Operate CT127 as the dedicated `oss` host while keeping Daisy limited to hypervisor and shared deployment helpers.
+Opérer CT127 comme host personnel canonique d’OSS Observatory. Cosmos sert la dernière réplique lorsque Marigold est hors ligne ; le checkout local et Git restent les seules sources éditables.
 
 ## Runtime contract
 
-- Proxmox parent: `daisy`
-- CTID: `127`
-- Workload path in the guest remains unchanged.
-- Repository source: `hosts/cosmos/services/oss/`
-- Runtime changes require an explicit apply after dry-run review.
+- parent Proxmox : `daisy` ;
+- CTID : `127` ;
+- environnement : `personal` ;
+- workload : `oss`, runtime `process-compose` ;
+- déclaration : `hosts/cosmos/services/oss/` ;
+- miroir : `/opt/daisy-apps/oss/mirror`, reconstructible ;
+- données : `/opt/daisy-apps/oss/data`, persistantes et sauvegardées ;
+- URL : `https://host.tailnet.example`.
 
-## Commands
+## Dry-runs et opérations
 
 ```bash
+just host-provision cosmos
+just oss-live-prepare
+just oss-sync-apply
 just host-apply cosmos
 just host-check cosmos
 ```
 
+Les commandes sans `apply` sont read-only. Provisioning, préparation runtime, création Mutagen, cutover, données, Tailscale et Notion ont des frontières d’approbation distinctes.
+
 ## Reconstruction sequence
 
-1. Confirm the old CT is absent or that destructive replacement has explicit approval.
-2. Review the read-only plan with `just host-provision cosmos`.
-3. When CT `127` is absent, set `LXC_TAILSCALE_AUTHKEY_FILE=/secure/tailscale-authkey` and run `just host-provision cosmos apply`. The provider creates an unprivileged Debian 12 CT directly on `daisy` from `debian-12-standard_12.12-1_amd64.tar.zst` with a `24 GB` `local-zfs` rootfs.
-4. Provisioning converges `2` core(s), `2048 MB` RAM, `1024 MB` swap, nesting, tun, network, tags, onboot and protection. Unsafe identity, rootfs or unprivileged drift is refused rather than changed in place.
-5. Review `just host-apply cosmos`. On a fresh CT, provide only the required local secret files:
+1. Confirmer que CT127 est absent ou que son remplacement destructif est explicitement approuvé.
+2. Exécuter `just host-provision cosmos` et vérifier collisions, identité et template.
+3. Après approbation, provisionner avec le fichier auth Tailscale requis par le provider.
+4. Restaurer `/opt/daisy-apps/oss/data` selon `services/oss/backup/README.md` et valider le snapshot isolément.
+5. Fournir `/opt/daisy-apps/oss/.env` hors Git via `HOST_RUNTIME_ENV_FILE`.
+6. Après approbation séparée, exécuter `just oss-live-prepare apply`. Cette étape installe les versions épinglées et crée les chemins vides sans couper le service existant.
+7. Après approbation Mutagen, exécuter `just oss-sync-apply apply` depuis Marigold, puis `just oss-sync-smoke`.
+8. Capturer et vérifier un snapshot PocketBase cohérent avant cutover.
+9. Après approbation runtime, exécuter `just host-apply cosmos apply`.
+10. Exécuter `just oss-live-check`, le smoke HMR navigateur et le smoke Aster.
+11. Valider Tailscale sans mutation ; toute correction suit le golden path dans une opération approuvée.
+12. Synchroniser Notion Machines dans une opération séparée.
 
-- `HOST_RUNTIME_ENV_FILE=/secure/oss.env` when `/opt/daisy-apps/oss/.env` is absent or intentionally replaced.
-- `HOST_RESTIC_PASSWORD_FILE=/secure/restic-password` when the CT does not already hold `/root/.config/restic/password`.
+## Rollback runtime
 
-6. Run `just host-apply cosmos apply`; existing CT-local secret files and mutable data are preserved unless replacement is explicitly requested.
-7. Restore the protected state following `services/oss/backup/README.md`.
-8. Run `just host-check cosmos` and verify the declared Tailscale service.
+Le runtime immuable historique reste sous `/opt/daisy-apps/oss/app` pendant la période de validation :
 
+```bash
+systemctl disable --now oss-live.service
+systemctl enable --now oss.service oss-ops.service
+```
+
+Cette commande est mutative et exige une approbation explicite. Elle ne modifie ni `/opt/daisy-apps/oss/data`, ni Mutagen, ni Tailscale. Vérifier ensuite UI, PocketBase et `/aster/status`.
 
 ## Repository-only rollback
 
-Revert the promotion commit. No CT restart, data copy, Tailscale change or service mutation is required.
+Revert des commits applicatif et infra. Aucun service, CT, fichier de données, état Tailscale ou page Notion n’est modifié par ce rollback Git.
 
 ## Destruction
 
-Destruction is not automated and requires explicit user approval plus verified backup state.
+Aucune commande normale ne supprime session, miroir, cache ou donnée. Toute destruction exige approbation explicite et backup vérifié.

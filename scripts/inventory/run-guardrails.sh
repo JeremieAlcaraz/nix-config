@@ -195,6 +195,7 @@ step full global ./tests/secrets/test-atomic-secret-write.sh
 step host anemone ./tests/inventory/test-anemone-promotion.sh
 step quick global ./tests/inventory/test-content-dev-sync.sh
 step quick global ./tests/inventory/test-bluebell-content-dev.sh
+step quick global ./tests/inventory/test-oss-live.sh
 step quick global ./tests/inventory/test-azalea-content-release.sh
 step quick global ./tests/inventory/test-azalea-code-release.sh
 step full global ./tests/inventory/test-daisy-guest-index.sh

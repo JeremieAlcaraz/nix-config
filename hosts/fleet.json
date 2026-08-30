@@ -479,8 +479,8 @@
     },
     {
       "ctid": 127,
-      "description": "OSS Observatory UI and operations bridge",
-      "environment": "production",
+      "description": "Canonical personal-live OSS Observatory UI and operations bridge",
+      "environment": "personal",
       "hostname": "cosmos",
       "hypervisor": "daisy",
       "kind": "proxmox-lxc",
@@ -516,7 +516,7 @@
             "pocketbase": 8090,
             "web": 3010
           },
-          "runtime": "native-systemd",
+          "runtime": "process-compose",
           "source": "services/oss"
         }
       ]
@@ -1269,6 +1269,17 @@
           "ports": {},
           "runtime": "native-launchd",
           "source": "services/content-dev-sync"
+        },
+        {
+          "data_paths": [
+            "~/.local/libexec/oss-sync",
+            "~/.local/log/oss-sync",
+            "~/.local/state/oss-sync"
+          ],
+          "name": "oss-sync",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/oss-sync"
         }
       ]
     },
@@ -1815,5 +1826,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 35
+  "workload_count": 36
 }

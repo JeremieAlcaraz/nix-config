@@ -255,6 +255,57 @@ content-dev-sync-launchd-check:
 content-dev-sync-test:
 	./tests/inventory/test-content-dev-sync.sh
 
+oss-live-prepare mode='dry-run':
+	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
+
+oss-sync-apply mode='dry-run':
+	./hosts/marigold/services/oss-sync/apply.sh {{mode}}
+
+oss-sync-start:
+	./hosts/marigold/services/oss-sync/oss-sync.sh start
+
+oss-sync-status:
+	./hosts/marigold/services/oss-sync/oss-sync.sh status
+
+oss-sync-monitor:
+	./hosts/marigold/services/oss-sync/oss-sync.sh monitor
+
+oss-sync-flush:
+	./hosts/marigold/services/oss-sync/oss-sync.sh flush
+
+oss-sync-pause:
+	./hosts/marigold/services/oss-sync/oss-sync.sh pause
+
+oss-sync-resume:
+	./hosts/marigold/services/oss-sync/oss-sync.sh resume
+
+oss-sync-smoke:
+	./hosts/marigold/services/oss-sync/oss-sync.sh smoke
+
+oss-sync-check:
+	./hosts/marigold/services/oss-sync/check.sh
+
+oss-sync-stop:
+	./hosts/marigold/services/oss-sync/oss-sync.sh stop
+
+oss-live-status:
+	./hosts/cosmos/scripts/runtime.sh status
+
+oss-live-logs:
+	./hosts/cosmos/scripts/runtime.sh logs
+
+oss-live-restart:
+	./hosts/cosmos/scripts/runtime.sh restart
+
+oss-live-check:
+	./hosts/cosmos/scripts/runtime.sh check
+
+oss-live-smoke:
+	./hosts/cosmos/scripts/runtime.sh smoke
+
+oss-live-test:
+	./tests/inventory/test-oss-live.sh
+
 content-dev-runtime-status:
 	./hosts/bluebell/scripts/runtime.sh status
 
@@ -564,11 +615,11 @@ daisy-content-release commit ct_host='azalea':
 daisy-native-node-deploy app ct_host mode='dry-run':
 	./hosts/daisy/scripts/app-native-node-deploy.sh "{{app}}" "{{ct_host}}" "{{mode}}"
 
-# Canonical OSS Observatory deployment. Do not parameterize the host: production
-# ownership is intentionally locked to the cosmos CT on Daisy.
+# Canonical OSS Observatory personal-live runtime on Cosmos.
+# The default remains a repository-owned dry-run; apply is approval-gated.
 oss-deploy mode='dry-run':
 	@test "{{mode}}" = dry-run || test "{{mode}}" = apply || { echo 'usage: just oss-deploy [dry-run|apply]' >&2; exit 2; }
-	@just daisy-native-node-deploy oss cosmos "{{mode}}"
+	@just host-apply cosmos "{{mode}}"
 
 oss-check:
 	@just daisy-app-check oss cosmos

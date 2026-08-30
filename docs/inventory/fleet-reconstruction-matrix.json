@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 45,
+  "host_count": 46,
   "mode_counts": {
-    "lxc-reconstruction": 26,
+    "lxc-reconstruction": 27,
     "negative-contract": 4,
     "qemu-reconstruction": 6,
     "read-only": 6,
@@ -11,7 +11,7 @@
   },
   "recommended_first_pilot": "bluebell",
   "result_counts": {
-    "BLOCKED": 1,
+    "BLOCKED": 2,
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
@@ -393,7 +393,7 @@
         "strategy": "restic"
       },
       "blocker": null,
-      "environment": "production",
+      "environment": "personal",
       "evidence": [
         "docs/inventory/COSMOS-CERTIFICATION-2026-07-27.md"
       ],
@@ -587,6 +587,33 @@
       "storage": "local-zfs",
       "workloads": [
         "hermes-gateway"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "personal",
+      "evidence": [],
+      "host": "jasmine",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 157,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/jasmine/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimirelation"
       ]
     },
     {
@@ -1093,7 +1120,8 @@
       "source": "hosts/marigold/inventory.yaml",
       "storage": "apfs",
       "workloads": [
-        "content-dev-sync"
+        "content-dev-sync",
+        "oss-sync"
       ]
     },
     {

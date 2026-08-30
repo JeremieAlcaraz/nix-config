@@ -1,0 +1,4 @@
+This directory is a reconstructible one-way Mutagen replica.
+Authoritative source: ~/code/oss-observatory on Marigold plus Git.
+Do not edit files in the Cosmos mirror.
+Persistent data, secrets, dependencies, caches and runtime binaries live outside synchronization.
