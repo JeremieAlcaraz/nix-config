@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+: "${LIVE_MIRROR_KNOWN_HOSTS:?missing profile-specific Tailscale known_hosts path}"
+exec /usr/bin/ssh \
+  -o "UserKnownHostsFile=$LIVE_MIRROR_KNOWN_HOSTS" \
+  -o UpdateHostKeys=no \
+  -o StrictHostKeyChecking=yes \
+  -o CanonicalizeHostname=no \
+  "$@"

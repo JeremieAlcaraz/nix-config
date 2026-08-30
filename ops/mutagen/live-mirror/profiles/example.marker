@@ -1,0 +1,4 @@
+RUNTIME MIRROR — DO NOT EDIT HERE
+
+This directory is a disposable one-way replica. The alpha checkout and Git remain authoritative.
+The live-mirror controller never commits or pushes Git changes.
