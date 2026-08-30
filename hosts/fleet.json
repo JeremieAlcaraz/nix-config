@@ -975,7 +975,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "name": "jasmine",
-      "notion_page_id": null,
+      "notion_page_id": "3cc45368-aa31-81fa-9ed0-e9927fb42c9e",
       "os": {
         "configuration_mode": "scripts",
         "distribution": "debian",
