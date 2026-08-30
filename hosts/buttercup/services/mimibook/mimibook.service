@@ -22,6 +22,8 @@ Environment=MIMIBOOK_CANONICAL_HOST=host.tailnet.example
 Environment=MIMIBOOK_DATA_ROOT=/var/lib/mimibook
 Environment=PDF_REVIEW_CHAT_ENABLED=false
 Environment=COREPACK_HOME=/var/cache/mimibook/corepack
+Environment=NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public
+Environment=npm_config_store_dir=/var/cache/mimibook/pnpm-store
 Environment=PATH=/opt/infra/mimibook/node/bin:/opt/infra/mimibook/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
 ExecStart=/opt/infra/mimibook/bin/process-compose --disable-dotenv --no-server --ordered-shutdown -t=false -f /srv/mimibook/repo/process-compose.mimibook.yaml
 Restart=always
