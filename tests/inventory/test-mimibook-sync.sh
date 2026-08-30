@@ -9,8 +9,13 @@ MARKER="$ROOT/hosts/buttercup/services/mimibook/.MIMIBOOK_MUTAGEN_MIRROR"
 PREPARE="$ROOT/hosts/buttercup/scripts/prepare-live.sh"
 fail() { echo "mimibook-sync test failed: $*" >&2; exit 1; }
 
-for file in "$PROFILE" "$SERVICE/README.md" "$MARKER" "$PREPARE" "$SERVICE/mimibook-sync.sh"; do
+for file in "$PROFILE" "$SERVICE/README.md" "$MARKER" "$PREPARE"; do
   [[ -f "$file" ]] || fail "missing migration contract file: $file"
+done
+for duplicate in \
+  apply.sh bootstrap.sh check.sh mimibook-sync.sh install-launchd.sh \
+  com.jeremiealcaraz.mimibook-sync.plist.template runtime-versions.env openssh/ssh openssh/scp; do
+  [[ ! -e "$SERVICE/$duplicate" ]] || fail "legacy controller duplication remains: $duplicate"
 done
 
 [[ "$(jq -r '.spec.workloads[] | select(.name=="mimibook-sync") | .runtime' "$ROOT/hosts/marigold/inventory.yaml")" == native-launchd ]] || fail "Marigold workload is not native-launchd"
