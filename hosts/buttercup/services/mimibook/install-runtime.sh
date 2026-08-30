@@ -61,12 +61,14 @@ install -d -m 0750 -o mimibook -g mimibook "$COREPACK_HOME" "$CACHE_ROOT/pnpm-st
 corepack enable
 corepack prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
 
+# shellcheck disable=SC2016 # Positional arguments are expanded by the target user's shell.
 runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH="$PATH" \
   COREPACK_HOME="$COREPACK_HOME" \
   CI=true \
-  pnpm --dir "$SOURCE_ROOT" install --frozen-lockfile --store-dir "$CACHE_ROOT/pnpm-store"
+  sh -c 'cd "$1" && exec pnpm install --frozen-lockfile --store-dir "$2"' \
+  sh "$SOURCE_ROOT" "$CACHE_ROOT/pnpm-store"
 runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH="$PATH" \
