@@ -33,7 +33,7 @@ done
 
 grep -Fq 'MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"' "$SERVICE/install-runtime.sh" || fail "marker prerequisite missing"
 grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker ownership guard missing"
-grep -Fq 'pnpm --dir "$SOURCE_ROOT" install --frozen-lockfile' "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
+grep -Fq "pnpm install --frozen-lockfile" "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
 if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" >/dev/null; then
   fail "runtime still contains artifact/checkout deployment"
 fi
