@@ -11,12 +11,16 @@ Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Buttercup :
 
 - session : `mimibook-buttercup` ;
 - mode : `one-way-replica` ;
-- controller : Marigold ;
+- profil : `live-mirror.json` ;
+- moteur partagé : `ops/mutagen/live-mirror/` sur Marigold ;
 - source de vérité : checkout Marigold + Git ;
 - beta : miroir runtime reconstructible sur Buttercup ;
 - auto-start : LaunchAgent `com.jeremiealcaraz.mimibook-sync` ;
 - Mutagen 0.18.1 épinglé, archive officielle Darwin arm64 vérifiée par SHA-256 ;
-- `MUTAGEN_DATA_DIRECTORY` isolé sous `~/.local/state/mimibook-sync/mutagen`.
+- nouvel état isolé sous `~/.local/state/live-mirror/mimibook-sync` ;
+- état historique préservé sous `~/.local/state/mimibook-sync` pour rollback.
+
+La migration utilise `compatibility.strategy: replace` : les exclusions communes ajoutent des frontières que la session Mutagen existante ne peut pas modifier en place. L’ancienne session reste donc pausée et intacte ; aucune commande `terminate` ou `reset` n’est utilisée.
 
 Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est généré depuis les clés SSH authentifiées par le control plane Tailscale. Aucun TOFU, scan brut ou accès public n’est autorisé.
 
@@ -25,7 +29,7 @@ Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` déd
 Chaque étape requiert son approbation explicite :
 
 1. `just mimibook-live-prepare apply` crée uniquement l’utilisateur `mimibook` et les chemins vides sur Buttercup ;
-2. `just mimibook-sync-apply apply` installe Mutagen, crée la session et active le LaunchAgent ;
+2. la migration pause le contrôleur historique, puis `LIVE_MIRROR_LEGACY_CONTROLLER_STOPPED=1 just mimibook-sync-apply apply` crée la session partagée et reprend le même LaunchAgent ;
 3. `just mimibook-sync-smoke` valide l’autorité, les exclusions et la persistance des caches beta ;
 4. `just host-apply buttercup apply` converge ensuite le runtime live de l’issue infra#737 ;
 5. Tailscale, Notion et backup restent des opérations séparées.
@@ -33,6 +37,7 @@ Chaque étape requiert son approbation explicite :
 ## Commandes normales
 
 ```bash
+just mimibook-sync-validate
 just mimibook-sync-apply          # dry-run
 just mimibook-sync-start
 just mimibook-sync-status

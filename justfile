@@ -312,38 +312,41 @@ mimirelation-sync-test:
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 
+mimibook-sync-validate:
+	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimibook-sync/live-mirror.json --repo-root "$PWD"
+
 mimibook-sync-apply mode='dry-run':
-	./hosts/marigold/services/mimibook-sync/apply.sh {{mode}}
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/mimibook-sync/live-mirror.json {{mode}}
 
 mimibook-sync-start:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh start
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json start
 
 mimibook-sync-status:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh status
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json status
 
 mimibook-sync-monitor:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh monitor
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json monitor
 
 mimibook-sync-flush:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh flush
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json flush
 
 mimibook-sync-pause:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh pause
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json pause
 
 mimibook-sync-resume:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh resume
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json resume
 
 mimibook-sync-smoke:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh smoke
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json smoke
 
 mimibook-sync-check:
-	./hosts/marigold/services/mimibook-sync/check.sh
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json check
 
 mimibook-sync-stop:
-	./hosts/marigold/services/mimibook-sync/mimibook-sync.sh stop
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimibook-sync/live-mirror.json stop
 
 mimibook-sync-launchd-check:
-	./hosts/marigold/services/mimibook-sync/install-launchd.sh check
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/mimibook-sync/live-mirror.json check
 
 mimibook-sync-test:
 	./tests/inventory/test-mimibook-sync.sh

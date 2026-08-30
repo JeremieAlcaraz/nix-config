@@ -1,0 +1,43 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "mimibook-sync",
+  "source": "~/code/mimibook",
+  "destination": {
+    "node": "buttercup",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/mimibook/repo"
+  },
+  "ownership": {
+    "owner": "mimibook",
+    "group": "mimibook"
+  },
+  "marker": {
+    "name": ".MIMIBOOK_MUTAGEN_MIRROR",
+    "source": "hosts/buttercup/services/mimibook/.MIMIBOOK_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "mimibook-buttercup",
+    "state_directory": "~/.local/state/live-mirror/mimibook-sync"
+  },
+  "log_directory": "~/.local/log/mimibook-sync",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.mimibook-sync"
+  },
+  "ignores": [
+    ".MIMIBOOK_MUTAGEN_MIRROR",
+    "dist-cli",
+    "/apps/book-pdf-review/public",
+    "/apps/book-pdf-review/public-webapp",
+    "/apps/book-cover/dist",
+    "/apps/book-cover/dist-cli",
+    "/build",
+    "/target"
+  ],
+  "compatibility": {
+    "strategy": "replace",
+    "legacy_controller": "hosts/marigold/services/mimibook-sync/mimibook-sync.sh",
+    "legacy_state_directory": "~/.local/state/mimibook-sync",
+    "legacy_session_name": "mimibook-buttercup",
+    "legacy_launch_agent_label": "com.jeremiealcaraz.mimibook-sync"
+  }
+}
