@@ -310,10 +310,13 @@ smoke() {
   wait_remote "grep -qx 'authoritative-update' '$remote_file'" "beta overwrite"
   grep -qx 'authoritative-update' "$local_file"
 
-  rm -rf "$local_dir"
+  # Delete the synchronized file rather than its parent: the ignored beta-owned
+  # cache intentionally keeps the parent directory non-empty.
+  rm -f "$local_file"
   flush >/dev/null
   wait_remote "test ! -e '$remote_file'" "delete"
   wait_remote "grep -qx 'beta-cache' '$remote_dir/node_modules/retained'" "beta cache retained after source delete"
+  rm -rf "$local_dir"
   "$SSH_BIN" "$REMOTE_HOST" "rm -rf '$remote_dir'"
   trap - EXIT
   log "smoke OK: create/update/delete, exclusions, beta cache retention and one-way authority"
