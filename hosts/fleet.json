@@ -274,7 +274,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "name": "buttercup",
-      "notion_page_id": null,
+      "notion_page_id": "3cd45368-aa31-81b3-9703-f69b64b0bf56",
       "os": {
         "configuration_mode": "scripts",
         "distribution": "debian",
