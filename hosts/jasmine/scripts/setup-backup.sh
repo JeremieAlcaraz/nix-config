@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"; DIR="$ROOT/hosts/
 SECRETS="${JASMINE_SECRETS_FILE:-$ROOT/hosts/jasmine/secrets/jasmine.yaml}"; DAISY="$ROOT/hosts/daisy/secrets/daisy.yaml"
 echo 'Jasmine backup: /var/lib/mimirelation/pb_data → encrypted Restic rclone:gdrive_capsule:mimirelation'
 [[ "$MODE" = dry-run ]] && { echo 'DRY RUN: no SSH, secret, unit, backup or restore mutation.'; exit 0; }
-if [[ "$MODE" = check ]]; then tailscale ssh root@$HOST 'systemctl is-enabled --quiet mimirelation-restic-backup.timer; systemctl is-active --quiet mimirelation-restic-backup.timer; test -s /var/lib/mimirelation-backup/last-success.json'; exit; fi
+if [[ "$MODE" = check ]]; then tailscale ssh root@$HOST 'set -euo pipefail; systemctl is-enabled --quiet mimirelation-restic-backup.timer; systemctl is-active --quiet mimirelation-restic-backup.timer; if systemctl is-failed --quiet mimirelation-restic-backup.service; then systemctl status mimirelation-restic-backup.service --no-pager >&2 || true; journalctl -u mimirelation-restic-backup.service -n 100 --no-pager >&2 || true; exit 1; fi; test -s /var/lib/mimirelation-backup/last-success.json'; exit; fi
 [[ "$CONFIRM" = jasmine ]] || { echo 'apply requires exact confirmation: jasmine' >&2; exit 2; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; chmod 0700 "$tmp"
 sops -d "$SECRETS" >"$tmp/jasmine.yaml"; sops -d "$DAISY" >"$tmp/daisy.yaml"

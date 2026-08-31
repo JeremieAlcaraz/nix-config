@@ -9,12 +9,11 @@ systemctl is-active --quiet "$SERVICE"
 work=$(mktemp -d /var/lib/mimirelation-backup/.source.XXXXXX)
 cleanup(){ systemctl start "$SERVICE" || true; rm -rf "$work"; }
 trap cleanup EXIT
-chown mimirelation:mimirelation "$work"
 systemctl stop "$SERVICE"
-runuser -u mimirelation -- env POCKETBASE_DATA_DIR="$SOURCE" COPYFILE_DISABLE=1 \
+env POCKETBASE_DATA_DIR="$SOURCE" COPYFILE_DISABLE=1 \
   /opt/infra/mimirelation/node/bin/node "$REPO/scripts/snapshot-pocketbase.mjs" \
   --confirm-stopped --output "$work/mimirelation-pocketbase.tar.gz" >/dev/null
-runuser -u mimirelation -- /opt/infra/mimirelation/node/bin/node \
+/opt/infra/mimirelation/node/bin/node \
   "$REPO/scripts/validate-pocketbase-snapshot.mjs" --archive "$work/mimirelation-pocketbase.tar.gz" >/dev/null
 systemctl start "$SERVICE"
 for _ in $(seq 1 60); do curl -fsS --max-time 2 http://127.0.0.1:8170/api/health >/dev/null 2>&1 && break; sleep 1; done
