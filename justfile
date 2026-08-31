@@ -312,6 +312,9 @@ mimirelation-sync-test:
 mimirelation-runtime-apply mode='dry-run':
 	./hosts/jasmine/services/mimirelation/deploy-live.sh {{mode}}
 
+mimirelation-runtime-smoke:
+	./hosts/jasmine/services/mimirelation/smoke.sh
+
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 
