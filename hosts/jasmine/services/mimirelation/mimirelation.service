@@ -18,6 +18,7 @@ Environment=MIMIRELATION_RUNTIME_DIR=/var/lib/mimirelation/runtime
 Environment=POCKETBASE_BINARY=/opt/infra/mimirelation/bin/pocketbase
 Environment=POCKETBASE_STRICT_PORT=1
 Environment=CI=true
+Environment=TERM=dumb
 ExecStart=/opt/infra/mimirelation/bin/process-compose -f process-compose.mimirelation.yml up
 Restart=always
 RestartSec=5
