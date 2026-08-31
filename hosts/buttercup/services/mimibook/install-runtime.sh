@@ -40,7 +40,8 @@ if [[ ! -x "$NODE_ROOT/bin/node" ]] || [[ "$("$NODE_ROOT/bin/node" --version 2>/
 fi
 
 process_archive="process-compose_linux_amd64.tar.gz"
-if [[ ! -x "$BIN_DIR/process-compose" ]] || ! "$BIN_DIR/process-compose" version 2>/dev/null | grep -Fq "v$PROCESS_COMPOSE_VERSION"; then
+process_compose_output="$("$BIN_DIR/process-compose" version 2>&1 || true)"
+if [[ ! -x "$BIN_DIR/process-compose" ]] || [[ "$process_compose_output" != *"Version:        v$PROCESS_COMPOSE_VERSION"* ]]; then
   curl -fsSL "https://github.com/F1bonacc1/process-compose/releases/download/v${PROCESS_COMPOSE_VERSION}/${process_archive}" -o "$tmp/$process_archive"
   printf '%s  %s\n' "$PROCESS_COMPOSE_LINUX_AMD64_SHA256" "$tmp/$process_archive" | sha256sum -c --status
   tar -xzf "$tmp/$process_archive" -C "$tmp"
@@ -104,7 +105,8 @@ runuser -u mimibook -- env \
 
 [[ "$("$NODE_ROOT/bin/node" --version)" == "v$NODE_VERSION" ]]
 [[ "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
-"$BIN_DIR/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
+process_compose_output="$("$BIN_DIR/process-compose" version 2>&1)"
+[[ "$process_compose_output" == *"Version:        v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$BIN_DIR/just" --version)" == "just $JUST_VERSION" ]]
 [[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
 pandoc_output="$("$BIN_DIR/pandoc" --version)"
