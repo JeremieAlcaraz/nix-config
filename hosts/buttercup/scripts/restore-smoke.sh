@@ -18,7 +18,7 @@ restic restore "$snapshot" --target "$root"
 /usr/local/libexec/mimibook-validate-restored-backup "$root/var/lib/mimibook-backup/source"
 systemctl restart mimibook.service
 for _ in $(seq 1 30); do
-  if systemctl is-active --quiet mimibook.service && curl -fsS --max-time 2 http://127.0.0.1:8765/__review/inputs?pageCount=1 | jq -e '.data.source.gitCommit' >/dev/null 2>&1; then
+  if systemctl is-active --quiet mimibook.service && curl -fsS --max-time 2 http://127.0.0.1:8765/__review/inputs?pageCount=1 2>/dev/null | jq -e '.data.source.gitCommit' >/dev/null 2>&1; then
     break
   fi
   sleep 1

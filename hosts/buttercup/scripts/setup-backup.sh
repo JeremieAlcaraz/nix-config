@@ -30,6 +30,8 @@ if systemctl list-unit-files mimibook-restic-backup.timer --no-legend 2>/dev/nul
  test -x /usr/local/libexec/mimibook-prepare-backup-source
  test -x /usr/local/libexec/mimibook-restic-backup
  test -x /usr/local/libexec/mimibook-validate-restored-backup
+ systemctl is-active --quiet mimibook-restic-backup.timer
+ test -s /var/lib/mimibook-backup/last-success.json
 fi'
 if [[ "$MODE" = check ]]; then tailscale ssh "root@$HOST" "$remote_check"; echo 'Buttercup backup check OK'; exit 0; fi
 [[ "$CONFIRMATION" = buttercup ]] || { echo "apply requires exact confirmation: $0 apply buttercup" >&2; exit 2; }
@@ -65,5 +67,5 @@ install_remote "$BACKUP_DIR/validate-restored-backup.py" /usr/local/libexec/mimi
 install_remote "$BACKUP_DIR/mimibook-restic-backup.conf" /etc/mimibook/mimibook-restic-backup.conf 0644
 install_remote "$BACKUP_DIR/mimibook-restic-backup.service" /etc/systemd/system/mimibook-restic-backup.service 0644
 install_remote "$BACKUP_DIR/mimibook-restic-backup.timer" /etc/systemd/system/mimibook-restic-backup.timer 0644
-tailscale ssh "root@$HOST" 'systemctl daemon-reload; systemctl enable mimibook-restic-backup.timer >/dev/null; systemctl is-active --quiet mimibook.service'
+tailscale ssh "root@$HOST" 'systemctl daemon-reload; systemctl enable --now mimibook-restic-backup.timer >/dev/null; systemctl is-active --quiet mimibook.service; systemctl is-active --quiet mimibook-restic-backup.timer'
 echo 'Buttercup backup units converged; no backup was started.'

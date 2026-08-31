@@ -77,11 +77,15 @@ spec:
 
   backup:
     required: true
-    configured: false
+    configured: true
+    strategy: restic
+    restore_runbook: services/mimibook/backup/README.md
+    configuration: services/mimibook/backup/config.yaml
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: sops
+    manifest: secrets/buttercup.yaml
 
   management:
     controller: marigold
