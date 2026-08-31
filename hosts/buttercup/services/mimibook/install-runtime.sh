@@ -41,7 +41,7 @@ fi
 
 process_archive="process-compose_linux_amd64.tar.gz"
 process_compose_output="$("$BIN_DIR/process-compose" version 2>&1 || true)"
-if [[ ! -x "$BIN_DIR/process-compose" ]] || [[ "$process_compose_output" != *"Version:        v$PROCESS_COMPOSE_VERSION"* ]]; then
+if [[ ! -x "$BIN_DIR/process-compose" ]] || [[ "$process_compose_output" != *"v$PROCESS_COMPOSE_VERSION"* ]]; then
   curl -fsSL "https://github.com/F1bonacc1/process-compose/releases/download/v${PROCESS_COMPOSE_VERSION}/${process_archive}" -o "$tmp/$process_archive"
   printf '%s  %s\n' "$PROCESS_COMPOSE_LINUX_AMD64_SHA256" "$tmp/$process_archive" | sha256sum -c --status
   tar -xzf "$tmp/$process_archive" -C "$tmp"
@@ -103,14 +103,18 @@ runuser -u mimibook -- env \
   sh -c 'set -eu; cd "$1"; pnpm --dir packages/book-project run build; for manifest in books/*/book.yaml; do book_root=${manifest%/book.yaml}; node packages/book-project/dist/src/cli.js compile --book-root "$book_root" --output-root build; done; exec python3 scripts/prepare_mimibook_runtime.py --live' \
   sh "$SOURCE_ROOT"
 
-[[ "$("$NODE_ROOT/bin/node" --version)" == "v$NODE_VERSION" ]]
-[[ "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
+verify_equal() {
+  local label="$1" expected="$2" actual="$3"
+  [[ "$actual" == "$expected" ]] || { echo "$label version mismatch: expected '$expected', got '$actual'" >&2; exit 1; }
+}
+verify_equal Node "v$NODE_VERSION" "$("$NODE_ROOT/bin/node" --version)"
+verify_equal pnpm "$PNPM_VERSION" "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)"
 process_compose_output="$("$BIN_DIR/process-compose" version 2>&1)"
-[[ "$process_compose_output" == *"Version:        v$PROCESS_COMPOSE_VERSION"* ]]
-[[ "$("$BIN_DIR/just" --version)" == "just $JUST_VERSION" ]]
-[[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
+[[ "$process_compose_output" == *"v$PROCESS_COMPOSE_VERSION"* ]] || { echo "Process Compose version mismatch" >&2; exit 1; }
+verify_equal just "just $JUST_VERSION" "$("$BIN_DIR/just" --version)"
+verify_equal Typst "typst $TYPST_VERSION" "$("$BIN_DIR/typst" --version)"
 pandoc_output="$("$BIN_DIR/pandoc" --version)"
-[[ "${pandoc_output%%$'\n'*}" == "pandoc $PANDOC_VERSION" ]]
+verify_equal Pandoc "pandoc $PANDOC_VERSION" "${pandoc_output%%$'\n'*}"
 poppler_output="$(pdftoppm -v 2>&1)"
-[[ "${poppler_output%%$'\n'*}" == "pdftoppm version $POPPLER_VERSION"* ]]
+[[ "${poppler_output%%$'\n'*}" == "pdftoppm version $POPPLER_VERSION"* ]] || { echo "Poppler version mismatch: ${poppler_output%%$'\n'*}" >&2; exit 1; }
 printf 'Mimibook live runtime dependencies converged\n'
