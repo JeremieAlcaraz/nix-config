@@ -29,4 +29,4 @@ chown -R root:root "$INSTALL"
 runuser -u mimirelation -- env HOME=/srv/mimirelation PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" npm_config_cache=/var/cache/mimirelation/npm CI=true sh -c 'cd "$1" && npm ci --ignore-scripts' sh "$SOURCE"
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
 [[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
-"$INSTALL/bin/pocketbase" --version | grep -Fxq "$POCKETBASE_VERSION"
+[[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]
