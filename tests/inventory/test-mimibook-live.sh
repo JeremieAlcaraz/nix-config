@@ -37,6 +37,7 @@ grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker owner
 grep -Fq "pnpm install --frozen-lockfile" "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
 grep -Fq 'compile --book-root "$book_root" --output-root build' "$SERVICE/install-runtime.sh" || fail "fresh-mirror book compilation missing"
 grep -Fq 'NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public"' "$SERVICE/install-runtime.sh" || fail "public package routing is not isolated"
+grep -Fq 'ln -sfn "$NODE_ROOT/bin/$tool" "/usr/local/bin/$tool"' "$SERVICE/install-runtime.sh" || fail "login-shell Node/pnpm exposure missing"
 grep -Fq '@jeremie:registry=http://host.tailnet.example:3000/' "$SERVICE/npmrc.public" || fail "public scoped registry drift"
 if rg -ni '(_auth|authToken|password|token=)' "$SERVICE/npmrc.public" >/dev/null; then fail "credentials found in public npm routing"; fi
 if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" >/dev/null; then
