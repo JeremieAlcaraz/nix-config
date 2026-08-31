@@ -324,6 +324,10 @@ buttercup-backup-setup mode='dry-run' confirmation='':
 buttercup-restore-smoke mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/restore-smoke.sh {{mode}} {{confirmation}}
 
+buttercup-backup-now confirmation='':
+	@test "{{confirmation}}" = buttercup || { echo 'exact confirmation required: just buttercup-backup-now buttercup' >&2; exit 2; }
+	tailscale ssh root@buttercup 'systemctl start mimibook-restic-backup.service'
+
 mimibook-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimibook-sync/live-mirror.json --repo-root "$PWD"
 
