@@ -18,7 +18,7 @@ if [[ ! -x "$INSTALL/node/bin/node" ]] || [[ "$("$INSTALL/node/bin/node" --versi
  curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/${node_archive}" -o "$tmp/$node_archive"; printf '%s  %s\n' "$NODE_LINUX_X64_SHA256" "$tmp/$node_archive" | sha256sum -c --status; tar -xJf "$tmp/$node_archive" -C "$tmp"; rm -rf "$INSTALL/node"; mv "$tmp/node-v${NODE_VERSION}-linux-x64" "$INSTALL/node";
 fi
 pc=process-compose_linux_amd64.tar.gz
-if [[ ! -x "$INSTALL/bin/process-compose" ]] || ! "$INSTALL/bin/process-compose" version 2>&1 | grep -Fq "v$PROCESS_COMPOSE_VERSION"; then
+if [[ ! -x "$INSTALL/bin/process-compose" ]] || [[ "$("$INSTALL/bin/process-compose" version 2>&1)" != *"v$PROCESS_COMPOSE_VERSION"* ]]; then
  curl -fsSL "https://github.com/F1bonacc1/process-compose/releases/download/v${PROCESS_COMPOSE_VERSION}/$pc" -o "$tmp/$pc"; printf '%s  %s\n' "$PROCESS_COMPOSE_LINUX_AMD64_SHA256" "$tmp/$pc" | sha256sum -c --status; tar -xzf "$tmp/$pc" -C "$tmp"; install -m 0755 "$tmp/process-compose" "$INSTALL/bin/process-compose";
 fi
 if [[ ! -x "$INSTALL/bin/pocketbase" ]] || [[ "$("$INSTALL/bin/pocketbase" --version 2>/dev/null || true)" != "$POCKETBASE_VERSION" ]]; then
@@ -28,5 +28,5 @@ chown -R root:root "$INSTALL"
 # shellcheck disable=SC2016
 runuser -u mimirelation -- env HOME=/srv/mimirelation PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" npm_config_cache=/var/cache/mimirelation/npm CI=true sh -c 'cd "$1" && npm ci --ignore-scripts' sh "$SOURCE"
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
-"$INSTALL/bin/process-compose" version 2>&1 | grep -Fq "v$PROCESS_COMPOSE_VERSION"
+[[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 "$INSTALL/bin/pocketbase" --version | grep -Fxq "$POCKETBASE_VERSION"
