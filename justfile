@@ -315,6 +315,9 @@ mimirelation-runtime-apply mode='dry-run':
 mimirelation-runtime-smoke:
 	./hosts/jasmine/services/mimirelation/smoke.sh
 
+mimirelation-data-migrate archive:
+	./hosts/jasmine/scripts/migrate-data.sh {{archive}}
+
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 

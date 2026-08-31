@@ -11,7 +11,7 @@ MARKER="$SOURCE/.MIMIRELATION_MUTAGEN_MIRROR"
 install -d -m 0755 -o root -g root "$INSTALL/bin"
 install -d -m 0750 -o mimirelation -g mimirelation /var/cache/mimirelation /var/lib/mimirelation/pb_data /var/lib/mimirelation/runtime
 apt-get update >/dev/null
-DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl xz-utils unzip jq >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl xz-utils unzip jq sqlite3 >/dev/null
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 node_archive="node-v${NODE_VERSION}-linux-x64.tar.xz"
 if [[ ! -x "$INSTALL/node/bin/node" ]] || [[ "$("$INSTALL/node/bin/node" --version 2>/dev/null || true)" != "v$NODE_VERSION" ]]; then
