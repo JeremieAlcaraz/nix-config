@@ -25,6 +25,7 @@ if [[ ! -x "$INSTALL/bin/pocketbase" ]] || [[ "$("$INSTALL/bin/pocketbase" --ver
  zip="pocketbase_${POCKETBASE_VERSION}_linux_amd64.zip"; curl -fsSL "https://github.com/pocketbase/pocketbase/releases/download/v${POCKETBASE_VERSION}/$zip" -o "$tmp/$zip"; unzip -qo "$tmp/$zip" pocketbase -d "$tmp"; install -m 0755 "$tmp/pocketbase" "$INSTALL/bin/pocketbase";
 fi
 chown -R root:root "$INSTALL"
+for tool in node npm npx corepack; do ln -sfn "$INSTALL/node/bin/$tool" "/usr/local/bin/$tool"; done
 # shellcheck disable=SC2016
 runuser -u mimirelation -- env HOME=/srv/mimirelation PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" npm_config_cache=/var/cache/mimirelation/npm CI=true sh -c 'cd "$1" && npm ci --ignore-scripts' sh "$SOURCE"
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
