@@ -66,7 +66,7 @@ if [[ ! -x "$BIN_DIR/pandoc" ]] || [[ "$("$BIN_DIR/pandoc" --version 2>/dev/null
   install -m 0755 "$tmp/pandoc-${PANDOC_VERSION}/bin/pandoc" "$BIN_DIR/pandoc"
 fi
 
-if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null || true)" != "typst $TYPST_VERSION" ]]; then
+if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null || true)" != "typst $TYPST_VERSION"* ]]; then
   curl -fsSL "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/${typst_archive}" -o "$tmp/$typst_archive"
   printf '%s  %s\n' "$TYPST_LINUX_X64_SHA256" "$tmp/$typst_archive" | sha256sum -c --status
   tar -xJf "$tmp/$typst_archive" -C "$tmp"
@@ -112,7 +112,8 @@ verify_equal pnpm "$PNPM_VERSION" "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/
 process_compose_output="$("$BIN_DIR/process-compose" version 2>&1)"
 [[ "$process_compose_output" == *"v$PROCESS_COMPOSE_VERSION"* ]] || { echo "Process Compose version mismatch" >&2; exit 1; }
 verify_equal just "just $JUST_VERSION" "$("$BIN_DIR/just" --version)"
-verify_equal Typst "typst $TYPST_VERSION" "$("$BIN_DIR/typst" --version)"
+typst_output="$("$BIN_DIR/typst" --version)"
+[[ "$typst_output" == "typst $TYPST_VERSION"* ]] || { echo "Typst version mismatch: $typst_output" >&2; exit 1; }
 pandoc_output="$("$BIN_DIR/pandoc" --version)"
 verify_equal Pandoc "pandoc $PANDOC_VERSION" "${pandoc_output%%$'\n'*}"
 poppler_output="$(pdftoppm -v 2>&1)"
