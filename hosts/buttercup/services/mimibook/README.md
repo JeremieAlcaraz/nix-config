@@ -37,3 +37,7 @@ just mimibook-runtime-test                # fixture offline
 ```
 
 Le smoke live teste les routes picker/review/cover, le rebuild PDF, la récupération du backend par Process Compose et la récupération globale par systemd. Les quatre listeners doivent rester strictement loopback et Docker/Podman/nerdctl doivent rester absents.
+
+## Validation live #737
+
+La convergence sur Buttercup a validé les quatre processus, les versions épinglées, le rebuild PDF et sa publication dans `__build-status`, puis la récupération d’un enfant et du superviseur complet. Un défaut TypeScript injecté temporairement depuis l’alpha Marigold a rendu le check rouge ; la restauration exacte du fichier et un flush Mutagen ont ramené automatiquement le runtime au vert. Le checkout est resté inchangé après le test.
