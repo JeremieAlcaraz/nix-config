@@ -1,0 +1,28 @@
+[Unit]
+Description=MimiRelation canonical live-development workspace
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=mimirelation
+Group=mimirelation
+WorkingDirectory=/srv/mimirelation/repo
+Environment=HOME=/srv/mimirelation
+Environment=PATH=/opt/infra/mimirelation/node/bin:/opt/infra/mimirelation/bin:/usr/local/bin:/usr/bin:/bin
+Environment=MIMIRELATION_LIVE=1
+Environment=MIMIRELATION_WEB_PORT=5173
+Environment=MIMIRELATION_POCKETBASE_PORT=8170
+Environment=MIMIRELATION_DATA_DIR=/var/lib/mimirelation/pb_data
+Environment=MIMIRELATION_RUNTIME_DIR=/var/lib/mimirelation/runtime
+Environment=POCKETBASE_BINARY=/opt/infra/mimirelation/bin/pocketbase
+Environment=POCKETBASE_STRICT_PORT=1
+Environment=CI=true
+ExecStart=/opt/infra/mimirelation/bin/process-compose -f process-compose.mimirelation.yml up
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

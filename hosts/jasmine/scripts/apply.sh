@@ -10,7 +10,7 @@ esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SERVICE_DIR="$ROOT/hosts/jasmine/services/mimirelation"
 
-for file in prepare-host.sh check-host.sh README.md backup/README.md; do
+for file in prepare-host.sh check-host.sh deploy-live.sh install-runtime.sh mimirelation.service runtime-versions.conf README.md backup/README.md; do
   [[ -f "$SERVICE_DIR/$file" ]] || { echo "missing MimiRelation host declaration: $file" >&2; exit 1; }
 done
 
@@ -28,7 +28,7 @@ EOF
 if [[ "$MODE" == dry-run ]]; then
   cat <<'EOF'
 DRY RUN: no SSH connection, user, directory, mirror, package, service, data, Tailscale, or Notion mutation was performed.
-Apply creates only the non-login runtime user and empty ownership boundaries. Mutagen, Process Compose, data restore, backup, and publication remain separate issues.
+Apply creates only the non-login runtime user and empty ownership boundaries. Runtime convergence is performed separately by `just mimirelation-runtime-apply jasmine`.
 EOF
   exit 0
 fi

@@ -309,6 +309,9 @@ mimirelation-sync-launchd-check:
 mimirelation-sync-test:
 	./tests/inventory/test-mimirelation-sync.sh
 
+mimirelation-runtime-apply mode='dry-run':
+	./hosts/jasmine/services/mimirelation/deploy-live.sh {{mode}}
+
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 
