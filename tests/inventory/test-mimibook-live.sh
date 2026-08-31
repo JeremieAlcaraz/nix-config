@@ -57,7 +57,7 @@ for expected in \
   grep -Fq "$expected" "$SERVICE/mimibook.service" || fail "systemd contract missing: $expected"
 done
 
-for route in '/__health' '/review/' '/cover/' '/__cover-context' '/__chat-capabilities'; do
+for route in '/__health' '/review/' '/cover/' '/__cover-context' '/__chat-capabilities' '/__review/inputs?pageCount=1'; do
   grep -Fq "$route" "$SERVICE/check.sh" || fail "health route missing: $route"
 done
 for port in 8765 8766 5173 5174; do

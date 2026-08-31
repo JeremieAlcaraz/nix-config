@@ -37,6 +37,18 @@ curl -fsS --max-time 10 "$BASE_URL/review/" | grep -Fq '/review/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/cover/" | grep -Fq '/cover/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/__cover-context" | python3 -c 'import json,sys; assert json.load(sys.stdin)'
 curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is False and p["providers"] == []'
+review_body="$(mktemp)"
+cleanup() { rm -f "$review_body"; }
+trap cleanup EXIT
+review_status="$(curl -sS --max-time 10 -o "$review_body" -w '%{http_code}' "$BASE_URL/__review/inputs?pageCount=1")"
+if [[ "$review_status" != 200 ]]; then
+  echo "Review Core inputs check failed with HTTP $review_status: $(cat "$review_body")" >&2
+  stat -c '%U:%G:%a %n' /var/lib/mimibook /var/lib/mimibook/*.sqlite 2>/dev/null >&2 || true
+  journalctl -u "$SERVICE" -n 80 --no-pager | grep -E 'Review Core|sqlite|error|Error' >&2 || true
+  exit 1
+fi
+rm -f "$review_body"
+trap - EXIT
 
 for port in 8765 8766 5173 5174; do
   listen="$(ss -H -ltn "sport = :$port")"
