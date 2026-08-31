@@ -1,6 +1,6 @@
 # Sauvegarde et restauration Mimibook
 
-La sauvegarde est **requise mais pas encore configurée**. Le dépôt Git `mimibook` permet de reconstruire le code, les manuscrits et les assets déclaratifs. Le chemin `/var/lib/mimibook` contient l’état Review Core propre au host et doit être sauvegardé avant que l’inventaire puisse passer à `backup.configured: true`.
+La sauvegarde Restic chiffrée préserve exclusivement l’état Review Core sous `/var/lib/mimibook`. Le dépôt Git `mimibook` reconstruit le code, les manuscrits et les assets déclaratifs.
 
 ## Périmètre à préserver
 
@@ -8,6 +8,14 @@ La sauvegarde est **requise mais pas encore configurée**. Le dépôt Git `mimib
 - aucun miroir applicatif : `/srv/mimibook/repo` est reconstructible depuis Git via Mutagen et reste hors backup ;
 - aucun secret applicatif à ce stade ;
 - les préférences et brouillons Book Cover restent dans le navigateur et ne sont pas couverts par le host.
+
+## Contrat
+
+- dépôt : `rclone:gdrive_capsule:mimibook` ;
+- source Restic : staging atomique `/var/lib/mimibook-backup/source` ;
+- rétention : 7 snapshots quotidiens et 4 hebdomadaires ;
+- le secret Restic est SOPS dans `hosts/buttercup/secrets/buttercup.yaml`, jamais dans Git en clair ;
+- les brouillons et préférences Book Cover sont locaux au navigateur : ils sont explicitement hors périmètre du host.
 
 ## Ordre de restauration attendu
 
@@ -18,4 +26,4 @@ La sauvegarde est **requise mais pas encore configurée**. Le dépôt Git `mimib
 5. démarrer le service puis lancer `just host-check buttercup` ;
 6. prouver une restauration réelle avant de déclarer la sauvegarde configurée.
 
-Aucune commande de backup ou de restore n’est activée dans cette première déclaration. Une issue dédiée doit choisir la stratégie, ajouter sa configuration machine-readable et enregistrer une preuve de restauration.
+`just buttercup-backup-setup dry-run`, `just buttercup-backup-setup apply buttercup` et `just buttercup-restore-smoke apply buttercup` séparent respectivement la planification, la convergence et la preuve de restauration. Le smoke restore restaure sous `/var/tmp`, ne remplace jamais `/var/lib/mimibook`, redémarre le service puis lance le host-check.

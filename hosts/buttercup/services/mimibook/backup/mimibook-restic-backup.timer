@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Mimibook Review Core backup
+
+[Timer]
+OnCalendar=*-*-* 02:40:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=mimibook-restic-backup.service
+
+[Install]
+WantedBy=timers.target

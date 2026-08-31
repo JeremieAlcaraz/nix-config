@@ -318,6 +318,12 @@ mimibook-runtime-smoke:
 mimibook-runtime-test:
 	./tests/inventory/test-mimibook-live.sh
 
+buttercup-backup-setup mode='dry-run' confirmation='':
+	./hosts/buttercup/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+buttercup-restore-smoke mode='dry-run' confirmation='':
+	./hosts/buttercup/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 mimibook-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimibook-sync/live-mirror.json --repo-root "$PWD"
 
