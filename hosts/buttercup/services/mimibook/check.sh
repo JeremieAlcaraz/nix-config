@@ -24,8 +24,10 @@ systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
 "$INSTALL_ROOT/bin/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
 [[ "$("$INSTALL_ROOT/bin/just" --version)" == "just $JUST_VERSION" ]]
 [[ "$("$INSTALL_ROOT/bin/typst" --version)" == "typst $TYPST_VERSION" ]]
-"$INSTALL_ROOT/bin/pandoc" --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
-pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
+pandoc_output="$("$INSTALL_ROOT/bin/pandoc" --version)"
+[[ "${pandoc_output%%$'\n'*}" == "pandoc $PANDOC_VERSION" ]]
+poppler_output="$(pdftoppm -v 2>&1)"
+[[ "${poppler_output%%$'\n'*}" == "pdftoppm version $POPPLER_VERSION"* ]]
 
 health="$(curl -fsS --max-time 10 "$BASE_URL/__health")"
 python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["status"]=="ok" and p["mode"]=="live" and p["books"]' <<<"$health"
