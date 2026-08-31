@@ -35,6 +35,8 @@ for ignore in .git .env node_modules secrets var .bin dist logs pb_data '*.sqlit
   grep -Fxq "$ignore" <<<"$merged_ignores" || fail "mandatory merged ignore missing: $ignore"
 done
 if grep -Fxq pb_migrations <<<"$merged_ignores"; then fail "PocketBase migrations must remain source code"; fi
+grep -Fxq '/data' <<<"$merged_ignores" || fail "root application data ignore missing"
+if grep -Fxq data <<<"$merged_ignores"; then fail "generic data ignore would hide tracked src/data"; fi
 
 grep -Fq 'RUNTIME MIRROR — DO NOT EDIT HERE' "$MARKER" || fail "marker warning missing"
 grep -Fq '/var/lib/mimirelation/pb_data' "$MARKER" || fail "marker does not protect PocketBase data boundary"
