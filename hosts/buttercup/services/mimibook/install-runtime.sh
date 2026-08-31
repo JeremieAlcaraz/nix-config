@@ -79,6 +79,15 @@ install -d -m 0750 -o mimibook -g mimibook "$COREPACK_HOME" "$CACHE_ROOT/pnpm-st
 corepack enable
 corepack prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
 
+# The product profile intentionally uses login shells. Debian's /etc/profile
+# resets PATH, so expose only the pinned tools through root-owned local links.
+for tool in node corepack pnpm pnpx; do
+  ln -sfn "$NODE_ROOT/bin/$tool" "/usr/local/bin/$tool"
+done
+for tool in just pandoc typst; do
+  ln -sfn "$BIN_DIR/$tool" "/usr/local/bin/$tool"
+done
+
 # shellcheck disable=SC2016 # Positional arguments are expanded by the target user's shell.
 runuser -u mimibook -- env \
   HOME=/srv/mimibook \
