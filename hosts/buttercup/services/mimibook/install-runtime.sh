@@ -107,6 +107,8 @@ runuser -u mimibook -- env \
 "$BIN_DIR/process-compose" version | grep -Fq "v$PROCESS_COMPOSE_VERSION"
 [[ "$("$BIN_DIR/just" --version)" == "just $JUST_VERSION" ]]
 [[ "$("$BIN_DIR/typst" --version)" == "typst $TYPST_VERSION" ]]
-"$BIN_DIR/pandoc" --version | head -1 | grep -Fqx "pandoc $PANDOC_VERSION"
-pdftoppm -v 2>&1 | head -1 | grep -Fq "pdftoppm version $POPPLER_VERSION"
+pandoc_output="$("$BIN_DIR/pandoc" --version)"
+[[ "${pandoc_output%%$'\n'*}" == "pandoc $PANDOC_VERSION" ]]
+poppler_output="$(pdftoppm -v 2>&1)"
+[[ "${poppler_output%%$'\n'*}" == "pdftoppm version $POPPLER_VERSION"* ]]
 printf 'Mimibook live runtime dependencies converged\n'
