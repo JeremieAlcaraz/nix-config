@@ -2,7 +2,7 @@
 
 ## État
 
-Le backup est requis mais reste volontairement `configured: false` jusqu’à infra #733. Aucun timer, repository Restic, credential ou succès de restauration n’est inventé par la déclaration initiale de Jasmine.
+Le contrat prépare un backup Restic chiffré de la seule donnée durable PocketBase. `backup.configured` reste `false` jusqu’au snapshot réel et au restore isolé approuvé.
 
 ## Donnée à protéger
 
@@ -21,6 +21,13 @@ Ne pas sauvegarder :
 ## Migration initiale
 
 Relation #87 produit une archive PocketBase mode `0600`, son manifest et un sidecar SHA-256 après arrêt explicite du writer. Infra #733 vérifiera le checksum avant et après transfert, restaurera les données avec ownership `mimirelation:mimirelation`, validera SQLite et les collections, puis exécutera un smoke lecture/écriture.
+
+## Commandes
+
+- `just jasmine-backup-setup dry-run` : plan sans mutation ;
+- `just jasmine-backup-setup apply jasmine` : installe le secret et le timer sans lancer de backup ;
+- `just jasmine-backup-now jasmine` : snapshot manuel explicitement confirmé ;
+- `just jasmine-restore-smoke apply jasmine` : restauration isolée sous `/var/tmp`.
 
 ## Certification future
 

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily MimiRelation PocketBase backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=mimirelation-restic-backup.service
+
+[Install]
+WantedBy=timers.target

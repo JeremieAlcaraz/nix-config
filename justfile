@@ -318,6 +318,16 @@ mimirelation-runtime-smoke:
 mimirelation-data-migrate archive:
 	./hosts/jasmine/scripts/migrate-data.sh {{archive}}
 
+jasmine-backup-setup mode='dry-run' confirmation='':
+	./hosts/jasmine/scripts/setup-backup.sh {{mode}} {{confirmation}}
+
+jasmine-backup-now confirmation='':
+	@test "{{confirmation}}" = jasmine
+	tailscale ssh root@jasmine 'systemctl start mimirelation-restic-backup.service'
+
+jasmine-restore-smoke mode='dry-run' confirmation='':
+	./hosts/jasmine/scripts/restore-smoke.sh {{mode}} {{confirmation}}
+
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 

@@ -1,0 +1,12 @@
+[Unit]
+Description=MimiRelation PocketBase encrypted off-host backup
+Wants=network-online.target
+After=network-online.target mimirelation.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mimirelation/mimirelation-restic-backup.conf
+ExecStartPre=/usr/local/libexec/mimirelation-prepare-backup-source
+ExecStart=/usr/local/libexec/mimirelation-restic-backup
+UMask=0077
+Nice=10
