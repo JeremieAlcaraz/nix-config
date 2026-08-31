@@ -6,8 +6,17 @@ CHECK="/opt/infra/mimibook/check.sh"
 
 "$CHECK"
 
-rebuild="$(curl -fsS --max-time 180 -X POST "$BASE_URL/__rebuild")"
+# Exercise the product's canonical rebuild worker directly. The HTTP request
+# signal is tied to the client connection and is intentionally not used as a
+# long-running orchestration transport in this host-level recovery smoke.
+rebuild="$(runuser -u mimibook -- env \
+  HOME=/srv/mimibook \
+  PATH=/opt/infra/mimibook/node/bin:/opt/infra/mimibook/bin:/usr/local/bin:/usr/bin:/bin \
+  MIMIBOOK_DATA_ROOT=/var/lib/mimibook \
+  PDF_REVIEW_CHAT_ENABLED=false \
+  sh -c 'cd /srv/mimibook/repo && exec python3 apps/book-pdf-review/scripts/rebuild_pdf.py')"
 python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["status"] == "ok", p' <<<"$rebuild"
+curl -fsS --max-time 10 "$BASE_URL/__build-status" | python3 -c 'import json,sys; assert json.load(sys.stdin)["status"] == "ok"'
 [[ -s /srv/mimibook/repo/apps/book-pdf-review/public/le-monde-va-vite-pas-nous/book.pdf ]]
 
 backend_pid="$(ss -H -ltnp 'sport = :8766' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)"

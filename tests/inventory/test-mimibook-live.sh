@@ -64,7 +64,8 @@ for port in 8765 8766 5173 5174; do
   grep -Fq "$port" "$SERVICE/check.sh" || fail "listener check missing: $port"
 done
 for runtime in docker podman nerdctl; do grep -Fq "$runtime" "$SERVICE/check.sh" || fail "container-runtime absence check missing: $runtime"; done
-grep -Fq '/__rebuild' "$SERVICE/smoke.sh" || fail "PDF rebuild smoke missing"
+grep -Fq 'apps/book-pdf-review/scripts/rebuild_pdf.py' "$SERVICE/smoke.sh" || fail "PDF rebuild smoke missing"
+grep -Fq '/__build-status' "$SERVICE/smoke.sh" || fail "PDF rebuild status route check missing"
 grep -Fq 'Process Compose did not recover the backend' "$SERVICE/smoke.sh" || fail "child recovery smoke missing"
 grep -Fq 'systemd did not recover Process Compose' "$SERVICE/smoke.sh" || fail "systemd recovery smoke missing"
 
