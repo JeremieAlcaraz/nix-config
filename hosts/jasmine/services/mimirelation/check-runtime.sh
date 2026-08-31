@@ -9,7 +9,7 @@ systemctl is-active --quiet mimirelation.service || {
 diagnose() { journalctl -u mimirelation.service -n 120 --no-pager >&2 || true; exit 1; }
 for port in 5173 8170; do
   ss -ltnH "( sport = :$port )" | grep -Fq "127.0.0.1:$port" || diagnose
-  ss -ltnH "( sport = :$port )" | grep -Eq '(^| )((0\.0\.0\.0)|\[::\]):' && { echo "port $port is exposed" >&2; exit 1; }
+  ss -ltnH "( sport = :$port )" | awk '{print $4}' | grep -Eq "^(0\\.0\\.0\\.0|\\[::\\]):$port$" && { echo "port $port is exposed" >&2; exit 1; }
 done
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root">' || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
