@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-systemctl is-active --quiet mimirelation.service
+systemctl is-active --quiet mimirelation.service || {
+  systemctl status mimirelation.service --no-pager >&2 || true
+  journalctl -u mimirelation.service -n 80 --no-pager >&2 || true
+  runuser -u mimirelation -- env HOME=/srv/mimirelation PATH=/opt/infra/mimirelation/node/bin:/opt/infra/mimirelation/bin:/usr/local/bin:/usr/bin:/bin MIMIRELATION_LIVE=1 MIMIRELATION_WEB_PORT=5173 MIMIRELATION_POCKETBASE_PORT=8170 MIMIRELATION_DATA_DIR=/var/lib/mimirelation/pb_data MIMIRELATION_RUNTIME_DIR=/var/lib/mimirelation/runtime POCKETBASE_BINARY=/opt/infra/mimirelation/bin/pocketbase POCKETBASE_STRICT_PORT=1 timeout 10 /opt/infra/mimirelation/bin/process-compose -f process-compose.mimirelation.yml up >&2 || true
+  exit 1
+}
 for port in 5173 8170; do
   ss -ltnH "( sport = :$port )" | grep -Fq "127.0.0.1:$port"
   ss -ltnH "( sport = :$port )" | grep -Eq '(^| )((0\.0\.0\.0)|\[::\]):' && { echo "port $port is exposed" >&2; exit 1; }
