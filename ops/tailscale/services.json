@@ -193,6 +193,12 @@
       "host": "root@anemone",
       "port": 8092,
       "autoApproveTag": "tag:newmachine"
+    },
+    {
+      "name": "mimibook",
+      "host": "buttercup",
+      "port": 8765,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }
