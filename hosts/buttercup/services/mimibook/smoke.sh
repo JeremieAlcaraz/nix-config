@@ -12,6 +12,10 @@ CHECK="/opt/infra/mimibook/check.sh"
 rebuild="$(runuser -u mimibook -- env \
   HOME=/srv/mimibook \
   PATH=/opt/infra/mimibook/node/bin:/opt/infra/mimibook/bin:/usr/local/bin:/usr/bin:/bin \
+  COREPACK_HOME=/var/cache/mimibook/corepack \
+  NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public \
+  npm_config_store_dir=/var/cache/mimibook/pnpm-store \
+  CI=true \
   MIMIBOOK_DATA_ROOT=/var/lib/mimibook \
   PDF_REVIEW_CHAT_ENABLED=false \
   sh -c 'cd /srv/mimibook/repo && exec python3 apps/book-pdf-review/scripts/rebuild_pdf.py')"
