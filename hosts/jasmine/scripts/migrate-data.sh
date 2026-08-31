@@ -33,8 +33,8 @@ tar -xzf - -C "$stage"
 archive=$(find "$stage" -maxdepth 1 -name "*.tar.gz" -type f -print -quit)
 checksum="${archive}.sha256"
 [[ -f "$archive" && -f "$checksum" ]]
-read -r expected_hash _ <"$checksum"
-[[ "$expected_hash" =~ ^[0-9a-f]{64}$ ]]
+expected_hash=$(head -c 64 "$checksum")
+[[ ${#expected_hash} = 64 && "$expected_hash" != *[!0-9a-f]* ]]
 printf "%s  %s\n" "$expected_hash" "$archive" | sha256sum -c - >/dev/null
 /opt/infra/mimirelation/node/bin/node /srv/mimirelation/repo/scripts/validate-pocketbase-snapshot.mjs --archive "$archive" >/dev/null
 
