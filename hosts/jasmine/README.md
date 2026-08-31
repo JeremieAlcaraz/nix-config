@@ -1,6 +1,6 @@
 # Jasmine
 
-`jasmine` est le host LXC personnel et permanent de MimiRelation. Il fournit la frontière machine du futur workspace live : code répliqué depuis Marigold, runtime hot reload supervisé et données PocketBase durables séparées.
+`jasmine` est le host LXC personnel et permanent de MimiRelation. Il fournit le workspace live canonique : code répliqué depuis Marigold, runtime hot reload supervisé et données PocketBase durables séparées. L’application est publiée uniquement dans le tailnet à [`https://host.tailnet.example/`](https://host.tailnet.example/).
 
 ## Identité
 
@@ -41,7 +41,7 @@ Les modes `apply` sont séparément soumis à approbation. Le provisioning ne cr
 2. infra #735 : miroir Mutagen ;
 3. infra #732 : runtime systemd + Process Compose ;
 4. infra #733 : données et backup ;
-5. infra #734 : publication privée Tailscale.
+5. infra #734 : publication privée Tailscale via `svc:mimirelation`.
 
 La page Notion Machines `jasmine` doit être créée par le synchroniseur déclaré, avec son vrai page ID relié à cet inventaire. Aucun identifiant n’est inventé manuellement.
 

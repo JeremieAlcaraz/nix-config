@@ -90,14 +90,21 @@ Infra #733 vérifiera le snapshot produit par Relation #87, restaurera `/var/lib
 
 ## 7. Publier le service privé
 
-Après healthchecks loopback et approbation Tailscale séparée, infra #734 ajoutera :
+Après healthchecks loopback et approbation Tailscale séparée, infra #734 publie :
 
 ```text
 svc:mimirelation -> root@jasmine:5173
 https://host.tailnet.example
 ```
 
-Aucun Funnel ou accès public n’est autorisé.
+Aucun Funnel ou accès public n’est autorisé. La convergence passe uniquement par :
+
+```bash
+just ts-service-add mimirelation root@jasmine 5173 tag:newmachine
+just mimirelation-publication-smoke
+```
+
+Vite reste sur `127.0.0.1:5173` et relaie `/api` vers PocketBase sur `127.0.0.1:8170`. Pour un rollback ciblé, désactiver uniquement le HTTPS Serve de `svc:mimirelation`, drainer ce service, retirer son entrée de `ops/tailscale/services.json`, puis resynchroniser la policy. Ne jamais utiliser `tailscale serve reset` ou `tailscale up --reset`.
 
 ## 8. Synchroniser Notion Machines
 
@@ -116,7 +123,7 @@ just host-provision jasmine check
 just host-check jasmine
 ```
 
-Après les stories suivantes, compléter avec les checks Mutagen, runtime, restore et URL canonique.
+Compléter avec les checks Mutagen, runtime, restore et `just mimirelation-publication-smoke`.
 
 ## Pannes et rollback
 
