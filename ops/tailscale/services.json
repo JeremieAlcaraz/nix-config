@@ -196,9 +196,10 @@
     },
     {
       "name": "mimibook",
-      "host": "buttercup",
+      "host": "root@buttercup",
       "port": 8765,
-      "autoApproveTag": "tag:newmachine"
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
     }
   ]
 }
