@@ -24,7 +24,7 @@ Le profil applicatif autoritatif reste `process-compose.mimibook.yaml` dans le d
 - chat IA : désactivé, sans credential applicatif ;
 - publication `svc:mimibook`, backup et Notion : issues séparées.
 
-Le runtime refuse de converger sans marker `.MIMIBOOK_MUTAGEN_MIRROR` en `root:mimibook:444`. Il ne clone aucun dépôt, ne fabrique aucun artefact de release et ne committe/pousse jamais Git.
+Le runtime refuse de converger sans marker `.MIMIBOOK_MUTAGEN_MIRROR` en `root:mimibook:444`. L’apply écrit le commit du checkout canonique dans `/opt/infra/mimibook/source.env` afin que Review Core puisse ancrer ses sessions sans `.git` sur Buttercup. Il ne clone aucun dépôt, ne fabrique aucun artefact de release et ne committe/pousse jamais Git.
 
 ## Commandes
 
