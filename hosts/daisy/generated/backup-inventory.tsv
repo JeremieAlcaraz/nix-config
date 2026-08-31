@@ -12,3 +12,4 @@ cal-worker|131|primrose|cal-worker-restic-backup.timer|cal-worker-restic-backup.
 mimifit|132|anemone|mimifit-restic-backup.timer|mimifit-restic-backup.service|rclone:gdrive_capsule:mimifit|active
 gitea|134|dandelion|gitea-restic-backup.timer|gitea-restic-backup.service|rclone:gdrive:gitea-restic|active
 mimibook|156|buttercup|mimibook-restic-backup.timer|mimibook-restic-backup.service|rclone:gdrive_capsule:mimibook|active
+mimirelation|157|jasmine|mimirelation-restic-backup.timer|mimirelation-restic-backup.service|rclone:gdrive_capsule:mimirelation|active

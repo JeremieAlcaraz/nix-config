@@ -36,7 +36,7 @@ def main() -> None:
         "read-only": 6,
         "negative-contract": 4,
     }
-    assert matrix["result_counts"] == {"PENDING": 22, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6, "BLOCKED": 1}
+    assert matrix["result_counts"] == {"PENDING": 23, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6}
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["wisteria"]["result"] == "N/A"
     assert by_host["wisteria"]["lifecycle"] == "retired"
@@ -72,6 +72,7 @@ def main() -> None:
     assert by_host["bluebell"]["result"] == "PENDING"
     assert by_host["buttercup"]["result"] == "PENDING"
     assert by_host["buttercup"]["backup"] == {"required": True, "configured": True, "strategy": "restic"}
+    assert by_host["jasmine"]["backup"] == {"required": True, "configured": True, "strategy": "restic"}
 
     with tempfile.TemporaryDirectory() as temp:
         temp_path = Path(temp)

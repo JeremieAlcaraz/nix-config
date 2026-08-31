@@ -11,11 +11,10 @@
   },
   "recommended_first_pilot": "bluebell",
   "result_counts": {
-    "BLOCKED": 1,
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 22
+    "PENDING": 23
   },
   "rows": [
     {
@@ -591,11 +590,11 @@
     },
     {
       "backup": {
-        "configured": false,
+        "configured": true,
         "required": true,
-        "strategy": null
+        "strategy": "restic"
       },
-      "blocker": "backup-required-unconfigured",
+      "blocker": null,
       "environment": "personal",
       "evidence": [],
       "host": "jasmine",
@@ -604,11 +603,11 @@
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
       "production_object_id": 157,
-      "result": "BLOCKED",
+      "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
-        "required": false
+        "manifest": "secrets/jasmine.yaml",
+        "provider": "sops",
+        "required": true
       },
       "source": "hosts/jasmine/inventory.yaml",
       "storage": "local-zfs",

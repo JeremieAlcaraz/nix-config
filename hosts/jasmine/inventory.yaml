@@ -84,11 +84,15 @@ spec:
 
   backup:
     required: true
-    configured: false
+    configured: true
+    strategy: restic
+    restore_runbook: services/mimirelation/backup/README.md
+    configuration: services/mimirelation/backup/config.yaml
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: sops
+    manifest: secrets/jasmine.yaml
 
   management:
     controller: marigold

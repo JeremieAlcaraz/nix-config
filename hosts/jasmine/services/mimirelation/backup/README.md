@@ -2,7 +2,7 @@
 
 ## État
 
-Le contrat prépare un backup Restic chiffré de la seule donnée durable PocketBase. `backup.configured` reste `false` jusqu’au snapshot réel et au restore isolé approuvé.
+Le backup Restic chiffré protège la seule donnée durable PocketBase. Le premier snapshot et sa restauration isolée ont validé l’intégrité de l’archive, la préservation des données actives et la reprise du service.
 
 ## Donnée à protéger
 
@@ -29,9 +29,9 @@ Relation #87 produit une archive PocketBase mode `0600`, son manifest et un side
 - `just jasmine-backup-now jasmine` : snapshot manuel explicitement confirmé ;
 - `just jasmine-restore-smoke apply jasmine` : restauration isolée sous `/var/tmp`.
 
-## Certification future
+## Certification
 
-Avant de passer `backup.configured` à `true`, infra #733 devra prouver :
+Le passage à `backup.configured: true` repose sur les preuves suivantes :
 
 1. un snapshot Restic réussi ;
 2. un restore dans un répertoire temporaire isolé ;
