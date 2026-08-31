@@ -7,6 +7,9 @@ SOURCE_ROOT="/srv/mimibook/repo"
 INSTALL_ROOT="/opt/infra/mimibook"
 # shellcheck disable=SC1091
 source "$INSTALL_ROOT/runtime-versions.conf"
+# shellcheck disable=SC1091
+source "$INSTALL_ROOT/source.env"
+[[ "$PDF_REVIEW_SOURCE_COMMIT" =~ ^[0-9a-f]{40}$|^[0-9a-f]{64}$ ]] || { echo "invalid runtime source commit" >&2; exit 1; }
 
 systemctl is-active --quiet "$SERVICE"
 systemctl is-enabled --quiet "$SERVICE"
@@ -15,6 +18,7 @@ systemctl is-enabled --quiet "$SERVICE"
 [[ "$(systemctl show -p WorkingDirectory --value "$SERVICE")" == "$SOURCE_ROOT" ]]
 systemctl cat "$SERVICE" | grep -Fq 'process-compose.mimibook.yaml'
 systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
+systemctl cat "$SERVICE" | grep -Fq 'EnvironmentFile=/opt/infra/mimibook/source.env'
 
 [[ -f "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR" ]]
 [[ "$(stat -c '%U:%G:%a' "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR")" == root:mimibook:444 ]]

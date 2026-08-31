@@ -11,6 +11,7 @@ Type=simple
 User=mimibook
 Group=mimibook
 WorkingDirectory=/srv/mimibook/repo
+EnvironmentFile=/opt/infra/mimibook/source.env
 Environment=HOME=/srv/mimibook
 Environment=NODE_ENV=development
 Environment=CI=true

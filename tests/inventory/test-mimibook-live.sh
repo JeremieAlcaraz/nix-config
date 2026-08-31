@@ -19,6 +19,7 @@ done
 for script in "$SERVICE"/*.sh "$HOST/scripts"/*.sh; do bash -n "$script"; done
 plan="$("$HOST/scripts/apply.sh" dry-run)"
 grep -Fq 'systemd -> Process Compose -> Hono watch + two Vite HMR + proxy' <<<"$plan" || fail "dry-run plan misses supervisor topology"
+grep -Fq 'source ref:' <<<"$plan" || fail "dry-run does not declare the canonical commit"
 grep -Fq 'No Git clone' <<<"$plan" || fail "dry-run does not declare source authority"
 grep -Fq 'DRY RUN: no SSH' <<<"$plan" || fail "dry-run safety boundary missing"
 
@@ -46,6 +47,7 @@ fi
 
 for expected in \
   'WorkingDirectory=/srv/mimibook/repo' \
+  'EnvironmentFile=/opt/infra/mimibook/source.env' \
   'PDF_REVIEW_CHAT_ENABLED=false' \
   'NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public' \
   'npm_config_store_dir=/var/cache/mimibook/pnpm-store' \
