@@ -23,7 +23,7 @@ Marigold et Git restent les seules autorités éditables. Jasmine conserve une r
 
 ## Exclusions
 
-Le socle partagé exclut VCS, `.env*`, secrets, dépendances, caches, logs, `var`, `.bin`, `dist`, bases SQLite et tout `pb_data`. Le profil ajoute les sorties locales de l’extension :
+Le socle partagé exclut VCS, `.env*`, secrets, dépendances, caches, logs, `var`, `.bin`, `dist`, bases SQLite, tout `pb_data` et uniquement le répertoire `/data` à la racine du miroir. Le répertoire suivi `src/data` reste donc du code synchronisé sans réinclure de donnée durable. Le profil ajoute les sorties locales de l’extension :
 
 - `extension/.output` ;
 - `extension/.wxt` ;
