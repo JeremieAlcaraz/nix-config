@@ -24,7 +24,7 @@ systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
 process_compose_output="$("$INSTALL_ROOT/bin/process-compose" version 2>&1)"
 [[ "$process_compose_output" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL_ROOT/bin/just" --version)" == "just $JUST_VERSION" ]]
-[[ "$("$INSTALL_ROOT/bin/typst" --version)" == "typst $TYPST_VERSION" ]]
+[[ "$("$INSTALL_ROOT/bin/typst" --version)" == "typst $TYPST_VERSION"* ]]
 pandoc_output="$("$INSTALL_ROOT/bin/pandoc" --version)"
 [[ "${pandoc_output%%$'\n'*}" == "pandoc $PANDOC_VERSION" ]]
 poppler_output="$(pdftoppm -v 2>&1)"
