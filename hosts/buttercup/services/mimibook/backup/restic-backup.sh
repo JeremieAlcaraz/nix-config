@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ENV_FILE="${MIMIBOOK_BACKUP_ENV_FILE:-/etc/mimibook/mimibook-restic-backup.env}"
+ENV_FILE="${MIMIBOOK_BACKUP_ENV_FILE:-/etc/mimibook/mimibook-restic-backup.conf}"
 [[ -r "$ENV_FILE" ]] || { echo "missing backup environment" >&2; exit 1; }
 # shellcheck disable=SC1090
 source "$ENV_FILE"

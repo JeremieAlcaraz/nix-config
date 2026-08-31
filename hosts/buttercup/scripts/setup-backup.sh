@@ -62,7 +62,7 @@ install_remote "$tmp/rclone.conf" /root/.config/rclone/rclone.conf 0600
 install_remote "$BACKUP_DIR/prepare-backup-source.sh" /usr/local/libexec/mimibook-prepare-backup-source 0755
 install_remote "$BACKUP_DIR/restic-backup.sh" /usr/local/libexec/mimibook-restic-backup 0755
 install_remote "$BACKUP_DIR/validate-restored-backup.py" /usr/local/libexec/mimibook-validate-restored-backup 0755
-install_remote "$BACKUP_DIR/mimibook-restic-backup.env" /etc/mimibook/mimibook-restic-backup.env 0644
+install_remote "$BACKUP_DIR/mimibook-restic-backup.conf" /etc/mimibook/mimibook-restic-backup.conf 0644
 install_remote "$BACKUP_DIR/mimibook-restic-backup.service" /etc/systemd/system/mimibook-restic-backup.service 0644
 install_remote "$BACKUP_DIR/mimibook-restic-backup.timer" /etc/systemd/system/mimibook-restic-backup.timer 0644
 tailscale ssh "root@$HOST" 'systemctl daemon-reload; systemctl enable mimibook-restic-backup.timer >/dev/null; systemctl is-active --quiet mimibook.service'

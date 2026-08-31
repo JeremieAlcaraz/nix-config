@@ -7,7 +7,7 @@ StartLimitBurst=4
 
 [Service]
 Type=oneshot
-EnvironmentFile=/etc/mimibook/mimibook-restic-backup.env
+EnvironmentFile=/etc/mimibook/mimibook-restic-backup.conf
 ExecStartPre=/usr/local/libexec/mimibook-prepare-backup-source
 ExecStart=/usr/local/libexec/mimibook-restic-backup
 Restart=on-failure
