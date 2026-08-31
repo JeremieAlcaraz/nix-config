@@ -11,7 +11,7 @@ failed_units="$(systemctl --failed --no-legend --plain)"
 
 for specification in \
   /srv/mimirelation:750 \
-  /srv/mimirelation/repo:750 \
+  /srv/mimirelation/repo:755 \
   /var/cache/mimirelation:750 \
   /var/lib/mimirelation:750 \
   /var/lib/mimirelation/pb_data:750 \
