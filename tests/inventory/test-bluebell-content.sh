@@ -80,7 +80,8 @@ grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must 
 [[ "$(jq -r '.services[] | select(.name == "content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "svc:content is not on Bluebell"
 [[ "$(jq -r '.services[] | select(.name == "content") | .port' "$TAILSCALE_SERVICES")" == "5174" ]] || fail "canonical content port drift"
 [[ "$(jq -r '.services[] | select(.name == "content") | .transport' "$TAILSCALE_SERVICES")" == "tailscale-ssh" ]] || fail "canonical content transport drift"
-[[ "$(jq -r '.services[] | select(.name == "dev-content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "temporary Bluebell rollback service drift"
+[[ "$(jq '[.services[] | select(.name == "dev-content")] | length' "$TAILSCALE_SERVICES")" == "0" ]] || fail "retired dev-content service remains active"
+[[ "$(jq '[.removedServices[] | select(. == "dev-content")] | length' "$TAILSCALE_SERVICES")" == "1" ]] || fail "dev-content tombstone missing or duplicated"
 grep -Fq 'svc:content' "$SERVICE/check.sh" || fail "canonical content service target missing"
 grep -Fq 'http://127.0.0.1:5174' "$SERVICE/check.sh" || fail "canonical Bluebell proxy target missing"
 
