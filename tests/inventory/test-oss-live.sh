@@ -30,7 +30,8 @@ grep -Fq -- '--no-server' "$COSMOS/oss-live.service" || fail "Process Compose se
 for listener in \
   'POCKETBASE_HTTP=127.0.0.1:8090' \
   'OSS_OBSERVATORY_OPS_HOST=127.0.0.1' \
-  'OSS_OBSERVATORY_POCKETBASE_PROXY_TARGET=http://127.0.0.1:8090'; do
+  'OSS_OBSERVATORY_POCKETBASE_PROXY_TARGET=http://127.0.0.1:8090' \
+  'ASTER_CROCUS_HOST=root@crocus'; do
   grep -Fq "$listener" "$COSMOS/oss-live.conf" || fail "missing loopback contract $listener"
 done
 grep -Fq 'POCKETBASE_DATA_DIR=/opt/daisy-apps/oss/data/pb_data' "$COSMOS/oss-live.conf" || fail "PocketBase data path drift"
