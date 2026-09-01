@@ -35,7 +35,8 @@ grep -Fq 'Restart=always' "$SERVICE/content.service" || fail "systemd restart is
 grep -Fq -- '--no-server' "$SERVICE/content.service" || fail "Process Compose control server is not disabled"
 grep -Fq 'ProtectSystem=strict' "$SERVICE/content.service" || fail "systemd filesystem hardening missing"
 grep -Fqx 'ReadOnlyPaths=/srv/j12zcontent/repo/content' "$SERVICE/content.service" || fail "canonical content replica is not read-only"
-grep -Fqx 'ReadWritePaths=/srv/j12zcontent/repo/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
+grep -Fqx 'BindPaths=/var/lib/content/kiwi-state:/srv/j12zcontent/repo/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
+grep -Fqx 'BindPaths=/var/lib/content/server.lock:/srv/j12zcontent/repo/content/.kiwi/server.lock' "$SERVICE/content.service" || fail "runtime lock is not isolated"
 if grep -Fqx 'ReadWritePaths=/srv/j12zcontent/repo/content' "$SERVICE/content.service"; then
   fail "canonical content replica is writable by the runtime"
 fi

@@ -7,7 +7,7 @@ Cet audit en lecture seule documente l'état observé pour l'Epic #752 avant tou
 - Le checkout `~/code/j12zcontent` sur Marigold et son historique Git restent l'unique source éditable.
 - Le miroir Bluebell reste une réplique Mutagen `one-way-replica`, reconstructible et sans dépôt Git.
 - Le runtime canonique Bluebell sert le contenu en lecture seule. Les écritures distantes doivent échouer explicitement au lieu de modifier une réplique susceptible d'être écrasée.
-- Seul `content/.kiwi/state` reste inscriptible par KiwiFS. Cet index est dérivé, exclu du miroir et reconstructible.
+- Seuls l'index et le verrou KiwiFS isolés sous `/var/lib/content` restent inscriptibles. Ils sont montés dans le namespace systemd au-dessus de la réplique, dérivés et reconstructibles.
 - Les deux modifications Markdown locales préexistantes observées dans le checkout J12Z Content doivent être préservées pendant toute la migration.
 
 ## Classification des chemins
@@ -17,8 +17,8 @@ Cet audit en lecture seule documente l'état observé pour l'Epic #752 avant tou
 | Marigold | `~/code/j12zcontent/content` | source autoritative Git | éditable localement, jamais remplacée par un état distant |
 | Bluebell | `/srv/j12zcontent/repo` | miroir reconstructible | Mutagen one-way uniquement |
 | Bluebell | `/srv/j12zcontent/repo/content` | réplique de la source | lecture seule dans le namespace systemd |
-| Bluebell | `/srv/j12zcontent/repo/content/.kiwi/state` | index dérivé | écriture locale autorisée, exclue du miroir, reconstruction possible |
-| Bluebell | `/var/lib/content-dev` | métadonnées runtime dérivées | reconstructible, sans backup applicatif |
+| Bluebell | `/var/lib/content/kiwi-state` et `server.lock` | index et verrou dérivés | montés dans le namespace runtime, reconstruction possible |
+| Bluebell | `/var/lib/content-dev` | métadonnées runtime de rollback | reconstructible, sans backup applicatif |
 | Bluebell | `/var/cache/content-dev` | caches Go/npm/Vite | reconstructible, sans backup |
 | Azalea | `/opt/daisy-apps/content/knowledge` | checkout Git de publication | reconstructible depuis Git |
 | Azalea | `/opt/daisy-apps/content/serve-root` et `serve-root-releases` | releases filtrées | reconstructibles depuis un commit validé |
