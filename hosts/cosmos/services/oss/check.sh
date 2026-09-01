@@ -11,6 +11,7 @@ MARKER="$MIRROR/.OSS_MUTAGEN_MIRROR"
 [[ -r "$MARKER" ]] || { echo "missing mirror marker" >&2; exit 1; }
 [[ "$(stat -c '%U:%G:%a' "$MARKER")" == root:oss:444 ]] || { echo "unsafe mirror marker" >&2; exit 1; }
 [[ -d /opt/daisy-apps/oss/data/pb_data ]] || { echo "missing PocketBase data" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' /opt/daisy-apps/oss/data/pb_data)" == oss:oss:750 ]] || { echo "unsafe PocketBase data ownership or mode" >&2; exit 1; }
 [[ "$MIRROR" != /opt/daisy-apps/oss/data* ]] || { echo "data overlaps mirror" >&2; exit 1; }
 
 systemctl is-enabled --quiet oss-live.service
