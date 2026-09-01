@@ -504,6 +504,9 @@ content-runtime-check:
 content-runtime-smoke:
 	./hosts/bluebell/scripts/runtime.sh smoke
 
+content-runtime-readonly:
+	./hosts/bluebell/scripts/runtime.sh readonly
+
 content-runtime-restart:
 	./hosts/bluebell/scripts/runtime.sh restart
 
@@ -515,6 +518,7 @@ content-dev-runtime-status: content-runtime-status
 content-dev-runtime-logs: content-runtime-logs
 content-dev-runtime-check: content-runtime-check
 content-dev-runtime-smoke: content-runtime-smoke
+content-dev-runtime-readonly: content-runtime-readonly
 content-dev-runtime-restart: content-runtime-restart
 content-dev-runtime-test: content-runtime-test
 
