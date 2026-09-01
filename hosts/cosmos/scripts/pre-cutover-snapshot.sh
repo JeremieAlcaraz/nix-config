@@ -33,7 +33,9 @@ systemctl is-active --quiet oss.service
 work=$(mktemp -d /var/tmp/oss-pre-cutover-work.XXXXXX)
 restore=$(mktemp -d /var/tmp/oss-pre-cutover-validate.XXXXXX)
 restart=0
+isolated_pid=""
 cleanup() {
+  [[ -z "$isolated_pid" ]] || { kill "$isolated_pid" 2>/dev/null || true; wait "$isolated_pid" 2>/dev/null || true; }
   rm -rf "$work" "$restore"
   if [[ "$restart" = 1 ]]; then
     systemctl start oss.service oss-ops.service || true
@@ -77,6 +79,16 @@ sqlite3 "$restore/data/pb_data/data.db" 'PRAGMA quick_check;' | grep -Fxq ok
 if [[ -s "$restore/data/pb_data/auxiliary.db" ]]; then
   sqlite3 "$restore/data/pb_data/auxiliary.db" 'PRAGMA quick_check;' | grep -Fxq ok
 fi
+
+! ss -ltnH '( sport = :18090 )' | grep -q .
+"$PB" serve --dir "$restore/data/pb_data" --http 127.0.0.1:18090 --automigrate=false >"$restore/pocketbase.log" 2>&1 &
+isolated_pid=$!
+for _ in $(seq 1 30); do
+  curl -fsS --max-time 2 http://127.0.0.1:18090/api/health >/dev/null 2>&1 && break
+  sleep 1
+done
+curl -fsS --max-time 5 http://127.0.0.1:18090/api/health >/dev/null
+kill "$isolated_pid"; wait "$isolated_pid" || true; isolated_pid=""
 
 systemctl start oss.service oss-ops.service
 restart=0
