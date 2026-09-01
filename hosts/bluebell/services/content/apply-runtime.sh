@@ -32,7 +32,9 @@ install -d -m 0755 -o contentdev -g contentdev \
   /var/cache/content/npm \
   /var/cache/content/xdg \
   /var/lib/content/go \
+  /var/lib/content/kiwi-state \
   /srv/j12zcontent/repo/content/.kiwi/state
+install -m 0644 -o contentdev -g contentdev /dev/null /var/lib/content/server.lock
 install -m 0644 -o root -g root "$ROOT/content.conf" /etc/content/content.conf
 install -m 0644 -o root -g root "$ROOT/content.service" "/etc/systemd/system/$UNIT"
 
