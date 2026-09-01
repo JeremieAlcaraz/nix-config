@@ -53,7 +53,7 @@ for expected in \
   'KIWIFS_UI_HOST=127.0.0.1' \
   'KIWIFS_UI_PORT=5174' \
   'KIWIFS_UI_PROBE_HOST=127.0.0.1' \
-  'KIWIFS_UI_ALLOWED_HOSTS=host.tailnet.example' \
+  'KIWIFS_UI_ALLOWED_HOSTS=host.tailnet.example,host.tailnet.example' \
   'KIWIFS_OPEN_BROWSER=0'; do
   grep -Fqx "$expected" "$SERVICE/content.conf" || fail "missing runtime env: $expected"
 done
