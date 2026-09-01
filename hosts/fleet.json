@@ -510,6 +510,9 @@
       "workloads": [
         {
           "data_paths": [
+            "/opt/daisy-apps/oss/mirror",
+            "/opt/daisy-apps/oss/cache",
+            "/opt/daisy-apps/oss/runtime",
             "/opt/daisy-apps/oss/data"
           ],
           "name": "oss",
