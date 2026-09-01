@@ -38,10 +38,12 @@ runuser -u oss -- env \
 runuser -u oss -- env \
   HOME=/opt/daisy-apps/oss/runtime/home \
   PATH=/usr/local/bin:/usr/bin:/bin \
-  bash -c "set -a; source /opt/daisy-apps/oss/.env; source /etc/oss-live/oss-live.conf; set +a; cd '$MIRROR'; process-compose --no-server --dry-run -f /etc/oss-live/process-compose.yml"
+  bash -c "set -e; set -a; source /etc/oss-live/oss-live.conf; set +a; cd '$MIRROR'; process-compose --no-server --dry-run -f /etc/oss-live/process-compose.yml"
 
-systemctl stop oss.service oss-ops.service 2>/dev/null || true
+systemctl stop "$UNIT" oss.service oss-ops.service 2>/dev/null || true
 systemctl disable oss.service oss-ops.service 2>/dev/null || true
+chown -R oss:oss /opt/daisy-apps/oss/data
+chmod 0750 /opt/daisy-apps/oss/data /opt/daisy-apps/oss/data/pb_data
 systemctl daemon-reload
 systemctl enable --now "$UNIT"
 
