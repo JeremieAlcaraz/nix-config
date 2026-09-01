@@ -133,9 +133,10 @@
     },
     {
       "name": "content",
-      "host": "root@azalea",
-      "port": 3011,
-      "autoApproveTag": "tag:newmachine"
+      "host": "root@bluebell",
+      "port": 5174,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
     },
     {
       "name": "dev-content",

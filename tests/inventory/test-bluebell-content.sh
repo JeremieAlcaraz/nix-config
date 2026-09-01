@@ -77,9 +77,10 @@ grep -Fq 'dry-run|prerequisites|apply' "$HOST_SCRIPTS/apply.sh" || fail "reconst
 grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must validate loopback before the Tailscale service exists"
 
 [[ "$(jq '[.services[] | select(.name == "content")] | length' "$TAILSCALE_SERVICES")" == "1" ]] || fail "content service declaration missing or duplicated"
-[[ "$(jq -r '.services[] | select(.name == "content") | .host' "$TAILSCALE_SERVICES")" == "root@azalea" ]] || fail "svc:content moved before the approved cutover"
-[[ "$(jq -r '.services[] | select(.name == "content") | .port' "$TAILSCALE_SERVICES")" == "3011" ]] || fail "current content rollback port drift"
-[[ "$(jq -r '.services[] | select(.name == "dev-content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "current Bluebell service rollback drift"
+[[ "$(jq -r '.services[] | select(.name == "content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "svc:content is not on Bluebell"
+[[ "$(jq -r '.services[] | select(.name == "content") | .port' "$TAILSCALE_SERVICES")" == "5174" ]] || fail "canonical content port drift"
+[[ "$(jq -r '.services[] | select(.name == "content") | .transport' "$TAILSCALE_SERVICES")" == "tailscale-ssh" ]] || fail "canonical content transport drift"
+[[ "$(jq -r '.services[] | select(.name == "dev-content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "temporary Bluebell rollback service drift"
 grep -Fq 'svc:content' "$SERVICE/check.sh" || fail "canonical content service target missing"
 grep -Fq 'http://127.0.0.1:5174' "$SERVICE/check.sh" || fail "canonical Bluebell proxy target missing"
 
