@@ -17,7 +17,7 @@ wait_for_recovery() {
   return 1
 }
 
-"$ROOT/check.sh" full
+"$ROOT/check.sh" local
 
 vite_pid="$(pgrep -u oss -f 'node .*/vite' | head -1)"
 kill -TERM "$vite_pid"
@@ -33,7 +33,7 @@ for _ in $(seq 1 120); do
   new_pid="$(systemctl show "$UNIT" -p MainPID --value)"
   if [[ "$new_pid" =~ ^[1-9][0-9]*$ && "$new_pid" != "$main_pid" ]]; then
     wait_for_recovery http://127.0.0.1:3010/ systemd
-    "$ROOT/check.sh" full
+    "$ROOT/check.sh" local
     echo "OSS personal-live runtime smoke OK"
     exit 0
   fi

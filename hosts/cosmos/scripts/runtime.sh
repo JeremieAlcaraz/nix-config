@@ -22,6 +22,11 @@ case "${1:-}" in
     curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/api/health
     curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/health
     ;;
-  smoke) remote "/opt/daisy-apps/oss/smoke.sh" ;;
+  smoke)
+    remote "/opt/daisy-apps/oss/smoke.sh"
+    curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/
+    curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/api/health
+    curl --fail --silent --show-error --output /dev/null https://host.tailnet.example/health
+    ;;
   *) echo "Usage: $0 {status|logs|restart|check|smoke}" >&2; exit 2 ;;
 esac
