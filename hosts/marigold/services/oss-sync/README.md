@@ -1,39 +1,36 @@
 # oss-sync
 
-Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Cosmos :
+Profil déclaratif du miroir Mutagen partagé entre le checkout autoritatif OSS Observatory sur Marigold et Cosmos :
 
 ```text
 ~/code/oss-observatory
-  -> root@host.tailnet.example.:/opt/daisy-apps/oss/mirror
+  -> root@cosmos:/opt/daisy-apps/oss/mirror
 ```
 
 ## Contrat
 
+- profil : `live-mirror.json` ;
+- moteur : `ops/mutagen/live-mirror/` ;
 - session : `oss-observatory-cosmos` ;
 - mode : `one-way-replica` ;
-- controller : Marigold ;
-- source de vérité : checkout Marigold + Git ;
-- beta : miroir runtime reconstructible sur Cosmos ;
-- auto-start : LaunchAgent `com.jeremiealcaraz.oss-sync` ;
-- Mutagen 0.18.1 épinglé, archive officielle Darwin arm64 vérifiée par SHA-256 ;
-- `MUTAGEN_DATA_DIRECTORY` isolé sous `~/.local/state/oss-sync/mutagen`.
+- state directory : `~/.local/state/live-mirror/oss-sync` ;
+- logs : `~/.local/log/live-mirror/oss-sync` ;
+- LaunchAgent : `com.jeremiealcaraz.oss-sync` ;
+- beta : `/opt/daisy-apps/oss/mirror`, owner/group `oss` ;
+- marker : `.OSS_MUTAGEN_MIRROR`, root-owned mode `0444`.
 
-Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est généré depuis les clés SSH authentifiées par le control plane Tailscale. Aucun TOFU, scan brut ou accès public n’est autorisé.
+Le checkout Marigold et Git restent les seules sources éditables. Cosmos conserve une dernière réplique utilisable lorsque le contrôleur est hors ligne. Le miroir ne committe et ne pousse jamais.
 
-## Ordre d’activation
+## Exclusions et données
 
-Chaque étape requiert son approbation explicite :
+Le socle partagé exclut VCS, `.env*`, secrets, dépendances, caches, logs, sorties de build, `/data`, `var`, bases SQLite et tout `pb_data`. Les données PocketBase et les artefacts Aster restent sous `/opt/daisy-apps/oss/data`, en dehors de la beta et sous le contrat Restic existant.
 
-1. `just oss-live-prepare apply` prépare uniquement l’utilisateur, les runtimes et les chemins vides sur Cosmos ;
-2. `just oss-sync-apply apply` installe/crée la session et le LaunchAgent ;
-3. le snapshot PocketBase cohérent est validé séparément ;
-4. `just host-apply cosmos apply` effectue le cutover runtime ;
-5. Tailscale puis Notion sont validés ou modifiés dans des opérations distinctes.
-
-## Commandes normales
+## Commandes
 
 ```bash
-just oss-sync-apply          # dry-run
+just oss-sync-validate
+just oss-sync-apply          # dry-run par défaut
+just oss-sync-test
 just oss-sync-start
 just oss-sync-status
 just oss-sync-monitor
@@ -42,13 +39,14 @@ just oss-sync-pause
 just oss-sync-resume
 just oss-sync-smoke
 just oss-sync-check
-just oss-sync-stop           # pause sans suppression
+just oss-sync-stop
+just oss-sync-launchd-check
 ```
 
-Les commandes destructives `reset` et `terminate` sont volontairement absentes. Une recréation future exige une analyse de suppression beta et une approbation dédiée.
+Les commandes mutatives de création ou remplacement de session exigent une approbation runtime dédiée. `stop` est un alias non destructif de pause. Aucun reset ou terminate normal n’est exposé.
 
-## Exclusions
+## Migration et rollback
 
-Le miroir exclut `.git`, `.env*`, `_secrets`, `secrets`, `.bin`, `node_modules`, `dist`, `var`, `pb_data`, logs, caches, sorties de build et credentials usuels. Les dépendances et caches distants restent disponibles hors synchronisation. Les données PocketBase et artefacts Aster restent sous `/opt/daisy-apps/oss/data`, hors racine miroir.
+Le contrôleur historique introduit par le commit `40d3a629` utilisait `~/.local/state/oss-sync`. Son code reste récupérable depuis Git et son state directory ne doit pas être supprimé pendant la certification. Le nouveau daemon utilise un répertoire différent, ce qui empêche les doubles contrôleurs.
 
-Le marqueur `.OSS_MUTAGEN_MIRROR` est installé root-owned, groupe `oss`, mode `0444`. Le smoke borné vérifie create/update/delete, exclusions et écrasement d’une écriture beta sans altérer l’alpha.
+Avant activation, vérifier que l’ancien LaunchAgent et l’ancienne session sont absents ou pausés. En cas d’échec avant cutover runtime, pauser le nouveau contrôleur et restaurer le contrôleur historique depuis `40d3a629` après approbation explicite. Ce rollback ne touche ni Process Compose, ni `/opt/daisy-apps/oss/data`, ni Tailscale, ni Notion.

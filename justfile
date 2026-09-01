@@ -392,35 +392,44 @@ mimibook-sync-test:
 oss-live-prepare mode='dry-run':
 	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
 
+oss-sync-validate:
+	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/oss-sync/live-mirror.json --repo-root "$PWD"
+
 oss-sync-apply mode='dry-run':
-	./hosts/marigold/services/oss-sync/apply.sh {{mode}}
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/oss-sync/live-mirror.json {{mode}}
 
 oss-sync-start:
-	./hosts/marigold/services/oss-sync/oss-sync.sh start
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json start
 
 oss-sync-status:
-	./hosts/marigold/services/oss-sync/oss-sync.sh status
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json status
 
 oss-sync-monitor:
-	./hosts/marigold/services/oss-sync/oss-sync.sh monitor
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json monitor
 
 oss-sync-flush:
-	./hosts/marigold/services/oss-sync/oss-sync.sh flush
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json flush
 
 oss-sync-pause:
-	./hosts/marigold/services/oss-sync/oss-sync.sh pause
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json pause
 
 oss-sync-resume:
-	./hosts/marigold/services/oss-sync/oss-sync.sh resume
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json resume
 
 oss-sync-smoke:
-	./hosts/marigold/services/oss-sync/oss-sync.sh smoke
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json smoke
 
 oss-sync-check:
-	./hosts/marigold/services/oss-sync/check.sh
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json check
 
 oss-sync-stop:
-	./hosts/marigold/services/oss-sync/oss-sync.sh stop
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/oss-sync/live-mirror.json stop
+
+oss-sync-launchd-check:
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/oss-sync/live-mirror.json check
+
+oss-sync-test:
+	./tests/inventory/test-oss-live.sh
 
 oss-live-status:
 	./hosts/cosmos/scripts/runtime.sh status

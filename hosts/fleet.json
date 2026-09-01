@@ -1298,8 +1298,8 @@
         },
         {
           "data_paths": [
-            "~/.local/libexec/oss-sync",
-            "~/.local/log/oss-sync",
+            "~/.local/log/live-mirror/oss-sync",
+            "~/.local/state/live-mirror/oss-sync",
             "~/.local/state/oss-sync"
           ],
           "name": "oss-sync",
