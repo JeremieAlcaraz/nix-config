@@ -219,6 +219,9 @@ host-apply host mode='dry-run':
 host-check host:
 	./hosts/{{host}}/scripts/check.sh
 
+azalea-content-restore-smoke mode='dry-run' confirm='':
+	./hosts/azalea/scripts/restic-restore-smoke.sh {{mode}} {{confirm}}
+
 live-mirror profile action:
 	./ops/mutagen/live-mirror/live-mirror.sh {{profile}} {{action}}
 
