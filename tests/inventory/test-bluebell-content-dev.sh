@@ -34,6 +34,11 @@ grep -Fq 'User=contentdev' "$SERVICE/content-dev.service" || fail "systemd user 
 grep -Fq 'Restart=always' "$SERVICE/content-dev.service" || fail "systemd restart is not permanent"
 grep -Fq -- '--no-server' "$SERVICE/content-dev.service" || fail "Process Compose control server is not disabled"
 grep -Fq 'ProtectSystem=strict' "$SERVICE/content-dev.service" || fail "systemd filesystem hardening missing"
+grep -Fqx 'ReadOnlyPaths=/srv/j12zcontent/repo/content' "$SERVICE/content-dev.service" || fail "canonical content replica is not read-only"
+grep -Fqx 'ReadWritePaths=/srv/j12zcontent/repo/content/.kiwi/state' "$SERVICE/content-dev.service" || fail "rebuildable KiwiFS state is not isolated"
+if grep -Fqx 'ReadWritePaths=/srv/j12zcontent/repo/content' "$SERVICE/content-dev.service"; then
+  fail "canonical content replica is writable by the runtime"
+fi
 grep -Fq 'Requires=tailscaled.service' "$SERVICE/content-dev.service" || fail "Tailscale dependency missing"
 
 for expected in \
