@@ -40,6 +40,7 @@ grep -Fq 'npm run live:ops' "$COSMOS/process-compose.yml" || fail "Aster bridge 
 
 "$ROOT/hosts/cosmos/scripts/prepare-live.sh" dry-run >/dev/null
 "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" dry-run | grep -Fq 'no service, package, data, archive or runtime mutation'
+"$ROOT/hosts/cosmos/scripts/restic-restore-smoke.sh" dry-run | grep -Fq 'no service, backup, restore, archive or data mutation'
 grep -Fq "PRAGMA quick_check" "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" || fail "snapshot SQLite validation missing"
 grep -Fq "sha256sum -c" "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" || fail "snapshot checksum validation missing"
 grep -Fq -- '--automigrate=false' "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" || fail "isolated PocketBase validation must disable migrations"

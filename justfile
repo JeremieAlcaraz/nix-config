@@ -395,6 +395,9 @@ oss-live-prepare mode='dry-run':
 oss-pre-cutover-snapshot mode='dry-run' confirmation='':
 	./hosts/cosmos/scripts/pre-cutover-snapshot.sh {{mode}} {{confirmation}}
 
+oss-restic-restore-smoke mode='dry-run' confirmation='':
+	./hosts/cosmos/scripts/restic-restore-smoke.sh {{mode}} {{confirmation}}
+
 oss-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/oss-sync/live-mirror.json --repo-root "$PWD"
 

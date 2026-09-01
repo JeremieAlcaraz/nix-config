@@ -22,4 +22,6 @@ ssh root@cosmos 'rm -rf /tmp/oss-restore && mkdir -p /tmp/oss-restore && RESTIC_
 
 Avant le cutover live, `just oss-pre-cutover-snapshot apply cosmos` produit une archive cohérente mode `0600` de la donnée active après arrêt explicite des writers. Son sidecar SHA-256, son manifest et son extraction isolée valident PocketBase 0.38.1, SQLite, le nombre de fichiers et le volume total sans remplacer les données actives.
 
-Before any restore, stop the affected workload explicitly, restore into a temporary path when possible, validate ownership and application integrity, then run `just host-check cosmos`. Repository changes alone do not execute a backup or restore.
+Le drill complet approuvé utilise `just oss-restic-restore-smoke apply cosmos` : arrêt borné des writers, backup Restic manuel, restauration du dernier snapshot sous `/var/tmp`, validation SQLite via `validate-restored-backup.py`, preuve que la base active est inchangée, nettoyage et redémarrage des services historiques.
+
+Before any active restore, stop the affected workload explicitly, restore into a temporary path first, validate ownership and application integrity, then run `just host-check cosmos`. Repository changes alone do not execute a backup or restore.
