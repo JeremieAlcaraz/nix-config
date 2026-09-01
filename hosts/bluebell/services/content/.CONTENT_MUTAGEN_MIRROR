@@ -1,0 +1,16 @@
+⚠️  RUNTIME MIRROR — DO NOT EDIT HERE
+
+This directory is an exact one-way replica of:
+  Marigold: ~/code/j12zcontent
+
+Runtime destination:
+  Bluebell: /srv/j12zcontent/repo
+
+Authority:
+- edits and Git history belong on Marigold;
+- Bluebell is disposable runtime state;
+- Mutagen one-way-replica deletes or overwrites additions and modifications made on Bluebell;
+- production Azalea is not part of this synchronization path.
+
+Managed from:
+  ~/infra/hosts/marigold/services/content-sync

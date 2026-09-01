@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-SERVICE_DIR="$ROOT/hosts/bluebell/services/content-dev"
+SERVICE_DIR="$ROOT/hosts/bluebell/services/content"
 
 "$ROOT/ops/proxmox/lxc-app-host/provision-host.sh" --host bluebell check
 
