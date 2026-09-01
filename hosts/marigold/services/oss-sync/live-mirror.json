@@ -1,0 +1,36 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "oss-sync",
+  "source": "~/code/oss-observatory",
+  "destination": {
+    "node": "cosmos",
+    "host": "root@host.tailnet.example.",
+    "path": "/opt/daisy-apps/oss/mirror"
+  },
+  "ownership": {
+    "owner": "oss",
+    "group": "oss"
+  },
+  "marker": {
+    "name": ".OSS_MUTAGEN_MIRROR",
+    "source": "hosts/cosmos/services/oss/.OSS_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "oss-observatory-cosmos",
+    "state_directory": "~/.local/state/live-mirror/oss-sync"
+  },
+  "log_directory": "~/.local/log/live-mirror/oss-sync",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.oss-sync"
+  },
+  "ignores": [
+    ".OSS_MUTAGEN_MIRROR"
+  ],
+  "compatibility": {
+    "strategy": "replace",
+    "legacy_controller": "hosts/marigold/services/oss-sync/oss-sync.sh",
+    "legacy_state_directory": "~/.local/state/oss-sync",
+    "legacy_session_name": "oss-observatory-cosmos",
+    "legacy_launch_agent_label": "com.jeremiealcaraz.oss-sync"
+  }
+}
