@@ -194,11 +194,11 @@ step full global ./tests/secrets/test-atomic-secret-write.sh
 
 step host anemone ./tests/inventory/test-anemone-promotion.sh
 step quick global ./tests/inventory/test-live-mirror.sh
-step quick global ./tests/inventory/test-content-dev-sync.sh
+step quick global ./tests/inventory/test-content-sync.sh
 step quick global ./tests/inventory/test-mimirelation-sync.sh
 step quick global ./tests/inventory/test-mimibook-sync.sh
 step quick global ./tests/inventory/test-mimibook-live.sh
-step quick global ./tests/inventory/test-bluebell-content-dev.sh
+step quick global ./tests/inventory/test-bluebell-content.sh
 step quick global ./tests/inventory/test-oss-live.sh
 step quick global ./tests/inventory/test-azalea-content-release.sh
 step quick global ./tests/inventory/test-azalea-code-release.sh

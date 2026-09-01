@@ -41,8 +41,8 @@ Il installe les versions checksum-pinnées de Go, Node.js, Air et Process Compos
 
 ```text
 /srv/j12zcontent/repo
-/var/lib/content-dev
-/var/cache/content-dev
+/var/lib/content
+/var/cache/content
 ```
 
 Il ne crée et ne démarre aucun runtime Air/Vite.
@@ -52,12 +52,12 @@ Il ne crée et ne démarre aucun runtime Air/Vite.
 Depuis Marigold :
 
 ```bash
-just content-dev-sync-apply apply
-just content-dev-sync-smoke
-just content-dev-sync-check
+just content-sync-apply apply
+just content-sync-smoke
+just content-sync-check
 ```
 
-La session `j12z-content-bluebell` réplique `~/code/j12zcontent` vers `/srv/j12zcontent/repo` en `one-way-replica` et pose `.CONTENT_DEV_MUTAGEN_MIRROR` root-owned mode `0444`. Toute écriture Beta est écrasée ou supprimée.
+La session `j12z-content-bluebell` réplique `~/code/j12zcontent` vers `/srv/j12zcontent/repo` en `one-way-replica` et pose `.CONTENT_MUTAGEN_MIRROR` root-owned mode `0444`. Toute écriture Beta est écrasée ou supprimée.
 
 ### 5. Installer le runtime permanent
 
@@ -73,7 +73,7 @@ L’apply :
 4. restaure `ui-dist.tar.gz`, l’artefact embarqué vendored nécessaire au build Go, tandis que Vite sert toujours les sources ;
 5. valide l’unité avec `systemd-analyze verify` ;
 6. valide le profil avec `process-compose --dry-run` ;
-7. active et démarre `content-dev.service` ;
+7. active et démarre `content.service` ;
 8. attend les healthchecks backend et UI sur loopback.
 
 ### 6. Publier le service de développement privé
@@ -84,24 +84,24 @@ Après l’apply local et avec une approbation explicite pour la mutation Tailsc
 just ts-service-add dev-content root@bluebell 5174 tag:newmachine http tailscale-ssh
 ```
 
-Cette commande synchronise la politique, garantit l’identité `svc:dev-content`, l’annonce depuis Bluebell et termine HTTPS avant de relayer vers `http://127.0.0.1:5174`. Elle ne crée ni Funnel ni exposition publique.
+Cette commande synchronise la politique, garantit l’identité `svc:content`, l’annonce depuis Bluebell et termine HTTPS avant de relayer vers `http://127.0.0.1:5174`. Elle ne crée ni Funnel ni exposition publique.
 
 Valider ensuite :
 
 ```bash
 tailscale ping -c 1 host.tailnet.example
 curl -fsS https://host.tailnet.example/health
-just content-dev-runtime-check
+just content-runtime-check
 ```
 
 ## Exploitation
 
 ```bash
-just content-dev-runtime-status
-just content-dev-runtime-logs
-just content-dev-runtime-check
-just content-dev-runtime-smoke
-just content-dev-runtime-restart
+just content-runtime-status
+just content-runtime-logs
+just content-runtime-check
+just content-runtime-smoke
+just content-runtime-restart
 ```
 
 URL navigateur :
@@ -115,12 +115,12 @@ Le backend `127.0.0.1:3333` n’est pas exposé ; Vite relaie les routes API. Le
 ## Vérification
 
 ```bash
-just content-dev-sync-check
+just content-sync-check
 just host-check bluebell
-just content-dev-runtime-check
+just content-runtime-check
 ```
 
-Les checks confirment le CT, Tailscale, `svc:dev-content`, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners loopback. `content-dev-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise derrière le service HTTPS.
+Les checks confirment le CT, Tailscale, `svc:content`, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners loopback. `content-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise derrière le service HTTPS.
 
 ## Pannes courantes
 
@@ -131,9 +131,9 @@ Les checks confirment le CT, Tailscale, `svc:dev-content`, les versions, le marq
 ### La session Mutagen est déconnectée
 
 ```bash
-just content-dev-sync-status
-just content-dev-sync-resume
-just content-dev-sync-flush
+just content-sync-status
+just content-sync-resume
+just content-sync-flush
 ```
 
 Le LaunchAgent retente toutes les 60 secondes. Ne pas recréer la session tant qu’un resume suffit.
@@ -141,8 +141,8 @@ Le LaunchAgent retente toutes les 60 secondes. Ne pas recréer la session tant q
 ### Air ou Vite échoue
 
 ```bash
-just content-dev-runtime-logs
-just content-dev-runtime-check
+just content-runtime-logs
+just content-runtime-check
 ```
 
 Corriger exclusivement dans `~/code/j12zcontent` sur Marigold. Process Compose applique un restart illimité avec backoff ; systemd protège le superviseur lui-même.
@@ -153,7 +153,7 @@ Ils ne sont pas sauvegardés. Après approbation explicite : arrêter le runtime
 
 ## Limites
 
-- seul le service privé `svc:dev-content` est autorisé ; aucun Funnel, Cloudflare ou accès public ;
+- seul le service privé `svc:content` est autorisé ; aucun Funnel, Cloudflare ou accès public ;
 - aucune modification d’Azalea, Acacia ou des dotfiles ;
 - aucune publication production ;
 - aucun reboot ou effacement implicite.

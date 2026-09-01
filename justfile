@@ -234,6 +234,43 @@ live-mirror-validate profile:
 live-mirror-test:
 	./tests/inventory/test-live-mirror.sh
 
+content-sync-apply mode='dry-run':
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-sync/live-mirror.json {{mode}}
+
+content-sync-start:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json start
+
+content-sync-status:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json status
+
+content-sync-monitor:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json monitor
+
+content-sync-flush:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json flush
+
+content-sync-pause:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json pause
+
+content-sync-resume:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json resume
+
+content-sync-smoke:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json smoke
+
+content-sync-check:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json check
+
+content-sync-stop:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json stop
+
+content-sync-launchd-check:
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/content-sync/live-mirror.json check
+
+content-sync-test:
+	./tests/inventory/test-content-sync.sh
+
+# Temporary rollback entrypoints retained until #756 retires svc:dev-content.
 content-dev-sync-apply mode='dry-run':
 	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-dev-sync/live-mirror.json {{mode}}
 
@@ -455,23 +492,31 @@ oss-live-smoke:
 oss-live-test:
 	./tests/inventory/test-oss-live.sh
 
-content-dev-runtime-status:
+content-runtime-status:
 	./hosts/bluebell/scripts/runtime.sh status
 
-content-dev-runtime-logs:
+content-runtime-logs:
 	./hosts/bluebell/scripts/runtime.sh logs
 
-content-dev-runtime-check:
+content-runtime-check:
 	./hosts/bluebell/scripts/runtime.sh check
 
-content-dev-runtime-smoke:
+content-runtime-smoke:
 	./hosts/bluebell/scripts/runtime.sh smoke
 
-content-dev-runtime-restart:
+content-runtime-restart:
 	./hosts/bluebell/scripts/runtime.sh restart
 
-content-dev-runtime-test:
-	./tests/inventory/test-bluebell-content-dev.sh
+content-runtime-test:
+	./tests/inventory/test-bluebell-content.sh
+
+# Temporary aliases retained until #756 retires the development identity.
+content-dev-runtime-status: content-runtime-status
+content-dev-runtime-logs: content-runtime-logs
+content-dev-runtime-check: content-runtime-check
+content-dev-runtime-smoke: content-runtime-smoke
+content-dev-runtime-restart: content-runtime-restart
+content-dev-runtime-test: content-runtime-test
 
 lavender-build source profile='mimifit-test' artifact_mode='pull':
 	./hosts/lavender/scripts/build.sh --artifact-mode "{{artifact_mode}}" "{{source}}" "{{profile}}"

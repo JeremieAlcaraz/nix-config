@@ -44,11 +44,12 @@
     },
     "workloads": [
       {
-        "name": "content-dev-sync",
-        "source": "services/content-dev-sync",
+        "name": "content-sync",
+        "source": "services/content-sync",
         "runtime": "native-launchd",
         "data_paths": [
-          "~/.local/log/content-dev-sync",
+          "~/.local/log/content-sync",
+          "~/.local/state/live-mirror/content-sync",
           "~/.local/state/live-mirror/content-dev-sync",
           "~/.local/state/content-dev-sync"
         ]

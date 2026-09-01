@@ -4,14 +4,14 @@ kind: proxmox-lxc
 metadata:
   name: bluebell
   lifecycle: active
-  environment: development
-  description: Permanent J12Z Content and KiwiFS hot-reload development host
+  environment: personal
+  description: Canonical private J12Z Content and KiwiFS live host
   owner: jeremiealcaraz
   tags:
     - daisy
-    - content-dev
+    - content
     - kiwifs
-    - development
+    - personal
 
 spec:
   placement:
@@ -46,9 +46,9 @@ spec:
     tags:
       - app
       - bluebell
-      - content-dev
+      - content
       - daisy
-      - development
+      - personal
       - kiwifs
 
   os:
@@ -70,16 +70,16 @@ spec:
       - jeremiealcaraz
 
   workloads:
-    - name: content-dev
-      source: services/content-dev
+    - name: content
+      source: services/content
       runtime: process-compose
       ports:
         api: 3333
         ui: 5174
       data_paths:
         - /srv/j12zcontent/repo
-        - /var/lib/content-dev
-        - /var/cache/content-dev
+        - /var/lib/content
+        - /var/cache/content
 
   backup:
     required: false

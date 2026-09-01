@@ -10,10 +10,10 @@
 - OS : Debian 12, LXC non privilégié
 - Ressources : 2 vCPU, 2 Gio de RAM, 512 Mio de swap, 20 Gio sur `local-zfs`
 - Identité Tailscale : `host.tailnet.example`
-- Service de développement : `https://host.tailnet.example` (`svc:dev-content`)
+- Service de développement : `https://host.tailnet.example` (`svc:content`)
 - Accès : Tailscale SSH uniquement
 - Démarrage : automatique avec Daisy
-- Workload : `services/content-dev/`
+- Workload : `services/content/`
 
 ## Frontières
 
@@ -31,11 +31,11 @@ Bluebell n’est pas un checkout Git autoritatif et ne publie rien en production
 just host-provision bluebell        # plan repository-only
 just host-apply bluebell            # plan repository-only
 just host-check bluebell            # contrôle distant read-only, après création
-just content-dev-sync-status         # état du miroir Marigold → Bluebell
-just content-dev-sync-check          # LaunchAgent + session + marqueur
-just content-dev-runtime-status      # unité et processus Air/Vite
-just content-dev-runtime-logs        # journald du runtime
-just content-dev-runtime-check       # API, UI, listeners et isolation
+just content-sync-status         # état du miroir Marigold → Bluebell
+just content-sync-check          # LaunchAgent + session + marqueur
+just content-runtime-status      # unité et processus Air/Vite
+just content-runtime-logs        # journald du runtime
+just content-runtime-check       # API, UI, listeners et isolation
 ```
 
 Les modes `apply` sont explicites. Le provisioning nécessite en plus une auth key Tailscale fournie par fichier local :
@@ -49,7 +49,7 @@ Cette commande reste interdite avant commit/push de la déclaration et approbati
 
 ## État et sauvegarde
 
-Les chemins `/srv/j12zcontent/repo`, `/var/lib/content-dev` et `/var/cache/content-dev` sont reconstructibles. Aucune sauvegarde applicative n’est requise ; Git et le checkout local restent les sources autoritatives.
+Les chemins `/srv/j12zcontent/repo`, `/var/lib/content` et `/var/cache/content` sont reconstructibles. Aucune sauvegarde applicative n’est requise ; Git et le checkout local restent les sources autoritatives.
 
 Aucun secret durable n’est déclaré. L’auth key de bootstrap Tailscale est temporaire, transmise par fichier au provider et n’est jamais stockée dans ce dépôt.
 
