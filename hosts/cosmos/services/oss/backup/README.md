@@ -20,4 +20,6 @@ ssh root@cosmos 'rm -rf /tmp/oss-restore && mkdir -p /tmp/oss-restore && RESTIC_
 # Validate /tmp/oss-restore/opt/daisy-apps/oss/data before any production copy.
 ```
 
-Before any restore, stop the affected workload explicitly, restore into a temporary path when possible, validate ownership and application integrity, then run `just host-check cosmos`. This repository-only promotion does not execute a backup or restore.
+Avant le cutover live, `just oss-pre-cutover-snapshot apply cosmos` produit une archive cohérente mode `0600` de la donnée active après arrêt explicite des writers. Son sidecar SHA-256, son manifest et son extraction isolée valident PocketBase 0.38.1, SQLite, le nombre de fichiers et le volume total sans remplacer les données actives.
+
+Before any restore, stop the affected workload explicitly, restore into a temporary path when possible, validate ownership and application integrity, then run `just host-check cosmos`. Repository changes alone do not execute a backup or restore.

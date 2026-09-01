@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2088 # Profile values deliberately preserve a literal ~/ prefix.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -38,6 +39,9 @@ grep -Fq 'npm run live:pb' "$COSMOS/process-compose.yml" || fail "PocketBase pro
 grep -Fq 'npm run live:ops' "$COSMOS/process-compose.yml" || fail "Aster bridge process missing"
 
 "$ROOT/hosts/cosmos/scripts/prepare-live.sh" dry-run >/dev/null
+"$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" dry-run | grep -Fq 'no service, package, data, archive or runtime mutation'
+grep -Fq "PRAGMA quick_check" "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" || fail "snapshot SQLite validation missing"
+grep -Fq "sha256sum -c" "$ROOT/hosts/cosmos/scripts/pre-cutover-snapshot.sh" || fail "snapshot checksum validation missing"
 "$ROOT/hosts/cosmos/scripts/apply.sh" dry-run >/dev/null
 "$SHARED/apply.sh" "$PROFILE" dry-run >/dev/null
 "$SHARED/launchd.sh" "$PROFILE" dry-run >/dev/null

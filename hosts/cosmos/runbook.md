@@ -36,7 +36,7 @@ Les commandes sans `apply` sont read-only. Provisioning, préparation runtime, c
 5. Fournir `/opt/daisy-apps/oss/.env` hors Git via `HOST_RUNTIME_ENV_FILE`.
 6. Après approbation séparée, exécuter `just oss-live-prepare apply`. Cette étape installe les versions épinglées et crée les chemins vides sans couper le service existant.
 7. Après approbation Mutagen, exécuter `just oss-sync-apply apply` depuis Marigold, puis `just oss-sync-smoke`.
-8. Capturer et vérifier un snapshot PocketBase cohérent avant cutover.
+8. Après approbation dédiée, exécuter `just oss-pre-cutover-snapshot apply cosmos`. Cette commande arrête brièvement les anciens writers, archive `/opt/daisy-apps/oss/data` sous `/var/tmp`, vérifie SHA-256, PocketBase 0.38.1 et SQLite dans une extraction isolée, puis redémarre les anciens services sans remplacer les données actives.
 9. Après approbation runtime, exécuter `just host-apply cosmos apply`.
 10. Exécuter `just oss-live-check`, le smoke HMR navigateur et le smoke Aster.
 11. Valider Tailscale sans mutation ; toute correction suit le golden path dans une opération approuvée.

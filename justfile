@@ -392,6 +392,9 @@ mimibook-sync-test:
 oss-live-prepare mode='dry-run':
 	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
 
+oss-pre-cutover-snapshot mode='dry-run' confirmation='':
+	./hosts/cosmos/scripts/pre-cutover-snapshot.sh {{mode}} {{confirmation}}
+
 oss-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/oss-sync/live-mirror.json --repo-root "$PWD"
 
