@@ -13,6 +13,7 @@ for file in \
   "$SERVICE/check-prerequisites.sh" \
   "$SERVICE/check.sh" \
   "$SERVICE/smoke.sh" \
+  "$SERVICE/readonly-smoke.sh" \
   "$SERVICE/content.conf" \
   "$SERVICE/content.service" \
   "$HOST_SCRIPTS/apply.sh" \
@@ -26,7 +27,7 @@ done
 
 for executable in \
   "$SERVICE/apply-runtime.sh" "$SERVICE/bootstrap.sh" "$SERVICE/check-prerequisites.sh" \
-  "$SERVICE/check.sh" "$SERVICE/smoke.sh" "$HOST_SCRIPTS/apply.sh" "$HOST_SCRIPTS/runtime.sh"; do
+  "$SERVICE/check.sh" "$SERVICE/smoke.sh" "$SERVICE/readonly-smoke.sh" "$HOST_SCRIPTS/apply.sh" "$HOST_SCRIPTS/runtime.sh"; do
   [[ -x "$executable" ]] || fail "script is not executable: $executable"
 done
 
@@ -99,7 +100,7 @@ if rg -n 'hosts/(acacia|azalea)|j12z-acacia|c/dotfiles|/srv/j12zdotcom' \
   fail "content runtime crosses an excluded boundary"
 fi
 
-for recipe in status logs check smoke restart test; do
+for recipe in status logs check smoke readonly restart test; do
   grep -Fq "content-runtime-$recipe" "$ROOT/justfile" || fail "missing just recipe: $recipe"
 done
 

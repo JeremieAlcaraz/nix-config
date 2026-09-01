@@ -20,7 +20,7 @@ wait_for_pid_change() {
   return 1
 }
 
-"$ROOT/check.sh"
+"$ROOT/check.sh" local
 
 vite_pattern='node .*/vite'
 vite_pid="$(pgrep -u contentdev -f "$vite_pattern" | head -1)"
@@ -40,7 +40,7 @@ for _ in $(seq 1 120); do
     && systemctl is-active --quiet "$UNIT" \
     && curl --fail --silent --output /dev/null "$UI_HEALTH"; then
     echo "content smoke: systemd recovered ($main_pid -> $new_main_pid)"
-    "$ROOT/check.sh"
+    "$ROOT/check.sh" local
     echo "content runtime smoke OK"
     exit 0
   fi
