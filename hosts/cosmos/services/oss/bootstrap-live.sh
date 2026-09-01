@@ -7,7 +7,7 @@ source "$ROOT/runtime-versions.env"
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq --no-install-recommends ca-certificates curl git iproute2 jq procps rsync tar xz-utils >/dev/null
+apt-get install -y -qq --no-install-recommends ca-certificates curl git iproute2 jq procps rsync sqlite3 tar xz-utils >/dev/null
 
 workdir="$(mktemp -d)"
 cleanup() { rm -rf "$workdir"; }
