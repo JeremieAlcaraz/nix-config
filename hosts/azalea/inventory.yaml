@@ -5,7 +5,7 @@ metadata:
   name: azalea
   lifecycle: active
   environment: production
-  description: J12Z Content KiwiFS and publication service
+  description: Stopped Content rollback host under retirement observation
   owner: jeremiealcaraz
   tags:
     - daisy
@@ -40,6 +40,7 @@ spec:
       ipv4: dhcp
     onboot: false
     protection: false
+    expected_state: stopped
     tags:
       - app
       - azalea
