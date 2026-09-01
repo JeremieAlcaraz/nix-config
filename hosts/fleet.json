@@ -130,16 +130,16 @@
     },
     {
       "ctid": 128,
-      "description": "J12Z Content KiwiFS and publication service",
-      "environment": "production",
+      "description": "Retired historical Content artifact host; Daisy CTID 128 is absent",
+      "environment": "none",
       "hostname": "azalea",
       "hypervisor": "daisy",
       "kind": "proxmox-lxc",
-      "lifecycle": "active",
+      "lifecycle": "retired",
       "name": "azalea",
       "notion_page_id": "39a45368-aa31-814f-a8e2-c76c10894d52",
       "os": {
-        "configuration_mode": "scripts",
+        "configuration_mode": "external",
         "distribution": "debian",
         "family": "linux",
         "release": "12"
@@ -154,23 +154,9 @@
         "swap_mb": 512
       },
       "storage": "local-zfs",
-      "tailscale_name": "azalea",
+      "tailscale_name": null,
       "vmid": null,
-      "workloads": [
-        {
-          "data_paths": [
-            "/opt/daisy-apps/content",
-            "/opt/daisy-apps/content/knowledge",
-            "/opt/daisy-apps/content/serve-root"
-          ],
-          "name": "content",
-          "ports": {
-            "web": 3011
-          },
-          "runtime": "native-systemd",
-          "source": "services/content"
-        }
-      ]
+      "workloads": []
     },
     {
       "ctid": 116,
@@ -222,8 +208,8 @@
     },
     {
       "ctid": 155,
-      "description": "Permanent J12Z Content and KiwiFS hot-reload development host",
-      "environment": "development",
+      "description": "Canonical private J12Z Content and KiwiFS live host",
+      "environment": "personal",
       "hostname": "bluebell",
       "hypervisor": "daisy",
       "kind": "proxmox-lxc",
@@ -252,16 +238,16 @@
         {
           "data_paths": [
             "/srv/j12zcontent/repo",
-            "/var/lib/content-dev",
-            "/var/cache/content-dev"
+            "/var/lib/content",
+            "/var/cache/content"
           ],
-          "name": "content-dev",
+          "name": "content",
           "ports": {
             "api": 3333,
             "ui": 5174
           },
           "runtime": "process-compose",
-          "source": "services/content-dev"
+          "source": "services/content"
         }
       ]
     },
@@ -1266,14 +1252,15 @@
       "workloads": [
         {
           "data_paths": [
-            "~/.local/log/content-dev-sync",
+            "~/.local/log/content-sync",
+            "~/.local/state/live-mirror/content-sync",
             "~/.local/state/live-mirror/content-dev-sync",
             "~/.local/state/content-dev-sync"
           ],
-          "name": "content-dev-sync",
+          "name": "content-sync",
           "ports": {},
           "runtime": "native-launchd",
-          "source": "services/content-dev-sync"
+          "source": "services/content-sync"
         },
         {
           "data_paths": [
@@ -1852,5 +1839,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 38
+  "workload_count": 37
 }

@@ -3,13 +3,15 @@ kind: proxmox-lxc
 
 metadata:
   name: azalea
-  lifecycle: active
-  environment: production
-  description: Stopped Content rollback host under retirement observation
+  lifecycle: retired
+  environment: none
+  description: Retired historical Content artifact host; Daisy CTID 128 is absent
   owner: jeremiealcaraz
   tags:
-    - daisy
+    - archive
     - content
+    - daisy
+    - retired
 
 spec:
   placement:
@@ -42,39 +44,28 @@ spec:
     protection: false
     expected_state: stopped
     tags:
-      - app
+      - archive
       - azalea
       - content
       - daisy
+      - retired
 
   os:
     family: linux
     distribution: debian
     release: "12"
     configuration:
-      mode: scripts
-      source: scripts/apply.sh
+      mode: external
 
   identity:
     hostname: azalea
-    tailscale_name: azalea
-    tailscale_dns: host.tailnet.example
 
   access:
-    ssh: tailscale-only
+    ssh: disabled
     administrators:
       - jeremiealcaraz
 
-  workloads:
-    - name: content
-      source: services/content
-      runtime: native-systemd
-      ports:
-        web: 3011
-      data_paths:
-        - /opt/daisy-apps/content
-        - /opt/daisy-apps/content/knowledge
-        - /opt/daisy-apps/content/serve-root
+  workloads: []
 
   backup:
     required: true
@@ -95,27 +86,13 @@ spec:
 
   management:
     controller: marigold
-    provisioning:
-      entrypoint: scripts/provision.sh
-      command: just host-provision azalea
-      provider: pve-ct-provider
-      supports_dry_run: true
-      idempotent: true
-      requires_confirmation: true
-    apply:
-      entrypoint: scripts/apply.sh
-      command: just host-apply azalea
-      provider: shell-scripts
-      supports_dry_run: true
-      idempotent: true
-      requires_confirmation: true
     check:
-      entrypoint: scripts/check.sh
+      entrypoint: repo://scripts/inventory/check-host-runtime.sh
       command: just host-check azalea
-      provider: shell-scripts
+      provider: inventory-runtime-check
       read_only: true
     reconstruction:
-      runbook: runbook.md
+      runbook: RETIREMENT.md
       restore_required: true
       restore_documentation: services/content/backup/README.md
       sequence:

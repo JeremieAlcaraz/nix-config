@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-exec "$ROOT/hosts/daisy/scripts/app-check.sh" "content" "azalea"
+exec "$ROOT/scripts/inventory/check-host-runtime.sh" --host azalea
