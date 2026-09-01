@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "$#" -lt 2 || "$#" -gt 3 ]]; then
-  echo "Usage: $0 <host> <service> [dry-run|apply]" >&2
+if [[ "$#" -lt 2 || "$#" -gt 4 ]]; then
+  echo "Usage: $0 <host> <service> [dry-run|apply] [ssh|tailscale-ssh]" >&2
   exit 1
 fi
 
 HOST="$1"
 SERVICE="${2#svc:}"
 MODE="${3:-dry-run}"
+TRANSPORT_OVERRIDE="${4:-}"
 SVC="svc:$SERVICE"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICES_FILE="$ROOT/ops/tailscale/services.json"
@@ -28,6 +29,9 @@ else:
     print("http|ssh")
 PY
 )
+if [[ -n "$TRANSPORT_OVERRIDE" ]]; then
+  TRANSPORT="$TRANSPORT_OVERRIDE"
+fi
 
 case "$TRANSPORT" in
   ssh) REMOTE_SHELL=(ssh) ;;
