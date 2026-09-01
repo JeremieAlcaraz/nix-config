@@ -1,5 +1,6 @@
 {
   "removedServices": [
+    "dev-content",
     "garage",
     "mimifit-resolver",
     "vikunja"
@@ -133,13 +134,6 @@
     },
     {
       "name": "content",
-      "host": "root@bluebell",
-      "port": 5174,
-      "autoApproveTag": "tag:newmachine",
-      "transport": "tailscale-ssh"
-    },
-    {
-      "name": "dev-content",
       "host": "root@bluebell",
       "port": 5174,
       "autoApproveTag": "tag:newmachine",
