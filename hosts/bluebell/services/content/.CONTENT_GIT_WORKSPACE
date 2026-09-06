@@ -1,0 +1,5 @@
+CONTENT GIT WORKSPACE — DO NOT REPLACE WITH MUTAGEN DATA
+
+This marker certifies that /var/lib/content/repo is the durable Git-backed
+J12Z Content workspace. Mutagen owns only the disposable code mirror under
+/srv/j12zcontent/repo and must ignore /content.

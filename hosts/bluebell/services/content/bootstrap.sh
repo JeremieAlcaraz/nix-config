@@ -91,6 +91,7 @@ install -d -m 0755 -o contentdev -g contentdev \
   /srv/j12zcontent \
   /srv/j12zcontent/repo \
   /var/lib/content \
+  /var/lib/content/runtime \
   /var/cache/content
 install -d -m 0755 -o root -g root /etc/content
 install -m 0644 -o root -g root "$ROOT/runtime-versions.env" /etc/content/runtime-versions.env

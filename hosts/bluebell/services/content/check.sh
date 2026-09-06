@@ -9,6 +9,10 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$ROOT/check-prerequisites.sh"
+CONTENT_WORKSPACE_MARKER_SOURCE="$ROOT/.CONTENT_GIT_WORKSPACE" "$ROOT/git-workspace.sh" check
+
+grep -Fqx 'KIWIFS_CONTENT_ROOT=/var/lib/content/repo/content' /etc/content/content.conf
+grep -Fqx 'KIWIFS_VERSIONING=none' /etc/content/content.conf
 
 marker=/srv/j12zcontent/repo/.CONTENT_MUTAGEN_MIRROR
 [[ -r "$marker" ]] || { echo "missing runtime mirror marker: $marker" >&2; exit 1; }
@@ -23,6 +27,12 @@ done
 systemctl is-enabled --quiet content.service
 systemctl is-active --quiet content.service
 [[ "$(systemctl show content.service -p User --value)" == contentdev ]]
+grep -Fqx 'ReadOnlyPaths=/srv/j12zcontent/repo/content' /etc/systemd/system/content.service
+grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' /etc/systemd/system/content.service
+if grep -Fqx 'ReadWritePaths=/var/lib/content/repo' /etc/systemd/system/content.service; then
+  echo "durable content workspace became writable before #763" >&2
+  exit 1
+fi
 
 for file in \
   /srv/j12zcontent/repo/apps/kiwifs/ui/node_modules/.package-lock.json \

@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT=/srv/j12zcontent/repo/content
+ROOT=/var/lib/content/repo/content
+LEGACY_ROOT=/srv/j12zcontent/repo/content
 FIXTURE="$ROOT/.content-readonly-smoke.md"
 CREATE="$ROOT/.content-readonly-create.md"
 [[ -f "$FIXTURE" ]] || { echo "missing synchronized read-only fixture" >&2; exit 1; }
 [[ ! -e "$CREATE" ]] || { echo "unexpected read-only create fixture" >&2; exit 1; }
 before="$(sha256sum "$FIXTURE" | awk '{print $1}')"
+legacy_status="$(find "$LEGACY_ROOT" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
 
 request_must_fail() {
   local method="$1" path="$2" body="${3:-}"
@@ -29,4 +31,8 @@ request_must_fail DELETE .content-readonly-smoke.md
 after="$(sha256sum "$FIXTURE" | awk '{print $1}')"
 [[ "$after" == "$before" ]] || { echo "read-only fixture checksum changed" >&2; exit 1; }
 [[ ! -e "$CREATE" ]] || { echo "read-only create request wrote a file" >&2; exit 1; }
-echo "Content read-only create/update/delete smoke OK"
+[[ "$(find "$LEGACY_ROOT" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')" == "$legacy_status" ]] || {
+  echo "legacy Mutagen rollback content changed during read-only smoke" >&2
+  exit 1
+}
+echo "Content durable workspace and legacy rollback copy remain read-only"

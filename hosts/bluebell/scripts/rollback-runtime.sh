@@ -5,6 +5,9 @@ set -euo pipefail
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell '
   set -euo pipefail
+  test -d /srv/j12zcontent/repo/content
+  test -r /srv/j12zcontent/repo/.CONTENT_MUTAGEN_MIRROR
+  test "$(stat -c "%U:%G:%a" /srv/j12zcontent/repo/.CONTENT_MUTAGEN_MIRROR)" = root:contentdev:444
   systemctl stop content.service 2>/dev/null || true
   systemctl disable content.service 2>/dev/null || true
   install -m 0444 -o root -g contentdev /dev/null /srv/j12zcontent/repo/.CONTENT_DEV_MUTAGEN_MIRROR

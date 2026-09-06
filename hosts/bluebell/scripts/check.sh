@@ -8,7 +8,7 @@ SERVICE_DIR="$ROOT/hosts/bluebell/services/content"
 
 archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
-tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh check.sh
+tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell \
