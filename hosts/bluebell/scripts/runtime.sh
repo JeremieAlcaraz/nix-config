@@ -11,7 +11,9 @@ run_staged() {
   local entrypoint="$1" archive
   archive="$(mktemp)"
   trap 'rm -f "$archive"' RETURN
-  tar -C "$SERVICE_DIR" -cf "$archive" check-prerequisites.sh check.sh smoke.sh readonly-smoke.sh
+  tar -C "$SERVICE_DIR" -cf "$archive" \
+    check-prerequisites.sh git-workspace.sh .CONTENT_GIT_WORKSPACE \
+    check.sh smoke.sh readonly-smoke.sh
   tailscale ssh root@bluebell \
     "set -euo pipefail; stage=\$(mktemp -d); trap 'rm -rf \"\$stage\"' EXIT; tar -C \"\$stage\" -xf -; chmod 0755 \"\$stage\"/*.sh; \"\$stage/$entrypoint\"" \
     < "$archive"
@@ -36,20 +38,7 @@ case "$ACTION" in
     run_staged smoke.sh
     ;;
   readonly)
-    fixture="$HOME/c/j12zcontent/content/.content-readonly-smoke.md"
-    [[ ! -e "$fixture" ]] || { echo "local read-only fixture already exists" >&2; exit 1; }
-    cleanup_fixture() {
-      rm -f "$fixture"
-      "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-        "$ROOT/hosts/marigold/services/content-sync/live-mirror.json" flush >/dev/null 2>&1 || true
-    }
-    trap cleanup_fixture EXIT
-    printf '# Temporary Content read-only smoke fixture.\n' >"$fixture"
-    "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-      "$ROOT/hosts/marigold/services/content-sync/live-mirror.json" flush
     run_staged readonly-smoke.sh
-    cleanup_fixture
-    trap - EXIT
     ;;
   restart)
     tailscale ssh root@bluebell 'systemctl restart content.service && systemctl is-active --quiet content.service'

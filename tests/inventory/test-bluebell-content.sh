@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Assertions intentionally match literal remote-shell variables.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -91,6 +92,12 @@ grep -Fq 'bundle create' "$HOST_SCRIPTS/content-workspace.sh" || fail "workspace
 grep -Fq 'services/content-sync/live-mirror.json" check' "$HOST_SCRIPTS/apply.sh" || fail "apply does not verify Mutagen"
 grep -Fq 'dry-run|prerequisites|apply' "$HOST_SCRIPTS/apply.sh" || fail "reconstruction prerequisite mode missing"
 grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must validate loopback before the Tailscale service exists"
+grep -Fq 'git-workspace.sh .CONTENT_GIT_WORKSPACE' "$HOST_SCRIPTS/runtime.sh" || fail "runtime checks omit Git workspace declarations"
+if rg -n 'content/.content-readonly-smoke|live-mirror.json.*flush' "$HOST_SCRIPTS/runtime.sh" >/dev/null; then
+  fail "read-only smoke still depends on Mutagen-propagated content"
+fi
+grep -Fq "git -C \"\$WORKSPACE\" ls-files 'content/**/*.md'" "$SERVICE/readonly-smoke.sh" || fail "read-only smoke does not use a tracked durable fixture"
+grep -Fq 'git -C "$WORKSPACE" status --porcelain' "$SERVICE/readonly-smoke.sh" || fail "read-only smoke does not verify workspace cleanliness"
 
 [[ "$(jq '[.services[] | select(.name == "content")] | length' "$TAILSCALE_SERVICES")" == "1" ]] || fail "content service declaration missing or duplicated"
 [[ "$(jq -r '.services[] | select(.name == "content") | .host' "$TAILSCALE_SERVICES")" == "root@bluebell" ]] || fail "svc:content is not on Bluebell"
