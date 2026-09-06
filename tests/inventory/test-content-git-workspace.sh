@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Assertions intentionally match literal remote-shell variables.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -12,6 +13,7 @@ fail() { echo "content Git workspace test failed: $*" >&2; exit 1; }
 [[ -r "$MARKER" ]] || fail "workspace marker is missing"
 bash -n "$SCRIPT"
 bash -n "$ORCHESTRATOR"
+grep -Fq 'chmod 0644 \"\$stage/content.bundle\"' "$ORCHESTRATOR" || fail "remote bundle is not readable by the unprivileged clone user"
 
 fake="$(mktemp -d)"
 trap 'rm -rf "$fake"' EXIT

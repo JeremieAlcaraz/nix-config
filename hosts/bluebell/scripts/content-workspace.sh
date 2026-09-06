@@ -64,5 +64,5 @@ tar -C "$payload" -cf "$archive" .
 # The quoted variables intentionally expand in the remote shell.
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell \
-  "set -euo pipefail; stage=\$(mktemp -d); trap 'rm -rf \"\$stage\"' EXIT; tar -C \"\$stage\" -xf -; CONTENT_DATA_ROOT='$REMOTE_DATA_ROOT' CONTENT_WORKSPACE_OWNER='$REMOTE_OWNER' CONTENT_WORKSPACE_GROUP='$REMOTE_GROUP' CONTENT_GIT_REMOTE_URL='$REMOTE_URL' CONTENT_WORKSPACE_MARKER_SOURCE=\"\$stage/.CONTENT_GIT_WORKSPACE\" \"\$stage/git-workspace.sh\" '$remote_action' \"\$stage/content.bundle\"" \
+  "set -euo pipefail; stage=\$(mktemp -d); trap 'rm -rf \"\$stage\"' EXIT; tar -C \"\$stage\" -xf -; chmod 0755 \"\$stage\"; test ! -e \"\$stage/content.bundle\" || chmod 0644 \"\$stage/content.bundle\"; CONTENT_DATA_ROOT='$REMOTE_DATA_ROOT' CONTENT_WORKSPACE_OWNER='$REMOTE_OWNER' CONTENT_WORKSPACE_GROUP='$REMOTE_GROUP' CONTENT_GIT_REMOTE_URL='$REMOTE_URL' CONTENT_WORKSPACE_MARKER_SOURCE=\"\$stage/.CONTENT_GIT_WORKSPACE\" \"\$stage/git-workspace.sh\" '$remote_action' \"\$stage/content.bundle\"" \
   <"$archive"
