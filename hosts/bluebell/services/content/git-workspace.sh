@@ -11,6 +11,7 @@ OWNER="${CONTENT_WORKSPACE_OWNER:-contentdev}"
 GROUP="${CONTENT_WORKSPACE_GROUP:-contentdev}"
 REMOTE_URL="${CONTENT_GIT_REMOTE_URL:-https://host.tailnet.example/jeremiealcaraz/j12zcontent.git}"
 STAGE=""
+VERIFY_REPO=""
 
 usage() {
   echo "Usage: git-workspace.sh [check|init <bundle>|validate-staged-boundary]" >&2
@@ -110,7 +111,16 @@ check_workspace() {
 init_workspace() {
   [[ -n "$BUNDLE" && -f "$BUNDLE" ]] || { echo "a readable Git bundle is required" >&2; exit 1; }
   [[ -r "$MARKER_SOURCE" ]] || { echo "missing workspace marker declaration" >&2; exit 1; }
-  git bundle verify "$BUNDLE" >/dev/null
+  cleanup_transients() {
+    [[ -z "$STAGE" ]] || rm -rf "$STAGE"
+    [[ -z "$VERIFY_REPO" ]] || rm -rf "$VERIFY_REPO"
+  }
+  trap cleanup_transients EXIT
+  VERIFY_REPO="$(mktemp -d)"
+  git -C "$VERIFY_REPO" init --bare -q
+  git -C "$VERIFY_REPO" bundle verify "$BUNDLE" >/dev/null
+  rm -rf "$VERIFY_REPO"
+  VERIFY_REPO=""
 
   install -d -m 0755 -o "$OWNER" -g "$GROUP" "$DATA_ROOT"
   if [[ -e "$WORKSPACE" ]]; then
@@ -120,8 +130,6 @@ init_workspace() {
   fi
 
   STAGE="$(mktemp -d "$DATA_ROOT/.repo-stage.XXXXXX")"
-  cleanup_stage() { [[ -z "$STAGE" ]] || rm -rf "$STAGE"; }
-  trap cleanup_stage EXIT
   chown "$OWNER:$GROUP" "$STAGE"
   run_as_owner git clone --no-hardlinks --branch main "$BUNDLE" "$STAGE/repo" >/dev/null
   run_as_owner git -C "$STAGE/repo" remote set-url origin "$REMOTE_URL"

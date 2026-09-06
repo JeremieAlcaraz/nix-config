@@ -72,6 +72,7 @@ cat >"$fake/bin/tailscale" <<'EOF'
 set -euo pipefail
 [[ "$1" == ssh && "$2" == root@bluebell ]]
 shift 2
+cd /tmp
 exec /bin/bash -c "$1"
 EOF
 chmod 0755 "$fake/bin/tailscale"
