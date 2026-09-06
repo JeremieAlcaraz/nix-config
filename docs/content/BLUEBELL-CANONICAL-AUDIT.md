@@ -2,6 +2,8 @@
 
 Cet audit en lecture seule documente l'état observé pour l'Epic #752 avant toute mutation de runtime, de données, de Tailscale, de Notion ou de Proxmox.
 
+> **Archive d’état pré-#761.** La cible déclarative courante sépare désormais le code Mutagen sous `/srv/j12zcontent/repo` du workspace Git durable `/var/lib/content/repo`; voir `hosts/bluebell/runbook.md`. Les observations ci-dessous restent conservées comme preuve historique du rollback.
+
 ## Décision d'autorité
 
 - Le checkout `~/code/j12zcontent` sur Marigold et son historique Git restent l'unique source éditable.

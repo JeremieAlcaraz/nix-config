@@ -6,9 +6,11 @@ REPO=/srv/j12zcontent/repo
 APP="$REPO/apps/kiwifs"
 UI="$APP/ui"
 MARKER="$REPO/.CONTENT_MUTAGEN_MIRROR"
+CONTENT_WORKSPACE=/var/lib/content/repo
+CONTENT_ROOT="$CONTENT_WORKSPACE/content"
 UNIT=content.service
 
-for file in content.conf content.service; do
+for file in content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE; do
   [[ -f "$ROOT/$file" ]] || { echo "missing runtime declaration: $file" >&2; exit 1; }
 done
 [[ -f "$MARKER" ]] || { echo "missing Mutagen runtime-mirror marker: $MARKER" >&2; exit 1; }
@@ -19,6 +21,7 @@ done
 for file in "$APP/go.mod" "$APP/process-compose.j12z.yaml" "$APP/ui-dist.tar.gz" "$UI/package.json" "$UI/package-lock.json"; do
   [[ -f "$file" ]] || { echo "incomplete synchronized application mirror: $file" >&2; exit 1; }
 done
+CONTENT_WORKSPACE_MARKER_SOURCE="$ROOT/.CONTENT_GIT_WORKSPACE" "$ROOT/git-workspace.sh" check
 
 if grep -Fq '__TAILSCALE_IPV4__' "$ROOT/content.conf"; then
   echo "content must use loopback behind svc:content" >&2
@@ -32,9 +35,10 @@ install -d -m 0755 -o contentdev -g contentdev \
   /var/cache/content/npm \
   /var/cache/content/xdg \
   /var/lib/content/go \
-  /var/lib/content/kiwi-state \
-  /srv/j12zcontent/repo/content/.kiwi/state
-install -m 0644 -o contentdev -g contentdev /dev/null /var/lib/content/server.lock
+  /var/lib/content/runtime \
+  /var/lib/content/runtime/kiwi-state \
+  "$CONTENT_ROOT/.kiwi/state"
+install -m 0644 -o contentdev -g contentdev /dev/null /var/lib/content/runtime/server.lock
 install -m 0644 -o root -g root "$ROOT/content.conf" /etc/content/content.conf
 install -m 0644 -o root -g root "$ROOT/content.service" "/etc/systemd/system/$UNIT"
 

@@ -2,97 +2,109 @@
 
 ## Rôle
 
-Bluebell est le LXC permanent de développement live J12Z Content. Marigold reste l’unique checkout Git ; Bluebell contient une réplique Mutagen destructible et un runtime systemd → Process Compose → Air/Vite.
+Bluebell exécute KiwiFS depuis le miroir de code Mutagen et sert le contenu depuis un checkout Git durable distinct. Marigold pilote les opérations déclaratives ; Gitea reste l’autorité durable.
 
-## Reconstruction complète
+```text
+code    /srv/j12zcontent/repo/apps/kiwifs   Mutagen one-way, reconstructible
+legacy  /srv/j12zcontent/repo/content       figé, read-only, rollback
+content /var/lib/content/repo/content       Git durable, hors Mutagen
+runtime /var/lib/content/runtime            état KiwiFS reconstructible
+```
 
-### 1. Vérifier la déclaration
+## Préflight sans mutation
 
 ```bash
 cd ~/code/infra
 just lxc-host-layout-check bluebell full
 just inventory-validate --strict
-just host-provision bluebell
+just content-workspace-plan
+just content-sync-migrate
 just host-apply bluebell
 ```
 
-Ces commandes sont sans mutation distante par défaut.
+Les trois dernières commandes ne contactent aucun host dans leur mode par défaut.
 
-### 2. Provisionner le LXC
+## Reconstruction initiale du host
 
-Après commit/push et approbation explicite :
+Après commit/push et approbation explicite du provisioning :
 
 ```bash
 LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/key \
   just host-provision bluebell apply
-```
-
-Le provider crée CT 155 sur Daisy depuis l’archive Debian épinglée, applique les ressources et rejoint Tailscale. Aucun service public n’est créé.
-
-### 3. Installer les prérequis initiaux
-
-Ce mode spécial brise volontairement le cycle de première reconstruction : il crée `contentdev` avant que #722 ne pose son marqueur group-owned.
-
-```bash
 just host-apply bluebell prerequisites
 ```
 
-Il installe les versions checksum-pinnées de Go, Node.js, Air et Process Compose, puis crée :
+Le mode `prerequisites` installe les runtimes épinglés et crée les racines vides. Il ne clone aucun contenu, ne configure aucun credential et ne démarre pas KiwiFS.
 
-```text
-/srv/j12zcontent/repo
-/var/lib/content
-/var/cache/content
-```
+## Frontières de mutation #761
 
-Il ne crée et ne démarre aucun runtime Air/Vite.
+Chaque étape suivante exige une approbation distincte. Ne jamais les chaîner dans un `all apply`.
 
-### 4. Installer le miroir Mutagen
-
-Depuis Marigold :
+### 1. Initialiser le workspace Git durable
 
 ```bash
-just content-sync-apply apply
-just content-sync-smoke
+just content-workspace-plan
+# approbation exacte de la création de /var/lib/content/repo
+just content-workspace-apply
+just content-workspace-check
+```
+
+L’apply crée localement un `git bundle` de `refs/heads/main`, puis l’envoie via Tailscale SSH. Seuls les objets déjà commités sont inclus : les modifications et fichiers non suivis du checkout Marigold ne peuvent pas entrer dans le bundle.
+
+Bluebell clone atomiquement ce bundle vers `/var/lib/content/repo`, configure l’URL Gitea sans credential, impose `contentdev:contentdev`, vérifie la branche `main`, l’absence de dépôt `content/.git`, la propreté du checkout et la frontière de staging `content/**`. Un workspace existant inattendu n’est jamais écrasé.
+
+### 2. Remplacer le miroir par la session code-only
+
+Mutagen verrouille les ignores lors de la création d’une session. Ajouter `/content` nécessite donc une nouvelle session ; l’ancienne est pausée et préservée, jamais reset ni terminée.
+
+```bash
+just content-sync-migrate
+# approbation exacte de la mutation LaunchAgent + Mutagen
+just content-sync-migrate apply content-code-only
 just content-sync-check
 ```
 
-La session `j12z-content-bluebell` réplique `~/code/j12zcontent` vers `/srv/j12zcontent/repo` en `one-way-replica` et pose `.CONTENT_MUTAGEN_MIRROR` root-owned mode `0444`. Toute écriture Beta est écrasée ou supprimée.
+La nouvelle session `j12z-content-code-bluebell` utilise un state directory distinct et ignore `/content`. Selon le contrat Mutagen, un chemin ignoré n’est ni scanné, ni propagé, ni supprimé : l’ancien `/srv/j12zcontent/repo/content` reste donc disponible comme rollback read-only.
 
-### 5. Installer le runtime permanent
+Rollback Mutagen séparé :
 
 ```bash
+just content-sync-migrate rollback restore-legacy
+```
+
+Ce rollback pause la nouvelle session et reprend l’ancienne sans supprimer les états ni le contenu Beta.
+
+### 3. Pointer le runtime vers le workspace durable
+
+```bash
+just host-apply bluebell
+# approbation exacte du restart systemd
 just host-apply bluebell apply
 ```
 
-L’apply :
+L’apply refuse de démarrer sans marqueur Git, checkout propre et session Mutagen conforme. Le code continue de s’exécuter depuis `/srv/j12zcontent/repo/apps/kiwifs`, tandis que `KIWIFS_CONTENT_ROOT` vise `/var/lib/content/repo/content`.
 
-1. flush et vérifie Mutagen ;
-2. reconverge les prérequis checksum-pinnés ;
-3. télécharge les modules Go et exécute `npm ci` dans les caches distants ;
-4. restaure `ui-dist.tar.gz`, l’artefact embarqué vendored nécessaire au build Go, tandis que Vite sert toujours les sources ;
-5. valide l’unité avec `systemd-analyze verify` ;
-6. valide le profil avec `process-compose --dry-run` ;
-7. active et démarre `content.service` ;
-8. attend les healthchecks backend et UI sur loopback.
+À la fin de #761 :
 
-### 6. Publier le service de développement privé
+- `KIWIFS_VERSIONING=none` ;
+- le workspace durable est monté read-only pour le service ;
+- les créations, modifications et suppressions via l’API échouent ;
+- l’ancien contenu Mutagen reste lui aussi read-only ;
+- les listeners restent `127.0.0.1:3333` et `127.0.0.1:5174`.
 
-Après l’apply local et avec une approbation explicite pour la mutation Tailscale :
+Le credential Gitea, `KIWIFS_VERSIONING=git` et les droits d’écriture ne sont activés qu’au cutover #763.
 
-```bash
-just ts-service-add dev-content root@bluebell 5174 tag:newmachine http tailscale-ssh
-```
-
-Cette commande synchronise la politique, garantit l’identité `svc:content`, l’annonce depuis Bluebell et termine HTTPS avant de relayer vers `http://127.0.0.1:5174`. Elle ne crée ni Funnel ni exposition publique.
-
-Valider ensuite :
+## Vérification
 
 ```bash
-tailscale ping -c 1 host.tailnet.example
-curl -fsS https://host.tailnet.example/health
-just content-runtime-check
+just content-workspace-check
+just content-sync-check
+just host-check bluebell
+just content-runtime-readonly
+just content-runtime-smoke
 ```
+
+Les checks vérifient les deux racines, l’ownership, le remote sans secret, la propreté Git, la frontière `content/**`, l’exclusion Mutagen `/content`, systemd, Air/Vite, les healthchecks, les listeners loopback, `svc:content` et l’absence de Funnel.
 
 ## Exploitation
 
@@ -104,31 +116,15 @@ just content-runtime-smoke
 just content-runtime-restart
 ```
 
-URL navigateur :
+URL privée : `https://host.tailnet.example`.
 
-```text
-https://host.tailnet.example
-```
+## Pannes et rollback
 
-Le backend `127.0.0.1:3333` n’est pas exposé ; Vite relaie les routes API. Le serveur Process Compose est désactivé.
+### Workspace absent ou invalide
 
-## Vérification
+Ne pas démarrer le runtime et ne pas créer manuellement un dépôt imbriqué. Examiner `/var/lib/content`, puis rejouer seulement `content-workspace-apply` après approbation. Le script refuse tout écrasement.
 
-```bash
-just content-sync-check
-just host-check bluebell
-just content-runtime-check
-```
-
-Les checks confirment le CT, Tailscale, `svc:content`, les versions, le marqueur, systemd, les processus, les healthchecks et les listeners loopback. `content-runtime-smoke` provoque des arrêts bornés de Vite, du backend puis de Process Compose, et vérifie leur reprise derrière le service HTTPS.
-
-## Pannes courantes
-
-### Le CT est absent
-
-`just host-check bluebell` échoue avant toute tentative SSH. Rejouer le provisioning uniquement avec une nouvelle auth key Tailscale explicitement approuvée.
-
-### La session Mutagen est déconnectée
+### Session Mutagen déconnectée
 
 ```bash
 just content-sync-status
@@ -136,24 +132,17 @@ just content-sync-resume
 just content-sync-flush
 ```
 
-Le LaunchAgent retente toutes les 60 secondes. Ne pas recréer la session tant qu’un resume suffit.
+Ne jamais éditer le miroir Beta et ne jamais utiliser une synchronisation bidirectionnelle.
 
-### Air ou Vite échoue
+### Régression après bascule runtime
 
-```bash
-just content-runtime-logs
-just content-runtime-check
-```
-
-Corriger exclusivement dans `~/code/j12zcontent` sur Marigold. Process Compose applique un restart illimité avec backoff ; systemd protège le superviseur lui-même.
-
-### Le miroir ou les caches sont corrompus
-
-Ils ne sont pas sauvegardés. Après approbation explicite : arrêter le runtime, arrêter la session Mutagen, supprimer uniquement les chemins dérivés ciblés, puis rejouer les étapes 4 et 5. Ne jamais éditer Beta ni y lancer Git.
+Utiliser `hosts/bluebell/scripts/rollback-runtime.sh` après approbation. Le rollback arrête `content.service` et reprend l’unité historique contre la copie Mutagen préservée.
 
 ## Limites
 
-- seul le service privé `svc:content` est autorisé ; aucun Funnel, Cloudflare ou accès public ;
-- aucune modification d’Azalea, Acacia ou des dotfiles ;
-- aucune publication production ;
-- aucun reboot ou effacement implicite.
+- aucune mutation Tailscale dans ce runbook ;
+- aucun Funnel ou accès public ;
+- aucun secret dans Git, le bundle ou systemd ;
+- aucun stash, reset, rebase, commit ou push automatique ;
+- aucune suppression automatique d’un workspace, d’une session Mutagen ou de son state directory ;
+- aucune modification d’Azalea, Acacia ou des dotfiles.

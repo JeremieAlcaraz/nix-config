@@ -1,76 +1,67 @@
-# J12Z Content → Bluebell Mutagen mirror
+# J12Z Content → Bluebell Mutagen code mirror
 
-This is the infra-owned development mirror introduced by infra #722 and the canary selected by infra #748 for the shared `live-mirror` controller.
+The infra-owned Bluebell mirror transports runtime code only:
 
 ```text
-Marigold ~/code/j12zcontent (Alpha, authoritative)
-  -> root@bluebell:/srv/j12zcontent/repo (Beta, disposable)
+Marigold ~/code/j12zcontent
+  -> root@bluebell:/srv/j12zcontent/repo
+       /content ignored
 ```
+
+The durable editorial checkout is independent at `/var/lib/content/repo` and is never a Mutagen endpoint.
 
 ## Safety model
 
-The session uses Mutagen `one-way-replica`. Per the official synchronization documentation, Beta is an exact replica: Beta additions are deleted and Beta modifications are overwritten. No conflict can occur in this mode. Never edit Bluebell's mirror.
+The session uses Mutagen `one-way-replica`. Beta additions are deleted and Beta modifications are overwritten, except for ignored paths. Mutagen’s official ignore contract states that an ignored path is not scanned, propagated or deleted. The root-relative `/content` ignore therefore preserves the old Beta content as rollback while preventing future editorial propagation.
 
-The session ignores VCS metadata, dependencies, environments, build output, caches, `.kiwi/state`, logs and secrets. Mutagen locks ignores into the session at creation, so changing the ignore contract requires an explicitly reviewed reset.
+Ignore configuration is locked when a session is created. The code-only contract consequently uses a new session and state directory instead of modifying, resetting or terminating the existing session.
 
-An ignored, root-owned mode `0444` marker at `/srv/j12zcontent/repo/.CONTENT_DEV_MUTAGEN_MIRROR` records the destructive contract without being removed by replication.
+## Active declaration
 
-## Ownership
+- profile: `hosts/marigold/services/content-sync/live-mirror.json`;
+- session: `j12z-content-code-bluebell`;
+- state: `~/.local/state/live-mirror/content-code-sync`;
+- LaunchAgent: `com.j12z.content-code-sync`;
+- mode: `one-way-replica`;
+- code destination: `/srv/j12zcontent/repo`;
+- durable data: `/var/lib/content/repo/content` (outside this mirror).
 
-- Git and edits: Marigold;
-- Mutagen daemon and LaunchAgent: Marigold;
-- runtime mirror: Bluebell;
-- Air/Vite consumers: infra #723;
-- production releases: independent main-based workflows to Azalea.
+The profile combines `/content` with the shared exclusions for VCS metadata, dependencies, environments, build output, caches, logs and secrets. It passes `--no-global-configuration` and uses dedicated Mutagen and known-hosts state.
 
-This session does not reuse the dotfiles `j12z-sync` command or the `j12z-acacia` session.
+## Migration and rollback
 
-## Migration canari #748
-
-Le canari utilise désormais le moteur partagé `ops/mutagen/live-mirror/` avec le profil `hosts/marigold/services/content-dev-sync/live-mirror.json`.
-
-La session historique ne possédait pas toutes les exclusions obligatoires et Mutagen 0.18.1 ne permet pas d’éditer une session. La migration a donc utilisé la stratégie réversible `replace` :
-
-- l’ancien LaunchAgent a été déchargé avant la pause pour éviter une reprise concurrente ;
-- les deux sessions historiques découvertes dans `~/.local/state/content-dev-sync` restent intactes et pausées ;
-- une seule session de même nom est active dans `~/.local/state/live-mirror/content-dev-sync` ;
-- aucun `terminate` ou `reset` n’a été exécuté.
-
-Le contrôleur historique a été retiré après réussite des smokes et de la reconnexion. Il reste récupérable au commit `a9934935`; voir `docs/live-mirrors/MIGRATION.md` pour le rollback.
-
-## Rebuild
+The historical declaration remains tracked as `hosts/marigold/services/content-sync/legacy-live-mirror.json`.
 
 ```bash
-cd ~/infra
-just content-dev-sync-apply
-# review + explicit runtime approval
-just content-dev-sync-apply apply
-just content-dev-sync-smoke
+just content-sync-migrate
+# explicit approval boundary
+just content-sync-migrate apply content-code-only
 ```
 
-The pinned official Mutagen archive contains both the Darwin arm64 CLI and the remote agent bundle. The controller deliberately passes `--no-global-configuration` and uses a dedicated `MUTAGEN_DATA_DIRECTORY`, making the daemon and session independent from `~/.mutagen.yml` and the Acacia daemon.
+The migration pauses and preserves `j12z-content-bluebell`, creates `j12z-content-code-bluebell`, and validates the new session. It never invokes `terminate` or `reset`.
 
-Mutagen's SSH transport is wrapped with `StrictHostKeyChecking=yes`. A dedicated `known_hosts` is regenerated atomically from Bluebell's `sshHostKeys` in the authenticated local Tailscale status response. Trust-on-first-use, `ssh-keyscan` and disabled host-key checking are forbidden.
+```bash
+just content-sync-migrate rollback restore-legacy
+```
 
-Tailscale SFTP can copy Mutagen 0.18.1's transient remote agent without its executable bit. First session creation therefore starts a bounded 20-second `0700` guard scoped only to root's `.mutagen-agent*` temporary files; normal reconnects do not use it.
+Rollback pauses the code-only session and resumes the preserved historical profile. No session state or Beta content is deleted.
 
 ## Operations
 
 ```bash
-just content-dev-sync-status
-just content-dev-sync-monitor
-just content-dev-sync-flush
-just content-dev-sync-pause
-just content-dev-sync-resume
-just content-dev-sync-check
-just content-dev-sync-stop
+just content-sync-status
+just content-sync-monitor
+just content-sync-flush
+just content-sync-pause
+just content-sync-resume
+just content-sync-check
+just content-sync-stop
 ```
 
-The LaunchAgent starts at login and retries every 60 seconds. Once the session exists, the Mutagen daemon handles endpoint reconnection.
+The LaunchAgent retries every 60 seconds. The dedicated SSH wrapper keeps strict host-key verification using keys obtained from authenticated local Tailscale status. No Tailscale configuration is mutated by this workflow.
 
 ## References
 
-- [Mutagen file synchronization](https://mutagen.io/documentation/synchronization/)
 - [Mutagen ignores](https://mutagen.io/documentation/synchronization/ignores/)
-- [Mutagen SSH transport](https://mutagen.io/documentation/transports/ssh/)
-- [Mutagen installation](https://mutagen.io/documentation/introduction/installation/)
+- [Mutagen synchronization](https://mutagen.io/documentation/synchronization/)
+- [Git bundle](https://git-scm.com/docs/git-bundle)

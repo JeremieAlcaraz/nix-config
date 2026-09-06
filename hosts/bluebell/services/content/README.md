@@ -2,58 +2,61 @@
 
 ## Rôle
 
-Maintenir sur Bluebell le développement live de `~/code/j12zcontent/apps/kiwifs` contre le seul répertoire canonique `~/code/j12zcontent/content`.
+Exécuter KiwiFS sur Bluebell avec deux autorités physiquement séparées :
 
-Marigold reste l’unique checkout Git et la source autoritative. Mutagen fournit une réplique `one-way-replica` destructible sous `/srv/j12zcontent/repo`; systemd lance Process Compose, qui supervise Air pour Go et Vite pour le HMR navigateur.
+- code live et HMR : `/srv/j12zcontent/repo/apps/kiwifs`, répliqué par Mutagen ;
+- contenu durable : `/var/lib/content/repo/content`, checkout Git hors Mutagen.
+
+Le runtime systemd lance Process Compose, qui supervise Air pour Go et Vite pour le navigateur. Git/Gitea reste l’autorité durable du contenu.
 
 ## Runtime
 
-- host : `bluebell` ;
-- utilisateur non privilégié : `contentdev` ;
+- utilisateur : `contentdev` ;
 - unité : `content.service` ;
-- backend : `127.0.0.1:3333`, non accessible depuis le réseau ;
-- UI/proxy API : `https://host.tailnet.example`, service Tailscale privé `svc:content` ;
-- profil partagé : `/srv/j12zcontent/repo/apps/kiwifs/process-compose.j12z.yaml` ;
-- état dérivé : `/var/lib/content` ;
-- caches Go/npm/Vite : `/var/cache/content` et les `node_modules` distants.
+- backend : `127.0.0.1:3333` ;
+- UI : `127.0.0.1:5174`, publiée uniquement par `svc:content` ;
+- code : `/srv/j12zcontent/repo/apps/kiwifs` ;
+- contenu : `/var/lib/content/repo/content` ;
+- état dérivé : `/var/lib/content/runtime` ;
+- caches : `/var/cache/content`.
 
-Le serveur Process Compose est désactivé. Le backend et Vite restent loopback-only ; `svc:content` termine HTTPS et relaie vers `127.0.0.1:5174`. L’allowlist Vite accepte uniquement le FQDN du service, et Vite relaie `/api`, `/raw` et `/health` vers le backend.
+Le serveur Process Compose est désactivé. Backend et Vite restent loopback-only ; aucun Funnel n’est autorisé.
 
-Les versions et checksums sont centralisés dans [`runtime-versions.env`](./runtime-versions.env). [`bootstrap.sh`](./bootstrap.sh) installe les distributions officielles épinglées. [`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, converge les dépendances distantes, restaure l’archive vendored `ui-dist.tar.gz` pour satisfaire le `go:embed` sans build Vite de production gourmand en mémoire, valide systemd et Process Compose, puis active l’unité. Le serveur Vite reste source-based et conserve le HMR.
+## Contrat #761
 
-La convergence npm est indexée par le SHA-256 de `package-lock.json` sous `/var/lib/content/npm-lock.sha256`; un apply identique conserve `node_modules` et les caches d’optimisation Vite. Les builds Go utilisent `GOFLAGS=-p=1` et un prébuild séquentiel. Le heap Node/Vite est borné à 768 Mio. Ces limites empêchent les phases de warm-up de saturer les 2 Gio du CT.
+[`git-workspace.sh`](./git-workspace.sh) initialise ou vérifie le checkout durable à partir d’un bundle de `main`, sans credential réseau. Il refuse :
 
-## Frontière des stories
+- un workspace existant sale ou inattendu ;
+- une branche autre que `main` ;
+- un remote différent de l’URL Gitea sans secret ;
+- un dépôt `content/.git` imbriqué ;
+- un chemin stagé hors `content/**`.
 
-- infra #721 : LXC et prérequis ;
-- infra #722 : miroir Mutagen automatique Marigold → Bluebell ;
-- infra #723 : systemd, Process Compose, Air, Vite, checks et récupération ;
-- j12zcontent #136 : profil applicatif portable local/distant.
+[`content.service`](./content.service) conserve simultanément l’ancienne copie Mutagen et le nouveau workspace en lecture seule. `KIWIFS_VERSIONING=none` reste obligatoire jusqu’au cutover #763. Seuls l’état et le verrou KiwiFS sont bind-mountés depuis `/var/lib/content/runtime`.
+
+[`apply-runtime.sh`](./apply-runtime.sh) exige le marqueur Mutagen, le marqueur Git et un checkout propre avant de converger les dépendances et redémarrer le runtime. Il ne crée jamais le workspace et ne recrée jamais Mutagen implicitement.
+
+## Dépendances et performances
+
+Les versions et checksums vivent dans [`runtime-versions.env`](./runtime-versions.env). Le build Go est séquentiel avec `GOFLAGS=-p=1`. La convergence npm est indexée par le SHA-256 de `package-lock.json`; le heap Node/Vite est limité à 768 Mio.
 
 ## Exploitation
 
-Depuis `~/code/infra` :
-
 ```bash
+just content-workspace-plan
+just content-workspace-check
+just content-sync-status
 just content-runtime-status
 just content-runtime-logs
 just content-runtime-check
+just content-runtime-readonly
 just content-runtime-smoke
-just content-runtime-restart
 ```
 
-Le smoke provoque volontairement trois pannes bornées : Vite, backend Go et processus principal Process Compose. Il exige leur reprise automatique avant de réussir.
-
-## Pannes et récupération
-
-1. **Mutagen indisponible** : le runtime continue sur le dernier miroir convergé. Réparer puis exécuter `just content-sync-resume`, `just content-sync-flush` et le check runtime.
-2. **Erreur Go** : Air conserve l’erreur dans journald et reconstruit au changement suivant. Corriger sur Marigold uniquement.
-3. **Erreur Vite** : Process Compose redémarre Vite avec backoff ; inspecter `just content-runtime-logs`.
-4. **Process Compose arrêté** : systemd redémarre l’unité après cinq secondes.
-5. **Miroir à reconstruire** : arrêter le runtime, arrêter la session Mutagen, supprimer uniquement `/srv/j12zcontent/repo` après approbation explicite, recréer la session #722, puis rejouer `just host-apply bluebell apply`.
+Les trois mutations — création du workspace, nouvelle session Mutagen et restart runtime — exigent des approbations séparées. Voir `hosts/bluebell/runbook.md`.
 
 ## Secrets et sauvegarde
 
-Aucun secret durable n’est requis. `.env*`, `secrets`, `.git`, dépendances et caches sont exclus de Mutagen. Le marqueur root-owned mode `0444` rappelle que la Beta n’est ni un checkout ni une surface d’édition.
+Aucun secret n’est stocké ici. Le bundle contient uniquement des objets Git commités. L’URL `origin` ne contient aucun credential ; #763 fournira l’authentification minimale par un mécanisme séparé.
 
-Le miroir, les caches et l’état sont reconstructibles et non sauvegardés. Acacia, Azalea, les dotfiles et la production sont hors de cette déclaration.
+Mutagen, les caches et `/var/lib/content/runtime` sont reconstructibles. Le workspace Git devient une donnée durable, mais Git sync n’est pas un backup : la couverture Restic et sa restauration doivent être certifiées avant d’ouvrir les écritures lors de #763.

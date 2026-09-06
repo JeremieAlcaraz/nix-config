@@ -78,7 +78,8 @@ spec:
         ui: 5174
       data_paths:
         - /srv/j12zcontent/repo
-        - /var/lib/content
+        - /var/lib/content/repo
+        - /var/lib/content/runtime
         - /var/cache/content
 
   backup:

@@ -273,6 +273,10 @@ content-sync-launchd-check:
 content-sync-test:
 	./tests/inventory/test-content-sync.sh
 
+# Mutates Mutagen/LaunchAgent state only with the exact confirmation token.
+content-sync-migrate mode='dry-run' confirm='':
+	./hosts/marigold/services/content-sync/migrate.sh {{mode}} "{{confirm}}"
+
 # Temporary rollback entrypoints retained until #756 retires svc:dev-content.
 content-dev-sync-apply mode='dry-run':
 	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-dev-sync/live-mirror.json {{mode}}
@@ -494,6 +498,16 @@ oss-live-smoke:
 
 oss-live-test:
 	./tests/inventory/test-oss-live.sh
+
+content-workspace-plan:
+	./hosts/bluebell/scripts/content-workspace.sh dry-run
+
+content-workspace-check:
+	./hosts/bluebell/scripts/content-workspace.sh check
+
+# Provisions only the credential-free Git workspace; requires explicit runtime approval.
+content-workspace-apply:
+	./hosts/bluebell/scripts/content-workspace.sh apply
 
 content-runtime-status:
 	./hosts/bluebell/scripts/runtime.sh status

@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
-  "id": "content-dev-sync",
+  "id": "content-code-sync",
   "source": "~/code/j12zcontent",
   "destination": {
     "node": "bluebell",
@@ -16,24 +16,25 @@
     "source": "hosts/bluebell/services/content/.CONTENT_MUTAGEN_MIRROR"
   },
   "session": {
-    "name": "j12z-content-bluebell",
-    "state_directory": "~/.local/state/live-mirror/content-sync"
+    "name": "j12z-content-code-bluebell",
+    "state_directory": "~/.local/state/live-mirror/content-code-sync"
   },
-  "log_directory": "~/.local/log/content-sync",
+  "log_directory": "~/.local/log/content-code-sync",
   "launch_agent": {
-    "label": "com.j12z.content-dev-sync"
+    "label": "com.j12z.content-code-sync"
   },
   "ignores": [
     ".CONTENT_MUTAGEN_MIRROR",
+    "/content",
     "/exports",
     ".kiwi/state",
     "**/.kiwi/state"
   ],
   "compatibility": {
-    "strategy": "replace",
-    "legacy_controller": "hosts/marigold/services/content-dev-sync/content-dev-sync.sh",
-    "legacy_state_directory": "~/.local/state/live-mirror/content-dev-sync",
-    "legacy_session_name": "j12z-content-bluebell",
-    "legacy_launch_agent_label": "com.j12z.content-dev-sync"
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
   }
 }

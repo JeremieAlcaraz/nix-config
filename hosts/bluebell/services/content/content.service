@@ -6,6 +6,9 @@ After=network-online.target tailscaled.service
 Requires=tailscaled.service
 ConditionPathExists=/srv/j12zcontent/repo/.CONTENT_MUTAGEN_MIRROR
 ConditionPathExists=/srv/j12zcontent/repo/apps/kiwifs/process-compose.j12z.yaml
+ConditionPathExists=/var/lib/content/.CONTENT_GIT_WORKSPACE
+ConditionPathExists=/var/lib/content/repo/.git
+ConditionPathIsDirectory=/var/lib/content/repo/content
 
 [Service]
 Type=simple
@@ -33,11 +36,14 @@ ProtectKernelModules=yes
 ProtectKernelTunables=yes
 ProtectSystem=strict
 ReadWritePaths=/srv/j12zcontent/repo/apps/kiwifs
+# The legacy Mutagen content copy remains immutable rollback evidence.
 ReadOnlyPaths=/srv/j12zcontent/repo/content
-BindPaths=/var/lib/content/kiwi-state:/srv/j12zcontent/repo/content/.kiwi/state
-BindPaths=/var/lib/content/server.lock:/srv/j12zcontent/repo/content/.kiwi/server.lock
+# The durable Git workspace is deliberately read-only until #763.
+ReadOnlyPaths=/var/lib/content/repo
+BindPaths=/var/lib/content/runtime/kiwi-state:/var/lib/content/repo/content/.kiwi/state
+BindPaths=/var/lib/content/runtime/server.lock:/var/lib/content/repo/content/.kiwi/server.lock
 ReadWritePaths=/var/cache/content
-ReadWritePaths=/var/lib/content
+ReadWritePaths=/var/lib/content/runtime
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 RestrictNamespaces=yes
 RestrictRealtime=yes
