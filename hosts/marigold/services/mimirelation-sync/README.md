@@ -3,7 +3,7 @@
 Profil déclaratif du miroir Mutagen partagé entre le checkout autoritatif MimiRelation sur Marigold et le runtime Jasmine :
 
 ```text
-~/code/relation
+~/code/mimirelation
   -> root@jasmine:/srv/mimirelation/repo
 ```
 
