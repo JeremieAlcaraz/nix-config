@@ -20,7 +20,15 @@ Le bootstrap de cette story crée uniquement l’utilisateur non-login et ces fr
 - infra #733 : transfert du snapshot, Restic et restore isolé ;
 - infra #734 : publication privée `svc:mimirelation` sur `https://host.tailnet.example`.
 
-Le profil applicatif autoritatif est `process-compose.mimirelation.yml` dans le repository Relation. Vite et PocketBase resteront loopback-only. Le worker de capture AI reste sur Marigold.
+Le profil applicatif autoritatif est `process-compose.mimirelation.yml` dans le repository Relation. Vite, PocketBase et le relais mimiremind restent loopback-only. Le worker de capture AI reste sur Marigold.
+
+Le relais mimiremind reçoit son URL et bearer token via `/etc/mimirelation/mimiremind.env`, root-owned `0600`, hors Git et hors miroir Mutagen. Installer ou remplacer ce fichier sans l’afficher :
+
+```bash
+MIMIREMIND_API_TOKEN="…" ./hosts/jasmine/services/mimirelation/install-mimiremind-credential.sh
+```
+
+Le runtime doit refuser de démarrer si ce credential manque ; le navigateur utilise seulement le proxy same-origin `/reminder-api` et ne reçoit jamais le token.
 
 ## Commandes host
 
