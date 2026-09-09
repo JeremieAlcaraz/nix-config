@@ -384,6 +384,21 @@ mimibook-runtime-smoke:
 mimibook-runtime-test:
 	./tests/inventory/test-mimibook-live.sh
 
+mimibook-workspace-plan:
+	./hosts/buttercup/services/mimibook/workspaces/deploy-controller.sh dry-run
+
+mimibook-workspace-test:
+	./tests/inventory/test-mimibook-workspaces.sh
+
+mimibook-workspace-apply confirmation='':
+	./hosts/buttercup/services/mimibook/workspaces/deploy-controller.sh apply {{confirmation}}
+
+mimibook-workspace-check:
+	./hosts/buttercup/scripts/check-workspaces.sh
+
+mimibook-workspace-credential confirmation='':
+	./hosts/buttercup/services/mimibook/workspaces/install-gitea-credential.sh {{confirmation}}
+
 buttercup-backup-setup mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/setup-backup.sh {{mode}} {{confirmation}}
 

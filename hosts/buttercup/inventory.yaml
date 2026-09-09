@@ -72,8 +72,11 @@ spec:
         app: 8765
       data_paths:
         - /srv/mimibook/repo
+        - /srv/mimibook/git
+        - /srv/mimibook/workspaces
         - /var/cache/mimibook
         - /var/lib/mimibook
+        - /var/lib/mimibook-workspaces
 
   backup:
     required: true

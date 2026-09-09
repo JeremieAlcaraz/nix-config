@@ -198,6 +198,8 @@ step quick global ./tests/inventory/test-content-sync.sh
 step quick global ./tests/inventory/test-mimirelation-sync.sh
 step quick global ./tests/inventory/test-mimibook-sync.sh
 step quick global ./tests/inventory/test-mimibook-live.sh
+step quick global ./tests/inventory/test-mimibook-workspaces.sh
+step host buttercup python3 ./tests/inventory/test-buttercup-mimibook-restore-validator.py
 step quick global ./tests/inventory/test-bluebell-content.sh
 step quick global ./tests/inventory/test-oss-live.sh
 step quick global ./tests/inventory/test-azalea-content-release.sh

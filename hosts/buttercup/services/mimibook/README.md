@@ -21,8 +21,10 @@ Le profil applicatif autoritatif reste `process-compose.mimibook.yaml` dans le d
 - dépendances et caches : chemins ignorés du miroir et `/var/cache/mimibook` ;
 - état durable Review Core : `/var/lib/mimibook` ;
 - runtime épinglé : `/opt/infra/mimibook` ;
-- chat IA : désactivé, sans credential applicatif ;
+- chat IA : désactivé jusqu’à la certification complète des worktrees, previews, approbations et credentials dédiés ;
 - publication `svc:mimibook`, backup et Notion : issues séparées.
+
+Les propositions distantes utilisent une frontière séparée : dépôt bare sous `/srv/mimibook/git`, worktrees sous `/srv/mimibook/workspaces`, contrôleur local sous l’identité `mimibook-git` et état sous `/var/lib/mimibook-workspaces`. Voir [`workspaces/README.md`](workspaces/README.md). Aucun de ces chemins ne transforme le miroir runtime en checkout Git.
 
 Le runtime refuse de converger sans marker `.MIMIBOOK_MUTAGEN_MIRROR` en `root:mimibook:444`. L’apply écrit le commit du checkout canonique dans `/opt/infra/mimibook/source.env` afin que Review Core puisse ancrer ses sessions sans `.git` sur Buttercup. Il ne clone aucun dépôt, ne fabrique aucun artefact de release et ne committe/pousse jamais Git.
 
@@ -33,7 +35,11 @@ just host-apply buttercup                 # dry-run repository-only
 just host-apply buttercup apply           # approbation runtime obligatoire
 just host-check buttercup                 # lecture seule
 just mimibook-runtime-smoke               # rebuild PDF + tests de récupération
-just mimibook-runtime-test                # fixture offline
+just mimibook-runtime-test                # fixture runtime offline
+just mimibook-workspace-plan              # plan contrôleur, sans SSH
+just mimibook-workspace-test              # worktrees fixtures offline
+just mimibook-workspace-apply buttercup   # mutation séparément approuvée
+just mimibook-workspace-check              # check live lecture seule
 ```
 
 Le smoke live teste les routes picker/review/cover, le rebuild PDF, la récupération du backend par Process Compose et la récupération globale par systemd. Les quatre listeners doivent rester strictement loopback et Docker/Podman/nerdctl doivent rester absents.
