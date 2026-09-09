@@ -52,6 +52,7 @@ grep -Fq 'sha256sum -c -' "$WORKSPACES/deploy-controller.sh" || fail "remote pay
 grep -Fq 'cwd=cwd or self.config.state_root' "$WORKSPACES/controller.py" || fail "controller Git cwd fallback missing"
 if "$WORKSPACES/deploy-controller.sh" apply >/dev/null 2>&1; then fail "controller apply accepted no confirmation"; fi
 if "$WORKSPACES/install-gitea-credential.sh" >/dev/null 2>&1; then fail "credential install accepted no confirmation"; fi
+grep -Fq 'request --json "{\"operation\":\"refresh\"}"' "$WORKSPACES/install-gitea-credential.sh" || fail "credential apply lacks authenticated refresh"
 
 rg -q 'branch_for\(proposal_id\)' "$WORKSPACES/controller.py" || fail "derived branch guard missing"
 rg -q 'outside its editorial allowlist' "$WORKSPACES/controller.py" || fail "editorial allowlist missing"

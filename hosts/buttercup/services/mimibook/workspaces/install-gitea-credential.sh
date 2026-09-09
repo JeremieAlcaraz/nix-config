@@ -33,6 +33,9 @@ print(f"GITEA_TOKEN={token}")
       chmod 0600 "$temporary"
       mv -f "$temporary" /etc/mimibook/workspace-gitea.env
       systemctl restart mimibook-workspace-controller.service
+      runuser -u mimibook -- python3 /opt/infra/mimibook/workspaces/controller.py \
+        --config /etc/mimibook/workspaces.json request --json "{\"operation\":\"refresh\"}" >/dev/null
+      /opt/infra/mimibook/workspaces/check-controller.sh
     '
 
-echo "Mimibook Gitea credential installed from SOPS without printing its value."
+echo "Mimibook Gitea credential installed from SOPS and authenticated refresh passed without printing its value."
