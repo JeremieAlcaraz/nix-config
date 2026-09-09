@@ -38,7 +38,13 @@ git -C "$MIMIBOOK_REPO" bundle verify "$temporary/mimibook.bundle" >/dev/null
 COPYFILE_DISABLE=1 tar -C "$ROOT" -czf "$temporary/controller.tar.gz" \
   controller.py config.json git-askpass.sh check-controller.sh install-controller.sh mimibook-workspace-controller.service
 
-tailscale ssh "$REMOTE_HOST" "rm -rf '$REMOTE_STAGE'; install -d -m 0700 '$REMOTE_STAGE'"
-tar -C "$temporary" -czf - controller.tar.gz mimibook.bundle \
-  | tailscale ssh "$REMOTE_HOST" "tar -xzf - -C '$REMOTE_STAGE'"
-tailscale ssh "$REMOTE_HOST" "set -euo pipefail; tar -xzf '$REMOTE_STAGE/controller.tar.gz' -C '$REMOTE_STAGE'; chmod 0755 '$REMOTE_STAGE/install-controller.sh'; '$REMOTE_STAGE/install-controller.sh' apply '$REMOTE_STAGE/mimibook.bundle' buttercup; rm -rf '$REMOTE_STAGE'"
+payload="$temporary/workspace-controller-payload.tar.gz"
+tar -C "$temporary" -czf "$payload" controller.tar.gz mimibook.bundle
+payload_sha256="$(shasum -a 256 "$payload" | awk '{print $1}')"
+split -b 4m "$payload" "$temporary/payload-part-"
+
+tailscale ssh "$REMOTE_HOST" "rm -rf '$REMOTE_STAGE'; install -d -m 0700 '$REMOTE_STAGE'; : > '$REMOTE_STAGE/payload.tar.gz'"
+for part in "$temporary"/payload-part-*; do
+  tailscale ssh "$REMOTE_HOST" "cat >> '$REMOTE_STAGE/payload.tar.gz'" < "$part"
+done
+tailscale ssh "$REMOTE_HOST" "set -euo pipefail; echo '$payload_sha256  $REMOTE_STAGE/payload.tar.gz' | sha256sum -c -; tar -xzf '$REMOTE_STAGE/payload.tar.gz' -C '$REMOTE_STAGE'; tar -xzf '$REMOTE_STAGE/controller.tar.gz' -C '$REMOTE_STAGE'; chmod 0755 '$REMOTE_STAGE/install-controller.sh'; '$REMOTE_STAGE/install-controller.sh' apply '$REMOTE_STAGE/mimibook.bundle' buttercup; rm -rf '$REMOTE_STAGE'"
