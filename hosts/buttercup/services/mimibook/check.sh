@@ -53,6 +53,11 @@ if [[ "$review_status" != 200 ]]; then
 fi
 rm -f "$review_body"
 trap - EXIT
+curl -fsS --max-time 10 "$BASE_URL/__review/proposals" \
+  | python3 -c 'import json,sys; p=json.load(sys.stdin); assert isinstance(p["data"], list)'
+if systemctl is-enabled --quiet mimibook-workspace-controller.service 2>/dev/null; then
+  /opt/infra/mimibook/workspaces/check-controller.sh
+fi
 
 for port in 8765 8766 5173 5174; do
   listen="$(ss -H -ltn "sport = :$port")"

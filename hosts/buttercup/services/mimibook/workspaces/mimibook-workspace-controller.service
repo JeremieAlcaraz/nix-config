@@ -1,0 +1,49 @@
+[Unit]
+Description=Mimibook isolated proposal workspace controller
+Documentation=https://host.tailnet.example/jeremiealcaraz/infra/issues/764
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+ConditionPathExists=/etc/mimibook/workspaces.json
+ConditionPathExists=/srv/mimibook/git/mimibook.git/HEAD
+
+[Service]
+Type=simple
+User=mimibook-git
+Group=mimibook-workspaces
+UMask=0007
+Environment=HOME=/var/lib/mimibook-workspaces
+Environment=GIT_TERMINAL_PROMPT=0
+Environment=GIT_ASKPASS=/opt/infra/mimibook/workspaces/git-askpass.sh
+EnvironmentFile=-/etc/mimibook/workspace-gitea.env
+ExecStart=/usr/bin/python3 /opt/infra/mimibook/workspaces/controller.py --config /etc/mimibook/workspaces.json serve
+Restart=on-failure
+RestartSec=3s
+TimeoutStartSec=30s
+TimeoutStopSec=15s
+RuntimeDirectory=mimibook-workspaces
+RuntimeDirectoryMode=0750
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+ReadWritePaths=/run/mimibook-workspaces /srv/mimibook/git /srv/mimibook/workspaces /var/lib/mimibook-workspaces
+
+[Install]
+WantedBy=multi-user.target

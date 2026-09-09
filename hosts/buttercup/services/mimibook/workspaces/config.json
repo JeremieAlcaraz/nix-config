@@ -1,0 +1,18 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/mimibook-workspaces/v1",
+  "socket_path": "/run/mimibook-workspaces/controller.sock",
+  "git_root": "/srv/mimibook/git",
+  "workspace_root": "/srv/mimibook/workspaces",
+  "state_root": "/var/lib/mimibook-workspaces",
+  "remote_url": "https://host.tailnet.example/jeremiealcaraz/mimibook.git",
+  "allowed_books": [
+    "le-monde-va-vite-pas-nous"
+  ],
+  "limits": {
+    "request_bytes": 65536,
+    "diff_bytes": 524288,
+    "changed_files": 100,
+    "workspace_bytes": 536870912,
+    "git_timeout_seconds": 120
+  }
+}

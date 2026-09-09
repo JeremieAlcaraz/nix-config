@@ -41,9 +41,12 @@ grep -Fq 'NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public"' "$SERVICE/install-runtime.
 grep -Fq 'ln -sfn "$NODE_ROOT/bin/$tool" "/usr/local/bin/$tool"' "$SERVICE/install-runtime.sh" || fail "login-shell Node/pnpm exposure missing"
 grep -Fq '@jeremie:registry=http://host.tailnet.example:3000/' "$SERVICE/npmrc.public" || fail "public scoped registry drift"
 if rg -ni '(_auth|authToken|password|token=)' "$SERVICE/npmrc.public" >/dev/null; then fail "credentials found in public npm routing"; fi
-if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" >/dev/null; then
-  fail "runtime still contains artifact/checkout deployment"
+if rg -n 'git (clone|checkout|fetch)|/opt/daisy-apps/mimibook/app' "$SERVICE" "$HOST/scripts" \
+    --glob '!workspaces/**' --glob '!check-workspaces.sh' >/dev/null; then
+  fail "runtime mirror still contains artifact/checkout deployment"
 fi
+[[ -d "$SERVICE/workspaces" ]] || fail "isolated proposal workspace declaration missing"
+grep -Fq '/srv/mimibook/repo' "$SERVICE/workspaces/config.json" && fail "proposal workspace overlaps the runtime mirror"
 
 for expected in \
   'WorkingDirectory=/srv/mimibook/repo' \
@@ -59,7 +62,7 @@ for expected in \
   grep -Fq "$expected" "$SERVICE/mimibook.service" || fail "systemd contract missing: $expected"
 done
 
-for route in '/__health' '/review/' '/cover/' '/__cover-context' '/__chat-capabilities' '/__review/inputs?pageCount=1'; do
+for route in '/__health' '/review/' '/cover/' '/__cover-context' '/__chat-capabilities' '/__review/inputs?pageCount=1' '/__review/proposals'; do
   grep -Fq "$route" "$SERVICE/check.sh" || fail "health route missing: $route"
 done
 for port in 8765 8766 5173 5174; do
