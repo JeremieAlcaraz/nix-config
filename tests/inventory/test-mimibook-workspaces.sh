@@ -45,6 +45,8 @@ plan="$("$WORKSPACES/deploy-controller.sh" dry-run)"
 grep -Fq 'DRY RUN: no host mutation' <<<"$plan" || fail "dry-run boundary missing"
 grep -Fq 'leave PDF_REVIEW_CHAT_ENABLED=false' <<<"$plan" || fail "chat disable boundary missing"
 grep -Fq 'do not create a credential, branch, commit, push, or remote merge' <<<"$plan" || fail "mutation boundary missing"
+# shellcheck disable=SC2016 # Assert the literal remote-side variable references.
+grep -Fq 'install -m 0640 -o mimibook-git -g mimibook-workspaces "$BUNDLE" "$CONTROLLER_BUNDLE"' "$WORKSPACES/install-controller.sh" || fail "root-only bundle handoff missing"
 if "$WORKSPACES/deploy-controller.sh" apply >/dev/null 2>&1; then fail "controller apply accepted no confirmation"; fi
 if "$WORKSPACES/install-gitea-credential.sh" >/dev/null 2>&1; then fail "credential install accepted no confirmation"; fi
 

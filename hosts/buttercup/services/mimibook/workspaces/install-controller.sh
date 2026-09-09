@@ -57,8 +57,15 @@ install -m 0755 -o root -g root "$ROOT/check-controller.sh" "$INSTALL_ROOT/check
 install -m 0640 -o root -g mimibook-workspaces "$ROOT/config.json" "$CONFIG_ROOT/workspaces.json"
 install -m 0644 -o root -g root "$ROOT/$UNIT" "/etc/systemd/system/$UNIT"
 
+# The deployment staging directory is root-only. Hand the verified bundle to
+# the controller identity without widening access to that directory.
+CONTROLLER_BUNDLE="$STATE_ROOT/bootstrap.bundle"
+install -m 0640 -o mimibook-git -g mimibook-workspaces "$BUNDLE" "$CONTROLLER_BUNDLE"
+trap 'rm -f "$CONTROLLER_BUNDLE"' EXIT
 runuser -u mimibook-git -- env HOME="$STATE_ROOT" \
-  python3 "$INSTALL_ROOT/controller.py" --config "$CONFIG_ROOT/workspaces.json" init --bundle "$BUNDLE"
+  python3 "$INSTALL_ROOT/controller.py" --config "$CONFIG_ROOT/workspaces.json" init --bundle "$CONTROLLER_BUNDLE"
+rm -f "$CONTROLLER_BUNDLE"
+trap - EXIT
 systemd-analyze verify "/etc/systemd/system/$UNIT"
 systemctl daemon-reload
 systemctl enable --now "$UNIT"
