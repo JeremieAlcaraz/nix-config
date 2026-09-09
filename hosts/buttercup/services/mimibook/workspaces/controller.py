@@ -143,7 +143,7 @@ class WorkspaceController:
         try:
             result = subprocess.run(
                 ["git", *arguments],
-                cwd=cwd,
+                cwd=cwd or self.config.state_root,
                 env=environment,
                 text=True,
                 stdout=subprocess.PIPE,
@@ -166,7 +166,12 @@ class WorkspaceController:
         if self.repository.exists():
             self.check()
             return {"initialized": True, "replayed": True}
-        self._git(["bundle", "verify", str(bundle)])
+        # `bundle verify` requires an ambient repository; bootstrap deliberately
+        # runs from an isolated, non-repository state directory. Listing heads
+        # validates bundle readability and clone performs the full object check.
+        heads = self._git(["bundle", "list-heads", str(bundle)]).stdout.strip()
+        if not heads:
+            raise WorkspaceError("bundle_invalid", "The Git bundle contains no references.")
         stage = Path(tempfile.mkdtemp(prefix=".mimibook-git-", dir=self.config.git_root))
         try:
             candidate = stage / "mimibook.git"
