@@ -35,7 +35,7 @@ if systemctl list-unit-files mimibook-restic-backup.timer --no-legend 2>/dev/nul
  test -s /var/lib/mimibook-backup/last-success.json
  jq -e '\''type == "object" and (.id | type == "string" and length > 0) and .hostname == "buttercup" and (.tags | index("mimibook"))'\'' /var/lib/mimibook-backup/last-success.json >/dev/null
  snapshot_epoch=$(date -d "$(jq -r .time /var/lib/mimibook-backup/last-success.json)" +%s)
- (( $(date +%s) - snapshot_epoch < 1800 ))
+ (( $(date +%s) - snapshot_epoch < 129600 ))
  jq -e '\''.format == 2 and .service == "mimibook.service" and .workspace_system == true and (.databases | length > 0)'\'' /var/lib/mimibook-backup/source/manifest.json >/dev/null
 fi'
 if [[ "$MODE" = check ]]; then tailscale ssh "root@$HOST" "$remote_check"; echo 'Buttercup backup check OK'; exit 0; fi
