@@ -22,6 +22,7 @@ if [[ "$MODE" = dry-run ]]; then
   echo 'DRY RUN: no SSH, secret decryption, package, unit, backup or restore mutation occurred.'
   exit 0
 fi
+# shellcheck disable=SC2016 # Commands and jq filters expand only on Buttercup.
 remote_check='set -euo pipefail
 [[ -d /var/lib/mimibook ]]
 systemctl is-active --quiet mimibook.service
@@ -32,6 +33,10 @@ if systemctl list-unit-files mimibook-restic-backup.timer --no-legend 2>/dev/nul
  test -x /usr/local/libexec/mimibook-validate-restored-backup
  systemctl is-active --quiet mimibook-restic-backup.timer
  test -s /var/lib/mimibook-backup/last-success.json
+ jq -e '\''type == "object" and (.id | type == "string" and length > 0) and .hostname == "buttercup" and (.tags | index("mimibook"))'\'' /var/lib/mimibook-backup/last-success.json >/dev/null
+ snapshot_epoch=$(date -d "$(jq -r .time /var/lib/mimibook-backup/last-success.json)" +%s)
+ (( $(date +%s) - snapshot_epoch < 1800 ))
+ jq -e '\''.format == 2 and .service == "mimibook.service" and .workspace_system == true and (.databases | length > 0)'\'' /var/lib/mimibook-backup/source/manifest.json >/dev/null
 fi'
 if [[ "$MODE" = check ]]; then tailscale ssh "root@$HOST" "$remote_check"; echo 'Buttercup backup check OK'; exit 0; fi
 [[ "$CONFIRMATION" = buttercup ]] || { echo "apply requires exact confirmation: $0 apply buttercup" >&2; exit 2; }
