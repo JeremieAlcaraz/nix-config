@@ -97,7 +97,8 @@ def main() -> int:
             preexec_fn=demote_to("mimibook-git"),
         )
         if check and result.returncode:
-            fail("canary Git operation failed")
+            detail = result.stderr.strip().replace(credential["GITEA_TOKEN"], "[REDACTED]")[-800:]
+            fail(f"canary Git operation failed during {arguments[0]}: {detail}")
         return result
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
