@@ -154,6 +154,16 @@ class WorkspaceController:
         except (OSError, subprocess.TimeoutExpired) as error:
             raise WorkspaceError("git_unavailable", "The Git workspace operation could not complete.") from error
         if check and result.returncode != 0:
+            detail = result.stderr.strip()
+            secret = environment.get("GITEA_TOKEN", "")
+            if secret:
+                detail = detail.replace(secret, "[REDACTED]")
+            print(json.dumps({
+                "event": "git_failed",
+                "command": arguments[0] if arguments else "git",
+                "returncode": result.returncode,
+                "detail": detail[-1200:],
+            }, separators=(",", ":")), file=sys.stderr)
             raise WorkspaceError("git_failed", "The Git workspace operation failed.")
         return result
 
