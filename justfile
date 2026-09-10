@@ -399,6 +399,9 @@ mimibook-workspace-check:
 mimibook-workspace-credential confirmation='':
 	./hosts/buttercup/services/mimibook/workspaces/install-gitea-credential.sh {{confirmation}}
 
+mimibook-workspace-canary confirmation='':
+	./hosts/buttercup/services/mimibook/workspaces/run-live-canary.sh {{confirmation}}
+
 buttercup-backup-setup mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/setup-backup.sh {{mode}} {{confirmation}}
 

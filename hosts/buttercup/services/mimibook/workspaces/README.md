@@ -75,7 +75,13 @@ La recette lit `mimibook_workspaces.gitea_username` et `mimibook_workspaces.gite
 
 ### 4. Certification live
 
-Le check doit prouver le socket, les permissions, le dépôt, l’absence de chat et l’absence de modification du miroir. Le test de push live doit utiliser une branche canary `copilot/*`, vérifier le refus de `main`, puis nettoyer explicitement la canary.
+Le check doit prouver le socket, les permissions, le dépôt, l’absence de chat et l’absence de modification du miroir. Après approbation explicite de la mutation Git distante :
+
+```bash
+just mimibook-workspace-canary buttercup
+```
+
+Le canary crée un worktree jetable, publie son commit revu vers une branche dérivée `copilot/review-*`, vérifie que le même commit est refusé sur `main`, puis supprime la branche distante et le worktree. Il n’utilise jamais de force-push et s’arrête sans masquer l’état si `main` change de façon inattendue.
 
 ## Rollback
 

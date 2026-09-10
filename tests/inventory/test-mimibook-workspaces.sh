@@ -54,6 +54,10 @@ if "$WORKSPACES/deploy-controller.sh" apply >/dev/null 2>&1; then fail "controll
 if "$WORKSPACES/install-gitea-credential.sh" >/dev/null 2>&1; then fail "credential install accepted no confirmation"; fi
 grep -Fq 'request --json "{\"operation\":\"health\"}"' "$WORKSPACES/install-gitea-credential.sh" || fail "credential apply lacks socket readiness wait"
 grep -Fq 'request --json "{\"operation\":\"refresh\"}"' "$WORKSPACES/install-gitea-credential.sh" || fail "credential apply lacks authenticated refresh"
+if "$WORKSPACES/run-live-canary.sh" >/dev/null 2>&1; then fail "live canary accepted no confirmation"; fi
+grep -Fq 'protected main unexpectedly succeeded' "$WORKSPACES/live-canary.py" || fail "live canary lacks main rejection assertion"
+grep -Fq 'passed_then_deleted' "$WORKSPACES/live-canary.py" || fail "live canary lacks remote cleanup evidence"
+if rg -q -- '(--force|-f).*push|push.*(--force|-f)' "$WORKSPACES/live-canary.py"; then fail "live canary contains a force push"; fi
 
 rg -q 'branch_for\(proposal_id\)' "$WORKSPACES/controller.py" || fail "derived branch guard missing"
 rg -q 'outside its editorial allowlist' "$WORKSPACES/controller.py" || fail "editorial allowlist missing"
