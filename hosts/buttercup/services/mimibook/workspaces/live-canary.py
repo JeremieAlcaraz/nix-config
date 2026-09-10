@@ -41,7 +41,9 @@ def request(socket_path: Path, payload: dict[str, Any], limit: int) -> dict[str,
         fail("controller returned an invalid canary response")
     document = json.loads(response)
     if not document.get("ok"):
-        fail(f"controller rejected canary operation: {document.get('error', {}).get('code', 'unknown')}")
+        operation = payload.get("operation", "unknown")
+        code = document.get("error", {}).get("code", "unknown")
+        fail(f"controller rejected canary {operation} operation: {code}")
     return document["data"]
 
 
