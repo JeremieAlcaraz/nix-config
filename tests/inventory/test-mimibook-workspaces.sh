@@ -47,6 +47,8 @@ grep -Fq 'leave PDF_REVIEW_CHAT_ENABLED=false' <<<"$plan" || fail "chat disable 
 grep -Fq 'do not create a credential, branch, commit, push, or remote merge' <<<"$plan" || fail "mutation boundary missing"
 # shellcheck disable=SC2016 # Assert the literal remote-side variable references.
 grep -Fq 'install -m 0640 -o mimibook-git -g mimibook-workspaces "$BUNDLE" "$CONTROLLER_BUNDLE"' "$WORKSPACES/install-controller.sh" || fail "root-only bundle handoff missing"
+# shellcheck disable=SC2016 # Assert the literal remote unit variable.
+grep -Fq 'systemctl restart "$UNIT"' "$WORKSPACES/install-controller.sh" || fail "controller deploy does not restart updated runtime"
 grep -Eq 'split -b 4m .*payload' "$WORKSPACES/deploy-controller.sh" || fail "bounded transfer chunks missing"
 grep -Fq 'sha256sum -c -' "$WORKSPACES/deploy-controller.sh" || fail "remote payload checksum missing"
 grep -Fq 'cwd=cwd or self.config.state_root' "$WORKSPACES/controller.py" || fail "controller Git cwd fallback missing"
