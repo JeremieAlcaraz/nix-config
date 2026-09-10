@@ -52,6 +52,8 @@ grep -Fq 'systemctl restart "$UNIT"' "$WORKSPACES/install-controller.sh" || fail
 grep -Eq 'split -b 4m .*payload' "$WORKSPACES/deploy-controller.sh" || fail "bounded transfer chunks missing"
 grep -Fq 'sha256sum -c -' "$WORKSPACES/deploy-controller.sh" || fail "remote payload checksum missing"
 grep -Fq 'cwd=cwd or self.config.state_root' "$WORKSPACES/controller.py" || fail "controller Git cwd fallback missing"
+grep -Fq '"core.sharedRepository", "false"' "$WORKSPACES/controller.py" || fail "controller conflicts with RestrictSUIDSGID"
+grep -Fq 'shutil.rmtree(workspace, ignore_errors=True)' "$WORKSPACES/controller.py" || fail "failed worktree preparation cleanup missing"
 if "$WORKSPACES/deploy-controller.sh" apply >/dev/null 2>&1; then fail "controller apply accepted no confirmation"; fi
 if "$WORKSPACES/install-gitea-credential.sh" >/dev/null 2>&1; then fail "credential install accepted no confirmation"; fi
 grep -Fq 'request --json "{\"operation\":\"health\"}"' "$WORKSPACES/install-gitea-credential.sh" || fail "credential apply lacks socket readiness wait"
