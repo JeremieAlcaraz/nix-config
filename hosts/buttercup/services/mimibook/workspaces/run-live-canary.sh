@@ -11,4 +11,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
 
 echo "Running disposable Mimibook Git boundary canary on Buttercup." >&2
-tailscale ssh "$REMOTE_HOST" 'python3 -' < "$ROOT/live-canary.py"
+if ! tailscale ssh "$REMOTE_HOST" 'python3 -' < "$ROOT/live-canary.py"; then
+  tailscale ssh "$REMOTE_HOST" \
+    'journalctl -u mimibook-workspace-controller.service -n 80 --no-pager | grep -F '"'"'"event":"git_failed"'"'"' | tail -5' >&2 || true
+  exit 1
+fi

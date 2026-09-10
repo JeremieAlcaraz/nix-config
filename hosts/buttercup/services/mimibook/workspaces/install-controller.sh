@@ -68,7 +68,8 @@ rm -f "$CONTROLLER_BUNDLE"
 trap - EXIT
 systemd-analyze verify "/etc/systemd/system/$UNIT"
 systemctl daemon-reload
-systemctl enable --now "$UNIT"
+systemctl enable "$UNIT"
+systemctl restart "$UNIT"
 
 for _ in $(seq 1 30); do
   if runuser -u mimibook -- python3 "$INSTALL_ROOT/controller.py" \
