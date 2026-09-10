@@ -11,8 +11,8 @@ DAISY_SECRETS="${DAISY_SECRETS_FILE:-$ROOT/hosts/daisy/secrets/daisy.yaml}"
 
 cat <<'PLAN'
 Buttercup Mimibook backup plan
-  source:      /var/lib/mimibook only (Review Core SQLite)
-  excluded:    Mutagen mirror, node_modules, PDFs, caches and browser Cover drafts
+  source:      coherent staging of Review Core, control Git, proposal worktrees and controller state
+  excluded:    Git credential, Mutagen runtime mirror, node_modules, PDFs, caches and browser Cover drafts
   repository:  rclone:gdrive_capsule:mimibook (Restic encrypted)
   schedule:    daily 02:40 + up to 10 minutes jitter
   retention:   7 daily / 4 weekly
