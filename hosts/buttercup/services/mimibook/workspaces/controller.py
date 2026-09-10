@@ -174,6 +174,10 @@ class WorkspaceController:
         self.config.workspace_root.mkdir(parents=True, exist_ok=True)
         self.config.state_root.mkdir(parents=True, exist_ok=True)
         if self.repository.exists():
+            # The controller's primary group and umask already provide shared
+            # access. Avoid Git's setgid chmod path, which is intentionally
+            # blocked by the systemd RestrictSUIDSGID sandbox.
+            self._git(["--git-dir", str(self.repository), "config", "core.sharedRepository", "false"])
             self.check()
             return {"initialized": True, "replayed": True}
         # `bundle verify` requires an ambient repository; bootstrap deliberately
@@ -187,7 +191,7 @@ class WorkspaceController:
             candidate = stage / "mimibook.git"
             self._git(["clone", "--bare", "--no-hardlinks", str(bundle), str(candidate)])
             self._git(["--git-dir", str(candidate), "remote", "set-url", "origin", self.config.remote_url])
-            self._git(["--git-dir", str(candidate), "config", "core.sharedRepository", "group"])
+            self._git(["--git-dir", str(candidate), "config", "core.sharedRepository", "false"])
             hooks = self.config.state_root / "empty-hooks"
             hooks.mkdir(parents=True, exist_ok=True)
             self._git(["--git-dir", str(candidate), "config", "core.hooksPath", str(hooks)])
@@ -281,7 +285,13 @@ class WorkspaceController:
         branch_exists = self._git(["--git-dir", str(self.repository), "show-ref", "--verify", f"refs/heads/{branch}"], check=False)
         if branch_exists.returncode == 0:
             raise WorkspaceError("branch_conflict", "The proposal branch already exists without matching state.")
-        self._git(["--git-dir", str(self.repository), "worktree", "add", "--no-track", "-b", branch, str(workspace), base_commit])
+        try:
+            self._git(["--git-dir", str(self.repository), "worktree", "add", "--no-track", "-b", branch, str(workspace), base_commit])
+        except WorkspaceError:
+            shutil.rmtree(workspace, ignore_errors=True)
+            self._git(["--git-dir", str(self.repository), "worktree", "prune"], check=False)
+            self._git(["--git-dir", str(self.repository), "branch", "-D", branch], check=False)
+            raise
         book_root = workspace / "books" / book_id
         if not book_root.is_dir():
             self._git(["--git-dir", str(self.repository), "worktree", "remove", "--force", str(workspace)], check=False)
