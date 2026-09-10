@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import secrets
 import socket
 import subprocess
 import sys
@@ -102,8 +103,9 @@ def main() -> int:
         return result
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-    proposal_id = f"prp_canary_{stamp}"
-    branch = f"copilot/review-canary_{stamp}"
+    ulid_alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+    proposal_id = "prp_" + "".join(secrets.choice(ulid_alphabet) for _ in range(26))
+    branch = f"copilot/review-{proposal_id[4:].lower()}"
     published = False
     critical_main_push = False
 
