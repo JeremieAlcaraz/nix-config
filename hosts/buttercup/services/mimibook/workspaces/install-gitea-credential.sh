@@ -33,6 +33,16 @@ print(f"GITEA_TOKEN={token}")
       chmod 0600 "$temporary"
       mv -f "$temporary" /etc/mimibook/workspace-gitea.env
       systemctl restart mimibook-workspace-controller.service
+      ready=0
+      for _ in $(seq 1 30); do
+        if runuser -u mimibook -- python3 /opt/infra/mimibook/workspaces/controller.py \
+            --config /etc/mimibook/workspaces.json request --json "{\"operation\":\"health\"}" >/dev/null 2>&1; then
+          ready=1
+          break
+        fi
+        sleep 1
+      done
+      [[ "$ready" == 1 ]] || { echo "workspace controller socket did not become ready" >&2; exit 1; }
       runuser -u mimibook -- python3 /opt/infra/mimibook/workspaces/controller.py \
         --config /etc/mimibook/workspaces.json request --json "{\"operation\":\"refresh\"}" >/dev/null
       /opt/infra/mimibook/workspaces/check-controller.sh
