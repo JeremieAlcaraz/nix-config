@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import pwd
+import re
 import secrets
 import socket
 import subprocess
@@ -104,6 +105,20 @@ def main() -> int:
             fail(f"canary Git operation failed during {arguments[0]}: {detail}")
         return result
 
+    abandoned_branches: list[str] = []
+    proposal_pattern = re.compile(r"^prp_[0-9A-HJKMNP-TV-Z]{26}$")
+    for candidate in workspace_root.iterdir():
+        if not candidate.is_dir() or not proposal_pattern.fullmatch(candidate.name):
+            continue
+        if (state_root / f"{candidate.name}.json").exists() or any(candidate.iterdir()):
+            continue
+        abandoned_branches.append(f"copilot/review-{candidate.name[4:].lower()}")
+        candidate.rmdir()
+    if abandoned_branches:
+        git("--git-dir", str(repository), "worktree", "prune")
+        for abandoned_branch in abandoned_branches:
+            git("--git-dir", str(repository), "branch", "-D", abandoned_branch, check=False)
+
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     ulid_alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
     proposal_id = "prp_" + "".join(secrets.choice(ulid_alphabet) for _ in range(26))
@@ -186,6 +201,7 @@ def main() -> int:
             "protected_main_push": "rejected",
             "remote_main_unchanged": True,
             "workspace_discarded": not (workspace_root / proposal_id).exists(),
+            "abandoned_prepares_removed": len(abandoned_branches),
         }, sort_keys=True))
         return 0
     except Exception:
