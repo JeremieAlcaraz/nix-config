@@ -17,7 +17,7 @@ systemctl is-enabled --quiet "$SERVICE"
 [[ "$(systemctl show -p Group --value "$SERVICE")" == mimibook ]]
 [[ "$(systemctl show -p WorkingDirectory --value "$SERVICE")" == "$SOURCE_ROOT" ]]
 systemctl cat "$SERVICE" | grep -Fq 'process-compose.mimibook.yaml'
-systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=true'
+systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=false'
 systemctl cat "$SERVICE" | grep -Fq 'EnvironmentFile=/opt/infra/mimibook/source.env'
 
 [[ -f "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR" ]]
@@ -40,7 +40,7 @@ curl -fsS --max-time 10 "$BASE_URL/" | grep -Fq 'Mimibook'
 curl -fsS --max-time 10 "$BASE_URL/review/" | grep -Fq '/review/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/cover/" | grep -Fq '/cover/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/__cover-context" | python3 -c 'import json,sys; assert json.load(sys.stdin)'
-curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is True and p["providers"]'
+curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is False and p["providers"] == []'
 review_body="$(mktemp)"
 cleanup() { rm -f "$review_body"; }
 trap cleanup EXIT

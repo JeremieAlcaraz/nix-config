@@ -51,7 +51,7 @@ grep -Fq '/srv/mimibook/repo' "$SERVICE/workspaces/config.json" && fail "proposa
 for expected in \
   'WorkingDirectory=/srv/mimibook/repo' \
   'EnvironmentFile=/opt/infra/mimibook/source.env' \
-  'PDF_REVIEW_CHAT_ENABLED=true' \
+  'PDF_REVIEW_CHAT_ENABLED=false' \
   'NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public' \
   'npm_config_store_dir=/var/cache/mimibook/pnpm-store' \
   'process-compose.mimibook.yaml' \
