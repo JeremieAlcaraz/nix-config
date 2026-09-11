@@ -15,6 +15,73 @@ Or use the repo check:
 hosts/calendula/scripts/check.sh
 ```
 
+## Stable Tailscale service
+
+Desired public identity inside the tailnet:
+
+```text
+https://host.tailnet.example
+```
+
+The declaration in `ops/tailscale/services.json` restricts `svc:mimiremind:443` to the current Tailscale device identities of:
+
+| Consumer | Host | Source selector |
+|---|---|---|
+| `pi-local` | Marigold | `192.0.2.20` |
+| `mimirelation` | Jasmine | `192.0.2.20` |
+| `pi-worker` | Aster | `192.0.2.20` |
+
+If a consumer is reprovisioned and receives a new Tailscale identity, update and review this inventory before applying policy. Do not widen the rule to `autogroup:members` or `tag:newmachine` merely to bypass a denied request.
+
+Pre-checks are read-only:
+
+```bash
+just ts-policy-sync
+hosts/calendula/scripts/check.sh
+```
+
+After reviewing the exact ACL diff and obtaining approval for the ACL, VIP and Serve mutation, publish only through the golden path:
+
+```bash
+just ts-service-add mimiremind root@calendula 8787 tag:newmachine http tailscale-ssh
+```
+
+Validate the endpoint from Marigold, Jasmine and Aster, and verify denial from at least one device outside the declared source list:
+
+```bash
+tailscale ping -c 1 host.tailnet.example
+curl -fsS --max-time 12 https://host.tailnet.example/health
+ssh root@calendula 'tailscale serve status --json'
+```
+
+The current production binary exposes `/health`; validate `/ready` only after the MimiRemind deployment lot adds that endpoint.
+
+### Consumer cutover order
+
+1. Keep `http://host.tailnet.example:8787` configured as the documented fallback.
+2. Validate Jasmine before switching the `mimirelation` relay.
+3. Switch Pi local on Marigold.
+4. Switch only approved Pi workers on Aster.
+5. Observe delivery and cancellation before removing any compatibility path in a later lot.
+
+Changing consumer configuration belongs to the dedicated consumer-certification lot; publishing this VIP does not change clients automatically.
+
+### Targeted rollback
+
+The direct Calendula endpoint remains the fallback:
+
+```text
+http://host.tailnet.example:8787
+```
+
+After reverting clients to that endpoint, preview a targeted service removal:
+
+```bash
+just ts-service-drain mimiremind root@calendula dry-run tailscale-ssh
+```
+
+Apply the targeted drain only after separate approval. Never use `tailscale serve reset`; other Serve services must remain untouched. Restore with the exact `just ts-service-add` command above.
+
 ## Runtime paths
 
 - App: `/opt/reminderd`

@@ -6,7 +6,7 @@ Automatisation de la création et publication des services Tailscale (VIP + serv
 
 ```bash
 cd ~/code/infra
-just ts-service-add <service> <host> <port> [tag] [mode]
+just ts-service-add <service> <host> <port> [tag] [mode] [transport]
 ```
 
 ### Exemple
@@ -15,7 +15,28 @@ just ts-service-add <service> <host> <port> [tag] [mode]
 just ts-service-add immich poppy 2283
 just ts-service-add matrix root@larkspur 8443 tag:newmachine https-insecure
 just ts-service-add j12z-surrealist mimosa 8443 tag:newmachine tcp
+just ts-service-add mimiremind root@calendula 8787 tag:newmachine http tailscale-ssh
 ```
+
+## Contrôle d'accès par service
+
+Sans `accessSources`, le synchroniseur conserve le comportement historique : il crée un grant `autogroup:members` uniquement lorsqu'aucun grant existant ne couvre déjà le service et son port Serve.
+
+Pour un service à accès restreint, déclarer explicitement ses sources dans `ops/tailscale/services.json` avant l'application :
+
+```json
+{
+  "name": "example-private-api",
+  "host": "root@example-host",
+  "port": 8787,
+  "autoApproveTag": "tag:newmachine",
+  "accessSources": ["192.0.2.20", "192.0.2.20"]
+}
+```
+
+Le synchroniseur converge alors le grant exact vers `svc:<name>` et refuse un grant non géré qui chevauche ce service et son port. Les adresses source représentent des identités de devices Tailscale : lors du remplacement d'un device, mettre à jour l'inventaire et revoir le dry-run plutôt que d'élargir le grant.
+
+La commande `ts-service-add` préserve toujours un `accessSources` déjà déclaré lors d'une republication.
 
 ## Ce que la commande fait automatiquement
 
@@ -52,6 +73,8 @@ ssh <host> 'tailscale serve status --json'
   ```bash
   just ts-serve <host> <service> <port> [mode]
   ```
+
+Toute application de policy, création de VIP ou modification Serve doit être précédée d'un dry-run et de l'approbation opérationnelle correspondante. La déclaration Git seule ne publie pas le service.
 
 Supported modes:
 

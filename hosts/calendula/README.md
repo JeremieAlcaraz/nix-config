@@ -19,7 +19,8 @@ Observed read-only on 2026-05-25:
 - Tailscale IPv4: `192.0.2.20`
 - Service: `reminderd.service`
 - Listen: `*:8787`
-- Health: `http://192.0.2.20:8787/health`
+- Stable service URL: `https://host.tailnet.example`
+- Direct fallback health: `http://192.0.2.20:8787/health`
 - App dir: `/opt/reminderd`
 - Env file: `/opt/reminderd/.env` (secret runtime)
 - SQLite DB: `/opt/reminderd/reminders.sqlite`
@@ -33,6 +34,12 @@ Observed read-only on 2026-05-25:
 - `scripts/setup-backup.sh` converges backup runtime files only after explicit approval; its default is an offline dry-run.
 - `scripts/restore-smoke.sh` restores only into a temporary directory and never replaces production data.
 - `scripts/check.sh` performs read-only health checks against the running CT.
+
+## Stable Tailscale service
+
+`svc:mimiremind` is declared in `ops/tailscale/services.json` and terminates private HTTPS on port `443` before proxying to `127.0.0.1:8787`. Its network grant is restricted to the current Tailscale identities of Marigold (`pi-local`), Jasmine (`mimirelation`) and Aster (`pi-worker`). Update the declared source IP when one of those device identities is replaced.
+
+The direct Calendula endpoint remains available as a temporary fallback during consumer migration. Publishing or repairing the VIP must use `just ts-service-add`; never configure it ad hoc or reset Calendula's other Serve mappings. See `runbook.md` for cutover and rollback.
 
 ## Provisioning
 

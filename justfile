@@ -726,6 +726,10 @@ poppy-check:
 ts-policy-sync *args='':
 	./scripts/tailscale/ts-policy-sync.py {{args}}
 
+ts-policy-test:
+	python3 ./tests/inventory/test-ts-policy-sync.py
+	./tests/inventory/test-mimiremind-tailscale-service.sh
+
 ts-serve host service port mode='http':
 	./scripts/tailscale/ts-serve-on-host.sh {{host}} {{service}} {{port}} {{mode}}
 

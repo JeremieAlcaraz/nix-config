@@ -59,6 +59,10 @@ def upsert_service(payload: dict, name: str, host: str, port: int, tag: str, mod
                 desired["mode"] = mode
             if transport != "ssh":
                 desired["transport"] = transport
+            # Access policy is declarative inventory, not a CLI default. Preserve
+            # an explicit least-privilege boundary during routine republishing.
+            if "accessSources" in svc:
+                desired["accessSources"] = svc["accessSources"]
             if svc != desired:
                 svc.clear()
                 svc.update(desired)

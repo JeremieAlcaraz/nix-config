@@ -138,6 +138,39 @@ def _ssh_rule_matches(rule: dict, src: list[str], dst: list[str], users: list[st
     )
 
 
+def _service_access_sources(service: dict) -> Optional[list[str]]:
+    if "accessSources" not in service:
+        return None
+
+    sources = service["accessSources"]
+    if not isinstance(sources, list) or not sources or not all(isinstance(src, str) and src for src in sources):
+        raise ValueError(f"service {service.get('name', '<unknown>')} accessSources must be a non-empty string list")
+    if len(set(sources)) != len(sources):
+        raise ValueError(f"service {service.get('name', '<unknown>')} accessSources contains duplicates")
+    return sources
+
+
+def _is_exact_service_port_grant(grant: dict, svc: str, serve_port: str) -> bool:
+    return (
+        isinstance(grant, dict)
+        and grant.get("dst") == [svc]
+        and grant.get("ip") == [serve_port]
+    )
+
+
+def _grant_overlaps_service_port(grant: dict, svc: str, serve_port: str) -> bool:
+    if not isinstance(grant, dict):
+        return False
+    dst = grant.get("dst", [])
+    ip = grant.get("ip", [])
+    return (
+        isinstance(dst, list)
+        and svc in dst
+        and isinstance(ip, list)
+        and any(capability in ip for capability in (serve_port, f"tcp:{serve_port}", "*", "tcp:*"))
+    )
+
+
 def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_grants: Optional[list[dict]] = None, removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
@@ -193,26 +226,53 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_
             changes.append(f"autoApprovers.services[{svc}] add {tag}")
 
         serve_port = str(service.get("servePort", 443))
+        access_sources = _service_access_sources(service)
 
-        has_grant = False
+        if access_sources is None:
+            # Preserve the historical behavior for existing service declarations.
+            # Any grant that already covers the service and port remains authoritative.
+            has_grant = False
+            for grant in grants:
+                if not isinstance(grant, dict):
+                    continue
+                dst = grant.get("dst", [])
+                ip = grant.get("ip", [])
+                if isinstance(dst, list) and svc in dst and isinstance(ip, list) and serve_port in ip:
+                    has_grant = True
+                    break
+
+            if not has_grant:
+                grants.append(
+                    {
+                        "src": ["autogroup:members"],
+                        "dst": [svc],
+                        "ip": [serve_port],
+                    }
+                )
+                changes.append(f"grants add autogroup:members -> {svc}:{serve_port}")
+            continue
+
+        # accessSources makes this exact service/port grant inventory-owned and
+        # convergent. It deliberately does not rewrite broader or combined grants.
+        # Such grants remain visible in the dry-run and must be reviewed separately.
+        next_grants = []
+        has_desired_grant = False
         for grant in grants:
-            if not isinstance(grant, dict):
+            if _grant_overlaps_service_port(grant, svc, serve_port) and not _is_exact_service_port_grant(grant, svc, serve_port):
+                raise ValueError(f"service {svc} has an overlapping unmanaged grant on port {serve_port}")
+            if not _is_exact_service_port_grant(grant, svc, serve_port):
+                next_grants.append(grant)
                 continue
-            dst = grant.get("dst", [])
-            ip = grant.get("ip", [])
-            if isinstance(dst, list) and svc in dst and isinstance(ip, list) and serve_port in ip:
-                has_grant = True
-                break
+            if _grant_matches(grant, access_sources, [svc], [serve_port]):
+                has_desired_grant = True
+                next_grants.append(grant)
+            else:
+                changes.append(f"grants remove stale exact entry for {svc}:{serve_port}")
 
-        if not has_grant:
-            grants.append(
-                {
-                    "src": ["autogroup:members"],
-                    "dst": [svc],
-                    "ip": [serve_port],
-                }
-            )
-            changes.append(f"grants add autogroup:members -> {svc}:{serve_port}")
+        grants[:] = next_grants
+        if not has_desired_grant:
+            grants.append({"src": access_sources, "dst": [svc], "ip": [serve_port]})
+            changes.append(f"grants add {access_sources} -> {svc}:{serve_port}")
 
     for direct in direct_grants:
         src = direct.get("src", [])
@@ -298,7 +358,10 @@ def main():
     token = get_oauth_token(secrets["tailscale_oauth_client_id"], secrets["tailscale_oauth_client_secret"])
     _, acl = get_acl(secrets["tailscale_tailnet"], token)
 
-    next_acl, changes = sync_policy(acl, services, direct_grants, ssh_grants, removed_services)
+    try:
+        next_acl, changes = sync_policy(acl, services, direct_grants, ssh_grants, removed_services)
+    except ValueError as e:
+        fail(str(e))
 
     if not changes:
         print("No policy changes needed.")
