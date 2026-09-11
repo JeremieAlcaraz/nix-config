@@ -35,5 +35,5 @@ if [[ -e /etc/mimibook/workspace-gitea.env ]]; then
   fi
 fi
 curl -fsS --max-time 10 http://127.0.0.1:8765/__chat-capabilities \
-  | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is False and p["providers"] == []'
-printf 'Mimibook workspace controller check passed; chat remains disabled\n'
+  | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is True; assert any(x["id"]=="pi-coding-agent" for x in p["providers"])'
+printf 'Mimibook workspace controller check passed; certified chat is enabled\n'
