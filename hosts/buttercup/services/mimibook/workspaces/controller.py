@@ -260,6 +260,18 @@ class WorkspaceController:
             raise WorkspaceError("state_invalid", "Proposal workspace identity is inconsistent.")
         return metadata
 
+    @staticmethod
+    def _ensure_runtime_dependencies(workspace: Path) -> None:
+        target = RUNTIME_MIRROR / "node_modules"
+        if not target.is_dir():
+            return
+        link = workspace / "node_modules"
+        if link.is_symlink() and link.resolve() == target.resolve():
+            return
+        if link.exists() or link.is_symlink():
+            raise WorkspaceError("workspace_invalid", "Proposal dependency bridge is invalid.")
+        link.symlink_to(target, target_is_directory=True)
+
     def prepare(self, request: dict[str, Any]) -> dict[str, Any]:
         self.check()
         proposal_id = self._proposal_id(request.get("proposal_id"))
@@ -275,6 +287,7 @@ class WorkspaceController:
             expected = {"book_id": book_id, "base_commit": base_commit, "branch": branch}
             if any(metadata.get(key) != value for key, value in expected.items()) or not workspace.is_dir():
                 raise WorkspaceError("proposal_conflict", "Existing proposal workspace does not match the request.")
+            self._ensure_runtime_dependencies(workspace)
             return {"proposal_id": proposal_id, "branch": branch, "base_commit": base_commit, "replayed": True}
         if workspace.exists():
             raise WorkspaceError("proposal_conflict", "An unregistered proposal workspace already exists.")
@@ -297,6 +310,7 @@ class WorkspaceController:
             self._git(["--git-dir", str(self.repository), "worktree", "remove", "--force", str(workspace)], check=False)
             self._git(["--git-dir", str(self.repository), "branch", "-D", branch], check=False)
             raise WorkspaceError("book_unavailable", "The selected book is absent from the base commit.")
+        self._ensure_runtime_dependencies(workspace)
         metadata = {
             "api_version": API_VERSION,
             "proposal_id": proposal_id,
