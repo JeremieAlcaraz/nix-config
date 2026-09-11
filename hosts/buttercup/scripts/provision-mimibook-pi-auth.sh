@@ -26,7 +26,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; chmod 700 "$tmp"
 if [[ "$MODE" == prepare ]]; then
   jq -e '.minimax|type=="object"' "$AUTH_SOURCE" >/dev/null
   jq -c '.minimax' "$AUTH_SOURCE" > "$tmp/minimax.json"
-  sops set --value-file "$MANIFEST" '["mimibook_pi","minimax_auth"]' "$tmp/minimax.json" >/dev/null
+  sops set --value-file "$MANIFEST" '["mimibook_pi"]["minimax_auth"]' "$tmp/minimax.json" >/dev/null
   sops -d "$MANIFEST" >/dev/null
   echo "Encrypted Mimibook Pi identity prepared."
   exit 0
