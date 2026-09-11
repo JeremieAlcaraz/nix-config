@@ -61,7 +61,7 @@ RestrictSUIDSGID=true
 LockPersonality=true
 CapabilityBoundingSet=
 SystemCallArchitectures=native
-ReadWritePaths=/srv/mimibook/repo /var/cache/mimibook /var/lib/mimibook
+ReadWritePaths=/srv/mimibook/repo /srv/mimibook/workspaces /var/cache/mimibook /var/lib/mimibook
 
 [Install]
 WantedBy=multi-user.target

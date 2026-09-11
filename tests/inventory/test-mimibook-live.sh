@@ -58,7 +58,7 @@ for expected in \
   'process-compose.mimibook.yaml' \
   'MIMIBOOK_PORT=8765' 'MIMIBOOK_BACKEND_PORT=8766' \
   'MIMIBOOK_REVIEW_PORT=5173' 'MIMIBOOK_COVER_PORT=5174' \
-  'ReadWritePaths=/srv/mimibook/repo /var/cache/mimibook /var/lib/mimibook' \
+  'ReadWritePaths=/srv/mimibook/repo /srv/mimibook/workspaces /var/cache/mimibook /var/lib/mimibook' \
   'ProtectSystem=strict' 'NoNewPrivileges=true'; do
   grep -Fq "$expected" "$SERVICE/mimibook.service" || fail "systemd contract missing: $expected"
 done
