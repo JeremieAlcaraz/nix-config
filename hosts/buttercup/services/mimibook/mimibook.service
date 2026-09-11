@@ -21,6 +21,7 @@ Environment=MIMIBOOK_REVIEW_PORT=5173
 Environment=MIMIBOOK_COVER_PORT=5174
 Environment=MIMIBOOK_CANONICAL_HOST=host.tailnet.example
 Environment=MIMIBOOK_DATA_ROOT=/var/lib/mimibook
+Environment=MIMIBOOK_RUNTIME_REPO_ROOT=/srv/mimibook/repo
 Environment=PDF_REVIEW_CHAT_ENABLED=true
 Environment=PDF_REVIEW_DEFAULT_PROVIDER=pi-coding-agent
 Environment=PDF_REVIEW_PI_MODEL=minimax/MiniMax-M3
