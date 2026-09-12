@@ -1,6 +1,6 @@
 # Runbook — calendula
 
-`calendula` is CT `110`, currently named `reminderd`, running the personal reminder daemon.
+`calendula` is CT `110`, hostname `calendula`, running MimiRemind under preserved Reminderd runtime paths.
 
 ## Inspect
 
@@ -33,15 +33,7 @@ The declaration in `ops/tailscale/services.json` intends to restrict `svc:mimire
 
 If a consumer is reprovisioned and receives a new Tailscale identity, update and review this inventory before applying policy. Do not widen the rule to `autogroup:members` or `tag:newmachine` merely to bypass a denied request.
 
-> **Known blocker:** the live policy contains a legacy ACL accepting `* -> *:*`. Tailscale combines matching grants, so that rule currently permits Anemone and other undeclared devices to reach the service despite `accessSources`. The policy synchronizer now fails closed when it detects this combination. Removing or replacing the legacy rule is a tailnet-wide migration requiring its own inventory, access-control tests, review and approval. Until then, do not claim network isolation and keep MimiRemind bearer authentication enabled.
-
-Infra #769 owns the migration. Its repository workflow creates a private `0600` before/after plan with exact checksums and an embedded rollback policy:
-
-```bash
-just ts-allow-all-migration-plan /tmp/tailscale-allow-all-plan.json
-```
-
-Planning is read-only. Apply and rollback each require their own explicit confirmation token; see `docs/TAILSCALE-SERVICES.md`.
+> **Resolved by Infra #769:** the legacy `* -> *:*` ACL was replaced by conservative explicit grants. Marigold, Jasmine and Aster reach `svc:mimiremind:443`; Anemone is denied. Existing device, LAN and other live VIP paths were preserved. The private checksum-guarded rollback artifact remains outside Git.
 
 Pre-checks are read-only:
 
@@ -102,9 +94,38 @@ Apply the targeted drain only after separate approval. Never use `tailscale serv
 
 ## Runtime source
 
-The daemon source is pinned for reconstruction to the `reminderd` repository at commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. The expected binary SHA-256 is `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`.
+The daemon source is pinned in `services/reminderd/release.json` to the canonical `mimiremind` repository at commit `b0f79257d542c4a602d0b4569000f910a2f5db4f`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4`.
 
 Fleet certification validates restored production SQLite offline and starts only a separate synthetic database on port `18787`; restored real reminders are never executed or delivered.
+
+## Controlled MimiRemind deployment
+
+Runtime naming remains unchanged in this lot. The cosmetic rename is tracked separately in Infra #770.
+
+Offline deterministic plan — no SSH or runtime mutation:
+
+```bash
+just calendula-mimiremind-deploy plan
+```
+
+Each following step is a separate approval boundary, using the full pinned commit in its confirmation token:
+
+```bash
+just calendula-mimiremind-deploy stage stage:b0f79257d542c4a602d0b4569000f910a2f5db4f
+just calendula-backup-now calendula
+just calendula-mimiremind-deploy backup backup:b0f79257d542c4a602d0b4569000f910a2f5db4f
+just calendula-mimiremind-deploy apply apply:b0f79257d542c4a602d0b4569000f910a2f5db4f
+```
+
+`stage` copies only the checksum-verified candidate. `backup` preserves the current binary and creates a coherent SQLite safety copy without stopping the service. `apply` stops only `reminderd.service`, atomically swaps the binary, runs additive schema migration, then verifies liveness, readiness, metrics authentication, SQLite integrity and row-count stability. Any failed post-swap check automatically restores the previous binary; it does not replace SQLite.
+
+Manual binary rollback:
+
+```bash
+just calendula-mimiremind-deploy rollback rollback:b0f79257d542c4a602d0b4569000f910a2f5db4f
+```
+
+The database backup under `/opt/reminderd/rollback/<commit>/` is last-resort recovery evidence. Restoring it is a separate destructive maintenance action and is never part of ordinary binary rollback.
 
 ## Restore service unit
 

@@ -1,6 +1,6 @@
 # calendula
 
-`calendula` is the target flower name for CT `110`, currently named `reminderd` on `crocus`.
+`calendula` is CT `110` on `crocus` and runs the MimiRemind product under compatibility runtime names inherited from Reminderd.
 
 ## Why it exists
 
@@ -10,10 +10,10 @@ This is production-like personal infrastructure: losing the process or its SQLit
 
 ## Current state
 
-Observed read-only on 2026-05-25:
+Observed read-only on 2026-09-12:
 
 - CTID: `110`
-- Current hostname: `reminderd`
+- Current hostname: `calendula`
 - Target hostname: `calendula`
 - LAN IPv4: `192.0.2.10`
 - Tailscale IPv4: `192.0.2.20`
@@ -28,7 +28,8 @@ Observed read-only on 2026-05-25:
 ## Declarative files
 
 - `services/reminderd/systemd/reminderd.service` mirrors the currently observed unit.
-- Runtime source is pinned for fleet reconstruction to `reminderd` commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`; the certification build uses Go `1.26.3` with deterministic cross-build flags and verifies SHA-256 `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`.
+- `services/reminderd/release.json` pins the canonical MimiRemind repository at commit `b0f79257d542c4a602d0b4569000f910a2f5db4f`; the Go `1.26.3` Linux amd64 build is reproducible with SHA-256 `b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4`.
+- `scripts/deploy-mimiremind.sh` separates offline planning, staging, coherent safety backup, one-service apply and binary-only rollback.
 - `services/reminderd/reminderd.env.example` documents expected configuration names without real secrets.
 - `services/reminderd/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.
 - `scripts/setup-backup.sh` converges backup runtime files only after explicit approval; its default is an offline dry-run.
@@ -39,7 +40,7 @@ Observed read-only on 2026-05-25:
 
 `svc:mimiremind` is declared in `ops/tailscale/services.json` and terminates private HTTPS on port `443` before proxying to `127.0.0.1:8787`. Its intended network grant names the current Tailscale identities of Marigold (`pi-local`), Jasmine (`mimirelation`) and Aster (`pi-worker`). Update the declared source IP when one of those device identities is replaced.
 
-The live tailnet still contains a legacy `* -> *:*` ACL which overrides that narrower grant by union. MimiRemind must not be described as network-restricted until a separately reviewed tailnet-wide ACL migration removes that rule; application bearer authentication remains mandatory meanwhile.
+Infra #769 removed the legacy tailnet-wide allow-all ACL while preserving existing device and service connectivity. The network grant is now effective: Marigold, Jasmine and Aster can reach `svc:mimiremind:443`, while Anemone is denied. Application bearer authentication remains mandatory as an independent layer.
 
 The direct Calendula endpoint remains available as a temporary fallback during consumer migration. Publishing or repairing the VIP must use `just ts-service-add`; never configure it ad hoc or reset Calendula's other Serve mappings. See `runbook.md` for cutover and rollback.
 

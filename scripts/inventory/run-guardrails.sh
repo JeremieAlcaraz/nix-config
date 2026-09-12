@@ -239,6 +239,7 @@ step host bellflower python3 ./tests/inventory/test-bellflower-restore-validator
 step host bellflower ./tests/inventory/test-bellflower-certification-adapter.sh
 step host calendula python3 ./tests/inventory/test-calendula-restore-validator.py
 step host calendula ./tests/inventory/test-calendula-certification-adapter.sh
+step host calendula ./tests/inventory/test-calendula-mimiremind-deployment.sh
 step host camellia ./tests/inventory/test-camellia-reconstruction-contract.sh
 step host carnation python3 ./tests/inventory/test-carnation-restore-validator.py
 step host carnation ./tests/inventory/test-carnation-certification-adapter.sh

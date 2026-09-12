@@ -5,7 +5,7 @@
     "name": "calendula",
     "lifecycle": "active",
     "environment": "production",
-    "description": "Personal reminder daemon with SQLite state",
+    "description": "MimiRemind personal reminder service with SQLite state and compatibility runtime paths",
     "owner": "jeremiealcaraz",
     "legacy_names": [
       "reminderd"
@@ -84,7 +84,7 @@
     },
     "workloads": [
       {
-        "name": "reminderd",
+        "name": "mimiremind",
         "source": "services/reminderd",
         "runtime": "native-systemd",
         "ports": {

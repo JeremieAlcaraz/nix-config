@@ -1,10 +1,10 @@
-# Calendula reminderd backup and restore
+# Calendula MimiRemind backup and restore
 
 Issue: `#628`
 
 ## Contract
 
-Calendula creates an application-consistent SQLite copy and sends it, encrypted by Restic, to the dedicated Google Drive repository:
+Calendula creates an application-consistent SQLite copy and sends it, encrypted by Restic, to the dedicated Google Drive repository. Repository names, paths, units and tags retain `reminderd` as a stable historical identity during the MimiRemind product migration; changing them belongs to Infra #770, not the functional deployment.
 
 ```text
 rclone:gdrive_crocus:calendula-reminderd

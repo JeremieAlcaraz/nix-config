@@ -101,10 +101,10 @@ elif "sha256sum /opt/reminderd-cert/reminderd" in command:
  markers.mkdir(parents=True,exist_ok=True);(markers/"service").touch();print('{"ok":true}')
 elif "curl -fsS -X POST" in command:
  if not (markers/"service").exists():raise SystemExit(6)
- print(json.dumps({"id":"rem_fixture","at":"2099-01-01T00:00:00Z","text":"calendula certification synthetic reminder","channels":["ntfy"],"status":"scheduled"}))
+ print(json.dumps({"id":"rem_fixture","at":"2099-01-01T00:00:00Z","text":"calendula certification synthetic reminder","channels":["ntfy"],"status":"scheduled","source":"infra-certification"}))
 elif "systemctl restart reminderd-cert.service" in command:pass
-elif "curl -fsS http://127.0.0.1:18787/health" in command:print('{"ok":true}')
-elif "curl -fsS http://127.0.0.1:18787/reminders" in command:print(json.dumps([{"id":"rem_fixture","text":"calendula certification synthetic reminder","status":"scheduled"}]))
+elif "curl -fsS http://127.0.0.1:18787/health" in command or "curl -fsS http://127.0.0.1:18787/ready" in command:print('{"ok":true}')
+elif "curl -fsS http://127.0.0.1:18787/reminders" in command:print(json.dumps([{"id":"rem_fixture","text":"calendula certification synthetic reminder","status":"scheduled","source":"infra-certification"}]))
 elif "systemctl disable --now reminderd-cert.service" in command or "rm -rf" in command or command.startswith("rm -f"):pass
 elif "find /tmp -maxdepth 1" in command:pass
 elif "pct shutdown '9110'" in command or "pct stop '9110'" in command:
@@ -148,16 +148,20 @@ PY
 chmod +x "$TMP/bin/validator"
 
 plan(){ XDG_STATE_HOME="$1" python3 "$PLANNER" --root "$ROOT" --policy "$TEST_POLICY" --host calendula --output "$TMP/plan.json" >/dev/null;jq -r .confirmation "$TMP/plan.json"; }
-run_case(){ local name="$1" state="$TMP/$1-state" vm="$TMP/$1-vm" remote="$TMP/$1-remote" markers="$TMP/$1-markers" commands="$TMP/$1-commands";shift; local token;token="$(plan "$state")"; XDG_STATE_HOME="$state" CERTIFICATION_POLICY="$TEST_POLICY" FAKE_PVE_STATE="$vm" FAKE_SOURCE_CONFIG="$TMP/source.json" FAKE_PRODUCTION_CONFIG="$TMP/production.json" FAKE_DEVICE_STATE="$DEVICE_STATE" FAKE_REMOTE_FS="$remote" FAKE_MARKERS="$markers" FAKE_COMMAND_LOG="$commands" SSH_BIN="$TMP/bin/ssh" TS_DEVICE_FIND="$TMP/bin/find-device" TS_DEVICE_DELETE="$TMP/bin/delete-device" RESTORE_VALIDATOR="$TMP/bin/validator" PATH="$TMP/bin:$PATH" "$@" "$RUNNER" calendula apply "$token"; }
+run_case(){ local state="$TMP/$1-state" vm="$TMP/$1-vm" remote="$TMP/$1-remote" markers="$TMP/$1-markers" commands="$TMP/$1-commands";shift; local token;token="$(plan "$state")"; XDG_STATE_HOME="$state" CERTIFICATION_POLICY="$TEST_POLICY" FAKE_PVE_STATE="$vm" FAKE_SOURCE_CONFIG="$TMP/source.json" FAKE_PRODUCTION_CONFIG="$TMP/production.json" FAKE_DEVICE_STATE="$DEVICE_STATE" FAKE_REMOTE_FS="$remote" FAKE_MARKERS="$markers" FAKE_COMMAND_LOG="$commands" SSH_BIN="$TMP/bin/ssh" TS_DEVICE_FIND="$TMP/bin/find-device" TS_DEVICE_DELETE="$TMP/bin/delete-device" RESTORE_VALIDATOR="$TMP/bin/validator" PATH="$TMP/bin:$PATH" "$@" "$RUNNER" calendula apply "$token"; }
 
 rm -f "$DEVICE_STATE";run_case success env >"$TMP/success.log"
 [[ ! -e "$TMP/success-vm" && ! -e "$DEVICE_STATE" && -e "$TMP/success-markers/service" ]]
 history="$(find "$TMP/success-state/infra/fleet-certification/history" -name '*-calendula.json' -print -quit)"
 jq -e '.status=="CLEAN" and .phases.restore=="PASS" and .phases.synthetic_runtime=="PASS" and .phases.production_immutable=="PASS"' "$history" >/dev/null
-! grep -E "pct (destroy|stop|shutdown|set) '110'" "$TMP/success-commands"
+grep -Fq '/ready' "$TMP/success-commands"
+grep -Fq 'Idempotency-Key: calendula-certification' "$TMP/success-commands"
+grep -Fq '"source":"infra-certification"' "$TMP/success-commands"
+grep -Fq '/metrics' "$TMP/success-commands"
+if grep -E "pct (destroy|stop|shutdown|set) '110'" "$TMP/success-commands"; then exit 1; fi
 
 printf stopped >"$TMP/collision-vm";rm -f "$DEVICE_STATE";if run_case collision env >"$TMP/collision.log" 2>&1;then exit 1;fi
-[[ -e "$TMP/collision-vm" ]];! grep -q "pct clone" "$TMP/collision-commands"
+[[ -e "$TMP/collision-vm" ]]; if grep -q "pct clone" "$TMP/collision-commands"; then exit 1; fi
 
 rm -f "$DEVICE_STATE";if run_case restore-fail env FAKE_RESTORE_FAIL=1 >"$TMP/restore-fail.log" 2>&1;then exit 1;fi
 [[ ! -e "$TMP/restore-fail-vm" && ! -e "$DEVICE_STATE" ]]
