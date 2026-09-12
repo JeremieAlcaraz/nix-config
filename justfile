@@ -384,6 +384,9 @@ mimibook-runtime-smoke:
 mimibook-pi-auth mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/provision-mimibook-pi-auth.sh {{mode}} {{confirmation}}
 
+mimibook-clover mode='dry-run' confirmation='':
+	./hosts/buttercup/scripts/configure-mimibook-clover.sh {{mode}} {{confirmation}}
+
 mimibook-runtime-test:
 	./tests/inventory/test-mimibook-live.sh
 
