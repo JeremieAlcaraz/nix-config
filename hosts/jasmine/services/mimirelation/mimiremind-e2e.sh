@@ -15,6 +15,6 @@ set +a
 [[ "$MIMIREMIND_URL" == https://host.tailnet.example ]]
 export HOME=/srv/mimirelation
 export PATH=/opt/infra/mimirelation/node/bin:/usr/local/bin:/usr/bin:/bin
-runuser -u mimirelation --preserve-environment -- node "$script"
+/usr/sbin/runuser -u mimirelation --preserve-environment -- node "$script"
 unset MIMIREMIND_API_TOKEN
 REMOTE
