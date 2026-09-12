@@ -42,7 +42,7 @@ curl -fsS --max-time 10 "$BASE_URL/" | grep -Fq 'Mimibook'
 curl -fsS --max-time 10 "$BASE_URL/review/" | grep -Fq '/review/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/cover/" | grep -Fq '/cover/@vite/client'
 curl -fsS --max-time 10 "$BASE_URL/__cover-context" | python3 -c 'import json,sys; assert json.load(sys.stdin)'
-curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is True; assert any(x["id"]=="pi-coding-agent" for x in p["providers"])'
+curl -fsS --max-time 10 "$BASE_URL/__chat-capabilities" | python3 -c 'import json,sys; p=json.load(sys.stdin); assert p["chat"] is True; provider=next(x for x in p["providers"] if x["id"]=="pi-coding-agent"); luna=next(x for x in provider["models"] if x["id"]=="clover/gpt-5.6-luna"); assert luna["default"] is True; assert any(x["id"]=="clover/gpt-6-astra" for x in provider["models"])'
 review_body="$(mktemp)"
 cleanup() { rm -f "$review_body"; }
 trap cleanup EXIT
