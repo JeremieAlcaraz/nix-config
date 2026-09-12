@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Literal Just recipe fragments are asserted below.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -46,6 +47,11 @@ grep -Fxq 'XDG_CACHE_HOME=/root/.cache' "$BACKUP_DIR/reminderd-restic-backup.env
 grep -Fq 'OnCalendar=*-*-* 01:10:00' "$BACKUP_DIR/systemd/reminderd-restic-backup.timer"
 grep -Fq 'RandomizedDelaySec=10m' "$BACKUP_DIR/systemd/reminderd-restic-backup.timer"
 grep -Fq 'ExecStart=/usr/local/libexec/calendula-restic-backup' "$BACKUP_DIR/systemd/reminderd-restic-backup.service"
+grep -Fq 'test "$(systemctl show reminderd-restic-backup.service -p Result --value)" = success' "$ROOT/justfile"
+if grep -Fq 'test "$$(systemctl show reminderd-restic-backup.service' "$ROOT/justfile"; then
+  echo "invalid escaped remote command substitution in backup recipe" >&2
+  exit 1
+fi
 
 PATH="$TMP/bin:$PATH"
 mkdir -p "$TMP/bin"

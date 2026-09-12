@@ -63,6 +63,12 @@ Setup installs the units and enables the timer for future boots, but deliberatel
 tailscale ssh root@calendula 'systemctl start reminderd-restic-backup.service'
 ```
 
+Inspect the service result and recent redacted journal without changing runtime state:
+
+```bash
+hosts/calendula/scripts/setup-backup.sh status
+```
+
 Only after that snapshot has been verified should the schedule be activated:
 
 ```bash

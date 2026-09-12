@@ -4,8 +4,8 @@ set -euo pipefail
 MODE="${1:-dry-run}"
 CONFIRMATION="${2:-}"
 case "$MODE" in
-  dry-run|check|apply) ;;
-  *) echo "usage: $0 [dry-run|check|apply] [calendula]" >&2; exit 2 ;;
+  dry-run|check|status|apply) ;;
+  *) echo "usage: $0 [dry-run|check|status|apply] [calendula]" >&2; exit 2 ;;
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -55,6 +55,11 @@ fi'
 if [[ "$MODE" == check ]]; then
   tailscale ssh "root@$HOST" "$remote_check"
   echo "Calendula backup preflight/check OK"
+  exit 0
+fi
+
+if [[ "$MODE" == status ]]; then
+  tailscale ssh "root@$HOST" 'systemctl show reminderd-restic-backup.service -p Result -p ExecMainCode -p ExecMainStatus -p ActiveState -p SubState --no-pager; journalctl -u reminderd-restic-backup.service -n 40 --no-pager --output=short-iso | sed -E "/(client_secret|refresh_token|password|authorization)/Id"'
   exit 0
 fi
 
