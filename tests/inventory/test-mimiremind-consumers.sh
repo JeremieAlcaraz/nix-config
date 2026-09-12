@@ -11,12 +11,13 @@ ASTER_CREDENTIAL="$ROOT/hosts/aster/scripts/install-mimiremind-credential.sh"
 ASTER_SMOKE="$ROOT/hosts/aster/scripts/mimiremind-smoke.sh"
 JASMINE_INSTALL="$ROOT/hosts/jasmine/services/mimirelation/install-mimiremind-credential.sh"
 JASMINE_CHECK="$ROOT/hosts/jasmine/services/mimirelation/check-runtime.sh"
+JASMINE_E2E="$ROOT/hosts/jasmine/services/mimirelation/mimiremind-e2e.sh"
 LIVE_CHECK="$ROOT/scripts/mimiremind/check-consumers-live.sh"
 DOC="$ROOT/docs/MIMIREMIND-CONSUMERS.md"
 
 fail() { echo "MimiRemind consumer test failed: $*" >&2; exit 1; }
 
-for script in "$ASTER_SYNC" "$ASTER_CHECK" "$ASTER_RUN" "$ASTER_CREDENTIAL" "$ASTER_SMOKE" "$JASMINE_INSTALL" "$JASMINE_CHECK" "$LIVE_CHECK"; do
+for script in "$ASTER_SYNC" "$ASTER_CHECK" "$ASTER_RUN" "$ASTER_CREDENTIAL" "$ASTER_SMOKE" "$JASMINE_INSTALL" "$JASMINE_CHECK" "$JASMINE_E2E" "$LIVE_CHECK"; do
   bash -n "$script"
 done
 
@@ -40,6 +41,8 @@ grep -Fq "sed -n 's/^MIMIREMIND_API_TOKEN=//p'" "$JASMINE_INSTALL" || fail 'Jasm
 grep -Fq 'MIMIREMIND_URL=https://host.tailnet.example' "$JASMINE_CHECK" || fail 'Jasmine runtime check does not enforce the stable endpoint'
 grep -Fq '127.0.0.1:8181/health' "$JASMINE_CHECK" || fail 'Jasmine relay health is not checked'
 grep -Fq "'/reminder-api'" "$JASMINE_CHECK" || fail 'Jasmine same-origin relay boundary is not checked'
+grep -Fq 'mimiremind-live-smoke.mjs' "$JASMINE_E2E" || fail 'Jasmine idempotent live smoke is not wired'
+grep -Fq 'source "$credential"' "$JASMINE_E2E" || fail 'Jasmine live smoke does not load its private credential'
 
 grep -Fq 'root@aster https://host.tailnet.example/health allow' "$LIVE_CHECK" || fail 'Aster allow smoke missing'
 grep -Fq 'just aster-mimiremind-smoke' "$LIVE_CHECK" || fail 'Aster authenticated API smoke missing'
