@@ -118,7 +118,7 @@ fi
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   log "dry-run: staged runtime summary"
-  find "${STAGE_DIR}" -maxdepth 3 -print | sed "s#${STAGE_DIR}#${REMOTE_RUNTIME_DIR}#" | sort | head -200
+  find "${STAGE_DIR}" -maxdepth 3 -print | sed "s#${STAGE_DIR}#${REMOTE_RUNTIME_DIR}#" | sort | awk 'NR <= 200'
   log "dry-run: MimiRemind extension present exactly once as consumer pi-worker"
   printf '%s\n' "${REMOTE_RUNTIME_DIR}/extensions/mimiremind/index.ts"
   log "dry-run: auth files that would be synchronized"
