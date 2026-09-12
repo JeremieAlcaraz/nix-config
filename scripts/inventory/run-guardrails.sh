@@ -228,6 +228,7 @@ step host seedling ./tests/inventory/test-seedling-certification-adapter.sh
 step quick global python3 ./tests/inventory/test-ts-policy-sync.py
 step quick global python3 ./tests/inventory/test-ts-allow-all-migration.py
 step quick global ./tests/inventory/test-mimiremind-tailscale-service.sh
+step quick global ./tests/inventory/test-mimiremind-consumers.sh
 step full global python3 ./tests/inventory/test-ts-device-find.py
 step full global python3 ./tests/inventory/test-ts-device-delete.py
 step host anemone ./tests/inventory/test-anemone-certification-adapter.sh

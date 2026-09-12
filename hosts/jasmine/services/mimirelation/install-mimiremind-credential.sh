@@ -2,7 +2,7 @@
 set -euo pipefail
 
 : "${MIMIREMIND_API_TOKEN:?MIMIREMIND_API_TOKEN is required}"
-MIMIREMIND_URL="${MIMIREMIND_URL:-http://host.tailnet.example:8787}"
+MIMIREMIND_URL="${MIMIREMIND_URL:-https://host.tailnet.example}"
 
 printf 'MIMIREMIND_URL=%s\nMIMIREMIND_API_TOKEN=%s\n' "$MIMIREMIND_URL" "$MIMIREMIND_API_TOKEN" \
   | tailscale ssh root@jasmine '

@@ -77,6 +77,12 @@ Future work is tracked in:
 
 - #222: optionally add pi warm mode.
 
+## MimiRemind consumer
+
+Aster représente le consommateur stable `pi-worker`. La synchronisation exige exactement une extension `extensions/mimiremind`, refuse l’ancien nom `extensions/reminderd` et continue d’exclure tous les `.env` et secrets. Les tâches orchestrées utilisent `https://host.tailnet.example` ; le token reste uniquement dans `/etc/pi-worker/mimiremind.env`, installé par `scripts/install-mimiremind-credential.sh`, et ne doit jamais être collecté avec les artefacts.
+
+La topologie et les contrôles complets sont documentés dans [`../../docs/MIMIREMIND-CONSUMERS.md`](../../docs/MIMIREMIND-CONSUMERS.md).
+
 ## OSS Observatory weekly refresh
 
 The GitHub stars enrichment run used by OSS Observatory is refreshed weekly on `aster` with a systemd timer installed from this repo:

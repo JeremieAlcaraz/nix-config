@@ -168,10 +168,21 @@ printf '[worker] run dir: %s\n' "${RUN_DIR}"
 printf '[worker] work dir: %s\n' "${WORK_DIR}"
 
 set -a
+if [[ -f /etc/pi-worker/worker.env ]]; then
+  # shellcheck disable=SC1091
+  source /etc/pi-worker/worker.env
+fi
+if [[ -f /etc/pi-worker/mimiremind.env ]]; then
+  # shellcheck disable=SC1091
+  source /etc/pi-worker/mimiremind.env
+fi
 # shellcheck disable=SC1091
 source "${RUN_DIR}/.env"
 set +a
 
+# Consumer identity is stable even if the workload moves to another host.
+export MIMIREMIND_URL="https://host.tailnet.example"
+export MIMIREMIND_SOURCE="pi-worker"
 export PATH="/opt/pi:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
 RUNTIME_NODE_PATH="$(find /srv/pi-worker/runtime/agents -mindepth 3 -maxdepth 3 -type d -name node_modules 2>/dev/null | paste -sd: -)"
 if [[ -n "${RUNTIME_NODE_PATH}" ]]; then

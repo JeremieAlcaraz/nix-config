@@ -7,6 +7,7 @@ tailscale ssh root@"$HOST" 'bash -s' <<'REMOTE'
 set -euo pipefail
 health() {
   curl -fsS --max-time 5 -H "Host: host.tailnet.example" http://127.0.0.1:5173/api/health | jq -e ".code == 200" >/dev/null
+  curl -fsS --max-time 5 http://127.0.0.1:8181/health | jq -e ".ok == true" >/dev/null
 }
 wait_healthy() { for _ in $(seq 1 45); do health && return 0; sleep 1; done; return 1; }
 health

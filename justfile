@@ -744,6 +744,12 @@ ts-policy-test:
 	python3 ./tests/inventory/test-ts-allow-all-migration.py
 	./tests/inventory/test-mimiremind-tailscale-service.sh
 
+mimiremind-consumers-test:
+	./tests/inventory/test-mimiremind-consumers.sh
+
+mimiremind-consumers-live-check:
+	./scripts/mimiremind/check-consumers-live.sh
+
 ts-allow-all-migration-plan output:
 	./scripts/tailscale/ts-allow-all-migration.py plan --output {{output}}
 
@@ -968,6 +974,12 @@ aster-apply mode='dry-run':
 
 aster-sync:
 	./hosts/aster/scripts/sync-pi-runtime.sh
+
+aster-mimiremind-credential-install:
+	./hosts/aster/scripts/install-mimiremind-credential.sh
+
+aster-mimiremind-smoke:
+	./hosts/aster/scripts/mimiremind-smoke.sh
 
 aster-sync-dry-run:
 	./hosts/aster/scripts/sync-pi-runtime.sh --dry-run

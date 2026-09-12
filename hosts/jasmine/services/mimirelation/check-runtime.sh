@@ -7,10 +7,24 @@ systemctl is-active --quiet mimirelation.service || {
   exit 1
 }
 diagnose() { journalctl -u mimirelation.service -n 120 --no-pager >&2 || true; exit 1; }
-for port in 5173 8170; do
+credential=/etc/mimirelation/mimiremind.env
+[[ -f "$credential" ]] || { echo "missing $credential" >&2; exit 1; }
+[[ "$(stat -c '%U:%G:%a' "$credential")" == root:root:600 ]] || { echo "unsafe MimiRemind credential metadata" >&2; exit 1; }
+grep -Fxq 'MIMIREMIND_URL=https://host.tailnet.example' "$credential" || {
+  echo "MimiRelation is not using the stable svc:mimiremind endpoint" >&2
+  exit 1
+}
+for port in 5173 8170 8181; do
   ss -ltnH "( sport = :$port )" | grep -Fq "127.0.0.1:$port" || diagnose
   ss -ltnH "( sport = :$port )" | awk '{print $4}' | grep -Eq "^(0\\.0\\.0\\.0|\\[::\\]):$port$" && { echo "port $port is exposed" >&2; exit 1; }
 done
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root">' || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
-printf 'MimiRelation live runtime check passed\n'
+curl -fsS --max-time 10 http://127.0.0.1:8181/health | jq -e '.ok == true' >/dev/null || diagnose
+grep -Fq "'/reminder-api'" /srv/mimirelation/repo/vite.config.ts || diagnose
+grep -Fq "http://127.0.0.1:8181" /srv/mimirelation/repo/vite.config.ts || diagnose
+! grep -R -E 'calendula.*:8787|https?://mimiremind\.tailnet-example\.ts\.net' /srv/mimirelation/repo/src >/dev/null || {
+  echo 'browser source must not call MimiRemind or Calendula directly' >&2
+  exit 1
+}
+printf 'MimiRelation live runtime and MimiRemind relay check passed\n'

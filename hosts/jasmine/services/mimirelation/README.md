@@ -22,13 +22,13 @@ Le bootstrap de cette story crée uniquement l’utilisateur non-login et ces fr
 
 Le profil applicatif autoritatif est `process-compose.mimirelation.yml` dans le repository Relation. Vite, PocketBase et le relais mimiremind restent loopback-only. Le worker de capture AI reste sur Marigold.
 
-Le relais mimiremind reçoit son URL et bearer token via `/etc/mimirelation/mimiremind.env`, root-owned `0600`, hors Git et hors miroir Mutagen. Installer ou remplacer ce fichier sans l’afficher :
+Le relais mimiremind reçoit son URL et bearer token via `/etc/mimirelation/mimiremind.env`, root-owned `0600`, hors Git et hors miroir Mutagen. L’URL canonique est `https://host.tailnet.example` (`svc:mimiremind`) ; l’endpoint direct de Calendula n’est qu’un rollback temporaire. Installer ou remplacer ce fichier sans l’afficher :
 
 ```bash
 MIMIREMIND_API_TOKEN="…" ./hosts/jasmine/services/mimirelation/install-mimiremind-credential.sh
 ```
 
-Le runtime doit refuser de démarrer si ce credential manque ; le navigateur utilise seulement le proxy same-origin `/reminder-api` et ne reçoit jamais le token.
+Le runtime doit refuser de démarrer si ce credential manque. Process Compose supervise `mimiremind-relay` sur `127.0.0.1:8181` ; le navigateur utilise seulement le proxy same-origin `/reminder-api` et ne reçoit jamais le token ni l’URL distante. Voir [`../../../../docs/MIMIREMIND-CONSUMERS.md`](../../../../docs/MIMIREMIND-CONSUMERS.md) pour la matrice de certification.
 
 ## Commandes host
 
