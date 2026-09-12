@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "product": "mimiremind",
+  "sourceRepo": "http://host.tailnet.example:3000/jeremiealcaraz/mimiremind.git",
+  "sourceCommit": "b0f79257d542c4a602d0b4569000f910a2f5db4f",
+  "goToolchain": "go1.26.3",
+  "binarySha256": "b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4",
+  "runtime": {
+    "service": "reminderd.service",
+    "directory": "/opt/reminderd",
+    "binary": "/opt/reminderd/reminderd",
+    "database": "/opt/reminderd/reminders.sqlite",
+    "environment": "/opt/reminderd/.env",
+    "port": 8787
+  }
+}
