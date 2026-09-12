@@ -70,6 +70,12 @@ for rel in "${TOP_LEVELS[@]}"; do
   fi
 done
 
+MIMIREMIND_EXTENSION="${STAGE_DIR}/extensions/mimiremind/index.ts"
+[[ -f "${MIMIREMIND_EXTENSION}" ]] || fail "curated runtime is missing extensions/mimiremind/index.ts"
+[[ "$(find "${STAGE_DIR}/extensions" -path '*/mimiremind/index.ts' -type f | wc -l | tr -d ' ')" = 1 ]] \
+  || fail "curated runtime must contain MimiRemind exactly once"
+[[ ! -e "${STAGE_DIR}/extensions/reminderd" ]] || fail "legacy extensions/reminderd must not be synchronized"
+
 log "rewriting staged harness/pi/settings.json for aster paths"
 python3 - "${STAGE_DIR}/harness/pi/settings.json" "${REMOTE_RUNTIME_DIR}" <<'PY'
 import json
@@ -113,6 +119,8 @@ fi
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   log "dry-run: staged runtime summary"
   find "${STAGE_DIR}" -maxdepth 3 -print | sed "s#${STAGE_DIR}#${REMOTE_RUNTIME_DIR}#" | sort | head -200
+  log "dry-run: MimiRemind extension present exactly once as consumer pi-worker"
+  printf '%s\n' "${REMOTE_RUNTIME_DIR}/extensions/mimiremind/index.ts"
   log "dry-run: auth files that would be synchronized"
   [[ -f "${AUTH_SOURCE_DIR}/auth.json" ]] && printf '%s -> %s/auth.json\n' "${AUTH_SOURCE_DIR}/auth.json" "${REMOTE_AUTH_DIR}" || true
   [[ -d "${AUTH_SOURCE_DIR}/mcp-oauth" ]] && printf '%s -> %s/mcp-oauth/\n' "${AUTH_SOURCE_DIR}/mcp-oauth" "${REMOTE_AUTH_DIR}" || true
@@ -134,7 +142,12 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
     test -f \"\$dir/package.json\" || continue
     echo \"== npm deps: \$dir\"
     cd \"\$dir\"
-    if test -f package-lock.json; then npm ci --omit=optional >/dev/null; else npm install --omit=optional >/dev/null; fi
+    if test -f package-lock.json; then
+      npm ci --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund --legacy-peer-deps >/dev/null
+    else
+      rm -rf node_modules
+      npm install --omit=dev --omit=optional --ignore-scripts --no-audit --no-fund --package-lock=false --legacy-peer-deps >/dev/null
+    fi
   done
 '"
 
@@ -163,6 +176,9 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
   test -d \"${REMOTE_RUNTIME_DIR}/packages\"
   test -d \"${REMOTE_RUNTIME_DIR}/prompts\"
   test -d \"${REMOTE_RUNTIME_DIR}/subagents\"
+  test -f \"${REMOTE_RUNTIME_DIR}/extensions/mimiremind/index.ts\"
+  test \"\$(find \"${REMOTE_RUNTIME_DIR}/extensions\" -path \"*/mimiremind/index.ts\" -type f | wc -l | tr -d \" \")\" = 1
+  test ! -e \"${REMOTE_RUNTIME_DIR}/extensions/reminderd\"
   test -L \"${REMOTE_RUNTIME_DIR}/harness/pi/auth.json\"
   test -L \"${REMOTE_RUNTIME_DIR}/harness/pi/mcp-oauth\"
   test -f \"${REMOTE_AUTH_DIR}/auth.json\"
