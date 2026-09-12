@@ -119,6 +119,13 @@ ssh <host> 'tailscale serve status --json'
   just ts-service-ensure <service> 443
   ```
 
+- Remove an unadvertised tombstoned VIP (dry-run, then exact confirmation):
+  ```bash
+  just ts-service-remove <service>
+  just ts-service-remove <service> --apply --confirm REMOVE-TAILSCALE-SERVICE:<service>
+  ```
+  La suppression est refusée si le service est encore actif dans l'inventaire, sans entrée `removedServices`, ou toujours annoncé par un device.
+
 - Configure serve on host only:
   ```bash
   just ts-serve <host> <service> <port> [mode]

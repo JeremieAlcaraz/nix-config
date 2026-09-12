@@ -742,6 +742,7 @@ ts-policy-sync *args='':
 ts-policy-test:
 	python3 ./tests/inventory/test-ts-policy-sync.py
 	python3 ./tests/inventory/test-ts-allow-all-migration.py
+	python3 ./tests/inventory/test-ts-service-remove.py
 	./tests/inventory/test-ts-allow-all-migration-cutover.sh
 	./tests/inventory/test-mimiremind-tailscale-service.sh
 
@@ -771,6 +772,9 @@ ts-serve host service port mode='http':
 
 ts-service-ensure service port:
 	./scripts/tailscale/ts-service-ensure.py {{service}} {{port}}
+
+ts-service-remove service *args='':
+	./scripts/tailscale/ts-service-remove.py {{service}} {{args}}
 
 ts-service-smoke host url expectation='allow' transport='tailscale-ssh':
 	./scripts/tailscale/ts-service-smoke-from-host.sh {{host}} {{url}} {{expectation}} {{transport}}
