@@ -202,8 +202,16 @@ class AllowAllMigrationTests(unittest.TestCase):
         self.assertEqual(config["restrictedServices"], ["svc:mimiremind"])
         self.assertIn("autogroup:members", config["preserveDeviceDestinations"])
         self.assertNotIn("autogroup:member", config["preserveDeviceDestinations"])
-        accept_sources = {test["src"] for test in config["accessTests"] if "accept" in test}
-        deny_sources = {test["src"] for test in config["accessTests"] if "deny" in test}
+        accept_sources = {
+            test["src"]
+            for test in config["accessTests"]
+            if "svc:mimiremind:443" in test.get("accept", [])
+        }
+        deny_sources = {
+            test["src"]
+            for test in config["accessTests"]
+            if "svc:mimiremind:443" in test.get("deny", [])
+        }
         self.assertEqual(accept_sources, {"192.0.2.20", "192.0.2.20", "192.0.2.20"})
         self.assertEqual(deny_sources, {"192.0.2.20"})
 
