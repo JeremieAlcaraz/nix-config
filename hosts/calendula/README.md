@@ -37,7 +37,9 @@ Observed read-only on 2026-05-25:
 
 ## Stable Tailscale service
 
-`svc:mimiremind` is declared in `ops/tailscale/services.json` and terminates private HTTPS on port `443` before proxying to `127.0.0.1:8787`. Its network grant is restricted to the current Tailscale identities of Marigold (`pi-local`), Jasmine (`mimirelation`) and Aster (`pi-worker`). Update the declared source IP when one of those device identities is replaced.
+`svc:mimiremind` is declared in `ops/tailscale/services.json` and terminates private HTTPS on port `443` before proxying to `127.0.0.1:8787`. Its intended network grant names the current Tailscale identities of Marigold (`pi-local`), Jasmine (`mimirelation`) and Aster (`pi-worker`). Update the declared source IP when one of those device identities is replaced.
+
+The live tailnet still contains a legacy `* -> *:*` ACL which overrides that narrower grant by union. MimiRemind must not be described as network-restricted until a separately reviewed tailnet-wide ACL migration removes that rule; application bearer authentication remains mandatory meanwhile.
 
 The direct Calendula endpoint remains available as a temporary fallback during consumer migration. Publishing or repairing the VIP must use `just ts-service-add`; never configure it ad hoc or reset Calendula's other Serve mappings. See `runbook.md` for cutover and rollback.
 

@@ -171,6 +171,22 @@ def _grant_overlaps_service_port(grant: dict, svc: str, serve_port: str) -> bool
     )
 
 
+def _legacy_acl_allows_all(acl: dict) -> bool:
+    for rule in acl.get("acls", []):
+        if not isinstance(rule, dict) or rule.get("action") != "accept":
+            continue
+        src = rule.get("src", [])
+        dst = rule.get("dst", [])
+        if (
+            isinstance(src, list)
+            and "*" in src
+            and isinstance(dst, list)
+            and ("*" in dst or "*:*" in dst)
+        ):
+            return True
+    return False
+
+
 def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_grants: Optional[list[dict]] = None, removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
@@ -178,6 +194,14 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_
     auto_services = auto.setdefault("services", {})
 
     grants = acl.setdefault("grants", [])
+
+    restricted_services = [service.get("name", "<unknown>") for service in services if "accessSources" in service]
+    if restricted_services and _legacy_acl_allows_all(acl):
+        names = ", ".join(str(name) for name in restricted_services)
+        raise ValueError(
+            f"accessSources for {names} cannot be enforced while a legacy ACL accepts * -> *:*; "
+            "migrate that rule behind a separately reviewed tailnet-wide change"
+        )
 
     removed = {normalize_service_name(s) for s in (removed_services or [])}
     for svc in sorted(removed):

@@ -70,6 +70,13 @@ class ServiceAccessPolicyTests(unittest.TestCase):
         self.assertEqual(second, result)
         self.assertEqual(second_changes, [])
 
+    def test_restricted_service_refuses_legacy_allow_all_acl(self):
+        acl = {"acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}]}
+        service = {"name": "mimiremind", "accessSources": ["192.0.2.20"]}
+
+        with self.assertRaisesRegex(ValueError, r"legacy ACL accepts \* -> \*:\*"):
+            self.sync(acl, [service])
+
     def test_restricted_service_refuses_overlapping_unmanaged_grant(self):
         acl = {
             "grants": [

@@ -736,6 +736,9 @@ ts-serve host service port mode='http':
 ts-service-ensure service port:
 	./scripts/tailscale/ts-service-ensure.py {{service}} {{port}}
 
+ts-service-smoke host url expectation='allow' transport='tailscale-ssh':
+	./scripts/tailscale/ts-service-smoke-from-host.sh {{host}} {{url}} {{expectation}} {{transport}}
+
 ts-service-add service host port tag='tag:newmachine' mode='http' transport='ssh':
 	./scripts/tailscale/ts-service-add.py {{service}} {{host}} {{port}} --tag {{tag}} --mode {{mode}} --transport {{transport}}
 

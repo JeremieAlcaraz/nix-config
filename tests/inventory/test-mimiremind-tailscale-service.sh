@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICES="$ROOT/ops/tailscale/services.json"
 RUNBOOK="$ROOT/hosts/calendula/runbook.md"
 DRAIN="$ROOT/scripts/tailscale/ts-service-drain-on-host.sh"
+SMOKE="$ROOT/scripts/tailscale/ts-service-smoke-from-host.sh"
 
 fail() { echo "MimiRemind Tailscale service test failed: $*" >&2; exit 1; }
 
@@ -21,6 +22,10 @@ actual_sources="$(jq -c '.services[] | select(.name == "mimiremind") | .accessSo
 ! jq -e '.services[] | select(.name == "mimiremind") | .accessSources[] | select(. == "autogroup:members" or . == "tag:newmachine" or . == "*")' "$SERVICES" >/dev/null || fail "broad source selector is forbidden"
 
 [[ -x "$DRAIN" ]] || fail "targeted drain helper is not executable"
+[[ -x "$SMOKE" ]] || fail "remote access smoke helper is not executable"
+bash -n "$SMOKE"
+grep -Fq 'EXPECTATION="${3:-allow}"' "$SMOKE" || fail "smoke expectation boundary missing"
+grep -Fq "curl --noproxy '*' -fsS --max-time 12" "$SMOKE" || fail "bounded direct remote HTTP check missing"
 ! grep -Fq 'tailscale serve reset' "$DRAIN" || fail "global Serve reset is forbidden"
 grep -Fq 'just ts-service-add mimiremind root@calendula 8787 tag:newmachine http tailscale-ssh' "$RUNBOOK" || fail "golden-path publication command missing"
 grep -Fq 'http://host.tailnet.example:8787' "$RUNBOOK" || fail "direct fallback is not documented"

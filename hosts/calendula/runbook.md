@@ -23,7 +23,7 @@ Desired public identity inside the tailnet:
 https://host.tailnet.example
 ```
 
-The declaration in `ops/tailscale/services.json` restricts `svc:mimiremind:443` to the current Tailscale device identities of:
+The declaration in `ops/tailscale/services.json` intends to restrict `svc:mimiremind:443` to the current Tailscale device identities of:
 
 | Consumer | Host | Source selector |
 |---|---|---|
@@ -32,6 +32,8 @@ The declaration in `ops/tailscale/services.json` restricts `svc:mimiremind:443` 
 | `pi-worker` | Aster | `192.0.2.20` |
 
 If a consumer is reprovisioned and receives a new Tailscale identity, update and review this inventory before applying policy. Do not widen the rule to `autogroup:members` or `tag:newmachine` merely to bypass a denied request.
+
+> **Known blocker:** the live policy contains a legacy ACL accepting `* -> *:*`. Tailscale combines matching grants, so that rule currently permits Anemone and other undeclared devices to reach the service despite `accessSources`. The policy synchronizer now fails closed when it detects this combination. Removing or replacing the legacy rule is a tailnet-wide migration requiring its own inventory, access-control tests, review and approval. Until then, do not claim network isolation and keep MimiRemind bearer authentication enabled.
 
 Pre-checks are read-only:
 

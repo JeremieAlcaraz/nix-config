@@ -34,7 +34,9 @@ Pour un service à accès restreint, déclarer explicitement ses sources dans `o
 }
 ```
 
-Le synchroniseur converge alors le grant exact vers `svc:<name>` et refuse un grant non géré qui chevauche ce service et son port. Les adresses source représentent des identités de devices Tailscale : lors du remplacement d'un device, mettre à jour l'inventaire et revoir le dry-run plutôt que d'élargir le grant.
+Le synchroniseur converge alors le grant exact vers `svc:<name>` et refuse un grant non géré qui chevauche ce service et son port. Il échoue également si la policy contient encore une ACL historique `* -> *:*` : les règles Tailscale sont cumulatives et ce grant large annulerait en pratique la restriction. La migration d'une telle ACL globale doit rester un changement tailnet-wide séparé, testé et explicitement approuvé.
+
+Les adresses source représentent des identités de devices Tailscale : lors du remplacement d'un device, mettre à jour l'inventaire et revoir le dry-run plutôt que d'élargir le grant.
 
 La commande `ts-service-add` préserve toujours un `accessSources` déjà déclaré lors d'une republication.
 
