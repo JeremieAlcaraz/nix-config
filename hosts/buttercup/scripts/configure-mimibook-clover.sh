@@ -35,7 +35,7 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT; chmod 700 "$tmp"
 printf %s "$key" > "$tmp/clover-api-key"; chmod 600 "$tmp/clover-api-key"
 printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -fsS --config - --max-time 30 "$CLOVER_URL/models" > "$tmp/models.json"
 unset key
-jq -e --arg default "$DEFAULT_MODEL" '.data | type == "array" and map(.id) | index($default) != null' "$tmp/models.json" >/dev/null || fail "Clover does not advertise $DEFAULT_MODEL"
+jq -e --arg default "$DEFAULT_MODEL" '.data | ((type == "array") and (map(.id) | index($default) != null))' "$tmp/models.json" >/dev/null || fail "Clover does not advertise $DEFAULT_MODEL"
 jq -e '.data | map(select(.id | type == "string")) | length > 0' "$tmp/models.json" >/dev/null || fail "Clover advertised no usable models"
 chmod 600 "$tmp/models.json"
 
