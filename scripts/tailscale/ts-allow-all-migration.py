@@ -154,6 +154,13 @@ def snapshot_live_services(live_services: list[dict]) -> list[dict]:
 
 
 def build_migrated_policy(current: dict, live_services: list[dict], config: dict) -> tuple[dict, dict]:
+    current_selectors = json.dumps(current, sort_keys=True)
+    replacement_selectors = config["preserveDeviceDestinations"]
+    if '"autogroup:members"' in current_selectors and "autogroup:member" in replacement_selectors:
+        raise ValueError("replacement must use legacy autogroup:members while the current policy still uses it")
+    if '"autogroup:member"' in current_selectors and "autogroup:members" in replacement_selectors:
+        raise ValueError("replacement must use autogroup:member after the current policy has migrated to it")
+
     policy = deepcopy(current)
     acls = policy.get("acls", [])
     if not isinstance(acls, list):

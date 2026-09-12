@@ -80,6 +80,15 @@ class AllowAllMigrationTests(unittest.TestCase):
         migration.build_migrated_policy(self.policy, self.services, self.config)
         self.assertEqual(json.dumps(self.policy, sort_keys=True), before)
 
+    def test_build_rejects_mixed_member_selector_dialects(self):
+        policy = dict(
+            self.policy,
+            grants=self.policy["grants"]
+            + [{"src": ["autogroup:members"], "dst": ["svc:gitea"], "ip": ["443"]}],
+        )
+        with self.assertRaisesRegex(ValueError, "must use legacy autogroup:members"):
+            migration.build_migrated_policy(policy, self.services, self.config)
+
     def test_build_requires_exactly_one_legacy_rule(self):
         for acls in ([], [self.config["legacyAcl"], self.config["legacyAcl"]]):
             with self.subTest(acls=acls):
@@ -191,6 +200,8 @@ class AllowAllMigrationTests(unittest.TestCase):
     def test_repository_config_has_expected_mimiremind_matrix(self):
         config = json.loads(CONFIG.read_text())
         self.assertEqual(config["restrictedServices"], ["svc:mimiremind"])
+        self.assertIn("autogroup:members", config["preserveDeviceDestinations"])
+        self.assertNotIn("autogroup:member", config["preserveDeviceDestinations"])
         accept_sources = {test["src"] for test in config["accessTests"] if "accept" in test}
         deny_sources = {test["src"] for test in config["accessTests"] if "deny" in test}
         self.assertEqual(accept_sources, {"192.0.2.20", "192.0.2.20", "192.0.2.20"})

@@ -11,7 +11,7 @@
     ]
   },
   "preserveDeviceDestinations": [
-    "autogroup:member",
+    "autogroup:members",
     "autogroup:tagged",
     "autogroup:internet"
   ],
