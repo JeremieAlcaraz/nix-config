@@ -337,7 +337,7 @@ Bellflower completed its live row under exact confirmation `certify:bellflower:5
 
 ## Calendula pilot contract
 
-Calendula owns scheduled reminders whose restored rows must never execute during certification. The successful 2026-07-26 row historically pinned the `reminderd` repository at commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`, with binary SHA-256 `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`; those values remain evidence of that run. The active reconstruction policy now pins the renamed `mimiremind` repository at commit `b0f79257d542c4a602d0b4569000f910a2f5db4f`, built reproducibly with Go `1.26.3` for Linux amd64 using `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and stripped output. Two clean builds produced SHA-256 `b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4`.
+Calendula owns scheduled reminders whose restored rows must never execute during certification. The successful 2026-07-26 row historically pinned the `reminderd` repository at commit `6d038d2efe470e00ea98b7bc9281b84c62bc5b0b`, with binary SHA-256 `8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24`; those values remain evidence of that run. The active reconstruction policy now pins the renamed `mimiremind` repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`, built reproducibly with Go `1.26.3` for Linux amd64 using `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and stripped output. Two clean builds produced SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
 
 `scripts/inventory/certification-adapters/calendula.sh`:
 

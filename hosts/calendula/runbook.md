@@ -94,7 +94,7 @@ Apply the targeted drain only after separate approval. Never use `tailscale serv
 
 ## Runtime source
 
-The daemon source is pinned in `services/reminderd/release.json` to the canonical `mimiremind` repository at commit `b0f79257d542c4a602d0b4569000f910a2f5db4f`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4`.
+The daemon source is pinned in `services/reminderd/release.json` to the canonical `mimiremind` repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
 
 Fleet certification validates restored production SQLite offline and starts only a separate synthetic database on port `18787`; restored real reminders are never executed or delivered.
 
@@ -111,10 +111,10 @@ just calendula-mimiremind-deploy plan
 Each following step is a separate approval boundary, using the full pinned commit in its confirmation token:
 
 ```bash
-just calendula-mimiremind-deploy stage stage:b0f79257d542c4a602d0b4569000f910a2f5db4f
+just calendula-mimiremind-deploy stage stage:d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd
 just calendula-backup-now calendula
-just calendula-mimiremind-deploy backup backup:b0f79257d542c4a602d0b4569000f910a2f5db4f
-just calendula-mimiremind-deploy apply apply:b0f79257d542c4a602d0b4569000f910a2f5db4f
+just calendula-mimiremind-deploy backup backup:d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd
+just calendula-mimiremind-deploy apply apply:d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd
 ```
 
 `stage` copies only the checksum-verified candidate. `backup` preserves the current binary and creates a coherent SQLite safety copy without stopping the service. `apply` stops only `reminderd.service`, atomically swaps the binary, runs additive schema migration, then verifies liveness, readiness, metrics authentication, SQLite integrity and row-count stability. Any failed post-swap check automatically restores the previous binary; it does not replace SQLite.
@@ -122,7 +122,7 @@ just calendula-mimiremind-deploy apply apply:b0f79257d542c4a602d0b4569000f910a2f
 Manual binary rollback:
 
 ```bash
-just calendula-mimiremind-deploy rollback rollback:b0f79257d542c4a602d0b4569000f910a2f5db4f
+just calendula-mimiremind-deploy rollback rollback:d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd
 ```
 
 The database backup under `/opt/reminderd/rollback/<commit>/` is last-resort recovery evidence. Restoring it is a separate destructive maintenance action and is never part of ordinary binary rollback.

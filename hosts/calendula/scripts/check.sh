@@ -52,6 +52,19 @@ if ssh crocus "pct exec ${CTID} -- test -f /opt/reminderd/deployed-release.json"
 
   log "checking metrics remain authenticated"
   [[ "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "${HEALTH_URL%/health}/metrics")" == 401 ]]
+
+  log "checking private dashboard login and security headers"
+  dashboard_headers="$(mktemp)"
+  dashboard_body="$(mktemp)"
+  trap 'rm -f "$dashboard_headers" "$dashboard_body"' EXIT
+  [[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 12 "${STABLE_URL}/dashboard")" == 303 ]]
+  grep -Eqi '^location:[[:space:]]*/dashboard/login' "$dashboard_headers"
+  [[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 12 "${STABLE_URL}/dashboard/login")" == 200 ]]
+  grep -Fq 'MimiRemind' "$dashboard_body"
+  grep -Eqi '^content-security-policy:' "$dashboard_headers"
+  ! grep -Eq 'MIMIREMIND_API_TOKEN|REMINDERD_API_TOKEN|Bearer ' "$dashboard_body"
+  rm -f "$dashboard_headers" "$dashboard_body"
+  trap - EXIT
 fi
 
 log "OK"

@@ -263,6 +263,15 @@ systemctl is-active --quiet "$SERVICE"
 curl -fsS --max-time 5 "http://127.0.0.1:$PORT/health" >/dev/null
 curl -fsS --max-time 5 "http://127.0.0.1:$PORT/ready" >/dev/null
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 5 "http://127.0.0.1:$PORT/metrics")" == 401 ]]
+dashboard_headers="$(mktemp)"
+dashboard_body="$(mktemp)"
+[[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 5 "http://127.0.0.1:$PORT/dashboard")" == 303 ]]
+grep -Eqi '^location:[[:space:]]*/dashboard/login' "$dashboard_headers"
+[[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 5 "http://127.0.0.1:$PORT/dashboard/login")" == 200 ]]
+grep -Fq 'MimiRemind' "$dashboard_body"
+grep -Eqi '^content-security-policy:' "$dashboard_headers"
+! grep -Eq 'MIMIREMIND_API_TOKEN|REMINDERD_API_TOKEN|Bearer ' "$dashboard_body"
+rm -f "$dashboard_headers" "$dashboard_body"
 set -a
 # shellcheck source=/dev/null
 . "$ENVIRONMENT_FILE"
