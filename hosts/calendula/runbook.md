@@ -35,6 +35,14 @@ If a consumer is reprovisioned and receives a new Tailscale identity, update and
 
 > **Known blocker:** the live policy contains a legacy ACL accepting `* -> *:*`. Tailscale combines matching grants, so that rule currently permits Anemone and other undeclared devices to reach the service despite `accessSources`. The policy synchronizer now fails closed when it detects this combination. Removing or replacing the legacy rule is a tailnet-wide migration requiring its own inventory, access-control tests, review and approval. Until then, do not claim network isolation and keep MimiRemind bearer authentication enabled.
 
+Infra #769 owns the migration. Its repository workflow creates a private `0600` before/after plan with exact checksums and an embedded rollback policy:
+
+```bash
+just ts-allow-all-migration-plan /tmp/tailscale-allow-all-plan.json
+```
+
+Planning is read-only. Apply and rollback each require their own explicit confirmation token; see `docs/TAILSCALE-SERVICES.md`.
+
 Pre-checks are read-only:
 
 ```bash

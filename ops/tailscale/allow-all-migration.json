@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "migration": "replace-legacy-allow-all",
+  "legacyAcl": {
+    "action": "accept",
+    "src": [
+      "*"
+    ],
+    "dst": [
+      "*:*"
+    ]
+  },
+  "preserveDeviceDestinations": [
+    "autogroup:member",
+    "autogroup:tagged",
+    "autogroup:internet"
+  ],
+  "preserveSubnetDestinations": [
+    "192.0.2.10/24"
+  ],
+  "restrictedServices": [
+    "svc:mimiremind"
+  ],
+  "accessTests": [
+    {
+      "src": "192.0.2.20",
+      "accept": [
+        "svc:mimiremind:443"
+      ]
+    },
+    {
+      "src": "192.0.2.20",
+      "accept": [
+        "svc:mimiremind:443"
+      ]
+    },
+    {
+      "src": "192.0.2.20",
+      "accept": [
+        "svc:mimiremind:443"
+      ]
+    },
+    {
+      "src": "192.0.2.20",
+      "deny": [
+        "svc:mimiremind:443"
+      ]
+    }
+  ]
+}

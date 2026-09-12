@@ -40,6 +40,44 @@ Les adresses source représentent des identités de devices Tailscale : lors du 
 
 La commande `ts-service-add` préserve toujours un `accessSources` déjà déclaré lors d'une republication.
 
+### Migration de l'ancienne ACL globale
+
+`ops/tailscale/allow-all-migration.json` décrit le remplacement conservateur de l'ACL historique `* -> *:*`. La première étape conserve volontairement :
+
+- le trafic vers les devices membres et tagués ;
+- l'accès via exit node et au subnet `192.0.2.10/24` ;
+- l'accès actuel à chaque VIP live et à chacun de ses ports déclarés ;
+- les ACL, grants, règles SSH et attributs existants ;
+- une restriction spécifique uniquement pour `svc:mimiremind`.
+
+Créer le plan privé hors du dépôt :
+
+```bash
+just ts-allow-all-migration-plan /tmp/tailscale-allow-all-plan.json
+```
+
+Le plan contient les policies complètes avant/après, leurs SHA-256, la liste observée des VIP et le commit Git attendu. Il est écrit en mode `0600`. Cette commande ne modifie pas la policy live.
+
+Après revue et approbation explicite de ce fichier exact :
+
+```bash
+just ts-allow-all-migration-apply \
+  /tmp/tailscale-allow-all-plan.json \
+  APPLY-TAILNET-ACL-MIGRATION
+```
+
+L'apply refuse un dépôt sale, un changement de commit, de config ou de policy live depuis le plan. Il vérifie aussi le checksum de la policy après application.
+
+Rollback exact, seulement si la policy live correspond encore à l'état post-migration du plan :
+
+```bash
+just ts-allow-all-migration-rollback \
+  /tmp/tailscale-allow-all-plan.json \
+  ROLLBACK-TAILNET-ACL-MIGRATION
+```
+
+Le rollback restaure la policy complète capturée avant mutation et vérifie son checksum. Conserver le plan privé jusqu'à la fin de la période d'observation.
+
 ## Ce que la commande fait automatiquement
 
 1. Met à jour `ops/tailscale/services.json`

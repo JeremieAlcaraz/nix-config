@@ -728,7 +728,17 @@ ts-policy-sync *args='':
 
 ts-policy-test:
 	python3 ./tests/inventory/test-ts-policy-sync.py
+	python3 ./tests/inventory/test-ts-allow-all-migration.py
 	./tests/inventory/test-mimiremind-tailscale-service.sh
+
+ts-allow-all-migration-plan output:
+	./scripts/tailscale/ts-allow-all-migration.py plan --output {{output}}
+
+ts-allow-all-migration-apply plan confirmation:
+	./scripts/tailscale/ts-allow-all-migration.py apply --plan {{plan}} --confirm {{confirmation}}
+
+ts-allow-all-migration-rollback plan confirmation:
+	./scripts/tailscale/ts-allow-all-migration.py rollback --plan {{plan}} --confirm {{confirmation}}
 
 ts-serve host service port mode='http':
 	./scripts/tailscale/ts-serve-on-host.sh {{host}} {{service}} {{port}} {{mode}}
