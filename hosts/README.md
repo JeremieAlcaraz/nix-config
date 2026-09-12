@@ -17,7 +17,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
 | [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook |
-| [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | reminderd |
+| [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |
 | [carnation](carnation/) | proxmox-lxc | active | production | crocus/119 | debian 13 | matrix-instagram |
 | [clover](clover/) | proxmox-lxc | active | production | crocus/115 | debian 13 | cliproxyapi |

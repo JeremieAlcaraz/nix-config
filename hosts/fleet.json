@@ -297,7 +297,7 @@
     },
     {
       "ctid": 110,
-      "description": "Personal reminder daemon with SQLite state",
+      "description": "MimiRemind personal reminder service with SQLite state and compatibility runtime paths",
       "environment": "production",
       "hostname": "calendula",
       "hypervisor": "crocus",
@@ -328,7 +328,7 @@
           "data_paths": [
             "/opt/reminderd/reminders.sqlite"
           ],
-          "name": "reminderd",
+          "name": "mimiremind",
           "ports": {
             "http": 8787
           },

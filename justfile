@@ -575,6 +575,16 @@ lavender-failure-test:
 calendula-backup-test:
 	./tests/backups/test-calendula-backup.sh
 
+calendula-mimiremind-deploy mode='plan' confirmation='':
+	./hosts/calendula/scripts/deploy-mimiremind.sh {{mode}} {{confirmation}}
+
+calendula-mimiremind-deploy-test:
+	./tests/inventory/test-calendula-mimiremind-deployment.sh
+
+calendula-backup-now confirmation='':
+	@test "{{confirmation}}" = calendula || { echo 'exact confirmation required: just calendula-backup-now calendula' >&2; exit 2; }
+	tailscale ssh root@calendula 'systemctl start reminderd-restic-backup.service && test "$$(systemctl show reminderd-restic-backup.service -p Result --value)" = success'
+
 calendula-backup-setup mode='dry-run' confirmation='':
 	./hosts/calendula/scripts/setup-backup.sh {{mode}} {{confirmation}}
 

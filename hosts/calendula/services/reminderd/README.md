@@ -1,6 +1,6 @@
 # Reminderd
 
-Personal reminder daemon listening on port `8787`, with application state under `/opt/reminderd`. The runtime and historical paths retain the `reminderd` name during the progressive migration to MimiRemind. The systemd declaration, safe environment example and encrypted backup contract are owned by this workload. Deployment remains driven by the host scripts and runbook.
+MimiRemind personal reminder service listening on port `8787`, with application state under `/opt/reminderd`. The runtime and historical paths retain the `reminderd` name during the progressive migration. `release.json` pins the canonical source commit, Go toolchain and reproducible Linux binary checksum. The systemd declaration, safe environment example and encrypted backup contract are owned by this workload. Deployment remains driven by the host scripts and runbook.
 
 Its stable client identity is `https://host.tailnet.example`; Tailscale terminates HTTPS and proxies to the loopback backend. The direct `http://host.tailnet.example:8787` endpoint remains a temporary fallback. Publication, consumer cutover and application deployment are separate approval boundaries documented in [`../../runbook.md`](../../runbook.md).
 

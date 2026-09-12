@@ -220,14 +220,17 @@ for pair in "$BUILT_BINARY:$SYNTHETIC_ROOT/reminderd:0755" "$WORK_DIR/reminderd-
   src="${pair%%:*}"; rest="${pair#*:}"; dst="${rest%:*}"; mode="${rest##*:}"; staging="$CROCUS_PREFIX-$(basename "$src")"
   scp -q "$src" "root@$SOURCE_NODE:$staging"; remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- mkdir -p '$SYNTHETIC_ROOT'; pct push '$TEMP_CTID' '$staging' '$dst' --perms '$mode'; rm -f '$staging'"
 done
-remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'sha256sum $SYNTHETIC_ROOT/reminderd | grep -q \"^$BINARY_SHA256  \"; systemctl daemon-reload; systemctl enable --now reminderd-cert.service; for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/health && exit 0; sleep 1; done; exit 1'" >"$EVIDENCE_DIR/synthetic-health-before.json"
-create_json="$(remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS -X POST http://127.0.0.1:$SYNTHETIC_PORT/reminders -H 'Authorization: Bearer $SYNTHETIC_TOKEN' -H 'Content-Type: application/json' -d '{\"at\":\"2099-01-01T00:00:00Z\",\"text\":\"calendula certification synthetic reminder\",\"channels\":[\"ntfy\"]}'")"
+remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- sh -lc 'sha256sum $SYNTHETIC_ROOT/reminderd | grep -q \"^$BINARY_SHA256  \"; systemctl daemon-reload; systemctl enable --now reminderd-cert.service; for i in \$(seq 1 30); do curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/ready && break; sleep 1; done; curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/health; test \"\$(curl -sS -o /dev/null -w %{http_code} http://127.0.0.1:$SYNTHETIC_PORT/metrics)\" = 401'" >"$EVIDENCE_DIR/synthetic-readiness-before.json"
+create_json="$(remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS -X POST http://127.0.0.1:$SYNTHETIC_PORT/reminders -H 'Authorization: Bearer $SYNTHETIC_TOKEN' -H 'Idempotency-Key: calendula-certification' -H 'Content-Type: application/json' -d '{\"at\":\"2099-01-01T00:00:00Z\",\"text\":\"calendula certification synthetic reminder\",\"channels\":[\"ntfy\"],\"source\":\"infra-certification\"}'")"
 reminder_id="$(jq -r .id <<<"$create_json")"; [[ "$reminder_id" == rem_* ]] || exit 1
+replay_json="$(remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS -X POST http://127.0.0.1:$SYNTHETIC_PORT/reminders -H 'Authorization: Bearer $SYNTHETIC_TOKEN' -H 'Idempotency-Key: calendula-certification' -H 'Content-Type: application/json' -d '{\"at\":\"2099-01-01T00:00:00Z\",\"text\":\"calendula certification synthetic reminder\",\"channels\":[\"ntfy\"],\"source\":\"infra-certification\"}'")"
+[[ "$(jq -r .id <<<"$replay_json")" == "$reminder_id" ]] || exit 1
 printf '%s\n' "$create_json" >"$EVIDENCE_DIR/synthetic-create.json"
+printf '%s\n' "$replay_json" >"$EVIDENCE_DIR/synthetic-idempotent-replay.json"
 remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- systemctl restart reminderd-cert.service"
-for _ in $(seq 1 30); do remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/health" >/dev/null 2>&1 && break; sleep 1; done
+for _ in $(seq 1 30); do remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/ready" >/dev/null 2>&1 && break; sleep 1; done
 list_json="$(remote "$SOURCE_NODE" "pct exec '$TEMP_CTID' -- curl -fsS http://127.0.0.1:$SYNTHETIC_PORT/reminders -H 'Authorization: Bearer $SYNTHETIC_TOKEN'")"
-jq -e --arg id "$reminder_id" 'any(.[]; .id==$id and .status=="scheduled" and .text=="calendula certification synthetic reminder")' <<<"$list_json" >/dev/null
+jq -e --arg id "$reminder_id" 'any(.[]; .id==$id and .status=="scheduled" and .text=="calendula certification synthetic reminder" and .source=="infra-certification")' <<<"$list_json" >/dev/null
 printf '%s\n' "$list_json" >"$EVIDENCE_DIR/synthetic-list-after-restart.json"
 atomic_json_update '.phases.synthetic_runtime="PASS" | .phases.health="PASS"'
 

@@ -238,10 +238,10 @@
       "network_policy": "real-join",
       "production_node": "crocus",
       "production_ctid": 110,
-      "reminderd_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/reminderd.git",
-      "reminderd_source_commit": "6d038d2efe470e00ea98b7bc9281b84c62bc5b0b",
+      "reminderd_source_repo": "http://host.tailnet.example:3000/jeremiealcaraz/mimiremind.git",
+      "reminderd_source_commit": "b0f79257d542c4a602d0b4569000f910a2f5db4f",
       "go_toolchain": "go1.26.3",
-      "reminderd_binary_sha256": "8d3407f49d3f0fa6bc920faffc14b18923a2242ba34bbfb67fd273ca869dbd24"
+      "reminderd_binary_sha256": "b3ef18c8c7be23004096baebb1122fba731db1c0f5786d9337b6b4791bae73f4"
     },
     "camellia": {
       "script": "scripts/inventory/certification-adapters/camellia.sh",
