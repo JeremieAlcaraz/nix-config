@@ -36,6 +36,7 @@ grep -Fq '"source":"pi-worker"' "$ASTER_SMOKE" || fail 'Aster API smoke lacks st
 grep -Fq 'DELETE' "$ASTER_SMOKE" || fail 'Aster API smoke does not cancel its controlled reminder'
 
 grep -Fq 'https://host.tailnet.example' "$JASMINE_INSTALL" || fail 'Jasmine installer still defaults to a host-specific endpoint'
+grep -Fq "sed -n 's/^MIMIREMIND_API_TOKEN=//p'" "$JASMINE_INSTALL" || fail 'Jasmine installer cannot migrate the endpoint without exporting the existing token'
 grep -Fq 'MIMIREMIND_URL=https://host.tailnet.example' "$JASMINE_CHECK" || fail 'Jasmine runtime check does not enforce the stable endpoint'
 grep -Fq '127.0.0.1:8181/health' "$JASMINE_CHECK" || fail 'Jasmine relay health is not checked'
 grep -Fq "'/reminder-api'" "$JASMINE_CHECK" || fail 'Jasmine same-origin relay boundary is not checked'

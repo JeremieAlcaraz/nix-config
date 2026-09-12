@@ -7,7 +7,7 @@ Jasmine MimiRelation runtime plan
   mode: $MODE
   source: /srv/mimirelation/repo (existing Mutagen mirror)
   data: /var/lib/mimirelation/pb_data (unchanged; no migration)
-  services: PocketBase 127.0.0.1:8170 + Vite 127.0.0.1:5173
+  services: PocketBase 127.0.0.1:8170 + relay 127.0.0.1:8181 + Vite 127.0.0.1:5173
 No Tailscale, Notion, backup or data mutation is included.
 EOF
 [[ "$MODE" == dry-run ]] && exit 0
