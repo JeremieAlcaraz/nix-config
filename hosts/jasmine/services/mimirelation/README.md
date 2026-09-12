@@ -30,6 +30,12 @@ MIMIREMIND_API_TOKEN="…" ./hosts/jasmine/services/mimirelation/install-mimirem
 
 Le runtime doit refuser de démarrer si ce credential manque. Process Compose supervise `mimiremind-relay` sur `127.0.0.1:8181` ; le navigateur utilise seulement le proxy same-origin `/reminder-api` et ne reçoit jamais le token ni l’URL distante. Voir [`../../../../docs/MIMIREMIND-CONSUMERS.md`](../../../../docs/MIMIREMIND-CONSUMERS.md) pour la matrice de certification.
 
+Le smoke idempotent live utilise une outbox en mémoire depuis Jasmine : il ne modifie pas PocketBase, crée puis rejoue un rappel futur avec la même identité durable, vérifie une seule ligne `source=mimirelation`, puis l’annule systématiquement :
+
+```bash
+just mimirelation-mimiremind-smoke
+```
+
 ## Commandes host
 
 ```bash

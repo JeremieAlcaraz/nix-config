@@ -359,6 +359,9 @@ mimirelation-runtime-apply mode='dry-run':
 mimirelation-runtime-smoke:
 	./hosts/jasmine/services/mimirelation/smoke.sh
 
+mimirelation-mimiremind-smoke:
+	./hosts/jasmine/services/mimirelation/mimiremind-e2e.sh
+
 mimirelation-publication-smoke:
 	./hosts/jasmine/services/mimirelation/publication-smoke.sh
 
