@@ -28,6 +28,7 @@ grep -Fq 'MIMIREMIND_SOURCE="pi-worker"' "$ASTER_RUN" || fail 'Aster launcher la
 grep -Fq 'MIMIREMIND_URL="https://host.tailnet.example"' "$ASTER_RUN" || fail 'Aster launcher lacks stable service URL'
 grep -Fq 'source /etc/pi-worker/worker.env' "$ASTER_RUN" || fail 'Aster launcher does not load durable worker credentials'
 grep -Fq 'source /etc/pi-worker/mimiremind.env' "$ASTER_RUN" || fail 'Aster launcher does not load its dedicated MimiRemind credential'
+grep -Fq 'PROXMOX_CONFIG_PATH="${PROXMOX_CONFIG_PATH:-/etc/pi-worker/proxmox.env}"' "$ASTER_RUN" || fail 'Aster launcher permits pi-proxmox to write inside synchronized source'
 grep -Fq '/etc/pi-worker/mimiremind.env' "$ASTER_ENV" || fail 'Aster worker template does not document the dedicated credential'
 grep -Fq 'MIMIREMIND_SOURCE=pi-worker' "$ASTER_CREDENTIAL" || fail 'Aster credential installer lacks stable attribution'
 grep -Fq "^MIMIREMIND_API_TOKEN=.+$" "$ASTER_CHECK" || fail 'Aster live check does not require the durable MimiRemind credential'

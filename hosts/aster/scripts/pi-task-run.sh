@@ -183,6 +183,7 @@ set +a
 # Consumer identity is stable even if the workload moves to another host.
 export MIMIREMIND_URL="https://host.tailnet.example"
 export MIMIREMIND_SOURCE="pi-worker"
+export PROXMOX_CONFIG_PATH="${PROXMOX_CONFIG_PATH:-/etc/pi-worker/proxmox.env}"
 export PATH="/opt/pi:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
 RUNTIME_NODE_PATH="$(find /srv/pi-worker/runtime/agents -mindepth 3 -maxdepth 3 -type d -name node_modules 2>/dev/null | paste -sd: -)"
 if [[ -n "${RUNTIME_NODE_PATH}" ]]; then
