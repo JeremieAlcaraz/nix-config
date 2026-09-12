@@ -75,6 +75,12 @@ class AllowAllMigrationTests(unittest.TestCase):
         self.assertEqual(result["tests"], self.config["accessTests"])
         self.assertEqual(metadata["restrictedServices"], ["svc:mimiremind"])
 
+    def test_build_preserves_explicit_service_ports_outside_advertised_endpoints(self):
+        self.config["preserveServicePorts"] = {"svc:gitea": ["22"]}
+        result, metadata = migration.build_migrated_policy(self.policy, self.services, self.config)
+        self.assertIn({"src": ["*"], "dst": ["svc:gitea"], "ip": ["22"]}, result["grants"])
+        self.assertEqual(metadata["preservedServicePorts"], {"svc:gitea": ["22"]})
+
     def test_build_does_not_mutate_input_policy(self):
         before = json.dumps(self.policy, sort_keys=True)
         migration.build_migrated_policy(self.policy, self.services, self.config)
@@ -214,6 +220,11 @@ class AllowAllMigrationTests(unittest.TestCase):
         }
         self.assertEqual(accept_sources, {"192.0.2.20", "192.0.2.20", "192.0.2.20"})
         self.assertEqual(deny_sources, {"192.0.2.20", "192.0.2.20"})
+        self.assertEqual(config["preserveServicePorts"], {"svc:gitea": ["22"]})
+        self.assertIn(
+            {"src": "192.0.2.20", "accept": ["svc:gitea:22"]},
+            config["accessTests"],
+        )
 
 
 if __name__ == "__main__":
