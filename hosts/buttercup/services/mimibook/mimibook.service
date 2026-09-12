@@ -24,7 +24,7 @@ Environment=MIMIBOOK_DATA_ROOT=/var/lib/mimibook
 Environment=MIMIBOOK_RUNTIME_REPO_ROOT=/srv/mimibook/repo
 Environment=PDF_REVIEW_CHAT_ENABLED=true
 Environment=PDF_REVIEW_DEFAULT_PROVIDER=pi-coding-agent
-Environment=PDF_REVIEW_PI_MODEL=minimax/MiniMax-M3
+Environment=PDF_REVIEW_PI_MODEL=clover/gpt-5.6-luna
 Environment=PDF_REVIEW_PI_AGENT_DIR=/var/lib/mimibook/pi-agent
 Environment=COREPACK_HOME=/var/cache/mimibook/corepack
 Environment=NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public
