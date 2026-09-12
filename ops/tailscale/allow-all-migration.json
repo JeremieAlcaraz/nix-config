@@ -21,6 +21,11 @@
   "restrictedServices": [
     "svc:mimiremind"
   ],
+  "preserveServicePorts": {
+    "svc:gitea": [
+      "22"
+    ]
+  },
   "accessTests": [
     {
       "src": "192.0.2.20",
@@ -69,6 +74,12 @@
       "src": "192.0.2.20",
       "accept": [
         "svc:gitea:443"
+      ]
+    },
+    {
+      "src": "192.0.2.20",
+      "accept": [
+        "svc:gitea:22"
       ]
     }
   ]

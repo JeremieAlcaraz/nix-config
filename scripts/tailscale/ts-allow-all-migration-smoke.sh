@@ -14,6 +14,9 @@ log() { printf '[tailscale-allow-all-smoke] %s\n' "$*"; }
 log 'checking Marigold administrative SSH to Calendula'
 tailscale ssh root@calendula true
 
+log 'checking Git SSH to Gitea from Marigold'
+git ls-remote origin HEAD >/dev/null
+
 log 'checking MimiRemind access from declared consumers'
 curl --noproxy '*' -fsS --max-time 12 https://host.tailnet.example/health >/dev/null
 just ts-service-smoke root@aster https://host.tailnet.example/health allow tailscale-ssh

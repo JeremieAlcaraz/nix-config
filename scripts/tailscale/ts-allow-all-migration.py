@@ -73,6 +73,19 @@ def load_config() -> dict:
     ):
         fail("restrictedServices must be a non-empty svc:* list")
 
+    preserved_service_ports = config.get("preserveServicePorts", {})
+    if not isinstance(preserved_service_ports, dict):
+        fail("preserveServicePorts must be an object")
+    for service, ports in preserved_service_ports.items():
+        if not isinstance(service, str) or not service.startswith("svc:"):
+            fail("preserveServicePorts keys must use svc:* names")
+        if not isinstance(ports, list) or not ports or not all(
+            isinstance(port, str) and port.isdigit() for port in ports
+        ):
+            fail(f"preserveServicePorts[{service}] must be a non-empty string port list")
+        if len(set(ports)) != len(ports):
+            fail(f"preserveServicePorts[{service}] contains duplicates")
+
     for field in ("preserveDeviceDestinations", "preserveSubnetDestinations"):
         values = config.get(field)
         if not isinstance(values, list) or not all(isinstance(value, str) and value for value in values):
@@ -192,6 +205,14 @@ def build_migrated_policy(current: dict, live_services: list[dict], config: dict
     missing_restricted = sorted(restricted - live_names)
     if missing_restricted:
         raise ValueError(f"restricted service(s) not live: {', '.join(missing_restricted)}")
+
+    preserved_service_ports = config.get("preserveServicePorts", {})
+    missing_preserved_services = sorted(set(preserved_service_ports) - live_names)
+    if missing_preserved_services:
+        raise ValueError(f"preserved service(s) not live: {', '.join(missing_preserved_services)}")
+    for service, ports in sorted(preserved_service_ports.items()):
+        append_grant_once(grants, {"src": ["*"], "dst": [service], "ip": ports})
+
     for restricted_service in sorted(restricted):
         matching_grants = [
             grant
@@ -219,6 +240,7 @@ def build_migrated_policy(current: dict, live_services: list[dict], config: dict
         "preservedDirectDestinations": preserved_destinations,
         "liveServices": service_snapshot,
         "restrictedServices": sorted(restricted),
+        "preservedServicePorts": deepcopy(preserved_service_ports),
         "accessTests": deepcopy(config["accessTests"]),
     }
     return policy, metadata

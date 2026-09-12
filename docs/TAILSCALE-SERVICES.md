@@ -58,7 +58,7 @@ just ts-allow-all-migration-plan /tmp/tailscale-allow-all-plan.json
 
 Le plan contient les policies complètes avant/après, leurs SHA-256, la liste observée des VIP et le commit Git attendu. Il est écrit en mode `0600`. Cette commande ne modifie pas la policy live. La revue doit confirmer que seules les sections `acls`, `grants` et `tests` changent, qu'une seule ACL `* -> *:*` disparaît et qu'aucun grant à source wildcard ne cible `svc:mimiremind`.
 
-La matrice embarquée dans la policy vérifie les accès MimiRemind autorisés depuis Marigold, Jasmine et Aster, les refus depuis Anemone et Acacia, ainsi que des chemins SSH, subnet et Gitea préservés. Anemone et Acacia sont deux hôtes `tag:newmachine` non déclarés comme consommateurs MimiRemind.
+La matrice embarquée dans la policy vérifie les accès MimiRemind autorisés depuis Marigold, Jasmine et Aster, les refus depuis Anemone et Acacia, ainsi que des chemins SSH, subnet et Gitea préservés. Le port `svc:gitea:22`, utilisé par les remotes Git SSH, est conservé explicitement même s'il ne fait pas partie des endpoints HTTP annoncés du service. Le smoke exécute `git ls-remote` depuis Marigold. Anemone et Acacia sont deux hôtes `tag:newmachine` non déclarés comme consommateurs MimiRemind.
 
 Après revue et approbation explicite de ce fichier exact, utiliser le cutover gardé :
 
