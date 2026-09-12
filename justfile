@@ -742,6 +742,7 @@ ts-policy-sync *args='':
 ts-policy-test:
 	python3 ./tests/inventory/test-ts-policy-sync.py
 	python3 ./tests/inventory/test-ts-allow-all-migration.py
+	./tests/inventory/test-ts-allow-all-migration-cutover.sh
 	./tests/inventory/test-mimiremind-tailscale-service.sh
 
 mimiremind-consumers-test:
@@ -758,6 +759,12 @@ ts-allow-all-migration-apply plan confirmation:
 
 ts-allow-all-migration-rollback plan confirmation:
 	./scripts/tailscale/ts-allow-all-migration.py rollback --plan {{plan}} --confirm {{confirmation}}
+
+ts-allow-all-migration-smoke:
+	./scripts/tailscale/ts-allow-all-migration-smoke.sh
+
+ts-allow-all-migration-cutover plan confirmation:
+	./scripts/tailscale/ts-allow-all-migration-cutover.sh {{plan}} {{confirmation}}
 
 ts-serve host service port mode='http':
 	./scripts/tailscale/ts-serve-on-host.sh {{host}} {{service}} {{port}} {{mode}}

@@ -19,7 +19,8 @@ just ts-service-smoke root@aster https://host.tailnet.example/health allow tails
 just aster-mimiremind-smoke
 just ts-service-smoke root@jasmine https://host.tailnet.example/health allow tailscale-ssh
 
-log 'checking stable service denial from an unintended consumer'
+log 'checking stable service denial from unintended consumers'
 just ts-service-smoke root@anemone https://host.tailnet.example/health deny tailscale-ssh
+just ts-service-smoke root@acacia https://host.tailnet.example/health deny tailscale-ssh
 
 log 'all live MimiRemind consumer checks passed'

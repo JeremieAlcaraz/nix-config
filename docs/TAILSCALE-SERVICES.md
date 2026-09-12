@@ -56,17 +56,27 @@ Créer le plan privé hors du dépôt :
 just ts-allow-all-migration-plan /tmp/tailscale-allow-all-plan.json
 ```
 
-Le plan contient les policies complètes avant/après, leurs SHA-256, la liste observée des VIP et le commit Git attendu. Il est écrit en mode `0600`. Cette commande ne modifie pas la policy live.
+Le plan contient les policies complètes avant/après, leurs SHA-256, la liste observée des VIP et le commit Git attendu. Il est écrit en mode `0600`. Cette commande ne modifie pas la policy live. La revue doit confirmer que seules les sections `acls`, `grants` et `tests` changent, qu'une seule ACL `* -> *:*` disparaît et qu'aucun grant à source wildcard ne cible `svc:mimiremind`.
 
-Après revue et approbation explicite de ce fichier exact :
+La matrice embarquée dans la policy vérifie les accès MimiRemind autorisés depuis Marigold, Jasmine et Aster, les refus depuis Anemone et Acacia, ainsi que des chemins SSH, subnet et Gitea préservés. Anemone et Acacia sont deux hôtes `tag:newmachine` non déclarés comme consommateurs MimiRemind.
+
+Après revue et approbation explicite de ce fichier exact, utiliser le cutover gardé :
+
+```bash
+just ts-allow-all-migration-cutover \
+  /tmp/tailscale-allow-all-plan.json \
+  APPLY-TAILNET-ACL-MIGRATION
+```
+
+Le cutover refuse un dépôt sale, un changement de commit, de config, de services ou de policy live depuis le plan. Il vérifie le checksum après application, puis exécute immédiatement la matrice live depuis Marigold, Aster, Jasmine, Anemone et Acacia. Si un smoke échoue, il restaure automatiquement la policy exacte capturée avant migration et vérifie son checksum.
+
+L'apply bas niveau reste disponible pour diagnostic opérateur, mais ne réalise pas les smokes ni le rollback automatique :
 
 ```bash
 just ts-allow-all-migration-apply \
   /tmp/tailscale-allow-all-plan.json \
   APPLY-TAILNET-ACL-MIGRATION
 ```
-
-L'apply refuse un dépôt sale, un changement de commit, de config ou de policy live depuis le plan. Il vérifie aussi le checksum de la policy après application.
 
 Rollback exact, seulement si la policy live correspond encore à l'état post-migration du plan :
 

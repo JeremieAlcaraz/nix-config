@@ -43,7 +43,8 @@ grep -Fq "'/reminder-api'" "$JASMINE_CHECK" || fail 'Jasmine same-origin relay b
 grep -Fq 'root@aster https://host.tailnet.example/health allow' "$LIVE_CHECK" || fail 'Aster allow smoke missing'
 grep -Fq 'just aster-mimiremind-smoke' "$LIVE_CHECK" || fail 'Aster authenticated API smoke missing'
 grep -Fq 'root@jasmine https://host.tailnet.example/health allow' "$LIVE_CHECK" || fail 'Jasmine allow smoke missing'
-grep -Fq 'root@anemone https://host.tailnet.example/health deny' "$LIVE_CHECK" || fail 'unintended-consumer deny smoke missing'
+grep -Fq 'root@anemone https://host.tailnet.example/health deny' "$LIVE_CHECK" || fail 'Anemone deny smoke missing'
+grep -Fq 'root@acacia https://host.tailnet.example/health deny' "$LIVE_CHECK" || fail 'Acacia deny smoke missing'
 
 for value in 'pi-local' 'pi-worker' 'mimirelation' 'Aucun profil Pi Telegram isolé n’est actuellement déployé'; do
   grep -Fq "$value" "$DOC" || fail "consumer classification missing: $value"

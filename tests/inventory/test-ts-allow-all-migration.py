@@ -213,7 +213,7 @@ class AllowAllMigrationTests(unittest.TestCase):
             if "svc:mimiremind:443" in test.get("deny", [])
         }
         self.assertEqual(accept_sources, {"192.0.2.20", "192.0.2.20", "192.0.2.20"})
-        self.assertEqual(deny_sources, {"192.0.2.20"})
+        self.assertEqual(deny_sources, {"192.0.2.20", "192.0.2.20"})
 
 
 if __name__ == "__main__":
