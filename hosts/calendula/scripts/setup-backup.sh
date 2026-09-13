@@ -9,10 +9,10 @@ case "$MODE" in
 esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-BACKUP_DIR="$ROOT/hosts/calendula/services/reminderd/backup"
+BACKUP_DIR="$ROOT/hosts/calendula/services/mimiremind/backup"
 RUNTIME_FILE="$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh"
 COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
-WORKLOAD_SECRETS="${CALENDULA_BACKUP_SECRETS_FILE:-$ROOT/hosts/calendula/services/reminderd/secrets/reminderd.yaml}"
+WORKLOAD_SECRETS="${CALENDULA_BACKUP_SECRETS_FILE:-$ROOT/hosts/calendula/services/mimiremind/secrets/mimiremind.yaml}"
 HOST="calendula"
 RCLONE_SOURCE=""
 PASSWORD_SOURCE=""
@@ -80,8 +80,8 @@ cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT
 chmod 0700 "$TMP_DIR"
 sops -d "$COMMON_SECRETS" >"$TMP_DIR/common.yaml"
-sops -d "$WORKLOAD_SECRETS" >"$TMP_DIR/reminderd.yaml"
-chmod 0600 "$TMP_DIR/common.yaml" "$TMP_DIR/reminderd.yaml"
+sops -d "$WORKLOAD_SECRETS" >"$TMP_DIR/mimiremind.yaml"
+chmod 0600 "$TMP_DIR/common.yaml" "$TMP_DIR/mimiremind.yaml"
 
 CLIENT_ID="$(yq -er '.rclone.gdrive_crocus.client_id' "$TMP_DIR/common.yaml")"
 CLIENT_SECRET="$(yq -er '.rclone.gdrive_crocus.client_secret' "$TMP_DIR/common.yaml")"
@@ -89,7 +89,7 @@ TOKEN_JSON="$(yq -er '.rclone.gdrive_crocus.token_json' "$TMP_DIR/common.yaml")"
 ROOT_FOLDER_ID="$(yq -er '.rclone.gdrive_crocus.root_folder_id' "$TMP_DIR/common.yaml")"
 PACER_MIN_SLEEP="$(yq -er '.rclone.gdrive_crocus.pacer_min_sleep // "200ms"' "$TMP_DIR/common.yaml")"
 PACER_BURST="$(yq -er '.rclone.gdrive_crocus.pacer_burst // 1' "$TMP_DIR/common.yaml")"
-RESTIC_PASSWORD="$(yq -er '.backup.restic_password' "$TMP_DIR/reminderd.yaml")"
+RESTIC_PASSWORD="$(yq -er '.backup.restic_password' "$TMP_DIR/mimiremind.yaml")"
 jq -e 'type == "object" and (.refresh_token | type == "string" and length > 0)' <<<"$TOKEN_JSON" >/dev/null
 [[ -n "$RESTIC_PASSWORD" ]] || { echo "empty Restic password" >&2; exit 1; }
 

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VALIDATOR = ROOT / "hosts/calendula/services/reminderd/backup/validate-restored-backup.py"
+VALIDATOR = ROOT / "hosts/calendula/services/mimiremind/backup/validate-restored-backup.py"
 
 
 def fixture(root: Path) -> None:

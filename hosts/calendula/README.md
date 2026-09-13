@@ -27,11 +27,11 @@ Observed read-only on 2026-09-12:
 
 ## Declarative files
 
-- `services/reminderd/systemd/reminderd.service` mirrors the currently observed unit.
-- `services/reminderd/release.json` pins the canonical MimiRemind repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`; the Go `1.26.3` Linux amd64 build is reproducible with SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
+- `services/mimiremind/systemd/reminderd.service` mirrors the currently observed unit.
+- `services/mimiremind/release.json` pins the canonical MimiRemind repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`; the Go `1.26.3` Linux amd64 build is reproducible with SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
 - `scripts/deploy-mimiremind.sh` separates offline planning, staging, coherent safety backup, one-service apply and binary-only rollback.
-- `services/reminderd/reminderd.env.example` documents expected configuration names without real secrets.
-- `services/reminderd/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.
+- `services/mimiremind/mimiremind.env.example` documents expected configuration names without real secrets.
+- `services/mimiremind/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.
 - `scripts/setup-backup.sh` converges backup runtime files only after explicit approval; its default is an offline dry-run.
 - `scripts/restore-smoke.sh` restores only into a temporary directory and never replaces production data.
 - `scripts/check.sh` performs read-only health checks against the running CT.

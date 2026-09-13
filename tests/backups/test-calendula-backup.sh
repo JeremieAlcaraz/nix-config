@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-BACKUP_DIR="$ROOT/hosts/calendula/services/reminderd/backup"
+BACKUP_DIR="$ROOT/hosts/calendula/services/mimiremind/backup"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

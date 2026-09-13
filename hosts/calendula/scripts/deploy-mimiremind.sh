@@ -4,7 +4,7 @@ set -euo pipefail
 MODE="${1:-plan}"
 CONFIRMATION="${2:-}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-RELEASE_FILE="${CALENDULA_RELEASE_FILE:-$ROOT/hosts/calendula/services/reminderd/release.json}"
+RELEASE_FILE="${CALENDULA_RELEASE_FILE:-$ROOT/hosts/calendula/services/mimiremind/release.json}"
 CROCUS_HOST="${CALENDULA_CROCUS_HOST:-crocus}"
 CTID="${CALENDULA_CTID:-110}"
 SSH_BIN="${SSH_BIN:-ssh}"

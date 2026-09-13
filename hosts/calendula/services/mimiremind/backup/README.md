@@ -36,7 +36,7 @@ Runtime files are installed atomically with mode `0600`:
 - `/root/.config/rclone/rclone.conf` containing the `gdrive_crocus` OAuth remote;
 - `/root/.config/restic/calendula-reminderd-password` containing the Restic repository password.
 
-The OAuth material is shared by the Crocus backup family under `rclone.gdrive_crocus` in encrypted `secrets/common.yaml`. The repository-specific Restic password is stored in encrypted `services/reminderd/secrets/reminderd.yaml`. Never commit rendered files or print their values.
+The OAuth material is shared by the Crocus backup family under `rclone.gdrive_crocus` in encrypted `secrets/common.yaml`. The repository-specific Restic password is stored in encrypted `services/mimiremind/secrets/mimiremind.yaml`. Never commit rendered files or print their values.
 
 `setup-backup.sh apply` decrypts both manifests into a private temporary directory, renders the two runtime files, installs them atomically and removes the plaintext directory automatically.
 

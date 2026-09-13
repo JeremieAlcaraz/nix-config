@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DEPLOY="$ROOT/hosts/calendula/scripts/deploy-mimiremind.sh"
-RELEASE="$ROOT/hosts/calendula/services/reminderd/release.json"
+RELEASE="$ROOT/hosts/calendula/services/mimiremind/release.json"
 POLICY="$ROOT/scripts/inventory/fleet-certification-policy.json"
 TMP="$(mktemp -d)"
 GO_BIN="${GO_BIN:-$(command -v go || true)}"

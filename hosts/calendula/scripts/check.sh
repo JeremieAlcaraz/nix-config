@@ -7,7 +7,7 @@ CTID="${CALENDULA_CTID:-110}"
 TS_IP="${CALENDULA_TS_IP:-192.0.2.20}"
 HEALTH_URL="${CALENDULA_HEALTH_URL:-http://${TS_IP}:8787/health}"
 STABLE_URL="${CALENDULA_STABLE_URL:-https://host.tailnet.example}"
-RELEASE_FILE="$ROOT/hosts/calendula/services/reminderd/release.json"
+RELEASE_FILE="$ROOT/hosts/calendula/services/mimiremind/release.json"
 EXPECTED_COMMIT="$(jq -er '.sourceCommit' "$RELEASE_FILE")"
 EXPECTED_BINARY_SHA="$(jq -er '.binarySha256' "$RELEASE_FILE")"
 

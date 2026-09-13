@@ -1,4 +1,4 @@
-# Reminderd
+# MimiRemind
 
 MimiRemind personal reminder service listening on port `8787`, with application state under `/opt/reminderd`. The runtime and historical paths retain the `reminderd` name during the progressive migration. `release.json` pins the canonical source commit, Go toolchain and reproducible Linux binary checksum. The systemd declaration, safe environment example and encrypted backup contract are owned by this workload. Deployment remains driven by the host scripts and runbook.
 

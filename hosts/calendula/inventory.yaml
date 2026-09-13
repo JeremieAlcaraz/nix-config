@@ -85,7 +85,7 @@
     "workloads": [
       {
         "name": "mimiremind",
-        "source": "services/reminderd",
+        "source": "services/mimiremind",
         "runtime": "native-systemd",
         "ports": {
           "http": 8787
@@ -99,9 +99,9 @@
       "required": true,
       "configured": true,
       "strategy": "restic",
-      "source": "services/reminderd/backup",
-      "restore_runbook": "services/reminderd/backup/README.md",
-      "configuration": "services/reminderd/backup/config.yaml"
+      "source": "services/mimiremind/backup",
+      "restore_runbook": "services/mimiremind/backup/README.md",
+      "configuration": "services/mimiremind/backup/config.yaml"
     },
     "secrets": {
       "required": true,

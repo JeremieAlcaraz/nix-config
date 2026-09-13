@@ -94,7 +94,7 @@ Apply the targeted drain only after separate approval. Never use `tailscale serv
 
 ## Runtime source
 
-The daemon source is pinned in `services/reminderd/release.json` to the canonical `mimiremind` repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
+The daemon source is pinned in `services/mimiremind/release.json` to the canonical `mimiremind` repository at commit `d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8`.
 
 Fleet certification validates restored production SQLite offline and starts only a separate synthetic database on port `18787`; restored real reminders are never executed or delivered.
 
@@ -132,7 +132,7 @@ The database backup under `/opt/reminderd/rollback/<commit>/` is last-resort rec
 This is the currently declared unit:
 
 ```bash
-scp hosts/calendula/services/reminderd/systemd/reminderd.service crocus:/tmp/reminderd.service
+scp hosts/calendula/services/mimiremind/systemd/reminderd.service crocus:/tmp/reminderd.service
 ssh crocus 'pct push 110 /tmp/reminderd.service /etc/systemd/system/reminderd.service && pct exec 110 -- systemctl daemon-reload && pct exec 110 -- systemctl enable reminderd'
 ```
 
@@ -140,7 +140,7 @@ Do not restart the service automatically unless the maintenance task explicitly 
 
 ## Configure environment
 
-Use `hosts/calendula/services/reminderd/reminderd.env.example` as the shape reference only.
+Use `hosts/calendula/services/mimiremind/mimiremind.env.example` as the shape reference only.
 
 The real file lives at:
 
@@ -152,7 +152,7 @@ It may contain notification tokens or chat IDs. Do not print, copy into logs, or
 
 ## Encrypted backup
 
-The declared backup contract lives in `services/reminderd/backup/` and targets:
+The declared backup contract lives in `services/mimiremind/backup/` and targets:
 
 ```text
 rclone:gdrive_crocus:calendula-reminderd
@@ -167,7 +167,7 @@ hosts/calendula/scripts/setup-backup.sh dry-run
 hosts/calendula/scripts/restore-smoke.sh dry-run
 ```
 
-Runtime installation, the first snapshot and the isolated restore each remain separate approval boundaries. See `services/reminderd/backup/README.md` for the exact commands and safety contract.
+Runtime installation, the first snapshot and the isolated restore each remain separate approval boundaries. See `services/mimiremind/backup/README.md` for the exact commands and safety contract.
 
 `backup.configured` is `true` after snapshot `6e095a07`, a full Restic data check, an isolated restore with SQLite integrity `ok`, and activation of the daily timer. Re-run `hosts/calendula/scripts/restore-smoke.sh apply calendula` after material backup changes.
 
