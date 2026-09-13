@@ -10,14 +10,22 @@ health() {
   curl -fsS --max-time 5 http://127.0.0.1:8181/health | jq -e ".ok == true" >/dev/null
 }
 wait_healthy() { for _ in $(seq 1 45); do health && return 0; sleep 1; done; return 1; }
+module_graph() {
+  runuser -u mimirelation -- /opt/infra/mimirelation/node/bin/node /srv/mimirelation/repo/scripts/check-vite-module-graph.mjs \
+    --base=http://127.0.0.1:5173 --host=host.tailnet.example --concurrency=4 --minimum=20
+  runuser -u mimirelation -- /opt/infra/mimirelation/node/bin/node /srv/mimirelation/repo/scripts/check-vite-module-graph.mjs \
+    --base=https://host.tailnet.example --concurrency=16 --minimum=20
+}
 health
 systemctl restart mimirelation.service
 wait_healthy
+module_graph
 # Kill the Vite watcher; Process Compose must recreate it without restarting systemd.
 pid=$(pgrep -u mimirelation -f "vite.*5173" | head -1)
 [[ -n "$pid" ]]
 kill "$pid"
 wait_healthy
+module_graph
 systemctl is-active --quiet mimirelation.service
 printf "MimiRelation runtime recovery smoke passed\n"
 REMOTE

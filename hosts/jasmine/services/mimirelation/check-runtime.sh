@@ -18,7 +18,10 @@ for port in 5173 8170 8181; do
   ss -ltnH "( sport = :$port )" | grep -Fq "127.0.0.1:$port" || diagnose
   ss -ltnH "( sport = :$port )" | awk '{print $4}' | grep -Eq "^(0\\.0\\.0\\.0|\\[::\\]):$port$" && { echo "port $port is exposed" >&2; exit 1; }
 done
-curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root">' || diagnose
+runuser -u mimirelation -- /opt/infra/mimirelation/node/bin/node /srv/mimirelation/repo/scripts/check-vite-module-graph.mjs \
+  --base=http://127.0.0.1:5173 --host=host.tailnet.example --concurrency=4 --minimum=20 || diagnose
+runuser -u mimirelation -- /opt/infra/mimirelation/node/bin/node /srv/mimirelation/repo/scripts/check-vite-module-graph.mjs \
+  --base=https://host.tailnet.example --concurrency=16 --minimum=20 || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
 curl -fsS --max-time 10 http://127.0.0.1:8181/health | jq -e '.ok == true' >/dev/null || diagnose
 grep -Fq "'/reminder-api'" /srv/mimirelation/repo/vite.config.ts || diagnose
