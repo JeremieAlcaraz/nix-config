@@ -10,5 +10,13 @@ grep -Fq '/var/tmp/mimirelation-restore-smoke' "$ROOT/hosts/jasmine/scripts/rest
 grep -Fq 'remote snapshot checksum mismatch' "$ROOT/hosts/jasmine/scripts/migrate-data.sh" || grep -Fq 'sha256sum -c' "$ROOT/hosts/jasmine/scripts/migrate-data.sh"
 grep -Fq 'rollback=1' "$ROOT/hosts/jasmine/scripts/migrate-data.sh"
 "$ROOT/hosts/jasmine/scripts/setup-backup.sh" dry-run | grep -Fq 'no SSH'
+if "$ROOT/hosts/jasmine/scripts/setup-backup.sh" run wrong >/tmp/test-jasmine-backup-run.log 2>&1; then
+  echo 'backup retry accepted an invalid confirmation' >&2
+  exit 1
+fi
+grep -Fq 'run-backup:jasmine' /tmp/test-jasmine-backup-run.log
+rm -f /tmp/test-jasmine-backup-run.log
+grep -Fq 'systemctl start mimirelation-restic-backup.service' "$ROOT/hosts/jasmine/scripts/setup-backup.sh"
+grep -Fq 'after" -gt "$before' "$ROOT/hosts/jasmine/scripts/setup-backup.sh"
 "$ROOT/hosts/jasmine/scripts/restore-smoke.sh" dry-run | grep -Fq '/var/tmp'
 echo 'Jasmine backup contract tests passed'

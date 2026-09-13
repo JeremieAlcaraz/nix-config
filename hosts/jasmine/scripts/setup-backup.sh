@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-MODE="${1:-dry-run}"; CONFIRM="${2:-}"; [[ "$MODE" =~ ^(dry-run|check|apply)$ ]] || exit 2
+MODE="${1:-dry-run}"; CONFIRM="${2:-}"; [[ "$MODE" =~ ^(dry-run|check|run|apply)$ ]] || exit 2
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"; DIR="$ROOT/hosts/jasmine/services/mimirelation/backup"; HOST=jasmine
 SECRETS="${JASMINE_SECRETS_FILE:-$ROOT/hosts/jasmine/secrets/jasmine.yaml}"; DAISY="$ROOT/hosts/daisy/secrets/daisy.yaml"
 echo 'Jasmine backup: /var/lib/mimirelation/pb_data → encrypted Restic rclone:gdrive_capsule:mimirelation'
 [[ "$MODE" = dry-run ]] && { echo 'DRY RUN: no SSH, secret, unit, backup or restore mutation.'; exit 0; }
 if [[ "$MODE" = check ]]; then tailscale ssh root@$HOST 'set -euo pipefail; systemctl is-enabled --quiet mimirelation-restic-backup.timer; systemctl is-active --quiet mimirelation-restic-backup.timer; if systemctl is-failed --quiet mimirelation-restic-backup.service; then systemctl status mimirelation-restic-backup.service --no-pager >&2 || true; journalctl -u mimirelation-restic-backup.service -n 100 --no-pager >&2 || true; exit 1; fi; test -s /var/lib/mimirelation-backup/last-success.json'; exit; fi
+if [[ "$MODE" = run ]]; then
+  [[ "$CONFIRM" = run-backup:jasmine ]] || { echo 'run requires exact confirmation: run-backup:jasmine' >&2; exit 2; }
+  tailscale ssh root@$HOST 'set -euo pipefail; marker=/var/lib/mimirelation-backup/last-success.json; before=$(stat -c %Y "$marker" 2>/dev/null || echo 0); systemctl start mimirelation-restic-backup.service; test "$(systemctl show mimirelation-restic-backup.service -p Result --value)" = success; after=$(stat -c %Y "$marker"); test "$after" -gt "$before"; echo "MimiRelation backup retry completed successfully"'
+  exit
+fi
 [[ "$CONFIRM" = jasmine ]] || { echo 'apply requires exact confirmation: jasmine' >&2; exit 2; }
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; chmod 0700 "$tmp"
 sops -d "$SECRETS" >"$tmp/jasmine.yaml"; sops -d "$DAISY" >"$tmp/daisy.yaml"
