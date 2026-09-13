@@ -239,9 +239,9 @@
       "production_node": "crocus",
       "production_ctid": 110,
       "reminderd_source_repo": "https://host.tailnet.example/jeremiealcaraz/mimiremind.git",
-      "reminderd_source_commit": "d7f95c81a4b2257b19434bb7e7681c88b8d4d4fd",
+      "reminderd_source_commit": "9312872a6a9fa8636a1731845ca44462f9c1b44e",
       "go_toolchain": "go1.26.3",
-      "reminderd_binary_sha256": "df24b1cbcd0d4af6212ea2bf437869231703bde7d2ce756fa93f0f50c75fb3a8"
+      "reminderd_binary_sha256": "1040acf8fb033eace19e482c5f484910e9097e11d2625e6481a99df67572f753"
     },
     "camellia": {
       "script": "scripts/inventory/certification-adapters/camellia.sh",

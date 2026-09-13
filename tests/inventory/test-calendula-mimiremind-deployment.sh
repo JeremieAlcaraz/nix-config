@@ -4,6 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DEPLOY="$ROOT/hosts/calendula/scripts/deploy-mimiremind.sh"
+DASHBOARD_CONFIG="$ROOT/hosts/calendula/scripts/configure-mimiremind-dashboard.sh"
 RELEASE="$ROOT/hosts/calendula/services/mimiremind/release.json"
 POLICY="$ROOT/scripts/inventory/fleet-certification-policy.json"
 TMP="$(mktemp -d)"
@@ -15,7 +16,8 @@ trap 'rm -rf "$TMP"' EXIT
 fail() { echo "Calendula MimiRemind deployment test failed: $*" >&2; exit 1; }
 
 [[ -x "$DEPLOY" ]] || fail "deploy script is not executable"
-bash -n "$DEPLOY"
+[[ -x "$DASHBOARD_CONFIG" ]] || fail "dashboard configuration script is not executable"
+bash -n "$DEPLOY" "$DASHBOARD_CONFIG"
 python3 -m json.tool "$RELEASE" >/dev/null
 
 [[ "$(jq -r '.product' "$RELEASE")" == mimiremind ]] || fail "wrong product"
@@ -89,5 +91,11 @@ grep -Fq 'content-security-policy:' "$DEPLOY" || fail "dashboard security header
 grep -Fq 'deployment check failed; restoring previous binary' "$DEPLOY" || fail "automatic binary rollback missing"
 grep -Fq 'previous binary restored; SQLite was left in place' "$DEPLOY" || fail "manual rollback boundary missing"
 ! grep -Fq 'tailscale serve reset' "$DEPLOY" || fail "global Tailscale reset is forbidden"
+"$DASHBOARD_CONFIG" plan | grep -Fq 'no SSH or environment mutation performed'
+if "$DASHBOARD_CONFIG" apply wrong >"$TMP/dashboard-config.log" 2>&1; then
+  fail "dashboard configuration accepted an invalid confirmation"
+fi
+grep -Fq 'dashboard-user:you@example.com' "$TMP/dashboard-config.log" || fail "dashboard confirmation boundary missing"
+grep -Fq "MIMIREMIND_DASHBOARD_USERS=you@example.com" "$ROOT/hosts/calendula/services/mimiremind/mimiremind.env.example" || fail "dashboard allowlist example missing"
 
 echo "Calendula MimiRemind deployment tests passed"

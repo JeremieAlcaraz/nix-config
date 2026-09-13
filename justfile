@@ -587,6 +587,9 @@ calendula-mimiremind-deploy mode='plan' confirmation='':
 calendula-mimiremind-deploy-test:
 	./tests/inventory/test-calendula-mimiremind-deployment.sh
 
+calendula-mimiremind-dashboard mode='plan' confirmation='':
+	./hosts/calendula/scripts/configure-mimiremind-dashboard.sh {{mode}} {{confirmation}}
+
 calendula-backup-now confirmation='':
 	@test "{{confirmation}}" = calendula || { echo 'exact confirmation required: just calendula-backup-now calendula' >&2; exit 2; }
 	tailscale ssh root@calendula 'systemctl start reminderd-restic-backup.service && test "$(systemctl show reminderd-restic-backup.service -p Result --value)" = success'
