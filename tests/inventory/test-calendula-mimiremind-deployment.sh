@@ -5,6 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 DEPLOY="$ROOT/hosts/calendula/scripts/deploy-mimiremind.sh"
 DASHBOARD_CONFIG="$ROOT/hosts/calendula/scripts/configure-mimiremind-dashboard.sh"
+CONSUMER_CONFIG="$ROOT/hosts/calendula/scripts/configure-mimiremind-consumers.sh"
+HOST_CHECK="$ROOT/hosts/calendula/scripts/check.sh"
 RELEASE="$ROOT/hosts/calendula/services/mimiremind/release.json"
 POLICY="$ROOT/scripts/inventory/fleet-certification-policy.json"
 TMP="$(mktemp -d)"
@@ -17,7 +19,8 @@ fail() { echo "Calendula MimiRemind deployment test failed: $*" >&2; exit 1; }
 
 [[ -x "$DEPLOY" ]] || fail "deploy script is not executable"
 [[ -x "$DASHBOARD_CONFIG" ]] || fail "dashboard configuration script is not executable"
-bash -n "$DEPLOY" "$DASHBOARD_CONFIG"
+[[ -x "$CONSUMER_CONFIG" ]] || fail "consumer registry configuration script is not executable"
+bash -n "$DEPLOY" "$DASHBOARD_CONFIG" "$CONSUMER_CONFIG" "$HOST_CHECK"
 python3 -m json.tool "$RELEASE" >/dev/null
 
 [[ "$(jq -r '.product' "$RELEASE")" == mimiremind ]] || fail "wrong product"
@@ -97,5 +100,19 @@ if "$DASHBOARD_CONFIG" apply wrong >"$TMP/dashboard-config.log" 2>&1; then
 fi
 grep -Fq 'dashboard-user:you@example.com' "$TMP/dashboard-config.log" || fail "dashboard confirmation boundary missing"
 grep -Fq "MIMIREMIND_DASHBOARD_USERS=you@example.com" "$ROOT/hosts/calendula/services/mimiremind/mimiremind.env.example" || fail "dashboard allowlist example missing"
+
+consumer_plan="$(PATH="$TMP/bin:$PATH" SSH_BIN="$TMP/bin/ssh" SCP_BIN="$TMP/bin/scp" "$CONSUMER_CONFIG" plan)"
+grep -Fq 'plan verified; no SSH or runtime mutation performed' <<<"$consumer_plan" || fail "consumer registry plan is not offline"
+grep -Eq 'registry sha256:   [0-9a-f]{64}' <<<"$consumer_plan" || fail "consumer registry plan omitted its hash"
+if PATH="$TMP/bin:$PATH" SSH_BIN="$TMP/bin/ssh" SCP_BIN="$TMP/bin/scp" "$CONSUMER_CONFIG" apply wrong >"$TMP/consumer-config.log" 2>&1; then
+  fail "consumer registry configuration accepted an invalid confirmation"
+fi
+grep -Fq 'exact confirmation required' "$TMP/consumer-config.log" || fail "consumer registry confirmation boundary missing"
+grep -Fq 'install -m 0644 "$CANDIDATE" "$REGISTRY.new"' "$CONSUMER_CONFIG" || fail "consumer registry atomic candidate install missing"
+grep -Fq 'mv -f "$REGISTRY.new" "$REGISTRY"' "$CONSUMER_CONFIG" || fail "consumer registry atomic replacement missing"
+grep -Fq 'MIMIREMIND_CONSUMERS_FILE=/etc/mimiremind/consumers.json' "$ROOT/hosts/calendula/services/mimiremind/mimiremind.env.example" || fail "consumer registry environment example missing"
+grep -Fq '/dashboard/api/consumers' "$HOST_CHECK" || fail "Calendula check does not compare dashboard consumers"
+grep -Fq 'EXPECTED_REGISTRY_SHA' "$HOST_CHECK" || fail "Calendula check does not verify the runtime registry hash"
+! grep -Fq 'tailscale serve' "$CONSUMER_CONFIG" || fail "consumer registry rollout must not mutate Tailscale Serve"
 
 echo "Calendula MimiRemind deployment tests passed"

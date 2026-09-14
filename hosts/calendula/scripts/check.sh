@@ -8,8 +8,10 @@ TS_IP="${CALENDULA_TS_IP:-192.0.2.20}"
 HEALTH_URL="${CALENDULA_HEALTH_URL:-http://${TS_IP}:8787/health}"
 STABLE_URL="${CALENDULA_STABLE_URL:-https://host.tailnet.example}"
 RELEASE_FILE="$ROOT/hosts/calendula/services/mimiremind/release.json"
+CONSUMER_REGISTRY="$ROOT/ops/mimiremind/generated/consumers.json"
 EXPECTED_COMMIT="$(jq -er '.sourceCommit' "$RELEASE_FILE")"
 EXPECTED_BINARY_SHA="$(jq -er '.binarySha256' "$RELEASE_FILE")"
+EXPECTED_REGISTRY_SHA="$(shasum -a 256 "$CONSUMER_REGISTRY" | awk '{print $1}')"
 
 log() { printf '[calendula-check] %s\n' "$*"; }
 
@@ -53,6 +55,9 @@ if ssh crocus "pct exec ${CTID} -- test -f /opt/reminderd/deployed-release.json"
   log "checking metrics remain authenticated"
   [[ "$(curl -sS -o /dev/null -w '%{http_code}' --max-time 8 "${HEALTH_URL%/health}/metrics")" == 401 ]]
 
+  log "checking generated consumer registry activation"
+  ssh crocus "pct exec ${CTID} -- sh -lc 'grep -Fqx \"MIMIREMIND_CONSUMERS_FILE=/etc/mimiremind/consumers.json\" /opt/reminderd/.env; test \"\$(stat -c %a /opt/reminderd/.env)\" = 600; echo \"${EXPECTED_REGISTRY_SHA}  /etc/mimiremind/consumers.json\" | sha256sum -c - >/dev/null'"
+
   log "checking automatic Tailscale dashboard identity and security headers"
   dashboard_headers="$(mktemp)"
   dashboard_body="$(mktemp)"
@@ -60,6 +65,9 @@ if ssh crocus "pct exec ${CTID} -- test -f /opt/reminderd/deployed-release.json"
   [[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 12 "${STABLE_URL}/dashboard")" == 200 ]]
   grep -Fq 'Reminders at a glance' "$dashboard_body"
   grep -Eqi '^content-security-policy:' "$dashboard_headers"
+  desired_consumers="$(jq -c '[.consumers[] | {id,display_name,kind,environment,host}] | sort_by(.id)' "$CONSUMER_REGISTRY")"
+  observed_consumers="$(curl -fsS --max-time 12 "${STABLE_URL}/dashboard/api/consumers" | jq -c '[.[] | select(.classification == "configured") | {id,display_name,kind,environment,host}] | sort_by(.id)')"
+  [[ "$observed_consumers" == "$desired_consumers" ]]
   [[ "$(curl -sS -D "$dashboard_headers" -o "$dashboard_body" -w '%{http_code}' --max-time 8 "${HEALTH_URL%/health}/dashboard/login")" == 200 ]]
   grep -Fq 'operator fallback' "$dashboard_body"
   ! grep -Eq 'MIMIREMIND_API_TOKEN|REMINDERD_API_TOKEN|Bearer ' "$dashboard_body"

@@ -764,6 +764,9 @@ mimiremind-consumer-registry-check:
 mimiremind-consumer-registry-test:
 	python3 ./tests/inventory/test-mimiremind-consumer-registry.py
 
+calendula-mimiremind-consumers mode='plan' confirmation='':
+	./hosts/calendula/scripts/configure-mimiremind-consumers.sh {{mode}} {{confirmation}}
+
 mimiremind-consumers-test:
 	./tests/inventory/test-mimiremind-consumers.sh
 	python3 ./tests/inventory/test-mimiremind-consumer-registry.py
