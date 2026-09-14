@@ -1,0 +1,11 @@
+api_version: infra.jeremiealcaraz.com/mimiremind-consumer/v1
+id: pi-worker
+display_name: Pi worker
+host: aster
+kind: remote Pi runtime
+environment: production
+sdk: pi-extension
+scopes:
+  - reminders:create
+  - reminders:list-own
+  - reminders:cancel-own

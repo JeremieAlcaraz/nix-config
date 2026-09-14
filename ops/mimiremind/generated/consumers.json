@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "consumers": [
+    {
+      "id": "mimirelation",
+      "display_name": "MimiRelation",
+      "kind": "application relay",
+      "environment": "production",
+      "host": "jasmine"
+    },
+    {
+      "id": "pi-local",
+      "display_name": "Pi local",
+      "kind": "Pi extension",
+      "environment": "personal",
+      "host": "marigold"
+    },
+    {
+      "id": "pi-worker",
+      "display_name": "Pi worker",
+      "kind": "remote Pi runtime",
+      "environment": "production",
+      "host": "aster"
+    }
+  ]
+}

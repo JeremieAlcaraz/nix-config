@@ -752,8 +752,21 @@ ts-policy-test:
 	./tests/inventory/test-ts-allow-all-migration-cutover.sh
 	./tests/inventory/test-mimiremind-tailscale-service.sh
 
+mimiremind-consumer-registry-validate:
+	./scripts/mimiremind/consumer-registry.py validate
+
+mimiremind-consumer-registry-render:
+	./scripts/mimiremind/consumer-registry.py render
+
+mimiremind-consumer-registry-check:
+	./scripts/mimiremind/consumer-registry.py check
+
+mimiremind-consumer-registry-test:
+	python3 ./tests/inventory/test-mimiremind-consumer-registry.py
+
 mimiremind-consumers-test:
 	./tests/inventory/test-mimiremind-consumers.sh
+	python3 ./tests/inventory/test-mimiremind-consumer-registry.py
 
 mimiremind-consumers-live-check:
 	./scripts/mimiremind/check-consumers-live.sh

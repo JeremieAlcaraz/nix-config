@@ -1,0 +1,11 @@
+api_version: infra.jeremiealcaraz.com/mimiremind-consumer/v1
+id: mimirelation
+display_name: MimiRelation
+host: jasmine
+kind: application relay
+environment: production
+sdk: typescript
+scopes:
+  - reminders:create
+  - reminders:list-own
+  - reminders:cancel-own
