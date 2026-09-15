@@ -67,16 +67,17 @@ fi
     "$INSTALL/node/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
 )
 
-if [[ -e "$SOURCE/node_modules" && ! -L "$SOURCE/node_modules" ]]; then
-  echo "refusing to replace unexpected mirror node_modules entry" >&2
-  exit 1
-fi
 if [[ -L "$SOURCE/node_modules" ]]; then
   [[ "$(readlink "$SOURCE/node_modules")" == /var/cache/mimihome/node_modules ]] || {
     echo "refusing unexpected node_modules symlink target" >&2
     exit 1
   }
   rm "$SOURCE/node_modules"
+fi
+install -d -m 0755 -o root -g mimihome "$SOURCE/node_modules"
+if find "$SOURCE/node_modules" -mindepth 1 -print -quit | grep -q .; then
+  echo "refusing non-empty node_modules placeholder in the Mutagen mirror" >&2
+  exit 1
 fi
 
 (
@@ -93,7 +94,6 @@ fi
       --frozen-lockfile \
       --ignore-scripts
 )
-ln -s /var/cache/mimihome/node_modules "$SOURCE/node_modules"
 
 chown -R root:root "$INSTALL"
 chmod 0755 "$INSTALL" "$INSTALL/bin" "$INSTALL/node"

@@ -40,8 +40,9 @@ RestrictRealtime=true
 LockPersonality=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 CapabilityBoundingSet=
+BindPaths=/var/cache/mimihome/node_modules:/srv/mimihome/repo/node_modules
 ReadOnlyPaths=/srv/mimihome/repo /etc/mimihome /opt/infra/mimihome
-ReadWritePaths=/var/lib/mimihome /var/cache/mimihome
+ReadWritePaths=/var/lib/mimihome /var/cache/mimihome /srv/mimihome/repo/node_modules
 MemoryMax=1536M
 TasksMax=512
 
