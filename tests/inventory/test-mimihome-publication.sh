@@ -27,6 +27,8 @@ grep -Fq 'https://host.tailnet.example' "$SERVICE_DIR/check-publication.sh" || f
 grep -Fq '127\.0\.0\.1:' "$SERVICE_DIR/check-publication.sh" || fail "loopback listener check missing"
 grep -Fq '/api/health' "$SERVICE_DIR/check-publication.sh" || fail "same-origin API check missing"
 grep -Fq '/saved' "$SERVICE_DIR/check-publication.sh" || fail "SPA route check missing"
+grep -Fq 'for _ in $(seq 1 90)' "$SERVICE_DIR/check-publication.sh" || fail "service propagation retry missing"
+grep -Fq 'check-publication.sh' "$ROOT/hosts/heather/scripts/check.sh" || fail "host check integration missing"
 
 if grep -R -E 'tailscale (serve|up) (reset|--reset)|tailscale serve reset' "$SERVICE_DIR" >/dev/null; then
   fail "global Tailscale reset is forbidden"

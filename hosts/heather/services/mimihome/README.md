@@ -75,4 +75,6 @@ L’import atomique du snapshot local, le staging cohérent writer-stopped, le d
 
 `svc:mimihome` termine HTTPS sur le port 443 avant de relayer uniquement vers Vite sur `http://127.0.0.1:5173`. Vite conserve `/api` en same-origin vers PocketBase et l’assistant ; les ports 8090 et 8091 ne sont jamais publiés directement. Le plan sans mutation est `just mimihome-publication-apply`. L’apply exige commit, push et confirmation exacte `MIMIHOME-TAILSCALE-HEATHER`, puis `just mimihome-publication-check` vérifie la configuration Serve, le service-host, HTTPS, la route SPA, l’API et les listeners loopback.
 
+La publication Tailscale a été certifiée le 15 septembre 2026 : auto-approbation convergée, endpoint HTTPS exact, API same-origin, route SPA, listeners loopback et HMR WSS réel validés depuis un navigateur (`[vite] connected` puis mises à jour de `/src/index.css` sans restart).
+
 La fiche Notion Machines reste une mutation séparée et bornée par `just inventory-notion-sync plan "" heather`, puis par le hash exact du plan. Le vrai `page_id` est écrit dans `hosts/heather/inventory.yaml`; il ne doit jamais être inventé.

@@ -42,7 +42,15 @@ curl -fsS --max-time 5 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | 
 curl -fsS --max-time 5 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null
 REMOTE
 
-curl -fsS --max-time 15 "$PUBLIC_URL/" | grep -Fq '<div id="root"></div>'
-curl -fsS --max-time 15 "$PUBLIC_URL/api/health" | jq -e '.code == 200' >/dev/null
-curl -fsS --max-time 15 "$PUBLIC_URL/saved" | grep -Fq '<div id="root"></div>'
+public_healthy=0
+for _ in $(seq 1 90); do
+  if curl -fsS --max-time 5 "$PUBLIC_URL/" | grep -Fq '<div id="root"></div>' \
+    && curl -fsS --max-time 5 "$PUBLIC_URL/api/health" | jq -e '.code == 200' >/dev/null \
+    && curl -fsS --max-time 5 "$PUBLIC_URL/saved" | grep -Fq '<div id="root"></div>'; then
+    public_healthy=1
+    break
+  fi
+  sleep 1
+done
+[[ "$public_healthy" == 1 ]] || { echo "private URL did not become healthy: $PUBLIC_URL" >&2; exit 1; }
 printf 'Mimihome private HTTPS publication check passed: %s\n' "$PUBLIC_URL"

@@ -118,7 +118,7 @@ Plan Tailscale sans mutation :
 just mimihome-publication-apply
 ```
 
-Après commit/push et approbation exacte `MIMIHOME-TAILSCALE-HEATHER`, l’apply synchronise uniquement la policy de `svc:mimihome`, assure le service HTTPS 443 et configure Heather vers `http://127.0.0.1:5173`. Contrôler ensuite :
+Après commit/push et approbation exacte `MIMIHOME-TAILSCALE-HEATHER`, l’apply synchronise uniquement la policy de `svc:mimihome`, assure le service HTTPS 443 et configure Heather vers `http://127.0.0.1:5173`. Cette publication a été certifiée le 15 septembre 2026, y compris son délai d’auto-approbation, HTTPS, API same-origin et HMR WSS. Contrôler ensuite :
 
 ```bash
 just mimihome-publication-check

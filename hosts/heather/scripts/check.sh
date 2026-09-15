@@ -10,5 +10,8 @@ tailscale ssh root@heather 'test -x /opt/infra/mimihome/check-runtime.sh && /opt
 if [[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/heather/inventory.yaml")" == true ]]; then
   "$ROOT/hosts/heather/services/mimihome/backup/check.sh"
 fi
+if jq -e '.services[] | select(.name == "mimihome")' "$ROOT/ops/tailscale/services.json" >/dev/null; then
+  "$ROOT/hosts/heather/services/mimihome/check-publication.sh"
+fi
 
-printf '%s\n' 'Heather machine, Mimihome runtime and declared backup checks passed.'
+printf '%s\n' 'Heather machine, Mimihome runtime, backup and private publication checks passed.'
