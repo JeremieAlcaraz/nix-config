@@ -1,6 +1,6 @@
 # Heather
 
-Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le checkout canonique reste `~/code/mimihome` sur Marigold ; les issues suivantes construiront un miroir Mutagen one-way sous `/srv/mimihome/repo`, puis un runtime systemd + Process Compose strictement loopback.
+Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le checkout canonique reste `~/Downloads/mimihome` sur Marigold ; le miroir Mutagen one-way est actif sous `/srv/mimihome/repo` et #781 déclare son runtime systemd + Process Compose strictement loopback.
 
 ## Identité
 
@@ -15,18 +15,18 @@ Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le che
 ## Frontières
 
 - cette déclaration possède la machine, pas le checkout éditable ;
-- `/srv/mimihome/repo` sera un miroir reconstructible et non éditable ;
+- `/srv/mimihome/repo` est un miroir reconstructible et non éditable ;
 - `/var/lib/mimihome` contiendra uniquement l’état durable ;
 - `/var/cache/mimihome` contiendra les dépendances et caches reconstructibles ;
 - aucun secret, `pb_data`, credential Pi ou fichier `.env` ne transitera par Mutagen ;
-- le provisioning ne déploie pas Mimihome, ne restaure aucune donnée et ne publie aucun service Tailscale.
+- l’apply runtime ne migre ni ne restaure aucune donnée et ne publie aucun service Tailscale.
 
 ## Commandes sûres
 
 ```bash
 just host-provision heather        # dry-run repository-only
-just host-apply heather            # plan de la frontière de base
-just host-check heather            # check live read-only après provisioning
+just host-apply heather            # dry-run du runtime supervisé
+just host-check heather            # check machine + runtime live read-only
 ```
 
 La création réelle exige, après commit et push de cette déclaration, une approbation séparée de la commande exacte `just host-provision heather apply` avec une auth key Tailscale fournie uniquement par fichier local.

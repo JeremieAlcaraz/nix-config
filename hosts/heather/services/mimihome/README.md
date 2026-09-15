@@ -24,7 +24,9 @@ Marigold ~/Downloads/mimihome
 
 #780 déclare le profil `hosts/marigold/services/mimihome-sync/live-mirror.json`, le bootstrap minimal et le marqueur `.MIMIHOME_MUTAGEN_MIRROR`. Le miroir reste du code reconstructible : il ne démarre rien et n’écrit jamais dans Git.
 
-Cette story ne crée volontairement aucun fichier de runtime ou secret applicatif : les contrats seront ajoutés par #781 après existence du miroir. Le dossier présent ne prétend pas que Mimihome est démarré.
+#781 déclare un service systemd unique qui supervise `process-compose.yaml` depuis le miroir. Les versions Node, pnpm, Process Compose et PocketBase sont épinglées avec checksums officiels. Les dépendances restent sous `/var/cache/mimihome`; la beta est montée en lecture seule dans le service.
+
+L’assistant utilise Clover via un credential systemd. La source de vérité reste un item 1Password choisi explicitement ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La référence et la valeur ne sont jamais committées. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key` et aucun `auth.json` n’est autorisé.
 
 ## Chemins prévus
 
@@ -40,7 +42,28 @@ Cette story ne crée volontairement aucun fichier de runtime ou secret applicati
 - aucune migration ne sera exécutée au démarrage ou au HMR ;
 - `auth.json`, `.env*`, secrets, `pb_data`, `node_modules`, caches et builds seront exclus du miroir ;
 - les secrets durables et leurs copies de récupération resteront dans 1Password ;
-- aucune valeur secrète n’est déclarée par #779.
+- aucune valeur secrète ni référence 1Password n’est déclarée dans Git.
+
+## Commandes
+
+Repository-only :
+
+```bash
+just mimihome-clover-credential
+just mimihome-runtime-apply
+just mimihome-runtime-test
+```
+
+Après commit/push et approbations exactes séparées :
+
+```bash
+MIMIHOME_CLOVER_API_KEY_FILE=/chemin/local/0600 just mimihome-clover-credential apply heather
+just mimihome-runtime-apply apply
+just mimihome-runtime-check
+just mimihome-runtime-smoke
+```
+
+L’apply crée une frontière PocketBase vide avec `--automigrate=false`. Migration, restauration, backup, Serve et Notion restent hors scope.
 
 ## Backup
 

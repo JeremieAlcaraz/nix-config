@@ -82,8 +82,10 @@ spec:
     configured: false
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: one-password
+    manifest: secrets/heather.yaml.example
+    documentation: secrets/README.md
 
   management:
     controller: marigold

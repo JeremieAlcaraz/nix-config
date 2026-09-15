@@ -502,6 +502,21 @@ mimihome-sync-launchd-check:
 mimihome-sync-test:
 	./tests/inventory/test-mimihome-sync.sh
 
+mimihome-clover-credential mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
+
+mimihome-runtime-apply mode='dry-run':
+	./hosts/heather/services/mimihome/deploy-live.sh {{mode}}
+
+mimihome-runtime-check:
+	tailscale ssh root@heather 'test -x /opt/infra/mimihome/check-runtime.sh && /opt/infra/mimihome/check-runtime.sh'
+
+mimihome-runtime-smoke:
+	./hosts/heather/services/mimihome/smoke.sh
+
+mimihome-runtime-test:
+	./tests/inventory/test-mimihome-live.sh
+
 oss-live-prepare mode='dry-run':
 	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
 

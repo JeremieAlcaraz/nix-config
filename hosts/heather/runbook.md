@@ -10,7 +10,7 @@ Reconstruire et vérifier le LXC Heather sans mélanger création de machine, mi
 2. **Mirror** — préparer les frontières vides, puis activer le profil Mutagen `mimihome-sync` de #780.
 3. **Apply** — installer et activer le runtime applicatif uniquement via #781.
 4. **Restore** — restaurer les données PocketBase uniquement via #782.
-5. **Check** — vérifier l’identité machine, le miroir, puis les checks runtime lorsqu’ils seront ajoutés.
+5. **Check** — vérifier l’identité machine, le miroir et les checks runtime déclarés par #781.
 
 Le miroir Mutagen de l’issue #780 doit exister avant l’activation du runtime #781. La publication privée et la fiche Notion restent dans #783.
 
@@ -73,6 +73,27 @@ La frontière était volontairement vide : aucun miroir, répertoire Mimihome, l
 Le miroir `~/Downloads/mimihome` → `/srv/mimihome/repo` est actif sous la session dédiée `mimihome-heather`. Le marqueur immuable, les exclusions sensibles, l’autorité alpha, create/update/delete, pause/reprise, rattrapage, reconnexion et récupération du LaunchAgent ont été certifiés. Le checkout source est resté propre.
 
 La beta demeure reconstructible : runtime, données persistantes, backup, Tailscale Serve et Notion restent absents et relèvent de #781 à #783.
+
+## Runtime #781
+
+Les dry-runs sont sans contact distant :
+
+```bash
+just mimihome-clover-credential
+just mimihome-runtime-apply
+just mimihome-runtime-test
+```
+
+Après commit/push, choisir explicitement l’item 1Password Clover, matérialiser sa valeur dans un fichier local temporaire `0600`, puis demander les approbations exactes avant l’installation du credential et l’apply runtime. Le fichier local doit être supprimé après transport.
+
+L’apply installe les outils épinglés, les dépendances hors miroir, l’état agent non secret, puis `mimihome.service`. Il démarre PocketBase avec une frontière vide et `--automigrate=false`; il ne restaure et ne migre rien.
+
+Contrôles read-only et smoke borné :
+
+```bash
+just mimihome-runtime-check
+just mimihome-runtime-smoke
+```
 
 ## Backup et restauration
 

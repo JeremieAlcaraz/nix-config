@@ -1,0 +1,19 @@
+{
+  "providers": {
+    "clover": {
+      "baseUrl": "https://host.tailnet.example/v1",
+      "api": "openai-responses",
+      "apiKey": "!cat /run/credentials/mimihome.service/model-api-key",
+      "models": [
+        {
+          "id": "gpt-5.6-luna",
+          "name": "gpt-5.6-luna via Clover",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 272000,
+          "maxTokens": 128000
+        }
+      ]
+    }
+  }
+}
