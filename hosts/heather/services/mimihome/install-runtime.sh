@@ -74,11 +74,8 @@ if [[ -L "$SOURCE/node_modules" ]]; then
   }
   rm "$SOURCE/node_modules"
 fi
+rm -rf "$SOURCE/node_modules"
 install -d -m 0755 -o root -g mimihome "$SOURCE/node_modules"
-if find "$SOURCE/node_modules" -mindepth 1 -print -quit | grep -q .; then
-  echo "refusing non-empty node_modules placeholder in the Mutagen mirror" >&2
-  exit 1
-fi
 
 (
   cd "$SOURCE"
