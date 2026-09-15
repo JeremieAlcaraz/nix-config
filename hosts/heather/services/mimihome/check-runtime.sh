@@ -8,10 +8,13 @@ INSTALL=/opt/infra/mimihome
 source "$INSTALL/runtime-versions.conf"
 
 diagnose() {
+  local rc="${1:-1}"
+  trap - ERR
   systemctl status "$SERVICE" --no-pager >&2 || true
   journalctl -u "$SERVICE" -n 120 --no-pager >&2 || true
-  exit 1
+  exit "$rc"
 }
+trap 'rc=$?; printf "runtime check failed at line %s (exit %s)\n" "$LINENO" "$rc" >&2; diagnose "$rc"' ERR
 
 systemctl is-active --quiet "$SERVICE" || diagnose
 systemctl is-enabled --quiet "$SERVICE"
@@ -38,7 +41,11 @@ if systemctl show "$SERVICE" -p Environment --value | grep -Eq 'CLOVER_API_KEY|m
 fi
 
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
-COREPACK_HOME="$INSTALL/corepack" "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+(
+  cd "$SOURCE"
+  PATH="$INSTALL/node/bin:/usr/bin:/bin" COREPACK_HOME="$INSTALL/corepack" \
+    "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+)
 [[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]
 
