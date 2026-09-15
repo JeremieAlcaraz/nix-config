@@ -83,7 +83,7 @@ spec:
 
   secrets:
     required: true
-    provider: one-password
+    provider: runtime-env
     manifest: secrets/heather.yaml.example
     documentation: secrets/README.md
 

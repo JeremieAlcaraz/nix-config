@@ -84,7 +84,7 @@ just mimihome-runtime-apply
 just mimihome-runtime-test
 ```
 
-Après commit/push, choisir explicitement l’item 1Password Clover, matérialiser sa valeur dans un fichier local temporaire `0600`, puis demander les approbations exactes avant l’installation du credential et l’apply runtime. Le fichier local doit être supprimé après transport.
+Après commit/push, demander l’approbation exacte `MIMIHOME-CLOVER-HEATHER`. Le contrôleur extrait alors uniquement la clé `cpa_*` existante de Clover CT 115 via Crocus, la valide contre `/models`, la matérialise dans un répertoire temporaire `0600`, la transporte vers Heather, puis supprime systématiquement la copie locale. La valeur n’est jamais affichée.
 
 L’apply installe les outils épinglés, les dépendances hors miroir, l’état agent non secret, puis `mimihome.service`. Il démarre PocketBase avec une frontière vide et `--automigrate=false`; il ne restaure et ne migre rien.
 

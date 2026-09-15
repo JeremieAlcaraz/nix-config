@@ -26,7 +26,7 @@ Marigold ~/Downloads/mimihome
 
 #781 déclare un service systemd unique qui supervise `process-compose.yaml` depuis le miroir. Les versions Node, pnpm, Process Compose et PocketBase sont épinglées avec checksums officiels. Les dépendances restent sous `/var/cache/mimihome`; la beta est montée en lecture seule dans le service.
 
-L’assistant utilise Clover via un credential systemd. La source de vérité reste un item 1Password choisi explicitement ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La référence et la valeur ne sont jamais committées. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key` et aucun `auth.json` n’est autorisé.
+L’assistant utilise Clover via un credential systemd. La source de vérité est la clé runtime existante de CLIProxyAPI sur Clover (CT 115), couverte par son backup Restic chiffré ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La valeur n’est jamais affichée ni committée. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key` et aucun `auth.json` n’est autorisé.
 
 ## Chemins prévus
 
@@ -42,7 +42,7 @@ L’assistant utilise Clover via un credential systemd. La source de vérité re
 - aucune migration ne sera exécutée au démarrage ou au HMR ;
 - `auth.json`, `.env*`, secrets, `pb_data`, `node_modules`, caches et builds seront exclus du miroir ;
 - les secrets durables et leurs copies de récupération resteront dans 1Password ;
-- aucune valeur secrète ni référence 1Password n’est déclarée dans Git.
+- aucune valeur secrète ni credential dérivé n’est déclaré dans Git.
 
 ## Commandes
 
@@ -57,7 +57,7 @@ just mimihome-runtime-test
 Après commit/push et approbations exactes séparées :
 
 ```bash
-MIMIHOME_CLOVER_API_KEY_FILE=/chemin/local/0600 just mimihome-clover-credential apply heather
+just mimihome-clover-credential apply MIMIHOME-CLOVER-HEATHER
 just mimihome-runtime-apply apply
 just mimihome-runtime-check
 just mimihome-runtime-smoke
