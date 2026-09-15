@@ -32,7 +32,8 @@ grep -Fq -- '--modules-dir /var/cache/mimihome/node_modules' "$SERVICE/install-r
 grep -Fq -- '--prod=false' "$SERVICE/install-runtime.sh" || fail "development dependencies must be installed for HMR"
 grep -Fq 'rm -rf "$SOURCE/node_modules"' "$SERVICE/install-runtime.sh" || fail "reconstructible mirror placeholder reset missing"
 grep -Fq 'find "$SOURCE/node_modules" -mindepth 1 -delete' "$SERVICE/install-runtime.sh" || fail "pnpm workspace residue cleanup missing"
-grep -Fq '! -x /var/cache/mimihome/node_modules/.bin/tsx' "$SERVICE/install-runtime.sh" || fail "incomplete dependency cache recovery missing"
+grep -Fq '! -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs' "$SERVICE/install-runtime.sh" || fail "incomplete dependency cache recovery missing"
+grep -Fq 'exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/tsx/dist/cli.mjs' "$SERVICE/install-runtime.sh" || fail "tsx runtime wrapper missing"
 
 for value in \
   MIMIHOME_RUNTIME_MODE=server \

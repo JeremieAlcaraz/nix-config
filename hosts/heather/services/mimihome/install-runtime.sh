@@ -78,7 +78,7 @@ if [[ -L "$SOURCE/node_modules" ]]; then
 fi
 rm -rf "$SOURCE/node_modules"
 install -d -m 0750 -o mimihome -g mimihome "$SOURCE/node_modules"
-if [[ ! -x /var/cache/mimihome/node_modules/.bin/tsx || ! -x /var/cache/mimihome/node_modules/.bin/vite ]]; then
+if [[ ! -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs || ! -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]; then
   rm -rf /var/cache/mimihome/node_modules
   install -d -m 0750 -o mimihome -g mimihome /var/cache/mimihome/node_modules
 fi
@@ -98,8 +98,17 @@ fi
       --frozen-lockfile \
       --ignore-scripts
 )
-[[ -x /var/cache/mimihome/node_modules/.bin/tsx ]]
-[[ -x /var/cache/mimihome/node_modules/.bin/vite ]]
+[[ -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs ]]
+[[ -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]
+cat >"$INSTALL/bin/tsx" <<'EOF'
+#!/bin/sh
+exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/tsx/dist/cli.mjs "$@"
+EOF
+cat >"$INSTALL/bin/vite" <<'EOF'
+#!/bin/sh
+exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/vite/bin/vite.js "$@"
+EOF
+chmod 0755 "$INSTALL/bin/tsx" "$INSTALL/bin/vite"
 find "$SOURCE/node_modules" -mindepth 1 -delete
 chown root:mimihome "$SOURCE/node_modules"
 chmod 0755 "$SOURCE/node_modules"
