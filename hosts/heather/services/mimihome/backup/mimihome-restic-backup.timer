@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Mimihome PocketBase encrypted backup
+
+[Timer]
+OnCalendar=*-*-* 04:20:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=mimihome-restic-backup.service
+
+[Install]
+WantedBy=timers.target

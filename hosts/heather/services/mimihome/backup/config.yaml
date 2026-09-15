@@ -1,0 +1,9 @@
+strategy: restic
+live_data: /var/lib/mimihome/pocketbase
+source: /var/lib/mimihome-backup/source
+repository: rclone:gdrive_capsule:mimihome
+schedule: "*-*-* 04:20:00"
+randomized_delay: 10m
+retention:
+  keep_daily: 7
+  keep_weekly: 4

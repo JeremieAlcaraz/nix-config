@@ -517,6 +517,27 @@ mimihome-runtime-smoke:
 mimihome-hmr-smoke:
 	./hosts/heather/services/mimihome/smoke-hmr.sh
 
+mimihome-data-import mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/import-data.sh {{mode}} {{confirmation}}
+
+mimihome-backup-setup mode='dry-run' confirmation='':
+	./hosts/heather/scripts/setup-mimihome-backup.sh {{mode}} {{confirmation}}
+
+mimihome-backup-now confirmation='':
+	./hosts/heather/services/mimihome/backup/backup-now.sh {{confirmation}}
+
+mimihome-restore-smoke mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/backup/restore-smoke.sh {{mode}} {{confirmation}}
+
+mimihome-backup-timer-activate confirmation='':
+	./hosts/heather/services/mimihome/backup/activate-timer.sh {{confirmation}}
+
+mimihome-backup-check:
+	./hosts/heather/services/mimihome/backup/check.sh
+
+mimihome-backup-test:
+	./tests/inventory/test-mimihome-backup.sh
+
 mimihome-runtime-test:
 	./tests/inventory/test-mimihome-live.sh
 

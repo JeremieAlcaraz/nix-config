@@ -16,7 +16,7 @@ Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le che
 
 - cette déclaration possède la machine, pas le checkout éditable ;
 - `/srv/mimihome/repo` est un miroir reconstructible et non éditable ;
-- `/var/lib/mimihome` contiendra uniquement l’état durable ;
+- `/var/lib/mimihome` contient uniquement l’état durable ; #782 déclare son import atomique et son backup Restic chiffré ;
 - `/var/cache/mimihome` contiendra les dépendances et caches reconstructibles ;
 - aucun secret, `pb_data`, credential Pi ou fichier `.env` ne transitera par Mutagen ;
 - l’apply runtime ne migre ni ne restaure aucune donnée et ne publie aucun service Tailscale.
@@ -31,4 +31,4 @@ just host-check heather            # check machine + runtime live read-only
 
 La création réelle exige, après commit et push de cette déclaration, une approbation séparée de la commande exacte `just host-provision heather apply` avec une auth key Tailscale fournie uniquement par fichier local.
 
-Voir [`runbook.md`](./runbook.md) et [`services/mimihome/README.md`](./services/mimihome/README.md).
+Voir [`runbook.md`](./runbook.md), [`services/mimihome/README.md`](./services/mimihome/README.md) et le contrat [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).

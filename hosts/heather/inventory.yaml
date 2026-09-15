@@ -80,6 +80,10 @@ spec:
   backup:
     required: true
     configured: false
+    strategy: restic
+    source: services/mimihome/backup/config.yaml
+    restore_runbook: services/mimihome/backup/README.md
+    configuration: services/mimihome/backup/config.yaml
 
   secrets:
     required: true

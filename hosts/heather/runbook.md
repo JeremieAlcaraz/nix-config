@@ -10,7 +10,7 @@ Reconstruire et vérifier le LXC Heather sans mélanger création de machine, mi
 2. **Mirror** — préparer les frontières vides, puis activer le profil Mutagen `mimihome-sync` de #780.
 3. **Apply** — installer et activer le runtime applicatif uniquement via #781.
 4. **Restore** — restaurer les données PocketBase uniquement via #782.
-5. **Check** — vérifier l’identité machine, le miroir et les checks runtime déclarés par #781.
+5. **Check** — vérifier l’identité machine, le miroir, le runtime et le backup certifié.
 
 Le miroir Mutagen de l’issue #780 doit exister avant l’activation du runtime #781. La publication privée et la fiche Notion restent dans #783.
 
@@ -86,7 +86,7 @@ just mimihome-runtime-test
 
 Après commit/push, demander l’approbation exacte `MIMIHOME-CLOVER-HEATHER`. Le contrôleur extrait alors uniquement la clé `cpa_*` existante de Clover CT 115 via Crocus, la valide contre `/models`, la matérialise dans un répertoire temporaire `0600`, la transporte vers Heather, puis supprime systématiquement la copie locale. La valeur n’est jamais affichée.
 
-L’apply installe les outils épinglés, les dépendances hors miroir, l’état agent non secret, puis `mimihome.service`. Il démarre PocketBase avec une frontière vide et `--automigrate=false`; il ne restaure et ne migre rien.
+L’apply installe les outils épinglés, les dépendances hors miroir, l’état agent non secret, puis `mimihome.service`. PocketBase utilise un répertoire de migrations de service volontairement vide ; les migrations explicites restent séparées.
 
 Contrôles read-only et smoke borné :
 
@@ -95,9 +95,20 @@ just mimihome-runtime-check
 just mimihome-runtime-smoke
 ```
 
-## Backup et restauration
+## Données, backup et restauration #782
 
-`backup.required` reste vrai et `backup.configured` reste faux jusqu’au restore isolé de #782. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
+Dry-runs sans SSH ni credential :
+
+```bash
+just mimihome-data-import
+just mimihome-backup-setup
+just mimihome-restore-smoke
+just mimihome-backup-test
+```
+
+Les mutations restent séquencées par quatre confirmations distinctes : import atomique du snapshot local, convergence des credentials/unités, premier backup vérifié, puis restore isolé. Le timer exige une cinquième confirmation et ne peut être activé que si le restore certifie le même snapshot que `last-success.json`.
+
+`backup.required` reste vrai et `backup.configured` reste faux jusqu’au premier backup, au `restic check`, au restore isolé et à l’activation contrôlée du timer. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
 
 ## Destruction
 

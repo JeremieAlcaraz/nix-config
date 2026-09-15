@@ -66,6 +66,6 @@ just mimihome-hmr-smoke
 
 L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope.
 
-## Backup
+## Données et backup #782
 
-Le backup est requis mais non configuré. Voir [`backup/README.md`](./backup/README.md). Aucun service ne doit être publié avant un restore isolé réussi.
+L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). `backup.configured` reste faux tant que les preuves live ne sont pas toutes validées. Aucun service ne doit être publié avant un restore isolé réussi.

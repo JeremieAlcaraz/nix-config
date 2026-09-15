@@ -16,12 +16,13 @@ Heather base convergence plan
   machine:       Daisy / CT 158 / Debian 12
   workload:      supervised Mimihome runtime declared by infra #781
   mirror:        active Mutagen session from infra #780
-  persistent:    PocketBase migration and backup deferred to infra #782
+  persistent:    #782 declares separate review-first data import and backup commands
   publication:   svc:mimihome and Notion deferred to infra #783
 EOF
 
 if [[ "$MODE" == dry-run ]]; then
   "$ROOT/hosts/heather/services/mimihome/deploy-live.sh" dry-run
+  "$ROOT/hosts/heather/scripts/setup-mimihome-backup.sh" dry-run
   exit 0
 fi
 

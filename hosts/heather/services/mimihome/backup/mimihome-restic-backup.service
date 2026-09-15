@@ -1,0 +1,18 @@
+[Unit]
+Description=Mimihome PocketBase encrypted off-host backup
+Wants=network-online.target
+After=network-online.target mimihome.service
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mimihome/mimihome-restic-backup.env
+ExecStartPre=/usr/local/libexec/mimihome-prepare-backup-source
+ExecStart=/usr/local/libexec/mimihome-restic-backup
+Restart=on-failure
+RestartSec=15m
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

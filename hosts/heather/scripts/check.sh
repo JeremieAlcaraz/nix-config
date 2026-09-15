@@ -7,5 +7,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 "$ROOT/ops/proxmox/lxc-app-host/provision-host.sh" --host heather check
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
 tailscale ssh root@heather 'test -x /opt/infra/mimihome/check-runtime.sh && /opt/infra/mimihome/check-runtime.sh'
+if [[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/heather/inventory.yaml")" == true ]]; then
+  "$ROOT/hosts/heather/services/mimihome/backup/check.sh"
+fi
 
-printf '%s\n' 'Heather machine and Mimihome supervised runtime checks passed.'
+printf '%s\n' 'Heather machine, Mimihome runtime and declared backup checks passed.'
