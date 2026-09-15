@@ -7,6 +7,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/runtime-versions.conf"
 SOURCE=/srv/mimihome/repo
 INSTALL=/opt/infra/mimihome
+DEPS_WORKSPACE=/var/cache/mimihome/deps-workspace
 MARKER="$SOURCE/.MIMIHOME_MUTAGEN_MIRROR"
 
 [[ "$(id -u)" == 0 ]] || { echo "install-runtime must run as root" >&2; exit 1; }
@@ -22,7 +23,7 @@ grep -Fq "\"packageManager\": \"pnpm@$PNPM_VERSION\"" "$SOURCE/package.json" || 
 install -d -m 0755 -o root -g root "$INSTALL" "$INSTALL/bin" "$INSTALL/corepack"
 install -d -m 0750 -o mimihome -g mimihome \
   /var/cache/mimihome \
-  /var/cache/mimihome/node_modules \
+  /var/cache/mimihome/deps-workspace \
   /var/cache/mimihome/pnpm-store \
   /var/lib/mimihome \
   /var/lib/mimihome/pocketbase \
@@ -78,13 +79,13 @@ if [[ -L "$SOURCE/node_modules" ]]; then
 fi
 rm -rf "$SOURCE/node_modules"
 install -d -m 0750 -o mimihome -g mimihome "$SOURCE/node_modules"
-if [[ ! -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs || ! -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]; then
-  rm -rf /var/cache/mimihome/node_modules
-  install -d -m 0750 -o mimihome -g mimihome /var/cache/mimihome/node_modules
+install -m 0644 -o mimihome -g mimihome "$SOURCE/package.json" "$SOURCE/pnpm-lock.yaml" "$DEPS_WORKSPACE/"
+if [[ ! -f "$DEPS_WORKSPACE/node_modules/tsx/dist/cli.mjs" || ! -f "$DEPS_WORKSPACE/node_modules/vite/bin/vite.js" ]]; then
+  rm -rf "$DEPS_WORKSPACE/node_modules"
 fi
 
 (
-  cd "$SOURCE"
+  cd "$DEPS_WORKSPACE"
   runuser -u mimihome -- env \
     HOME=/var/lib/mimihome \
     PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" \
@@ -93,23 +94,19 @@ fi
     PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store \
     CI=true \
     "$INSTALL/node/bin/pnpm" install \
-      --modules-dir /var/cache/mimihome/node_modules \
       --prod=false \
       --frozen-lockfile \
       --ignore-scripts
 )
-if [[ ! -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs || ! -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]; then
-  echo "external dependency layout is incomplete; bounded entries follow" >&2
-  find /var/cache/mimihome/node_modules -maxdepth 2 -printf '%y %p -> %l\n' >&2
-  exit 1
-fi
+[[ -f "$DEPS_WORKSPACE/node_modules/tsx/dist/cli.mjs" ]]
+[[ -f "$DEPS_WORKSPACE/node_modules/vite/bin/vite.js" ]]
 cat >"$INSTALL/bin/tsx" <<'EOF'
 #!/bin/sh
-exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/tsx/dist/cli.mjs "$@"
+exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/deps-workspace/node_modules/tsx/dist/cli.mjs "$@"
 EOF
 cat >"$INSTALL/bin/vite" <<'EOF'
 #!/bin/sh
-exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/vite/bin/vite.js "$@"
+exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/deps-workspace/node_modules/vite/bin/vite.js "$@"
 EOF
 chmod 0755 "$INSTALL/bin/tsx" "$INSTALL/bin/vite"
 find "$SOURCE/node_modules" -mindepth 1 -delete

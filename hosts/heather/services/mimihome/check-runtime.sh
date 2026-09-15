@@ -22,7 +22,7 @@ systemctl is-enabled --quiet "$SERVICE"
 [[ "$(stat -c '%U:%G:%a' "$SOURCE/.MIMIHOME_MUTAGEN_MIRROR")" == root:mimihome:444 ]]
 [[ -d "$SOURCE/node_modules" && ! -L "$SOURCE/node_modules" ]]
 [[ -z "$(find "$SOURCE/node_modules" -mindepth 1 -print -quit)" ]]
-grep -Fq 'BindPaths=/var/cache/mimihome/node_modules:/srv/mimihome/repo/node_modules' /etc/systemd/system/mimihome.service
+grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihome/repo/node_modules' /etc/systemd/system/mimihome.service
 [[ -d /var/lib/mimihome/pocketbase && ! -L /var/lib/mimihome/pocketbase ]]
 [[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
