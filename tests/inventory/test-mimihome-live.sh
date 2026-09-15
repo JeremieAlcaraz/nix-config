@@ -39,7 +39,7 @@ grep -Fq 'exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/deps-worksp
 for value in \
   MIMIHOME_RUNTIME_MODE=server \
   MIMIHOME_PB_HTTP=127.0.0.1:8090 \
-  MIMIHOME_PB_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations \
+  MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations \
   GRIDFLOW_ASSISTANT_PORT=8091 \
   MIMIHOME_WEB_HOST=127.0.0.1 \
   MIMIHOME_WEB_PORT=5173 \
@@ -55,6 +55,7 @@ for port in 5173 8090 8091; do grep -Fq "$port" "$SERVICE/check-runtime.sh" || f
 grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "runtime check diagnostics missing"
 grep -Fq 'runtime install failed at line' "$SERVICE/install-runtime.sh" || fail "runtime install diagnostics missing"
 grep -Fq 'pocketbase_child_recovery=passed' "$SERVICE/smoke.sh" || fail "PocketBase recovery smoke missing"
+grep -Fq 'MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' "$SERVICE/runtime.env.template" || fail "serve-only empty migrations boundary missing"
 grep -Fq 'assistant_child_recovery=passed' "$SERVICE/smoke.sh" || fail "assistant recovery smoke missing"
 grep -Fq 'vite_child_recovery=passed' "$SERVICE/smoke.sh" || fail "Vite recovery smoke missing"
 ! rg -n 'pocketbase-migrate|pb:migrate|MIMIHOME_MIGRATION_APPROVED=1|tailscale[[:space:]]+serve|ntn[[:space:]]+api' \
