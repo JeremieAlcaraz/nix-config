@@ -59,10 +59,13 @@ fi
 
 env PATH="$INSTALL/node/bin:/usr/bin:/bin" \
   "$INSTALL/node/bin/corepack" enable --install-directory "$INSTALL/node/bin"
-env \
-  PATH="$INSTALL/node/bin:/usr/bin:/bin" \
-  COREPACK_HOME="$INSTALL/corepack" \
-  "$INSTALL/node/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
+(
+  cd "$SOURCE"
+  env \
+    PATH="$INSTALL/node/bin:/usr/bin:/bin" \
+    COREPACK_HOME="$INSTALL/corepack" \
+    "$INSTALL/node/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
+)
 
 if [[ -e "$SOURCE/node_modules" && ! -L "$SOURCE/node_modules" ]]; then
   echo "refusing to replace unexpected mirror node_modules entry" >&2

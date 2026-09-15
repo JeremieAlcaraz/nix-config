@@ -25,6 +25,7 @@ grep -Fq 'ReadOnlyPaths=/srv/mimihome/repo /etc/mimihome /opt/infra/mimihome' "$
 grep -Fq 'ReadWritePaths=/var/lib/mimihome /var/cache/mimihome' "$SERVICE/mimihome.service" || fail "writable runtime boundary drift"
 grep -Fq 'process-compose --no-server -f process-compose.yaml' "$SERVICE/mimihome.service" || fail "Process Compose supervision missing"
 grep -Fq 'PATH="$INSTALL/node/bin:/usr/bin:/bin"' "$SERVICE/install-runtime.sh" || fail "private Node bootstrap PATH missing"
+grep -Fq 'cd "$SOURCE"' "$SERVICE/install-runtime.sh" || fail "Corepack project context missing"
 
 for value in \
   MIMIHOME_RUNTIME_MODE=server \
