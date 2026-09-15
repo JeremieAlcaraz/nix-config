@@ -460,6 +460,48 @@ mimibook-sync-launchd-check:
 mimibook-sync-test:
 	./tests/inventory/test-mimibook-sync.sh
 
+mimihome-live-prepare mode='dry-run':
+	./hosts/heather/scripts/prepare-live.sh {{mode}}
+
+mimihome-sync-validate:
+	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimihome-sync/live-mirror.json --repo-root "$PWD"
+
+mimihome-sync-apply mode='dry-run':
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/mimihome-sync/live-mirror.json {{mode}}
+
+mimihome-sync-start:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json start
+
+mimihome-sync-status:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json status
+
+mimihome-sync-monitor:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json monitor
+
+mimihome-sync-flush:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json flush
+
+mimihome-sync-pause:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json pause
+
+mimihome-sync-resume:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json resume
+
+mimihome-sync-smoke:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json smoke
+
+mimihome-sync-check:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json check
+
+mimihome-sync-stop:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimihome-sync/live-mirror.json stop
+
+mimihome-sync-launchd-check:
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/mimihome-sync/live-mirror.json check
+
+mimihome-sync-test:
+	./tests/inventory/test-mimihome-sync.sh
+
 oss-live-prepare mode='dry-run':
 	./hosts/cosmos/scripts/prepare-live.sh {{mode}}
 
