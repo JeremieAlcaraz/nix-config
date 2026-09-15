@@ -1,0 +1,18 @@
+⚠️  RUNTIME MIRROR — DO NOT EDIT HERE
+
+This directory is an exact one-way replica of:
+  Marigold: ~/Downloads/mimihome
+
+Runtime destination:
+  Heather: /srv/mimihome/repo
+
+Authority:
+- edits and Git history belong on Marigold;
+- Heather contains disposable runtime code;
+- Mutagen one-way-replica deletes or overwrites additions and modifications made inside this mirror;
+- PocketBase and agent data belong only under /var/lib/mimihome and must never enter this mirror;
+- dependencies and caches belong under /var/cache/mimihome or ignored paths;
+- the controller never commits or pushes Git changes.
+
+Managed from:
+  ~/infra/hosts/marigold/services/mimihome-sync

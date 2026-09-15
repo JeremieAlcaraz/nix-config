@@ -1,0 +1,40 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "mimihome-sync",
+  "source": "~/Downloads/mimihome",
+  "destination": {
+    "node": "heather",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/mimihome/repo"
+  },
+  "ownership": {
+    "owner": "mimihome",
+    "group": "mimihome"
+  },
+  "marker": {
+    "name": ".MIMIHOME_MUTAGEN_MIRROR",
+    "source": "hosts/heather/services/mimihome/.MIMIHOME_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "mimihome-heather",
+    "state_directory": "~/.local/state/live-mirror/mimihome-sync"
+  },
+  "log_directory": "~/.local/log/live-mirror/mimihome-sync",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.live-mirror.mimihome-sync"
+  },
+  "ignores": [
+    ".MIMIHOME_MUTAGEN_MIRROR",
+    "pocketbase",
+    "model-api-key",
+    "mimihome-pocketbase-*.tar.gz",
+    "mimihome-pocketbase-*.tar.gz.sha256"
+  ],
+  "compatibility": {
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
+  }
+}

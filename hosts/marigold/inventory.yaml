@@ -64,6 +64,15 @@
         ]
       },
       {
+        "name": "mimihome-sync",
+        "source": "services/mimihome-sync",
+        "runtime": "native-launchd",
+        "data_paths": [
+          "~/.local/log/live-mirror/mimihome-sync",
+          "~/.local/state/live-mirror/mimihome-sync"
+        ]
+      },
+      {
         "name": "mimibook-sync",
         "source": "services/mimibook-sync",
         "runtime": "native-launchd",

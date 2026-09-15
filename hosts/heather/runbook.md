@@ -7,9 +7,10 @@ Reconstruire et vérifier le LXC Heather sans mélanger création de machine, mi
 ## Ordre de reconstruction
 
 1. **Provision** — créer le CT 158 depuis l’inventaire avec `pve-ct-provider`.
-2. **Apply** — valider la frontière Debian/Tailscale de base ; le runtime applicatif appartient à l’issue infra #781.
-3. **Restore** — restaurer les données PocketBase uniquement via l’issue infra #782.
-4. **Check** — vérifier l’identité Proxmox et Tailscale, puis les checks runtime lorsqu’ils seront ajoutés.
+2. **Mirror** — préparer les frontières vides, puis activer le profil Mutagen `mimihome-sync` de #780.
+3. **Apply** — installer et activer le runtime applicatif uniquement via #781.
+4. **Restore** — restaurer les données PocketBase uniquement via #782.
+5. **Check** — vérifier l’identité machine, le miroir, puis les checks runtime lorsqu’ils seront ajoutés.
 
 Le miroir Mutagen de l’issue #780 doit exister avant l’activation du runtime #781. La publication privée et la fiche Notion restent dans #783.
 
@@ -23,6 +24,16 @@ just inventory-guardrails
 ```
 
 Ces commandes ne doivent contacter ni Proxmox, ni Tailscale, ni Notion lorsqu’elles sont utilisées en dry-run.
+
+Le profil miroir possède ses propres dry-runs :
+
+```bash
+just mimihome-live-prepare
+just mimihome-sync-validate
+just mimihome-sync-apply
+just live-mirror-launchd hosts/marigold/services/mimihome-sync/live-mirror.json
+just mimihome-sync-test
+```
 
 ## Provisioning
 
@@ -41,7 +52,7 @@ Puis vérifier en lecture seule :
 just host-check heather
 ```
 
-## États attendus après cette issue
+## États attendus après #779
 
 - CT Heather présent et démarré seulement après approbation ;
 - identité Tailscale machine disponible pour SSH ;

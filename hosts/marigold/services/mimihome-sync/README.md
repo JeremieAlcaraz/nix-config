@@ -1,0 +1,53 @@
+# mimihome-sync
+
+Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Heather :
+
+```text
+~/Downloads/mimihome
+  -> root@host.tailnet.example.:/srv/mimihome/repo
+```
+
+## Contrat
+
+- session : `mimihome-heather` ;
+- mode : `one-way-replica` ;
+- profil : `live-mirror.json` ;
+- moteur partagé : `ops/mutagen/live-mirror/` ;
+- source de vérité : checkout Marigold + Git ;
+- beta : miroir runtime reconstructible sur Heather ;
+- auto-start : LaunchAgent `com.jeremiealcaraz.live-mirror.mimihome-sync` ;
+- état et logs isolés sous `~/.local/{state,log}/live-mirror/mimihome-sync` ;
+- compatibilité `new` : aucun ancien contrôleur, état ou LaunchAgent à migrer.
+
+Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est produit depuis les clés SSH authentifiées par Tailscale. Aucun TOFU, scan brut, accès public, commit ou push Git n’est permis.
+
+## Frontières
+
+Le miroir transporte le code, notamment `pb_migrations`, mais n’exécute rien. VCS, `.env*`, secrets, credentials, `node_modules`, caches, logs, builds, binaire PocketBase, archives de snapshot, SQLite, `pb_data`, uploads et données runtime sont exclus.
+
+Les données durables restent sous `/var/lib/mimihome`; dépendances et caches distants restent sous `/var/cache/mimihome`. Ces chemins sont hors racine miroir et survivent aux synchronisations.
+
+## Commandes repository-only
+
+```bash
+just mimihome-live-prepare
+just mimihome-sync-validate
+just mimihome-sync-apply
+just live-mirror-launchd hosts/marigold/services/mimihome-sync/live-mirror.json
+just mimihome-sync-test
+```
+
+Ces commandes sont dry-run par défaut et ne contactent pas Heather, ne téléchargent pas Mutagen et ne modifient pas launchd.
+
+## Activation séparément approuvée
+
+Après revue, commit et push :
+
+```bash
+just mimihome-live-prepare apply
+just mimihome-sync-apply apply
+just mimihome-sync-smoke
+just mimihome-sync-check
+```
+
+Les opérations `reset` et `terminate` sont absentes. `stop` ne fait que pauser la session. Runtime Mimihome, données, backup, Tailscale Serve et Notion restent respectivement dans #781, #782 et #783.

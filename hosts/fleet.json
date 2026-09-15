@@ -1325,6 +1325,16 @@
         },
         {
           "data_paths": [
+            "~/.local/log/live-mirror/mimihome-sync",
+            "~/.local/state/live-mirror/mimihome-sync"
+          ],
+          "name": "mimihome-sync",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/mimihome-sync"
+        },
+        {
+          "data_paths": [
             "~/.local/log/live-mirror/mimirelation-sync",
             "~/.local/state/live-mirror/mimirelation-sync"
           ],
@@ -1889,5 +1899,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 38
+  "workload_count": 39
 }

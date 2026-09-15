@@ -5,7 +5,7 @@
 Héberger le workspace live privé canonique de recherche de logement avec une boucle HMR rapide, sans transformer Heather en checkout éditable.
 
 ```text
-Marigold ~/code/mimihome
+Marigold ~/Downloads/mimihome
   -> Mutagen one-way-replica
   -> Heather /srv/mimihome/repo
   -> systemd -> Process Compose
@@ -22,7 +22,9 @@ Marigold ~/code/mimihome
 - infra #782 : snapshot, migration, backup et restore PocketBase ;
 - infra #783 : `svc:mimihome`, Tailscale Serve et fiche Notion Machines.
 
-Cette issue ne crée volontairement aucun fichier de runtime ou secret applicatif : les contrats seront ajoutés par #781 après existence du miroir. Le dossier présent satisfait l’identité du workload sans prétendre que Mimihome est déployé.
+#780 déclare le profil `hosts/marigold/services/mimihome-sync/live-mirror.json`, le bootstrap minimal et le marqueur `.MIMIHOME_MUTAGEN_MIRROR`. Le miroir reste du code reconstructible : il ne démarre rien et n’écrit jamais dans Git.
+
+Cette story ne crée volontairement aucun fichier de runtime ou secret applicatif : les contrats seront ajoutés par #781 après existence du miroir. Le dossier présent ne prétend pas que Mimihome est démarré.
 
 ## Chemins prévus
 
