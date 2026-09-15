@@ -24,7 +24,8 @@ install -d -m 0750 -o mimihome -g mimihome \
   /var/cache/mimihome/node_modules \
   /var/cache/mimihome/pnpm-store \
   /var/lib/mimihome \
-  /var/lib/mimihome/pocketbase
+  /var/lib/mimihome/pocketbase \
+  /var/lib/mimihome/runtime-migrations
 install -d -m 0700 -o mimihome -g mimihome /var/lib/mimihome/agent
 
 apt-get update >/dev/null
