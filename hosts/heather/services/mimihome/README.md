@@ -24,7 +24,7 @@ Marigold ~/Downloads/mimihome
 
 #780 déclare le profil `hosts/marigold/services/mimihome-sync/live-mirror.json`, le bootstrap minimal et le marqueur `.MIMIHOME_MUTAGEN_MIRROR`. Le miroir reste du code reconstructible : il ne démarre rien et n’écrit jamais dans Git.
 
-#781 déclare un service systemd unique qui supervise `process-compose.yaml` depuis le miroir. Les versions Node, pnpm, Process Compose et PocketBase sont épinglées avec checksums officiels. Les dépendances restent sous `/var/cache/mimihome`; la beta est montée en lecture seule dans le service.
+#781 déclare un service systemd unique qui supervise `process-compose.yaml` depuis le miroir. Les versions Node, pnpm, Process Compose et PocketBase sont épinglées avec checksums officiels. Les dépendances restent sous `/var/cache/mimihome`; un bind mount privé systemd les superpose sur le placeholder `node_modules` du miroir, dont le reste demeure en lecture seule.
 
 L’assistant utilise Clover via un credential systemd. La source de vérité est la clé runtime existante de CLIProxyAPI sur Clover (CT 115), couverte par son backup Restic chiffré ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La valeur n’est jamais affichée ni committée. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key` et aucun `auth.json` n’est autorisé.
 
