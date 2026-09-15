@@ -77,6 +77,10 @@ if [[ -L "$SOURCE/node_modules" ]]; then
 fi
 rm -rf "$SOURCE/node_modules"
 install -d -m 0750 -o mimihome -g mimihome "$SOURCE/node_modules"
+if [[ ! -x /var/cache/mimihome/node_modules/.bin/tsx || ! -x /var/cache/mimihome/node_modules/.bin/vite ]]; then
+  rm -rf /var/cache/mimihome/node_modules
+  install -d -m 0750 -o mimihome -g mimihome /var/cache/mimihome/node_modules
+fi
 
 (
   cd "$SOURCE"
@@ -92,6 +96,8 @@ install -d -m 0750 -o mimihome -g mimihome "$SOURCE/node_modules"
       --frozen-lockfile \
       --ignore-scripts
 )
+[[ -x /var/cache/mimihome/node_modules/.bin/tsx ]]
+[[ -x /var/cache/mimihome/node_modules/.bin/vite ]]
 find "$SOURCE/node_modules" -mindepth 1 -delete
 chown root:mimihome "$SOURCE/node_modules"
 chmod 0755 "$SOURCE/node_modules"
