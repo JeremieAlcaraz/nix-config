@@ -51,6 +51,12 @@ just host-check heather
 - aucun `tailscale serve` ou VIP `svc:mimihome` ;
 - aucune page Notion créée.
 
+## Validation live #779
+
+Heather a été provisionné depuis l’archive Debian 12 épinglée après commit/push et approbation dédiée. `just host-check heather` et les contrôles indépendants ont validé CTID, placement, ressources, rootfs, LXC non privilégié, nesting, TUN, lifecycle, hostname, OS et identité Tailscale. L’auth key one-shot a été supprimée puis révoquée.
+
+La frontière est volontairement vide : aucun miroir, répertoire Mimihome, listener applicatif, service systemd, donnée, Tailscale Serve ou page Notion n’a été créé.
+
 ## Backup et restauration
 
 `backup.required` reste vrai et `backup.configured` reste faux jusqu’au restore isolé de #782. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
