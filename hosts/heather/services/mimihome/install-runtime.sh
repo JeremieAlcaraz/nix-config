@@ -98,8 +98,11 @@ fi
       --frozen-lockfile \
       --ignore-scripts
 )
-[[ -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs ]]
-[[ -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]
+if [[ ! -f /var/cache/mimihome/node_modules/tsx/dist/cli.mjs || ! -f /var/cache/mimihome/node_modules/vite/bin/vite.js ]]; then
+  echo "external dependency layout is incomplete; bounded entries follow" >&2
+  find /var/cache/mimihome/node_modules -maxdepth 2 -printf '%y %p -> %l\n' >&2
+  exit 1
+fi
 cat >"$INSTALL/bin/tsx" <<'EOF'
 #!/bin/sh
 exec /opt/infra/mimihome/node/bin/node /var/cache/mimihome/node_modules/tsx/dist/cli.mjs "$@"
