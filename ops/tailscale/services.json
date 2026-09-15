@@ -214,6 +214,13 @@
         "192.0.2.20",
         "192.0.2.20"
       ]
+    },
+    {
+      "name": "gmessages-bridge",
+      "host": "root@bellflower",
+      "port": 29336,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
     }
   ]
 }
