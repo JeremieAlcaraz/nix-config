@@ -94,6 +94,7 @@ fi
     CI=true \
     "$INSTALL/node/bin/pnpm" install \
       --modules-dir /var/cache/mimihome/node_modules \
+      --prod=false \
       --frozen-lockfile \
       --ignore-scripts
 )
