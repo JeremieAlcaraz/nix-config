@@ -24,6 +24,11 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise SystemExit(message)
+
+
 def database_facts(database: Path) -> dict[str, object]:
     connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)
     try:
@@ -91,25 +96,36 @@ def main() -> int:
         for path in data.rglob("*")
         if path.is_file()
     }
-    assert set(actual_files) == set(expected_files), "restored file set differs from manifest"
+    actual_names = set(actual_files)
+    expected_names = set(expected_files)
+    if actual_names != expected_names:
+        extra = sorted(actual_names - expected_names)
+        missing = sorted(expected_names - actual_names)
+        raise SystemExit(f"restored file set differs from manifest: extra={extra}, missing={missing}")
     total_bytes = 0
     for relative, path in actual_files.items():
         expected = expected_files[relative]
         size = path.stat().st_size
         total_bytes += size
-        assert size == expected["size_bytes"], f"size mismatch: {relative}"
-        assert sha256(path) == expected["sha256"], f"checksum mismatch: {relative}"
-    assert len(actual_files) == manifest["file_count"]
-    assert total_bytes == manifest["total_bytes"]
+        require(size == expected["size_bytes"], f"size mismatch: {relative}")
+        require(sha256(path) == expected["sha256"], f"checksum mismatch: {relative}")
+    require(len(actual_files) == manifest["file_count"], "file count differs from manifest")
+    require(total_bytes == manifest["total_bytes"], "total byte count differs from manifest")
 
     facts = database_facts(database)
     expected_database = manifest["database"]
-    assert facts["integrity"] == "ok"
-    assert facts["page_count"] == expected_database["page_count"]
-    assert facts["table_count"] == expected_database["table_count"]
-    assert facts["counts"] == expected_database["counts"]
-    assert sorted(facts["migrations"]) == sorted(expected_database["migrations"])
-    assert EXPECTED_APP_MIGRATIONS.issubset(facts["migrations"])
+    require(facts["integrity"] == "ok", "restored database integrity check failed")
+    require(facts["page_count"] == expected_database["page_count"], "database page count differs")
+    require(facts["table_count"] == expected_database["table_count"], "database table count differs")
+    require(facts["counts"] == expected_database["counts"], "database record counts differ")
+    require(
+        sorted(facts["migrations"]) == sorted(expected_database["migrations"]),
+        "database migration set differs",
+    )
+    require(
+        EXPECTED_APP_MIGRATIONS.issubset(facts["migrations"]),
+        "restored database is missing application migrations",
+    )
 
     print(json.dumps({
         "status": "ok",

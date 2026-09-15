@@ -45,7 +45,7 @@ source "$ROOT/hosts/heather/services/mimihome/runtime-versions.conf"
 "$BACKUP_DIR/prepare-backup-source.py" --source "$DATA_SOURCE" --destination "$state/source" --source-ref "$source_ref" --pocketbase-version "$POCKETBASE_VERSION" >"$state/source-facts.json"
 "$BACKUP_DIR/validate-restored-backup.py" "$state/source" >/dev/null
 archive="$state/source.tar.gz"
-tar -C "$state" -czf "$archive.tmp" source
+COPYFILE_DISABLE=1 tar -C "$state" -czf "$archive.tmp" source
 chmod 0600 "$archive.tmp"
 mv "$archive.tmp" "$archive"
 (cd "$state" && shasum -a 256 "$(basename "$archive")") >"$archive.sha256"
