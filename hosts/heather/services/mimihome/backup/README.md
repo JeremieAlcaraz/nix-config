@@ -51,7 +51,7 @@ The timer remains inactive until a real backup, full Restic check and isolated r
 
 The durable recovery source is 1Password. Git stores no secret value or item reference. Before approved setup, materialize these values in distinct temporary mode-`0600` files without printing them:
 
-- a dedicated random Restic repository password;
+- the Restic repository password recovered from its durable 1Password item;
 - the `gdrive_capsule` rclone configuration.
 
 Pass only the temporary paths:
@@ -99,3 +99,15 @@ Replacing production data from Restic is intentionally not automated. It would r
 - timer activation and final backup/runtime checks succeed.
 
 Repository-only changes do not authorize any credential read, data import, backup, restore, timer, Tailscale, Proxmox or Notion mutation.
+
+## Live certification — 2026-09-15
+
+- authoritative local data imported atomically; retained local archive checksum passed;
+- SQLite integrity `ok`, 15 tables, 11 migrations, 1 user and 1 housing listing;
+- pre-import Heather state retained under `/var/lib/mimihome/import-rollbacks/20260915T184535Z/pocketbase`;
+- first encrypted snapshot `a0ef33a5bdf9` completed in `rclone:gdrive_capsule:mimihome`;
+- all repository packs passed `restic check --read-data-subset=100%`;
+- isolated restore of the same snapshot passed every checksum and database fact on `127.0.0.1:18090` while production PID and database inode remained unchanged;
+- plaintext restore staging was removed;
+- `mimihome-restic-backup.timer` is enabled and active, with its first scheduled run at 04:22 UTC after jitter;
+- final backup and runtime checks passed, so `spec.backup.configured` is certified `true`.

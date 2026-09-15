@@ -17,7 +17,9 @@ done
 [[ "$(yq -r '.schedule' "$BACKUP/config.yaml")" == '*-*-* 04:20:00' ]]
 [[ "$(yq -r '.retention.keep_daily' "$BACKUP/config.yaml")" == 7 ]]
 [[ "$(yq -r '.retention.keep_weekly' "$BACKUP/config.yaml")" == 4 ]]
-[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/heather/inventory.yaml")" == false ]] || fail "backup must remain unconfigured before live certification"
+[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/heather/inventory.yaml")" == true ]] || fail "certified backup must be configured"
+grep -Fq '## Live certification — 2026-09-15' "$BACKUP/README.md" || fail "live certification evidence missing"
+grep -Fq 'a0ef33a5bdf9' "$BACKUP/README.md" || fail "certified snapshot evidence missing"
 grep -Fq 'systemctl stop "$SERVICE"' "$BACKUP/prepare-backup-source.sh" || fail "writer stop missing"
 grep -Fq 'PRAGMA wal_checkpoint(TRUNCATE); PRAGMA integrity_check;' "$BACKUP/prepare-backup-source.sh" || fail "SQLite checkpoint missing"
 grep -Fq 'restic check --read-data-subset=100%' "$BACKUP/backup-now.sh" || fail "full Restic check missing"

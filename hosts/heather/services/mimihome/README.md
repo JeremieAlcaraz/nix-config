@@ -68,4 +68,4 @@ L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/v
 
 ## Données et backup #782
 
-L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). `backup.configured` reste faux tant que les preuves live ne sont pas toutes validées. Aucun service ne doit être publié avant un restore isolé réussi.
+L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). La certification live #782 est réussie et `backup.configured` est vrai. La publication privée reste le périmètre distinct de #783.

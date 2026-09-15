@@ -79,7 +79,7 @@ spec:
 
   backup:
     required: true
-    configured: false
+    configured: true
     strategy: restic
     source: services/mimihome/backup/config.yaml
     restore_runbook: services/mimihome/backup/README.md

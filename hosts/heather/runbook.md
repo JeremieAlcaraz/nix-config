@@ -108,7 +108,7 @@ just mimihome-backup-test
 
 Les mutations restent séquencées par quatre confirmations distinctes : import atomique du snapshot local, convergence des credentials/unités, premier backup vérifié, puis restore isolé. Le timer exige une cinquième confirmation et ne peut être activé que si le restore certifie le même snapshot que `last-success.json`.
 
-`backup.required` reste vrai et `backup.configured` reste faux jusqu’au premier backup, au `restic check`, au restore isolé et à l’activation contrôlée du timer. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
+La certification live du 15 septembre 2026 a validé l’import atomique, le premier snapshot chiffré, le contrôle intégral Restic, le restore isolé et l’activation contrôlée du timer. `backup.required` et `backup.configured` sont maintenant vrais. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
 
 ## Destruction
 
