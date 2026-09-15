@@ -35,6 +35,7 @@ grep -Fq 'find "$SOURCE/node_modules" -mindepth 1 -delete' "$SERVICE/install-run
 for value in \
   MIMIHOME_RUNTIME_MODE=server \
   MIMIHOME_PB_HTTP=127.0.0.1:8090 \
+  MIMIHOME_PB_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations \
   GRIDFLOW_ASSISTANT_PORT=8091 \
   MIMIHOME_WEB_HOST=127.0.0.1 \
   MIMIHOME_WEB_PORT=5173 \
@@ -42,7 +43,7 @@ for value in \
   MIMIHOME_HMR_CLIENT_PORT=443; do
   grep -Fxq "$value" "$SERVICE/runtime.env.template" || fail "runtime env missing: $value"
 done
-! grep -Eq 'MIMIHOME_MIGRATION_APPROVED|BOOTSTRAP_PASSWORD|API_KEY=' "$SERVICE/runtime.env.template" || fail "runtime env embeds migration approval or secret"
+! grep -Eq 'MIMIHOME_MIGRATION_APPROVED|BOOTSTRAP_PASSWORD|API_KEY=|/pb_migrations$' "$SERVICE/runtime.env.template" || fail "runtime env embeds migration approval, executable migrations or a secret"
 grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' "$SERVICE/models.json" || fail "model credential command drift"
 ! rg -n 'sk-[A-Za-z0-9]|Bearer [A-Za-z0-9]|CLOVER_API_KEY=' "$SERVICE" >/dev/null || fail "possible embedded credential"
 

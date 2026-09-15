@@ -32,7 +32,9 @@ for file in models.json settings.json; do
 done
 
 grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' /var/lib/mimihome/agent/models.json
-grep -Fxq 'MIMIHOME_PB_MIGRATIONS_DIR=/srv/mimihome/repo/pb_migrations' /etc/mimihome/runtime.env
+grep -Fxq 'MIMIHOME_PB_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' /etc/mimihome/runtime.env
+[[ -d /var/lib/mimihome/runtime-migrations ]]
+[[ -z "$(find /var/lib/mimihome/runtime-migrations -mindepth 1 -print -quit)" ]]
 if grep -Eq '^MIMIHOME_MIGRATION_APPROVED=' /etc/mimihome/runtime.env; then
   echo 'long-running runtime must not carry migration approval' >&2
   exit 1

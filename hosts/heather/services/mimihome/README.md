@@ -63,7 +63,7 @@ just mimihome-runtime-check
 just mimihome-runtime-smoke
 ```
 
-L’apply crée une frontière PocketBase vide avec `--automigrate=false`. Migration, restauration, backup, Serve et Notion restent hors scope.
+L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope.
 
 ## Backup
 
