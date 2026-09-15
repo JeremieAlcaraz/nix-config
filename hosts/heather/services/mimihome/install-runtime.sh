@@ -77,14 +77,17 @@ if [[ -L "$SOURCE/node_modules" ]] && [[ "$(readlink "$SOURCE/node_modules")" !=
 fi
 ln -sfn /var/cache/mimihome/node_modules "$SOURCE/node_modules"
 
-runuser -u mimihome -- env \
-  HOME=/var/lib/mimihome \
-  PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" \
-  COREPACK_HOME="$INSTALL/corepack" \
-  NPM_CONFIG_USERCONFIG="$INSTALL/npmrc.public" \
-  PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store \
-  CI=true \
-  "$INSTALL/node/bin/pnpm" --dir "$SOURCE" install --frozen-lockfile --ignore-scripts
+(
+  cd "$SOURCE"
+  runuser -u mimihome -- env \
+    HOME=/var/lib/mimihome \
+    PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" \
+    COREPACK_HOME="$INSTALL/corepack" \
+    NPM_CONFIG_USERCONFIG="$INSTALL/npmrc.public" \
+    PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store \
+    CI=true \
+    "$INSTALL/node/bin/pnpm" install --frozen-lockfile --ignore-scripts
+)
 
 chown -R root:root "$INSTALL"
 chmod 0755 "$INSTALL" "$INSTALL/bin" "$INSTALL/node"
@@ -94,8 +97,11 @@ chmod 0600 /var/lib/mimihome/agent/models.json /var/lib/mimihome/agent/settings.
 chown mimihome:mimihome /var/lib/mimihome/agent/models.json /var/lib/mimihome/agent/settings.json
 
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
-env PATH="$INSTALL/node/bin:/usr/bin:/bin" COREPACK_HOME="$INSTALL/corepack" \
-  "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+(
+  cd "$SOURCE"
+  env PATH="$INSTALL/node/bin:/usr/bin:/bin" COREPACK_HOME="$INSTALL/corepack" \
+    "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+)
 [[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]
 printf 'Mimihome runtime dependencies installed without starting services or migrations.\n'
