@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2016 # Literal shell contract strings are asserted below.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/heather/services/mimihome"
@@ -60,5 +61,8 @@ done
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.web' "$ROOT/hosts/heather/inventory.yaml")" == 5173 ]] || fail "web port inventory drift"
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.pocketbase' "$ROOT/hosts/heather/inventory.yaml")" == 8090 ]] || fail "PocketBase port inventory drift"
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.assistant' "$ROOT/hosts/heather/inventory.yaml")" == 8091 ]] || fail "assistant port inventory drift"
+[[ "$(yq -r '.spec.secrets.provider' "$ROOT/hosts/heather/inventory.yaml")" == runtime-env ]] || fail "Heather secret provider must match the Clover runtime source"
+grep -Fq 'CLOVER_CTID="${CLOVER_CTID:-115}"' "$SERVICE/install-clover-credential.sh" || fail "Clover credential source drift"
+grep -Fq 'MIMIHOME-CLOVER-HEATHER' "$SERVICE/install-clover-credential.sh" || fail "credential confirmation drift"
 
 printf 'mimihome-live tests: pinned runtime, systemd hardening, loopback boundaries, credentials, recovery, dry-runs and scope passed\n'

@@ -1,31 +1,49 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2016 # Single-quoted program is evaluated intentionally on Heather.
+# shellcheck disable=SC2016,SC2029 # Remote programs are evaluated intentionally on Crocus and Heather.
 set -euo pipefail
 
 MODE="${1:-dry-run}"
 CONFIRMATION="${2:-}"
-case "$MODE" in dry-run|apply) ;; *) echo "Usage: install-clover-credential.sh [dry-run|apply] [confirmation]" >&2; exit 2 ;; esac
-KEY_FILE="${MIMIHOME_CLOVER_API_KEY_FILE:-}"
+CLOVER_CTID="${CLOVER_CTID:-115}"
+PROXMOX_NODE="${PROXMOX_NODE:-crocus}"
+CLOVER_URL="${CLOVER_URL:-https://host.tailnet.example/v1}"
 REMOTE_HOST="${HEATHER_TAILSCALE_TARGET:-root@heather}"
+CONFIRM=MIMIHOME-CLOVER-HEATHER
 
-cat <<EOF
+fail() { printf '[mimihome-clover] ERROR: %s\n' "$*" >&2; exit 1; }
+case "$MODE" in
+  dry-run)
+    cat <<EOF
 Heather Mimihome Clover credential plan
-  mode:        $MODE
-  destination: /etc/mimihome/model-api-key (root:root 0600)
-  transport:   caller-owned local 0600 file over Tailscale SSH stdin
+  source:      Clover CT $CLOVER_CTID on $PROXMOX_NODE
+  endpoint:    $CLOVER_URL
+  destination: $REMOTE_HOST:/etc/mimihome/model-api-key (root:root 0600)
+  default:     clover/gpt-5.6-luna
 
-The secret value is never accepted as a command-line argument or printed.
+No secret is read or transferred in dry-run. Apply never prints the credential.
 EOF
+    exit 0 ;;
+  apply) [[ "$CONFIRMATION" == "$CONFIRM" ]] || fail "confirmation must be $CONFIRM" ;;
+  *) fail "Usage: $0 [dry-run|apply] [confirmation]" ;;
+esac
 
-if [[ "$MODE" == dry-run ]]; then
-  echo "DRY RUN: no credential was read and Heather was not contacted."
-  exit 0
-fi
-[[ "$CONFIRMATION" == heather ]] || { echo "exact confirmation required: apply heather" >&2; exit 2; }
-[[ -n "$KEY_FILE" && -f "$KEY_FILE" && ! -L "$KEY_FILE" && -s "$KEY_FILE" ]] || { echo "MIMIHOME_CLOVER_API_KEY_FILE must name a nonempty regular file" >&2; exit 1; }
-mode="$(stat -f '%Lp' "$KEY_FILE" 2>/dev/null || stat -c '%a' "$KEY_FILE")"
-[[ "$mode" == 600 ]] || { echo "credential source must have mode 0600" >&2; exit 1; }
-command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
+command -v ssh >/dev/null 2>&1 || fail "ssh is required"
+command -v tailscale >/dev/null 2>&1 || fail "tailscale CLI is required"
+command -v curl >/dev/null 2>&1 || fail "curl is required"
+command -v jq >/dev/null 2>&1 || fail "jq is required"
 
-tailscale ssh "$REMOTE_HOST" 'set -euo pipefail; umask 077; install -d -m 0755 -o root -g root /etc/mimihome; tmp=$(mktemp /etc/mimihome/.model-api-key.XXXXXX); trap '\''rm -f "$tmp"'\'' EXIT; cat >"$tmp"; test -s "$tmp"; chown root:root "$tmp"; chmod 0600 "$tmp"; mv -f "$tmp" /etc/mimihome/model-api-key; trap - EXIT' <"$KEY_FILE"
-printf 'Heather Mimihome Clover credential installed without displaying its value.\n'
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+chmod 700 "$tmp"
+key_file="$tmp/model-api-key"
+
+ssh "$PROXMOX_NODE" "pct exec '$CLOVER_CTID' -- python3 -c 'import re; from pathlib import Path; m=re.search(r\"cpa_[A-Za-z0-9_-]+\", Path(\"/etc/cliproxyapi/config.yaml\").read_text()); assert m; print(m.group(0))'" | tr -d '\r\n' >"$key_file"
+chmod 600 "$key_file"
+[[ "$(cat "$key_file")" == cpa_* ]] || fail "Clover credential has an unexpected shape"
+
+models_file="$tmp/models.json"
+printf 'header = "Authorization: Bearer %s"\n' "$(cat "$key_file")" | curl -fsS --config - --max-time 30 "$CLOVER_URL/models" >"$models_file"
+jq -e '.data | map(.id) | index("gpt-5.6-luna") != null' "$models_file" >/dev/null || fail "Clover does not advertise gpt-5.6-luna"
+
+tailscale ssh "$REMOTE_HOST" 'set -euo pipefail; umask 077; install -d -m 0755 -o root -g root /etc/mimihome; tmp=$(mktemp /etc/mimihome/.model-api-key.XXXXXX); trap '\''rm -f "$tmp"'\'' EXIT; cat >"$tmp"; test -s "$tmp"; chown root:root "$tmp"; chmod 0600 "$tmp"; mv -f "$tmp" /etc/mimihome/model-api-key; trap - EXIT' <"$key_file"
+printf 'Heather Mimihome Clover credential installed and Luna availability verified without displaying the key.\n'
