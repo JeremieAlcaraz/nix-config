@@ -5,9 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/heather/services/mimihome"
 fail() { echo "mimihome-live test failed: $*" >&2; exit 1; }
 
-required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh install-clover-credential.sh)
+required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh)
 for file in "${required[@]}"; do [[ -f "$SERVICE/$file" ]] || fail "missing $file"; done
-for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh install-clover-credential.sh; do
+for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh; do
   [[ -x "$SERVICE/$script" ]] || fail "script is not executable: $script"
 done
 
@@ -55,6 +55,7 @@ for port in 5173 8090 8091; do grep -Fq "$port" "$SERVICE/check-runtime.sh" || f
 grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "runtime check diagnostics missing"
 grep -Fq 'runtime install failed at line' "$SERVICE/install-runtime.sh" || fail "runtime install diagnostics missing"
 grep -Fq 'pocketbase_child_recovery=passed' "$SERVICE/smoke.sh" || fail "PocketBase recovery smoke missing"
+grep -Fq 'without restarting Vite or its supervisor' "$SERVICE/smoke-hmr.sh" || fail "HMR convergence smoke missing"
 grep -Fq 'MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' "$SERVICE/runtime.env.template" || fail "serve-only empty migrations boundary missing"
 grep -Fq 'assistant_child_recovery=passed' "$SERVICE/smoke.sh" || fail "assistant recovery smoke missing"
 grep -Fq 'vite_child_recovery=passed' "$SERVICE/smoke.sh" || fail "Vite recovery smoke missing"
@@ -70,7 +71,7 @@ PATH="$fake/bin:$PATH" "$SERVICE/deploy-live.sh" dry-run >/dev/null
 PATH="$fake/bin:$PATH" "$SERVICE/install-clover-credential.sh" dry-run >/dev/null
 [[ ! -e "$fake/remote-called" ]] || fail "dry-run contacted a remote"
 
-for recipe in clover-credential runtime-apply runtime-check runtime-smoke runtime-test; do
+for recipe in clover-credential runtime-apply runtime-check runtime-smoke hmr-smoke runtime-test; do
   rg -q "^mimihome-${recipe}" "$ROOT/justfile" || fail "missing just recipe: mimihome-$recipe"
 done
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.web' "$ROOT/hosts/heather/inventory.yaml")" == 5173 ]] || fail "web port inventory drift"
