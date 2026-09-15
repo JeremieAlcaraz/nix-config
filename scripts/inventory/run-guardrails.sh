@@ -232,6 +232,7 @@ step quick global ./tests/inventory/test-ts-allow-all-migration-cutover.sh
 step quick global ./tests/inventory/test-mimiremind-tailscale-service.sh
 step quick global ./tests/inventory/test-mimiremind-consumers.sh
 step quick global python3 ./tests/inventory/test-mimiremind-consumer-registry.py
+step quick global python3 ./tests/inventory/test-mimiremind-consumer-workflow.py
 step full global python3 ./tests/inventory/test-ts-device-find.py
 step full global python3 ./tests/inventory/test-ts-device-delete.py
 step host anemone ./tests/inventory/test-anemone-certification-adapter.sh

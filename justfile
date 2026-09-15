@@ -767,6 +767,33 @@ mimiremind-consumer-registry-test:
 calendula-mimiremind-consumers mode='plan' confirmation='':
 	./hosts/calendula/scripts/configure-mimiremind-consumers.sh {{mode}} {{confirmation}}
 
+# Emit a consumer manifest template to stdout; never writes into Git.
+mimiremind-consumer-new consumer display_name host kind environment sdk scopes='all':
+	./scripts/mimiremind/consumer-workflow.py new --consumer {{quote(consumer)}} --display-name {{quote(display_name)}} --host {{quote(host)}} --kind {{quote(kind)}} --environment {{quote(environment)}} --sdk {{quote(sdk)}} --scopes {{quote(scopes)}}
+
+# Create a private deterministic onboarding plan outside the repository.
+mimiremind-consumer-plan consumer tailscale_source credential_path output:
+	./scripts/mimiremind/consumer-workflow.py plan --consumer {{quote(consumer)}} --tailscale-source {{quote(tailscale_source)}} --credential-path {{quote(credential_path)}} --output {{quote(output)}}
+
+# Apply one separately approved phase from a reviewed plan.
+mimiremind-consumer-apply plan phase confirmation:
+	./scripts/mimiremind/consumer-workflow.py apply --plan {{quote(plan)}} --phase {{quote(phase)}} --confirm {{quote(confirmation)}}
+
+# Run the controlled future create/list/attribution/cancel certification.
+mimiremind-consumer-check plan confirmation:
+	./scripts/mimiremind/consumer-workflow.py check --plan {{quote(plan)}} --confirm {{quote(confirmation)}}
+
+# Revoke one issued key and remove its delivered credential, preserving history.
+mimiremind-consumer-revoke plan confirmation:
+	./scripts/mimiremind/consumer-workflow.py revoke --plan {{quote(plan)}} --confirm {{quote(confirmation)}}
+
+# List repository-declared consumers without live access.
+mimiremind-consumer-list format='human':
+	./scripts/mimiremind/consumer-workflow.py list $([ {{quote(format)}} = json ] && printf '%s' --json)
+
+mimiremind-consumer-workflow-test:
+	python3 ./tests/inventory/test-mimiremind-consumer-workflow.py
+
 mimiremind-consumers-test:
 	./tests/inventory/test-mimiremind-consumers.sh
 	python3 ./tests/inventory/test-mimiremind-consumer-registry.py

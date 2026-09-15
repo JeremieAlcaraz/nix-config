@@ -41,6 +41,8 @@ just mimiremind-consumer-registry-check
 
 Le fichier généré est versionné pour rendre chaque changement relisible. `check` échoue s’il ne correspond plus aux manifestes et fait partie des guardrails offline.
 
+L’onboarding et la révocation gardés sont documentés dans [MIMIREMIND-CONSUMER-ONBOARDING.md](MIMIREMIND-CONSUMER-ONBOARDING.md). Ils utilisent des plans liés au commit et des approbations séparées pour Tailscale, l’émission, la livraison, le registre, le smoke et la révocation.
+
 ## Publication sur Calendula
 
 Le registre runtime est installé à l’emplacement stable :
