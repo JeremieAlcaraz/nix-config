@@ -61,6 +61,7 @@ just mimihome-clover-credential apply MIMIHOME-CLOVER-HEATHER
 just mimihome-runtime-apply apply
 just mimihome-runtime-check
 just mimihome-runtime-smoke
+just mimihome-hmr-smoke
 ```
 
 L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope.

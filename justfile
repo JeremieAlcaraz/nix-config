@@ -514,6 +514,9 @@ mimihome-runtime-check:
 mimihome-runtime-smoke:
 	./hosts/heather/services/mimihome/smoke.sh
 
+mimihome-hmr-smoke:
+	./hosts/heather/services/mimihome/smoke-hmr.sh
+
 mimihome-runtime-test:
 	./tests/inventory/test-mimihome-live.sh
 
