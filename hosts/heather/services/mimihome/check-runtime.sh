@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE=mimihome.service
+SOURCE=/srv/mimihome/repo
+INSTALL=/opt/infra/mimihome
+# shellcheck disable=SC1091
+source "$INSTALL/runtime-versions.conf"
+
+diagnose() {
+  systemctl status "$SERVICE" --no-pager >&2 || true
+  journalctl -u "$SERVICE" -n 120 --no-pager >&2 || true
+  exit 1
+}
+
+systemctl is-active --quiet "$SERVICE" || diagnose
+systemctl is-enabled --quiet "$SERVICE"
+[[ -f "$SOURCE/.MIMIHOME_MUTAGEN_MIRROR" ]]
+[[ "$(stat -c '%U:%G:%a' "$SOURCE/.MIMIHOME_MUTAGEN_MIRROR")" == root:mimihome:444 ]]
+[[ -L "$SOURCE/node_modules" && "$(readlink "$SOURCE/node_modules")" == /var/cache/mimihome/node_modules ]]
+[[ -d /var/lib/mimihome/pocketbase && ! -L /var/lib/mimihome/pocketbase ]]
+[[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
+[[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
+[[ "$(stat -c '%U:%G:%a' /etc/mimihome/model-api-key)" == root:root:600 ]]
+for file in models.json settings.json; do
+  [[ "$(stat -c '%U:%G:%a' "/var/lib/mimihome/agent/$file")" == mimihome:mimihome:600 ]]
+done
+
+grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' /var/lib/mimihome/agent/models.json
+grep -Fxq 'MIMIHOME_PB_MIGRATIONS_DIR=/srv/mimihome/repo/pb_migrations' /etc/mimihome/runtime.env
+if grep -Eq '^MIMIHOME_MIGRATION_APPROVED=' /etc/mimihome/runtime.env; then
+  echo 'long-running runtime must not carry migration approval' >&2
+  exit 1
+fi
+if systemctl show "$SERVICE" -p Environment --value | grep -Eq 'CLOVER_API_KEY|model-api-key='; then
+  echo 'model credential leaked into the service environment' >&2
+  exit 1
+fi
+
+"$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
+COREPACK_HOME="$INSTALL/corepack" "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+[[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
+[[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]
+
+for port in 5173 8090 8091; do
+  ss -ltnH "( sport = :$port )" | grep -Fq "127.0.0.1:$port" || diagnose
+  if ss -ltnH "( sport = :$port )" | awk '{print $4}' | grep -Eq "^(0\\.0\\.0\\.0|\\[::\\]):$port$"; then
+    echo "port $port is exposed publicly" >&2
+    exit 1
+  fi
+done
+
+curl -fsS --max-time 10 http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null || diagnose
+curl -fsS --max-time 10 http://127.0.0.1:8091/health | jq -e '.ok == true' >/dev/null || diagnose
+curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root"></div>' || diagnose
+curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
+vite_client="$(curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/@vite/client)" || diagnose
+grep -Fq 'host.tailnet.example' <<<"$vite_client" || diagnose
+grep -Fq 'wss' <<<"$vite_client" || diagnose
+
+grep -Fq "'/api': pocketbaseUrl" "$SOURCE/vite.config.ts"
+grep -Fq 'GRIDFLOW_POCKETBASE_URL' "$SOURCE/assistant/app.ts"
+if grep -Eq 'pocketbase-migrate|pb:migrate|--automigrate=true' "$SOURCE/process-compose.yaml"; then
+  echo 'runtime startup contains an implicit PocketBase migration' >&2
+  exit 1
+fi
+pgrep -u mimihome -f 'process-compose.*process-compose.yaml' >/dev/null || diagnose
+pgrep -u mimihome -f 'pocketbase serve' >/dev/null || diagnose
+pgrep -u mimihome -f 'assistant/server.ts' >/dev/null || diagnose
+pgrep -u mimihome -f 'vite' >/dev/null || diagnose
+
+printf 'Mimihome live runtime check passed: healthy loopback listeners, pinned tools, isolated state and no implicit migration.\n'
