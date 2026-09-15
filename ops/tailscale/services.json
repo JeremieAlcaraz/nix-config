@@ -204,6 +204,13 @@
       "transport": "tailscale-ssh"
     },
     {
+      "name": "mimihome",
+      "host": "root@heather",
+      "port": 5173,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
+    },
+    {
       "name": "mimiremind",
       "host": "root@calendula",
       "port": 8787,

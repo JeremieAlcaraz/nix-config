@@ -12,6 +12,7 @@ Marigold ~/Downloads/mimihome
        -> PocketBase 127.0.0.1:8090
        -> assistant  127.0.0.1:8091
        -> Vite HMR  127.0.0.1:5173
+            -> Tailscale svc:mimihome HTTPS 443
 ```
 
 ## Frontières des issues
@@ -64,8 +65,14 @@ just mimihome-runtime-smoke
 just mimihome-hmr-smoke
 ```
 
-L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope.
+L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope de l’apply runtime.
 
 ## Données et backup #782
 
-L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). La certification live #782 est réussie et `backup.configured` est vrai. La publication privée reste le périmètre distinct de #783.
+L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). La certification live #782 est réussie et `backup.configured` est vrai.
+
+## Publication privée #783
+
+`svc:mimihome` termine HTTPS sur le port 443 avant de relayer uniquement vers Vite sur `http://127.0.0.1:5173`. Vite conserve `/api` en same-origin vers PocketBase et l’assistant ; les ports 8090 et 8091 ne sont jamais publiés directement. Le plan sans mutation est `just mimihome-publication-apply`. L’apply exige commit, push et confirmation exacte `MIMIHOME-TAILSCALE-HEATHER`, puis `just mimihome-publication-check` vérifie la configuration Serve, le service-host, HTTPS, la route SPA, l’API et les listeners loopback.
+
+La fiche Notion Machines reste une mutation séparée et bornée par `just inventory-notion-sync plan "" heather`, puis par le hash exact du plan. Le vrai `page_id` est écrit dans `hosts/heather/inventory.yaml`; il ne doit jamais être inventé.

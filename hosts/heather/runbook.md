@@ -110,6 +110,31 @@ Les mutations restent séquencées par quatre confirmations distinctes : import 
 
 La certification live du 15 septembre 2026 a validé l’import atomique, le premier snapshot chiffré, le contrôle intégral Restic, le restore isolé et l’activation contrôlée du timer. `backup.required` et `backup.configured` sont maintenant vrais. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
 
+## Publication privée et Notion #783
+
+Plan Tailscale sans mutation :
+
+```bash
+just mimihome-publication-apply
+```
+
+Après commit/push et approbation exacte `MIMIHOME-TAILSCALE-HEATHER`, l’apply synchronise uniquement la policy de `svc:mimihome`, assure le service HTTPS 443 et configure Heather vers `http://127.0.0.1:5173`. Contrôler ensuite :
+
+```bash
+just mimihome-publication-check
+just host-check heather
+```
+
+Le rollback réseau doit être ciblé : `scripts/tailscale/ts-service-drain-on-host.sh root@heather mimihome dry-run tailscale-ssh`, puis, après approbation dédiée, le même appel en `apply`. Retirer ensuite seulement l’entrée `mimihome` de `ops/tailscale/services.json` et resynchroniser sa policy. Ne jamais utiliser `tailscale serve reset` ou `tailscale up --reset`.
+
+Notion reste une seconde mutation distincte :
+
+```bash
+just inventory-notion-sync plan "" heather
+```
+
+Relire le plan et son hash. L’apply exige `Machines:<plan-hash>`, ne crée ou ne met à jour que Heather, puis écrit le vrai `page_id` dans l’inventaire. Aucun identifiant ne doit être inventé.
+
 ## Destruction
 
 Aucune commande de destruction n’est exposée. Toute suppression de Heather exige une opération dédiée et une approbation explicite.

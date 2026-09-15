@@ -517,6 +517,12 @@ mimihome-runtime-smoke:
 mimihome-hmr-smoke:
 	./hosts/heather/services/mimihome/smoke-hmr.sh
 
+mimihome-publication-apply mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/publish-private.sh {{mode}} {{confirmation}}
+
+mimihome-publication-check:
+	./hosts/heather/services/mimihome/check-publication.sh
+
 mimihome-data-import mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/import-data.sh {{mode}} {{confirmation}}
 

@@ -199,6 +199,7 @@ step quick global ./tests/inventory/test-mimirelation-sync.sh
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh
 step quick global ./tests/inventory/test-mimihome-backup.sh
+step quick global ./tests/inventory/test-mimihome-publication.sh
 step quick global ./tests/inventory/test-mimibook-sync.sh
 step quick global ./tests/inventory/test-mimibook-live.sh
 step quick global ./tests/inventory/test-mimibook-workspaces.sh
