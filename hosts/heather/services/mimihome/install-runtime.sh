@@ -57,10 +57,10 @@ if [[ ! -x "$INSTALL/bin/pocketbase" ]] || [[ "$("$INSTALL/bin/pocketbase" --ver
   install -m 0755 "$tmp/pocketbase" "$INSTALL/bin/pocketbase"
 fi
 
-env PATH="$INSTALL/node/bin:/usr/bin:/bin" \
-  "$INSTALL/node/bin/corepack" enable --install-directory "$INSTALL/node/bin"
 (
   cd "$SOURCE"
+  env PATH="$INSTALL/node/bin:/usr/bin:/bin" \
+    "$INSTALL/node/bin/corepack" enable --install-directory "$INSTALL/node/bin"
   env \
     PATH="$INSTALL/node/bin:/usr/bin:/bin" \
     COREPACK_HOME="$INSTALL/corepack" \
