@@ -27,6 +27,7 @@ grep -Fq 'process-compose --no-server -f process-compose.yaml' "$SERVICE/mimihom
 grep -Fq 'PATH="$INSTALL/node/bin:/usr/bin:/bin"' "$SERVICE/install-runtime.sh" || fail "private Node bootstrap PATH missing"
 [[ "$(grep -Fc 'cd "$SOURCE"' "$SERVICE/install-runtime.sh")" -ge 3 ]] || fail "Corepack and pnpm project contexts missing"
 ! grep -Fq 'pnpm" --dir' "$SERVICE/install-runtime.sh" || fail "pnpm shim must not start from the remote root directory"
+grep -Fq -- '--modules-dir /var/cache/mimihome/node_modules' "$SERVICE/install-runtime.sh" || fail "external dependency boundary missing"
 
 for value in \
   MIMIHOME_RUNTIME_MODE=server \

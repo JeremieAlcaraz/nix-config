@@ -71,11 +71,13 @@ if [[ -e "$SOURCE/node_modules" && ! -L "$SOURCE/node_modules" ]]; then
   echo "refusing to replace unexpected mirror node_modules entry" >&2
   exit 1
 fi
-if [[ -L "$SOURCE/node_modules" ]] && [[ "$(readlink "$SOURCE/node_modules")" != /var/cache/mimihome/node_modules ]]; then
-  echo "refusing unexpected node_modules symlink target" >&2
-  exit 1
+if [[ -L "$SOURCE/node_modules" ]]; then
+  [[ "$(readlink "$SOURCE/node_modules")" == /var/cache/mimihome/node_modules ]] || {
+    echo "refusing unexpected node_modules symlink target" >&2
+    exit 1
+  }
+  rm "$SOURCE/node_modules"
 fi
-ln -sfn /var/cache/mimihome/node_modules "$SOURCE/node_modules"
 
 (
   cd "$SOURCE"
@@ -86,8 +88,12 @@ ln -sfn /var/cache/mimihome/node_modules "$SOURCE/node_modules"
     NPM_CONFIG_USERCONFIG="$INSTALL/npmrc.public" \
     PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store \
     CI=true \
-    "$INSTALL/node/bin/pnpm" install --frozen-lockfile --ignore-scripts
+    "$INSTALL/node/bin/pnpm" install \
+      --modules-dir /var/cache/mimihome/node_modules \
+      --frozen-lockfile \
+      --ignore-scripts
 )
+ln -s /var/cache/mimihome/node_modules "$SOURCE/node_modules"
 
 chown -R root:root "$INSTALL"
 chmod 0755 "$INSTALL" "$INSTALL/bin" "$INSTALL/node"
