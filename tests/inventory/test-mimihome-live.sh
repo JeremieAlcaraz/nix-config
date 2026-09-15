@@ -50,6 +50,7 @@ grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' "$SERVICE/models
 
 for port in 5173 8090 8091; do grep -Fq "$port" "$SERVICE/check-runtime.sh" || fail "listener check missing for $port"; done
 grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "runtime check diagnostics missing"
+grep -Fq 'runtime install failed at line' "$SERVICE/install-runtime.sh" || fail "runtime install diagnostics missing"
 grep -Fq 'pocketbase_child_recovery=passed' "$SERVICE/smoke.sh" || fail "PocketBase recovery smoke missing"
 grep -Fq 'assistant_child_recovery=passed' "$SERVICE/smoke.sh" || fail "assistant recovery smoke missing"
 grep -Fq 'vite_child_recovery=passed' "$SERVICE/smoke.sh" || fail "Vite recovery smoke missing"
