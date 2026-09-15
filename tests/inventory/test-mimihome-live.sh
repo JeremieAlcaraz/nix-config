@@ -29,6 +29,7 @@ grep -Fq 'PATH="$INSTALL/node/bin:/usr/bin:/bin"' "$SERVICE/install-runtime.sh" 
 [[ "$(grep -Fc 'cd "$SOURCE"' "$SERVICE/install-runtime.sh")" -ge 3 ]] || fail "Corepack and pnpm project contexts missing"
 ! grep -Fq 'pnpm" --dir' "$SERVICE/install-runtime.sh" || fail "pnpm shim must not start from the remote root directory"
 grep -Fq -- '--modules-dir /var/cache/mimihome/node_modules' "$SERVICE/install-runtime.sh" || fail "external dependency boundary missing"
+grep -Fq 'rm -rf "$SOURCE/node_modules"' "$SERVICE/install-runtime.sh" || fail "reconstructible mirror placeholder reset missing"
 
 for value in \
   MIMIHOME_RUNTIME_MODE=server \
