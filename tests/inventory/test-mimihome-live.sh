@@ -44,6 +44,7 @@ grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' "$SERVICE/models
 ! rg -n 'sk-[A-Za-z0-9]|Bearer [A-Za-z0-9]|CLOVER_API_KEY=' "$SERVICE" >/dev/null || fail "possible embedded credential"
 
 for port in 5173 8090 8091; do grep -Fq "$port" "$SERVICE/check-runtime.sh" || fail "listener check missing for $port"; done
+grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "runtime check diagnostics missing"
 grep -Fq 'pocketbase_child_recovery=passed' "$SERVICE/smoke.sh" || fail "PocketBase recovery smoke missing"
 grep -Fq 'assistant_child_recovery=passed' "$SERVICE/smoke.sh" || fail "assistant recovery smoke missing"
 grep -Fq 'vite_child_recovery=passed' "$SERVICE/smoke.sh" || fail "Vite recovery smoke missing"
