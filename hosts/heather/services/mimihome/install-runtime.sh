@@ -75,7 +75,7 @@ if [[ -L "$SOURCE/node_modules" ]]; then
   rm "$SOURCE/node_modules"
 fi
 rm -rf "$SOURCE/node_modules"
-install -d -m 0755 -o root -g mimihome "$SOURCE/node_modules"
+install -d -m 0750 -o mimihome -g mimihome "$SOURCE/node_modules"
 
 (
   cd "$SOURCE"
@@ -91,6 +91,9 @@ install -d -m 0755 -o root -g mimihome "$SOURCE/node_modules"
       --frozen-lockfile \
       --ignore-scripts
 )
+find "$SOURCE/node_modules" -mindepth 1 -delete
+chown root:mimihome "$SOURCE/node_modules"
+chmod 0755 "$SOURCE/node_modules"
 
 chown -R root:root "$INSTALL"
 chmod 0755 "$INSTALL" "$INSTALL/bin" "$INSTALL/node"
