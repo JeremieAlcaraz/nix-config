@@ -24,6 +24,7 @@ grep -Fq 'LoadCredential=model-api-key:/etc/mimihome/model-api-key' "$SERVICE/mi
 grep -Fq 'ReadOnlyPaths=/srv/mimihome/repo /etc/mimihome /opt/infra/mimihome' "$SERVICE/mimihome.service" || fail "read-only runtime boundary missing"
 grep -Fq 'ReadWritePaths=/var/lib/mimihome /var/cache/mimihome' "$SERVICE/mimihome.service" || fail "writable runtime boundary drift"
 grep -Fq 'process-compose --no-server -f process-compose.yaml' "$SERVICE/mimihome.service" || fail "Process Compose supervision missing"
+grep -Fq 'PATH="$INSTALL/node/bin:/usr/bin:/bin"' "$SERVICE/install-runtime.sh" || fail "private Node bootstrap PATH missing"
 
 for value in \
   MIMIHOME_RUNTIME_MODE=server \

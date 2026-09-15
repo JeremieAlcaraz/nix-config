@@ -57,8 +57,12 @@ if [[ ! -x "$INSTALL/bin/pocketbase" ]] || [[ "$("$INSTALL/bin/pocketbase" --ver
   install -m 0755 "$tmp/pocketbase" "$INSTALL/bin/pocketbase"
 fi
 
-"$INSTALL/node/bin/corepack" enable --install-directory "$INSTALL/node/bin"
-env COREPACK_HOME="$INSTALL/corepack" "$INSTALL/node/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
+env PATH="$INSTALL/node/bin:/usr/bin:/bin" \
+  "$INSTALL/node/bin/corepack" enable --install-directory "$INSTALL/node/bin"
+env \
+  PATH="$INSTALL/node/bin:/usr/bin:/bin" \
+  COREPACK_HOME="$INSTALL/corepack" \
+  "$INSTALL/node/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
 
 if [[ -e "$SOURCE/node_modules" && ! -L "$SOURCE/node_modules" ]]; then
   echo "refusing to replace unexpected mirror node_modules entry" >&2
@@ -87,7 +91,8 @@ chmod 0600 /var/lib/mimihome/agent/models.json /var/lib/mimihome/agent/settings.
 chown mimihome:mimihome /var/lib/mimihome/agent/models.json /var/lib/mimihome/agent/settings.json
 
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
-COREPACK_HOME="$INSTALL/corepack" "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
+env PATH="$INSTALL/node/bin:/usr/bin:/bin" COREPACK_HOME="$INSTALL/corepack" \
+  "$INSTALL/node/bin/pnpm" --version | grep -Fxq "$PNPM_VERSION"
 [[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]
 printf 'Mimihome runtime dependencies installed without starting services or migrations.\n'
