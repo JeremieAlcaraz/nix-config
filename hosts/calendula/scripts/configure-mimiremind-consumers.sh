@@ -102,7 +102,13 @@ CANDIDATE="/tmp/mimiremind-consumers-$EXPECTED_SHA.json"
 exec 9>/run/mimiremind-consumer-registry.lock
 flock -n 9 || { echo "another consumer registry operation is running" >&2; exit 75; }
 echo "$EXPECTED_SHA  $CANDIDATE" | sha256sum -c - >/dev/null
-jq -e '.version == 1 and (.consumers | type == "array")' "$CANDIDATE" >/dev/null
+python3 - "$CANDIDATE" <<'PY'
+import json
+import sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    registry = json.load(handle)
+assert registry.get("version") == 1 and isinstance(registry.get("consumers"), list)
+PY
 test -f "$ENV_FILE"
 test "$(stat -c '%a' "$ENV_FILE")" = 600
 if [[ ! -d "$ROLLBACK_DIR" ]]; then
