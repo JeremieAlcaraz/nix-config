@@ -66,7 +66,13 @@ just host-check heather
 
 Heather a été provisionné depuis l’archive Debian 12 épinglée après commit/push et approbation dédiée. `just host-check heather` et les contrôles indépendants ont validé CTID, placement, ressources, rootfs, LXC non privilégié, nesting, TUN, lifecycle, hostname, OS et identité Tailscale. L’auth key one-shot a été supprimée puis révoquée.
 
-La frontière est volontairement vide : aucun miroir, répertoire Mimihome, listener applicatif, service systemd, donnée, Tailscale Serve ou page Notion n’a été créé.
+La frontière était volontairement vide : aucun miroir, répertoire Mimihome, listener applicatif, service systemd, donnée, Tailscale Serve ou page Notion n’avait été créé.
+
+## Validation live #780
+
+Le miroir `~/Downloads/mimihome` → `/srv/mimihome/repo` est actif sous la session dédiée `mimihome-heather`. Le marqueur immuable, les exclusions sensibles, l’autorité alpha, create/update/delete, pause/reprise, rattrapage, reconnexion et récupération du LaunchAgent ont été certifiés. Le checkout source est resté propre.
+
+La beta demeure reconstructible : runtime, données persistantes, backup, Tailscale Serve et Notion restent absents et relèvent de #781 à #783.
 
 ## Backup et restauration
 

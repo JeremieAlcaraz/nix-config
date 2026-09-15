@@ -51,3 +51,9 @@ just mimihome-sync-check
 ```
 
 Les opérations `reset` et `terminate` sont absentes. `stop` ne fait que pauser la session. Runtime Mimihome, données, backup, Tailscale Serve et Notion restent respectivement dans #781, #782 et #783.
+
+## Validation live #780
+
+Le bootstrap Heather, la session `mimihome-heather` et le LaunchAgent ont été activés après commit/push et approbation dédiée. Les smokes ont validé create/update/delete, exclusions obligatoires et écrasement beta sans altérer l’alpha. Le scénario de résilience a confirmé la pause sans propagation, le rattrapage après reprise, le nettoyage distant, la reconnexion SSH et la récupération après redémarrage du LaunchAgent.
+
+Le checkout source est resté propre et la session finale est connectée en `one-way-replica`, en attente de changements. Aucun runtime, donnée durable, backup, Serve ou objet Notion n’a été créé.
