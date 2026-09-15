@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 46,
+  "host_count": 47,
   "hosts": [
     {
       "ctid": null,
@@ -889,6 +889,52 @@
           },
           "runtime": "nixos-service",
           "source": "services/public-gateway"
+        }
+      ]
+    },
+    {
+      "ctid": 158,
+      "description": "Canonical private Mimihome live workspace with Mutagen-driven HMR",
+      "environment": "personal",
+      "hostname": "heather",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "heather",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 24,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "heather",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/mimihome/repo",
+            "/var/lib/mimihome",
+            "/var/cache/mimihome"
+          ],
+          "name": "mimihome",
+          "ports": {
+            "assistant": 8091,
+            "pocketbase": 8090,
+            "web": 5173
+          },
+          "runtime": "process-compose",
+          "source": "services/mimihome"
         }
       ]
     },
@@ -1843,5 +1889,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 37
+  "workload_count": 38
 }

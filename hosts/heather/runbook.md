@@ -1,0 +1,60 @@
+# Runbook — Heather
+
+## Objet
+
+Reconstruire et vérifier le LXC Heather sans mélanger création de machine, miroir de code, runtime, données, publication et inventaire Notion.
+
+## Ordre de reconstruction
+
+1. **Provision** — créer le CT 158 depuis l’inventaire avec `pve-ct-provider`.
+2. **Apply** — valider la frontière Debian/Tailscale de base ; le runtime applicatif appartient à l’issue infra #781.
+3. **Restore** — restaurer les données PocketBase uniquement via l’issue infra #782.
+4. **Check** — vérifier l’identité Proxmox et Tailscale, puis les checks runtime lorsqu’ils seront ajoutés.
+
+Le miroir Mutagen de l’issue #780 doit exister avant l’activation du runtime #781. La publication privée et la fiche Notion restent dans #783.
+
+## Préflight repository-only
+
+```bash
+just host-provision heather
+just host-apply heather
+just lxc-host-layout-check heather full
+just inventory-guardrails
+```
+
+Ces commandes ne doivent contacter ni Proxmox, ni Tailscale, ni Notion lorsqu’elles sont utilisées en dry-run.
+
+## Provisioning
+
+La déclaration Git doit être committée et poussée avant de demander l’approbation runtime. Après approbation explicite uniquement :
+
+```bash
+LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/root-only \
+just host-provision heather apply
+```
+
+L’auth key n’est jamais passée en valeur, affichée ou committée. Sa copie durable et récupérable reste dans 1Password ; le fichier local n’est qu’un transport runtime avec permissions strictes.
+
+Puis vérifier en lecture seule :
+
+```bash
+just host-check heather
+```
+
+## États attendus après cette issue
+
+- CT Heather présent et démarré seulement après approbation ;
+- identité Tailscale machine disponible pour SSH ;
+- aucun miroir Mutagen ;
+- aucun service Mimihome ;
+- aucune donnée PocketBase transférée ;
+- aucun `tailscale serve` ou VIP `svc:mimihome` ;
+- aucune page Notion créée.
+
+## Backup et restauration
+
+`backup.required` reste vrai et `backup.configured` reste faux jusqu’au restore isolé de #782. Voir [`services/mimihome/backup/README.md`](./services/mimihome/backup/README.md).
+
+## Destruction
+
+Aucune commande de destruction n’est exposée. Toute suppression de Heather exige une opération dédiée et une approbation explicite.
