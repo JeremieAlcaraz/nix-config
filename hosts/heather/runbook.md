@@ -133,7 +133,7 @@ Notion reste une seconde mutation distincte :
 just inventory-notion-sync plan "" heather
 ```
 
-Relire le plan et son hash. L’apply exige `Machines:<plan-hash>`, ne crée ou ne met à jour que Heather, puis écrit le vrai `page_id` dans l’inventaire. Aucun identifiant ne doit être inventé.
+Relire le plan et son hash. L’apply exige `Machines:<plan-hash>`, ne crée ou ne met à jour que Heather, puis écrit le vrai `page_id` dans l’inventaire. Aucun identifiant ne doit être inventé. La création bornée a été certifiée le 16 septembre 2026 ; `python3 scripts/inventory/reconcile-notion-machines.py check --host heather` ne rapporte aucun drift Heather. Les orphelins globaux restent strictement report-only.
 
 ## Destruction
 

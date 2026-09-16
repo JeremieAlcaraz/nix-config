@@ -10,7 +10,9 @@ Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le che
 - ressources : 2 vCPU, 2048 Mio RAM, 512 Mio swap, 24 Gio ZFS ;
 - identité Tailscale : `host.tailnet.example` ;
 - environnement : `personal` ;
-- workload : `services/mimihome/`.
+- workload : `services/mimihome/` ;
+- service privé : `https://host.tailnet.example` ;
+- inventaire humain : fiche Heather liée dans Notion Machines.
 
 ## Frontières
 
