@@ -26,13 +26,18 @@ grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihom
 [[ -d /var/lib/mimihome/pocketbase && ! -L /var/lib/mimihome/pocketbase ]]
 [[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
-[[ "$(stat -c '%U:%G:%a' /etc/mimihome/model-api-key)" == root:root:600 ]]
+for credential in model-api-key bootstrap-email bootstrap-password; do
+  [[ "$(stat -c '%U:%G:%a' "/etc/mimihome/$credential")" == root:root:600 ]]
+done
 for file in models.json settings.json; do
   [[ "$(stat -c '%U:%G:%a' "/var/lib/mimihome/agent/$file")" == mimihome:mimihome:600 ]]
 done
 
 grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' /var/lib/mimihome/agent/models.json
 grep -Fxq 'MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' /etc/mimihome/runtime.env
+grep -Fxq 'GRIDFLOW_AUTH_MODE=local' /etc/mimihome/runtime.env
+grep -Fxq 'GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimihome.service/bootstrap-email' /etc/mimihome/runtime.env
+grep -Fxq 'GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimihome.service/bootstrap-password' /etc/mimihome/runtime.env
 [[ -d /var/lib/mimihome/runtime-migrations ]]
 [[ -z "$(find /var/lib/mimihome/runtime-migrations -mindepth 1 -print -quit)" ]]
 if grep -Eq '^MIMIHOME_MIGRATION_APPROVED=' /etc/mimihome/runtime.env; then
@@ -65,6 +70,8 @@ curl -fsS --max-time 10 http://127.0.0.1:8090/api/health | jq -e '.code == 200' 
 curl -fsS --max-time 10 http://127.0.0.1:8091/health | jq -e '.ok == true' >/dev/null || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root"></div>' || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
+curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/dev-session \
+  | jq -e '.token | type == "string" and length > 20' >/dev/null || diagnose
 vite_client="$(curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/@vite/client)" || diagnose
 grep -Fq 'host.tailnet.example' <<<"$vite_client" || diagnose
 grep -Fq 'wss' <<<"$vite_client" || diagnose
@@ -80,4 +87,4 @@ pgrep -u mimihome -f 'pocketbase serve' >/dev/null || diagnose
 pgrep -u mimihome -f 'assistant/server.ts' >/dev/null || diagnose
 pgrep -u mimihome -f 'vite' >/dev/null || diagnose
 
-printf 'Mimihome live runtime check passed: healthy loopback listeners, pinned tools, isolated state and no implicit migration.\n'
+printf 'Mimihome live runtime check passed: transparent PocketBase session, healthy loopback listeners, pinned tools, isolated state and no implicit migration.\n'
