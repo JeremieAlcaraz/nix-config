@@ -505,6 +505,9 @@ mimihome-sync-test:
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 
+mimihome-auto-session-credentials mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/install-auto-session-credentials.sh {{mode}} {{confirmation}}
+
 mimihome-runtime-apply mode='dry-run':
 	./hosts/heather/services/mimihome/deploy-live.sh {{mode}}
 

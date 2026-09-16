@@ -5,9 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/heather/services/mimihome"
 fail() { echo "mimihome-live test failed: $*" >&2; exit 1; }
 
-required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh)
+required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh)
 for file in "${required[@]}"; do [[ -f "$SERVICE/$file" ]] || fail "missing $file"; done
-for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh; do
+for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh; do
   [[ -x "$SERVICE/$script" ]] || fail "script is not executable: $script"
 done
 
@@ -20,7 +20,9 @@ done
 
 grep -Fq 'User=mimihome' "$SERVICE/mimihome.service" || fail "service user drift"
 grep -Fq 'WorkingDirectory=/srv/mimihome/repo' "$SERVICE/mimihome.service" || fail "service source drift"
-grep -Fq 'LoadCredential=model-api-key:/etc/mimihome/model-api-key' "$SERVICE/mimihome.service" || fail "systemd credential missing"
+grep -Fq 'LoadCredential=model-api-key:/etc/mimihome/model-api-key' "$SERVICE/mimihome.service" || fail "model systemd credential missing"
+grep -Fq 'LoadCredential=bootstrap-email:/etc/mimihome/bootstrap-email' "$SERVICE/mimihome.service" || fail "email systemd credential missing"
+grep -Fq 'LoadCredential=bootstrap-password:/etc/mimihome/bootstrap-password' "$SERVICE/mimihome.service" || fail "password systemd credential missing"
 grep -Fq 'ReadOnlyPaths=/srv/mimihome/repo /etc/mimihome /opt/infra/mimihome' "$SERVICE/mimihome.service" || fail "read-only runtime boundary missing"
 grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihome/repo/node_modules' "$SERVICE/mimihome.service" || fail "dependency bind mount missing"
 grep -Fq 'ReadWritePaths=/var/lib/mimihome /var/cache/mimihome /srv/mimihome/repo/node_modules' "$SERVICE/mimihome.service" || fail "writable runtime boundary drift"
@@ -40,6 +42,9 @@ for value in \
   MIMIHOME_RUNTIME_MODE=server \
   MIMIHOME_PB_HTTP=127.0.0.1:8090 \
   MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations \
+  GRIDFLOW_AUTH_MODE=local \
+  GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimihome.service/bootstrap-email \
+  GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimihome.service/bootstrap-password \
   GRIDFLOW_ASSISTANT_PORT=8091 \
   MIMIHOME_WEB_HOST=127.0.0.1 \
   MIMIHOME_WEB_PORT=5173 \
@@ -47,7 +52,7 @@ for value in \
   MIMIHOME_HMR_CLIENT_PORT=443; do
   grep -Fxq "$value" "$SERVICE/runtime.env.template" || fail "runtime env missing: $value"
 done
-! grep -Eq 'MIMIHOME_MIGRATION_APPROVED|BOOTSTRAP_PASSWORD|API_KEY=|/pb_migrations$' "$SERVICE/runtime.env.template" || fail "runtime env embeds migration approval, executable migrations or a secret"
+! grep -Eq 'MIMIHOME_MIGRATION_APPROVED|GRIDFLOW_BOOTSTRAP_(EMAIL|PASSWORD)=|API_KEY=|/pb_migrations$' "$SERVICE/runtime.env.template" || fail "runtime env embeds migration approval, executable migrations or a secret"
 grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' "$SERVICE/models.json" || fail "model credential command drift"
 ! rg -n 'sk-[A-Za-z0-9]|Bearer [A-Za-z0-9]|CLOVER_API_KEY=' "$SERVICE" >/dev/null || fail "possible embedded credential"
 
@@ -69,9 +74,10 @@ printf '#!/bin/sh\necho unexpected tailscale call >&2\nexit 99\n' >"$fake/bin/ta
 chmod +x "$fake/bin/tailscale"
 PATH="$fake/bin:$PATH" "$SERVICE/deploy-live.sh" dry-run >/dev/null
 PATH="$fake/bin:$PATH" "$SERVICE/install-clover-credential.sh" dry-run >/dev/null
+PATH="$fake/bin:$PATH" "$SERVICE/install-auto-session-credentials.sh" dry-run >/dev/null
 [[ ! -e "$fake/remote-called" ]] || fail "dry-run contacted a remote"
 
-for recipe in clover-credential runtime-apply runtime-check runtime-smoke hmr-smoke runtime-test; do
+for recipe in clover-credential auto-session-credentials runtime-apply runtime-check runtime-smoke hmr-smoke runtime-test; do
   rg -q "^mimihome-${recipe}" "$ROOT/justfile" || fail "missing just recipe: mimihome-$recipe"
 done
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.web' "$ROOT/hosts/heather/inventory.yaml")" == 5173 ]] || fail "web port inventory drift"
@@ -80,5 +86,7 @@ done
 [[ "$(yq -r '.spec.secrets.provider' "$ROOT/hosts/heather/inventory.yaml")" == runtime-env ]] || fail "Heather secret provider must match the Clover runtime source"
 grep -Fq 'CLOVER_CTID="${CLOVER_CTID:-115}"' "$SERVICE/install-clover-credential.sh" || fail "Clover credential source drift"
 grep -Fq 'MIMIHOME-CLOVER-HEATHER' "$SERVICE/install-clover-credential.sh" || fail "credential confirmation drift"
+grep -Fq 'MIMIHOME-AUTOSESSION-HEATHER' "$SERVICE/install-auto-session-credentials.sh" || fail "auto-session confirmation drift"
+grep -Fq 'auth-with-password' "$SERVICE/install-auto-session-credentials.sh" || fail "owner credential proof missing"
 
 printf 'mimihome-live tests: pinned runtime, systemd hardening, loopback boundaries, credentials, recovery, dry-runs and scope passed\n'

@@ -34,8 +34,8 @@ fi
 
 "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" "$MIRROR_PROFILE" check
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
-tailscale ssh "$REMOTE_HOST" 'set -e; test -s /etc/mimihome/model-api-key; test "$(stat -c '\''%U:%G:%a'\'' /etc/mimihome/model-api-key)" = root:root:600' || {
-  echo "missing or unsafe /etc/mimihome/model-api-key; install the reviewed credential first" >&2
+tailscale ssh "$REMOTE_HOST" 'set -e; for credential in model-api-key bootstrap-email bootstrap-password; do test -s "/etc/mimihome/$credential"; test "$(stat -c '\''%U:%G:%a'\'' "/etc/mimihome/$credential")" = root:root:600; done' || {
+  echo "missing or unsafe Mimihome credentials; install the reviewed Clover and auto-session credentials first" >&2
   exit 1
 }
 
