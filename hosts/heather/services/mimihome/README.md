@@ -31,6 +31,8 @@ L’assistant utilise Clover via un credential systemd. La source de vérité es
 
 L’URL privée utilise une session PocketBase transparente : le navigateur appelle `/api/dev-session`, l’assistant lit l’email et le mot de passe du propriétaire depuis deux credentials systemd, puis renvoie un token PocketBase normal. Le formulaire de connexion disparaît sans ouvrir les règles des collections ni contourner l’owner scope. Les copies durables restent dans 1Password et les fichiers runtime root-owned `0600`.
 
+Cette auto-session a été certifiée le 16 septembre 2026 : `/api/dev-session` répond `200`, l’annonce importée est visible sans formulaire, aucun secret n’apparaît dans le navigateur, le runtime/backup/publication reste sain, Mutagen a convergé bit à bit et le HMR WSS a reçu deux mises à jour CSS sans restart.
+
 ## Chemins prévus
 
 - miroir reconstructible : `/srv/mimihome/repo` ;
