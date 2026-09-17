@@ -54,6 +54,12 @@ just host-check jonquil
 - aucun `tailscale serve`, Funnel ou VIP `svc:mimijob` ;
 - aucune page Notion créée.
 
+## Validation live #786
+
+Jonquil a été provisionné le 17 septembre 2026 depuis l’archive Debian 12 épinglée, après commit/push et approbation dédiée. `just host-check jonquil` et les contrôles indépendants ont validé CTID, placement, ressources, rootfs ZFS, LXC non privilégié, nesting, TUN, lifecycle, hostname, OS, identité Tailscale et absence d’unités en échec.
+
+La clé Tailscale one-shot a été révoquée et ses fichiers temporaires supprimés. La frontière est volontairement vide : aucun miroir, répertoire Mimijob, listener applicatif, service systemd, donnée, backup, Tailscale Serve ou page Notion n’a été créé.
+
 ## Rollback et échec
 
 Le provider conserve un CT créé en échec pour diagnostic (`DESTROY_ON_FAIL=0`). Aucune commande de destruction n’est exposée. Toute suppression, recréation ou modification hors convergence déclarée exige une opération dédiée et une nouvelle approbation explicite.
