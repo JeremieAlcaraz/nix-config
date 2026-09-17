@@ -26,9 +26,12 @@ grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihom
 [[ -d /var/lib/mimihome/pocketbase && ! -L /var/lib/mimihome/pocketbase ]]
 [[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
-for credential in model-api-key bootstrap-email bootstrap-password; do
+for credential in model-api-key bootstrap-email bootstrap-password mimiremind.env; do
   [[ "$(stat -c '%U:%G:%a' "/etc/mimihome/$credential")" == root:root:600 ]]
 done
+grep -Fqx 'EnvironmentFile=/etc/mimihome/mimiremind.env' /etc/systemd/system/mimihome.service
+grep -Fxq 'MIMIREMIND_URL=https://host.tailnet.example' /etc/mimihome/mimiremind.env
+grep -Eq '^MIMIREMIND_API_TOKEN=mmr_[A-Za-z0-9_-]+$' /etc/mimihome/mimiremind.env
 for file in models.json settings.json; do
   [[ "$(stat -c '%U:%G:%a' "/var/lib/mimihome/agent/$file")" == mimihome:mimihome:600 ]]
 done
@@ -66,6 +69,13 @@ for port in 5173 8090 8091; do
   fi
 done
 
+python3 - <<'PY'
+import sqlite3
+connection=sqlite3.connect('file:/var/lib/mimihome/pocketbase/data.db?mode=ro', uri=True)
+columns={row[1] for row in connection.execute('PRAGMA table_info(listing_comments)')}
+assert {'dueAt','sourceExpression','externalId','reminderStatus'} <= columns
+connection.close()
+PY
 curl -fsS --max-time 10 http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null || diagnose
 curl -fsS --max-time 10 http://127.0.0.1:8091/health | jq -e '.ok == true' >/dev/null || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root"></div>' || diagnose
