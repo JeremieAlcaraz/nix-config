@@ -57,6 +57,12 @@ just mimijob-sync-test
 
 Après commit/push, l’activation du bootstrap Jonquil, de la session Mutagen et du LaunchAgent exige une approbation exacte séparée. Le profil `one-way-replica` traite Marigold comme alpha autoritative ; toute dérive dans `/srv/mimijob/repo` peut être écrasée ou supprimée. Les données, secrets, dépendances, caches et snapshots sont hors miroir ou explicitement ignorés.
 
+### Validation live #787
+
+La session `mimijob-jonquil` et le LaunchAgent dédié sont actifs. Create/update/delete, exclusions, autorité alpha, pause/reprise, rattrapage, reconnexion et récupération du daemon/controller ont été certifiés. `/srv/mimijob/repo` reste une beta reconstructible ; `/var/lib/mimijob` et `/var/cache/mimijob` restent hors miroir.
+
+Aucun runtime applicatif, listener, donnée PocketBase, backup, Serve ou objet Notion n’a été ajouté. Le runtime demeure réservé à #788.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

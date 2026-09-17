@@ -51,3 +51,11 @@ just mimijob-sync-check
 ```
 
 Les opérations `reset` et `terminate` sont absentes. `stop` ne fait que pauser la session. Runtime Mimijob, données, backup, Tailscale Serve et Notion restent dans les issues #788 à #792.
+
+## Validation live #787
+
+Le bootstrap Jonquil, la session `mimijob-jonquil` et le LaunchAgent ont été activés le 17 septembre 2026 après commit/push et approbation dédiée. Les smokes ont validé create/update/delete, exclusions communes et spécifiques à Mimijob, écrasement beta sans altérer l’alpha, pause sans propagation et rattrapage après reprise.
+
+La récupération a été certifiée en arrêtant uniquement le daemon Mutagen isolé de `mimijob-sync`, puis en relançant le controller via launchd : les deux endpoints se sont reconnectés et la session est revenue à `Watching for changes`. Le checkout source est resté propre et toutes les fixtures ont été supprimées.
+
+La beta ne contient ni VCS, données PocketBase, état Pi, credentials, dépendances, caches, builds, snapshots ou binaire PocketBase. Aucun runtime, backup, Serve ou objet Notion n’a été créé.
