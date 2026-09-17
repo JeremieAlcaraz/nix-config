@@ -54,7 +54,7 @@ cat "$artifact" | tailscale ssh "$REMOTE_HOST" "set -euo pipefail
     PATH=/opt/infra/mimihome/node/bin:/opt/infra/mimihome/bin:/usr/local/bin:/usr/bin:/bin \
     COREPACK_HOME=/opt/infra/mimihome/corepack \
     PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store \
-    /opt/infra/mimihome/node/bin/pnpm store add '$REMOTE_ARTIFACT' >/dev/null
+    /bin/sh -c \"cd /var/lib/mimihome && exec /opt/infra/mimihome/node/bin/pnpm store add '$REMOTE_ARTIFACT'\" >/dev/null
   /opt/infra/mimihome/install-runtime.sh
   test -f /var/cache/mimihome/deps-workspace/node_modules/@jeremiealcaraz/mimiremind/dist/index.js
   systemctl start mimihome.service
