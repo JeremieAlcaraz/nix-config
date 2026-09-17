@@ -29,6 +29,7 @@ tailscale ssh root@heather "set -euo pipefail
   chmod 0600 \"\$archive.sha256\"
   printf 'snapshot: %s\\n' \"\$archive\"
   env \
+    PATH=/opt/infra/mimihome/node/bin:/usr/local/bin:/usr/bin:/bin \
     MIMIHOME_RUNTIME_MODE=server \
     MIMIHOME_MIGRATION_APPROVED=1 \
     MIMIHOME_POCKETBASE_BIN=/opt/infra/mimihome/bin/pocketbase \
