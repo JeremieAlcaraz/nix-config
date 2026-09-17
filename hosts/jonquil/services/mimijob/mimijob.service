@@ -1,0 +1,50 @@
+[Unit]
+Description=Mimijob canonical live-development workspace
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=mimijob
+Group=mimijob
+WorkingDirectory=/srv/mimijob/repo
+Environment=HOME=/srv/mimijob
+Environment=PATH=/opt/infra/mimijob/node/bin:/opt/infra/mimijob/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PNPM_HOME=/opt/infra/mimijob/node/bin
+Environment=COREPACK_HOME=/opt/infra/mimijob/corepack
+Environment=NPM_CONFIG_USERCONFIG=/opt/infra/mimijob/npmrc.public
+Environment=PNPM_STORE_DIR=/var/cache/mimijob/pnpm-store
+Environment=CI=true
+Environment=TERM=dumb
+EnvironmentFile=/etc/mimijob/runtime.env
+LoadCredential=model-api-key:/etc/mimijob/model-api-key
+ExecStart=/opt/infra/mimijob/bin/process-compose --no-server -f process-compose.yaml up -t=false
+Restart=always
+RestartSec=5
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+BindPaths=/var/cache/mimijob/deps-workspace/node_modules:/srv/mimijob/repo/node_modules
+ReadOnlyPaths=/srv/mimijob/repo /etc/mimijob /opt/infra/mimijob
+ReadWritePaths=/var/lib/mimijob /var/cache/mimijob /srv/mimijob/repo/node_modules
+MemoryMax=1536M
+TasksMax=512
+
+[Install]
+WantedBy=multi-user.target

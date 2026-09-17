@@ -547,6 +547,21 @@ mimijob-sync-launchd-check:
 mimijob-sync-test:
 	./tests/inventory/test-mimijob-sync.sh
 
+mimijob-clover-credential mode='dry-run' confirmation='':
+	./hosts/jonquil/services/mimijob/install-clover-credential.sh {{mode}} {{confirmation}}
+
+mimijob-runtime-apply mode='dry-run':
+	./hosts/jonquil/services/mimijob/deploy-live.sh {{mode}}
+
+mimijob-runtime-check:
+	tailscale ssh root@jonquil 'test -x /opt/infra/mimijob/check-runtime.sh && /opt/infra/mimijob/check-runtime.sh'
+
+mimijob-runtime-smoke:
+	./hosts/jonquil/services/mimijob/smoke.sh
+
+mimijob-runtime-test:
+	./tests/inventory/test-mimijob-live.sh
+
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 

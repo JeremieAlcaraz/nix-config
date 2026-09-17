@@ -24,7 +24,7 @@ Marigold ~/Downloads/mimijob
 - infra #791 : `svc:mimijob` et Tailscale Serve privé ;
 - infra #792 : fiche Notion Machines.
 
-Cette issue ne crée volontairement aucun runtime ou secret applicatif. Le dossier présent établit l’identité du workload sans prétendre que Mimijob est déployé.
+#788 déclare un runtime development-shaped supervisé : systemd maintient Process Compose, qui supervise PocketBase, l’assistant Pi et Vite. Les outils sont épinglés sous `/opt/infra/mimijob`, les dépendances vivent sous `/var/cache/mimijob` et le code reste la réplique Mutagen non éditable.
 
 ## Chemins prévus
 
@@ -41,6 +41,19 @@ Cette issue ne crée volontairement aucun runtime ou secret applicatif. Le dossi
 - `.git`, `.env*`, secrets, `pb_data`, `node_modules`, caches, builds et logs seront exclus du miroir ;
 - aucun secret durable n’est déclaré ou transporté par #786 ;
 - aucune publication publique ou Funnel n’est autorisé.
+
+## Runtime #788
+
+```bash
+just mimijob-clover-credential
+just mimijob-runtime-apply
+just mimijob-runtime-check
+just mimijob-runtime-smoke
+```
+
+Les commandes de mutation restent dry-run ou bloquées avant approbation explicite. Le service écoute uniquement sur `127.0.0.1:5174`, `127.0.0.1:8092` et `127.0.0.1:8093`. Le credential modèle transite par systemd, l’état Pi ne contient aucun `auth.json`, et le démarrage normal ne dispose d’aucune autorisation de migration.
+
+Le runtime peut créer un socle PocketBase vide pour son healthcheck mais n’importe aucune donnée personnelle. Le snapshot validé, son rollback et les migrations explicites appartiennent à #789.
 
 ## Backup
 

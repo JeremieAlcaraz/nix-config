@@ -3,8 +3,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 
-# Read-only: validates the Proxmox configuration, power state, hostname and
-# Tailscale machine identity declared by the Jonquil inventory.
+# Read-only: validates the declared machine and the separately deployed runtime.
 "$ROOT/ops/proxmox/lxc-app-host/provision-host.sh" --host jonquil check
+command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
+tailscale ssh root@jonquil 'test -x /opt/infra/mimijob/check-runtime.sh && /opt/infra/mimijob/check-runtime.sh'
 
-printf '%s\n' 'Jonquil machine boundary check OK; workload checks are intentionally deferred to infra #788.'
+printf '%s\n' 'Jonquil machine and Mimijob runtime checks passed; data, backup and publication checks remain deferred.'

@@ -82,8 +82,10 @@ spec:
     configured: false
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: runtime-env
+    manifest: secrets/jonquil.yaml.example
+    documentation: secrets/README.md
 
   management:
     controller: marigold

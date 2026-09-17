@@ -63,6 +63,27 @@ La session `mimijob-jonquil` et le LaunchAgent dédié sont actifs. Create/updat
 
 Aucun runtime applicatif, listener, donnée PocketBase, backup, Serve ou objet Notion n’a été ajouté. Le runtime demeure réservé à #788.
 
+## Runtime #788
+
+Dry-runs sans lecture de secret, SSH ou mutation :
+
+```bash
+just mimijob-clover-credential
+just mimijob-runtime-apply
+just mimijob-runtime-test
+```
+
+Après commit/push, une approbation exacte est requise pour transporter la clé Clover existante vers `/etc/mimijob/model-api-key`, puis installer les outils épinglés, les dépendances hors miroir et `mimijob.service`. Le démarrage normal utilise un répertoire de migrations vide et ne possède jamais `MIMIJOB_MIGRATION_APPROVED`.
+
+Contrôles read-only et smoke borné :
+
+```bash
+just mimijob-runtime-check
+just mimijob-runtime-smoke
+```
+
+L’import du snapshot, le backup, la publication Tailscale et Notion restent respectivement réservés à #789–#792.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;
