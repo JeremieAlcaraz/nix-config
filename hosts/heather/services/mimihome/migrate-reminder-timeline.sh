@@ -9,9 +9,11 @@ EXPECTED_SHA256="867b9371894e5def1c16cb29daf677ef214145e52af1cb3ac4fe94a1def1415
 tailscale ssh root@heather "set -euo pipefail
   source=/srv/mimihome/repo
   migration=\"\$source/pb_migrations/$MIGRATION\"
-  test -x \"\$source/scripts/pocketbase-migrate.sh\"
-  echo '$EXPECTED_SHA256  '\"\$migration\" | sha256sum -c - >/dev/null
-  systemctl is-active --quiet mimihome.service
+  [[ -f \"\$source/scripts/pocketbase-migrate.sh\" ]] || { echo 'missing mirrored migration runner' >&2; exit 1; }
+  [[ -f \"\$migration\" ]] || { echo 'missing mirrored reminder migration' >&2; exit 1; }
+  actual=\$(sha256sum \"\$migration\" | awk '{print \$1}')
+  [[ \"\$actual\" == '$EXPECTED_SHA256' ]] || { echo \"migration checksum mismatch: \$actual\" >&2; exit 1; }
+  systemctl is-active --quiet mimihome.service || { echo 'mimihome.service is not active' >&2; exit 1; }
   systemctl stop mimihome.service
   restart_on_exit() { systemctl start mimihome.service || true; }
   trap restart_on_exit EXIT
@@ -32,7 +34,7 @@ tailscale ssh root@heather "set -euo pipefail
     MIMIHOME_POCKETBASE_BIN=/opt/infra/mimihome/bin/pocketbase \
     MIMIHOME_PB_DATA_DIR=/var/lib/mimihome/pocketbase \
     MIMIHOME_PB_MIGRATIONS_DIR=\"\$source/pb_migrations\" \
-    \"\$source/scripts/pocketbase-migrate.sh\"
+    bash \"\$source/scripts/pocketbase-migrate.sh\"
   python3 - <<'PY'
 import sqlite3
 path='/var/lib/mimihome/pocketbase/data.db'
