@@ -13,7 +13,7 @@ Bellflower isolated restore-smoke plan
   repository: rclone:gdrive_crocus:bellflower-matrix-gmessages
   snapshot:   latest host=bellflower tags=bellflower,matrix-gmessages
   target:     a new temporary directory inside Bellflower
-  checks:     manifest hashes, RocksDB shape, SQLite integrity, JSON/config/registration presence
+  checks:     manifest hashes, SQLite integrity, JSON/config/registration presence
   cleanup:    remove the temporary restore directory on exit
   production: containers and /opt/matrix remain untouched
 EOF
@@ -62,7 +62,7 @@ import sys
 root = Path(sys.argv[1])
 manifest = json.load((root / "manifest.json").open())
 assert manifest["format"] == 1
-assert manifest["consistency"] == "containers-paused; sqlite-online-backup"
+assert manifest["consistency"] == "bridge-paused; sqlite-online-backup"
 assert manifest["file_count"] == len(manifest["entries"])
 assert manifest["paused_seconds"] <= 30
 
@@ -78,11 +78,6 @@ for entry in manifest["entries"]:
     assert path.is_file()
     assert path.stat().st_size == entry["size_bytes"]
     assert digest(path) == entry["sha256"]
-
-rocks = root / "tuwunel-data"
-assert (rocks / "CURRENT").is_file()
-assert list(rocks.glob("MANIFEST-*"))
-assert list(rocks.glob("*.sst"))
 
 database = root / "bridge" / "data" / "gmessages.db"
 connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)

@@ -7,17 +7,11 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p \
-  "$TMP/live/tuwunel/media" \
   "$TMP/live/appservices" \
   "$TMP/live/bridge/config" \
   "$TMP/live/bridge/registration" \
   "$TMP/live/bridge/data/logs" \
-  "$TMP/live/login" \
-  "$TMP/live/tls"
-printf 'MANIFEST-000001\n' >"$TMP/live/tuwunel/CURRENT"
-printf 'rocks manifest\n' >"$TMP/live/tuwunel/MANIFEST-000001"
-printf 'sst data\n' >"$TMP/live/tuwunel/000001.sst"
-printf 'media\n' >"$TMP/live/tuwunel/media/blob"
+  "$TMP/live/login"
 printf 'registration: secret-value\n' >"$TMP/live/appservices/gmessages.yaml"
 printf 'secret-value\n' >"$TMP/live/bridge/.env"
 printf 'documentation only\n' >"$TMP/live/bridge/config/README.md"
@@ -28,8 +22,6 @@ printf 'ignored secret log\n' >"$TMP/live/bridge/data/logs/bridge.log"
 printf 'ignored wal\n' >"$TMP/live/bridge/data/gmessages.db-wal"
 printf 'ignored shm\n' >"$TMP/live/bridge/data/gmessages.db-shm"
 printf '{"access_token":"secret-value","device_id":"fixture","user_id":"@bridge:test"}\n' >"$TMP/live/login/session.json"
-printf 'cert\n' >"$TMP/live/tls/cert.pem"
-printf 'secret-value\n' >"$TMP/live/tls/key.pem"
 
 python3 - "$TMP/live/bridge/data/gmessages.db" <<'PY'
 import sqlite3,sys
@@ -48,31 +40,25 @@ EOF
 chmod +x "$TMP/bin/nerdctl"
 
 "$BACKUP_DIR/prepare-backup-source.py" \
-  --tuwunel-data "$TMP/live/tuwunel" \
   --appservices "$TMP/live/appservices" \
   --bridge "$TMP/live/bridge" \
   --login "$TMP/live/login" \
-  --tls-proxy "$TMP/live/tls" \
   --destination "$TMP/staging" \
   --nerdctl "$TMP/bin/nerdctl"
 
 cat >"$TMP/expected-nerdctl.log" <<'EOF'
 pause matrix-gmessages
-pause matrix-tuwunel
-unpause matrix-tuwunel
 unpause matrix-gmessages
 EOF
 cmp "$TMP/expected-nerdctl.log" "$TMP/nerdctl.log"
 
-# A staging failure after pause must still unpause both containers and remove temp state.
-ln -s 000001.sst "$TMP/live/tuwunel/unsupported-link"
+# A staging failure after pause must still unpause the bridge and remove temp state.
+ln -s gmessages.yaml "$TMP/live/appservices/unsupported-link"
 : >"$TMP/nerdctl.log"
 if "$BACKUP_DIR/prepare-backup-source.py" \
-  --tuwunel-data "$TMP/live/tuwunel" \
   --appservices "$TMP/live/appservices" \
   --bridge "$TMP/live/bridge" \
   --login "$TMP/live/login" \
-  --tls-proxy "$TMP/live/tls" \
   --destination "$TMP/failing-staging" \
   --nerdctl "$TMP/bin/nerdctl" >/dev/null 2>&1; then
   echo "expected symlink staging failure" >&2
@@ -84,7 +70,7 @@ if find "$TMP" -maxdepth 1 -type d -name '.matrix-gmessages.*' | grep -q .; then
   echo "temporary staging directory leaked after failure" >&2
   exit 1
 fi
-rm "$TMP/live/tuwunel/unsupported-link"
+rm "$TMP/live/appservices/unsupported-link"
 
 python3 - "$TMP/staging" <<'PY'
 import hashlib,json,sqlite3,sys
@@ -93,11 +79,11 @@ root=Path(sys.argv[1])
 text=(root/'manifest.json').read_text()
 assert 'secret-value' not in text
 m=json.loads(text)
-assert m['consistency']=='containers-paused; sqlite-online-backup'
+assert m['consistency']=='bridge-paused; sqlite-online-backup'
 assert m['file_count']==len(m['entries'])
 for e in m['entries']:
  p=root/e['path']; assert p.is_file(); assert p.stat().st_size==e['size_bytes']; assert hashlib.sha256(p.read_bytes()).hexdigest()==e['sha256']
-assert (root/'tuwunel-data/CURRENT').is_file()
+assert (root/'appservices/gmessages.yaml').is_file()
 assert (root/'bridge/data/config.yaml').is_file()
 assert (root/'bridge/data/registration.yaml').is_file()
 assert not list((root/'bridge').rglob('*.log'))

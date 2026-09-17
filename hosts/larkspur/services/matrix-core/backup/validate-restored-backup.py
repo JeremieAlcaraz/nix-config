@@ -58,9 +58,6 @@ def main() -> int:
     assert (root / "tls-proxy" / "cert.pem").is_file()
     assert (root / "tls-proxy" / "key.pem").is_file()
 
-    element_files = list((root / "element-web").rglob("*"))
-    assert any(path.is_file() for path in element_files)
-
     print(
         json.dumps(
             {

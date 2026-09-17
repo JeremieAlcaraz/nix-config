@@ -18,11 +18,9 @@ import time
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--tuwunel-data", default="/opt/matrix/runtime/tuwunel-data")
     parser.add_argument("--appservices", default="/opt/matrix/runtime/appservices")
     parser.add_argument("--bridge", default="/opt/matrix/bridges/gmessages")
     parser.add_argument("--login", default="/opt/matrix/runtime/gmessages-login")
-    parser.add_argument("--tls-proxy", default="/opt/matrix/runtime/tls-proxy")
     parser.add_argument("--destination", default="/var/lib/bellflower-backup/matrix-gmessages")
     parser.add_argument("--nerdctl", default="nerdctl")
     parser.add_argument("--pause-timeout", type=float, default=30.0)
@@ -89,11 +87,9 @@ def run_nerdctl(binary: str, action: str, container: str, timeout: float) -> Non
 def main() -> int:
     args = parse_args()
     sources = {
-        "tuwunel-data": Path(args.tuwunel_data),
         "appservices": Path(args.appservices),
         "bridge": Path(args.bridge),
         "login": Path(args.login),
-        "tls-proxy": Path(args.tls_proxy),
     }
     for source in sources.values():
         if not source.exists():
@@ -109,14 +105,11 @@ def main() -> int:
     pause_started = time.monotonic()
 
     try:
-        for container in ("matrix-gmessages", "matrix-tuwunel"):
-            run_nerdctl(args.nerdctl, "pause", container, args.pause_timeout)
-            paused.append(container)
+        run_nerdctl(args.nerdctl, "pause", "matrix-gmessages", args.pause_timeout)
+        paused.append("matrix-gmessages")
 
-        copy_tree(sources["tuwunel-data"], temporary / "tuwunel-data", entries, temporary)
         copy_tree(sources["appservices"], temporary / "appservices", entries, temporary)
         copy_tree(sources["login"], temporary / "gmessages-login", entries, temporary)
-        copy_tree(sources["tls-proxy"], temporary / "tls-proxy", entries, temporary)
 
         bridge = sources["bridge"]
         for relative in (Path(".env"),):
@@ -176,12 +169,19 @@ def main() -> int:
     try:
         manifest = {
             "format": 1,
-            "consistency": "containers-paused; sqlite-online-backup",
+            "consistency": "bridge-paused; sqlite-online-backup",
             "paused_seconds": round(time.monotonic() - pause_started, 3),
             "file_count": len(entries),
             "total_bytes": sum(int(entry["size_bytes"]) for entry in entries),
             "entries": entries,
-            "excluded": ["bridge/data/logs", "bridge/data/*.log", "bridge/data/*.db-wal", "bridge/data/*.db-shm"],
+            "excluded": [
+                "central Matrix homeserver state (owned by Larkspur)",
+                "Tailscale transport proxies",
+                "bridge/data/logs",
+                "bridge/data/*.log",
+                "bridge/data/*.db-wal",
+                "bridge/data/*.db-shm",
+            ],
         }
         if not entries:
             raise RuntimeError("empty backup staging tree")

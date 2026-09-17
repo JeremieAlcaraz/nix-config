@@ -20,7 +20,7 @@ PASSWORD_SOURCE=""
 cat <<'EOF'
 Larkspur backup convergence plan
   target:       root@larkspur (Crocus CT118)
-  live sources: Tuwunel RocksDB/media + appservice registrations + env/admin session + TLS proxy + Element config
+  live sources: Tuwunel RocksDB/media + appservice registrations + env/admin session + TLS proxy
   consistency:  pause matrix-core-tuwunel only while staging files
   staging:      /var/lib/larkspur-backup/matrix-core
   repository:   rclone:gdrive_crocus:larkspur-matrix-core
@@ -49,7 +49,6 @@ test -d /opt/matrix/matrix-core/appservices
 test -f /opt/matrix/matrix-core/.env
 test -f /opt/matrix/matrix-core/data/admin-session.json
 test -f /opt/matrix/matrix-core/tls-proxy/key.pem
-test -d /opt/matrix/matrix-core/element-web
 if [ -f /etc/systemd/system/matrix-core-restic-backup.timer ]; then
   systemctl is-enabled --quiet matrix-core-restic-backup.timer
   systemctl show matrix-core-restic-backup.timer -p ActiveState -p UnitFileState --no-pager

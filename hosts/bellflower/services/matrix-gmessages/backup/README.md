@@ -12,25 +12,23 @@ rclone:gdrive_crocus:bellflower-matrix-gmessages
 
 Protected state:
 
-- Tuwunel RocksDB and media under `/opt/matrix/runtime/tuwunel-data`;
-- Tuwunel appservice registrations;
+- the gmessages appservice registration retained on Bellflower;
 - mautrix-gmessages SQLite database plus the active `data/config.yaml` and `data/registration.yaml` files;
-- Matrix/Google Messages login JSON state;
-- TLS proxy material required by the current external runtime.
+- Matrix/Google Messages login JSON state.
 
 Excluded state:
 
+- Matrix homeserver RocksDB/media, now owned and backed up by Larkspur;
+- the stateless Tailscale transport proxy;
 - bridge logs;
 - SQLite WAL/SHM files after creating a coherent SQLite backup;
 - container images, static web clients, caches and old ad-hoc archives.
 
 ## Consistency boundary
 
-The current Tuwunel v1.8.0 runtime uses RocksDB but has no configured online backup path. The staging script therefore pauses only `matrix-gmessages` and `matrix-tuwunel`, copies and hashes the stable state, creates a SQLite online backup, and unpauses both containers in a `finally` path before Restic uploads anything.
+Bellflower is a bridge-only host connected to the shared Matrix core on Larkspur. The staging script pauses only `matrix-gmessages`, copies and hashes the bridge registration/login state, creates a SQLite online backup, and unpauses the bridge in a `finally` path before Restic uploads anything.
 
-The expected pause is a few seconds and is bounded to 30 seconds. A failure to unpause is fatal and must be treated as an operational incident. No container is stopped or recreated, and process/container identities are preserved.
-
-The official Tuwunel source confirms that its built-in backup engine requires configured `database_backup_path` and `database_backups_to_keep`; the current external container has neither configured. This issue does not recreate that externally managed container merely to add those options.
+The expected pause is a few seconds and is bounded to 30 seconds. A failure to unpause is fatal and must be treated as an operational incident. The shared homeserver and transport proxy are not paused, stopped or copied by this backup.
 
 ## Schedule and retention
 
@@ -81,7 +79,7 @@ tailscale ssh root@bellflower 'systemctl start matrix-gmessages-restic-backup.ti
 hosts/bellflower/scripts/restore-smoke.sh apply bellflower
 ```
 
-The restore stays under `/var/tmp/bellflower-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, SQLite integrity, login JSON, appservice/config/registration presence and exclusion rules. It never starts a restored homeserver or bridge and never writes under `/opt/matrix`.
+The restore stays under `/var/tmp/bellflower-restore-smoke.*`. It verifies every manifest hash, SQLite integrity, login JSON, appservice/config/registration presence and exclusion rules. It never starts a restored bridge and never writes under `/opt/matrix`.
 
 ## Validation evidence
 
@@ -105,9 +103,9 @@ Production restore remains a separate maintenance operation:
 
 1. select and verify the exact snapshot;
 2. restore into an isolated directory;
-3. validate hashes, SQLite and RocksDB shape;
-4. stop the bridge and homeserver containers;
-5. preserve current state for rollback;
+3. validate hashes and SQLite integrity;
+4. stop the bridge container;
+5. preserve current bridge state for rollback;
 6. restore files with the recorded UID/GID/mode metadata;
-7. start Tuwunel, then the bridge;
-8. verify local listeners and bridge health without generating test traffic.
+7. start the bridge against the healthy shared core on Larkspur;
+8. verify the appservice listener and bridge health without generating test traffic.

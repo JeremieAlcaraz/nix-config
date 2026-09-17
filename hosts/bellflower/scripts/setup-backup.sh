@@ -20,8 +20,8 @@ PASSWORD_SOURCE=""
 cat <<'EOF'
 Bellflower backup convergence plan
   target:       root@bellflower (Crocus CT116)
-  live sources: Tuwunel RocksDB/media + gmessages SQLite/config/registration/login + appservices/TLS
-  consistency:  pause matrix-gmessages and matrix-tuwunel only while staging files
+  live sources: gmessages SQLite/config/registration/login + appservice registration
+  consistency:  pause matrix-gmessages only while staging bridge files
   staging:      /var/lib/bellflower-backup/matrix-gmessages
   repository:   rclone:gdrive_crocus:bellflower-matrix-gmessages
   schedule:     daily at 01:50 + up to 10 minutes jitter
@@ -41,9 +41,7 @@ fi
 
 # shellcheck disable=SC2016 # The script is intentionally evaluated on Bellflower.
 remote_check='set -euo pipefail
-[[ "$(nerdctl inspect -f "{{.State.Status}}" matrix-tuwunel)" == running ]]
 [[ "$(nerdctl inspect -f "{{.State.Status}}" matrix-gmessages)" == running ]]
-test -d /opt/matrix/runtime/tuwunel-data
 test -d /opt/matrix/runtime/appservices
 test -f /opt/matrix/bridges/gmessages/data/gmessages.db
 test -d /opt/matrix/bridges/gmessages/config
@@ -138,7 +136,6 @@ assert "gdrive_crocus" in c, "missing gdrive_crocus remote"
 PY
 systemctl daemon-reload
 systemctl enable matrix-gmessages-restic-backup.timer
-[[ "$(nerdctl inspect -f "{{.State.Status}}" matrix-tuwunel)" == running ]]
 [[ "$(nerdctl inspect -f "{{.State.Status}}" matrix-gmessages)" == running ]]
 systemctl is-enabled --quiet matrix-gmessages-restic-backup.timer
 actual=0

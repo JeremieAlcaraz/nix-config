@@ -98,8 +98,7 @@
           "/opt/matrix/matrix-core/appservices",
           "/opt/matrix/matrix-core/.env",
           "/opt/matrix/matrix-core/data/admin-session.json",
-          "/opt/matrix/matrix-core/tls-proxy",
-          "/opt/matrix/matrix-core/element-web"
+          "/opt/matrix/matrix-core/tls-proxy"
         ]
       }
     ],

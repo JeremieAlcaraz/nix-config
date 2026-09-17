@@ -31,7 +31,7 @@ def main() -> int:
         raise SystemExit(f"missing restore manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text())
     assert manifest["format"] == 1
-    assert manifest["consistency"] == "containers-paused; sqlite-online-backup"
+    assert manifest["consistency"] == "bridge-paused; sqlite-online-backup"
     assert manifest["file_count"] == len(manifest["entries"])
     assert 0 <= float(manifest["paused_seconds"]) <= 30
 
@@ -40,11 +40,6 @@ def main() -> int:
         assert path.is_file(), f"missing restored file: {entry['path']}"
         assert path.stat().st_size == entry["size_bytes"], f"size mismatch: {entry['path']}"
         assert digest(path) == entry["sha256"], f"checksum mismatch: {entry['path']}"
-
-    rocks = root / "tuwunel-data"
-    assert (rocks / "CURRENT").is_file()
-    assert list(rocks.glob("MANIFEST-*"))
-    assert list(rocks.glob("*.sst"))
 
     database = root / "bridge" / "data" / "gmessages.db"
     connection = sqlite3.connect(f"file:{database}?mode=ro&immutable=1", uri=True)

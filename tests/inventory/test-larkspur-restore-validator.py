@@ -47,10 +47,6 @@ def build_valid_root(root: Path) -> None:
     (tls / "cert.pem").write_bytes(b"fixture-cert")
     (tls / "key.pem").write_bytes(b"fixture-key")
 
-    element = root / "element-web"
-    element.mkdir(parents=True)
-    (element / "config.json").write_text("{}")
-
     entries = []
     for path in (
         rocks / "CURRENT",
@@ -64,7 +60,6 @@ def build_valid_root(root: Path) -> None:
         tls / "nginx.conf",
         tls / "cert.pem",
         tls / "key.pem",
-        element / "config.json",
     ):
         entries.append(
             {
@@ -100,7 +95,7 @@ def main() -> None:
         assert result.returncode == 0, result.stderr
         payload = json.loads(result.stdout)
         assert payload["status"] == "ok"
-        assert payload["file_count"] == 12
+        assert payload["file_count"] == 11
         assert payload["appservice_count"] == 3
 
     with tempfile.TemporaryDirectory() as tmp:

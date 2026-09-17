@@ -93,7 +93,7 @@ def main() -> int:
         core / "tls-proxy" / "cert.pem",
         core / "tls-proxy" / "key.pem",
     ]
-    for source in (tuwunel_data, appservices, core / "element-web"):
+    for source in (tuwunel_data, appservices):
         if not source.is_dir():
             raise SystemExit("one or more required Matrix core directories are missing")
     for source in required_files:
@@ -125,7 +125,6 @@ def main() -> int:
             temporary,
         )
         copy_tree(core / "tls-proxy", temporary / "tls-proxy", entries, temporary)
-        copy_tree(core / "element-web", temporary / "element-web", entries, temporary)
     except Exception:
         if temporary.exists():
             shutil.rmtree(temporary)
@@ -148,7 +147,11 @@ def main() -> int:
             "file_count": len(entries),
             "total_bytes": sum(int(entry["size_bytes"]) for entry in entries),
             "entries": entries,
-            "excluded": ["container images", "static web assets inside images", "caches"],
+            "excluded": [
+                "container images",
+                "generated Element Web configuration and static assets",
+                "caches",
+            ],
         }
         if not entries:
             raise RuntimeError("empty backup staging tree")

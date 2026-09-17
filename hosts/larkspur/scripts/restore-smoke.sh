@@ -96,7 +96,6 @@ assert (root / "core" / ".env").is_file()
 assert (root / "tls-proxy" / "nginx.conf").is_file()
 assert (root / "tls-proxy" / "cert.pem").is_file()
 assert (root / "tls-proxy" / "key.pem").is_file()
-assert list((root / "element-web").glob("*.json"))
 print(
     f"restore smoke OK: files={manifest['file_count']} bytes={manifest['total_bytes']} "
     f"paused_seconds={manifest['paused_seconds']} appservices={len(appservices)} "

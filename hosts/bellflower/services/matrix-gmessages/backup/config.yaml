@@ -8,14 +8,13 @@ retention:
 consistency:
   pause_containers:
     - matrix-gmessages
-    - matrix-tuwunel
 sources:
-  tuwunel_data: /opt/matrix/runtime/tuwunel-data
   appservices: /opt/matrix/runtime/appservices
   bridge: /opt/matrix/bridges/gmessages
   login: /opt/matrix/runtime/gmessages-login
-  tls_proxy: /opt/matrix/runtime/tls-proxy
 exclude:
+  - central Matrix homeserver state (owned by Larkspur)
+  - Tailscale transport proxies
   - bridge/data/logs
   - bridge/data/*.log
   - bridge/data/*.db-wal

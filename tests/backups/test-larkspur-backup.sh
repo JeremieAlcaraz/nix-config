@@ -9,8 +9,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p \
   "$TMP/live/data/tuwunel/media" \
   "$TMP/live/appservices" \
-  "$TMP/live/tls-proxy" \
-  "$TMP/live/element-web"
+  "$TMP/live/tls-proxy"
 printf 'MANIFEST-000001\n' >"$TMP/live/data/tuwunel/CURRENT"
 printf 'rocks manifest\n' >"$TMP/live/data/tuwunel/MANIFEST-000001"
 printf 'sst data\n' >"$TMP/live/data/tuwunel/000001.sst"
@@ -23,8 +22,6 @@ printf '{"access_token":"secret-value","device_id":"fixture","home_server":"test
 printf 'events {}\n' >"$TMP/live/tls-proxy/nginx.conf"
 printf 'cert\n' >"$TMP/live/tls-proxy/cert.pem"
 printf 'secret-value\n' >"$TMP/live/tls-proxy/key.pem"
-printf 'server {}\n' >"$TMP/live/element-web/nginx.conf"
-printf '{"default_server_name":"test"}\n' >"$TMP/live/element-web/config.json"
 
 mkdir -p "$TMP/bin"
 cat >"$TMP/bin/nerdctl" <<EOF
@@ -98,7 +95,7 @@ session=json.load((root/'core/data/admin-session.json').open())
 assert session['user_id']=='@admin:test'
 assert (root/'tls-proxy/key.pem').is_file()
 assert (root/'tls-proxy/cert.pem').is_file()
-assert (root/'element-web/config.json').is_file()
+assert not (root/'element-web').exists()
 PY
 
 grep -Fxq 'repository: rclone:gdrive_crocus:larkspur-matrix-core' "$BACKUP_DIR/config.yaml"

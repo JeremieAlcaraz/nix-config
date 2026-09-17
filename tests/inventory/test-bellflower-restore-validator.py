@@ -26,14 +26,10 @@ def build_fixture(root: Path) -> None:
         files.append(path)
         return path
 
-    write("tuwunel-data/CURRENT", b"MANIFEST-000001\n")
-    write("tuwunel-data/MANIFEST-000001", b"fixture-manifest")
-    write("tuwunel-data/000001.sst", b"fixture-sst")
     write("appservices/gmessages.yaml", b"id: fixture\n")
     write("bridge/data/config.yaml", b"homeserver:\n  address: http://localhost:8008\n")
     write("bridge/data/registration.yaml", b"id: fixture\n")
     write("gmessages-login/session.json", b'{"session":"fixture"}\n')
-    write("tls-proxy/cert.pem", b"fixture-cert")
 
     database = root / "bridge/data/gmessages.db"
     database.parent.mkdir(parents=True, exist_ok=True)
@@ -57,12 +53,18 @@ def build_fixture(root: Path) -> None:
     ]
     manifest = {
         "format": 1,
-        "consistency": "containers-paused; sqlite-online-backup",
+        "consistency": "bridge-paused; sqlite-online-backup",
         "paused_seconds": 0.25,
         "file_count": len(entries),
         "total_bytes": sum(entry["size_bytes"] for entry in entries),
         "entries": entries,
-        "excluded": ["bridge/data/*.log", "bridge/data/*.db-wal", "bridge/data/*.db-shm"],
+        "excluded": [
+            "central Matrix homeserver state (owned by Larkspur)",
+            "Tailscale transport proxies",
+            "bridge/data/*.log",
+            "bridge/data/*.db-wal",
+            "bridge/data/*.db-shm",
+        ],
     }
     (root / "manifest.json").write_text(json.dumps(manifest) + "\n")
 
@@ -80,11 +82,11 @@ def main() -> None:
         assert result.returncode == 0, result.stderr
         payload = json.loads(result.stdout)
         assert payload["status"] == "ok"
-        assert payload["file_count"] >= 8
+        assert payload["file_count"] >= 5
         assert payload["sqlite_tables"] == 1
         assert payload["login_json"] == 1
 
-        (root / "tuwunel-data/000001.sst").write_bytes(b"tampered")
+        (root / "appservices/gmessages.yaml").write_bytes(b"tampered")
         result = run(root)
         assert result.returncode != 0
 

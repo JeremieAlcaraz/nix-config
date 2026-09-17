@@ -97,11 +97,9 @@
           "https": 8443
         },
         "data_paths": [
-          "/opt/matrix/runtime/tuwunel-data",
           "/opt/matrix/runtime/appservices",
           "/opt/matrix/bridges/gmessages",
-          "/opt/matrix/runtime/gmessages-login",
-          "/opt/matrix/runtime/tls-proxy"
+          "/opt/matrix/runtime/gmessages-login"
         ]
       }
     ],

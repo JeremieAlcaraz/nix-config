@@ -16,19 +16,19 @@ Protected state:
 - the three appservice registrations that bind Bellflower, Fuchsia and Carnation to this core;
 - the runtime `.env` (server name, registration token, admin credentials);
 - the admin API session under `data/admin-session.json`;
-- TLS proxy configuration, certificate and private key;
-- Element Web configuration files.
+- TLS proxy configuration, certificate and private key.
 
 Excluded state:
 
 - container images and their static web assets;
+- generated Element Web configuration, which the versioned Matrix runtime deterministically recreates from `.env`;
 - caches.
 
 The Tuwunel server signing key lives inside the RocksDB tree, so backing up the database also preserves the federation identity.
 
 ## Consistency boundary
 
-Tuwunel v1.8.0 stores everything in RocksDB and the running container has no configured online backup path. The staging script pauses only `matrix-core-tuwunel`, copies and hashes the quiesced database/media tree plus registration/TLS/config state, and unpauses it in a `finally` path before Restic uploads anything.
+Tuwunel v1.8.0 stores everything in RocksDB and the running container has no configured online backup path. The staging script pauses only `matrix-core-tuwunel`, copies and hashes the quiesced database/media tree plus registration/TLS/config state, and unpauses it in a `finally` path before Restic uploads anything. Element Web configuration is deliberately excluded because `ct/run-core-stack.sh` recreates it from the protected `.env`; deployment sync may remove that generated directory while the existing bind-mounted container continues running.
 
 The pause is bounded to 30 seconds. Failure to unpause is fatal and must be treated as an operational incident. The TLS proxy and Element Web containers keep serving during the pause; client requests briefly queue. No container is stopped or recreated, and process identities are preserved.
 
@@ -83,7 +83,7 @@ tailscale ssh root@larkspur 'systemctl start matrix-core-restic-backup.timer'
 hosts/larkspur/scripts/restore-smoke.sh apply larkspur
 ```
 
-The restore stays under `/var/tmp/larkspur-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, media presence, the three appservice registrations, admin session JSON, `.env` and TLS/Element files. It never starts a restored homeserver, never federates and never writes under `/opt/matrix`.
+The restore stays under `/var/tmp/larkspur-restore-smoke.*`. It verifies every manifest hash, RocksDB file shape, media presence, the three appservice registrations, admin session JSON, `.env` and TLS files. It never starts a restored homeserver, never federates and never writes under `/opt/matrix`.
 
 ## Validation evidence
 
@@ -91,7 +91,7 @@ Validated under #633 on 2026-07-24:
 
 - certified snapshot: `d1ec3ed5` (1,827 files, 55,386,465 bytes, 53.165 MiB);
 - full `restic check --read-data-subset=100%`: no errors;
-- isolated restore: all hashes matched, RocksDB shape present, 144 media files restored, three appservice registrations present, admin session/env/TLS/Element files valid;
+- isolated restore: all hashes matched, RocksDB shape present, 144 media files restored, three appservice registrations present, admin session/env/TLS/Element files valid under the historical contract;
 - temporary restore cleanup passed;
 - containers retained PIDs `1283`, `1900`, `1780`; listeners `8008`/`8448` stayed up throughout;
 - observed consistency pause: 0.978s;

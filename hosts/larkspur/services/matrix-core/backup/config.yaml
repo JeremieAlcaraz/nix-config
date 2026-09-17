@@ -14,8 +14,7 @@ sources:
   env: /opt/matrix/matrix-core/.env
   admin_session: /opt/matrix/matrix-core/data/admin-session.json
   tls_proxy: /opt/matrix/matrix-core/tls-proxy
-  element_web: /opt/matrix/matrix-core/element-web
 exclude:
   - container images
-  - static web assets inside images
+  - generated Element Web configuration and static assets
   - caches

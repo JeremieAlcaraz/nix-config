@@ -8,7 +8,7 @@ Bellflower is Crocus LXC 116 and owns the Matrix Google Messages bridge declared
 just host-check bellflower
 ```
 
-The generic host check queries Proxmox only. The runtime is externally managed; it historically includes Tuwunel, `mautrix-gmessages`, and listeners `127.0.0.1:8008`, `29336`, `8443`, `8444`, and `8448`.
+The runtime is externally managed. Bellflower now runs the `mautrix-gmessages` bridge on `29336` against the shared Matrix core on Larkspur; it no longer owns a local Tuwunel homeserver.
 
 ## Encrypted backup
 
@@ -25,7 +25,7 @@ just bellflower-backup-setup
 just bellflower-backup-restore-smoke
 ```
 
-The staging operation pauses only `matrix-gmessages` and `matrix-tuwunel` for a bounded copy, unpauses both before upload, creates a coherent SQLite copy and excludes logs/WAL/SHM files. `backup.configured` is `true` after corrected snapshot `ca6ded5a`, full repository check, isolated restore, idempotency snapshot `830dd290` and timer activation. Observed pauses remained below half a second.
+The staging operation pauses only `matrix-gmessages` for a bounded copy, unpauses it before upload, creates a coherent SQLite copy and excludes the Larkspur-owned homeserver, stateless transport proxies, logs and WAL/SHM files. `backup.configured` is `true` after corrected snapshot `ca6ded5a`, full repository check, isolated restore, idempotency snapshot `830dd290` and timer activation. Observed pauses remained below half a second.
 
 ## Operations and recovery
 

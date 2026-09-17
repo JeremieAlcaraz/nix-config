@@ -25,7 +25,7 @@ just larkspur-backup-setup
 just larkspur-backup-restore-smoke
 ```
 
-The staging operation pauses only `matrix-core-tuwunel`, unpauses it before upload and copies the RocksDB/media tree, appservice registrations, env/admin session, TLS material and Element configuration. Setup, first pause/snapshot, isolated restore and timer activation remain separate approval boundaries.
+The staging operation pauses only `matrix-core-tuwunel`, unpauses it before upload and copies the RocksDB/media tree, appservice registrations, env/admin session and TLS material. Generated Element Web configuration is recreated from the protected `.env` and is not durable backup input. Setup, first pause/snapshot, isolated restore and timer activation remain separate approval boundaries.
 
 ## Operations and recovery
 
