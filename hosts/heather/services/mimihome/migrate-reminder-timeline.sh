@@ -9,21 +9,23 @@ EXPECTED_SHA256="867b9371894e5def1c16cb29daf677ef214145e52af1cb3ac4fe94a1def1415
 tailscale ssh root@heather "set -euo pipefail
   source=/srv/mimihome/repo
   migration=\"\$source/pb_migrations/$MIGRATION\"
-  test -x \"\$source/scripts/pocketbase-snapshot.sh\"
   test -x \"\$source/scripts/pocketbase-migrate.sh\"
-  command -v lsof >/dev/null
   echo '$EXPECTED_SHA256  '\"\$migration\" | sha256sum -c - >/dev/null
   systemctl is-active --quiet mimihome.service
   systemctl stop mimihome.service
   restart_on_exit() { systemctl start mimihome.service || true; }
   trap restart_on_exit EXIT
   install -d -o root -g root -m 0700 /var/lib/mimihome/migration-snapshots
+  ! pgrep -f '/opt/infra/mimihome/bin/pocketbase serve' >/dev/null
+  ! ss -ltnH '( sport = :8090 )' | grep -q .
   stamp=reminder-timeline-\$(date -u +%Y%m%dT%H%M%SZ)
-  env \
-    MIMIHOME_RUNTIME_MODE=server \
-    MIMIHOME_PB_DATA_DIR=/var/lib/mimihome/pocketbase \
-    MIMIHOME_SNAPSHOT_TIMESTAMP=\"\$stamp\" \
-    \"\$source/scripts/pocketbase-snapshot.sh\" /var/lib/mimihome/migration-snapshots
+  archive=/var/lib/mimihome/migration-snapshots/mimihome-pocketbase-\$stamp.tar.gz
+  tar -C /var/lib/mimihome -czf \"\$archive.tmp\" pocketbase
+  chmod 0600 \"\$archive.tmp\"
+  mv \"\$archive.tmp\" \"\$archive\"
+  (cd \"\$(dirname \"\$archive\")\" && sha256sum \"\$(basename \"\$archive\")\") >\"\$archive.sha256\"
+  chmod 0600 \"\$archive.sha256\"
+  printf 'snapshot: %s\\n' \"\$archive\"
   env \
     MIMIHOME_RUNTIME_MODE=server \
     MIMIHOME_MIGRATION_APPROVED=1 \
