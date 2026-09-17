@@ -8,4 +8,4 @@ Larkspur runs Tuwunel v1.8.0, an nginx TLS proxy and Element Web through nerdctl
 
 ## Backup
 
-The target repository is `rclone:gdrive_crocus:larkspur-matrix-core` under the canonical Google Drive Backups folder, with 7 daily recovery points. Staging pauses only the Tuwunel container for a bounded copy, then unpauses it before upload. `backup.configured` remains `false` until a real snapshot, full check, isolated restore and active timer are proved under #633.
+The target repository is `rclone:gdrive_crocus:larkspur-matrix-core` under the canonical Google Drive Backups folder, with 7 daily recovery points. Staging pauses only the Tuwunel container for a bounded copy, then unpauses it before upload. Snapshot `10af45c4` and its isolated restore validated the durable-state contract without generated Element files under #784; the daily timer is active and monitored by Crocus.

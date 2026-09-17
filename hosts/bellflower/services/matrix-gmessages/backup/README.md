@@ -97,6 +97,13 @@ Validated under #630 on 2026-07-23:
 - repeated setup preserved credentials and active timer state;
 - timer enabled and active, next run around `01:50 UTC` plus jitter.
 
+Revalidated under #784 on 2026-09-17 after the shared-core cutover:
+
+- bridge-only snapshot `2d4f04b9` completed successfully with a 0.096-second pause;
+- isolated restore matched every manifest hash and validated SQLite integrity across 19 tables;
+- three login JSON files and active config/registration state were present;
+- timer and Crocus collector remained active, with `crocus_backup_service_failed=0`.
+
 ## Production restore
 
 Production restore remains a separate maintenance operation:

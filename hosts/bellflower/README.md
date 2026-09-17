@@ -10,4 +10,4 @@ The reviewed runtime source is the `matrix` repository at commit `9272d6da5d69d1
 
 ## Backup
 
-The active repository is `rclone:gdrive_crocus:bellflower-matrix-gmessages`, with 7 daily recovery points. The corrected snapshot `ca6ded5a` passed a full Restic check and isolated RocksDB/SQLite/config/session restore; idempotency snapshot `830dd290` completed with a 0.299-second pause. The daily timer is active and `backup.configured` is now truthfully `true` under #630.
+The active repository is `rclone:gdrive_crocus:bellflower-matrix-gmessages`, with 7 daily recovery points. After the shared-core cutover, bridge-only snapshot `2d4f04b9` completed successfully and passed an isolated hash/SQLite/config/session restore under #784. The daily timer is active and monitored by Crocus.

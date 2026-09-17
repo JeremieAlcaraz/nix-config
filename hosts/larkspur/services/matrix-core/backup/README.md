@@ -98,6 +98,13 @@ Validated under #633 on 2026-07-24:
 - no restored homeserver was started and no federation traffic occurred;
 - timer enabled and active, next run `2026-07-25 02:51:56 UTC`.
 
+Revalidated under #784 on 2026-09-17 after generated Element config was excluded:
+
+- snapshot `10af45c4` completed successfully with a 1.674-second Tuwunel pause;
+- isolated restore matched every manifest hash across 2,289 files and 222.498 MiB;
+- RocksDB/media, four appservice registrations, admin session, `.env` and TLS state validated;
+- timer and Crocus collector remained active, with `crocus_backup_service_failed=0`.
+
 ## Production restore
 
 Production restore remains a separate maintenance operation:
