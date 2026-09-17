@@ -17,6 +17,7 @@ Environment=PNPM_STORE_DIR=/var/cache/mimihome/pnpm-store
 Environment=CI=true
 Environment=TERM=dumb
 EnvironmentFile=/etc/mimihome/runtime.env
+EnvironmentFile=/etc/mimihome/mimiremind.env
 LoadCredential=model-api-key:/etc/mimihome/model-api-key
 LoadCredential=bootstrap-email:/etc/mimihome/bootstrap-email
 LoadCredential=bootstrap-password:/etc/mimihome/bootstrap-password

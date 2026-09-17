@@ -34,8 +34,8 @@ fi
 
 "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" "$MIRROR_PROFILE" check
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
-tailscale ssh "$REMOTE_HOST" 'set -e; for credential in model-api-key bootstrap-email bootstrap-password; do test -s "/etc/mimihome/$credential"; test "$(stat -c '\''%U:%G:%a'\'' "/etc/mimihome/$credential")" = root:root:600; done' || {
-  echo "missing or unsafe Mimihome credentials; install the reviewed Clover and auto-session credentials first" >&2
+tailscale ssh "$REMOTE_HOST" 'set -e; for credential in model-api-key bootstrap-email bootstrap-password mimiremind.env; do test -s "/etc/mimihome/$credential"; test "$(stat -c '\''%U:%G:%a'\'' "/etc/mimihome/$credential")" = root:root:600; done; grep -Fxq '\''MIMIREMIND_URL=https://host.tailnet.example'\'' /etc/mimihome/mimiremind.env; grep -Eq '\''^MIMIREMIND_API_TOKEN=mmr_[A-Za-z0-9_-]+$'\'' /etc/mimihome/mimiremind.env' || {
+  echo "missing or unsafe Mimihome credentials; install the reviewed Clover, auto-session and MimiRemind credentials first" >&2
   exit 1
 }
 
