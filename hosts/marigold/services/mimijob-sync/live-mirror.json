@@ -1,0 +1,42 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "mimijob-sync",
+  "source": "~/Downloads/mimijob",
+  "destination": {
+    "node": "jonquil",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/mimijob/repo"
+  },
+  "ownership": {
+    "owner": "mimijob",
+    "group": "mimijob"
+  },
+  "marker": {
+    "name": ".MIMIJOB_MUTAGEN_MIRROR",
+    "source": "hosts/jonquil/services/mimijob/.MIMIJOB_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "mimijob-jonquil",
+    "state_directory": "~/.local/state/live-mirror/mimijob-sync"
+  },
+  "log_directory": "~/.local/log/live-mirror/mimijob-sync",
+  "launch_agent": {
+    "label": "com.jeremiealcaraz.live-mirror.mimijob-sync"
+  },
+  "ignores": [
+    ".MIMIJOB_MUTAGEN_MIRROR",
+    ".pi/agent",
+    "pocketbase",
+    "model-api-key",
+    "mimijob-pocketbase-*.tar.gz",
+    "mimijob-pocketbase-*.tar.gz.manifest.json",
+    "mimijob-pocketbase-*.tar.gz.sha256"
+  ],
+  "compatibility": {
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
+  }
+}

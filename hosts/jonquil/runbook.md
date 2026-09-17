@@ -43,6 +43,20 @@ Puis vérifier en lecture seule :
 just host-check jonquil
 ```
 
+## Miroir #787
+
+Dry-runs repository-only :
+
+```bash
+just mimijob-live-prepare
+just mimijob-sync-validate
+just mimijob-sync-apply
+just live-mirror-launchd hosts/marigold/services/mimijob-sync/live-mirror.json
+just mimijob-sync-test
+```
+
+Après commit/push, l’activation du bootstrap Jonquil, de la session Mutagen et du LaunchAgent exige une approbation exacte séparée. Le profil `one-way-replica` traite Marigold comme alpha autoritative ; toute dérive dans `/srv/mimijob/repo` peut être écrasée ou supprimée. Les données, secrets, dépendances, caches et snapshots sont hors miroir ou explicitement ignorés.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

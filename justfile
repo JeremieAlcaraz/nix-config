@@ -505,6 +505,48 @@ mimihome-sync-launchd-check:
 mimihome-sync-test:
 	./tests/inventory/test-mimihome-sync.sh
 
+mimijob-live-prepare mode='dry-run':
+	./hosts/jonquil/scripts/prepare-live.sh {{mode}}
+
+mimijob-sync-validate:
+	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimijob-sync/live-mirror.json --repo-root "$PWD"
+
+mimijob-sync-apply mode='dry-run':
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/mimijob-sync/live-mirror.json {{mode}}
+
+mimijob-sync-start:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json start
+
+mimijob-sync-status:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json status
+
+mimijob-sync-monitor:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json monitor
+
+mimijob-sync-flush:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json flush
+
+mimijob-sync-pause:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json pause
+
+mimijob-sync-resume:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json resume
+
+mimijob-sync-smoke:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json smoke
+
+mimijob-sync-check:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json check
+
+mimijob-sync-stop:
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/mimijob-sync/live-mirror.json stop
+
+mimijob-sync-launchd-check:
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/mimijob-sync/live-mirror.json check
+
+mimijob-sync-test:
+	./tests/inventory/test-mimijob-sync.sh
+
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 

@@ -1,0 +1,53 @@
+# mimijob-sync
+
+Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Jonquil :
+
+```text
+~/Downloads/mimijob
+  -> root@host.tailnet.example.:/srv/mimijob/repo
+```
+
+## Contrat
+
+- session : `mimijob-jonquil` ;
+- mode : `one-way-replica` ;
+- profil : `live-mirror.json` ;
+- moteur partagé : `ops/mutagen/live-mirror/` ;
+- source de vérité : checkout Marigold + Git ;
+- beta : miroir runtime reconstructible sur Jonquil ;
+- auto-start : LaunchAgent `com.jeremiealcaraz.live-mirror.mimijob-sync` ;
+- état et logs isolés sous `~/.local/{state,log}/live-mirror/mimijob-sync` ;
+- compatibilité `new` : aucun ancien contrôleur, état ou LaunchAgent à migrer.
+
+Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est produit depuis les clés SSH authentifiées par Tailscale. Aucun TOFU, scan brut, accès public, commit ou push Git n’est permis.
+
+## Frontières
+
+Le miroir transporte le code, notamment `pb_migrations`, mais n’exécute rien. VCS, `.env*`, secrets, credentials, état Pi, `node_modules`, caches, logs, builds, binaire PocketBase, archives de snapshot, SQLite, `pb_data`, uploads et données runtime sont exclus.
+
+Les données durables restent sous `/var/lib/mimijob`; dépendances et caches distants restent sous `/var/cache/mimijob`. Ces chemins sont hors racine miroir et survivent aux synchronisations.
+
+## Commandes repository-only
+
+```bash
+just mimijob-live-prepare
+just mimijob-sync-validate
+just mimijob-sync-apply
+just live-mirror-launchd hosts/marigold/services/mimijob-sync/live-mirror.json
+just mimijob-sync-test
+```
+
+Ces commandes sont dry-run par défaut et ne contactent pas Jonquil, ne téléchargent pas Mutagen et ne modifient pas launchd.
+
+## Activation séparément approuvée
+
+Après revue, commit et push :
+
+```bash
+just mimijob-live-prepare apply
+just mimijob-sync-apply apply
+just mimijob-sync-smoke
+just mimijob-sync-check
+```
+
+Les opérations `reset` et `terminate` sont absentes. `stop` ne fait que pauser la session. Runtime Mimijob, données, backup, Tailscale Serve et Notion restent dans les issues #788 à #792.

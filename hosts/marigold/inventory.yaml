@@ -73,6 +73,15 @@
         ]
       },
       {
+        "name": "mimijob-sync",
+        "source": "services/mimijob-sync",
+        "runtime": "native-launchd",
+        "data_paths": [
+          "~/.local/log/live-mirror/mimijob-sync",
+          "~/.local/state/live-mirror/mimijob-sync"
+        ]
+      },
+      {
         "name": "mimibook-sync",
         "source": "services/mimibook-sync",
         "runtime": "native-launchd",
