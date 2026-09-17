@@ -94,7 +94,7 @@ Apply the targeted drain only after separate approval. Never use `tailscale serv
 
 ## Runtime source
 
-The daemon source is pinned in `services/mimiremind/release.json` to the canonical `mimiremind` repository at commit `9312872a6a9fa8636a1731845ca44462f9c1b44e`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `1040acf8fb033eace19e482c5f484910e9097e11d2625e6481a99df67572f753`.
+The daemon source is pinned in `services/mimiremind/release.json` to the canonical `mimiremind` repository at commit `f0cd3102d6361a0b9ea681b8495045712b0d93be`. Build with Go `1.26.3`, `GOOS=linux`, `GOARCH=amd64`, `CGO_ENABLED=0`, `-trimpath`, `-buildvcs=false` and `-ldflags='-s -w'`. Two clean builds produce SHA-256 `9636d73b7760993205747fb70dcb0d2d300f8cd3ab2618ad4983113641cfbcd9`.
 
 Fleet certification validates restored production SQLite offline and starts only a separate synthetic database on port `18787`; restored real reminders are never executed or delivered.
 
@@ -111,11 +111,11 @@ just calendula-mimiremind-deploy plan
 Each following step is a separate approval boundary, using the full pinned commit in its confirmation token:
 
 ```bash
-just calendula-mimiremind-deploy stage stage:9312872a6a9fa8636a1731845ca44462f9c1b44e
+just calendula-mimiremind-deploy stage stage:f0cd3102d6361a0b9ea681b8495045712b0d93be
 just calendula-backup-now calendula
-just calendula-mimiremind-deploy backup backup:9312872a6a9fa8636a1731845ca44462f9c1b44e
+just calendula-mimiremind-deploy backup backup:f0cd3102d6361a0b9ea681b8495045712b0d93be
 just calendula-mimiremind-dashboard apply dashboard-user:you@example.com
-just calendula-mimiremind-deploy apply apply:9312872a6a9fa8636a1731845ca44462f9c1b44e
+just calendula-mimiremind-deploy apply apply:f0cd3102d6361a0b9ea681b8495045712b0d93be
 ```
 
 `stage` copies only the checksum-verified candidate. `backup` preserves the current binary and creates a coherent SQLite safety copy without stopping the service. The dashboard step atomically adds the reviewed Tailscale login allowlist to the private environment without restarting. `apply` stops only `reminderd.service`, atomically swaps the binary, runs additive schema migration, then verifies liveness, readiness, automatic Tailscale dashboard access, metrics authentication, SQLite integrity and row-count stability. Any failed post-swap check automatically restores the previous binary; it does not replace SQLite.
@@ -123,7 +123,7 @@ just calendula-mimiremind-deploy apply apply:9312872a6a9fa8636a1731845ca44462f9c
 Manual binary rollback:
 
 ```bash
-just calendula-mimiremind-deploy rollback rollback:9312872a6a9fa8636a1731845ca44462f9c1b44e
+just calendula-mimiremind-deploy rollback rollback:f0cd3102d6361a0b9ea681b8495045712b0d93be
 ```
 
 The database backup under `/opt/reminderd/rollback/<commit>/` is last-resort recovery evidence. Restoring it is a separate destructive maintenance action and is never part of ordinary binary rollback.

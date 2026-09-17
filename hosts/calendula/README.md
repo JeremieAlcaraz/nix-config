@@ -28,7 +28,7 @@ Observed read-only on 2026-09-12:
 ## Declarative files
 
 - `services/mimiremind/systemd/reminderd.service` mirrors the currently observed unit.
-- `services/mimiremind/release.json` pins the canonical MimiRemind repository at commit `9312872a6a9fa8636a1731845ca44462f9c1b44e`; the Go `1.26.3` Linux amd64 build is reproducible with SHA-256 `1040acf8fb033eace19e482c5f484910e9097e11d2625e6481a99df67572f753`.
+- `services/mimiremind/release.json` pins the canonical MimiRemind repository at commit `f0cd3102d6361a0b9ea681b8495045712b0d93be`; the Go `1.26.3` Linux amd64 build is reproducible with SHA-256 `9636d73b7760993205747fb70dcb0d2d300f8cd3ab2618ad4983113641cfbcd9`.
 - `scripts/deploy-mimiremind.sh` separates offline planning, staging, coherent safety backup, one-service apply and binary-only rollback.
 - `services/mimiremind/mimiremind.env.example` documents expected configuration names without real secrets.
 - `services/mimiremind/backup/` declares the encrypted Restic backup, timer and isolated restore smoke contract.

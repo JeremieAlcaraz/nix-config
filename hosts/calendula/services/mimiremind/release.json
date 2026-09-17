@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "product": "mimiremind",
   "sourceRepo": "https://host.tailnet.example/jeremiealcaraz/mimiremind.git",
-  "sourceCommit": "9312872a6a9fa8636a1731845ca44462f9c1b44e",
+  "sourceCommit": "f0cd3102d6361a0b9ea681b8495045712b0d93be",
   "goToolchain": "go1.26.3",
-  "binarySha256": "1040acf8fb033eace19e482c5f484910e9097e11d2625e6481a99df67572f753",
+  "binarySha256": "9636d73b7760993205747fb70dcb0d2d300f8cd3ab2618ad4983113641cfbcd9",
   "runtime": {
     "service": "reminderd.service",
     "directory": "/opt/reminderd",
