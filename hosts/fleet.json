@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 47,
+  "host_count": 48,
   "hosts": [
     {
       "ctid": null,
@@ -189,11 +189,9 @@
       "workloads": [
         {
           "data_paths": [
-            "/opt/matrix/runtime/tuwunel-data",
             "/opt/matrix/runtime/appservices",
             "/opt/matrix/bridges/gmessages",
-            "/opt/matrix/runtime/gmessages-login",
-            "/opt/matrix/runtime/tls-proxy"
+            "/opt/matrix/runtime/gmessages-login"
           ],
           "name": "matrix-gmessages",
           "ports": {
@@ -1054,6 +1052,52 @@
       ]
     },
     {
+      "ctid": 159,
+      "description": "Canonical private Mimijob live workspace with Mutagen-driven HMR",
+      "environment": "personal",
+      "hostname": "jonquil",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "jonquil",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 24,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "jonquil",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/srv/mimijob/repo",
+            "/var/lib/mimijob",
+            "/var/cache/mimijob"
+          ],
+          "name": "mimijob",
+          "ports": {
+            "assistant": 8093,
+            "pocketbase": 8092,
+            "web": 5174
+          },
+          "runtime": "process-compose",
+          "source": "services/mimijob"
+        }
+      ]
+    },
+    {
       "ctid": 118,
       "description": "Matrix homeserver and federation endpoint",
       "environment": "production",
@@ -1088,8 +1132,7 @@
             "/opt/matrix/matrix-core/appservices",
             "/opt/matrix/matrix-core/.env",
             "/opt/matrix/matrix-core/data/admin-session.json",
-            "/opt/matrix/matrix-core/tls-proxy",
-            "/opt/matrix/matrix-core/element-web"
+            "/opt/matrix/matrix-core/tls-proxy"
           ],
           "name": "matrix-core",
           "ports": {
@@ -1899,5 +1942,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 39
+  "workload_count": 40
 }

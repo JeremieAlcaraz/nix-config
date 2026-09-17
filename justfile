@@ -210,6 +210,9 @@ daisy-guest-index-test:
 lxc-host-reconstruction-test:
 	./tests/inventory/test-lxc-host-reconstruction.sh
 
+jonquil-host-test:
+	./tests/inventory/test-jonquil-host.sh
+
 host-provision host mode='dry-run':
 	./hosts/{{host}}/scripts/provision.sh {{mode}}
 

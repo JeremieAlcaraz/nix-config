@@ -1,0 +1,59 @@
+# Runbook — Jonquil
+
+## Objet
+
+Reconstruire et vérifier le LXC Jonquil sans mélanger création de machine, miroir de code, runtime, données, backup, publication et inventaire Notion.
+
+## Ordre de reconstruction
+
+1. **Provision** — créer le CT 159 depuis l’inventaire avec `pve-ct-provider`.
+2. **Mirror** — préparer les frontières vides, puis activer le profil Mutagen de l’issue #787.
+3. **Apply** — installer et activer le runtime applicatif uniquement via #788.
+4. **Restore** — importer ou restaurer PocketBase uniquement via #789 et #790.
+5. **Publish** — configurer le service privé uniquement via #791.
+6. **Check** — vérifier l’identité machine puis les capacités livrées séparément.
+
+La fiche Notion reste une mutation distincte portée par #792.
+
+## Préflight repository-only
+
+```bash
+just host-provision jonquil
+just host-apply jonquil
+just lxc-host-layout-check jonquil full
+just inventory-guardrails
+```
+
+Ces commandes en dry-run ne contactent ni Proxmox, ni Tailscale, ni Notion.
+
+## Provisioning
+
+La déclaration Git doit être committée et poussée avant la demande d’approbation runtime. Après approbation explicite de la commande exacte uniquement :
+
+```bash
+LXC_TAILSCALE_AUTHKEY_FILE=/chemin/local/root-only \
+just host-provision jonquil apply
+```
+
+Le fichier d’auth key doit être non vide, privé et temporaire. Sa valeur ne doit jamais apparaître dans Git, les arguments, les logs ou les commentaires d’issue.
+
+Puis vérifier en lecture seule :
+
+```bash
+just host-check jonquil
+```
+
+## État attendu après #786
+
+- CT Jonquil présent et démarré uniquement après approbation dédiée ;
+- identité Tailscale machine disponible pour SSH ;
+- aucun miroir Mutagen ;
+- aucun service Mimijob ou listener applicatif ;
+- aucun transfert de données PocketBase ;
+- aucun backup ou timer Restic ;
+- aucun `tailscale serve`, Funnel ou VIP `svc:mimijob` ;
+- aucune page Notion créée.
+
+## Rollback et échec
+
+Le provider conserve un CT créé en échec pour diagnostic (`DESTROY_ON_FAIL=0`). Aucune commande de destruction n’est exposée. Toute suppression, recréation ou modification hors convergence déclarée exige une opération dédiée et une nouvelle approbation explicite.
