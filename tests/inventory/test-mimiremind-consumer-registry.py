@@ -151,6 +151,7 @@ class CanonicalRegistryTest(unittest.TestCase):
         registry = json.loads((ROOT / "ops/mimiremind/generated/consumers.json").read_text())
         self.assertEqual(
             [
+                ("mimihome", "Mimihome", "application relay", "personal", "heather"),
                 ("mimirelation", "MimiRelation", "application relay", "production", "jasmine"),
                 ("pi-local", "Pi local", "Pi extension", "personal", "marigold"),
                 ("pi-worker", "Pi worker", "remote Pi runtime", "production", "aster"),

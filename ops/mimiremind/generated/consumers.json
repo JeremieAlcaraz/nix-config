@@ -2,6 +2,13 @@
   "version": 1,
   "consumers": [
     {
+      "id": "mimihome",
+      "display_name": "Mimihome",
+      "kind": "application relay",
+      "environment": "personal",
+      "host": "heather"
+    },
+    {
       "id": "mimirelation",
       "display_name": "MimiRelation",
       "kind": "application relay",

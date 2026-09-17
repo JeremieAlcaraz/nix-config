@@ -1,0 +1,11 @@
+api_version: infra.jeremiealcaraz.com/mimiremind-consumer/v1
+id: mimihome
+display_name: Mimihome
+host: heather
+kind: application relay
+environment: personal
+sdk: typescript
+scopes:
+  - reminders:create
+  - reminders:list-own
+  - reminders:cancel-own
