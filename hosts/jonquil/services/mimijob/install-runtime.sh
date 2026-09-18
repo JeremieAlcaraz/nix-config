@@ -112,6 +112,17 @@ chown -R root:root "$INSTALL"
 chmod 0755 "$INSTALL" "$INSTALL/bin" "$INSTALL/node"
 chmod 0750 /var/lib/mimijob /var/lib/mimijob/pocketbase /var/lib/mimijob/runtime-migrations /var/cache/mimijob
 chmod 0700 /var/lib/mimijob/agent
+if [[ -e /var/lib/mimijob/agent/auth.json ]]; then
+  [[ -f /var/lib/mimijob/agent/auth.json && ! -L /var/lib/mimijob/agent/auth.json ]] || {
+    echo "refusing unsafe persistent Pi auth path" >&2
+    exit 1
+  }
+  jq -e 'type == "object" and length == 0' /var/lib/mimijob/agent/auth.json >/dev/null || {
+    echo "refusing to delete non-empty persistent Pi auth state" >&2
+    exit 1
+  }
+  rm -f /var/lib/mimijob/agent/auth.json
+fi
 chmod 0600 /var/lib/mimijob/agent/models.json /var/lib/mimijob/agent/settings.json
 chown mimijob:mimijob /var/lib/mimijob/agent/models.json /var/lib/mimijob/agent/settings.json
 

@@ -26,6 +26,9 @@ grep -Fq 'BindPaths=/var/cache/mimijob/deps-workspace/node_modules:/srv/mimijob/
 [[ -d /var/lib/mimijob/pocketbase && ! -L /var/lib/mimijob/pocketbase ]]
 [[ -d /var/lib/mimijob/agent && ! -L /var/lib/mimijob/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimijob/agent)" == mimijob:mimijob:700 ]]
+[[ ! -e /var/lib/mimijob/agent/auth.json ]]
+[[ -f /run/mimijob/auth.json && ! -L /run/mimijob/auth.json ]]
+[[ "$(stat -c '%U:%G' /run/mimijob/auth.json)" == mimijob:mimijob ]]
 [[ "$(stat -c '%U:%G:%a' /etc/mimijob/model-api-key)" == root:root:600 ]]
 for file in models.json settings.json; do
   [[ "$(stat -c '%U:%G:%a' "/var/lib/mimijob/agent/$file")" == mimijob:mimijob:600 ]]
@@ -34,6 +37,7 @@ grep -Fq '!cat /run/credentials/mimijob.service/model-api-key' /var/lib/mimijob/
 grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' /etc/systemd/system/mimijob.service
 grep -Fxq 'MIMIJOB_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimijob/runtime-migrations' /etc/mimijob/runtime.env
 grep -Fxq 'GRIDFLOW_AUTH_MODE=pocketbase' /etc/mimijob/runtime.env
+grep -Fxq 'GRIDFLOW_PI_AUTH_PATH=/run/mimijob/auth.json' /etc/mimijob/runtime.env
 [[ -d /var/lib/mimijob/runtime-migrations ]]
 [[ -z "$(find /var/lib/mimijob/runtime-migrations -mindepth 1 -print -quit)" ]]
 if grep -Eq '^MIMIJOB_(MIGRATION_APPROVED|PB_MIGRATIONS_DIR)=' /etc/mimijob/runtime.env; then

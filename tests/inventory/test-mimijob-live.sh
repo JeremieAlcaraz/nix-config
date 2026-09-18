@@ -31,6 +31,7 @@ for expected in \
   MIMIJOB_PB_HTTP=127.0.0.1:8092 \
   GRIDFLOW_ASSISTANT_PORT=8093 \
   GRIDFLOW_PI_AGENT_DIR=/var/lib/mimijob/agent \
+  GRIDFLOW_PI_AUTH_PATH=/run/mimijob/auth.json \
   MIMIJOB_WEB_HOST=127.0.0.1 \
   MIMIJOB_WEB_PORT=5174 \
   MIMIJOB_HMR_PROTOCOL=wss \
@@ -49,6 +50,7 @@ grep -Fq 'pocketbase-serve.sh' "$APP/process-compose.yaml" || fail "explicit ser
 # systemd owns one hardened supervisor and receives the model key only as a credential.
 grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' "$SERVICE/mimijob.service" || fail "credential binding missing"
 grep -Fq 'process-compose --no-server' "$SERVICE/mimijob.service" || fail "Process Compose server must stay disabled"
+grep -Fq 'refusing to delete non-empty persistent Pi auth state' "$SERVICE/install-runtime.sh" || fail "persistent auth remediation must fail closed"
 grep -Fq 'BindPaths=/var/cache/mimijob/deps-workspace/node_modules:/srv/mimijob/repo/node_modules' "$SERVICE/mimijob.service" || fail "dependency bind missing"
 grep -Fq 'ReadOnlyPaths=/srv/mimijob/repo' "$SERVICE/mimijob.service" || fail "mirror is not read-only in service sandbox"
 grep -Fq '!cat /run/credentials/mimijob.service/model-api-key' "$SERVICE/models.json" || fail "model credential command drift"
