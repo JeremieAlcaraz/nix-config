@@ -55,6 +55,19 @@ Les commandes de mutation restent dry-run ou bloquées avant approbation explici
 
 Le runtime peut créer un socle PocketBase vide pour son healthcheck mais n’importe aucune donnée personnelle. Le snapshot validé, son rollback et les migrations explicites appartiennent à #789.
 
+### Certification live du 2026-09-18
+
+- service `mimijob.service` actif et activé au boot ;
+- Node `22.23.1`, pnpm `10.32.1`, Process Compose `1.116.0` et PocketBase `0.40.3` vérifiés ;
+- healthchecks PocketBase, assistant et Vite réussis sur loopback ;
+- routage PocketBase et assistant vérifié via l’origine Vite ;
+- HMR configuré pour `wss://host.tailnet.example:443` et reload local observé ;
+- credential Clover installé en `root:root 0600`, consommé par `LoadCredential`, Luna annoncée par Clover ;
+- état Pi durable sans `auth.json`, auth SDK transitoire sous `/run/mimijob` ;
+- service fonctionnel avec Mutagen en pause ;
+- redémarrage systemd et récupération indépendante de Vite, assistant et PocketBase réussis ;
+- aucun import personnel, migration applicative, superuser, backup, Serve ou objet Notion créé.
+
 ## Backup
 
 Le backup est requis mais non configuré. Voir [`backup/README.md`](./backup/README.md). Aucun service ne doit être publié avant un restore isolé réussi.
