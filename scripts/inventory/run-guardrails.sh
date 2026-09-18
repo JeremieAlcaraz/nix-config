@@ -201,6 +201,7 @@ step quick global ./tests/inventory/test-mimihome-live.sh
 step quick global ./tests/inventory/test-mimijob-live.sh
 step quick global ./tests/inventory/test-mimijob-data-migration.sh
 step quick global ./tests/inventory/test-mimijob-backup.sh
+step quick global ./tests/inventory/test-mimijob-publication.sh
 step quick global ./tests/inventory/test-mimihome-backup.sh
 step quick global ./tests/inventory/test-mimihome-publication.sh
 step quick global ./tests/inventory/test-mimibook-sync.sh

@@ -562,6 +562,15 @@ mimijob-runtime-smoke:
 mimijob-runtime-test:
 	./tests/inventory/test-mimijob-live.sh
 
+mimijob-publication-apply mode='dry-run' confirmation='':
+	./hosts/jonquil/services/mimijob/publish-private.sh {{mode}} {{confirmation}}
+
+mimijob-publication-check:
+	./hosts/jonquil/services/mimijob/check-publication.sh
+
+mimijob-publication-test:
+	./tests/inventory/test-mimijob-publication.sh
+
 mimijob-data-plan snapshot='':
 	@if [ -n '{{snapshot}}' ]; then ./hosts/jonquil/services/mimijob/import-initial-data.sh dry-run '' '{{snapshot}}'; else ./hosts/jonquil/services/mimijob/import-initial-data.sh dry-run; fi
 

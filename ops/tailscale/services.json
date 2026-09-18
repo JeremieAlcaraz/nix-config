@@ -211,6 +211,16 @@
       "transport": "tailscale-ssh"
     },
     {
+      "name": "mimijob",
+      "host": "root@jonquil",
+      "port": 5174,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh",
+      "accessSources": [
+        "autogroup:members"
+      ]
+    },
+    {
       "name": "mimiremind",
       "host": "root@calendula",
       "port": 8787,

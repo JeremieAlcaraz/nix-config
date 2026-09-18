@@ -109,3 +109,16 @@ La déclaration Restic dédiée vit sous [`backup/`](./backup/README.md). Elle s
 - `backup.configured: true` dans l’inventaire après certification.
 
 La publication privée #791 est désormais débloquée mais reste une mutation séparée.
+
+## Publication privée #791
+
+La déclaration cible le service Tailscale `svc:mimijob` et l’URL stable `https://host.tailnet.example`. HTTPS 443 est routé uniquement vers Vite sur `http://127.0.0.1:5174` ; PocketBase `8092` et l’assistant `8093` restent loopback-only et sont accessibles uniquement via le proxy same-origin existant.
+
+```bash
+just mimijob-publication-apply
+just mimijob-publication-test
+```
+
+L’apply réel exige un commit poussé et la confirmation exacte `MIMIJOB-TAILSCALE-JONQUIL`. Il synchronise seulement `svc:mimijob`, conserve les autres services et endpoints Serve, interdit Funnel et ne touche ni au runtime, ni aux données, ni au backup, ni à Proxmox ou Notion.
+
+La certification live doit prouver HTTPS, une route SPA, les API same-origin, une vraie connexion Vite HMR en WSS, les trois listeners loopback-only et l’absence de Funnel avant d’intégrer le contrôle de publication au check hôte.

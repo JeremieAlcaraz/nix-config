@@ -11,7 +11,7 @@ Jonquil est le LXC durable dédié au workspace live privé **Mimijob**. Le chec
 - identité Tailscale : `host.tailnet.example` ;
 - environnement : `personal` ;
 - workload : `services/mimijob/` ;
-- futur service privé : `https://host.tailnet.example`.
+- service privé déclaré, activation en attente : `https://host.tailnet.example`.
 
 ## Frontières
 
@@ -20,7 +20,7 @@ Jonquil est le LXC durable dédié au workspace live privé **Mimijob**. Le chec
 - infra #788 déclare systemd, Process Compose et le runtime loopback-only ;
 - infra #789 a importé les données PocketBase avec checksum et rollback ;
 - infra #790 a certifié Restic après un restore isolé réussi ;
-- infra #791 publiera `svc:mimijob` sans Funnel ;
+- infra #791 déclare `svc:mimijob` sans Funnel, avec activation séparément approuvée ;
 - infra #792 créera la fiche Notion et renseignera son vrai `page_id` ;
 - aucune de ces mutations applicatives n’appartient à infra #786.
 

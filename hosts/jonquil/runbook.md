@@ -146,6 +146,32 @@ Le restore smoke utilise `/var/tmp/mimijob-restore-smoke.*` et `127.0.0.1:18092`
 
 Voir [`services/mimijob/backup/README.md`](./services/mimijob/backup/README.md).
 
+## Publication privée #791
+
+Déclaration et tests repository-only :
+
+```bash
+just mimijob-publication-apply
+just mimijob-publication-test
+```
+
+Après commit/push et approbation exacte séparée :
+
+```bash
+just mimijob-publication-apply apply MIMIJOB-TAILSCALE-JONQUIL
+just mimijob-publication-check
+```
+
+La cible est exclusivement `svc:mimijob:443` vers `http://127.0.0.1:5174`, avec accès `autogroup:members`. PocketBase et l’assistant restent loopback-only derrière le proxy Vite same-origin. Funnel, `tailscale serve reset` et `tailscale up --reset` sont interdits.
+
+Rollback ciblé, toujours précédé d’un nouveau plan et d’une approbation :
+
+```bash
+just ts-service-drain mimijob root@jonquil dry-run tailscale-ssh
+```
+
+Ne jamais réinitialiser la configuration Serve globale : les autres services du host doivent être préservés.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;
