@@ -104,6 +104,14 @@ just host-check jonquil
 
 Ne jamais supprimer le rollback avant le premier backup Restic et son restore isolé dans #790. Ne jamais exécuter une migration ou démarrer un second writer pendant l’import.
 
+Import #789 certifié le 2026-09-18. Rollback retenu :
+
+```text
+/var/lib/mimijob/rollbacks/pre-initial-import-20260918T130847Z-38627
+```
+
+Les contrôles de données passent après deux redémarrages, après le smoke superviseur/enfants et avec Mutagen revenu actif.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

@@ -82,6 +82,18 @@ L’apply exige un token de confirmation exact séparé. Il valide d’abord le 
 
 L’opération est one-shot via `/var/lib/mimijob/initial-import.json`. En cas d’échec avant certification, le trap supprime la promotion incomplète, restaure l’ancien répertoire et redémarre le service. Aucun backup Restic ou service Tailscale n’appartient à #789.
 
+### Certification des données du 2026-09-18
+
+- snapshot `mimijob-pocketbase-20260917T164906Z.tar.gz` importé avec les trois digests épinglés ;
+- 1 utilisateur, 1 superuser existant, 5 offres, 1 socle, 1 profil actif par défaut, 1 analyse et 0 proposition vérifiés ;
+- owner scope, relations et règles API PocketBase validés sans afficher de donnée personnelle ;
+- service et ports arrêtés avant promotion, puis données validées après deux démarrages ;
+- runtime et données revalidés après récupération systemd et de chaque enfant ;
+- rollback pré-import conservé sous `/var/lib/mimijob/rollbacks/pre-initial-import-20260918T130847Z-38627` ;
+- aucune migration, nouveau superuser, sauvegarde Restic, publication Tailscale, mutation Proxmox ou Notion exécutée.
+
+La première tentative a rejeté les métadonnées AppleDouble macOS sur GNU tar avant l’arrêt du writer ou toute mutation canonique. Le validateur portable exclut désormais uniquement ces membres dans l’archive déjà épinglée.
+
 ## Backup
 
 Le backup est requis mais non configuré. Voir [`backup/README.md`](./backup/README.md). Aucun service ne doit être publié avant un restore isolé réussi.
