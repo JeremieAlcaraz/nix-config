@@ -562,6 +562,18 @@ mimijob-runtime-smoke:
 mimijob-runtime-test:
 	./tests/inventory/test-mimijob-live.sh
 
+mimijob-data-plan snapshot='':
+	@if [ -n '{{snapshot}}' ]; then ./hosts/jonquil/services/mimijob/import-initial-data.sh dry-run '' '{{snapshot}}'; else ./hosts/jonquil/services/mimijob/import-initial-data.sh dry-run; fi
+
+mimijob-data-apply confirmation snapshot='':
+	@if [ -n '{{snapshot}}' ]; then ./hosts/jonquil/services/mimijob/import-initial-data.sh apply '{{confirmation}}' '{{snapshot}}'; else ./hosts/jonquil/services/mimijob/import-initial-data.sh apply '{{confirmation}}'; fi
+
+mimijob-data-check:
+	tailscale ssh root@jonquil 'test -x /opt/infra/mimijob/check-initial-data.sh && /opt/infra/mimijob/check-initial-data.sh'
+
+mimijob-data-test:
+	./tests/inventory/test-mimijob-data-migration.sh
+
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 

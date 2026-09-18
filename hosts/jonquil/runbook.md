@@ -84,6 +84,26 @@ just mimijob-runtime-smoke
 
 L’import du snapshot, le backup, la publication Tailscale et Notion restent respectivement réservés à #789–#792.
 
+## Données initiales #789
+
+Le plan et les tests sont read-only :
+
+```bash
+just mimijob-data-plan
+just mimijob-data-test
+```
+
+L’import réel reste bloqué jusqu’au commit/push de sa déclaration et à une approbation exacte distincte. Il transfère uniquement le snapshot épinglé, arrête `mimijob.service`, conserve le répertoire PocketBase courant sous `/var/lib/mimijob/rollbacks/`, promeut atomiquement la copie validée et certifie les volumes attendus après deux démarrages.
+
+Après l’apply :
+
+```bash
+just mimijob-data-check
+just host-check jonquil
+```
+
+Ne jamais supprimer le rollback avant le premier backup Restic et son restore isolé dans #790. Ne jamais exécuter une migration ou démarrer un second writer pendant l’import.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

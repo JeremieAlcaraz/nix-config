@@ -68,6 +68,20 @@ Le runtime peut créer un socle PocketBase vide pour son healthcheck mais n’im
 - redémarrage systemd et récupération indépendante de Vite, assistant et PocketBase réussis ;
 - aucun import personnel, migration applicative, superuser, backup, Serve ou objet Notion créé.
 
+## Import initial #789
+
+Le snapshot source est épinglé par nom et par trois digests distincts : archive, manifeste externe et `data.db`. Sa validation vérifie le manifeste interne, les chemins du tar, les types de fichiers, `PRAGMA quick_check`, les volumes logiques, l’owner scope et les relations sans afficher de donnée personnelle.
+
+```bash
+just mimijob-data-plan     # validation locale, aucun SSH
+just mimijob-data-test     # garde-fous repository-only
+just mimijob-data-check    # certification distante read-only après import
+```
+
+L’apply exige un token de confirmation exact séparé. Il valide d’abord le snapshot, arrête tout le service pour éliminer le writer, vérifie la fermeture des trois ports, conserve l’ancien répertoire comme rollback, promeut la copie fraîche par renommage sur le même filesystem, puis valide les données avant et après un second redémarrage.
+
+L’opération est one-shot via `/var/lib/mimijob/initial-import.json`. En cas d’échec avant certification, le trap supprime la promotion incomplète, restaure l’ancien répertoire et redémarre le service. Aucun backup Restic ou service Tailscale n’appartient à #789.
+
 ## Backup
 
 Le backup est requis mais non configuré. Voir [`backup/README.md`](./backup/README.md). Aucun service ne doit être publié avant un restore isolé réussi.
