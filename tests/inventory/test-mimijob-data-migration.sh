@@ -40,6 +40,8 @@ grep -Fq 'mv "$ROLLBACK_PATH/pocketbase" "$TARGET"' "$SERVICE/apply-initial-data
 grep -Fq 'systemctl restart "$SERVICE"' "$SERVICE/apply-initial-data.sh" || fail "persistence restart missing"
 grep -Fq 'refusing to repeat it' "$SERVICE/apply-initial-data.sh" || fail "one-shot marker guard missing"
 grep -Fq 'mode=ro' "$SERVICE/check-initial-data.sh" || fail "read-only SQLite certification missing"
+grep -Fq -- "--exclude='*/._*'" "$SERVICE/validate-initial-data.sh" || fail "portable AppleDouble exclusion missing from validation"
+grep -Fq -- "--exclude='*/._*'" "$SERVICE/apply-initial-data.sh" || fail "portable AppleDouble exclusion missing from promotion"
 if grep -Eiq '^[[:space:]]*(restic|tailscale (serve|funnel)|pct |qm )|pb:migrate|pocketbase-migrate|superuser upsert' "$SERVICE"/{apply-initial-data.sh,import-initial-data.sh,check-initial-data.sh}; then
   fail "migration scripts cross an excluded operational boundary"
 fi

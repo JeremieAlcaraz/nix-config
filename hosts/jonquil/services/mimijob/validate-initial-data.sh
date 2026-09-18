@@ -30,13 +30,17 @@ while IFS= read -r entry; do
   [[ -n "$entry" ]] || fail "empty archive member"
   [[ "$entry" != /* ]] || fail "absolute archive member"
   case "/$entry/" in *'/../'*|*'/./'*) fail "unsafe archive member: $entry" ;; esac
-  case "$entry" in mimijob-pocketbase-snapshot|mimijob-pocketbase-snapshot/*) ;; *) fail "unexpected archive root: $entry" ;; esac
+  case "$entry" in
+    ._mimijob-pocketbase-snapshot|*/._*) continue ;;
+    mimijob-pocketbase-snapshot|mimijob-pocketbase-snapshot/*) ;;
+    *) fail "unexpected archive root: $entry" ;;
+  esac
 done < <(tar -tzf "$ARCHIVE")
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 chmod 700 "$STAGE"
-tar -xzf "$ARCHIVE" -C "$STAGE"
+COPYFILE_DISABLE=1 tar --exclude='._*' --exclude='*/._*' -xzf "$ARCHIVE" -C "$STAGE"
 SNAPSHOT_ROOT="$STAGE/mimijob-pocketbase-snapshot"
 DATA_DIR="$SNAPSHOT_ROOT/pocketbase"
 INTERNAL_MANIFEST="$SNAPSHOT_ROOT/manifest.json"

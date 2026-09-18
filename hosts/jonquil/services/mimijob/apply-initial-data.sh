@@ -60,7 +60,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-tar -xzf "$ARCHIVE" -C "$IMPORT_ROOT"
+COPYFILE_DISABLE=1 tar --exclude='._*' --exclude='*/._*' -xzf "$ARCHIVE" -C "$IMPORT_ROOT"
 PROMOTED_SOURCE="$IMPORT_ROOT/mimijob-pocketbase-snapshot/pocketbase"
 [[ -d "$PROMOTED_SOURCE" && ! -L "$PROMOTED_SOURCE" ]] || { echo "fresh promotion directory is missing or unsafe" >&2; exit 1; }
 [[ -z "$(find "$PROMOTED_SOURCE" -type l -print -quit)" ]] || { echo "fresh promotion directory contains a symlink" >&2; exit 1; }
