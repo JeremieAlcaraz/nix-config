@@ -574,6 +574,24 @@ mimijob-data-check:
 mimijob-data-test:
 	./tests/inventory/test-mimijob-data-migration.sh
 
+mimijob-backup-setup mode='dry-run' confirmation='':
+	./hosts/jonquil/scripts/setup-mimijob-backup.sh {{mode}} {{confirmation}}
+
+mimijob-backup-now confirmation:
+	./hosts/jonquil/services/mimijob/backup/backup-now.sh {{confirmation}}
+
+mimijob-restore-smoke mode='dry-run' confirmation='':
+	./hosts/jonquil/services/mimijob/backup/restore-smoke.sh {{mode}} {{confirmation}}
+
+mimijob-backup-timer-activate confirmation:
+	./hosts/jonquil/services/mimijob/backup/activate-timer.sh {{confirmation}}
+
+mimijob-backup-check require_timer_active='1':
+	MIMIJOB_REQUIRE_TIMER_ACTIVE={{require_timer_active}} ./hosts/jonquil/services/mimijob/backup/check.sh
+
+mimijob-backup-test:
+	./tests/inventory/test-mimijob-backup.sh
+
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 

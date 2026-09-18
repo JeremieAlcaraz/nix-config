@@ -9,29 +9,39 @@ MODE="${2:-certified}"
 MARKER=/var/lib/mimijob/initial-import.json
 
 fail() { printf 'initial data check failed: %s\n' "$*" >&2; exit 1; }
-[[ "$MODE" == certified || "$MODE" == db-only ]] || fail "mode must be certified or db-only"
+[[ "$MODE" == certified || "$MODE" == baseline ]] || fail "mode must be certified or baseline"
 [[ -f "$DB" && ! -L "$DB" ]] || fail "PocketBase data.db is missing or unsafe"
 command -v python3 >/dev/null 2>&1 || fail "python3 is required"
 
-python3 - "$DB" \
+python3 - "$DB" "$MODE" \
   "$MIMIJOB_EXPECTED_USERS" "$MIMIJOB_EXPECTED_SUPERUSERS" "$MIMIJOB_EXPECTED_JOB_POSTS" \
   "$MIMIJOB_EXPECTED_PROFILE_SETTINGS" "$MIMIJOB_EXPECTED_APPLICATION_PROFILES" \
   "$MIMIJOB_EXPECTED_JOB_FIT_ASSESSMENTS" "$MIMIJOB_EXPECTED_ASSISTANT_PROPOSALS" <<'PY'
 import sqlite3
 import sys
 
+mode = sys.argv[2]
 expected = dict(zip(
     ("users", "_superusers", "job_posts", "profile_settings", "application_profiles", "job_fit_assessments", "assistant_proposals"),
-    map(int, sys.argv[2:]),
+    map(int, sys.argv[3:]),
 ))
 connection = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
 try:
     if connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
         raise SystemExit("SQLite quick_check failed")
-    for table, count in expected.items():
-        actual = connection.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
-        if actual != count:
-            raise SystemExit(f"unexpected row count for {table}: {actual} != {count}")
+    actual_counts = {
+        table: connection.execute(f'SELECT count(*) FROM "{table}"').fetchone()[0]
+        for table in expected
+    }
+    if mode == "baseline":
+        if actual_counts != expected:
+            raise SystemExit("initial import row counts differ from the pinned baseline")
+    else:
+        for table in ("users", "_superusers", "profile_settings"):
+            if actual_counts[table] != expected[table]:
+                raise SystemExit(f"singleton count differs for {table}")
+        if actual_counts["application_profiles"] < 1:
+            raise SystemExit("at least one application profile is required")
     user_id = connection.execute('SELECT id FROM "users"').fetchone()[0]
     for table in ("job_posts", "profile_settings", "application_profiles", "job_fit_assessments"):
         invalid = connection.execute(f'SELECT count(*) FROM "{table}" WHERE owner IS NULL OR owner != ?', (user_id,)).fetchone()[0]

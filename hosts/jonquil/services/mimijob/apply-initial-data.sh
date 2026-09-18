@@ -96,10 +96,10 @@ wait_runtime() {
 }
 systemctl start "$SERVICE"
 wait_runtime
-"$STAGE/check-initial-data.sh" "$TARGET/data.db" db-only
+"$STAGE/check-initial-data.sh" "$TARGET/data.db" baseline
 systemctl restart "$SERVICE"
 wait_runtime
-"$STAGE/check-initial-data.sh" "$TARGET/data.db" db-only
+"$STAGE/check-initial-data.sh" "$TARGET/data.db" baseline
 
 install -m 0644 -o root -g root "$STAGE/initial-data.conf" /opt/infra/mimijob/initial-data.conf
 install -m 0755 -o root -g root "$STAGE/check-initial-data.sh" /opt/infra/mimijob/check-initial-data.sh

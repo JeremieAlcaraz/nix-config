@@ -112,6 +112,30 @@ Import #789 certifié le 2026-09-18. Rollback retenu :
 
 Les contrôles de données passent après deux redémarrages, après le smoke superviseur/enfants et avec Mutagen revenu actif.
 
+## Backup et restore #790
+
+Déclaration et dry-runs :
+
+```bash
+just mimijob-backup-test
+just mimijob-backup-setup
+just mimijob-restore-smoke
+```
+
+Les mutations sont volontairement séparées : installation des credentials/outils, premier backup, restore isolé, puis activation du timer. Aucune approbation d’une phase n’autorise la suivante.
+
+```bash
+# après approbations distinctes et matérialisation privée des credentials
+just mimijob-backup-now MIMIJOB-BACKUP-NOW-JONQUIL
+just mimijob-restore-smoke apply MIMIJOB-RESTORE-SMOKE-JONQUIL
+just mimijob-backup-timer-activate MIMIJOB-BACKUP-TIMER-JONQUIL
+just mimijob-backup-check
+```
+
+Le restore smoke utilise `/var/tmp/mimijob-restore-smoke.*` et `127.0.0.1:18092`, puis supprime le plaintext. Il ne remplace jamais `/var/lib/mimijob/pocketbase`. `spec.backup.configured` reste `false` jusqu’à la preuve complète.
+
+Voir [`services/mimijob/backup/README.md`](./services/mimijob/backup/README.md).
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Mimijob PocketBase encrypted backup
+
+[Timer]
+OnCalendar=*-*-* 04:40:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=mimijob-restic-backup.service
+
+[Install]
+WantedBy=timers.target

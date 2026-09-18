@@ -94,6 +94,10 @@ L’opération est one-shot via `/var/lib/mimijob/initial-import.json`. En cas d
 
 La première tentative a rejeté les métadonnées AppleDouble macOS sur GNU tar avant l’arrêt du writer ou toute mutation canonique. Le validateur portable exclut désormais uniquement ces membres dans l’archive déjà épinglée.
 
-## Backup
+## Backup #790
 
-Le backup est requis mais non configuré. Voir [`backup/README.md`](./backup/README.md). Aucun service ne doit être publié avant un restore isolé réussi.
+La déclaration Restic dédiée vit sous [`backup/`](./backup/README.md). Elle sauvegarde uniquement une copie cohérente de `/var/lib/mimijob/pocketbase` vers `rclone:gdrive_capsule:mimijob`, avec une rétention de 7 snapshots quotidiens et 4 hebdomadaires.
+
+Le timer quotidien de `04:40 UTC` reste installé mais inactif jusqu’à la certification successive des credentials, du premier snapshot chiffré, de la lecture intégrale des packs et du restore isolé sur `127.0.0.1:18092`. `backup.configured` reste donc `false` dans la déclaration repository-only.
+
+Aucun service ne doit être publié avant cette preuve.

@@ -80,6 +80,10 @@ spec:
   backup:
     required: true
     configured: false
+    strategy: restic
+    source: services/mimijob/backup/config.yaml
+    restore_runbook: services/mimijob/backup/README.md
+    configuration: services/mimijob/backup/config.yaml
 
   secrets:
     required: true
