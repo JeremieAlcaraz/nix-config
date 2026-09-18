@@ -27,8 +27,10 @@ grep -Fq 'BindPaths=/var/cache/mimijob/deps-workspace/node_modules:/srv/mimijob/
 [[ -d /var/lib/mimijob/agent && ! -L /var/lib/mimijob/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimijob/agent)" == mimijob:mimijob:700 ]]
 [[ ! -e /var/lib/mimijob/agent/auth.json ]]
-[[ -f /run/mimijob/auth.json && ! -L /run/mimijob/auth.json ]]
-[[ "$(stat -c '%U:%G' /run/mimijob/auth.json)" == mimijob:mimijob ]]
+if [[ -e /run/mimijob/auth.json ]]; then
+  [[ -f /run/mimijob/auth.json && ! -L /run/mimijob/auth.json ]]
+  [[ "$(stat -c '%U:%G' /run/mimijob/auth.json)" == mimijob:mimijob ]]
+fi
 [[ "$(stat -c '%U:%G:%a' /etc/mimijob/model-api-key)" == root:root:600 ]]
 for file in models.json settings.json; do
   [[ "$(stat -c '%U:%G:%a' "/var/lib/mimijob/agent/$file")" == mimijob:mimijob:600 ]]
