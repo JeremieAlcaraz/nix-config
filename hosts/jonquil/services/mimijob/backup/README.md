@@ -33,7 +33,7 @@ restore port    127.0.0.1:18092
 - Restic host : `jonquil` ;
 - tags : `mimijob`, `pocketbase`, `daisy`.
 
-Le timer reste inactif tant qu’un premier backup, un `restic check --read-data-subset=100%` et un restore isolé du même snapshot n’ont pas réussi.
+Le timer est actif depuis la certification du premier backup, du `restic check --read-data-subset=100%` et du restore isolé du même snapshot.
 
 ## Credentials
 
@@ -76,7 +76,7 @@ Il certifie que le PID systemd, l’inode de la base canonique et le listener `1
 
 ## Gate de certification
 
-`spec.backup.configured` reste `false` jusqu’à la réussite de toutes les preuves suivantes :
+`spec.backup.configured` ne peut devenir `true` qu’après la réussite de toutes les preuves suivantes :
 
 - staging cohérent après arrêt du writer ;
 - premier snapshot chiffré ;
@@ -88,6 +88,18 @@ Il certifie que le PID systemd, l’inode de la base canonique et le listener `1
 - timer activé et contrôles finaux réussis.
 
 Les changements repository-only n’autorisent aucune lecture de credential, installation, sauvegarde, restauration, activation de timer, mutation Tailscale, Proxmox ou Notion.
+
+## Certification du 2026-09-18
+
+- snapshot chiffré : `5d683c5e7dac` ;
+- repository : `rclone:gdrive_capsule:mimijob` ;
+- intégrité : 2 packs sur 2 lus, aucune erreur ;
+- rétention : 7 daily / 4 weekly et dry-run validé ;
+- restore : même snapshot sain sur `127.0.0.1:18092` ;
+- production : PID et inode inchangés ;
+- nettoyage : aucun listener isolé ou plaintext temporaire restant ;
+- timer : actif et enabled, quotidien à `04:40 UTC` avec jusqu’à 10 minutes de jitter ;
+- inventaire : `spec.backup.configured: true`.
 
 ## Sources officielles
 

@@ -132,7 +132,17 @@ just mimijob-backup-timer-activate MIMIJOB-BACKUP-TIMER-JONQUIL
 just mimijob-backup-check
 ```
 
-Le restore smoke utilise `/var/tmp/mimijob-restore-smoke.*` et `127.0.0.1:18092`, puis supprime le plaintext. Il ne remplace jamais `/var/lib/mimijob/pocketbase`. `spec.backup.configured` reste `false` jusqu’à la preuve complète.
+Le restore smoke utilise `/var/tmp/mimijob-restore-smoke.*` et `127.0.0.1:18092`, puis supprime le plaintext. Il ne remplace jamais `/var/lib/mimijob/pocketbase`.
+
+### Certification backup #790 du 2026-09-18
+
+- credential Restic dédié et configuration `gdrive_capsule` récupérables depuis 1Password, installés root-only en `0600` ;
+- snapshot chiffré `5d683c5e7dac` créé dans `rclone:gdrive_capsule:mimijob` ;
+- lecture intégrale des 2 packs sans erreur et dry-run de rétention `7 daily / 4 weekly` validé ;
+- même snapshot restauré et validé sur `127.0.0.1:18092` avec migrations vides et `--automigrate=false` ;
+- PID et inode de production inchangés, listener isolé fermé et plaintext temporaire supprimé ;
+- timer actif et activé au boot, quotidien à `04:40 UTC` avec jusqu’à 10 minutes de jitter ;
+- `spec.backup.configured: true` après toutes les preuves.
 
 Voir [`services/mimijob/backup/README.md`](./services/mimijob/backup/README.md).
 

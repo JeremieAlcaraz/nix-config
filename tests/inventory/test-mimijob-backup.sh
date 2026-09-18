@@ -20,7 +20,7 @@ done
 [[ "$(yq -r '.retention.keep_daily' "$BACKUP/config.yaml")" == 7 ]]
 [[ "$(yq -r '.retention.keep_weekly' "$BACKUP/config.yaml")" == 4 ]]
 [[ "$(yq -r '.spec.backup.required' "$ROOT/hosts/jonquil/inventory.yaml")" == true ]]
-[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/jonquil/inventory.yaml")" == false ]] || fail "backup cannot be configured before restore proof"
+[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/jonquil/inventory.yaml")" == true ]] || fail "certified backup must be configured after backup and restore proof"
 [[ "$(yq -r '.spec.backup.source' "$ROOT/hosts/jonquil/inventory.yaml")" == services/mimijob/backup/config.yaml ]]
 
 matches=0
@@ -42,7 +42,8 @@ grep -Fq -- '--migrationsDir="$restore_root/empty-migrations"' "$BACKUP/restore-
 grep -Fq -- '--automigrate=false' "$BACKUP/restore-smoke.sh" || fail "restore automigrate guard missing"
 grep -Fq 'rm -rf "$restore_root"' "$BACKUP/restore-smoke.sh" || fail "plaintext cleanup missing"
 grep -Fq 'restore-smoke-success.json' "$BACKUP/activate-timer.sh" || fail "timer restore-proof gate missing"
-grep -Fq 'Le timer reste inactif' "$BACKUP/README.md" || fail "inactive timer boundary missing"
+grep -Fq 'snapshot chiffré : `5d683c5e7dac`' "$BACKUP/README.md" || fail "certified snapshot evidence missing"
+grep -Fq 'Le timer est actif' "$BACKUP/README.md" || fail "active timer certification missing"
 if rg -n '(op://|BEGIN PRIVATE KEY|password\s*[:=]\s*[^/$<{])' "$BACKUP" "$ROOT/hosts/jonquil/secrets" >/dev/null; then
   fail "backup declaration contains a secret or durable item reference"
 fi

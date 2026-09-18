@@ -98,6 +98,14 @@ La première tentative a rejeté les métadonnées AppleDouble macOS sur GNU tar
 
 La déclaration Restic dédiée vit sous [`backup/`](./backup/README.md). Elle sauvegarde uniquement une copie cohérente de `/var/lib/mimijob/pocketbase` vers `rclone:gdrive_capsule:mimijob`, avec une rétention de 7 snapshots quotidiens et 4 hebdomadaires.
 
-Le timer quotidien de `04:40 UTC` reste installé mais inactif jusqu’à la certification successive des credentials, du premier snapshot chiffré, de la lecture intégrale des packs et du restore isolé sur `127.0.0.1:18092`. `backup.configured` reste donc `false` dans la déclaration repository-only.
+### Certification backup du 2026-09-18
 
-Aucun service ne doit être publié avant cette preuve.
+- snapshot chiffré `5d683c5e7dac` dans `rclone:gdrive_capsule:mimijob` ;
+- 2 packs sur 2 vérifiés intégralement sans erreur ;
+- rétention 7 daily / 4 weekly et dry-run validés ;
+- même snapshot restauré sain sur `127.0.0.1:18092` avec migrations vides et `--automigrate=false` ;
+- PID et inode de production inchangés, plaintext temporaire supprimé ;
+- timer quotidien de `04:40 UTC` actif et enabled avec jusqu’à 10 minutes de jitter ;
+- `backup.configured: true` dans l’inventaire après certification.
+
+La publication privée #791 est désormais débloquée mais reste une mutation séparée.

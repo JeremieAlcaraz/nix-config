@@ -22,7 +22,7 @@ fail() { echo "jonquil host test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.lxc.onboot' "$INVENTORY")" == true ]] || fail "onboot must be enabled"
 [[ "$(yq -r '.spec.lxc.protection' "$INVENTORY")" == false ]] || fail "protection must remain false"
 [[ "$(yq -r '.spec.backup.required' "$INVENTORY")" == true ]] || fail "backup must be required"
-[[ "$(yq -r '.spec.backup.configured' "$INVENTORY")" == false ]] || fail "backup cannot be configured before restore proof"
+[[ "$(yq -r '.spec.backup.configured' "$INVENTORY")" == true ]] || fail "backup must be configured after certified backup and restore proof"
 [[ "$(yq -r '.spec.management.reconstruction.restore_required' "$INVENTORY")" == true ]] || fail "restore must be required"
 
 mapfile_supported=true
@@ -42,15 +42,16 @@ for script in provision apply check; do
   [[ -x "$ROOT/hosts/jonquil/scripts/$script.sh" ]] || fail "$script.sh is not executable"
   ! grep -q 'INFRA_PLACEHOLDER' "$ROOT/hosts/jonquil/scripts/$script.sh" || fail "$script.sh is still a placeholder"
 done
+grep -Fq 'services/mimijob/backup/check.sh' "$ROOT/hosts/jonquil/scripts/check.sh" || fail "certified backup missing from host check"
 
 provision_plan="$("$ROOT/hosts/jonquil/scripts/provision.sh" dry-run)"
 [[ "$provision_plan" == *"daisy / CT 159"* ]] || fail "provision dry-run does not target CT 159"
 [[ "$provision_plan" == *"no Proxmox, SSH, Tailscale, service, secret or data mutation"* ]] || fail "provision dry-run boundary missing"
 apply_plan="$("$ROOT/hosts/jonquil/scripts/apply.sh" dry-run)"
-[[ "$apply_plan" == *"runtime deferred to infra #788"* ]] || fail "runtime boundary missing"
-[[ "$apply_plan" == *"no SSH, package, service, secret, data, Tailscale or Notion mutation"* ]] || fail "apply dry-run boundary missing"
+[[ "$apply_plan" == *"supervised Mimijob runtime declared by infra #788"* ]] || fail "runtime declaration missing"
+[[ "$apply_plan" == *"no SSH, package download, dependency install, systemd or runtime mutation"* ]] || fail "apply dry-run boundary missing"
 
-find "$ROOT/hosts/jonquil" -type f \( -name '*.env' -o -name 'auth.json' -o -name 'model-api-key' \) -print -quit | grep -q . \
+find "$ROOT/hosts/jonquil" -type f \( \( -name '*.env' ! -path '*/services/mimijob/backup/mimijob-restic-backup.env' \) -o -name 'auth.json' -o -name 'model-api-key' \) -print -quit | grep -q . \
   && fail "runtime credential found in repository declaration"
 
 printf '%s\n' 'jonquil host declaration and dry-run boundaries passed'
