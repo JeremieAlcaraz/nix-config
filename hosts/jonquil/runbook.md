@@ -172,6 +172,17 @@ just ts-service-drain mimijob root@jonquil dry-run tailscale-ssh
 
 Ne jamais réinitialiser la configuration Serve globale : les autres services du host doivent être préservés.
 
+### Certification publication #791 du 2026-09-18
+
+- policy ciblée appliquée pour `svc:mimijob:443`, accessible à `autogroup:members` ;
+- service VIP routé vers Jonquil et pingable par son nom stable ;
+- Serve HTTPS 443 cible exactement `http://127.0.0.1:5174` ;
+- écran d’authentification, fallback SPA, PocketBase et assistant same-origin validés ;
+- handshake Vite `vite-hmr` en WSS réussi et navigateur connecté sans erreur de page ou console ;
+- `5174`, `8092` et `8093` restent loopback-only ;
+- aucun Funnel et aucun reset global ;
+- check de publication intégré à `just host-check jonquil`.
+
 ## État attendu après #786
 
 - CT Jonquil présent et démarré uniquement après approbation dédiée ;

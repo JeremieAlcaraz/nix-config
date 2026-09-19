@@ -26,6 +26,7 @@ assert matches[0] == {
 PY
 
 tailscale ping -c 1 jonquil >/dev/null
+tailscale ping -c 1 host.tailnet.example >/dev/null
 tailscale ssh root@jonquil 'bash -s' <<'REMOTE'
 set -euo pipefail
 systemctl is-active --quiet mimijob.service

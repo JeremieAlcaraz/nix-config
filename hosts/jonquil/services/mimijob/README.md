@@ -121,4 +121,14 @@ just mimijob-publication-test
 
 L’apply réel exige un commit poussé et la confirmation exacte `MIMIJOB-TAILSCALE-JONQUIL`. Il synchronise seulement `svc:mimijob`, conserve les autres services et endpoints Serve, interdit Funnel et ne touche ni au runtime, ni aux données, ni au backup, ni à Proxmox ou Notion.
 
-La certification live doit prouver HTTPS, une route SPA, les API same-origin, une vraie connexion Vite HMR en WSS, les trois listeners loopback-only et l’absence de Funnel avant d’intégrer le contrôle de publication au check hôte.
+### Certification publication du 2026-09-18
+
+- policy limitée à `autoApprovers.services[svc:mimijob] = [tag:newmachine]` et `autogroup:members -> svc:mimijob:443` ;
+- VIP `192.0.2.20` et IPv6 Tailscale associé, routés vers Jonquil ;
+- Serve HTTPS 443 cible exactement `http://127.0.0.1:5174` ;
+- ping du service répond depuis Jonquil et HTTPS sert l’écran d’authentification ;
+- SPA `/offres`, PocketBase `/api/health` et assistant `/api/models` passent par la même origine ;
+- Vite confirme `connected` et le handshake WSS `vite-hmr` réussit ;
+- ports `5174`, `8092` et `8093` toujours loopback-only ;
+- aucun Funnel, runtime, donnée, backup, Proxmox ou objet Notion modifié ;
+- contrôle de publication intégré au check hôte.

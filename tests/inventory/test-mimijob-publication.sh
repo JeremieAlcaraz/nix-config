@@ -34,6 +34,7 @@ grep -Fq '/offres' "$CHECK" || fail "SPA route check missing"
 grep -Fq 'new WebSocket(process.env.WSS_URL, "vite-hmr")' "$CHECK" || fail "real WSS handshake missing"
 grep -Fq 'systemctl is-active --quiet mimijob-restic-backup.timer' "$CHECK" || fail "certified backup prerequisite missing"
 grep -Fq 'for _ in $(seq 1 90)' "$CHECK" || fail "service propagation retry missing"
+grep -Fq 'check-publication.sh' "$ROOT/hosts/jonquil/scripts/check.sh" || fail "host check integration missing"
 
 if grep -R -E 'tailscale (serve|up) (reset|--reset)|tailscale serve reset' "$PUBLISH" "$CHECK" >/dev/null; then
   fail "global Tailscale reset is forbidden"
