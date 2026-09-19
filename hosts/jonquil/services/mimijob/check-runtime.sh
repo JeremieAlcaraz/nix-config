@@ -31,14 +31,20 @@ if [[ -e /run/mimijob/auth.json ]]; then
   [[ -f /run/mimijob/auth.json && ! -L /run/mimijob/auth.json ]]
   [[ "$(stat -c '%U:%G' /run/mimijob/auth.json)" == mimijob:mimijob ]]
 fi
-[[ "$(stat -c '%U:%G:%a' /etc/mimijob/model-api-key)" == root:root:600 ]]
+for credential in model-api-key bootstrap-email bootstrap-password; do
+  [[ "$(stat -c '%U:%G:%a' "/etc/mimijob/$credential")" == root:root:600 ]]
+done
 for file in models.json settings.json; do
   [[ "$(stat -c '%U:%G:%a' "/var/lib/mimijob/agent/$file")" == mimijob:mimijob:600 ]]
 done
 grep -Fq '!cat /run/credentials/mimijob.service/model-api-key' /var/lib/mimijob/agent/models.json
 grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' /etc/systemd/system/mimijob.service
+grep -Fqx 'LoadCredential=bootstrap-email:/etc/mimijob/bootstrap-email' /etc/systemd/system/mimijob.service
+grep -Fqx 'LoadCredential=bootstrap-password:/etc/mimijob/bootstrap-password' /etc/systemd/system/mimijob.service
 grep -Fxq 'MIMIJOB_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimijob/runtime-migrations' /etc/mimijob/runtime.env
-grep -Fxq 'GRIDFLOW_AUTH_MODE=pocketbase' /etc/mimijob/runtime.env
+grep -Fxq 'GRIDFLOW_AUTH_MODE=local' /etc/mimijob/runtime.env
+grep -Fxq 'GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimijob.service/bootstrap-email' /etc/mimijob/runtime.env
+grep -Fxq 'GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimijob.service/bootstrap-password' /etc/mimijob/runtime.env
 grep -Fxq 'GRIDFLOW_PI_AUTH_PATH=/run/mimijob/auth.json' /etc/mimijob/runtime.env
 [[ -d /var/lib/mimijob/runtime-migrations ]]
 [[ -z "$(find /var/lib/mimijob/runtime-migrations -mindepth 1 -print -quit)" ]]
@@ -46,8 +52,8 @@ if grep -Eq '^MIMIJOB_(MIGRATION_APPROVED|PB_MIGRATIONS_DIR)=' /etc/mimijob/runt
   echo 'long-running runtime must not carry migration authorization' >&2
   exit 1
 fi
-if systemctl show "$SERVICE" -p Environment --value | grep -Eq 'CLOVER_API_KEY|model-api-key='; then
-  echo 'model credential leaked into the service environment' >&2
+if systemctl show "$SERVICE" -p Environment --value | grep -Eq 'CLOVER_API_KEY|model-api-key=|GRIDFLOW_BOOTSTRAP_(EMAIL|PASSWORD)='; then
+  echo 'runtime credential leaked into the service environment' >&2
   exit 1
 fi
 
@@ -76,6 +82,8 @@ curl -fsS --max-time 10 http://127.0.0.1:8092/api/health | jq -e '.code == 200' 
 curl -fsS --max-time 10 http://127.0.0.1:8093/health | jq -e '.ok == true and .runtime == "pi"' >/dev/null || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5174/ | grep -Fq '<div id="root"></div>' || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5174/api/health | jq -e '.code == 200' >/dev/null || diagnose
+curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5174/api/dev-session \
+  | jq -e '.token | type == "string" and length > 20' >/dev/null || diagnose
 direct_status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:8093/api/models)"
 proxy_status="$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H 'Host: host.tailnet.example' http://127.0.0.1:5174/api/models)"
 [[ "$direct_status" == "$proxy_status" && "$proxy_status" != 000 ]] || diagnose
@@ -94,4 +102,4 @@ pgrep -u mimijob -f 'pocketbase serve' >/dev/null || diagnose
 pgrep -u mimijob -f 'assistant/server.ts' >/dev/null || diagnose
 pgrep -u mimijob -f 'vite' >/dev/null || diagnose
 
-printf 'Mimijob live runtime check passed: healthy same-origin loopback services, pinned tools, isolated state and no implicit migration.\n'
+printf 'Mimijob live runtime check passed: transparent PocketBase session, healthy same-origin loopback services, pinned tools, isolated state and no implicit migration.\n'

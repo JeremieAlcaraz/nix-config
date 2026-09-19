@@ -55,6 +55,8 @@ Les commandes de mutation restent dry-run ou bloquées avant approbation explici
 
 Le runtime peut créer un socle PocketBase vide pour son healthcheck mais n’importe aucune donnée personnelle. Le snapshot validé, son rollback et les migrations explicites appartiennent à #789.
 
+Pour ce workspace personnel déjà protégé par Tailscale, une auto-session peut masquer l’écran de connexion tout en conservant le JWT PocketBase et les règles owner-scoped. L’email et le mot de passe du propriétaire sont chargés comme credentials systemd root-only ; `/api/dev-session` les échange côté serveur et aucune valeur n’entre dans Git ou le navigateur.
+
 ### Certification live du 2026-09-18
 
 - service `mimijob.service` actif et activé au boot ;

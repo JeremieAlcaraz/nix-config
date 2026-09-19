@@ -550,6 +550,9 @@ mimijob-sync-test:
 mimijob-clover-credential mode='dry-run' confirmation='':
 	./hosts/jonquil/services/mimijob/install-clover-credential.sh {{mode}} {{confirmation}}
 
+mimijob-auto-session-credentials mode='dry-run' confirmation='':
+	./hosts/jonquil/services/mimijob/install-auto-session-credentials.sh {{mode}} {{confirmation}}
+
 mimijob-runtime-apply mode='dry-run':
 	./hosts/jonquil/services/mimijob/deploy-live.sh {{mode}}
 

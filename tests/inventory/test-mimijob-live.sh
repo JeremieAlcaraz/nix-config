@@ -6,10 +6,10 @@ APP="~/Downloads/mimijob"
 fail() { echo "mimijob live test failed: $*" >&2; exit 1; }
 
 for file in runtime-versions.conf runtime.env.template npmrc.public models.json settings.json \
-  mimijob.service install-clover-credential.sh install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh; do
+  mimijob.service install-clover-credential.sh install-auto-session-credentials.sh install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh; do
   [[ -f "$SERVICE/$file" ]] || fail "missing runtime declaration: $file"
 done
-for script in install-clover-credential.sh install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh; do
+for script in install-clover-credential.sh install-auto-session-credentials.sh install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh; do
   [[ -x "$SERVICE/$script" ]] || fail "$script is not executable"
 done
 
@@ -29,6 +29,9 @@ for expected in \
   MIMIJOB_PB_DATA_DIR=/var/lib/mimijob/pocketbase \
   MIMIJOB_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimijob/runtime-migrations \
   MIMIJOB_PB_HTTP=127.0.0.1:8092 \
+  GRIDFLOW_AUTH_MODE=local \
+  GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimijob.service/bootstrap-email \
+  GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimijob.service/bootstrap-password \
   GRIDFLOW_ASSISTANT_PORT=8093 \
   GRIDFLOW_PI_AGENT_DIR=/var/lib/mimijob/agent \
   GRIDFLOW_PI_AUTH_PATH=/run/mimijob/auth.json \
@@ -48,7 +51,9 @@ fi
 grep -Fq 'pocketbase-serve.sh' "$APP/process-compose.yaml" || fail "explicit serve wrapper missing"
 
 # systemd owns one hardened supervisor and receives the model key only as a credential.
-grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' "$SERVICE/mimijob.service" || fail "credential binding missing"
+grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' "$SERVICE/mimijob.service" || fail "model credential binding missing"
+grep -Fqx 'LoadCredential=bootstrap-email:/etc/mimijob/bootstrap-email' "$SERVICE/mimijob.service" || fail "email credential binding missing"
+grep -Fqx 'LoadCredential=bootstrap-password:/etc/mimijob/bootstrap-password' "$SERVICE/mimijob.service" || fail "password credential binding missing"
 grep -Fq 'process-compose --no-server' "$SERVICE/mimijob.service" || fail "Process Compose server must stay disabled"
 grep -Fq 'refusing to delete non-empty persistent Pi auth state' "$SERVICE/install-runtime.sh" || fail "persistent auth remediation must fail closed"
 grep -Fq 'BindPaths=/var/cache/mimijob/deps-workspace/node_modules:/srv/mimijob/repo/node_modules' "$SERVICE/mimijob.service" || fail "dependency bind missing"
@@ -67,10 +72,15 @@ grep -Fq 'MIMIJOB_PUBLIC_HOST' "$APP/vite.config.ts" || fail "public HMR host mi
 [[ "$(yq -r '.spec.secrets.provider' "$ROOT/hosts/jonquil/inventory.yaml")" == runtime-env ]] || fail "secret provider drift"
 ! rg -n 'cpa_[A-Za-z0-9_-]+' "$ROOT/hosts/jonquil/secrets" >/dev/null || fail "secret example contains a key"
 
+grep -Fq 'http://127.0.0.1:5174/api/dev-session' "$SERVICE/check-runtime.sh" || fail "transparent session health check missing"
+grep -Fq 'for credential in model-api-key bootstrap-email bootstrap-password' "$SERVICE/check-runtime.sh" || fail "runtime credential checks missing"
+! grep -Eq 'GRIDFLOW_BOOTSTRAP_(EMAIL|PASSWORD)=' "$SERVICE/runtime.env.template" || fail "runtime env embeds owner credentials"
+
 "$SERVICE/install-clover-credential.sh" dry-run >/dev/null
+"$SERVICE/install-auto-session-credentials.sh" dry-run >/dev/null
 "$SERVICE/deploy-live.sh" dry-run >/dev/null
 "$ROOT/hosts/jonquil/scripts/apply.sh" dry-run >/dev/null
-for recipe in mimijob-clover-credential mimijob-runtime-apply mimijob-runtime-check mimijob-runtime-smoke mimijob-runtime-test; do
+for recipe in mimijob-clover-credential mimijob-auto-session-credentials mimijob-runtime-apply mimijob-runtime-check mimijob-runtime-smoke mimijob-runtime-test; do
   rg -q "^${recipe}" "$ROOT/justfile" || fail "missing just recipe: $recipe"
 done
 

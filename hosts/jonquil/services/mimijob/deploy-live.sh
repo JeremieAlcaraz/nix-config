@@ -21,7 +21,7 @@ Jonquil Mimijob runtime plan
   tools:      pinned Node, pnpm, Process Compose and PocketBase under /opt/infra/mimijob
   cache:      dependencies under /var/cache/mimijob
   state:      empty runtime boundary under /var/lib/mimijob (no migration or restore)
-  credential: Clover key via systemd LoadCredential
+  credential: Clover key and owner auto-session via systemd LoadCredential
   listeners:  PocketBase 127.0.0.1:8092, assistant 127.0.0.1:8093, Vite 127.0.0.1:5174
   supervisor: systemd -> Process Compose
 
@@ -35,8 +35,8 @@ fi
 
 "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" "$MIRROR_PROFILE" check
 command -v tailscale >/dev/null 2>&1 || { echo "tailscale CLI is required" >&2; exit 127; }
-tailscale ssh "$REMOTE_HOST" 'set -e; test -s /etc/mimijob/model-api-key; test "$(stat -c '\''%U:%G:%a'\'' /etc/mimijob/model-api-key)" = root:root:600' || {
-  echo "missing or unsafe Mimijob model credential; install the reviewed Clover credential first" >&2
+tailscale ssh "$REMOTE_HOST" 'set -e; for credential in model-api-key bootstrap-email bootstrap-password; do test -s "/etc/mimijob/$credential"; test "$(stat -c '\''%U:%G:%a'\'' "/etc/mimijob/$credential")" = root:root:600; done' || {
+  echo "missing or unsafe Mimijob credentials; install the reviewed Clover and auto-session credentials first" >&2
   exit 1
 }
 
