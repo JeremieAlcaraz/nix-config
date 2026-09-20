@@ -77,7 +77,7 @@ spec:
         - /var/lib/mimihome
         - /var/cache/mimihome
 
-    - name: mimimacro-poc
+    - name: mimimacro
       source: services/mimimacro
       runtime: native-systemd
       ports:

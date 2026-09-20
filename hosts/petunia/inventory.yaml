@@ -1,0 +1,120 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: proxmox-lxc
+
+metadata:
+  name: petunia
+  lifecycle: active
+  environment: production
+  description: Dedicated LXC host for mimimacro
+  owner: jeremiealcaraz
+  tags:
+    - daisy
+    - mimimacro
+
+spec:
+  placement:
+    cluster: homelab
+    hypervisor: daisy
+    platform: proxmox
+    ctid: 160
+    os_template: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
+    clone: none
+    storage: local-zfs
+
+  resources:
+    architecture: amd64
+    cores: 2
+    memory_mb: 2048
+    swap_mb: 1024
+    disk_gb: 16
+    storage: local-zfs
+
+  lxc:
+    unprivileged: true
+    features:
+      nesting: true
+    devices:
+      tun: true
+    network:
+      bridge: vmbr0
+      ipv4: dhcp
+    onboot: true
+    protection: false
+    expected_state: running
+    tags:
+      - app
+      - daisy
+      - mimimacro
+      - petunia
+      - production
+
+  os:
+    family: linux
+    distribution: debian
+    release: "12"
+    configuration:
+      mode: scripts
+      source: scripts/apply.sh
+
+  identity:
+    hostname: petunia
+    tailscale_name: petunia
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+    administrators:
+      - jeremiealcaraz
+
+  workloads:
+    - name: mimimacro
+      source: services/mimimacro
+      runtime: native-systemd
+      ports:
+        app: 7331
+      data_paths:
+        - /var/lib/mimimacro
+
+  backup:
+    required: true
+    configured: false
+
+  secrets:
+    required: true
+    provider: runtime-env
+    manifest: secrets/petunia.yaml.example
+    documentation: secrets/README.md
+
+  management:
+    controller: marigold
+    provisioning:
+      entrypoint: scripts/provision.sh
+      command: just host-provision petunia
+      provider: pve-ct-provider
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    apply:
+      entrypoint: scripts/apply.sh
+      command: just host-apply petunia
+      provider: shell-scripts
+      supports_dry_run: true
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just host-check petunia
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: runbook.md
+      restore_required: true
+      restore_documentation: services/mimimacro/migration/README.md
+      sequence:
+        - provision
+        - restore
+        - apply
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

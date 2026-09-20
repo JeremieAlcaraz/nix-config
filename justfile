@@ -213,6 +213,9 @@ lxc-host-reconstruction-test:
 jonquil-host-test:
 	./tests/inventory/test-jonquil-host.sh
 
+petunia-host-test:
+	./tests/inventory/test-petunia-mimimacro-host.sh
+
 host-provision host mode='dry-run':
 	./hosts/{{host}}/scripts/provision.sh {{mode}}
 
