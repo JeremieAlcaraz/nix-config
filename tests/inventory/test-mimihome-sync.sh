@@ -17,7 +17,7 @@ find "$SERVICE" -maxdepth 1 -type f | grep -Eq '/(apply|bootstrap|check|install-
 
 "$SHARED/profile.py" validate "$PROFILE" --repo-root "$ROOT" >/dev/null
 [[ "$(jq -r '.id' "$PROFILE")" == mimihome-sync ]] || fail "profile id drift"
-[[ "$(jq -r '.source' "$PROFILE")" == '~/Downloads/mimihome' ]] || fail "alpha drift"
+[[ "$(jq -r '.source' "$PROFILE")" == '~/code/mimihome' ]] || fail "alpha drift"
 [[ "$(jq -r '.destination.host + ":" + .destination.path' "$PROFILE")" == 'root@host.tailnet.example.:/srv/mimihome/repo' ]] || fail "beta drift"
 [[ "$(jq -r '.ownership.owner + ":" + .ownership.group' "$PROFILE")" == mimihome:mimihome ]] || fail "beta ownership drift"
 [[ "$(jq -r '.marker.name' "$PROFILE")" == .MIMIHOME_MUTAGEN_MIRROR ]] || fail "marker drift"

@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 PROFILE="$ROOT/hosts/marigold/services/mimihome-sync/live-mirror.json"
-SOURCE="${MIMIHOME_SOURCE:-$HOME/Downloads/mimihome}"
+SOURCE="${MIMIHOME_SOURCE:-$HOME/c/mimihome}"
 TARGET="$SOURCE/src/index.css"
 REMOTE_HOST="${HEATHER_TAILSCALE_TARGET:-root@heather}"
 REMOTE_TARGET=/srv/mimihome/repo/src/index.css
