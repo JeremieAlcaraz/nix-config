@@ -5,7 +5,7 @@
 Héberger le workspace live privé canonique de recherche de logement avec une boucle HMR rapide, sans transformer Heather en checkout éditable.
 
 ```text
-Marigold ~/Downloads/mimihome
+Marigold ~/code/mimihome
   -> Mutagen one-way-replica
   -> Heather /srv/mimihome/repo
   -> systemd -> Process Compose

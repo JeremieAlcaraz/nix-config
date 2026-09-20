@@ -16,7 +16,7 @@ Only `/var/lib/mimihome/pocketbase` is durable application data. `/srv/mimihome/
 
 ## Data import
 
-The authoritative pre-Heather source remains `~/Downloads/mimihome/pb_data`. The reviewed import command:
+The authoritative pre-Heather source remains `~/code/mimihome/pb_data`. The reviewed import command:
 
 1. refuses an open local writer;
 2. checkpoints SQLite and verifies integrity;

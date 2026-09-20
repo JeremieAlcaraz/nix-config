@@ -3,7 +3,7 @@
 Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Heather :
 
 ```text
-~/Downloads/mimihome
+~/code/mimihome
   -> root@host.tailnet.example.:/srv/mimihome/repo
 ```
 
@@ -20,6 +20,10 @@ Miroir Mutagen infra-owned du checkout autoritatif de Marigold vers Heather :
 - compatibilité `new` : aucun ancien contrôleur, état ou LaunchAgent à migrer.
 
 Les wrappers OpenSSH imposent `StrictHostKeyChecking=yes`. Le `known_hosts` dédié est produit depuis les clés SSH authentifiées par Tailscale. Aucun TOFU, scan brut, accès public, commit ou push Git n’est permis.
+
+## Déplacement du checkout alpha
+
+Une session Mutagen active reste attachée au chemin alpha utilisé lors de sa création. Avant tout nouveau déplacement du checkout canonique, mettre la session en pause, modifier et valider ce profil, puis faire approuver son remplacement contrôlé. Ne jamais laisser l’ancien chemin sous forme de dossier vide : en `one-way-replica`, ses suppressions seraient propagées vers la beta reconstructible.
 
 ## Frontières
 

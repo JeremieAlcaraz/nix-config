@@ -1,6 +1,6 @@
 # Heather
 
-Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le checkout canonique reste `~/Downloads/mimihome` sur Marigold ; le miroir Mutagen one-way est actif sous `/srv/mimihome/repo`, tandis que le runtime systemd + Process Compose reste strictement loopback derrière la publication privée déclarée `svc:mimihome`.
+Heather est le LXC durable dédié au workspace live privé **Mimihome**. Le checkout canonique reste `~/code/mimihome` sur Marigold ; le miroir Mutagen one-way est actif sous `/srv/mimihome/repo`, tandis que le runtime systemd + Process Compose reste strictement loopback derrière la publication privée déclarée `svc:mimihome`.
 
 ## Identité
 

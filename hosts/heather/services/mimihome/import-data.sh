@@ -5,7 +5,7 @@ set -euo pipefail
 MODE="${1:-dry-run}"
 CONFIRMATION="${2:-}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
-APP_SOURCE="${MIMIHOME_SOURCE:-$HOME/Downloads/mimihome}"
+APP_SOURCE="${MIMIHOME_SOURCE:-$HOME/c/mimihome}"
 DATA_SOURCE="${MIMIHOME_DATA_SOURCE:-$APP_SOURCE/pb_data}"
 BACKUP_DIR="$ROOT/hosts/heather/services/mimihome/backup"
 STATE_ROOT="${MIMIHOME_IMPORT_STATE_ROOT:-$HOME/.local/state/infra/mimihome-data-import}"

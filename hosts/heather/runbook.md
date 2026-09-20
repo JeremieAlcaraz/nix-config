@@ -70,7 +70,7 @@ La frontière était volontairement vide : aucun miroir, répertoire Mimihome, l
 
 ## Validation live #780
 
-Le miroir `~/Downloads/mimihome` → `/srv/mimihome/repo` est actif sous la session dédiée `mimihome-heather`. Le marqueur immuable, les exclusions sensibles, l’autorité alpha, create/update/delete, pause/reprise, rattrapage, reconnexion et récupération du LaunchAgent ont été certifiés. Le checkout source est resté propre.
+Le miroir `~/code/mimihome` → `/srv/mimihome/repo` est actif sous la session dédiée `mimihome-heather`. Le marqueur immuable, les exclusions sensibles, l’autorité alpha, create/update/delete, pause/reprise, rattrapage, reconnexion et récupération du LaunchAgent ont été certifiés. Le checkout source est resté propre.
 
 La beta demeure reconstructible : runtime, données persistantes, backup, Tailscale Serve et Notion restent absents et relèvent de #781 à #783.
 
