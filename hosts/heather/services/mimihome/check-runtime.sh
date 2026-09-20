@@ -43,6 +43,7 @@ grep -Fxq 'GRIDFLOW_AUTH_MODE=local' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_PI_AUTH_PATH=/run/mimihome/auth.json' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimihome.service/bootstrap-email' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimihome.service/bootstrap-password' /etc/mimihome/runtime.env
+grep -Fxq 'MIMIMACRO_ALLOWED_CALLBACKS=https://host.tailnet.example/v1/destinations/mimihome/callback' /etc/mimihome/runtime.env
 [[ -d /var/lib/mimihome/runtime-migrations ]]
 [[ -z "$(find /var/lib/mimihome/runtime-migrations -mindepth 1 -print -quit)" ]]
 if grep -Eq '^MIMIHOME_MIGRATION_APPROVED=' /etc/mimihome/runtime.env; then

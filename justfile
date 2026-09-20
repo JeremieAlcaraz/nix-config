@@ -604,6 +604,24 @@ mimijob-backup-check require_timer_active='1':
 mimijob-backup-test:
 	./tests/inventory/test-mimijob-backup.sh
 
+mimimacro-token mode='dry-run' confirmation='':
+	./hosts/heather/services/mimimacro/install-token.sh {{mode}} {{confirmation}}
+
+mimimacro-runtime mode='dry-run' confirmation='':
+	./hosts/heather/services/mimimacro/deploy-poc.sh {{mode}} {{confirmation}}
+
+mimimacro-runtime-check:
+	tailscale ssh root@heather 'test -x /opt/mimimacro/ops/check-runtime.sh && /opt/mimimacro/ops/check-runtime.sh'
+
+mimimacro-publication mode='dry-run' confirmation='':
+	./hosts/heather/services/mimimacro/publish-private.sh {{mode}} {{confirmation}}
+
+mimimacro-publication-check:
+	./hosts/heather/services/mimimacro/check-publication.sh
+
+mimimacro-infra-test:
+	./tests/inventory/test-mimimacro-hub.sh
+
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}
 

@@ -211,6 +211,13 @@
       "transport": "tailscale-ssh"
     },
     {
+      "name": "mimimacro",
+      "host": "root@heather",
+      "port": 7331,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh"
+    },
+    {
       "name": "mimijob",
       "host": "root@jonquil",
       "port": 5174,

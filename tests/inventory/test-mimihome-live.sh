@@ -51,6 +51,7 @@ for value in \
   GRIDFLOW_PI_AUTH_PATH=/run/mimihome/auth.json \
   MIMIHOME_WEB_HOST=127.0.0.1 \
   MIMIHOME_WEB_PORT=5173 \
+  MIMIMACRO_ALLOWED_CALLBACKS=https://host.tailnet.example/v1/destinations/mimihome/callback \
   MIMIHOME_HMR_PROTOCOL=wss \
   MIMIHOME_HMR_CLIENT_PORT=443; do
   grep -Fxq "$value" "$SERVICE/runtime.env.template" || fail "runtime env missing: $value"
