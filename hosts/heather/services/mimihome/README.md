@@ -27,7 +27,7 @@ Marigold ~/code/mimihome
 
 #781 déclare un service systemd unique qui supervise `process-compose.yaml` depuis le miroir. Les versions Node, pnpm, Process Compose et PocketBase sont épinglées avec checksums officiels. Les dépendances restent sous `/var/cache/mimihome`; un bind mount privé systemd les superpose sur le placeholder `node_modules` du miroir, dont le reste demeure en lecture seule.
 
-L’assistant utilise Clover via un credential systemd. La source de vérité est la clé runtime existante de CLIProxyAPI sur Clover (CT 115), couverte par son backup Restic chiffré ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La valeur n’est jamais affichée ni committée. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key` et aucun `auth.json` n’est autorisé.
+L’assistant utilise Clover via un credential systemd. La source de vérité est la clé runtime existante de CLIProxyAPI sur Clover (CT 115), couverte par son backup Restic chiffré ; seule une copie root-owned `0600` existe dans `/etc/mimihome/model-api-key`. La valeur n’est jamais affichée ni committée. `models.json` lit uniquement `/run/credentials/mimihome.service/model-api-key`. Aucun `auth.json` persistant n’est autorisé : le SDK utilise seulement un fichier vide et éphémère sous `/run/mimihome`, recréé à chaque démarrage.
 
 L’URL privée utilise une session PocketBase transparente : le navigateur appelle `/api/dev-session`, l’assistant lit l’email et le mot de passe du propriétaire depuis deux credentials systemd, puis renvoie un token PocketBase normal. Le formulaire de connexion disparaît sans ouvrir les règles des collections ni contourner l’owner scope. Les copies durables restent dans 1Password et les fichiers runtime root-owned `0600`.
 

@@ -24,6 +24,8 @@ grep -Fq 'LoadCredential=model-api-key:/etc/mimihome/model-api-key' "$SERVICE/mi
 grep -Fq 'LoadCredential=bootstrap-email:/etc/mimihome/bootstrap-email' "$SERVICE/mimihome.service" || fail "email systemd credential missing"
 grep -Fq 'LoadCredential=bootstrap-password:/etc/mimihome/bootstrap-password' "$SERVICE/mimihome.service" || fail "password systemd credential missing"
 grep -Fq 'ReadOnlyPaths=/srv/mimihome/repo /etc/mimihome /opt/infra/mimihome' "$SERVICE/mimihome.service" || fail "read-only runtime boundary missing"
+grep -Fq 'RuntimeDirectory=mimihome' "$SERVICE/mimihome.service" || fail "ephemeral auth runtime directory missing"
+grep -Fq 'RuntimeDirectoryMode=0700' "$SERVICE/mimihome.service" || fail "ephemeral auth runtime directory mode drift"
 grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihome/repo/node_modules' "$SERVICE/mimihome.service" || fail "dependency bind mount missing"
 grep -Fq 'ReadWritePaths=/var/lib/mimihome /var/cache/mimihome /srv/mimihome/repo/node_modules' "$SERVICE/mimihome.service" || fail "writable runtime boundary drift"
 grep -Fq 'process-compose --no-server -f process-compose.yaml' "$SERVICE/mimihome.service" || fail "Process Compose supervision missing"
@@ -46,6 +48,7 @@ for value in \
   GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimihome.service/bootstrap-email \
   GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimihome.service/bootstrap-password \
   GRIDFLOW_ASSISTANT_PORT=8091 \
+  GRIDFLOW_PI_AUTH_PATH=/run/mimihome/auth.json \
   MIMIHOME_WEB_HOST=127.0.0.1 \
   MIMIHOME_WEB_PORT=5173 \
   MIMIHOME_HMR_PROTOCOL=wss \
@@ -61,6 +64,9 @@ grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "run
 grep -Fq 'http://127.0.0.1:5173/api/dev-session' "$SERVICE/check-runtime.sh" || fail "transparent session health check missing"
 grep -Fq 'for credential in model-api-key bootstrap-email bootstrap-password' "$SERVICE/check-runtime.sh" || fail "runtime credential permission checks missing"
 grep -Fq 'runtime install failed at line' "$SERVICE/install-runtime.sh" || fail "runtime install diagnostics missing"
+grep -Fq 'value != {}' "$SERVICE/apply-runtime.sh" || fail "persistent auth quarantine must reject non-empty credentials"
+grep -Fq 'generated-empty-auth.json' "$SERVICE/apply-runtime.sh" || fail "verified-empty persistent auth quarantine missing"
+grep -Fq 'GRIDFLOW_PI_AUTH_PATH=/run/mimihome/auth.json' "$SERVICE/check-runtime.sh" || fail "ephemeral auth runtime check missing"
 grep -Fq 'pocketbase_child_recovery=passed' "$SERVICE/smoke.sh" || fail "PocketBase recovery smoke missing"
 grep -Fq 'without restarting Vite or its supervisor' "$SERVICE/smoke-hmr.sh" || fail "HMR convergence smoke missing"
 grep -Fq 'MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' "$SERVICE/runtime.env.template" || fail "serve-only empty migrations boundary missing"
