@@ -34,8 +34,8 @@ with open(sys.argv[1], encoding='utf-8') as handle:
     services=json.load(handle)['services']
 assert [s for s in services if s['name']=='mimimacro'] == [{'name':'mimimacro','host':'root@heather','port':7331,'autoApproveTag':'tag:newmachine','transport':'tailscale-ssh'}]
 PY
-[[ "$(yq -r '.spec.workloads[] | select(.name == "mimimacro-poc") | .runtime' "$ROOT/hosts/heather/inventory.yaml")" == native-systemd ]] || fail 'inventory runtime drift'
-[[ "$(yq -r '.spec.workloads[] | select(.name == "mimimacro-poc") | .ports.api' "$ROOT/hosts/heather/inventory.yaml")" == 7331 ]] || fail 'inventory port drift'
+[[ "$(yq -r '.spec.workloads[] | select(.name == "mimimacro") | .runtime' "$ROOT/hosts/heather/inventory.yaml")" == native-systemd ]] || fail 'inventory runtime drift'
+[[ "$(yq -r '.spec.workloads[] | select(.name == "mimimacro") | .ports.api' "$ROOT/hosts/heather/inventory.yaml")" == 7331 ]] || fail 'inventory port drift'
 
 for recipe in token runtime runtime-check publication publication-check infra-test; do
   rg -q "^mimimacro-${recipe}" "$ROOT/justfile" || fail "missing just recipe: mimimacro-$recipe"
