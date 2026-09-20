@@ -5,9 +5,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/heather/services/mimihome"
 fail() { echo "mimihome-live test failed: $*" >&2; exit 1; }
 
-required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh)
+required=(runtime-versions.conf runtime.env.template npmrc.public models.json settings.json mimihome.service install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh migrate-mimimacro-imports.sh)
 for file in "${required[@]}"; do [[ -f "$SERVICE/$file" ]] || fail "missing $file"; done
-for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh; do
+for script in install-runtime.sh apply-runtime.sh deploy-live.sh check-runtime.sh smoke.sh smoke-hmr.sh install-clover-credential.sh install-auto-session-credentials.sh migrate-mimimacro-imports.sh; do
   [[ -x "$SERVICE/$script" ]] || fail "script is not executable: $script"
 done
 
@@ -86,7 +86,12 @@ PATH="$fake/bin:$PATH" "$SERVICE/install-clover-credential.sh" dry-run >/dev/nul
 PATH="$fake/bin:$PATH" "$SERVICE/install-auto-session-credentials.sh" dry-run >/dev/null
 [[ ! -e "$fake/remote-called" ]] || fail "dry-run contacted a remote"
 
-for recipe in clover-credential auto-session-credentials runtime-apply runtime-check runtime-smoke hmr-smoke runtime-test; do
+PATH="$fake/bin:$PATH" "$SERVICE/migrate-mimimacro-imports.sh" dry-run >/dev/null
+[[ ! -e "$fake/remote-called" ]] || fail "migration dry-run contacted a remote"
+grep -Fq 'MIMIHOME-MIMIMACRO-MIGRATIONS-HEATHER' "$SERVICE/migrate-mimimacro-imports.sh" || fail "MimiMacro migration confirmation drift"
+grep -Fq 'mimimacro-imports-' "$SERVICE/migrate-mimimacro-imports.sh" || fail "MimiMacro migration snapshot missing"
+
+for recipe in clover-credential auto-session-credentials runtime-apply runtime-check mimimacro-migrate runtime-smoke hmr-smoke runtime-test; do
   rg -q "^mimihome-${recipe}" "$ROOT/justfile" || fail "missing just recipe: mimihome-$recipe"
 done
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimihome") | .ports.web' "$ROOT/hosts/heather/inventory.yaml")" == 5173 ]] || fail "web port inventory drift"

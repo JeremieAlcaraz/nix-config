@@ -72,6 +72,16 @@ just mimihome-hmr-smoke
 
 L’apply crée une frontière PocketBase vide avec `--automigrate=false` et `/var/lib/mimihome/runtime-migrations`, un répertoire volontairement vide distinct de `pb_migrations`. Migration, restauration, backup, Serve et Notion restent hors scope de l’apply runtime.
 
+### Migration explicite MimiMacro
+
+L’Inbox MimiMacro dépend des collections `mimimacro_clients` et `listing_imports`. Leur migration ne fait pas partie du hot reload. Le workflow vérifie les checksums des deux migrations, arrête le writer, crée une archive locale checksummée, applique uniquement les migrations PocketBase en attente, contrôle SQLite puis redémarre le runtime :
+
+```bash
+just mimihome-mimimacro-migrate
+just mimihome-mimimacro-migrate apply MIMIHOME-MIMIMACRO-MIGRATIONS-HEATHER
+just mimihome-runtime-check
+```
+
 ## Données et backup #782
 
 L’import atomique du snapshot local, le staging cohérent writer-stopped, le dépôt Restic `rclone:gdrive_capsule:mimihome`, le restore isolé et l’activation conditionnelle du timer sont déclarés dans [`backup/README.md`](./backup/README.md). La certification live #782 est réussie et `backup.configured` est vrai.

@@ -616,6 +616,9 @@ mimihome-runtime-apply mode='dry-run':
 mimihome-runtime-check:
 	tailscale ssh root@heather 'test -x /opt/infra/mimihome/check-runtime.sh && /opt/infra/mimihome/check-runtime.sh'
 
+mimihome-mimimacro-migrate mode='dry-run' confirmation='':
+	./hosts/heather/services/mimihome/migrate-mimimacro-imports.sh {{mode}} {{confirmation}}
+
 mimihome-runtime-smoke:
 	./hosts/heather/services/mimihome/smoke.sh
 
