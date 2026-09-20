@@ -73,9 +73,9 @@ import sqlite3
 path = '/var/lib/mimihome/pocketbase/data.db'
 connection = sqlite3.connect(f'file:{path}?mode=ro', uri=True)
 assert connection.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
-tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+tables = {row[0] for row in connection.execute('SELECT name FROM sqlite_master WHERE type=\"table\"')}
 assert {'mimimacro_clients', 'listing_imports'} <= tables, tables
-indexes = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+indexes = {row[0] for row in connection.execute('SELECT name FROM sqlite_master WHERE type=\"index\"')}
 assert {
     'idx_mimimacro_clients_owner_status',
     'idx_listing_imports_owner_idempotency',
