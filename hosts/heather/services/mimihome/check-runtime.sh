@@ -27,13 +27,6 @@ grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihom
 [[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
 [[ ! -e /var/lib/mimihome/agent/auth.json && ! -L /var/lib/mimihome/agent/auth.json ]]
-[[ -f /run/mimihome/auth.json && ! -L /run/mimihome/auth.json ]]
-[[ "$(stat -c '%U:%G:%a' /run/mimihome/auth.json)" == mimihome:mimihome:600 ]]
-python3 - <<'PY'
-import json
-from pathlib import Path
-assert json.loads(Path('/run/mimihome/auth.json').read_text()) == {}
-PY
 for credential in model-api-key bootstrap-email bootstrap-password mimiremind.env; do
   [[ "$(stat -c '%U:%G:%a' "/etc/mimihome/$credential")" == root:root:600 ]]
 done
@@ -87,6 +80,14 @@ connection.close()
 PY
 curl -fsS --max-time 10 http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null || diagnose
 curl -fsS --max-time 10 http://127.0.0.1:8091/health | jq -e '.ok == true' >/dev/null || diagnose
+curl -fsS --max-time 20 http://127.0.0.1:8091/api/models | jq -e '.provider == "pi" and (.models | length > 0)' >/dev/null || diagnose
+[[ -f /run/mimihome/auth.json && ! -L /run/mimihome/auth.json ]]
+[[ "$(stat -c '%U:%G:%a' /run/mimihome/auth.json)" == mimihome:mimihome:600 ]]
+python3 - <<'PY'
+import json
+from pathlib import Path
+assert json.loads(Path('/run/mimihome/auth.json').read_text()) == {}
+PY
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/ | grep -Fq '<div id="root"></div>' || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/health | jq -e '.code == 200' >/dev/null || diagnose
 curl -fsS --max-time 10 -H 'Host: host.tailnet.example' http://127.0.0.1:5173/api/dev-session \

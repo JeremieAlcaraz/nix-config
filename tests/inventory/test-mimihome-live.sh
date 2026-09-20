@@ -62,6 +62,7 @@ grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' "$SERVICE/models
 for port in 5173 8090 8091; do grep -Fq "$port" "$SERVICE/check-runtime.sh" || fail "listener check missing for $port"; done
 grep -Fq 'runtime check failed at line' "$SERVICE/check-runtime.sh" || fail "runtime check diagnostics missing"
 grep -Fq 'http://127.0.0.1:5173/api/dev-session' "$SERVICE/check-runtime.sh" || fail "transparent session health check missing"
+grep -Fq 'http://127.0.0.1:8091/api/models' "$SERVICE/check-runtime.sh" || fail "ephemeral model auth initialization check missing"
 grep -Fq 'for credential in model-api-key bootstrap-email bootstrap-password' "$SERVICE/check-runtime.sh" || fail "runtime credential permission checks missing"
 grep -Fq 'runtime install failed at line' "$SERVICE/install-runtime.sh" || fail "runtime install diagnostics missing"
 grep -Fq 'value != {}' "$SERVICE/apply-runtime.sh" || fail "persistent auth quarantine must reject non-empty credentials"
