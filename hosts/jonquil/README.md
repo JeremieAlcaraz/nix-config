@@ -1,6 +1,6 @@
 # Jonquil
 
-Jonquil est le LXC durable dédié au workspace live privé **Mimijob**. Le checkout canonique reste `~/Downloads/mimijob` sur Marigold ; le miroir Mutagen one-way est actif sous `/srv/mimijob/repo`, tandis que les données personnelles restent hors miroir sous `/var/lib/mimijob`.
+Jonquil est le LXC durable dédié au workspace live privé **Mimijob**. Le checkout canonique reste `~/code/mimijob` sur Marigold ; le miroir Mutagen one-way est actif sous `/srv/mimijob/repo`, tandis que les données personnelles restent hors miroir sous `/var/lib/mimijob`.
 
 ## Identité
 

@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/jonquil/services/mimijob"
-APP="~/Downloads/mimijob"
+APP="~/code/mimijob"
 fail() { echo "mimijob live test failed: $*" >&2; exit 1; }
 
 for file in runtime-versions.conf runtime.env.template npmrc.public models.json settings.json \

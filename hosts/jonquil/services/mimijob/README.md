@@ -5,7 +5,7 @@
 Héberger le workspace live privé de suivi des offres d’emploi avec une boucle HMR rapide, sans transformer Jonquil en checkout éditable.
 
 ```text
-Marigold ~/Downloads/mimijob
+Marigold ~/code/mimijob
   -> Mutagen one-way-replica
   -> Jonquil /srv/mimijob/repo
   -> systemd -> Process Compose

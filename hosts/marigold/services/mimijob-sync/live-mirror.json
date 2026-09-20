@@ -1,7 +1,7 @@
 {
   "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
   "id": "mimijob-sync",
-  "source": "~/Downloads/mimijob",
+  "source": "~/code/mimijob",
   "destination": {
     "node": "jonquil",
     "host": "root@host.tailnet.example.",
