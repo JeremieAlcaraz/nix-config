@@ -26,6 +26,14 @@ grep -Fq 'BindPaths=/var/cache/mimihome/deps-workspace/node_modules:/srv/mimihom
 [[ -d /var/lib/mimihome/pocketbase && ! -L /var/lib/mimihome/pocketbase ]]
 [[ -d /var/lib/mimihome/agent && ! -L /var/lib/mimihome/agent ]]
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimihome/agent)" == mimihome:mimihome:700 ]]
+[[ ! -e /var/lib/mimihome/agent/auth.json && ! -L /var/lib/mimihome/agent/auth.json ]]
+[[ -f /run/mimihome/auth.json && ! -L /run/mimihome/auth.json ]]
+[[ "$(stat -c '%U:%G:%a' /run/mimihome/auth.json)" == mimihome:mimihome:600 ]]
+python3 - <<'PY'
+import json
+from pathlib import Path
+assert json.loads(Path('/run/mimihome/auth.json').read_text()) == {}
+PY
 for credential in model-api-key bootstrap-email bootstrap-password mimiremind.env; do
   [[ "$(stat -c '%U:%G:%a' "/etc/mimihome/$credential")" == root:root:600 ]]
 done
@@ -39,6 +47,7 @@ done
 grep -Fq '!cat /run/credentials/mimihome.service/model-api-key' /var/lib/mimihome/agent/models.json
 grep -Fxq 'MIMIHOME_PB_SERVE_MIGRATIONS_DIR=/var/lib/mimihome/runtime-migrations' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_AUTH_MODE=local' /etc/mimihome/runtime.env
+grep -Fxq 'GRIDFLOW_PI_AUTH_PATH=/run/mimihome/auth.json' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_BOOTSTRAP_EMAIL_FILE=/run/credentials/mimihome.service/bootstrap-email' /etc/mimihome/runtime.env
 grep -Fxq 'GRIDFLOW_BOOTSTRAP_PASSWORD_FILE=/run/credentials/mimihome.service/bootstrap-password' /etc/mimihome/runtime.env
 [[ -d /var/lib/mimihome/runtime-migrations ]]

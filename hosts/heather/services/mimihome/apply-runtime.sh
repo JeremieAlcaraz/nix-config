@@ -14,6 +14,27 @@ install -m 0644 "$STAGE/runtime.env.template" /etc/mimihome/runtime.env
 install -d -m 0700 -o mimihome -g mimihome /var/lib/mimihome/agent
 install -m 0600 -o mimihome -g mimihome "$STAGE/models.json" "$STAGE/settings.json" /var/lib/mimihome/agent/
 
+durable_auth=/var/lib/mimihome/agent/auth.json
+if [[ -e "$durable_auth" || -L "$durable_auth" ]]; then
+  [[ -f "$durable_auth" && ! -L "$durable_auth" ]] || { echo "refusing unsafe persistent agent auth path" >&2; exit 1; }
+  [[ "$(stat -c '%U:%G:%a' "$durable_auth")" == mimihome:mimihome:600 ]] || { echo "refusing unexpected persistent agent auth ownership or mode" >&2; exit 1; }
+  python3 - "$durable_auth" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+value = json.loads(Path(sys.argv[1]).read_text())
+if value != {}:
+    raise SystemExit("refusing to quarantine non-empty persistent agent auth")
+PY
+  quarantine="/var/lib/mimihome/runtime-quarantine/$(date -u +%Y%m%dT%H%M%SZ)-$$"
+  install -d -m 0700 -o root -g root "$quarantine"
+  mv "$durable_auth" "$quarantine/generated-empty-auth.json"
+  chown root:root "$quarantine/generated-empty-auth.json"
+  chmod 0600 "$quarantine/generated-empty-auth.json"
+  printf 'Quarantined verified-empty generated agent auth at %s\n' "$quarantine/generated-empty-auth.json"
+fi
+
 /opt/infra/mimihome/install-runtime.sh
 install -m 0644 /opt/infra/mimihome/mimihome.service /etc/systemd/system/mimihome.service
 systemctl daemon-reload
