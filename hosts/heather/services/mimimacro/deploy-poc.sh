@@ -53,5 +53,5 @@ cp "$SOURCE/examples/bindings/seloger-basic.mimihome.json" "$stage/seloger-basic
 printf '%s\n' '{"archive":{"type":"jsonl"}}' >"$stage/consumers.json"
 chmod 0755 "$stage/apply-runtime.sh" "$stage/check-runtime.sh" "$stage/mimimacro"
 
-tar -C "$stage" -czf - . | tailscale ssh "$REMOTE_HOST" \
+COPYFILE_DISABLE=1 tar -C "$stage" -czf - . | tailscale ssh "$REMOTE_HOST" \
   'set -euo pipefail; stage=$(mktemp -d); trap '\''rm -rf "$stage"'\'' EXIT; tar --no-same-owner -xzf - -C "$stage"; chmod 0755 "$stage/apply-runtime.sh"; "$stage/apply-runtime.sh" "$stage"'
