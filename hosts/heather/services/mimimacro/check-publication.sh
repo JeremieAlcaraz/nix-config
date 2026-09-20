@@ -21,10 +21,16 @@ PY
 
 tailscale ping -c 1 heather >/dev/null
 tailscale ssh root@heather 'set -euo pipefail; /opt/mimimacro/ops/check-runtime.sh; config=$(tailscale serve get-config --all); jq -e '\''.services["svc:mimimacro"].endpoints["tcp:443"] == "http://127.0.0.1:7331"'\'' <<<"$config" >/dev/null'
-curl -fsS --max-time 10 "$PUBLIC_URL/health" | jq -e '.ok == true' >/dev/null
 token=$(tr -d '[:space:]' <"$SOURCE/.data/token")
-curl -fsS --max-time 10 -H "Authorization: Bearer $token" "$PUBLIC_URL/v1/recipes" \
-  | jq -e '([.recipes[].id] | sort) == ["bienici-basic", "seloger-basic"]' >/dev/null
-curl -fsS --max-time 10 -H "Authorization: Bearer $token" "$PUBLIC_URL/v1/capabilities" \
-  | jq -e '.enabledExecutionModes == ["current_tab"] and .enabledRepairModes == ["manual"]' >/dev/null
+public_healthy=0
+for _ in $(seq 1 18); do
+  if curl -fsS --max-time 5 "$PUBLIC_URL/health" | jq -e '.ok == true' >/dev/null \
+    && curl -fsS --max-time 5 -H "Authorization: Bearer $token" "$PUBLIC_URL/v1/recipes" | jq -e '([.recipes[].id] | sort) == ["bienici-basic", "seloger-basic"]' >/dev/null \
+    && curl -fsS --max-time 5 -H "Authorization: Bearer $token" "$PUBLIC_URL/v1/capabilities" | jq -e '.enabledExecutionModes == ["current_tab"] and .enabledRepairModes == ["manual"]' >/dev/null; then
+    public_healthy=1
+    break
+  fi
+  sleep 5
+done
+[[ "$public_healthy" == 1 ]] || { echo "private URL did not become healthy: $PUBLIC_URL" >&2; exit 1; }
 printf 'MimiMacro Hub private HTTPS publication check passed: %s\n' "$PUBLIC_URL"
