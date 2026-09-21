@@ -78,11 +78,15 @@ spec:
   backup:
     required: true
     configured: false
+    strategy: restic
+    source: services/mimimacro/backup/config.yaml
+    restore_runbook: services/mimimacro/backup/README.md
+    configuration: services/mimimacro/backup/config.yaml
 
   secrets:
     required: true
-    provider: runtime-env
-    manifest: secrets/petunia.yaml.example
+    provider: sops
+    manifest: secrets/petunia.yaml
     documentation: secrets/README.md
 
   management:

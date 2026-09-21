@@ -2,7 +2,7 @@
 set -euo pipefail
 
 STAGE="${1:?staging directory required}"
-for file in mimimacro mimimacro.service runtime.env check-runtime.sh check-continuity.sh state-bundle.py consumers.json; do
+for file in mimimacro mimimacro.service runtime.env check-runtime.sh check-continuity.sh prepare-backup.sh state-bundle.py consumers.json; do
   [[ -f "$STAGE/$file" ]] || { echo "missing staged file: $file" >&2; exit 1; }
 done
 for file in bienici-basic.json seloger-basic.json bienici-basic.mimihome.json seloger-basic.mimihome.json; do
@@ -29,6 +29,7 @@ trap restart_on_error ERR
 install -m 0755 -o root -g root "$STAGE/mimimacro" /opt/mimimacro/bin/mimimacro
 install -m 0755 -o root -g root "$STAGE/check-runtime.sh" /opt/mimimacro/ops/check-runtime.sh
 install -m 0755 -o root -g root "$STAGE/check-continuity.sh" /opt/mimimacro/ops/check-continuity.sh
+install -m 0755 -o root -g root "$STAGE/prepare-backup.sh" /opt/mimimacro/ops/prepare-backup.sh
 install -m 0755 -o root -g root "$STAGE/state-bundle.py" /opt/mimimacro/ops/state-bundle.py
 install -m 0644 -o root -g root "$STAGE/runtime.env" /etc/mimimacro/runtime.env
 install -m 0644 -o root -g root "$STAGE/mimimacro.service" /etc/systemd/system/mimimacro.service

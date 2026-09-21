@@ -1,0 +1,7 @@
+strategy: restic
+source: /var/lib/mimimacro-backup/source
+repository: rclone:gdrive_capsule:mimimacro
+schedule: "*-*-* 05:10:00"
+pre_backup: /opt/mimimacro/ops/prepare-backup.sh
+retention:
+  keep_daily: 7
