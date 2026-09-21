@@ -216,7 +216,7 @@
     },
     {
       "name": "mimimacro",
-      "host": "root@heather",
+      "host": "root@petunia",
       "port": 7331,
       "autoApproveTag": "tag:newmachine",
       "transport": "tailscale-ssh"
