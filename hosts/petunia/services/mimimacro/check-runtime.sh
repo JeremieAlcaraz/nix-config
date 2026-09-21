@@ -20,11 +20,12 @@ if ss -ltnH '( sport = :7332 )' | grep -q .; then
   echo 'optional runner must remain inactive' >&2
   exit 1
 fi
-curl -fsS --max-time 5 http://127.0.0.1:7331/health | jq -e '.ok == true' >/dev/null
+curl -fsS --max-time 5 http://127.0.0.1:7331/health \
+  | python3 -c 'import json,sys; assert json.load(sys.stdin).get("ok") is True'
 token=$(cat /etc/mimimacro/api-token)
 curl -fsS --max-time 5 -H 'Host: host.tailnet.example' -H "Authorization: Bearer $token" http://127.0.0.1:7331/v1/recipes \
-  | jq -e '([.recipes[].id] | sort) == ["bienici-basic", "seloger-basic"]' >/dev/null
+  | python3 -c 'import json,sys; assert sorted(x["id"] for x in json.load(sys.stdin)["recipes"]) == ["bienici-basic", "seloger-basic"]'
 curl -fsS --max-time 5 -H 'Host: host.tailnet.example' -H "Authorization: Bearer $token" http://127.0.0.1:7331/v1/capabilities \
-  | jq -e '.enabledExecutionModes == ["current_tab"] and .enabledRepairModes == ["manual"] and (.executionModes | index("browser_worker")) != null and (.repairModes | index("ai_proposal")) != null' >/dev/null
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["enabledExecutionModes"] == ["current_tab"] and d["enabledRepairModes"] == ["manual"] and "browser_worker" in d["executionModes"] and "ai_proposal" in d["repairModes"]'
 
 printf 'MimiMacro Hub runtime check passed: isolated loopback API, two recipes, current-tab execution and explicit inactive Playwright/AI boundaries.\n'
