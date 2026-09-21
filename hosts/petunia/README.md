@@ -22,6 +22,6 @@ just host-check petunia
 
 Provision and apply default to dry-run. Runtime creation, token installation, state migration, application deployment, Tailscale cutover and Heather cleanup require separate approvals.
 
-Secrets are documented in [`secrets/README.md`](secrets/README.md); no value is stored in Git. Backup is required but remains unconfigured until a restore smoke test is recorded.
+Secrets are documented in [`secrets/README.md`](secrets/README.md); values are encrypted with SOPS or installed through dedicated runtime channels. The Restic backup and isolated restore smoke are certified in [`services/mimimacro/backup/README.md`](services/mimimacro/backup/README.md).
 
 See [`runbook.md`](runbook.md).

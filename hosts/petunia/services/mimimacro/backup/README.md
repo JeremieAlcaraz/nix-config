@@ -20,3 +20,13 @@ Certification requires:
 4. successful state-bundle checksum verification;
 5. active and enabled timer;
 6. healthy MimiMacro runtime after backup and restore smoke.
+
+## Certification du 2026-09-21
+
+- repository : `rclone:gdrive_capsule:mimimacro` (`08de99c1f5`) ;
+- snapshot : `8d073cd17cad` ;
+- intégrité : 100 % des packs lus, aucune erreur ;
+- restore : bundle restauré et vérifié par SHA-256 sous `/var/tmp` ;
+- production : PID MimiMacro inchangé pendant le restore smoke ;
+- timer : actif et enabled, quotidien à `05:10 UTC` avec jitter ;
+- secrets : token API et credential MimiHome absents du snapshot.
