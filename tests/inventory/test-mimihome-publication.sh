@@ -16,7 +16,7 @@ service="$(jq -ec '[.services[] | select(.name == "mimihome")] | if length == 1 
 [[ "$(jq -r .autoApproveTag <<<"$service")" == tag:newmachine ]] || fail "wrong auto-approver tag"
 [[ "$(jq -r .transport <<<"$service")" == tailscale-ssh ]] || fail "wrong transport"
 [[ "$(jq -r '.mode // "http"' <<<"$service")" == http ]] || fail "wrong Serve mode"
-[[ "$(jq -r '.accessSources // ["autogroup:members"] | .[0]' <<<"$service")" == autogroup:members ]] || fail "unexpected access scope"
+[[ "$(jq -c '.accessSources' <<<"$service")" == '["autogroup:members","192.0.2.20"]' ]] || fail "MimiHome must allow members plus Petunia only"
 
 grep -Fq 'MIMIHOME-TAILSCALE-HEATHER' "$SERVICE_DIR/publish-private.sh" || fail "exact confirmation missing"
 grep -Fq -- '--service "$SERVICE" --apply' "$SERVICE_DIR/publish-private.sh" || fail "targeted policy sync missing"
