@@ -1,6 +1,8 @@
 # MimiMacro on Petunia
 
-Petunia is the durable private host for the MimiMacro Hub validated temporarily on Heather.
+Petunia is the durable private host and current production owner of the MimiMacro Hub. Heather no longer contains a MimiMacro runtime.
+
+The application repository contains the canonical functional architecture, including ASCII and Mermaid diagrams and the process for connecting another application: [`docs/ARCHITECTURE-ACTUELLE.md`](https://host.tailnet.example/jeremiealcaraz/mimimacro/src/branch/main/docs/ARCHITECTURE-ACTUELLE.md).
 
 ## Runtime
 
@@ -26,7 +28,7 @@ Each apply mode requires its own exact approval. See [`migration/README.md`](mig
 
 The portable state bundle includes recipes, bindings, history, runs, archive and consumer configuration. It excludes `/var/lib/mimimacro/destinations` and `/etc/mimimacro/api-token`; those credentials use separate secret channels.
 
-Backup remains `configured: false` until a restore smoke test is completed on Petunia. The host must not own `svc:mimimacro` before loopback runtime, restored state and rollback checks pass.
+The encrypted Restic backup is configured and scheduled daily. Repository initialization, full pack verification and an isolated restore smoke test have passed. Petunia is the sole owner of `svc:mimimacro`; the stable endpoint resolves to Petunia and survives a full container reboot.
 
 ## Validation
 
@@ -34,4 +36,4 @@ Backup remains `configured: false` until a restore smoke test is completed on Pe
 just host-check petunia
 ```
 
-The stable user-facing URL remains `https://host.tailnet.example` after the later service cutover.
+The stable user-facing URL is `https://host.tailnet.example`. Validation covers the runtime, publication, encrypted backup and accepted idempotent MimiHome replay.
