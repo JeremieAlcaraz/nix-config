@@ -30,7 +30,7 @@ fail() { echo "petunia host test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.management.reconstruction.restore_required' "$INVENTORY")" == true ]] || fail 'restore must be required'
 yq -e '.spec.workloads[0].data_paths[] | select(. == "/var/lib/mimimacro")' "$INVENTORY" >/dev/null || fail 'state path missing'
 
-for script in scripts/provision.sh scripts/apply.sh scripts/check.sh services/mimimacro/install-token.sh services/mimimacro/migrate-state.sh services/mimimacro/deploy-runtime.sh services/mimimacro/apply-runtime.sh services/mimimacro/check-runtime.sh services/mimimacro/check-continuity.sh services/mimimacro/run-continuity-check.sh services/mimimacro/prepare-backup.sh services/mimimacro/backup/apply.sh services/mimimacro/backup/backup-now.sh services/mimimacro/backup/restore-smoke.sh services/mimimacro/backup/check.sh; do
+for script in scripts/provision.sh scripts/apply.sh scripts/check.sh scripts/trust-ssh-host-key.sh services/mimimacro/install-token.sh services/mimimacro/migrate-state.sh services/mimimacro/deploy-runtime.sh services/mimimacro/apply-runtime.sh services/mimimacro/check-runtime.sh services/mimimacro/check-continuity.sh services/mimimacro/run-continuity-check.sh services/mimimacro/prepare-backup.sh services/mimimacro/backup/apply.sh services/mimimacro/backup/backup-now.sh services/mimimacro/backup/restore-smoke.sh services/mimimacro/backup/check.sh; do
   [[ -x "$HOST/$script" ]] || fail "$script is not executable"
   ! grep -q 'INFRA_PLACEHOLDER' "$HOST/$script" || fail "$script is still a placeholder"
 done
