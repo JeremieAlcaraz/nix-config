@@ -44,7 +44,7 @@ continuity_plan="$("$HOST/services/mimimacro/run-continuity-check.sh" dry-run)"
 grep -Fq 'destinations streamed separately without local persistence' "$HOST/services/mimimacro/migrate-state.sh" || fail 'destination credential boundary missing'
 grep -Fq 'LoadCredential=api-token:/etc/mimimacro/api-token' "$HOST/services/mimimacro/mimimacro.service" || fail 'systemd credential boundary missing'
 grep -Fq 'MM_API_HOST=127.0.0.1' "$HOST/services/mimimacro/runtime.env" || fail 'loopback binding missing'
-grep -Fq 'm["replayed"] is True' "$HOST/services/mimimacro/check-continuity.sh" || fail 'idempotence continuity check missing'
+grep -Fq 'm.get("replayed") is True' "$HOST/services/mimimacro/check-continuity.sh" || fail 'idempotence continuity check missing'
 
 find "$HOST" -type f \( -name 'api-token' -o -path '*/destinations/*.json' \) -print -quit | grep -q . && fail 'runtime credential found in Git declaration'
 printf '%s\n' 'petunia MimiMacro host declaration and dry-run boundaries passed'
