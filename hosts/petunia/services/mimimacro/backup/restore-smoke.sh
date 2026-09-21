@@ -10,11 +10,9 @@ esac
 
 tailscale ssh root@petunia 'bash -s' <<'REMOTE'
 set -euo pipefail
-# shellcheck disable=SC1091
-source /opt/daisy-apps/mimimacro/restic-backup.env
 password_file=/root/.config/restic/password
 rclone_config=/root/.config/rclone/rclone.conf
-export RESTIC_REPOSITORY="$RESTIC_REPO" RESTIC_PASSWORD_FILE="$password_file" RCLONE_CONFIG="$rclone_config"
+export RESTIC_REPOSITORY=rclone:gdrive_capsule:mimimacro RESTIC_PASSWORD_FILE="$password_file" RCLONE_CONFIG="$rclone_config"
 systemctl is-active --quiet mimimacro.service
 pid=$(systemctl show -p MainPID --value mimimacro.service)
 restore=$(mktemp -d /var/tmp/mimimacro-restore-smoke.XXXXXX)
