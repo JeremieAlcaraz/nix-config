@@ -607,23 +607,20 @@ mimijob-backup-check require_timer_active='1':
 mimijob-backup-test:
 	./tests/inventory/test-mimijob-backup.sh
 
-mimimacro-token mode='dry-run' confirmation='':
-	./hosts/heather/services/mimimacro/install-token.sh {{mode}} {{confirmation}}
-
-mimimacro-runtime mode='dry-run' confirmation='':
-	./hosts/heather/services/mimimacro/deploy-poc.sh {{mode}} {{confirmation}}
-
 mimimacro-runtime-check:
-	tailscale ssh root@heather 'test -x /opt/mimimacro/ops/check-runtime.sh && /opt/mimimacro/ops/check-runtime.sh'
-
-mimimacro-publication mode='dry-run' confirmation='':
-	./hosts/heather/services/mimimacro/publish-private.sh {{mode}} {{confirmation}}
+	just host-check petunia
 
 mimimacro-publication-check:
-	./hosts/heather/services/mimimacro/check-publication.sh
+	./hosts/petunia/services/mimimacro/check-publication.sh
+
+mimimacro-continuity-check mode='dry-run' confirmation='':
+	./hosts/petunia/services/mimimacro/run-continuity-check.sh {{mode}} {{confirmation}}
+
+mimimacro-backup-check:
+	./hosts/petunia/services/mimimacro/backup/check.sh
 
 mimimacro-infra-test:
-	./tests/inventory/test-mimimacro-hub.sh
+	./tests/inventory/test-petunia-mimimacro-host.sh
 
 mimihome-clover-credential mode='dry-run' confirmation='':
 	./hosts/heather/services/mimihome/install-clover-credential.sh {{mode}} {{confirmation}}

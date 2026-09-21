@@ -77,14 +77,6 @@ spec:
         - /var/lib/mimihome
         - /var/cache/mimihome
 
-    - name: mimimacro
-      source: services/mimimacro
-      runtime: native-systemd
-      ports:
-        api: 7331
-      data_paths:
-        - /var/lib/mimimacro
-
   backup:
     required: true
     configured: true
