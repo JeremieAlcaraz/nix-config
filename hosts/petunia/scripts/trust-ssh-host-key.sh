@@ -19,7 +19,7 @@ mkdir -p "$(dirname "$known_hosts")"
 touch "$known_hosts"
 chmod 0600 "$known_hosts"
 for identity in "${identities[@]}"; do
-  existing=$(ssh-keygen -F "$identity" -f "$known_hosts" 2>/dev/null | awk '!/^#/ {print $2" "$3}' | sort -u)
+  existing=$(ssh-keygen -F "$identity" -f "$known_hosts" 2>/dev/null | awk '!/^#/ {print $2" "$3}' | sort -u || true)
   if [[ -n "$existing" && "$existing" != "$kind $material" ]]; then
     echo "refusing mismatched existing SSH host key for $identity" >&2
     exit 1
