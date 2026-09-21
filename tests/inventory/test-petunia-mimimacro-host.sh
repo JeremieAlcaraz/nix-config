@@ -28,7 +28,7 @@ fail() { echo "petunia host test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.management.reconstruction.restore_required' "$INVENTORY")" == true ]] || fail 'restore must be required'
 yq -e '.spec.workloads[0].data_paths[] | select(. == "/var/lib/mimimacro")' "$INVENTORY" >/dev/null || fail 'state path missing'
 
-for script in scripts/provision.sh scripts/apply.sh scripts/check.sh services/mimimacro/install-token.sh services/mimimacro/migrate-state.sh services/mimimacro/deploy-runtime.sh services/mimimacro/apply-runtime.sh services/mimimacro/check-runtime.sh services/mimimacro/check-continuity.sh; do
+for script in scripts/provision.sh scripts/apply.sh scripts/check.sh services/mimimacro/install-token.sh services/mimimacro/migrate-state.sh services/mimimacro/deploy-runtime.sh services/mimimacro/apply-runtime.sh services/mimimacro/check-runtime.sh services/mimimacro/check-continuity.sh services/mimimacro/run-continuity-check.sh; do
   [[ -x "$HOST/$script" ]] || fail "$script is not executable"
   ! grep -q 'INFRA_PLACEHOLDER' "$HOST/$script" || fail "$script is still a placeholder"
 done
@@ -39,6 +39,8 @@ apply_plan="$("$HOST/scripts/apply.sh" dry-run)"
 [[ "$apply_plan" == *'MIMIMACRO-TOKEN-PETUNIA'* ]] || fail 'token approval boundary missing'
 [[ "$apply_plan" == *'MIMIMACRO-STATE-PETUNIA'* ]] || fail 'state approval boundary missing'
 [[ "$apply_plan" == *'MIMIMACRO-RUNTIME-PETUNIA'* ]] || fail 'runtime approval boundary missing'
+continuity_plan="$("$HOST/services/mimimacro/run-continuity-check.sh" dry-run)"
+[[ "$continuity_plan" == *'MIMIMACRO-CONTINUITY-PETUNIA'* ]] || fail 'continuity approval boundary missing'
 grep -Fq 'destinations streamed separately without local persistence' "$HOST/services/mimimacro/migrate-state.sh" || fail 'destination credential boundary missing'
 grep -Fq 'LoadCredential=api-token:/etc/mimimacro/api-token' "$HOST/services/mimimacro/mimimacro.service" || fail 'systemd credential boundary missing'
 grep -Fq 'MM_API_HOST=127.0.0.1' "$HOST/services/mimimacro/runtime.env" || fail 'loopback binding missing'
