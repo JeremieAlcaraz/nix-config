@@ -161,6 +161,14 @@ done
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$state_a/ssh_known_hosts" || fail "alpha host key missing"
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$state_b/ssh_known_hosts" || fail "beta host key missing"
 
+# A vanished Pi session can leave a placeholder directory behind. It must never
+# become the alpha of a one-way mirror and overwrite the remote code workspace.
+touch "$fake/alpha-a/.pi-cwd-placeholder"
+if run_profile "$fake/mirror-alpha.json" alpha "$fake/alpha-a" /srv/alpha/repo ensure 2>/dev/null; then
+  fail "Pi placeholder directory accepted as a mirror alpha"
+fi
+rm -f "$fake/alpha-a/.pi-cwd-placeholder"
+
 for action in '<sync> <create>' '<sync> <list>' '<sync> <monitor>' '<sync> <flush>' '<sync> <pause>' '<sync> <resume>'; do
   grep -Fq "$action" "$log" || fail "fake Mutagen coverage missing: $action"
 done
