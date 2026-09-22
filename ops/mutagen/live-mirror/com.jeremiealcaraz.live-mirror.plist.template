@@ -19,8 +19,9 @@
   </dict>
   <key>RunAtLoad</key>
   <true/>
+  <!-- Mutagen synchronizes continuously; this is only a periodic self-heal. -->
   <key>StartInterval</key>
-  <integer>60</integer>
+  <integer>900</integer>
   <key>ThrottleInterval</key>
   <integer>30</integer>
   <key>ProcessType</key>
