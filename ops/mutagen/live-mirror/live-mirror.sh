@@ -87,8 +87,16 @@ prepare_known_hosts() {
 ensure_daemon() { "$MUTAGEN_BIN" daemon start >/dev/null; }
 session_exists() { "$MUTAGEN_BIN" sync list "$LIVE_MIRROR_SESSION_NAME" >/dev/null 2>&1; }
 
-ensure_paths() {
+assert_valid_alpha_source() {
   [[ -d "$LIVE_MIRROR_SOURCE" ]] || { echo "missing alpha source: $LIVE_MIRROR_SOURCE" >&2; exit 1; }
+  [[ ! -f "$LIVE_MIRROR_SOURCE/.pi-cwd-placeholder" ]] || {
+    echo "invalid alpha source: Pi placeholder directory: $LIVE_MIRROR_SOURCE" >&2
+    exit 1
+  }
+}
+
+ensure_paths() {
+  assert_valid_alpha_source
   [[ -f "$LIVE_MIRROR_MARKER_SOURCE" ]] || { echo "missing marker source: $LIVE_MIRROR_MARKER_SOURCE" >&2; exit 1; }
   "$SSH_BIN" "$LIVE_MIRROR_REMOTE_HOST" "test -d '$LIVE_MIRROR_REMOTE_PATH'" || {
     echo "remote mirror root unavailable: $LIVE_MIRROR_REMOTE" >&2
@@ -254,7 +262,7 @@ check() {
   require_commands
   [[ -r "$LIVE_MIRROR_KNOWN_HOSTS" ]] || { echo "missing dedicated Tailscale known_hosts" >&2; exit 1; }
   [[ "$(stat -f '%Lp' "$LIVE_MIRROR_KNOWN_HOSTS")" == 600 ]] || { echo "unsafe known_hosts mode" >&2; exit 1; }
-  [[ -d "$LIVE_MIRROR_SOURCE" ]] || { echo "missing alpha source: $LIVE_MIRROR_SOURCE" >&2; exit 1; }
+  assert_valid_alpha_source
   "$SSH_BIN" "$LIVE_MIRROR_REMOTE_HOST" \
     "test -r '$LIVE_MIRROR_REMOTE_PATH/$LIVE_MIRROR_MARKER_NAME' && test \"\$(stat -c '%U:%G:%a' '$LIVE_MIRROR_REMOTE_PATH/$LIVE_MIRROR_MARKER_NAME')\" = 'root:$LIVE_MIRROR_GROUP:444'" || {
     echo "remote mirror marker missing or unsafe" >&2
