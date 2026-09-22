@@ -277,6 +277,45 @@ check() {
   printf 'live-mirror check OK: %s -> %s (one-way-replica)\n' "$LIVE_MIRROR_SOURCE" "$LIVE_MIRROR_REMOTE"
 }
 
+ENSURE_LOCK_DIR=""
+
+release_ensure_lock() {
+  [[ -n "$ENSURE_LOCK_DIR" ]] || return 0
+  rm -f "$ENSURE_LOCK_DIR/pid"
+  rmdir "$ENSURE_LOCK_DIR" 2>/dev/null || true
+}
+
+acquire_ensure_lock() {
+  ENSURE_LOCK_DIR="$LIVE_MIRROR_STATE_ROOT/ensure.lock"
+  local pid_file="$ENSURE_LOCK_DIR/pid"
+  local holder=""
+
+  install -d -m 0700 "$LIVE_MIRROR_STATE_ROOT"
+  if ! mkdir "$ENSURE_LOCK_DIR" 2>/dev/null; then
+    holder="$(cat "$pid_file" 2>/dev/null || true)"
+    if [[ "$holder" =~ ^[0-9]+$ ]] && kill -0 "$holder" 2>/dev/null; then
+      log "ensure already running (pid $holder); skipping overlapping launch"
+      exit 0
+    fi
+    rm -f "$pid_file"
+    rmdir "$ENSURE_LOCK_DIR" 2>/dev/null || {
+      echo "live-mirror[$LIVE_MIRROR_ID]: unable to recover stale ensure lock" >&2
+      exit 1
+    }
+    mkdir "$ENSURE_LOCK_DIR"
+  fi
+
+  printf '%s\n' "$$" >"$pid_file"
+  trap 'release_ensure_lock' EXIT
+  trap 'release_ensure_lock; exit 130' INT TERM
+}
+
+# launchd schedules ensure independently of prior invocations. Serialize it so
+# slow SSH/Tailscale checks cannot overlap and create duplicate sessions.
+if [[ "$COMMAND" == "ensure" ]]; then
+  acquire_ensure_lock
+fi
+
 case "$COMMAND" in
   start) start ;;
   ensure) ensure ;;
