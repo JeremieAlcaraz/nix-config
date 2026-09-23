@@ -244,37 +244,37 @@ live-mirror-test:
 	./tests/inventory/test-live-mirror.sh
 
 content-sync-apply mode='dry-run':
-	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-sync/live-mirror.json {{mode}}
+	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json {{mode}}
 
 content-sync-start:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json start
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json start
 
 content-sync-status:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json status
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json status
 
 content-sync-monitor:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json monitor
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json monitor
 
 content-sync-flush:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json flush
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json flush
 
 content-sync-pause:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json pause
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json pause
 
 content-sync-resume:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json resume
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json resume
 
 content-sync-smoke:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json smoke
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json smoke
 
 content-sync-check:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json check
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json check
 
 content-sync-stop:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/live-mirror.json stop
+	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json stop
 
 content-sync-launchd-check:
-	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/content-sync/live-mirror.json check
+	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/content-sync/mimicontent-live-mirror.json check
 
 content-sync-test:
 	./tests/inventory/test-content-sync.sh

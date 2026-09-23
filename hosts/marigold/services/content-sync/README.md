@@ -1,52 +1,47 @@
 # content-sync
 
-> **#800 : migration en préparation, pas encore activée.** L'ancien alpha
-> `~/code/j12zcontent` est un placeholder et les sessions historiques sont pausées.
-> Le candidat `mimicontent-live-mirror.json` utilise `~/code/mimicontent` et un état
-> distinct. Voir [les exclusions, preuves et gates de démarrage](RECONCILIATION-800.md).
-> Ne pas lancer le rollback historique ci-dessous : il reprendrait l'alpha disparu.
+> **#800 appliquée et vérifiée.** Le profil actif utilise `~/code/mimicontent`.
+> Les sessions historiques pointant vers le placeholder `~/code/j12zcontent` restent
+> pausées et ne constituent plus un rollback exécutable. Voir
+> [les exclusions, preuves et procédure de récupération](RECONCILIATION-800.md).
 
-Profil Mutagen code-only de J12Z Content vers Bluebell :
+Profil Mutagen code-only de MimiContent vers Bluebell :
 
 ```text
-~/code/j12zcontent
+~/code/mimicontent
   -> root@bluebell:/srv/j12zcontent/repo
 ```
 
-La session est une réplique `one-way-replica` et ignore explicitement `/content`. Elle transporte le code KiwiFS et les sources UI pour Air/Vite, jamais le workspace éditorial durable `/var/lib/content/repo`.
+La session est une réplique `one-way-replica`. Elle transporte le code KiwiFS et
+les sources nécessaires à Air/Vite, jamais le workspace éditorial durable
+`/var/lib/content/repo`. Les artefacts, dépendances et caches générés sur
+Bluebell restent ignorés et préservés.
 
 ## Profil actif
 
 - moteur : `ops/mutagen/live-mirror/` ;
-- profil : `live-mirror.json` ;
-- session : `j12z-content-code-bluebell` ;
-- state : `~/.local/state/live-mirror/content-code-sync` ;
-- LaunchAgent : `com.j12z.content-code-sync` ;
+- profil : `mimicontent-live-mirror.json` ;
+- session : `mimicontent-code-bluebell` ;
+- state : `~/.local/state/live-mirror/mimicontent-code-sync` ;
+- LaunchAgent : `com.j12z.mimicontent-code-sync` ;
 - destination : `/srv/j12zcontent/repo` ;
 - ownership Beta : `contentdev:contentdev` ;
-- ignores spécifiques : `/content`, `/exports` et état KiwiFS.
+- ignores spécifiques documentés dans `RECONCILIATION-800.md`.
 
-Les ignores Mutagen sont verrouillés lors de la création. Le passage depuis l’ancienne session nécessite le flux de migration explicite ; un simple restart ne suffit pas.
+Les ignores Mutagen sont verrouillés lors de la création. Toute évolution exige
+une nouvelle répétition isolée et une nouvelle session ; un restart ne suffit pas.
 
-## Migration réversible
+## Historique et récupération
 
-`legacy-live-mirror.json` préserve exactement la déclaration de la session précédente `j12z-content-bluebell`. `migrate.sh` crée une nouvelle session dans un state directory distinct : aucune commande `terminate`, `reset` ou suppression n’est utilisée.
+`live-mirror.json` et `legacy-live-mirror.json` conservent les déclarations des
+sessions historiques, toutes pausées. `migrate.sh` est lui aussi historique :
+**ne pas l'appliquer et ne pas exécuter son rollback**, car ces profils ciblent
+l'alpha disparu `~/code/j12zcontent`.
 
-```bash
-just content-sync-migrate                         # dry-run
-# après approbation exacte
-just content-sync-migrate apply content-code-only
-```
-
-Le contrôleur retire d’abord l’ancien LaunchAgent et pause l’ancienne session, démarre la session code-only, puis exécute smoke et check. En cas d’échec, le trap reprend la déclaration historique.
-
-Rollback explicite :
-
-```bash
-just content-sync-migrate rollback restore-legacy
-```
-
-Les deux state directories et le contenu Beta sont conservés. Comme Mutagen ne scanne, ne propage et ne supprime pas un chemin ignoré, `/srv/j12zcontent/repo/content` reste une copie de rollback read-only après activation du profil code-only.
+Le rollback sûr de #800 consiste à pauser le profil actif, diagnostiquer, puis
+restaurer explicitement depuis la sauvegarde vérifiée décrite dans
+`RECONCILIATION-800.md` après approbation. Il ne reprend jamais un ancien writer.
+Les états historiques et la Beta ont été conservés sans `terminate` ni `reset`.
 
 ## Exploitation
 

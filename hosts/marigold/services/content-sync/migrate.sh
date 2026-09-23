@@ -26,9 +26,15 @@ Content Mutagen code-only migration
 EOF
 
 if [[ "$MODE" == dry-run ]]; then
-  echo "DRY RUN: profiles validated; no LaunchAgent, Mutagen session or beta path was mutated."
+  echo "DRY RUN: historical profiles validated; #800 retired this migration because its alpha is a placeholder."
   exit 0
 fi
+
+# infra#800 replaced this migration with mimicontent-live-mirror.json. Both
+# historical profiles point at ~/code/j12zcontent, now a Pi placeholder. Refuse
+# even the former confirmation tokens so no operator can resume an unsafe writer.
+echo "migration retired by infra#800: historical alpha ~/code/j12zcontent is invalid; use the canonical content-sync recipes" >&2
+exit 1
 
 if [[ "$MODE" == apply && "$CONFIRM" != content-code-only ]] \
   || [[ "$MODE" == rollback && "$CONFIRM" != restore-legacy ]]; then

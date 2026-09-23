@@ -1,14 +1,14 @@
-# Préparation du miroir MimiContent — #800
+# Réconciliation du miroir MimiContent — #800
 
 ## État
 
-Profil candidat : `mimicontent-live-mirror.json`. **Non activé** ; les profils
-historiques restent inchangés. Ne pas utiliser `migrate.sh` pour cette bascule :
-son rollback reprendrait un alpha disparu (`~/code/j12zcontent`).
+Profil actif : `mimicontent-live-mirror.json`, appliqué et certifié le
+2026-09-23. Les profils historiques restent inchangés et pausés. Ne pas utiliser
+`migrate.sh` : son rollback reprendrait un alpha disparu (`~/code/j12zcontent`).
 
-Le candidat utilise `~/code/mimicontent`, une nouvelle session
-`mimicontent-code-bluebell`, un nouvel état et un nouveau label LaunchAgent.
-La destination demeure `/srv/j12zcontent/repo` sur Bluebell.
+Le profil utilise `~/code/mimicontent`, la session `mimicontent-code-bluebell`, un
+état isolé et le LaunchAgent `com.j12z.mimicontent-code-sync`. La destination
+demeure `/srv/j12zcontent/repo` sur Bluebell.
 
 ## Exclusions
 
@@ -113,10 +113,29 @@ contenu ou de mode. Les quatre sessions historiques connues sont pausées, aucun
 LaunchAgent Content n'est chargé, et ni la session, ni l'état, ni le plist du
 candidat n'existent.
 
-Cette preuve autorise à **proposer** le démarrage, mais ne le réalise pas : créer
-la session sur la vraie Beta reste une mutation runtime séparée.
+Cette preuve a autorisé le démarrage réel séparément approuvé.
 
-## Gates avant démarrage réel
+## Activation réelle validée — 2026-09-23
+
+Après une dernière vérification sans drift, la session
+`sync_IKia6OQqRstXRCy9aZfGFo19tBBTO6Y8SJ1aLawzxDz` a été créée puis convergée.
+L'inventaire SHA-256 complet du vrai miroir correspond exactement à la
+répétition : **215 ajouts, zéro suppression, zéro contenu ou mode existant
+modifié, zéro mutation protégée**.
+
+Le workspace durable est resté propre à `1a51c42`, avec un seul worktree, aucun
+brouillon actif, `KIWIFS_VERSIONING=none` et le contrat Agent Chat inchangé.
+L'API, Vite et l'interface MimiContent (160 fichiers) répondent. Le LaunchAgent
+canonique est chargé ; une seule session candidate est active et les quatre
+sessions historiques restent pausées. Le `401` de `/api/kiwi/preferences` vu
+dans le navigateur est l'état d'authentification déjà observé lors de
+l'acceptance test de #152 ; il n'empêche pas le chargement de l'application.
+
+Preuves runtime ajoutées au même dossier d'audit : `live-start.log`,
+`live-after.json`, `live-postcheck-result.json`, `live-status-final.txt`,
+`launchd-status.txt`, captures et extraction texte du navigateur.
+
+## Gates appliquées au démarrage réel
 
 1. Revalider HEAD, propreté et identité du checkout ; refuser tout placeholder.
 2. Vérifier toutes les anciennes sessions et tous leurs contrôleurs : aucun
@@ -135,9 +154,8 @@ la session sur la vraie Beta reste une mutation runtime séparée.
    pointant sur le placeholder. Toute restauration écrasant le miroir ou tout
    restart runtime nécessite une décision séparée.
 
-**Limite importante :** un miroir continu `one-way-replica` propage ensuite les
-suppressions du code local. Les exclusions protègent les chemins listés, pas
-l'intégralité du miroir. Si « aucune suppression » doit être une propriété
-permanente, ne pas activer ce mode : définir un autre contrat de déploiement.
-
-L'issue #800 reste ouverte jusqu'à la migration et aux validations runtime.
+**Contrat normal :** le miroir continu `one-way-replica` réplique les futures
+suppressions de code local, comme les ajouts et modifications. Les chemins
+runtime et durables listés ci-dessus restent exclus. Pour revenir avant #800,
+pauser d'abord la session active puis utiliser la sauvegarde vérifiée ; ne jamais
+reprendre un ancien writer pointant vers le placeholder.
