@@ -1,5 +1,11 @@
 # content-sync
 
+> **#800 : migration en préparation, pas encore activée.** L'ancien alpha
+> `~/code/j12zcontent` est un placeholder et les sessions historiques sont pausées.
+> Le candidat `mimicontent-live-mirror.json` utilise `~/code/mimicontent` et un état
+> distinct. Voir [les exclusions, preuves et gates de démarrage](RECONCILIATION-800.md).
+> Ne pas lancer le rollback historique ci-dessous : il reprendrait l'alpha disparu.
+
 Profil Mutagen code-only de J12Z Content vers Bluebell :
 
 ```text

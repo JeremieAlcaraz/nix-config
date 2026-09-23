@@ -181,6 +181,18 @@ for expected in \
   grep -Fq -- "$expected" "$log" || fail "Mutagen argument missing: $expected"
 done
 
+# The audited Go source directory is the only allowed narrow exception.
+content_profile="$ROOT/hosts/marigold/services/content-sync/mimicontent-live-mirror.json"
+"$PROFILE_TOOL" validate "$content_profile" --repo-root "$ROOT" >/dev/null
+"$PROFILE_TOOL" ignores "$content_profile" --repo-root "$ROOT" --common-ignores "$ENGINE/common-ignores.txt" >"$fake/content-ignores.txt"
+grep -Fxq '!/apps/kiwifs/internal/storage' "$fake/content-ignores.txt" || fail "Go source exception missing"
+for unsafe in '!storage' '!/apps/kiwifs/internal/storage/**' '!/apps/kiwifs/internal/storage/.env'; do
+  jq --arg pattern "$unsafe" '.ignores=[$pattern]' "$content_profile" >"$fake/unsafe-exception.json"
+  if "$PROFILE_TOOL" validate "$fake/unsafe-exception.json" --repo-root "$ROOT" >/dev/null 2>&1; then
+    fail "broad or secret exception accepted: $unsafe"
+  fi
+done
+
 # Profiles may add ignores, but cannot negate mandatory common exclusions.
 jq '.ignores=["!secrets"]' "$fake/mirror-alpha.json" >"$fake/negative-ignore.json"
 if "$PROFILE_TOOL" validate "$fake/negative-ignore.json" --repo-root "$ROOT" >/dev/null 2>&1; then

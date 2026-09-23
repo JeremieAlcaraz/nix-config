@@ -1,0 +1,50 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/live-mirror/v1",
+  "id": "mimicontent-code-sync",
+  "source": "~/code/mimicontent",
+  "destination": {
+    "node": "bluebell",
+    "host": "root@host.tailnet.example.",
+    "path": "/srv/j12zcontent/repo"
+  },
+  "ownership": {"owner": "contentdev", "group": "contentdev"},
+  "marker": {
+    "name": ".CONTENT_MUTAGEN_MIRROR",
+    "source": "hosts/bluebell/services/content/.CONTENT_MUTAGEN_MIRROR"
+  },
+  "session": {
+    "name": "mimicontent-code-bluebell",
+    "state_directory": "~/.local/state/live-mirror/mimicontent-code-sync"
+  },
+  "log_directory": "~/.local/log/mimicontent-code-sync",
+  "launch_agent": {"label": "com.j12z.mimicontent-code-sync"},
+  "ignores": [
+    ".CONTENT_MUTAGEN_MIRROR",
+    ".CONTENT_DEV_MUTAGEN_MIRROR",
+    ".pi-cwd-placeholder",
+    "/content",
+    "/exports",
+    "/.kiwi",
+    "**/.kiwi/state",
+    "**/.kiwi/server.lock",
+    "/.logs",
+    "/.pi",
+    "!/apps/kiwifs/internal/storage",
+    "/apps/kiwifs/tmp",
+    "/apps/kiwifs/ui/dist",
+    "/apps/kiwifs/ui/node_modules",
+    "/apps/kiwifs/kiwifs",
+    "/apps/kiwifs/ui-dist.tar.gz",
+    "/apps/kiwifs/ui/demo-static",
+    "/apps/kiwifs/ui/storybook-static",
+    "/apps/kiwifs/ui/tsconfig.app.tsbuildinfo",
+    "/apps/kiwifs/ui/tsconfig.node.tsbuildinfo"
+  ],
+  "compatibility": {
+    "strategy": "new",
+    "legacy_controller": null,
+    "legacy_state_directory": null,
+    "legacy_session_name": null,
+    "legacy_launch_agent_label": null
+  }
+}

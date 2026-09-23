@@ -162,7 +162,10 @@ def validate(profile: dict[str, Any], *, repo_root: Path) -> None:
         fail("ignores must not contain duplicates")
     for index, pattern in enumerate(ignores):
         pattern = require_string(pattern, f"ignores[{index}]")
-        if pattern.startswith("!"):
+        # Audited in infra#800: this exact directory is tracked Go source, not
+        # runtime storage. No wildcard or descendant negation is permitted:
+        # .env, secrets, databases, etc. inside it remain excluded normally.
+        if pattern.startswith("!") and pattern != "!/apps/kiwifs/internal/storage":
             fail("profile ignores must not negate mandatory common exclusions")
         reject_parent(pattern, f"ignores[{index}]")
 
