@@ -81,6 +81,41 @@ fixture**, sans SSH. Il vérifie la propagation du code Go et la conservation de
 23 fichiers Beta exclus, dont des secrets sous le répertoire réinclus. Sa
 session est pausée, son daemon isolé arrêté et ses fichiers conservés.
 
+## Répétition isolée validée — 2026-09-23
+
+La sauvegarde vérifiée a été extraite localement, puis synchronisée par le vrai
+Mutagen 0.18.1 avec le profil candidat et `~/code/mimicontent` comme alpha. Aucun
+endpoint Bluebell n'a été utilisé par cette session d'essai.
+
+Résultat calculé par inventaires SHA-256 complets avant/après :
+
+- 69 665 entrées avant et 69 880 après ;
+- **215 ajouts** : 62 répertoires et 153 fichiers ;
+- **0 suppression** ;
+- **0 contenu existant modifié** ;
+- **0 mode existant modifié** ;
+- **0 mutation protégée** ;
+- les 153 fichiers ajoutés sont tous suivis par Git ; aucun secret, credential,
+  fichier `.env`, base SQLite ou état Git n'est ajouté ;
+- les ajouts sont des contrats, décisions, docs, scripts, skills et tests à la
+  racine du monorepo ; aucun chemin `apps/**` n'est ajouté ou remplacé ;
+- la session isolée n'a signalé aucun conflit, a été pausée, et son daemon arrêté.
+
+Preuves conservées sous
+`~/.local/state/infra-audits/issue-800/rehearsal-20260923-105936/` :
+`before.json`, `after.json`, `result.json`, `ignores-applied.txt`, logs, statut
+Mutagen, copie Beta résultante et état isolé. La session d'essai a l'identifiant
+`sync_RXkQVQCgC8rrmKfRGR3uK4QsSwfbnGYDtd8eHuYHsUE`.
+
+Un nouvel inventaire SHA-256 du vrai miroir Bluebell après la répétition est
+strictement identique à la sauvegarde : zéro ajout, suppression, modification de
+contenu ou de mode. Les quatre sessions historiques connues sont pausées, aucun
+LaunchAgent Content n'est chargé, et ni la session, ni l'état, ni le plist du
+candidat n'existent.
+
+Cette preuve autorise à **proposer** le démarrage, mais ne le réalise pas : créer
+la session sur la vraie Beta reste une mutation runtime séparée.
+
 ## Gates avant démarrage réel
 
 1. Revalider HEAD, propreté et identité du checkout ; refuser tout placeholder.
