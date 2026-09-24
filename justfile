@@ -194,6 +194,7 @@ secret-atomic-write-test:
 
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
+	./tests/inventory/test-anemone-oom-guardrails.sh
 	./tests/inventory/test-anemone-tailscale-dns.sh
 	./tests/inventory/test-anemone-mimifit-pi-web.sh
 	./tests/inventory/test-anemone-mimifit-web.sh
@@ -1066,6 +1067,15 @@ daisy-guest-index format='json':
 
 daisy-bootstrap-monitoring:
 	./hosts/daisy/scripts/bootstrap-monitoring.sh
+
+daisy-anemone-health-metrics mode='dry-run' confirmation='':
+	./hosts/daisy/scripts/deploy-anemone-health-metrics.sh "{{mode}}" "{{confirmation}}"
+
+daisy-anemone-oom-kernel mode='dry-run' confirmation='':
+	./hosts/daisy/scripts/stage-anemone-oom-kernel.sh "{{mode}}" "{{confirmation}}"
+
+daisy-anemone-oom-kernel-check:
+	./hosts/daisy/scripts/check-anemone-oom-kernel.sh
 
 daisy-app-new app port host='' ctid='' mode='dry-run':
 	./hosts/daisy/scripts/app-new.sh "{{app}}" "{{port}}" "{{host}}" "{{ctid}}" "{{mode}}"

@@ -4,6 +4,8 @@ Native systemd workload for the production `mimifit_assistant_bot`. One daemon o
 
 Anemone uses ifupdown/dhclient, so Debian `resolvconf` owns `/etc/resolv.conf` and composes LAN/public DNS with Tailscale MagicDNS. `/etc/.pve-ignore.resolv.conf` prevents Proxmox from replacing that managed symlink when the CT starts. The Telegram preflight and production check derive the Clover hostname from the private agent model configuration, require normal host resolution and probe TLS connectivity without sending the model credential.
 
+The service deliberately backs off from 30 seconds to 5 minutes and stops after five starts in 30 minutes. This bounds credential-mount churn during a persistent Telegram/network failure; the Daisy textfile collector and Myosotis alerts report repeated restarts or an inactive service. Keep `LoadCredential=`: moving the bot token into an environment file would weaken secret isolation without fixing the kernel defect that caused incident #818.
+
 ## Safe sequence
 
 ```bash

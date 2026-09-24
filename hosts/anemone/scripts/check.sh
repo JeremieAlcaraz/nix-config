@@ -42,6 +42,7 @@ log "checking declared backup contract"
 
 "$ROOT/hosts/anemone/services/mimifit/check.sh"
 "$ROOT/hosts/anemone/services/mimifit/assistant-check.sh"
+"$ROOT/hosts/anemone/services/pi-telegram-channel/check.sh"
 "$ROOT/hosts/anemone/services/mimifit/web-check.sh"
 "$ROOT/hosts/anemone/services/mimifit/backup/check.sh"
 

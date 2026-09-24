@@ -1,0 +1,13 @@
+[Unit]
+Description=Refresh Anemone PID 1 and Telegram health metrics
+
+[Timer]
+OnBootSec=1m
+OnUnitActiveSec=1m
+AccuracySec=10s
+RandomizedDelaySec=10s
+Persistent=true
+Unit=daisy-anemone-health-metrics.service
+
+[Install]
+WantedBy=timers.target

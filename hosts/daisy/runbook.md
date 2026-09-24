@@ -51,6 +51,68 @@ ss -ltnp | grep :9100
 curl -fsS http://127.0.0.1:9100/metrics | head
 ```
 
+### Supervision Anemone
+
+Daisy inspecte CT 132 chaque minute sans exposer un nouvel endpoint dans le conteneur. Le collecteur textfile publie la RSS du PID 1, l'état et les redémarrages du canal Telegram, ainsi que les mémoires courante et maximale du service.
+
+```bash
+just daisy-anemone-health-metrics
+# mutation séparément approuvée :
+just daisy-anemone-health-metrics apply daisy
+```
+
+Validation sur Daisy :
+
+```bash
+systemctl status daisy-anemone-health-metrics.timer --no-pager
+grep '^anemone_' /var/lib/prometheus/node-exporter/anemone_health.prom
+```
+
+Myosotis alerte si PID 1 dépasse 256 Mio pendant cinq minutes, si Telegram redémarre plus de deux fois en trente minutes, si le service devient inactif ou si la collecte vieillit de plus de trois minutes.
+
+## Maintenance noyau pour l'incident OOM Anemone
+
+Le noyau `6.17.2-1-pve` observé le 24 septembre 2026 précède le correctif Linux [`4a403d7`](https://github.com/torvalds/linux/commit/4a403d7aa9074f527f064ef0806aaab38d14b07c). Le paquet signé et revu est déclaré dans `hosts/daisy/config/anemone-oom-kernel.conf`. La série Linux 7.0 contient ce correctif depuis `v7.0-rc2`; le métapaquet officiel `proxmox-default-kernel` 2.1.0 sélectionne cette série sur PVE 9.
+
+Préparer la maintenance sans mutation :
+
+```bash
+just daisy-anemone-oom-kernel
+```
+
+Avant tout staging :
+
+1. vérifier `zpool status -x rpool`, `pvesm status` et `systemctl --failed` ;
+2. inventorier les invités actifs avec `qm list` et `pct list` ;
+3. vérifier les dernières sauvegardes, notamment `just anemone-backup-check` ;
+4. confirmer que le paquet/version de `anemone-oom-kernel.conf` est toujours présent dans le dépôt Proxmox signé ;
+5. obtenir une approbation explicite pour le staging, puis une seconde pour le redémarrage de Daisy.
+
+Staging approuvé :
+
+```bash
+just daisy-anemone-oom-kernel apply DAISY-ANEMONE-OOM-KERNEL-STAGE
+```
+
+Cette commande installe uniquement le paquet signé déclaré, vérifie sa version, le sélectionne avec `proxmox-boot-tool kernel pin … --next-boot`, puis s'arrête. Elle **ne redémarre jamais Daisy**. Pour annuler avant redémarrage :
+
+```bash
+just daisy-anemone-oom-kernel rollback DAISY-ANEMONE-OOM-KERNEL-ROLLBACK
+```
+
+Pendant la fenêtre de maintenance approuvée, arrêter proprement les invités qui ne tolèrent pas l'arrêt hôte, puis utiliser la procédure Proxmox normale pour redémarrer Daisy. Après retour :
+
+```bash
+just daisy-anemone-oom-kernel-check
+just daisy-check
+just anemone-check
+ssh root@daisy 'qm list; pct list; zpool status -x rpool; systemctl --failed'
+```
+
+Vérifier également les autres workloads actifs et les métriques Anemone. En cas de régression matérielle ou ZFS, sélectionner temporairement l'ancien noyau depuis le menu de boot ou avec `proxmox-boot-tool kernel pin <ancienne-version> --next-boot`, conformément à la documentation Proxmox. Retirer tout pin permanent dès que possible afin de conserver les correctifs de sécurité courants.
+
+Références officielles : [Proxmox Host System Administration — kernel boot selection](https://pve.proxmox.com/pve-docs/chapter-sysadmin.html#sysboot_proxmox_kernel), [systemd #37939](https://github.com/systemd/systemd/issues/37939).
+
 ## Accès Proxmox
 
 URL directe :

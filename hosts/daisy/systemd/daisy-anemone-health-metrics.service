@@ -1,0 +1,11 @@
+[Unit]
+Description=Expose Anemone PID 1 and Telegram health metrics for Node Exporter
+Wants=prometheus-node-exporter.service
+After=local-fs.target pve-container.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=45s
+Nice=10
+IOSchedulingClass=idle
+ExecStart=/usr/local/sbin/daisy-anemone-health-metrics

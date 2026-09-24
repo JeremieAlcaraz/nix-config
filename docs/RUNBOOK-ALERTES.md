@@ -335,6 +335,25 @@ Elle se resoudra d'elle-meme une fois le build termine.
 
 **Prevention** : le swapfile de 8 Go sur magnolia aide a absorber les pics.
 
+### Alertes Anemone PID 1 et Telegram
+
+Daisy publie les métriques de CT 132 via son collecteur textfile. Trois alertes dédiées complètent l'alerte RAM générique :
+
+- `Anemone systemd PID 1 memory high` : RSS du PID 1 supérieure à 256 Mio pendant cinq minutes, critique ;
+- `Anemone Telegram restart storm` : plus de deux redémarrages en trente minutes, warning ;
+- `Anemone health unavailable` : collecte absente/échouée depuis trois minutes ou service Telegram inactif, critique.
+
+Diagnostic :
+
+```bash
+ssh root@daisy 'cat /var/lib/prometheus/node-exporter/anemone_health.prom'
+tailscale ssh root@anemone 'grep -E "^(Name|VmRSS|RssAnon):" /proc/1/status'
+tailscale ssh root@anemone 'systemctl show pi-telegram-channel.service -p ActiveState -p Result -p NRestarts -p MemoryCurrent -p MemoryPeak'
+tailscale ssh root@anemone 'journalctl -u pi-telegram-channel.service --since "30 minutes ago" --no-pager'
+```
+
+Ne pas augmenter la RAM du CT ni exécuter périodiquement `daemon-reexec` pour masquer la fuite. Suivre `hosts/anemone/runbook.md` pour le service et `hosts/daisy/runbook.md` pour la maintenance du noyau corrigé.
+
 ---
 
 ## Alerte 3 : CPU usage > 90%

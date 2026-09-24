@@ -1536,6 +1536,138 @@ in
               description = "Le collecteur Restic snapshots n'a pas tourné depuis {{ $values.B }} secondes (> 36h) ou sa métrique manque alors que Poppy est joignable.";
             };
           }
+          # 13. Croissance mémoire du PID 1 d'Anemone (critical)
+          {
+            uid = "anemone-systemd-pid1-memory-high";
+            title = "Anemone systemd PID 1 memory high";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''anemone_systemd_pid1_resident_bytes{host="daisy",guest="anemone"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 268435456 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "5m";
+            labels = { severity = "critical"; area = "anemone"; };
+            annotations = {
+              summary = "Le PID 1 d'Anemone dépasse 256 Mio";
+              description = "systemd dans Anemone utilise {{ $values.B }} octets. Examiner immédiatement les boucles de redémarrage avant un nouvel OOM.";
+            };
+          }
+          # 14. Redémarrages répétés du canal Telegram (warning)
+          {
+            uid = "anemone-pi-telegram-restart-storm";
+            title = "Anemone Telegram restart storm";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 1800; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''increase(anemone_pi_telegram_restarts_total{host="daisy",guest="anemone"}[30m])'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 1800; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 1800; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 2 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "2m";
+            labels = { severity = "warning"; area = "anemone"; };
+            annotations = {
+              summary = "Le canal Telegram d'Anemone redémarre fréquemment";
+              description = "pi-telegram-channel.service a redémarré {{ $values.B }} fois en 30 minutes. Vérifier le polling Telegram et les erreurs réseau/JSON.";
+            };
+          }
+          # 15. Collecteur Anemone indisponible ou service Telegram arrêté (critical)
+          {
+            uid = "anemone-health-unavailable";
+            title = "Anemone health unavailable";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''max((((1 - anemone_health_check_success{host="daisy",guest="anemone"}) * 999) + on(host,guest,ctid) (time() - anemone_health_collector_last_run_seconds{host="daisy",guest="anemone"})) or ((1 - anemone_pi_telegram_active{host="daisy",guest="anemone"}) * 999))'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 600; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 180 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "Alerting";
+            execErrState = "Error";
+            for = "2m";
+            labels = { severity = "critical"; area = "anemone"; };
+            annotations = {
+              summary = "La supervision Anemone ou le canal Telegram est indisponible";
+              description = "Le collecteur Daisy n'inspecte plus Anemone, la métrique date de plus de 3 minutes, ou pi-telegram-channel.service est arrêté.";
+            };
+          }
         ];
       }];
     };

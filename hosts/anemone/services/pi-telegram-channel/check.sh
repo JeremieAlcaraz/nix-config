@@ -36,7 +36,15 @@ getent hosts "${model_endpoint[0]}" >/dev/null
 getent hosts api.telegram.org >/dev/null
 curl -sS -o /dev/null --connect-timeout 5 --max-time 10 "${model_endpoint[1]}"
 grep -Fqx 'Wants=network-online.target mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
+grep -Fqx 'StartLimitIntervalSec=30min' /etc/systemd/system/pi-telegram-channel.service
+grep -Fqx 'StartLimitBurst=5' /etc/systemd/system/pi-telegram-channel.service
+grep -Fqx 'RestartSec=30s' /etc/systemd/system/pi-telegram-channel.service
+grep -Fqx 'RestartSteps=5' /etc/systemd/system/pi-telegram-channel.service
+grep -Fqx 'RestartMaxDelaySec=5min' /etc/systemd/system/pi-telegram-channel.service
 ! grep -Fqx 'Requires=mimifit-pocketbase.service' /etc/systemd/system/pi-telegram-channel.service
+pid1_rss_kib="$(awk '$1 == "VmRSS:" { print $2 }' /proc/1/status)"
+[[ "$pid1_rss_kib" =~ ^[0-9]+$ ]]
+(( pid1_rss_kib < 262144 ))
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
 /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck | grep -q '"status": "ok"'

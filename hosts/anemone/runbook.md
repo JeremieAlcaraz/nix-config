@@ -61,6 +61,31 @@ tailscale ssh root@anemone 'tailscale serve get-config --all'
 
 Never print credential files or environment values. Operator diagnostics must remain bounded and sanitized.
 
+## PID 1 memory and Telegram restart incident
+
+On 2026-09-24, Anemone reached its 2 GiB cgroup limit after systemd PID 1 grew to about 1.75 GiB while `pi-telegram-channel.service` repeatedly restarted with `LoadCredential=`. The OOM killer terminated PID 1 and stopped CT 132. This matches systemd issue [#37939](https://github.com/systemd/systemd/issues/37939), closed after Linux commit [`4a403d7`](https://github.com/torvalds/linux/commit/4a403d7aa9074f527f064ef0806aaab38d14b07c) fixed proc mount iteration.
+
+Read-only diagnosis:
+
+```bash
+tailscale ssh root@anemone 'grep -E "^(Name|VmRSS|RssAnon):" /proc/1/status'
+tailscale ssh root@anemone 'systemctl show pi-telegram-channel.service -p ActiveState -p Result -p NRestarts -p MemoryCurrent -p MemoryPeak'
+tailscale ssh root@anemone 'journalctl -u pi-telegram-channel.service --since "30 minutes ago" --no-pager'
+just anemone-pi-telegram-check
+```
+
+A healthy rebooted PID 1 was about 11 MiB. The production check fails at 256 MiB, leaving substantial margin before the CT limit. Myosotis also alerts at that threshold. Repeated network/JSON failures must be fixed or allowed to hit the bounded systemd start limit; do not remove `LoadCredential=`, raise the CT memory limit as a substitute, or schedule automatic `daemon-reexec`.
+
+If the service reaches its start limit, diagnose Telegram and DNS first, then recover deliberately:
+
+```bash
+tailscale ssh root@anemone 'systemctl status pi-telegram-channel.service --no-pager'
+tailscale ssh root@anemone 'systemctl reset-failed pi-telegram-channel.service && systemctl start pi-telegram-channel.service'
+just anemone-pi-telegram-check
+```
+
+The kernel correction belongs to Daisy and is documented in `hosts/daisy/runbook.md`. Rebooting Daisy always requires a separately approved maintenance window.
+
 ## Releases and state
 
 ```text

@@ -193,6 +193,7 @@ fi
 step full global ./tests/secrets/test-atomic-secret-write.sh
 
 step host anemone ./tests/inventory/test-anemone-promotion.sh
+step host anemone ./tests/inventory/test-anemone-oom-guardrails.sh
 step quick global ./tests/inventory/test-live-mirror.sh
 step quick global ./tests/inventory/test-content-sync.sh
 step quick global ./tests/inventory/test-mimirelation-sync.sh
