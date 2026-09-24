@@ -44,7 +44,7 @@ Architecture canonique : [`../../docs/architecture/shared-browser-automation-pla
 - tag de machine `tag:newmachine`, expiration de clé désactivée et Tailscale SSH activé ;
 - IP Tailscale initiale `192.0.2.20`.
 
-Le desktop, Chrome, KasmVNC, Browser Broker, publication privée et backup restent des étapes séparées. Aucun service Tailscale n'est annoncé par Browallia à ce stade.
+La GUI persistante est active depuis infra #804 : Xfce 4.18, GNOME keyring, Chrome Stable et KasmVNC 1.5.0 redémarrent automatiquement avec la VM. KasmVNC et CDP restent loopback-only. Le Browser Broker, la publication privée et le backup demeurent des étapes séparées ; aucun service Tailscale n'est annoncé par Browallia à ce stade.
 
 ## Configuration Tailscale déterministe
 

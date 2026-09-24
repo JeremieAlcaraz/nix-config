@@ -1,0 +1,28 @@
+[Unit]
+Description=Browallia persistent Chrome GUI through KasmVNC
+After=network-online.target tailscaled.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/browser-platform/.kasmpasswd
+
+[Service]
+Type=simple
+User=browser
+Group=browser
+SupplementaryGroups=ssl-cert browser-platform
+Environment=HOME=/var/lib/browser-platform
+Environment=USER=browser
+Environment=LOGNAME=browser
+Environment=LANG=en_US.UTF-8
+RuntimeDirectory=browser-platform
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/local/libexec/browser-platform/start-kasmvnc.sh
+ExecStop=/usr/local/libexec/browser-platform/stop-kasmvnc.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+TimeoutStopSec=30
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

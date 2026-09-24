@@ -25,4 +25,6 @@ Les contextes `e2e-clean`, caches, downloads et artefacts temporaires ne sont pa
 - Pi conserve l'outil `agent_browser` et utilise le transport distant.
 - Les applications destinataires conservent leur validation et leurs données canoniques.
 
-L'implémentation commence dans les issues infra #804 à #813. Ce dossier ne contient encore aucun runtime exécutable.
+La GUI persistante livrée dans infra #804 se trouve dans [`gui/`](./gui/) : Xfce, GNOME keyring, Chrome Stable et KasmVNC sont supervisés par `browser-gui.service`. KasmVNC écoute uniquement sur `127.0.0.1:8443` et CDP sur `127.0.0.1:9222` jusqu'à leurs intégrations dédiées.
+
+Le Browser Broker, la publication Tailscale canonique et le backup restent dans les issues infra #805 à #813.

@@ -1,0 +1,67 @@
+desktop:
+  resolution:
+    width: 1920
+    height: 1080
+  allow_resize: true
+  pixel_depth: 24
+
+network:
+  protocol: http
+  interface: 127.0.0.1
+  websocket_port: 8443
+  use_ipv4: true
+  use_ipv6: false
+  ssl:
+    pem_certificate: /etc/ssl/certs/ssl-cert-snakeoil.pem
+    pem_key: /etc/ssl/private/ssl-cert-snakeoil.key
+    require_ssl: true
+
+user_session:
+  new_session_disconnects_existing_exclusive_session: false
+  concurrent_connections_prompt: false
+  idle_timeout: never
+
+runtime_configuration:
+  allow_client_to_override_kasm_server_settings: false
+  allow_override_standard_vnc_server_settings: false
+
+security:
+  brute_force_protection:
+    blacklist_threshold: 5
+    blacklist_timeout: 60
+
+data_loss_prevention:
+  clipboard:
+    delay_between_operations: 100
+    allow_mimetypes:
+      - chromium/x-web-custom-data
+      - text/html
+    server_to_client:
+      enabled: true
+      size: 1048576
+      primary_clipboard_enabled: false
+    client_to_server:
+      enabled: true
+      size: 1048576
+  keyboard:
+    enabled: true
+    rate_limit: 200
+  logging:
+    level: off
+
+logging:
+  log_writer_name: all
+  log_dest: logfile
+  level: 30
+
+server:
+  advanced:
+    kasm_password_file: ${HOME}/.kasmpasswd
+    x_authority_file: auto
+  auto_shutdown:
+    no_user_session_timeout: never
+    active_user_session_timeout: never
+    inactive_user_session_timeout: never
+
+command_line:
+  prompt: false

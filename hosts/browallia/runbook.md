@@ -2,7 +2,7 @@
 
 ## État déclaré
 
-Browallia est active comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. La base Debian 12, cloud-init, QEMU Guest Agent, SSH et l'identité Tailscale ont été certifiés le 24 septembre 2026.
+Browallia est active comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. La base Debian 12, cloud-init, QEMU Guest Agent, SSH, l'identité Tailscale et la GUI Chrome persistante ont été certifiés le 24 septembre 2026.
 
 Identité Tailscale attendue :
 
@@ -21,9 +21,10 @@ provision → restore → apply → check
 
 1. Créer ou converger la VM depuis Marigold après confirmation explicite.
 2. Installer Debian 12 et l'accès Tailscale privé.
-3. Restaurer le profil, le keyring et l'état Broker lorsqu'un backup existe.
-4. Converger desktop, Chrome, KasmVNC, Broker et unités systemd.
-5. Exécuter les checks identité, GUI, CDP, services, backup et failed units.
+3. Converger Xfce, keyring, Chrome et KasmVNC avec `services/browser-platform/gui/apply.sh`.
+4. Restaurer le profil, le keyring et l'état Broker lorsqu'un backup existe.
+5. Converger le Broker et ses unités systemd.
+6. Exécuter les checks identité, GUI, CDP, services, backup et failed units.
 
 ## Avant le premier provisioning
 

@@ -41,7 +41,11 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   test "$(getent passwd browser-broker | cut -d: -f7)" = /usr/sbin/nologin
   sudo test -d /var/lib/browser-broker
   sudo test -d /var/lib/browser-platform/profiles/scraping
-  test "$(sudo stat -c %U:%G /var/lib/browser-platform/profiles/scraping)" = browser-broker:browser-broker
+  if getent passwd browser >/dev/null; then
+    test "$(sudo stat -c %U:%G /var/lib/browser-platform/profiles/scraping)" = browser:browser-platform
+  else
+    test "$(sudo stat -c %U:%G /var/lib/browser-platform/profiles/scraping)" = browser-broker:browser-broker
+  fi
   test "$(tailscale status --json | python3 -c '\''import json,sys; s=json.load(sys.stdin); assert s["BackendState"]=="Running"; assert s["Self"]["DNSName"]=="host.tailnet.example."; assert s["Self"].get("Tags")==["tag:newmachine"]; assert s["Self"].get("KeyExpiry") is None; print("ok")'\'')" = ok
   root_bytes="$(df -B1 --output=size / | tail -n1 | tr -d " ")"
   test "$root_bytes" -ge 64000000000

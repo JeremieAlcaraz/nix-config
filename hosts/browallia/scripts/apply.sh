@@ -40,9 +40,16 @@ if ! getent passwd browser-broker >/dev/null; then
   useradd --system --home-dir /var/lib/browser-broker --create-home --shell /usr/sbin/nologin browser-broker
 fi
 install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-broker
-install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform
-install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform/profiles
-install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform/profiles/scraping
+if getent passwd browser >/dev/null && getent group browser-platform >/dev/null; then
+  usermod -a -G browser-platform browser-broker
+  install -d -o browser -g browser-platform -m 0750 /var/lib/browser-platform
+  install -d -o browser -g browser-platform -m 0750 /var/lib/browser-platform/profiles
+  install -d -o browser -g browser-platform -m 0700 /var/lib/browser-platform/profiles/scraping
+else
+  install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform
+  install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform/profiles
+  install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-platform/profiles/scraping
+fi
 REMOTE
 
 device_json="$(python3 "$ROOT/scripts/tailscale/ts-device-find.py" --hostname browallia)"
