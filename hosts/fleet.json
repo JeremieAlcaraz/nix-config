@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 48,
+  "host_count": 50,
   "hosts": [
     {
       "ctid": null,
@@ -247,6 +247,50 @@
           },
           "runtime": "process-compose",
           "source": "services/content"
+        }
+      ]
+    },
+    {
+      "ctid": null,
+      "description": "Private shared browser automation VM for Pi, MimiMacro and E2E",
+      "environment": "production",
+      "hostname": "browallia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-qemu",
+      "lifecycle": "missing",
+      "name": "browallia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 4,
+        "cpu_model": "host",
+        "disk_gb": 64,
+        "memory_mb": 8192,
+        "storage": "local-zfs"
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "browallia",
+      "vmid": 161,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/browser-broker",
+            "/var/lib/browser-platform/profiles/scraping"
+          ],
+          "name": "browser-platform",
+          "ports": {
+            "broker": 7333,
+            "gui": 8443
+          },
+          "runtime": "native-systemd",
+          "source": "services/browser-platform"
         }
       ]
     },
@@ -1609,6 +1653,48 @@
       ]
     },
     {
+      "ctid": 160,
+      "description": "Dedicated LXC host for mimimacro",
+      "environment": "production",
+      "hostname": "petunia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "petunia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 16,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 1024
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "petunia",
+      "vmid": null,
+      "workloads": [
+        {
+          "data_paths": [
+            "/var/lib/mimimacro"
+          ],
+          "name": "mimimacro",
+          "ports": {
+            "app": 7331
+          },
+          "runtime": "native-systemd",
+          "source": "services/mimimacro"
+        }
+      ]
+    },
+    {
       "ctid": null,
       "description": "Retired failed Proxmox Backup Server and former application host",
       "environment": "none",
@@ -1952,5 +2038,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 41
+  "workload_count": 43
 }

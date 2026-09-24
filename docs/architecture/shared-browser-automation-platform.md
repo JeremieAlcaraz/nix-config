@@ -5,6 +5,8 @@
 - **Dépôts concernés :** `infra`, futur `browser-broker`, `agents`, `browser-profiles`, `browser-scraping`, `mimimacro`
 - **Epics liées :** MimiMacro #16, MimiJob #25, Agents #87 et #93
 - **URL cible :** `https://host.tailnet.example`
+- **Host retenu :** Browallia, VMID `161` sur Daisy, `local-zfs`
+- **Ressources retenues :** 4 vCPU, 8192 Mio RAM, 64 Gio disque
 
 ## 1. Décision
 
@@ -138,9 +140,12 @@ flowchart TD
 | Ressources | plus coûteuse | plus légère | coût accepté |
 | Portabilité | guest autonome | dépend davantage du node | VM : meilleure mobilité |
 
-Cible initiale à confirmer après mesure :
+Configuration retenue et déclarée dans l'issue infra #802 :
 
 ```text
+Browallia
+VMID 161
+Daisy / local-zfs
 Debian 12
 4 vCPU
 8 Gio RAM
@@ -151,7 +156,7 @@ KasmVNC
 Tailscale
 ```
 
-Le nom flower, le VMID, le node et le stockage sont vérifiés avant provisioning.
+Le contrôle croisé a écarté le VMID 102, libre dans Proxmox mais encore réservé dans Git par Whitelily (`retired`). Le VMID 161 est libre dans les deux sources et poursuit la séquence récente des guests Daisy.
 
 ## 5. GUI Chrome directe
 

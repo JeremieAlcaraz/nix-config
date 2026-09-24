@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **48**
-- Workloads : **41**
+- Hosts : **50**
+- Workloads : **43**
 
 ## Machines
 
@@ -16,6 +16,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | — |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
+| [browallia](browallia/) | proxmox-qemu | missing | production | daisy/161 | debian 12 | browser-platform |
 | [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook |
 | [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |
@@ -48,6 +49,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring |
 | [orchid](orchid/) | external-device | active | personal | external | android | android-automation |
 | [peony](peony/) | proxmox-lxc | active | production | daisy/124 | debian 12 | brand |
+| [petunia](petunia/) | proxmox-lxc | active | production | daisy/160 | debian 12 | mimimacro |
 | [poppy](poppy/) | physical | retired | none | external | debian 13 | — |
 | [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker |
 | [seedling](seedling/) | template | template | none | crocus/106 | debian 13 | — |
