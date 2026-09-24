@@ -10,6 +10,8 @@ packages:
   - qemu-guest-agent
   - sudo
 runcmd:
+  - [sh, -c, "curl -fsSL https://tailscale.com/install.sh | sh"]
   - [systemctl, enable, --now, qemu-guest-agent]
   - [systemctl, enable, --now, ssh]
+  - [systemctl, enable, --now, tailscaled]
   - [sh, -c, "printf 'browallia cloud-init complete\n' > /var/lib/cloud/browallia-ready"]

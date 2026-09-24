@@ -2,7 +2,16 @@
 
 ## État déclaré
 
-Browallia est réservée comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. Son lifecycle reste `missing` tant que le provisioning n'a pas été exécuté et certifié.
+Browallia est active comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. La base Debian 12, cloud-init, QEMU Guest Agent, SSH et l'identité Tailscale ont été certifiés le 24 septembre 2026.
+
+Identité Tailscale attendue :
+
+```text
+name:        host.tailnet.example
+tag:         tag:newmachine
+key expiry:  disabled
+SSH:         enabled
+```
 
 ## Séquence de reconstruction cible
 
@@ -30,7 +39,9 @@ provision → restore → apply → check
 
 - Aucun apply implicite.
 - CDP reste loopback-only.
-- Tailscale Serve, ACL et identité sont des mutations séparées.
+- L'identité Tailscale se configure par ID stable avec l'OAuth SOPS du dépôt ; jamais par sélection ambiguë du hostname.
+- `ts-device-configure.py` est dry-run par défaut, remplace explicitement le jeu complet de tags et vérifie ses postconditions.
+- Tailscale Serve et les ACL restent des mutations séparées.
 - Notion est synchronisé séparément après disponibilité réelle.
 - Le backup doit être certifié avant le retrait du profil scraping de Marigold.
 - La destruction exige une approbation utilisateur distincte.

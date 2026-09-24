@@ -34,16 +34,42 @@ Architecture canonique : [`../../docs/architecture/shared-browser-automation-pla
 
 ## État actuel
 
-`metadata.lifecycle: missing` indique que la déclaration existe mais que la VM n'a pas encore été créée. Les scripts issus du scaffold restent volontairement fail-closed jusqu'à leur implémentation dans l'issue infra #803.
+`metadata.lifecycle: active` indique que la VM existe et que sa base Debian est joignable. Le 24 septembre 2026, le provisioning initial a certifié :
 
-Aucune création Proxmox, identité Tailscale, entrée Notion ou configuration de backup n'est réalisée par cette déclaration.
+- VMID `161` en fonctionnement sur Daisy ;
+- 4 vCPU, 8192 Mio de RAM et disque `local-zfs` de 64 Gio ;
+- Debian 12, cloud-init terminé et QEMU Guest Agent actif ;
+- utilisateur `jeremie`, mot de passe verrouillé et clé SSH publique vérifiée ;
+- Tailscale `1.102.4`, identité OAuth persistante `host.tailnet.example` ;
+- tag de machine `tag:newmachine`, expiration de clé désactivée et Tailscale SSH activé ;
+- IP Tailscale initiale `192.0.2.20`.
+
+Le desktop, Chrome, KasmVNC, Browser Broker, publication privée et backup restent des étapes séparées. Aucun service Tailscale n'est annoncé par Browallia à ce stade.
+
+## Configuration Tailscale déterministe
+
+La configuration administrative utilise les credentials OAuth SOPS existants et cible toujours l'ID stable du device :
+
+```bash
+python3 scripts/tailscale/ts-device-find.py --hostname browallia
+python3 scripts/tailscale/ts-device-configure.py \
+  --device-id 5377112327865457 \
+  --expect-hostname browallia \
+  --name browallia \
+  --tag tag:newmachine \
+  --disable-key-expiry                 # dry-run par défaut
+```
+
+Ajouter `--apply` uniquement après revue du dry-run. L'outil vérifie le hostname avant mutation puis contrôle le nom, le jeu complet de tags et l'expiration après mutation.
 
 ## Commandes sûres
 
 ```bash
-just host-provision browallia        # dry-run ; apply refusé tant que #803 n'est pas livré
-just host-apply browallia            # dry-run ; apply refusé tant que #803/#804 ne sont pas livrés
-just host-check browallia            # sera implémenté avant activation
+just host-provision browallia        # dry-run reproductible, jamais de remplacement implicite
+just host-apply browallia            # dry-run de la convergence de base
+just host-check browallia            # identité, ressources, Tailscale, services et failed units
 ```
+
+Les modes `apply` exigent respectivement `BROWALLIA_CONFIRM=provision-browallia-vmid-161` et `BROWALLIA_CONFIRM=apply-browallia-base`.
 
 Voir [`runbook.md`](./runbook.md).

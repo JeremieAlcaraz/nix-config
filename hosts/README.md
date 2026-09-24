@@ -16,7 +16,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | — |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
-| [browallia](browallia/) | proxmox-qemu | missing | production | daisy/161 | debian 12 | browser-platform |
+| [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform |
 | [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook |
 | [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |

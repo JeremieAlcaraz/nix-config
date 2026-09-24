@@ -257,7 +257,7 @@
       "hostname": "browallia",
       "hypervisor": "daisy",
       "kind": "proxmox-qemu",
-      "lifecycle": "missing",
+      "lifecycle": "active",
       "name": "browallia",
       "notion_page_id": null,
       "os": {

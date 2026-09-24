@@ -3,7 +3,7 @@ kind: proxmox-qemu
 
 metadata:
   name: browallia
-  lifecycle: missing
+  lifecycle: active
   environment: production
   description: Private shared browser automation VM for Pi, MimiMacro and E2E
   owner: jeremiealcaraz
