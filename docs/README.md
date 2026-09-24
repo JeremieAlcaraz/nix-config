@@ -9,6 +9,7 @@ Bienvenue dans la documentation du dépôt d’infrastructure host-first et mult
 - **Premier déploiement NixOS** → [GETTING-STARTED.md](./GETTING-STARTED.md)
 - **Déploiement NixOS complet** → [DEPLOYMENT.md](./DEPLOYMENT.md)
 - **Gestion des secrets** → [SECRETS.md](./SECRETS.md)
+- **Plateforme navigateur partagée** → [architecture/shared-browser-automation-platform.md](./architecture/shared-browser-automation-platform.md)
 
 ## 📖 Guides disponibles
 
