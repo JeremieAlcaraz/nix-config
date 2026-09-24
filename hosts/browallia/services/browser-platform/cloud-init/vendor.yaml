@@ -1,0 +1,15 @@
+#cloud-config
+package_update: true
+package_upgrade: false
+packages:
+  - ca-certificates
+  - curl
+  - dbus
+  - gnupg
+  - openssh-server
+  - qemu-guest-agent
+  - sudo
+runcmd:
+  - [systemctl, enable, --now, qemu-guest-agent]
+  - [systemctl, enable, --now, ssh]
+  - [sh, -c, "printf 'browallia cloud-init complete\n' > /var/lib/cloud/browallia-ready"]
