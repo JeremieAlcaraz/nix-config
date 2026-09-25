@@ -14,7 +14,7 @@ tailscale ping -c 1 host.tailnet.example >/dev/null
 tailscale ping -c 1 host.tailnet.example >/dev/null
 
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$GUI_URL/")" = 401
-curl -fsS "$BROKER_URL/health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d == {"status":"ok","service":"browser-broker","version":"0.1.0","schemaVersion":1}'
+curl -fsS "$BROKER_URL/health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d == {"status":"ok","service":"browser-broker","version":"0.2.0","schemaVersion":2}'
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$BROKER_URL/v1/")" = 401
 
 # CDP must not be reachable on Browallia's tailnet address.

@@ -24,4 +24,6 @@ The first apply creates a `marigold` contract client without printing its token.
 /etc/browser-broker/clients/marigold.env
 ```
 
-Credential distribution to a client is a separate guarded operation. Re-applying does not rotate it. T04/T09 expose no browser-control capability: reserved control routes return authenticated `501 feature_not_ready` responses.
+Credential distribution to a client is a separate guarded operation. Re-applying does not rotate it. T05 activates durable lease coordination while browser commands remain authenticated `501 feature_not_ready` responses. A lease may own a root target and child/pop-up targets, but the runtime still cannot command Chrome until the adapter story lands.
+
+See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for concurrency, expiration, isolation and restart evidence.

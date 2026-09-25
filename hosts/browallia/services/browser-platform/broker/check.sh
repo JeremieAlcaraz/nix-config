@@ -12,7 +12,7 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   test "$(sudo stat -c %U:%G /var/lib/browser-broker)" = browser-broker:browser-broker
   ss -ltnH | grep -Eq "127\\.0\\.0\\.1:7333[[:space:]]"
   ! ss -ltnH | grep -Eq "(0\\.0\\.0\\.0|\\[::\\]):7333[[:space:]]"
-  curl -fsS http://127.0.0.1:7333/health | python3 -c '\''import json,sys; d=json.load(sys.stdin); assert d["status"] == "ok" and d["schemaVersion"] == 1'\''
+  curl -fsS http://127.0.0.1:7333/health | python3 -c '\''import json,sys; d=json.load(sys.stdin); assert d["status"] == "ok" and d["version"] == "0.2.0" and d["schemaVersion"] == 2'\''
   test "$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:7333/v1/)" = 401
   sudo bash -c '\''set -euo pipefail; source /etc/browser-broker/clients/marigold.env; test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $BROWSER_BROKER_TOKEN" http://127.0.0.1:7333/v1/)" = 200'\''
   test -z "$(systemctl --failed --no-legend --plain)"'
