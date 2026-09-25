@@ -2,7 +2,7 @@
 
 ## État déclaré
 
-Browallia est active comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. La base Debian 12, cloud-init, QEMU Guest Agent, SSH, l'identité Tailscale et la GUI Chrome persistante ont été certifiés le 24 septembre 2026.
+Browallia est active comme VMID `161` sur Daisy avec 4 vCPU, 8192 Mio de RAM et 64 Gio sur `local-zfs`. La base Debian 12, cloud-init, QEMU Guest Agent, SSH, l'identité Tailscale et la GUI Chrome persistante ont été certifiés le 24 septembre 2026. Le Broker minimal et les publications privées GUI/API ont été certifiés le 25 septembre 2026.
 
 Identité Tailscale attendue :
 
@@ -23,8 +23,9 @@ provision → restore → apply → check
 2. Installer Debian 12 et l'accès Tailscale privé.
 3. Converger Xfce, keyring, Chrome et KasmVNC avec `services/browser-platform/gui/apply.sh`.
 4. Restaurer le profil, le keyring et l'état Broker lorsqu'un backup existe.
-5. Converger le Broker et ses unités systemd.
-6. Exécuter les checks identité, GUI, CDP, services, backup et failed units.
+5. Converger le Broker avec `services/browser-platform/broker/apply.sh`.
+6. Publier les deux services privés avec `services/browser-platform/publication/apply.sh`.
+7. Exécuter les checks identité, GUI, Broker, ACL, CDP, services, backup et failed units.
 
 ## Avant le premier provisioning
 
@@ -42,7 +43,10 @@ provision → restore → apply → check
 - CDP reste loopback-only.
 - L'identité Tailscale se configure par ID stable avec l'OAuth SOPS du dépôt ; jamais par sélection ambiguë du hostname.
 - `ts-device-configure.py` est dry-run par défaut, remplace explicitement le jeu complet de tags et vérifie ses postconditions.
-- Tailscale Serve et les ACL restent des mutations séparées.
+- Tailscale Serve et les ACL convergent uniquement via `ops/tailscale/services.json` et le module `publication/`.
+- `svc:browser` reste réservé aux membres du tailnet et exige aussi Basic auth.
+- `svc:browser-broker` accepte uniquement Marigold et Petunia au niveau réseau et exige aussi un bearer token.
+- Funnel reste interdit.
 - Notion est synchronisé séparément après disponibilité réelle.
 - Le backup doit être certifié avant le retrait du profil scraping de Marigold.
 - La destruction exige une approbation utilisateur distincte.

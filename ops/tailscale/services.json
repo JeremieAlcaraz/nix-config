@@ -250,6 +250,28 @@
       "port": 29336,
       "autoApproveTag": "tag:newmachine",
       "transport": "tailscale-ssh"
+    },
+    {
+      "name": "browser",
+      "host": "jeremie@browallia",
+      "port": 8443,
+      "autoApproveTag": "tag:newmachine",
+      "mode": "https-insecure",
+      "transport": "tailscale-ssh",
+      "accessSources": [
+        "autogroup:members"
+      ]
+    },
+    {
+      "name": "browser-broker",
+      "host": "jeremie@browallia",
+      "port": 7333,
+      "autoApproveTag": "tag:newmachine",
+      "transport": "tailscale-ssh",
+      "accessSources": [
+        "192.0.2.20",
+        "192.0.2.20"
+      ]
     }
   ]
 }

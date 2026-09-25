@@ -1,0 +1,35 @@
+[Unit]
+Description=Browser Broker private control API
+After=network-online.target browser-gui.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=browser-broker
+Group=browser-broker
+WorkingDirectory=/opt/browser-broker/current
+EnvironmentFile=/etc/browser-broker/runtime.env
+ExecStart=/usr/local/bin/node /opt/browser-broker/current/dist/src/index.js
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+# V8 requires JIT memory transitions; MemoryDenyWriteExecute would crash Node.
+SystemCallArchitectures=native
+ReadWritePaths=/var/lib/browser-broker
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
