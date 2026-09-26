@@ -43,7 +43,11 @@ case "${1:-}" in
     ;;
   exec)
     cat >/dev/null
-    printf '11264\t1\t4\t180748288\t253452288\n'
+    if [[ "${PCT_SNAPSHOT:-active}" == inactive ]]; then
+      printf '11264\t0\t5\t0\t0\n'
+    else
+      printf '11264\t1\t4\t180748288\t253452288\n'
+    fi
     ;;
   *) exit 2 ;;
 esac
@@ -78,12 +82,23 @@ if grep -q 'telegram-token\|MIMIFIT_.*PASSWORD' "$PROM"; then
   exit 1
 fi
 
-PCT_STATE=stopped PATH="$TMP/bin:$PATH" \
+PCT_SNAPSHOT=inactive PATH="$TMP/bin:$PATH" \
   TEXTFILE_DIR="$TMP/textfile" \
-  METRICS_FILE="$TMP/textfile/anemone_health-down.prom" \
+  METRICS_FILE="$PROM" \
   LOG_FILE="$TMP/collector.log" \
   "$COLLECTOR"
-assert_contains "$TMP/textfile/anemone_health-down.prom" 'anemone_health_check_success{ctid="132",guest="anemone"} 0'
+assert_contains "$PROM" 'anemone_pi_telegram_active{ctid="132",guest="anemone",service="pi-telegram-channel.service"} 0'
+assert_contains "$PROM" 'anemone_pi_telegram_restarts_total{ctid="132",guest="anemone",service="pi-telegram-channel.service"} 5'
+assert_contains "$PROM" 'anemone_pi_telegram_memory_bytes{ctid="132",guest="anemone",service="pi-telegram-channel.service"} 0'
+assert_contains "$PROM" 'anemone_health_check_success{ctid="132",guest="anemone"} 1'
+
+PCT_STATE=stopped PATH="$TMP/bin:$PATH" \
+  TEXTFILE_DIR="$TMP/textfile" \
+  METRICS_FILE="$PROM" \
+  LOG_FILE="$TMP/collector.log" \
+  "$COLLECTOR"
+assert_contains "$PROM" 'anemone_pi_telegram_restarts_total{ctid="132",guest="anemone",service="pi-telegram-channel.service"} 5'
+assert_contains "$PROM" 'anemone_health_check_success{ctid="132",guest="anemone"} 0'
 
 # Mutation entry points must remain dry-run by default and refuse weak confirmations.
 cat >"$TMP/bin/ssh" <<'EOF'
@@ -110,11 +125,14 @@ assert_contains "$KERNEL_CONFIG" 'TARGET_KERNEL_RELEASE=7.0.14-19-pve'
 assert_contains "$KERNEL_CONFIG" 'TARGET_KERNEL_PACKAGE=proxmox-kernel-7.0.14-19-pve-signed'
 assert_contains "$KERNEL_CONFIG" 'UPSTREAM_FIX_COMMIT=4a403d7aa9074f527f064ef0806aaab38d14b07c'
 
-for uid in anemone-systemd-pid1-memory-high anemone-pi-telegram-restart-storm anemone-health-unavailable; do
+for uid in anemone-systemd-pid1-memory-high anemone-pi-telegram-restart-storm anemone-health-unavailable anemone-pi-telegram-unavailable; do
   assert_contains "$ALERTS" "uid = \"$uid\";"
 done
 assert_contains "$ALERTS" 'params = [ 268435456 ]'
 assert_contains "$ALERTS" 'increase(anemone_pi_telegram_restarts_total{host="daisy",guest="anemone"}[30m])'
+assert_contains "$ALERTS" 'title = "Anemone health collector unavailable";'
+assert_contains "$ALERTS" 'title = "Anemone Telegram unavailable";'
+assert_contains "$ALERTS" '1 - anemone_pi_telegram_active{host="daisy",guest="anemone"}'
 assert_contains "$ROOT/justfile" 'daisy-anemone-health-metrics mode='
 assert_contains "$ROOT/justfile" 'daisy-anemone-oom-kernel mode='
 

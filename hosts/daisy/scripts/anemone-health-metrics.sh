@@ -14,10 +14,20 @@ mkdir -p "$TEXTFILE_DIR" "$(dirname "$LOG_FILE")"
 tmp="$(mktemp "${METRICS_FILE}.tmp.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
 
+last_restart_count() {
+  if [[ -r "$METRICS_FILE" ]]; then
+    awk '
+      $1 ~ /^anemone_pi_telegram_restarts_total\{/ && $2 ~ /^[0-9]+$/ { value = $2 }
+      END { if (value != "") print value }
+    ' "$METRICS_FILE"
+  fi
+}
+
 collector_success=0
 pid1_rss_bytes=0
 telegram_active=0
-telegram_restarts=0
+telegram_restarts="$(last_restart_count)"
+telegram_restarts="${telegram_restarts:-0}"
 telegram_memory_bytes=0
 telegram_memory_peak_bytes=0
 
@@ -30,11 +40,19 @@ active_state="$(systemctl show "$service" -p ActiveState --value)"
 restarts="$(systemctl show "$service" -p NRestarts --value)"
 memory_current="$(systemctl show "$service" -p MemoryCurrent --value)"
 memory_peak="$(systemctl show "$service" -p MemoryPeak --value)"
-for number in "$rss_kib" "$restarts" "$memory_current" "$memory_peak"; do
-  [[ "$number" =~ ^[0-9]+$ ]]
-done
+[[ "$rss_kib" =~ ^[0-9]+$ ]]
+[[ "$restarts" =~ ^[0-9]+$ ]]
+metric_or_zero() {
+  local value="$1"
+  if [[ "$value" =~ ^[0-9]+$ && "$value" != 18446744073709551615 ]]; then
+    printf '%s' "$value"
+  else
+    printf '0'
+  fi
+}
 [[ "$active_state" == active ]] && active=1 || active=0
-printf '%s\t%s\t%s\t%s\t%s\n' "$rss_kib" "$active" "$restarts" "$memory_current" "$memory_peak"
+printf '%s\t%s\t%s\t%s\t%s\n' \
+  "$rss_kib" "$active" "$restarts" "$(metric_or_zero "$memory_current")" "$(metric_or_zero "$memory_peak")"
 REMOTE
 )"; then
     IFS=$'\t' read -r pid1_rss_kib telegram_active telegram_restarts telegram_memory_bytes telegram_memory_peak_bytes <<<"$snapshot"
