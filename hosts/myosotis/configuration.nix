@@ -1624,10 +1624,10 @@ in
               description = "pi-telegram-channel.service a redémarré {{ $values.B }} fois en 30 minutes. Vérifier le polling Telegram et les erreurs réseau/JSON.";
             };
           }
-          # 15. Collecteur Anemone indisponible ou service Telegram arrêté (critical)
+          # 15. Collecteur Anemone indisponible (critical)
           {
             uid = "anemone-health-unavailable";
-            title = "Anemone health unavailable";
+            title = "Anemone health collector unavailable";
             condition = "C";
             data = [
               {
@@ -1636,7 +1636,7 @@ in
                 datasourceUid = "victoriametrics";
                 model = {
                   editorMode = "code";
-                  expr = ''max((((1 - anemone_health_check_success{host="daisy",guest="anemone"}) * 999) + on(host,guest,ctid) (time() - anemone_health_collector_last_run_seconds{host="daisy",guest="anemone"})) or ((1 - anemone_pi_telegram_active{host="daisy",guest="anemone"}) * 999))'';
+                  expr = ''max(((1 - anemone_health_check_success{host="daisy",guest="anemone"}) * 600) + on(host,guest,ctid) (time() - anemone_health_collector_last_run_seconds{host="daisy",guest="anemone"}))'';
                   instant = true;
                   refId = "A";
                 };
@@ -1654,18 +1654,62 @@ in
                 model = {
                   type = "threshold";
                   expression = "B";
-                  conditions = [{ evaluator = { type = "gt"; params = [ 180 ]; }; }];
+                  conditions = [{ evaluator = { type = "gt"; params = [ 300 ]; }; }];
                   refId = "C";
                 };
               }
             ];
             noDataState = "Alerting";
             execErrState = "Error";
-            for = "2m";
+            for = "5m";
             labels = { severity = "critical"; area = "anemone"; };
             annotations = {
-              summary = "La supervision Anemone ou le canal Telegram est indisponible";
-              description = "Le collecteur Daisy n'inspecte plus Anemone, la métrique date de plus de 3 minutes, ou pi-telegram-channel.service est arrêté.";
+              summary = "Le collecteur de santé Anemone est indisponible";
+              description = "Daisy n'inspecte plus Anemone depuis cinq minutes ou la dernière métrique remonte à plus de cinq minutes.";
+            };
+          }
+          # 16. Canal Telegram durablement indisponible (critical)
+          {
+            uid = "anemone-pi-telegram-unavailable";
+            title = "Anemone Telegram unavailable";
+            condition = "C";
+            data = [
+              {
+                refId = "A";
+                relativeTimeRange = { from = 900; to = 0; };
+                datasourceUid = "victoriametrics";
+                model = {
+                  editorMode = "code";
+                  expr = ''1 - anemone_pi_telegram_active{host="daisy",guest="anemone"}'';
+                  instant = true;
+                  refId = "A";
+                };
+              }
+              {
+                refId = "B";
+                relativeTimeRange = { from = 900; to = 0; };
+                datasourceUid = "__expr__";
+                model = { type = "reduce"; expression = "A"; reducer = "last"; refId = "B"; };
+              }
+              {
+                refId = "C";
+                relativeTimeRange = { from = 900; to = 0; };
+                datasourceUid = "__expr__";
+                model = {
+                  type = "threshold";
+                  expression = "B";
+                  conditions = [{ evaluator = { type = "gt"; params = [ 0 ]; }; }];
+                  refId = "C";
+                };
+              }
+            ];
+            noDataState = "OK";
+            execErrState = "Error";
+            for = "10m";
+            labels = { severity = "critical"; area = "anemone"; };
+            annotations = {
+              summary = "Le canal Telegram d'Anemone reste indisponible";
+              description = "pi-telegram-channel.service est inactif depuis dix minutes, au-delà de son backoff systemd maximal de cinq minutes.";
             };
           }
         ];

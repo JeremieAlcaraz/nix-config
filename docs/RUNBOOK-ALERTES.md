@@ -337,11 +337,14 @@ Elle se resoudra d'elle-meme une fois le build termine.
 
 ### Alertes Anemone PID 1 et Telegram
 
-Daisy publie les métriques de CT 132 via son collecteur textfile. Trois alertes dédiées complètent l'alerte RAM générique :
+Daisy publie les métriques de CT 132 via son collecteur textfile. Quatre alertes dédiées complètent l'alerte RAM générique :
 
 - `Anemone systemd PID 1 memory high` : RSS du PID 1 supérieure à 256 Mio pendant cinq minutes, critique ;
-- `Anemone Telegram restart storm` : plus de deux redémarrages en trente minutes, warning ;
-- `Anemone health unavailable` : collecte absente/échouée depuis trois minutes ou service Telegram inactif, critique.
+- `Anemone Telegram restart storm` : plus de deux redémarrages réels en trente minutes, warning ;
+- `Anemone health collector unavailable` : inspection échouée pendant cinq minutes ou métriques vieilles de plus de dix minutes, critique ;
+- `Anemone Telegram unavailable` : service Telegram inactif pendant dix minutes, critique.
+
+Le collecteur conserve le dernier compteur `anemone_pi_telegram_restarts_total` observé lorsque le CT n'est pas inspectable. Ne jamais remplacer temporairement ce compteur par zéro : le retour à la valeur cumulative serait interprété par `increase()` comme une fausse rafale. Les champs mémoire systemd non définis pendant le backoff sont publiés à zéro sans invalider l'état du service. Le délai Telegram de dix minutes laisse passer le backoff systemd maximal de cinq minutes tout en alertant une panne durable.
 
 Diagnostic :
 
