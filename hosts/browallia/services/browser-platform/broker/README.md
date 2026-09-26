@@ -26,4 +26,6 @@ The first apply creates a `marigold` contract client without printing its token.
 
 Credential distribution to a client is a separate guarded operation. Re-applying does not rotate it. T05 activates durable lease coordination while browser commands remain authenticated `501 feature_not_ready` responses. A lease may own a root target and child/pop-up targets, but the runtime still cannot command Chrome until the adapter story lands.
 
-See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for concurrency, expiration, isolation and restart evidence.
+T06 adds an independent 30-second reaper, budgets of 8 global targets / 3 per client / 2 e2e contexts, a 1024 MiB admission floor, durable cleanup jobs and Chrome-generation reconciliation. The systemd unit additionally caps the Broker at 768 MiB and 128 tasks.
+
+See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for lease evidence and [`RUNTIME-CERTIFICATION.md`](./RUNTIME-CERTIFICATION.md) for budgets, reaping, memory pressure and crash-recovery evidence.
