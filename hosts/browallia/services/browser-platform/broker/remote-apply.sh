@@ -33,6 +33,9 @@ getent passwd browser-broker >/dev/null || {
   useradd --system --home-dir /var/lib/browser-broker --shell /usr/sbin/nologin browser-broker
 }
 install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-broker
+install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-broker/runtime
+install -d -o browser-broker -g browser-broker -m 0700 /var/lib/browser-broker/runtime/e2e-clean
+install -d -o browser-broker -g browser-broker -m 0750 /var/lib/browser-broker/artifacts
 install -d -o root -g root -m 0755 /opt/browser-broker/releases
 install -d -o root -g root -m 0755 "$release_dir"
 cp -a "$PAYLOAD/release/." "$release_dir/"
@@ -56,6 +59,11 @@ BROWSER_BROKER_E2E_CONTEXT_LIMIT=2
 BROWSER_BROKER_MIN_AVAILABLE_MEMORY_MB=1024
 BROWSER_BROKER_REAPER_INTERVAL_MS=30000
 BROWSER_BROKER_CDP_VERSION_URL=http://127.0.0.1:9222/json/version
+BROWSER_BROKER_AGENT_BROWSER_BIN=/opt/browser-broker/current/node_modules/agent-browser/bin/agent-browser-linux-x64
+BROWSER_BROKER_CHROME_BIN=/usr/bin/google-chrome-stable
+BROWSER_BROKER_RUNTIME_DIR=/var/lib/browser-broker/runtime
+BROWSER_BROKER_ARTIFACT_DIR=/var/lib/browser-broker/artifacts
+BROWSER_BROKER_COMMAND_TIMEOUT_MS=30000
 EOF
 chown root:browser-broker /etc/browser-broker/runtime.env
 chmod 0640 /etc/browser-broker/runtime.env

@@ -13,9 +13,10 @@ ExecStart=/usr/local/bin/node /opt/browser-broker/current/dist/src/index.js
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=20
-MemoryHigh=512M
-MemoryMax=768M
-TasksMax=128
+# Includes the persistent native runtime and at most two disposable e2e Chrome processes.
+MemoryHigh=2048M
+MemoryMax=3072M
+TasksMax=512
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true

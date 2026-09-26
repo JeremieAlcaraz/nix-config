@@ -26,7 +26,7 @@ Browallia Browser Broker convergence plan
   listener:      127.0.0.1:7333 HTTP only
   state:         /var/lib/browser-broker
   service:       browser-broker.service
-  capabilities:  leases active; browser commands remain disabled until T08
+  capabilities:  persistent Agent Browser, scoped commands and disposable e2e contexts
 EOF
 
 [[ "$MODE" == apply ]] || exit 0

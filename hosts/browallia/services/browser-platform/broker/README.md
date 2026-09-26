@@ -30,4 +30,6 @@ T06 adds an independent 30-second reaper, budgets of 8 global targets / 3 per cl
 
 T07 requires exact profile scopes, evaluates commands through a deny-by-default matrix, persists global human-control pause/resume state and advances automation generation after a human or Chrome handoff. The dashboard is available at `https://host.tailnet.example/dashboard`; its controls still require the dedicated bearer token and never persist it.
 
-See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for lease evidence, [`RUNTIME-CERTIFICATION.md`](./RUNTIME-CERTIFICATION.md) for budgets and recovery, and [`POLICY-CERTIFICATION.md`](./POLICY-CERTIFICATION.md) for the capability matrix and human handoff.
+T08 runs one pinned Agent Browser 0.29.1 MCP process for the service lifetime. Scraping leases use strict tab pinning against loopback CDP; e2e-clean uses lease-scoped temporary Chrome profiles. Policy-approved click/wait/snapshot batches and owner-qualified screenshots are active. The service cgroup allows up to 3 GiB and 512 tasks for the native runtime plus two bounded e2e Chrome processes.
+
+See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for lease evidence, [`RUNTIME-CERTIFICATION.md`](./RUNTIME-CERTIFICATION.md) for budgets and recovery, [`POLICY-CERTIFICATION.md`](./POLICY-CERTIFICATION.md) for human handoff, and [`BROWSER-RUNTIME-CERTIFICATION.md`](./BROWSER-RUNTIME-CERTIFICATION.md) for real command/context evidence.
