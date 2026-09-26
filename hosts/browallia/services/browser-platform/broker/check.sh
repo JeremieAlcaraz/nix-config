@@ -14,8 +14,10 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   test "$(sudo stat -c %U:%G /var/lib/browser-broker)" = browser-broker:browser-broker
   ss -ltnH | grep -Eq "127\\.0\\.0\\.1:7333[[:space:]]"
   ! ss -ltnH | grep -Eq "(0\\.0\\.0\\.0|\\[::\\]):7333[[:space:]]"
-  curl -fsS http://127.0.0.1:7333/health | python3 -c '\''import json,sys; d=json.load(sys.stdin); assert d["status"] == "ok" and d["version"] == "0.3.0" and d["schemaVersion"] == 3'\''
+  curl -fsS http://127.0.0.1:7333/health | python3 -c '\''import json,sys; d=json.load(sys.stdin); assert d["status"] == "ok" and d["version"] == "0.4.0" and d["schemaVersion"] == 4'\''
+  curl -fsS http://127.0.0.1:7333/dashboard | grep -Fq "Pause automation"
+  curl -fsS http://127.0.0.1:7333/dashboard/status | python3 -c '\''import json,sys; d=json.load(sys.stdin); assert d["mode"] in ("automation", "human-control") and isinstance(d["generation"], int)'\''
   test "$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:7333/v1/)" = 401
-  sudo bash -c '\''set -euo pipefail; source /etc/browser-broker/clients/marigold.env; test "$(curl -sS -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $BROWSER_BROKER_TOKEN" http://127.0.0.1:7333/v1/)" = 200'\''
+  sudo bash -c '\''set -euo pipefail; source /etc/browser-broker/clients/marigold.env; curl -fsS -H "Authorization: Bearer $BROWSER_BROKER_TOKEN" http://127.0.0.1:7333/v1/'\'' | python3 -c '\''import json,sys; d=json.load(sys.stdin); expected={"contract:read","profile:simple-read","profile:recipe-authoring","profile:e2e-clean","profile:operator","human-control:write"}; assert set(d["client"]["scopes"]) == expected and d["features"]["humanControl"] == "active"'\''
   test -z "$(systemctl --failed --no-legend --plain)"'
 printf '%s\n' 'Browallia Browser Broker runtime checks passed.'

@@ -28,4 +28,6 @@ Credential distribution to a client is a separate guarded operation. Re-applying
 
 T06 adds an independent 30-second reaper, budgets of 8 global targets / 3 per client / 2 e2e contexts, a 1024 MiB admission floor, durable cleanup jobs and Chrome-generation reconciliation. The systemd unit additionally caps the Broker at 768 MiB and 128 tasks.
 
-See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for lease evidence and [`RUNTIME-CERTIFICATION.md`](./RUNTIME-CERTIFICATION.md) for budgets, reaping, memory pressure and crash-recovery evidence.
+T07 requires exact profile scopes, evaluates commands through a deny-by-default matrix, persists global human-control pause/resume state and advances automation generation after a human or Chrome handoff. The dashboard is available at `https://host.tailnet.example/dashboard`; its controls still require the dedicated bearer token and never persist it.
+
+See [`LEASES-CERTIFICATION.md`](./LEASES-CERTIFICATION.md) for lease evidence, [`RUNTIME-CERTIFICATION.md`](./RUNTIME-CERTIFICATION.md) for budgets and recovery, and [`POLICY-CERTIFICATION.md`](./POLICY-CERTIFICATION.md) for the capability matrix and human handoff.

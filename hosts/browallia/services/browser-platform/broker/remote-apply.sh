@@ -78,6 +78,30 @@ if [[ ! -s "$client_file" ]]; then
   mv "$tmp_client" "$client_file"
 fi
 
+runuser -u browser-broker -- env \
+  BROWSER_BROKER_DB=/var/lib/browser-broker/browser-broker.sqlite \
+  BROWSER_BROKER_HOST=127.0.0.1 \
+  BROWSER_BROKER_PORT=7333 \
+  "$NODE_ROOT/bin/node" "$release_dir/dist/src/cli/set-client-scopes.js" \
+  --name marigold \
+  --scope contract:read \
+  --scope profile:simple-read \
+  --scope profile:recipe-authoring \
+  --scope profile:e2e-clean \
+  --scope profile:operator \
+  --scope human-control:write
+for client_name in petunia mimimacro; do
+  runuser -u browser-broker -- env \
+    BROWSER_BROKER_DB=/var/lib/browser-broker/browser-broker.sqlite \
+    BROWSER_BROKER_HOST=127.0.0.1 \
+    BROWSER_BROKER_PORT=7333 \
+    "$NODE_ROOT/bin/node" "$release_dir/dist/src/cli/set-client-scopes.js" \
+    --name "$client_name" \
+    --scope contract:read \
+    --scope profile:recipe-authoring \
+    --if-exists
+done
+
 systemctl restart browser-broker.service
 for _ in $(seq 1 30); do
   curl -fsS http://127.0.0.1:7333/health >/dev/null && break
