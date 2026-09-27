@@ -12,7 +12,7 @@
 
 Construire une VM Proxmox dédiée qui possède un Chrome graphique permanent, un profil `scraping` persistant et authentifié, et des contextes `e2e-clean` jetables. Chrome est accessible directement par une GUI privée KasmVNC. Toute automatisation passe par un Browser Broker ; CDP reste local à la VM.
 
-Pi conserve à terme un seul outil `agent_browser`, dont le transport par défaut pointe vers le Broker distant. MimiMacro consomme une capacité plus étroite `recipe-authoring`. Marigold cesse d'héberger le runtime scraping permanent uniquement après validation du backup, de la restauration, de la concurrence et du rollback.
+Pi conserve à terme un seul outil `agent_browser`, dont le transport par défaut pointe vers le Broker distant. L'utilisateur contrôle explicitement son mode et son identité avec des commandes slash Pi ; le modèle ne peut pas changer ces réglages et aucune panne distante ne déclenche de fallback local silencieux. MimiMacro consomme une capacité plus étroite `recipe-authoring`. Marigold cesse d'héberger le runtime scraping permanent uniquement après validation du backup, de la restauration, de la concurrence et du rollback, tout en gardant `pro` sur Chromium et `perso`/`finance` sur Chrome Canary pour le mode local explicite.
 
 ```text
 un navigateur central faisant autorité
@@ -296,13 +296,34 @@ La bascule distante n'a lieu qu'après benchmark reproductible. Les navigations 
 
 ### Pi
 
-`pi-agent-browser-native` reçoit un transport Broker. Après certification :
+`pi-agent-browser-native` reste l'unique extension et l'unique outil navigateur. Il contient deux transports, mais chaque processus Pi possède un seul mode actif et chaque commande est exécutée une seule fois :
 
 ```text
-agent_browser → Browser Broker distant
+agent_browser
+└── mode du processus Pi
+    ├── remote → Browser Broker → Browallia / scraping
+    └── local  → alias local → Chromium ou Chrome Canary
 ```
 
-Le backend local reste temporairement break-glass, puis disparaît de l'enregistrement normal afin d'éviter deux outils et deux writers concurrents.
+Le choix n'est pas inféré depuis l'URL ou la commande. En mode distant, une commande non supportée ou un Broker indisponible échoue explicitement ; il n'existe aucun fallback local silencieux.
+
+Les contrôles sont des commandes slash utilisateur enregistrées par `pi-agent-browser-native`, jamais des tools appelables par le modèle :
+
+```text
+/agent-browser-set-mode local|remote
+/agent-browser-set-profile scraping|pro|perso|finance
+/agent-browser-status
+```
+
+Sans argument, les deux commandes de sélection ouvrent un picker et fournissent l'autocomplétion. Le footer affiche toujours le mode et l'identité actifs. La configuration globale mémorise séparément `remoteProfile=scraping` et le dernier alias local ; un changement s'applique au processus courant après attente idle et devient le défaut des futurs processus, sans reconfigurer silencieusement les autres Pi déjà ouverts.
+
+Transitions :
+
+- `local → remote` ferme/libère seulement la session possédée par l'extension, persiste le mode puis acquiert un lease au prochain appel ;
+- `remote → local` libère le lease et le heartbeat, restaure le dernier alias local puis ouvre/réutilise ce profil au prochain appel ;
+- changer l'alias local ne tue jamais une fenêtre utilisateur et doit réutiliser/attacher sûrement l'instance existante ou refuser un second writer.
+
+Après certification T11, le défaut global est `remote/scraping`. Le mode local explicite reste durable pour `pro→Chromium`, `perso→Canary` et `finance→Canary`. `e2e-clean` reste un contexte jetable par opération, pas une identité persistante. Le vieux profil scraping Mac n'est jamais le fallback local final.
 
 ### MimiMacro
 
@@ -361,7 +382,7 @@ Après backup et restore distants certifiés :
 1. créer un dernier snapshot scraping tagué sur Marigold ;
 2. préserver tous les snapshots `profile:scraping` et le repository legacy ;
 3. retirer `scraping` de l'inventaire actif sans supprimer l'historique ;
-4. faire passer SwiftDialog de quatre à trois profils ;
+4. faire passer SwiftDialog de quatre à trois profils et vérifier le mapping `pro→Chromium`, `perso→Canary`, `finance→Canary` utilisé par les commandes Pi ;
 5. adapter textes, progression et assertions ;
 6. retirer la demande de fermer le Chrome scraping local ;
 7. vérifier que le LaunchAgent existant reste l'unique due controller ;
@@ -383,11 +404,11 @@ Provisionner VM, GUI et Broker sans modifier Marigold. Valider `e2e-clean`, puis
 
 ### B — Clients distants
 
-Ajouter le transport Pi, comparer preuves locales/distantes et connecter MimiMacro à `recipe-authoring`.
+Ajouter le transport Pi, les commandes slash utilisateur, le footer d'état et le registre d'alias locaux ; comparer preuves locales/distantes et connecter MimiMacro à `recipe-authoring`. Pendant cette phase, le défaut existant reste local afin d'éviter un cutover implicite.
 
 ### C — Distant par défaut
 
-Basculer `agent_browser` vers le Broker après benchmark. Garder le local comme rollback explicite.
+Après benchmark, persister `remote/scraping` comme défaut de `agent_browser`. Garder le mode local sélectionnable explicitement pour les alias Chromium/Canary, sans fallback automatique et sans vieux profil scraping local.
 
 ### D — Backup cutover
 
@@ -395,7 +416,7 @@ Certifier snapshot, check et restore isolé. Retirer ensuite seulement scraping 
 
 ### E — Retrait final
 
-Après fenêtre de rollback, arrêter et supprimer runtime/clone locaux avec approbation explicite. Conserver dépôt, documentation et snapshots selon rétention.
+Après fenêtre de rollback, arrêter et supprimer uniquement le runtime/clone scraping locaux avec approbation explicite. Conserver le mode local Pi et ses identités `pro`, `perso`, `finance`, ainsi que le dépôt, la documentation et les snapshots selon rétention.
 
 ## 15. Coordination avec les epics existantes
 
@@ -435,6 +456,11 @@ Lorsqu'un workstream devient important, une epic locale reliée peut détailler 
 - Restore en staging avant activation.
 - e2e-clean ne partage pas scraping par défaut.
 - Un seul writer du profil scraping pendant les cutovers.
+- Un processus Pi possède un seul mode navigateur actif ; aucune commande n'est dupliquée localement et à distance.
+- Seul l'utilisateur change mode/profil via slash command ; aucun tool modèle équivalent.
+- Mode/profil actifs visibles dans le footer et via une commande de statut.
+- Aucune panne Broker ne déclenche de fallback local silencieux.
+- Les alias locaux sont allowlistés et ne ferment jamais une fenêtre utilisateur ; réutilisation sûre ou refus d'un second writer.
 
 ## 18. Definition of done
 
@@ -443,7 +469,9 @@ Lorsqu'un workstream devient important, une epic locale reliée peut détailler 
 - Deux clients obtiennent des onglets distincts et les expirations nettoient correctement.
 - Ressources, onglets et processus restent bornés.
 - Les budgets de latence sont mesurés et respectés.
-- `agent_browser` sur Marigold utilise le Broker distant comme backend normal.
+- `agent_browser` sur Marigold utilise `remote/scraping` comme mode normal visible.
+- `/agent-browser-set-mode`, `/agent-browser-set-profile` et `/agent-browser-status` sont certifiées, persistantes et réservées à l'utilisateur.
+- Le mode local explicite résout `pro→Chromium`, `perso→Canary`, `finance→Canary` sans fallback automatique ni profil scraping Mac.
 - `e2e-clean` est isolé et jetable.
 - `recipe-authoring` sait tester des clics déclaratifs sans autoriser d'actions irréversibles.
 - MimiMacro génère/teste WTTJ et livre `job-post@1` à MimiJob.
