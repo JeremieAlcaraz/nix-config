@@ -133,7 +133,7 @@ The command installs Debian `resolvconf`, preserves a root-only copy of the prev
 
 La configuration Serve et l'annonce au control plane sont deux états distincts. Après un redémarrage de `tailscaled`, `tailscale serve status --json` peut encore montrer les proxies locaux alors que `tailscale serve get-config --all` contient `"advertised": false`. Dans cet état, les backends loopback restent sains mais les VIP n'ont aucun hôte actif et `tailscale ping` répond `no matching peer`.
 
-Le service systemd `anemone-tailscale-service-host.service` réconcilie les trois publications au boot et à chaque redémarrage de `tailscaled`. Sa liste est générée exclusivement depuis `ops/tailscale/services.json`. Il attend Tailscale et les backends locaux, réexécute la commande canonique `tailscale serve --service=...`, puis exige `advertised == true`. Il ne draine pas les connexions, ne réinitialise aucune configuration et préserve les autres services Serve.
+Le service systemd `anemone-tailscale-service-host.service` réconcilie les trois publications au boot et à chaque redémarrage de `tailscaled`. Sa liste est générée exclusivement depuis `ops/tailscale/services.json`. Il attend Tailscale et les backends locaux, réexécute les commandes ciblées `tailscale serve advertise` puis `tailscale serve --service=...`, et refuse tout état contenant explicitement `advertised == false` (l'état actif par défaut omet ce champ). Il ne draine pas les connexions, ne réinitialise aucune configuration et préserve les autres services Serve.
 
 Préparer et déployer ce garde-fou :
 

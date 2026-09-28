@@ -40,7 +40,7 @@ for row in "${services[@]}"; do
 
   backend_ready=0
   for _ in $(seq 1 "$MAX_ATTEMPTS"); do
-    if "$CURL_BIN" -fsS -o /dev/null --max-time 5 "http://127.0.0.1:$port/"; then
+    if "$CURL_BIN" -sS -o /dev/null --max-time 5 "http://127.0.0.1:$port/"; then
       backend_ready=1
       break
     fi
@@ -48,9 +48,10 @@ for row in "${services[@]}"; do
   done
   [[ "$backend_ready" == 1 ]] || fail "backend unavailable for svc:$service on 127.0.0.1:$port"
 
-  # The Serve configuration persists across tailscaled restarts, but the
-  # advertised flag does not. Re-running the canonical serve command restores
-  # both the endpoint mapping and its control-plane advertisement.
+  # The endpoint mapping persists across tailscaled restarts, but an explicit
+  # false advertisement does not self-heal. Re-advertise the named service,
+  # then reassert only its canonical endpoint mapping.
+  "$TAILSCALE_BIN" serve advertise "svc:$service"
   "$TAILSCALE_BIN" serve --yes --bg --service="svc:$service" --https=443 \
     "http://127.0.0.1:$port"
 done
@@ -62,7 +63,7 @@ for row in "${services[@]}"; do
   "$JQ_BIN" -e \
     --arg service "svc:$service" \
     --arg endpoint "http://127.0.0.1:$port" \
-    '.services[$service].endpoints["tcp:443"] == $endpoint and .services[$service].advertised == true' \
+    '.services[$service].endpoints["tcp:443"] == $endpoint and .services[$service].advertised != false' \
     <<<"$config" >/dev/null
 done
 

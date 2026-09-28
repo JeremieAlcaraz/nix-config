@@ -192,6 +192,9 @@ secret-layout-test:
 secret-atomic-write-test:
 	./tests/secrets/test-atomic-secret-write.sh
 
+anemone-tailscale-service-host-test:
+	./tests/inventory/test-anemone-tailscale-service-host.sh
+
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 	./tests/inventory/test-anemone-oom-guardrails.sh
