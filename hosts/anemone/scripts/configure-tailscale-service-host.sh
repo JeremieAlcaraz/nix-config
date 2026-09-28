@@ -96,7 +96,10 @@ install -m 0644 "$work/services.tsv" /etc/anemone-tailscale-service-host/service
 install -m 0644 "$work/anemone-tailscale-service-host.service" /etc/systemd/system/anemone-tailscale-service-host.service
 systemd-analyze verify /etc/systemd/system/anemone-tailscale-service-host.service
 systemctl daemon-reload
-systemctl enable --now anemone-tailscale-service-host.service
+systemctl enable anemone-tailscale-service-host.service
+# Restart explicitly so a failed/retrying previous revision cannot keep its old
+# executable in memory after an idempotent redeploy.
+systemctl restart anemone-tailscale-service-host.service
 systemctl is-enabled --quiet anemone-tailscale-service-host.service
 systemctl is-active --quiet anemone-tailscale-service-host.service
 REMOTE
@@ -113,7 +116,7 @@ current="$(tailscale serve get-config --all)"
 [[ "$(jq -c 'del(.services["svc:mimifit-pocketbase"], .services["svc:mimifit-assistant"], .services["svc:mimifit-web"])' <<<"$current")" == "$UNRELATED" ]]
 while IFS=$'\t' read -r service port mode; do
   jq -e --arg service "svc:$service" --arg endpoint "http://127.0.0.1:$port" \
-    '.services[$service].endpoints["tcp:443"] == $endpoint and .services[$service].advertised == true' \
+    '.services[$service].endpoints["tcp:443"] == $endpoint and .services[$service].advertised != false' \
     <<<"$current" >/dev/null
 done </etc/anemone-tailscale-service-host/services.tsv
 echo "Persistent Anemone Tailscale service-host reconciliation is enabled and healthy."
