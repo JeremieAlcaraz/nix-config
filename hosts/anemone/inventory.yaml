@@ -91,6 +91,10 @@ spec:
       data_paths:
         - /var/lib/pi-telegram-channel
 
+    - name: tailscale-service-host
+      source: services/tailscale-service-host
+      runtime: native-systemd
+
   backup:
     required: true
     configured: true

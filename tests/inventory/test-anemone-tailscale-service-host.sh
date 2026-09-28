@@ -36,6 +36,8 @@ grep -Fq '.services[$service].advertised != false' "$RECONCILE" || fail "adverti
 grep -Fq 'ops/tailscale/services.json' "$DEPLOY" || fail "declarative inventory source is missing"
 grep -Fq 'systemctl restart anemone-tailscale-service-host.service' "$DEPLOY" || fail "redeploy does not restart a stale revision"
 
+grep -Fqx '      source: services/tailscale-service-host' "$ROOT/hosts/anemone/inventory.yaml" || fail "service directory is not declared as an Anemone workload"
+
 for service in mimifit-pocketbase mimifit-assistant mimifit-web; do
   [[ "$(jq --arg service "$service" '[.services[] | select(.name == $service and .host == "root@anemone")] | length' "$SERVICES")" == 1 ]] \
     || fail "$service declaration missing or duplicated"
@@ -104,7 +106,8 @@ if "$DEPLOY" apply WRONG >/dev/null 2>&1; then
   fail "deploy accepted an invalid confirmation"
 fi
 
-grep -Fq 'anemone-tailscale-service-host' "$JUSTFILE" || fail "just recipe is missing"
+grep -Fqx 'anemone-tailscale-service-host-test:' "$JUSTFILE" || fail "focused test recipe is missing"
+grep -Fqx 'anemone-tailscale-service-host mode='"'"'dry-run'"'"' confirmation='"'"''"'"':' "$JUSTFILE" || fail "deployment recipe is missing"
 grep -Fq 'systemctl is-enabled --quiet anemone-tailscale-service-host.service' "$HOST_CHECK" || fail "host check does not require the reconciler"
 # shellcheck disable=SC2016
 grep -Fq '.services[$service].advertised != false' "$HOST_CHECK" || fail "host check does not validate advertisements"
