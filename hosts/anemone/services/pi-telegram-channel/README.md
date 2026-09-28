@@ -4,7 +4,7 @@ Native systemd workload for the production `mimifit_assistant_bot`. One daemon o
 
 Anemone uses ifupdown/dhclient, so Debian `resolvconf` owns `/etc/resolv.conf` and composes LAN/public DNS with Tailscale MagicDNS. `/etc/.pve-ignore.resolv.conf` prevents Proxmox from replacing that managed symlink when the CT starts. The Telegram preflight and production check derive the Clover hostname from the private agent model configuration, require normal host resolution and probe TLS connectivity without sending the model credential.
 
-The service deliberately backs off from 30 seconds to 5 minutes and stops after five starts in 30 minutes. This bounds credential-mount churn during a persistent Telegram/network failure; the Daisy textfile collector and Myosotis alerts report repeated restarts or an inactive service. Keep `LoadCredential=`: moving the bot token into an environment file would weaken secret isolation without fixing the kernel defect that caused incident #818.
+The service deliberately backs off from 30 seconds to 5 minutes and stops after five starts in 30 minutes. This bounds credential-mount churn during a persistent Telegram/network failure; the Daisy textfile collector and Myosotis alerts report repeated restarts or an inactive service. Runtime `8acfbbe30f8a1c9fc7310b107939b255250014df` tolerates transient network/HTTP failures, records `polling.consecutiveFailures` in health, and only lets the watchdog declare an idle poll stale after the configured consecutive-failure threshold. Keep `LoadCredential=`: moving the bot token into an environment file would weaken secret isolation without fixing the kernel defect that caused incident #818.
 
 ## Safe sequence
 
@@ -26,6 +26,7 @@ just anemone-pi-telegram-check
 just anemone-tailscale-dns apply ANEMONE-TAILSCALE-DNS-CONVERGE
 
 # steady-state update of the sole production poller
+# prepare refuses to stop unless the ignored daemon.env matches the declared SHA-256
 just anemone-pi-telegram-prepare stop MIMIFIT-PI-TELEGRAM-CUTOVER
 just anemone-pi-telegram-stage stage
 just anemone-pi-telegram-cutover apply MIMIFIT-PI-TELEGRAM-CUTOVER
