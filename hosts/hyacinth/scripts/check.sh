@@ -65,7 +65,7 @@ pct_sh "set -e
   test -f '$HERMES_DIR/.env'
   grep -q '^CLOVER_API_KEY=cpa_' '$HERMES_DIR/.env'
   key=\$(grep '^CLOVER_API_KEY=' '$HERMES_DIR/.env' | head -n1 | cut -d= -f2-)
-  curl -sS --max-time 15 -H \"Authorization: Bearer \$key\" https://host.tailnet.example/v1/models | grep -q 'gpt-5.3-codex-spark'
+  curl -sS --max-time 15 -H \"Authorization: Bearer \$key\" https://host.tailnet.example/v1/models | grep -q 'gpt-5.6-luna'
 "
 
 log "checking ${SERVICE_NAME}"

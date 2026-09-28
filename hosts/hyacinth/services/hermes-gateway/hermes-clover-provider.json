@@ -4,7 +4,7 @@
   "display_name": "Clover Codex via CLIProxyAPI",
   "base_url": "https://host.tailnet.example/v1",
   "key_env": "CLOVER_API_KEY",
-  "default_model": "gpt-5.3-codex-spark",
+  "default_model": "gpt-5.6-luna",
   "transport": "codex_responses",
   "set_as_primary": true,
   "set_as_fallback": true,
