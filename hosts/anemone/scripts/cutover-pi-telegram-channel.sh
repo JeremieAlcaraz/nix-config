@@ -50,7 +50,12 @@ if ! systemctl enable --now pi-telegram-channel.service; then
 fi
 healthy=0
 for _ in $(seq 1 80); do
-  if /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && systemctl is-active --quiet pi-telegram-channel.service; then healthy=1; break; fi
+  health_json="$(/opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck 2>/dev/null || true)"
+  if jq -e ".status == \"ok\" and (.polling.consecutiveFailures | type == \"number\")" <<<"$health_json" >/dev/null 2>&1 \
+    && systemctl is-active --quiet pi-telegram-channel.service; then
+    healthy=1
+    break
+  fi
   sleep .5
 done
 if [[ "$healthy" != 1 ]]; then

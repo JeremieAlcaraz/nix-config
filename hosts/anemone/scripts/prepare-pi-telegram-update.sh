@@ -3,6 +3,9 @@ set -euo pipefail
 
 MODE="${1:-dry-run}"
 CONFIRMATION="${2:-}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+DIR="$ROOT/hosts/anemone/services/pi-telegram-channel"
+source "$DIR/release.conf"
 HOST="${PI_TELEGRAM_HOST:-anemone}"
 CONFIRM="MIMIFIT-PI-TELEGRAM-CUTOVER"
 
@@ -24,6 +27,14 @@ EOF
     exit 2
     ;;
 esac
+
+if [[ "$MODE" == stop ]]; then
+  [[ -f "$DIR/daemon.env" ]] || { echo "missing ignored deployment input: $DIR/daemon.env" >&2; exit 1; }
+  actual_daemon_env_sha="$(shasum -a 256 "$DIR/daemon.env" | awk '{print $1}')"
+  [[ "$actual_daemon_env_sha" == "$PI_TELEGRAM_DAEMON_ENV_SHA256" ]] || { echo "daemon.env checksum mismatch; refusing to stop the production poller" >&2; exit 1; }
+  daemon_env_mode="$(stat -f '%Lp' "$DIR/daemon.env" 2>/dev/null || stat -c '%a' "$DIR/daemon.env")"
+  [[ "$daemon_env_mode" == 600 ]] || { echo "daemon.env mode must be 600; refusing to stop the production poller" >&2; exit 1; }
+fi
 
 tailscale ssh "root@$HOST" "MODE=$(printf '%q' "$MODE") bash -s" <<'REMOTE'
 set -euo pipefail

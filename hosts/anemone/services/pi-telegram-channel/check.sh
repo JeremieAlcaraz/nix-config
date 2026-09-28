@@ -47,7 +47,9 @@ pid1_rss_kib="$(awk '$1 == "VmRSS:" { print $2 }' /proc/1/status)"
 (( pid1_rss_kib < 262144 ))
 test -f /opt/mimifit-pi/current/.pi/extensions/mimifit/index.ts
 test ! -e /opt/mimifit-pi/current/.pi/extensions/mimifit-assistant
-/opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck | grep -q '"status": "ok"'
+health_json="$(/opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck)"
+jq -e '.status == "ok" and (.polling.consecutiveFailures | type == "number")' <<<"$health_json" >/dev/null
+grep -Fqx 'PI_TELEGRAM_STALE_FAILURE_THRESHOLD=3' /etc/pi-telegram-channel/daemon.env
 [[ "$(pgrep -fc '[p]ython3.*pi_telegram_channel')" == 1 ]]
 [[ "$(pgrep -fc 'pi-telegram-channel.*isolated/cli.ts|src/isolated/cli.ts')" == 1 ]]
 ! journalctl -u "$service" --no-pager | grep -Eq '([0-9]{8,10}:[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|MIMIFIT_POCKETBASE_PASSWORD=)'

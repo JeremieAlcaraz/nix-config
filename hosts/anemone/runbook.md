@@ -74,7 +74,7 @@ tailscale ssh root@anemone 'journalctl -u pi-telegram-channel.service --since "3
 just anemone-pi-telegram-check
 ```
 
-A healthy rebooted PID 1 was about 11 MiB. The production check fails at 256 MiB, leaving substantial margin before the CT limit. Myosotis also alerts at that threshold. Repeated network/JSON failures must be fixed or allowed to hit the bounded systemd start limit; do not remove `LoadCredential=`, raise the CT memory limit as a substitute, or schedule automatic `daemon-reexec`.
+A healthy rebooted PID 1 was about 11 MiB. The production check fails at 256 MiB, leaving substantial margin before the CT limit. Myosotis also alerts at that threshold. Runtime `8acfbbe30f8a1c9fc7310b107939b255250014df` classifies transient network failures, applies address fallback and exposes `polling.consecutiveFailures`; the watchdog requires three consecutive failures before treating an idle polling loop as stale. Inspect that counter through the local health command without printing environment or credentials. Persistent failures still reach the bounded systemd start limit. Do not remove `LoadCredential=`, raise the CT memory limit as a substitute, or schedule automatic `daemon-reexec`.
 
 If the service reaches its start limit, diagnose Telegram and DNS first, then recover deliberately:
 

@@ -195,11 +195,15 @@ secret-atomic-write-test:
 anemone-tailscale-service-host-test:
 	./tests/inventory/test-anemone-tailscale-service-host.sh
 
+anemone-pi-telegram-runtime-test:
+	./tests/inventory/test-anemone-pi-telegram-runtime.sh
+
 anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 	./tests/inventory/test-anemone-oom-guardrails.sh
 	./tests/inventory/test-anemone-tailscale-dns.sh
 	./tests/inventory/test-anemone-tailscale-service-host.sh
+	./tests/inventory/test-anemone-pi-telegram-runtime.sh
 	./tests/inventory/test-anemone-mimifit-pi-web.sh
 	./tests/inventory/test-anemone-mimifit-web.sh
 
