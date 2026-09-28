@@ -35,6 +35,22 @@ log "checking base services"
 guest_sh 'systemctl is-active --quiet ssh tailscaled'
 guest_sh 'test "$(systemctl --failed --no-legend | wc -l)" -eq 0'
 
+log "checking persistent Tailscale service-host reconciliation"
+service_host_check="$(cat <<'REMOTE'
+set -euo pipefail
+systemctl is-enabled --quiet anemone-tailscale-service-host.service
+systemctl is-active --quiet anemone-tailscale-service-host.service
+config="$(tailscale serve get-config --all)"
+while IFS=$'\t' read -r service port mode; do
+  [[ "$mode" == http ]]
+  jq -e --arg service "svc:$service" --arg endpoint "http://127.0.0.1:$port" \
+    '.services[$service].endpoints["tcp:443"] == $endpoint and .services[$service].advertised == true' \
+    <<<"$config" >/dev/null
+done </etc/anemone-tailscale-service-host/services.tsv
+REMOTE
+)"
+guest_sh "$service_host_check"
+
 log "checking declared backup contract"
 [[ "$(yq -r '.spec.backup.required' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]
 [[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]

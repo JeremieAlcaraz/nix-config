@@ -196,6 +196,7 @@ anemone-inventory-test:
 	./tests/inventory/test-anemone-promotion.sh
 	./tests/inventory/test-anemone-oom-guardrails.sh
 	./tests/inventory/test-anemone-tailscale-dns.sh
+	./tests/inventory/test-anemone-tailscale-service-host.sh
 	./tests/inventory/test-anemone-mimifit-pi-web.sh
 	./tests/inventory/test-anemone-mimifit-web.sh
 
@@ -1113,6 +1114,9 @@ anemone-pi-telegram-secrets mode='dry-run' confirmation='':
 
 anemone-tailscale-dns mode='dry-run' confirmation='':
 	./hosts/anemone/scripts/configure-tailscale-dns.sh "{{mode}}" "{{confirmation}}"
+
+anemone-tailscale-service-host mode='dry-run' confirmation='':
+	./hosts/anemone/scripts/configure-tailscale-service-host.sh "{{mode}}" "{{confirmation}}"
 
 anemone-pi-telegram-stage mode='dry-run':
 	./hosts/anemone/scripts/apply-pi-telegram-channel.sh "{{mode}}"

@@ -129,7 +129,20 @@ just anemone-pi-telegram-check
 
 The command installs Debian `resolvconf`, preserves a root-only copy of the previous resolver, creates Proxmox's documented `/etc/.pve-ignore.resolv.conf` guard, restarts only local `tailscaled`, waits for Tailscale SSH to return, and proves application PID boundaries did not change. Do not hard-code Clover's TailVIP or edit `/etc/resolv.conf` directly.
 
-Use targeted service commands only:
+### Publications Tailscale MimiFit
+
+La configuration Serve et l'annonce au control plane sont deux états distincts. Après un redémarrage de `tailscaled`, `tailscale serve status --json` peut encore montrer les proxies locaux alors que `tailscale serve get-config --all` contient `"advertised": false`. Dans cet état, les backends loopback restent sains mais les VIP n'ont aucun hôte actif et `tailscale ping` répond `no matching peer`.
+
+Le service systemd `anemone-tailscale-service-host.service` réconcilie les trois publications au boot et à chaque redémarrage de `tailscaled`. Sa liste est générée exclusivement depuis `ops/tailscale/services.json`. Il attend Tailscale et les backends locaux, réexécute la commande canonique `tailscale serve --service=...`, puis exige `advertised == true`. Il ne draine pas les connexions, ne réinitialise aucune configuration et préserve les autres services Serve.
+
+Préparer et déployer ce garde-fou :
+
+```bash
+just anemone-tailscale-service-host
+just anemone-tailscale-service-host apply ANEMONE-TAILSCALE-SERVICE-HOST
+```
+
+Pour restaurer une annonce absente, utiliser ensuite uniquement le golden path ciblé :
 
 ```bash
 just ts-service-add mimifit-pocketbase root@anemone 8090 tag:newmachine
@@ -137,4 +150,13 @@ just ts-service-add mimifit-assistant root@anemone 8093 tag:newmachine
 just ts-service-add mimifit-web root@anemone 8092 tag:newmachine
 ```
 
-For maintenance, drain only the named service through `just ts-service-drain`; do not reset unrelated routes.
+Validation :
+
+```bash
+tailscale ping -c 1 host.tailnet.example
+tailscale ping -c 1 host.tailnet.example
+tailscale ping -c 1 host.tailnet.example
+just anemone-check
+```
+
+Pour maintenance, drainer uniquement le service nommé via `just ts-service-drain`. Ne jamais exécuter `tailscale serve reset`, réauthentifier Anemone ou modifier ses autres routes pour réparer un VIP.
