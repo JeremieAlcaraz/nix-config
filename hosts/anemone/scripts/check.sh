@@ -53,9 +53,16 @@ REMOTE
 guest_sh "$service_host_check"
 
 log "checking declared backup contract"
-[[ "$(yq -r '.spec.backup.required' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]
-[[ "$(yq -r '.spec.backup.configured' "$ROOT/hosts/anemone/inventory.yaml")" == "true" ]]
-[[ "$(yq -r '.spec.backup.strategy' "$ROOT/hosts/anemone/inventory.yaml")" == "restic" ]]
+# Keep this production check independent from Homebrew/Nix PATH initialization:
+# the canonical inventory uses simple scalar fields in a bounded backup block.
+backup_contract="$(awk '
+  /^  backup:$/ { in_backup=1; next }
+  in_backup && /^  [a-z_]+:$/ { exit }
+  in_backup { print }
+' "$ROOT/hosts/anemone/inventory.yaml")"
+grep -Eq '^    required: true$' <<<"$backup_contract"
+grep -Eq '^    configured: true$' <<<"$backup_contract"
+grep -Eq '^    strategy: restic$' <<<"$backup_contract"
 
 "$ROOT/hosts/anemone/services/mimifit/check.sh"
 "$ROOT/hosts/anemone/services/mimifit/assistant-check.sh"

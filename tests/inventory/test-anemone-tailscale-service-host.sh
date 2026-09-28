@@ -108,6 +108,15 @@ grep -Fq 'anemone-tailscale-service-host' "$JUSTFILE" || fail "just recipe is mi
 grep -Fq 'systemctl is-enabled --quiet anemone-tailscale-service-host.service' "$HOST_CHECK" || fail "host check does not require the reconciler"
 # shellcheck disable=SC2016
 grep -Fq '.services[$service].advertised != false' "$HOST_CHECK" || fail "host check does not validate advertisements"
+! grep -Eq '(^|[[:space:]])yq([[:space:]]|$)' "$HOST_CHECK" || fail "host check must not depend on login-shell yq availability"
+backup_contract="$(awk '
+  /^  backup:$/ { in_backup=1; next }
+  in_backup && /^  [a-z_]+:$/ { exit }
+  in_backup { print }
+' "$ROOT/hosts/anemone/inventory.yaml")"
+grep -Fqx '    required: true' <<<"$backup_contract" || fail "backup required contract is missing"
+grep -Fqx '    configured: true' <<<"$backup_contract" || fail "backup configured contract is missing"
+grep -Fqx '    strategy: restic' <<<"$backup_contract" || fail "backup strategy contract is missing"
 grep -Fq 'advertised": false' "$RUNBOOK" || fail "runbook diagnosis is missing"
 grep -Fq 'just anemone-tailscale-service-host' "$RUNBOOK" || fail "runbook recovery command is missing"
 
