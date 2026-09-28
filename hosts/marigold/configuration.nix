@@ -1,7 +1,21 @@
-{ config, pkgs, ... }: {
+{ config, lib, pkgs, ... }: {
   nixpkgs.config.allowUnfree = true;
 
   security.pam.enableSudoTouchIdAuth = true; # Use Touch ID for sudo authentication.
+
+  # The package is declared in ~/code/dotfiles/Brewfile. pam_reattach must run
+  # before pam_tid so sudo launched inside tmux can reach the Aqua session.
+  # sudo_local is Apple's persistent local override and survives macOS updates.
+  system.activationScripts.sudoTouchIdTmux = lib.stringAfter [ "pam" ] ''
+    /bin/cat > /etc/pam.d/sudo_local <<'EOF'
+    # sudo_local: managed by ~/code/infra/hosts/marigold/configuration.nix
+    auth       optional       /opt/homebrew/lib/pam/pam_reattach.so ignore_ssh
+    auth       sufficient     pam_tid.so
+    EOF
+    /usr/sbin/chown root:wheel /etc/pam.d/sudo_local
+    /bin/chmod 0444 /etc/pam.d/sudo_local
+  '';
+
   fonts.packages = [ pkgs.fira-code pkgs.jetbrains-mono ]; # Install monospace fonts.
 
   # === macOS global defaults (NSGlobalDomain) ===
