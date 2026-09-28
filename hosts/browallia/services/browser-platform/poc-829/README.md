@@ -1,6 +1,22 @@
-# #829 — Groupe autorisé : audit et prototype offline (non livré)
+# #829 — Panerelay standard en laboratoire isolé
 
-## Verdict intermédiaire
+## Décision actuelle — prioritaire sur l'ancien cadrage
+
+L'utilisateur abandonne l'adaptateur à capacités fermées comme cible de ce POC. Tester **Panerelay standard avec ses capacités complètes** en laboratoire isolé : absence de grant, current-tab puis all-tabs autorisé par l'humain, ciblage de deux onglets et d'un tiers, création inactive, focus OS/onglet visible, multi-sessions, révocation/reconnexion et fermeture du seul onglet agent. Multi-browser Chromium/Canary uniquement sur profils jetables si possible.
+
+Si succès et revue : envisager un **groupage visuel**, inspiré de pi-chrome, des nouveaux onglets agent seulement. Le groupe n'est PAS une frontière de sécurité ; aucun déplacement d'onglet humain sans demande. Aucun développement supplémentaire de `group-gate.mjs` pour cette cible.
+
+**État actuel : #829 ouverte/blocked sur passage humain au mode local puis consentement laboratoire.** Le choix architecture est résolu. Cette session reste remote/scraping ; aucun appel remote ne sera utilisé pour tester le local. Client/provider effectivement callable à vérifier via `agent_browser` ; aucun contournement bash/Playwright/CDP ni modification automatique du mode/profil.
+
+**Restrictions maintenues :** pas de lecture/export cookies/storage/historique/credentials via CDP, même si le produit le permet. Aucun profil quotidien sans accord distinct et sauvegardes fraîches vérifiées ; aucun lancement sur user-data-dir canonique. Pas de fermeture de fenêtre utilisateur, d'update globale silencieuse, de push/merge/clôture sans revue. #801 et T12–T18 restent hold.
+
+Exécution : [LAB-PROTOCOL.md](LAB-PROTOCOL.md), matrice L01–L14 entièrement **NOT RUN**. Les tests historiques offline ne remplacent aucune de ces preuves live. Le Native Host préexistant n'a pas été modifié par ce recadrage.
+
+## Historique immuable de l'étape stricte — ne plus suivre comme plan d'exécution
+
+Les constats et 40 tests ci-dessous sont conservés. Le NO-GO était conditionnel aux exigences strictes précédentes, abandonnées comme cible de ce POC ; il ne constitue pas un veto à l'essai standard. Le contrat original complet reste dans `_factory/epic-shared-browser-automation-platform/poc-authorized-tab-group.strict-history.md`, identique au commit `73a77608`. Le contrat actuel conserve le chemin `poc-authorized-tab-group.md` pour les liens existants.
+
+### Ancien verdict intermédiaire
 
 **NO-GO pour installer Panerelay 0.11.1 inchangé comme frontière groupe/confidentialité.**
 Ce verdict ne porte NI sur la faisabilité du groupe, NI sur celle d'un adaptateur à capacités fermées.
