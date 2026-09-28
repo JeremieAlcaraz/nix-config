@@ -302,7 +302,10 @@ La bascule distante n'a lieu qu'après benchmark reproductible. Les navigations 
 agent_browser
 └── mode du processus Pi
     ├── remote → Browser Broker → Browallia / scraping
-    └── local  → alias local → Chromium ou Chrome Canary
+    └── local  → profil d'automatisation séparé
+
+profil quotidien Chromium/Canary/Brave
+└── extension à geste utilisateur → activeTab uniquement
 ```
 
 Le choix n'est pas inféré depuis l'URL ou la commande. En mode distant, une commande non supportée ou un Broker indisponible échoue explicitement ; il n'existe aucun fallback local silencieux.
@@ -319,11 +322,11 @@ Sans argument, les deux commandes de sélection ouvrent un picker et fournissent
 
 Transitions :
 
-- `local → remote` ferme/libère seulement la session possédée par l'extension, persiste le mode puis acquiert un lease au prochain appel ;
-- `remote → local` libère le lease et le heartbeat, restaure le dernier alias local puis ouvre/réutilise ce profil au prochain appel ;
-- changer l'alias local ne tue jamais une fenêtre utilisateur et doit réutiliser/attacher sûrement l'instance existante ou refuser un second writer.
+- `local → remote` ferme/libère seulement la session d'automatisation possédée par l'extension, persiste le mode puis acquiert un lease au prochain appel ;
+- `remote → local` libère le lease et le heartbeat puis utilise un profil d'automatisation séparé au prochain appel ;
+- aucune transition ne lance, attache ou modifie directement le `user-data-dir` canonique d'un profil quotidien.
 
-Après certification T11, le défaut global est `remote/scraping`. Le mode local explicite reste durable pour `pro→Chromium`, `perso→Canary` et `finance→Canary`. `e2e-clean` reste un contexte jetable par opération, pas une identité persistante. Le vieux profil scraping Mac n'est jamais le fallback local final.
+Après certification T11, le défaut global est `remote/scraping`. Le mode local Agent Browser reste isolé des profils quotidiens. Les identités `pro`, `perso` et `finance` utilisent un pont `activeTab` à geste utilisateur lorsqu'une session locale authentifiée est nécessaire ; leur mapping exact reste hors du routage Agent Browser. `e2e-clean` reste un contexte jetable par opération, pas une identité persistante. Le vieux profil scraping Mac n'est jamais le fallback local final.
 
 ### MimiMacro
 
