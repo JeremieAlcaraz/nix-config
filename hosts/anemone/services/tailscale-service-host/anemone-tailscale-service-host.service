@@ -1,0 +1,20 @@
+[Unit]
+Description=Reconcile Anemone Tailscale service advertisements
+Documentation=https://tailscale.com/docs/features/tailscale-services
+Wants=network-online.target tailscaled.service mimifit-pocketbase.service mimifit-pi-web.service caddy.service
+After=network-online.target tailscaled.service mimifit-pocketbase.service mimifit-pi-web.service caddy.service
+BindsTo=tailscaled.service
+PartOf=tailscaled.service
+StartLimitIntervalSec=5min
+StartLimitBurst=12
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/anemone-tailscale-service-host-reconcile
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=10s
+TimeoutStartSec=3min
+
+[Install]
+WantedBy=multi-user.target
