@@ -9,6 +9,7 @@ RUNS_DIR="${ASTER_RUNS_DIR:-/srv/pi-worker/runs}"
 LOCAL_COLLECT_ROOT="${ASTER_LOCAL_COLLECT_ROOT:-/tmp/aster-runs}"
 PROJECT_EXCLUDE_FILE="${ASTER_PROJECT_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-task-project.exclude}"
 DEFAULT_PROJECT="~/tries/2026-03-10-fetch-github-gold-stars"
+MODEL_HELPER="${ASTER_MODEL_HELPER:-/usr/local/libexec/aster-model-catalog}"
 TMP_TO_CLEAN=""
 
 cleanup() {
@@ -31,6 +32,9 @@ Usage:
   hosts/aster/scripts/pi-task-run.sh logs <run-id> [--lines N]
   hosts/aster/scripts/pi-task-run.sh refresh <run-id>
   hosts/aster/scripts/pi-task-run.sh resume <run-id>
+  hosts/aster/scripts/pi-task-run.sh models <run-id>
+  hosts/aster/scripts/pi-task-run.sh get-model <run-id>
+  hosts/aster/scripts/pi-task-run.sh set-model <run-id> <provider/model-id>
   hosts/aster/scripts/pi-task-run.sh review <run-id>
   hosts/aster/scripts/pi-task-run.sh collect <run-id> [--dest DIR]
   hosts/aster/scripts/pi-task-run.sh clean <run-id> [--force]
@@ -273,6 +277,8 @@ command_status() {
     if tmux has-session -t $(shell_quote "${session}") 2>/dev/null; then echo 'tmux: running'; else echo 'tmux: stopped'; fi
     echo 'run_dir: ${run_dir}'
     test -f $(shell_quote "${run_dir}/metadata.env") && { echo '--- metadata ---'; cat $(shell_quote "${run_dir}/metadata.env"); }
+    model=\"\$(grep '^PI_ENRICH_MODEL=' $(shell_quote "${run_dir}/.env") 2>/dev/null | tail -n 1 | cut -d= -f2- || true)\"
+    echo \"Model: \${model:-not configured}\"
     if test -d $(shell_quote "${run_dir}/work/.cache/star-enrichment"); then
       echo '--- app status ---'
       cd $(shell_quote "${run_dir}/work") && PATH='/opt/pi:/opt/node-v22.19.0-linux-x64/bin':\$PATH PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=$(shell_quote "${run_dir}/work/.cache/star-enrichment/pi-sessions") npm run enrich:status
@@ -322,6 +328,36 @@ command_resume() {
     if tmux has-session -t $(shell_quote "${session}") 2>/dev/null; then echo 'already running: ${run_id}'; exit 0; fi
     tmux new-session -d -s $(shell_quote "${session}") $(shell_quote "bash ${run_dir}/run-worker.sh")
     echo 'resumed: ${run_id}'"
+}
+
+command_models() {
+  local run_id; run_id="$(require_run_id "${1:-}")"
+  local run_dir="${RUNS_DIR}/${run_id}"
+  pct_sh "set -e
+    test -d $(shell_quote "${run_dir}") || { echo 'run not found: ${run_id}' >&2; exit 2; }
+    test -x $(shell_quote "${MODEL_HELPER}") || { echo 'model helper missing' >&2; exit 2; }
+    $(shell_quote "${MODEL_HELPER}") catalog --run-dir $(shell_quote "${run_dir}")"
+}
+
+command_get_model() {
+  local run_id; run_id="$(require_run_id "${1:-}")"
+  local run_dir="${RUNS_DIR}/${run_id}"
+  pct_sh "set -e
+    test -d $(shell_quote "${run_dir}") || { echo 'run not found: ${run_id}' >&2; exit 2; }
+    $(shell_quote "${MODEL_HELPER}") get --run-dir $(shell_quote "${run_dir}")"
+}
+
+command_set_model() {
+  local run_id; run_id="$(require_run_id "${1:-}")"; shift || true
+  local selected="${1:-}"
+  [[ -n "${selected}" ]] || fail "missing provider/model-id"
+  [[ "${selected}" =~ ^clover/[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$ ]] || fail "invalid Clover model reference"
+  local run_dir="${RUNS_DIR}/${run_id}"
+  local session="aster-${run_id}"
+  pct_sh "set -e
+    test -d $(shell_quote "${run_dir}") || { echo 'run not found: ${run_id}' >&2; exit 2; }
+    if tmux has-session -t $(shell_quote "${session}") 2>/dev/null; then echo 'worker is running; model applies only after it stops' >&2; exit 3; fi
+    $(shell_quote "${MODEL_HELPER}") set --run-dir $(shell_quote "${run_dir}") --model $(shell_quote "${selected}")"
 }
 
 command_review() {
@@ -407,6 +443,9 @@ main() {
     logs) shift; command_logs "$@" ;;
     refresh) shift; command_refresh "$@" ;;
     resume) shift; command_resume "$@" ;;
+    models) shift; command_models "$@" ;;
+    get-model) shift; command_get_model "$@" ;;
+    set-model) shift; command_set_model "$@" ;;
     review) shift; command_review "$@" ;;
     collect) shift; command_collect "$@" ;;
     clean) shift; command_clean "$@" ;;

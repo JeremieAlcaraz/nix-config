@@ -13,6 +13,7 @@ MARKER="$MIRROR/.OSS_MUTAGEN_MIRROR"
 [[ -d /opt/daisy-apps/oss/data/pb_data ]] || { echo "missing PocketBase data" >&2; exit 1; }
 [[ "$(stat -c '%U:%G:%a' /opt/daisy-apps/oss/data/pb_data)" == oss:oss:750 ]] || { echo "unsafe PocketBase data ownership or mode" >&2; exit 1; }
 [[ "$MIRROR" != /opt/daisy-apps/oss/data* ]] || { echo "data overlaps mirror" >&2; exit 1; }
+[[ -x /opt/daisy-apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh ]] || { echo "missing Aster ops task contract" >&2; exit 1; }
 
 systemctl is-enabled --quiet oss-live.service
 systemctl is-active --quiet oss-live.service
@@ -26,6 +27,7 @@ curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3010/
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3010/api/health
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8788/health
 curl --fail --silent --show-error http://127.0.0.1:8788/aster/status | jq -e '.ok == true' >/dev/null
+curl --fail --silent --show-error http://127.0.0.1:8788/aster/models | jq -e '.ok == true and (.models | length > 0)' >/dev/null
 
 listeners="$(ss -H -ltn)"
 for port in 3010 8090 8788; do

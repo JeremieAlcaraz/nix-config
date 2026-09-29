@@ -8,7 +8,9 @@ HARNESS_DIR="${ASTER_PI_HARNESS_DIR:-/srv/pi-worker/runtime/agents/harness/pi}"
 KEY_PATH="${ASTER_CLOVER_KEY_PATH:-/etc/pi-worker/clover-api-key}"
 RUN_ID="${ASTER_RUN_ID:-github-stars-20260526-160627}"
 CLOVER_URL="${ASTER_CLOVER_URL:-https://host.tailnet.example/v1}"
-CLOVER_MODEL="${ASTER_CLOVER_MODEL:-gpt-5.3-codex-spark}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MODEL_HELPER_SRC="${SCRIPT_DIR}/aster-model-catalog.py"
+MODEL_HELPER="/usr/local/libexec/aster-model-catalog"
 
 log() { printf '[aster-clover] %s\n' "$*"; }
 fail() { printf '[aster-clover] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -33,54 +35,21 @@ log "resolving Clover API key from CT ${CLOVER_CTID} without printing it"
 clover_key="$(resolve_clover_key | tr -d '\r\n')"
 [[ "${clover_key}" == cpa_* ]] || fail "resolved Clover API key has unexpected format"
 
-log "installing Clover key and Pi provider config on Aster CT ${ASTER_CTID}"
+[[ -f "${MODEL_HELPER_SRC}" ]] || fail "model helper missing: ${MODEL_HELPER_SRC}"
+
+if ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- tmux has-session -t 'aster-${RUN_ID}'" 2>/dev/null; then
+  fail "Aster worker ${RUN_ID} is running; stop it before changing provider/model configuration"
+fi
+
+log "installing Clover key and model helper on Aster CT ${ASTER_CTID}"
 printf '%s' "${clover_key}" | ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- sh -lc 'umask 077; cat >${KEY_PATH}'"
+ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- install -d -m 0755 /usr/local/libexec"
+ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- sh -lc 'umask 022; cat >${MODEL_HELPER}; chmod 0755 ${MODEL_HELPER}'" <"${MODEL_HELPER_SRC}"
 
-ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- env HARNESS_DIR='${HARNESS_DIR}' KEY_PATH='${KEY_PATH}' RUN_ID='${RUN_ID}' CLOVER_URL='${CLOVER_URL}' CLOVER_MODEL='${CLOVER_MODEL}' python3 - <<'PY'
-import json, os
-from pathlib import Path
+log "discovering Clover models and converging the active stars run"
+result="$(ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- env ASTER_CLOVER_URL='${CLOVER_URL}' ASTER_CLOVER_KEY_PATH='${KEY_PATH}' ASTER_PI_HARNESS_DIR='${HARNESS_DIR}' ${MODEL_HELPER} bootstrap --run-dir '/srv/pi-worker/runs/${RUN_ID}'")"
+selected_model="$(printf '%s' "${result}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["selectedModel"])')"
 
-harness = Path(os.environ['HARNESS_DIR'])
-key_path = os.environ['KEY_PATH']
-run_id = os.environ['RUN_ID']
-clover_url = os.environ['CLOVER_URL']
-clover_model = os.environ['CLOVER_MODEL']
+ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- sh -lc 'chmod 600 ${KEY_PATH} ${HARNESS_DIR}/models.json ${HARNESS_DIR}/settings.json /srv/pi-worker/runs/${RUN_ID}/.env; PI_CODING_AGENT_DIR=${HARNESS_DIR} PATH=/opt/pi:/opt/node-v22.19.0-linux-x64:\$PATH pi --list-models clover >/dev/null'"
 
-models_path = harness / 'models.json'
-models = json.loads(models_path.read_text()) if models_path.exists() else {'providers': {}}
-providers = models.setdefault('providers', {})
-providers['clover'] = {
-    'baseUrl': clover_url,
-    'api': 'openai-responses',
-    'apiKey': f'!cat {key_path}',
-    'models': [{
-        'id': clover_model,
-        'name': f'{clover_model} via Clover',
-        'reasoning': True,
-        'input': ['text'],
-        'contextWindow': 272000,
-        'maxTokens': 128000,
-    }],
-}
-models_path.write_text(json.dumps(models, indent=2) + '\n')
-
-settings_path = harness / 'settings.json'
-settings = json.loads(settings_path.read_text()) if settings_path.exists() else {}
-enabled = settings.setdefault('enabledModels', [])
-model_ref = f'clover/{clover_model}'
-if model_ref not in enabled:
-    enabled.insert(0, model_ref)
-settings['defaultProvider'] = 'clover'
-settings['defaultModel'] = clover_model
-settings_path.write_text(json.dumps(settings, indent=2) + '\n')
-
-run_env = Path('/srv/pi-worker/runs') / run_id / '.env'
-if run_env.exists():
-    lines = [line for line in run_env.read_text().splitlines() if not line.startswith('PI_ENRICH_MODEL=')]
-    lines.append(f'PI_ENRICH_MODEL={model_ref}')
-    run_env.write_text('\n'.join(lines) + '\n')
-PY"
-
-ssh "${PROXMOX_NODE}" "pct exec ${ASTER_CTID} -- sh -lc 'chmod 600 ${KEY_PATH} ${HARNESS_DIR}/models.json ${HARNESS_DIR}/settings.json; PI_CODING_AGENT_DIR=${HARNESS_DIR} PATH=/opt/pi:/opt/node-v22.19.0-linux-x64:\$PATH pi --list-models clover >/dev/null'"
-
-log "OK: Aster Pi runtime now exposes clover/${CLOVER_MODEL}"
+log "OK: Aster Pi runtime selected ${selected_model}"
