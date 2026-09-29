@@ -1311,6 +1311,15 @@ aster-task-refresh run_id:
 aster-task-resume run_id:
 	./hosts/aster/scripts/pi-task-run.sh resume {{run_id}}
 
+aster-task-models run_id:
+	./hosts/aster/scripts/pi-task-run.sh models {{run_id}}
+
+aster-task-model run_id:
+	./hosts/aster/scripts/pi-task-run.sh get-model {{run_id}}
+
+aster-task-set-model run_id model:
+	./hosts/aster/scripts/pi-task-run.sh set-model {{run_id}} {{model}}
+
 aster-task-review run_id:
 	./hosts/aster/scripts/pi-task-run.sh review {{run_id}}
 

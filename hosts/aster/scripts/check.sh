@@ -61,6 +61,7 @@ check_tool "MimiRemind worker credential" "test -f /etc/pi-worker/mimiremind.env
 
 log "checking pi task orchestration baseline"
 check_tool "runs directory" "test -d /srv/pi-worker/runs"
+check_tool "model catalog helper" "test -x /usr/local/libexec/aster-model-catalog"
 check_tool "tmux server usable" "tmux start-server"
 
 log "OK"

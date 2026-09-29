@@ -300,7 +300,22 @@ The GitHub stars enrichment worker should use Clover instead of direct/expiring 
 hosts/aster/scripts/configure-clover-provider.sh
 ```
 
-This retrieves the runtime-only CLIProxyAPI key from CT `115` (`clover`), stores it on Aster as `/etc/pi-worker/clover-api-key`, adds a `clover/gpt-5.3-codex-spark` Pi model using `openai-responses`, and sets the active stars run `PI_ENRICH_MODEL` accordingly. The key is never printed.
+This retrieves the runtime-only CLIProxyAPI key from CT `115` (`clover`), stores it on Aster as `/etc/pi-worker/clover-api-key`, discovers the authenticated `/v1/models` catalog, and configures those text-capable models in Pi through `openai-responses`. The exact API identifier for the default is `clover/gpt-6-luna`. The bootstrap migrates the former `clover/gpt-5.3-codex-spark` default to GPT-6 Luna, but preserves any later explicit valid selection. The key is never printed.
+
+Inspect the current model and sanitized catalog:
+
+```bash
+just aster-task-model github-stars-20260526-160627
+just aster-task-models github-stars-20260526-160627
+```
+
+Choose a model for the next worker start:
+
+```bash
+just aster-task-set-model github-stars-20260526-160627 clover/gpt-6-luna
+```
+
+Selection fails closed if the worker is running or the model is absent from Clover's current catalog. Both the weekly timer and manual resume load `PI_ENRICH_MODEL` from the same mode-0600 run environment. To roll back, stop the worker and select another model returned by `aster-task-models`; never edit the provider key or expose it to the application/browser.
 
 ## Secrets
 

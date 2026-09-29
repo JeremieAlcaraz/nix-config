@@ -5,6 +5,7 @@ MODE="${1:-dry-run}"
 case "$MODE" in dry-run|apply) ;; *) echo "Usage: apply.sh [dry-run|apply]" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SERVICE_DIR="$ROOT/hosts/cosmos/services/oss"
+ASTER_TASK_SCRIPT="$ROOT/hosts/aster/scripts/pi-task-run.sh"
 REMOTE_HOST="${COSMOS_SSH_HOST:-root@cosmos}"
 SSH_TRANSPORT="${COSMOS_SSH_TRANSPORT:-tailscale}"
 
@@ -24,6 +25,7 @@ Cosmos OSS personal-live apply plan
   mirror:        /opt/daisy-apps/oss/mirror (Mutagen one-way replica)
   data:          /opt/daisy-apps/oss/data (preserved)
   runtime:       systemd -> Process Compose -> Vite/PocketBase/ops bridge
+  ops contract:  hosts/aster/scripts/pi-task-run.sh -> /opt/daisy-apps/oss/ops/infra
   canonical URL: https://host.tailnet.example
   Aster URL:     https://host.tailnet.example
 
@@ -43,10 +45,13 @@ EOF
 fi
 
 command -v tar >/dev/null 2>&1 || { echo "tar is required" >&2; exit 1; }
+[[ -f "$ASTER_TASK_SCRIPT" ]] || { echo "missing Aster task script: $ASTER_TASK_SCRIPT" >&2; exit 1; }
 
 tar -C "$SERVICE_DIR" \
   --exclude '.env' --exclude '.env.*' --exclude 'secrets/*.yaml' \
   -czf - . | remote \
   "install -d -m 0755 -o root -g root /opt/daisy-apps/oss && tar --no-same-owner -xzf - -C /opt/daisy-apps/oss && find /opt/daisy-apps/oss -maxdepth 1 -type f -name '*.sh' -exec chmod 0755 {} +"
+
+remote "install -d -m 0755 -o root -g root /opt/daisy-apps/oss/ops/infra/hosts/aster/scripts && cat >/opt/daisy-apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh && chmod 0755 /opt/daisy-apps/oss/ops/infra/hosts/aster/scripts/pi-task-run.sh" <"$ASTER_TASK_SCRIPT"
 
 remote "/opt/daisy-apps/oss/apply-runtime.sh"
