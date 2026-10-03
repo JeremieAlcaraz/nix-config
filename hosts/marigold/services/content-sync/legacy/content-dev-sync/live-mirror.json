@@ -13,7 +13,7 @@
   },
   "marker": {
     "name": ".CONTENT_DEV_MUTAGEN_MIRROR",
-    "source": "hosts/bluebell/services/content-dev/.CONTENT_DEV_MUTAGEN_MIRROR"
+    "source": "hosts/bluebell/services/content/rollback/content-dev/.CONTENT_DEV_MUTAGEN_MIRROR"
   },
   "session": {
     "name": "j12z-content-bluebell",
