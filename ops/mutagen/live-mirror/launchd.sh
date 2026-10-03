@@ -20,6 +20,19 @@ PLIST="$HOME/Library/LaunchAgents/$LIVE_MIRROR_LAUNCH_AGENT_LABEL.plist"
 TEMPLATE="$ROOT/com.jeremiealcaraz.live-mirror.plist.template"
 DOMAIN="gui/$(id -u)"
 
+lint_plist() {
+  if command -v plutil >/dev/null 2>&1; then
+    plutil -lint "$1" >/dev/null
+  else
+    python3 - "$1" <<'PY'
+import plistlib
+import sys
+with open(sys.argv[1], "rb") as handle:
+    plistlib.load(handle)
+PY
+  fi
+}
+
 render() {
   local destination="$1"
   python3 - "$TEMPLATE" "$destination" "$CONTROLLER" "$LIVE_MIRROR_PROFILE" "$HOME" "$MUTAGEN_BIN_DIR" "$LIVE_MIRROR_LOG_DIRECTORY" "$LIVE_MIRROR_LAUNCH_AGENT_LABEL" <<'PY'
@@ -38,7 +51,7 @@ for token, value in {
     text = text.replace(token, value)
 Path(destination).write_text(text)
 PY
-  plutil -lint "$destination" >/dev/null
+  lint_plist "$destination"
 }
 
 check() {
