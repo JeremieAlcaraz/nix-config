@@ -20,7 +20,7 @@ Les anciens profils J12Z sont pausés et conservés uniquement sous `services/co
 
 ## MimiRelation live mirror
 
-Le workload [`services/mimirelation-sync/`](./services/mimirelation-sync/) déclare le miroir `one-way-replica` de `~/code/relation` vers Jasmine. Il utilise le moteur partagé avec un state directory, des logs, un `known_hosts` et un LaunchAgent propres au profil.
+Le workload [`services/mimirelation-sync/`](./services/mimirelation-sync/) déclare le miroir `one-way-replica` de `~/code/mimirelation` vers Jasmine. Il utilise le moteur partagé avec un state directory, des logs, un `known_hosts` et un LaunchAgent propres au profil.
 
 ```bash
 just mimirelation-sync-apply       # dry-run

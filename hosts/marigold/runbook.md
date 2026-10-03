@@ -87,7 +87,7 @@ just mimirelation-sync-smoke
 just mimirelation-sync-check
 ```
 
-Le profil crée `mimirelation-jasmine` depuis `~/code/relation` vers `/srv/mimirelation/repo`. Son état, ses logs, son `known_hosts` et son LaunchAgent sont isolés de j12zcontent. Il ne touche jamais `/var/lib/mimirelation/pb_data`, Process Compose ou Tailscale Serve.
+Le profil crée `mimirelation-jasmine` depuis `~/code/mimirelation` vers `/srv/mimirelation/repo`. Son état, ses logs, son `known_hosts` et son LaunchAgent sont isolés des autres miroirs. Il ne touche jamais `/var/lib/mimirelation/pb_data`, Process Compose ou Tailscale Serve.
 
 ## Buttercup Mimibook live mirror
 

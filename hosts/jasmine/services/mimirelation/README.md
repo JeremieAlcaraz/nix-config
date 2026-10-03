@@ -1,6 +1,6 @@
 # MimiRelation sur Jasmine
 
-Jasmine est le host personnel canonique de MimiRelation. Le code reste édité exclusivement dans `~/code/relation` sur Marigold et le profil infra #735 le réplique en `one-way-replica` vers `/srv/mimirelation/repo`. Jasmine conserve la dernière réplique disponible lorsque le contrôleur Marigold est pausé ou hors ligne.
+Jasmine est le host personnel canonique de MimiRelation. Le code reste édité exclusivement dans `~/code/mimirelation` sur Marigold et le profil infra #735 le réplique en `one-way-replica` vers `/srv/mimirelation/repo`. Jasmine conserve la dernière réplique disponible lorsque le contrôleur Marigold est pausé ou hors ligne.
 
 ## Frontières
 
