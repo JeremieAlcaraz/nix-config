@@ -27,6 +27,12 @@ just host-check cosmos
 
 Les commandes sans `apply` sont read-only. Provisioning, préparation runtime, création Mutagen, cutover, données, Tailscale et Notion ont des frontières d’approbation distinctes.
 
+### Périmètre CI : runtime uniquement
+
+Le workflow OSS utilise `./hosts/cosmos/scripts/apply.sh apply runtime` : il préserve `.env` et les credentials Restic/rclone, vérifie leur présence ainsi que le timer de backup actif/enabled, puis déploie le runtime. Il ne déchiffre pas SOPS et ne redistribue aucun secret. Si ces prérequis manquent, il refuse le déploiement avant tout transfert.
+
+La convergence complète reste `just host-apply cosmos apply` (scope `full` par défaut), depuis un opérateur disposant de l’identité SOPS, avec approbation explicite. Un déploiement runtime ne constitue pas une certification de restauration ou une rotation de credentials.
+
 ## Reconstruction sequence
 
 1. Confirmer que CT127 est absent ou que son remplacement destructif est explicitement approuvé.

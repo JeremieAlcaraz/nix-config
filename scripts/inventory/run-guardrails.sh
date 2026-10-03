@@ -263,6 +263,7 @@ step host carnation python3 ./tests/inventory/test-carnation-restore-validator.p
 step host carnation ./tests/inventory/test-carnation-certification-adapter.sh
 step host clover python3 ./tests/inventory/test-clover-restore-validator.py
 step host clover ./tests/inventory/test-clover-certification-adapter.sh
+step host cosmos ./tests/inventory/test-cosmos-runtime-deploy.sh
 step host cosmos python3 ./tests/inventory/test-cosmos-restore-validator.py
 step host cosmos ./tests/inventory/test-cosmos-certification-adapter.sh
 step host dahlia python3 ./tests/inventory/test-dahlia-restore-validator.py

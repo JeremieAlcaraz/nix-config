@@ -2,7 +2,9 @@
 set -euo pipefail
 
 MODE="${1:-dry-run}"
-case "$MODE" in dry-run|apply) ;; *) echo "Usage: apply.sh [dry-run|apply]" >&2; exit 2 ;; esac
+SCOPE="${2:-full}"
+case "$MODE" in dry-run|apply) ;; *) echo "Usage: apply.sh [dry-run|apply] [full|runtime]" >&2; exit 2 ;; esac
+case "$SCOPE" in full|runtime) ;; *) echo "Invalid apply scope: $SCOPE" >&2; exit 2 ;; esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SERVICE_DIR="$ROOT/hosts/cosmos/services/oss"
 ASTER_TASK_SCRIPT="$ROOT/hosts/aster/scripts/pi-task-run.sh"
@@ -20,6 +22,7 @@ remote() {
 cat <<EOF
 Cosmos OSS personal-live apply plan
   mode:          $MODE
+  scope:         $SCOPE
   host:          cosmos (CT 127 on Daisy)
   transport:     $SSH_TRANSPORT
   mirror:        /opt/daisy-apps/oss/mirror (Mutagen one-way replica)
@@ -32,9 +35,19 @@ Cosmos OSS personal-live apply plan
 This operation does not create the Mutagen session, move data, change Tailscale, or update Notion.
 EOF
 
-RUNTIME_FILE_SOURCE="${HOST_RUNTIME_ENV_FILE:-}" \
-  "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" --host cosmos --destination /opt/daisy-apps/oss/.env --mode 0600 "$MODE"
-"$ROOT/ops/proxmox/lxc-app-host/restic-setup.sh" --host cosmos --workload oss "$MODE"
+if [[ "$SCOPE" == full ]]; then
+  RUNTIME_FILE_SOURCE="${HOST_RUNTIME_ENV_FILE:-}" \
+    "$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh" --host cosmos --destination /opt/daisy-apps/oss/.env --mode 0600 "$MODE"
+  "$ROOT/ops/proxmox/lxc-app-host/restic-setup.sh" --host cosmos --workload oss "$MODE"
+else
+  echo "Runtime-only: existing environment and backup credentials are preserved; backup preflight is read-only."
+  if [[ "$MODE" == apply ]]; then
+    remote 'set -eu; test -s /opt/daisy-apps/oss/.env; test -s /root/.config/restic/password; test -s /root/.config/rclone/rclone.conf; command -v restic >/dev/null; command -v rclone >/dev/null; systemctl is-enabled --quiet oss-restic-backup.timer; systemctl is-active --quiet oss-restic-backup.timer' || {
+      echo "Runtime deploy refused: environment or backup prerequisites missing; run an explicitly approved full apply from a SOPS-capable operator." >&2
+      exit 1
+    }
+  fi
+fi
 
 if [[ "$MODE" == dry-run ]]; then
   cat <<'EOF'
