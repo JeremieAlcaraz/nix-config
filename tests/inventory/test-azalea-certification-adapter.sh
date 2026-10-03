@@ -41,7 +41,7 @@ rm -rf "$CONTENT_REPO/dist"
 
 TEST_POLICY="$TMP/policy.json"
 jq --arg ref "$CONTENT_REF" --arg tag "$CONTENT_TAG" --arg sha "$CONTENT_SHA" --arg repo "$CONTENT_REPO" '
-  .result_overrides = {}
+  .result_overrides = {"azalea": {"result": "PENDING"}}
   | .host_adapters.azalea.content_source_repo = $repo
   | .host_adapters.azalea.content_source_ref = $ref
   | .host_adapters.azalea.content_source_tag = $tag

@@ -72,7 +72,7 @@ EOF
 chmod +x "$tmp/bin/ssh" "$tmp/bin/tailscale" "$tmp/bin/just"
 
 # Every host dry-run must be completely offline, including app and backup plans.
-for host in violet zinnia dahlia peony cosmos azalea lily primrose tulip lotus freesia gardenia; do
+for host in violet zinnia dahlia peony cosmos lily primrose tulip lotus freesia gardenia; do
   PATH="$tmp/bin:$PATH" FAKE_LOG="$log" "$ROOT/hosts/$host/scripts/provision.sh" dry-run >/dev/null
   PATH="$tmp/bin:$PATH" FAKE_LOG="$log" "$ROOT/hosts/$host/scripts/apply.sh" dry-run >/dev/null
 done

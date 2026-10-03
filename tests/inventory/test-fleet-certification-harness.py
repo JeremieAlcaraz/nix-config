@@ -28,15 +28,21 @@ def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.Com
 
 def main() -> None:
     matrix = module.build_matrix(ROOT, POLICY)
-    assert matrix["host_count"] == 46
+    assert matrix["host_count"] == 50
     assert matrix["mode_counts"] == {
         "template-clone": 3,
-        "lxc-reconstruction": 27,
-        "qemu-reconstruction": 6,
+        "lxc-reconstruction": 29,
+        "qemu-reconstruction": 7,
         "read-only": 6,
-        "negative-contract": 4,
+        "negative-contract": 5,
     }
-    assert matrix["result_counts"] == {"PENDING": 23, "N/A": 4, "PASS": 13, "PASS-NO-RESTORE": 6}
+    assert matrix["result_counts"] == {
+        "BLOCKED": 1,
+        "PENDING": 26,
+        "N/A": 4,
+        "PASS": 13,
+        "PASS-NO-RESTORE": 6,
+    }
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["wisteria"]["result"] == "N/A"
     assert by_host["wisteria"]["lifecycle"] == "retired"
@@ -54,6 +60,7 @@ def main() -> None:
     assert by_host["aster"]["result"] == "PASS-NO-RESTORE"
     assert by_host["aster"]["evidence"] == ["docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"]
     assert by_host["azalea"]["result"] == "PASS"
+    assert by_host["azalea"]["lifecycle"] == "retired"
     assert by_host["azalea"]["evidence"] == ["docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"]
     assert by_host["bellflower"]["result"] == "PASS"
     assert by_host["bellflower"]["evidence"] == ["docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"]

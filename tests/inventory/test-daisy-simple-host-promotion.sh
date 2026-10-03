@@ -11,8 +11,7 @@ rows=(
   'zinnia|inspiration|122|native-systemd|1|1024|512|16'
   'dahlia|imagia|123|native-systemd|1|1024|512|16'
   'peony|brand|124|native-systemd|1|1024|512|16'
-  'cosmos|oss|127|native-systemd|2|2048|1024|24'
-  'azalea|content|128|native-systemd|1|1024|512|16'
+  'cosmos|oss|127|process-compose|2|2048|1024|24'
   'lily|documents|129|native-systemd|1|1024|512|16'
   'primrose|cal-worker|131|native-systemd|1|512|512|8'
   'tulip|gitea-large-runner|130|native-systemd|4|12288|1024|96'
@@ -77,7 +76,7 @@ active_paths=(
   "$ROOT/hosts/daisy/runbook.md"
   "$ROOT/hosts/daisy/scripts"
   "$ROOT/hosts/violet" "$ROOT/hosts/zinnia" "$ROOT/hosts/dahlia"
-  "$ROOT/hosts/peony" "$ROOT/hosts/cosmos" "$ROOT/hosts/azalea"
+  "$ROOT/hosts/peony" "$ROOT/hosts/cosmos"
   "$ROOT/hosts/lily" "$ROOT/hosts/primrose" "$ROOT/hosts/tulip"
 )
 if rg -n 'hosts/daisy/apps/(memos|inspiration|imagia|brand|oss|content|documents|cal-worker)|hosts/daisy/runners/gitea-large-runner' "${active_paths[@]}" >/dev/null; then
@@ -90,4 +89,4 @@ if grep -R -E '(PASSWORD|TOKEN|SECRET)=([^<{[:space:]]|$)|PRIVATE KEY|BEGIN .* K
   fail "Tulip declaration contains secret-looking material"
 fi
 
-printf 'Daisy simple host promotion tests: 9 v1 hosts, resolvers, aliases and dry-runs passed\n'
+printf 'Daisy simple host promotion tests: 8 active v1 hosts, resolvers, aliases and dry-runs passed\n'
