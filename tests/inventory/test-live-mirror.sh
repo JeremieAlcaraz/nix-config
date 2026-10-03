@@ -128,12 +128,7 @@ case "${1:-}" in
   *) printf 'Darwin\n' ;;
 esac
 EOF
-cat >"$fake/bin/plutil" <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-[[ "${1:-}" == -lint ]]
-EOF
-chmod +x "$fake/bin/launchctl" "$fake/bin/uname" "$fake/bin/plutil"
+chmod +x "$fake/bin/launchctl" "$fake/bin/uname"
 
 export HOME="$fake/home"
 export LIVE_MIRROR_MUTAGEN_BIN="$fake/bin/mutagen"
@@ -265,7 +260,7 @@ HOME="$dry_home" "$ENGINE/apply.sh" "$ENGINE/profiles/example.json" dry-run >/de
 [[ ! -e "$dry_home/.local/libexec/live-mirror" ]] || fail "dry-run installed Mutagen"
 [[ ! -e "$dry_home/Library/LaunchAgents" ]] || fail "dry-run installed a LaunchAgent"
 "$ENGINE/launchd.sh" "$fake/mirror-alpha.json" dry-run >/dev/null
-plutil -lint "$ENGINE/com.jeremiealcaraz.live-mirror.plist.template" >/dev/null
+python3 -c 'import plistlib, sys; plistlib.load(open(sys.argv[1], "rb"))' "$ENGINE/com.jeremiealcaraz.live-mirror.plist.template"
 
 for wrapper in "$ENGINE/openssh/ssh" "$ENGINE/openssh/scp"; do
   grep -Fq 'StrictHostKeyChecking=yes' "$wrapper" || fail "strict host checking missing: $wrapper"
