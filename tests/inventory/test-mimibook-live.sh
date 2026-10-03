@@ -17,7 +17,11 @@ done
 [[ ! -e "$SERVICE/process-compose.yml" ]] || fail "product Process Compose profile is duplicated in Infra"
 
 for script in "$SERVICE"/*.sh "$HOST/scripts"/*.sh; do bash -n "$script"; done
-plan="$("$HOST/scripts/apply.sh" dry-run)"
+fixture="$(mktemp -d)"
+trap 'rm -rf "$fixture"' EXIT
+git -C "$fixture" init -q
+git -C "$fixture" -c user.name=Fixture -c user.email=fixture@example.invalid commit --allow-empty -qm fixture
+plan="$(MIMIBOOK_LOCAL_SOURCE_ROOT="$fixture" "$HOST/scripts/apply.sh" dry-run)"
 grep -Fq 'systemd -> Process Compose -> Hono watch + two Vite HMR + proxy' <<<"$plan" || fail "dry-run plan misses supervisor topology"
 grep -Fq 'source ref:' <<<"$plan" || fail "dry-run does not declare the canonical commit"
 grep -Fq 'No Git clone' <<<"$plan" || fail "dry-run does not declare source authority"
