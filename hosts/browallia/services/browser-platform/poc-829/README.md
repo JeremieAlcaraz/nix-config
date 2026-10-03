@@ -1,5 +1,9 @@
 # #829 — Panerelay standard en laboratoire isolé
 
+## État de reprise après rapatriement dans main
+
+Le worktree expérimental est retiré après conservation des preuves. Le [rapport live partiel](LAB-RESULTS.md) confirme URL/snapshot/saisie/clic sur Lab A via Panerelay 0.11.1 et Agent Browser 0.38.1. Ce dossier est un dossier de certification historique, pas le domicile d’une implémentation Panerelay. #829 reste ouverte/en attente : focus, multi-onglets/sessions, révocation et Canary restent non certifiés. Les anciens blocages mode local/consentement ci-dessous décrivent la préparation passée, pas le dernier résultat. Reprendre dans le dépôt propriétaire de l’intégration si du code produit est nécessaire.
+
 ## Décision actuelle — prioritaire sur l'ancien cadrage
 
 L'utilisateur abandonne l'adaptateur à capacités fermées comme cible de ce POC. Tester **Panerelay standard avec ses capacités complètes** en laboratoire isolé : absence de grant, current-tab puis all-tabs autorisé par l'humain, ciblage de deux onglets et d'un tiers, création inactive, focus OS/onglet visible, multi-sessions, révocation/reconnexion et fermeture du seul onglet agent. Multi-browser Chromium/Canary uniquement sur profils jetables si possible.
