@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# diagnose deliberately defaults to exit 1; only the ERR trap passes its status.
+# shellcheck disable=SC2120,SC2119
 set -euo pipefail
 
 SERVICE=mimijob.service
