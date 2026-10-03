@@ -2,7 +2,6 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/jonquil/services/mimijob"
-APP="~/code/mimijob"
 fail() { echo "mimijob live test failed: $*" >&2; exit 1; }
 
 for file in runtime-versions.conf runtime.env.template npmrc.public models.json settings.json \
@@ -21,7 +20,7 @@ source "$SERVICE/runtime-versions.conf"
 for digest in "$NODE_LINUX_X64_SHA256" "$PROCESS_COMPOSE_LINUX_AMD64_SHA256" "$POCKETBASE_LINUX_AMD64_SHA256"; do
   [[ "$digest" =~ ^[0-9a-f]{64}$ ]] || fail "invalid runtime checksum"
 done
-[[ "$(jq -r .packageManager "$APP/package.json")" == "pnpm@$PNPM_VERSION" ]] || fail "application pnpm pin drift"
+grep -Fq 'packageManager must pin pnpm@$PNPM_VERSION' "$SERVICE/install-runtime.sh" || fail "deployment package-manager guard missing"
 
 # Runtime remains loopback-only and migration authorization is absent.
 for expected in \
@@ -45,10 +44,8 @@ done
 if grep -Eq '^MIMIJOB_(MIGRATION_APPROVED|PB_MIGRATIONS_DIR)=' "$SERVICE/runtime.env.template"; then
   fail "long-running runtime carries migration authorization"
 fi
-if grep -Eq 'pocketbase-migrate|pb:migrate|--automigrate=true|superuser upsert' "$APP/process-compose.yaml"; then
-  fail "Process Compose embeds an implicit PocketBase mutation"
-fi
-grep -Fq 'pocketbase-serve.sh' "$APP/process-compose.yaml" || fail "explicit serve wrapper missing"
+# Application source contracts live in test-mimijob-app-contract.sh, which
+# requires an explicit checkout and is not a repository-only CI fixture.
 
 # systemd owns one hardened supervisor and receives the model key only as a credential.
 grep -Fqx 'LoadCredential=model-api-key:/etc/mimijob/model-api-key' "$SERVICE/mimijob.service" || fail "model credential binding missing"
@@ -61,11 +58,6 @@ grep -Fq 'ReadOnlyPaths=/srv/mimijob/repo' "$SERVICE/mimijob.service" || fail "m
 grep -Fq '!cat /run/credentials/mimijob.service/model-api-key' "$SERVICE/models.json" || fail "model credential command drift"
 [[ "$(jq -r .defaultModel "$SERVICE/settings.json")" == gpt-5.6-luna ]] || fail "default model drift"
 if rg -n 'cpa_[A-Za-z0-9_-]+' "$SERVICE" --glob '!install-clover-credential.sh' >/dev/null; then fail "credential-like value committed"; fi
-
-# Application routes assistant endpoints first and then PocketBase through the same origin.
-grep -Fq "'/api/models': assistantUrl" "$APP/vite.config.ts" || fail "assistant proxy missing"
-grep -Fq "'/api': pocketbaseUrl" "$APP/vite.config.ts" || fail "PocketBase same-origin fallback missing"
-grep -Fq 'MIMIJOB_PUBLIC_HOST' "$APP/vite.config.ts" || fail "public HMR host missing"
 
 # Inventory and secret ownership are explicit without storing a value.
 [[ "$(yq -r '.spec.secrets.required' "$ROOT/hosts/jonquil/inventory.yaml")" == true ]] || fail "runtime secret not declared"
@@ -85,4 +77,4 @@ for recipe in mimijob-clover-credential mimijob-auto-session-credentials mimijob
 done
 
 shellcheck "$SERVICE"/*.sh
-printf 'mimijob live tests: pins, checksums, loopback, credentials, same-origin proxy, migration guards, dry-runs and recipes passed\n'
+printf 'mimijob live tests: pins, checksums, loopback, credentials, migration guards, dry-runs and recipes passed\n'
