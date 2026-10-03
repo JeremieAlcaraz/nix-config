@@ -57,7 +57,7 @@ HOME="$fake/home" "$SHARED/launchd.sh" "$PROFILE" dry-run >/dev/null
 HOME="$fake/home" "$ROOT/hosts/heather/scripts/prepare-live.sh" dry-run >/dev/null
 [[ ! -e "$fake/home/.local/libexec/live-mirror" ]] || fail "dry-run installed Mutagen"
 [[ ! -e "$fake/home/Library/LaunchAgents" ]] || fail "dry-run installed LaunchAgent"
-plutil -lint "$SHARED/com.jeremiealcaraz.live-mirror.plist.template" >/dev/null
+python3 -c 'import plistlib, sys; plistlib.load(open(sys.argv[1], "rb"))' "$SHARED/com.jeremiealcaraz.live-mirror.plist.template"
 
 for recipe in validate apply start status monitor flush pause resume smoke check stop launchd-check test; do
   rg -q "^mimihome-sync-${recipe}" "$ROOT/justfile" || fail "missing just recipe: $recipe"
