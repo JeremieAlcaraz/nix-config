@@ -96,7 +96,9 @@ set -euo pipefail
 printf 'ssh[%s]' "${MUTAGEN_DATA_DIRECTORY:-unset}" >>"$FAKE_LOG"
 printf ' <%s>' "$@" >>"$FAKE_LOG"
 printf '\n' >>"$FAKE_LOG"
-cat >/dev/null || true
+if [[ "${*: -1}" == *'cat >'* ]]; then
+  cat >/dev/null || true
+fi
 exit 0
 EOF
 chmod +x "$fake/bin/ssh"
