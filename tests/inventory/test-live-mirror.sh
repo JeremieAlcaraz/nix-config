@@ -119,7 +119,16 @@ printf ' <%s>' "$@" >>"$FAKE_LOG"
 printf '\n' >>"$FAKE_LOG"
 exit 0
 EOF
-chmod +x "$fake/bin/launchctl"
+cat >"$fake/bin/uname" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+case "${1:-}" in
+  -s) printf 'Darwin\n' ;;
+  -m) printf 'arm64\n' ;;
+  *) printf 'Darwin\n' ;;
+esac
+EOF
+chmod +x "$fake/bin/launchctl" "$fake/bin/uname"
 
 export HOME="$fake/home"
 export LIVE_MIRROR_MUTAGEN_BIN="$fake/bin/mutagen"
