@@ -7,7 +7,7 @@
 - Hypervisor: `daisy`
 - CTID: `128`
 - Runtime: Debian 12 LXC
-- Workload declaration: `services/content/`
+- Archived workload declaration: `services/content/` (`runtime: none`; reconstruction evidence only)
 - Historical Tailscale route: `svc:content` → `azalea:3011` (retired; the active service points to Bluebell)
 - Runtime data: `/opt/daisy-apps/content`, `/opt/daisy-apps/content/knowledge`, `/opt/daisy-apps/content/serve-root`
 

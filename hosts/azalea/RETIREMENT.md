@@ -15,7 +15,7 @@ Azalea était le CT Daisy 128 dédié au pipeline artefact historique de Content
 
 - Le repository Restic et son historique ne sont pas purgés.
 - Le manifest SOPS reste versionné parce qu'il contient le matériel nécessaire à une récupération future.
-- Les anciennes déclarations et scripts sous `services/content/` restent uniquement comme documentation exécutable de reconstruction et rollback ; ils ne constituent plus un workload actif.
+- Les anciennes déclarations et scripts sous `services/content/` restent uniquement comme documentation exécutable de reconstruction et rollback. L’inventaire les représente par un workload archivistique `runtime: none`, sans service actif.
 - L'identité Tailscale et la page Notion doivent être nettoyées uniquement après leurs approbations séparées.
 
 ## Reconstruction exceptionnelle

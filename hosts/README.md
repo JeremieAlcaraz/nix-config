@@ -4,16 +4,16 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **43**
+- Workloads : **45**
 
 ## Machines
 
 | Host | Kind | Lifecycle | Environment | Placement | OS | Workloads |
 | --- | --- | --- | --- | --- | --- | --- |
 | [acacia](acacia/) | proxmox-qemu | active | development | crocus/133 | ubuntu 24.04 | — |
-| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit, pi-telegram-channel |
+| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit, pi-telegram-channel, tailscale-service-host |
 | [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker |
-| [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | — |
+| [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
 | [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform |

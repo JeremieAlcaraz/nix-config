@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Operate CT128 as the dedicated `content` host while keeping Daisy limited to hypervisor and shared deployment helpers.
+Preserve the exceptional reconstruction contract for retired CT128 without presenting Azalea as an active `content` host. Bluebell remains the canonical service owner.
 
-## Runtime contract
+## Archived runtime contract
 
 - Proxmox parent: `daisy`
 - CTID: `128`
-- Workload path in the guest remains unchanged.
-- Repository source: `hosts/azalea/services/content/`
-- Runtime changes require an explicit apply after dry-run review.
+- Historical workload path in the guest remains unchanged.
+- Repository source: `hosts/azalea/services/content/` (`runtime: none`).
+- Reconstruction or runtime changes require explicit approval after dry-run review.
 
 ## Commands
 

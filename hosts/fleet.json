@@ -85,6 +85,13 @@
           },
           "runtime": "native-systemd",
           "source": "services/pi-telegram-channel"
+        },
+        {
+          "data_paths": [],
+          "name": "tailscale-service-host",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/tailscale-service-host"
         }
       ]
     },
@@ -156,7 +163,17 @@
       "storage": "local-zfs",
       "tailscale_name": null,
       "vmid": null,
-      "workloads": []
+      "workloads": [
+        {
+          "data_paths": [
+            "/opt/daisy-apps/content"
+          ],
+          "name": "content",
+          "ports": {},
+          "runtime": "none",
+          "source": "services/content"
+        }
+      ]
     },
     {
       "ctid": 116,
@@ -2038,5 +2055,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 43
+  "workload_count": 45
 }

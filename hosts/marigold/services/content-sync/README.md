@@ -33,8 +33,11 @@ une nouvelle répétition isolée et une nouvelle session ; un restart ne suffit
 
 ## Historique et récupération
 
-`live-mirror.json` et `legacy-live-mirror.json` conservent les déclarations des
-sessions historiques, toutes pausées. `migrate.sh` est lui aussi historique :
+`live-mirror.json`, `legacy-live-mirror.json` et
+[`legacy/content-dev-sync/`](./legacy/content-dev-sync/) conservent les
+déclarations des sessions historiques, toutes pausées. Cette archive imbriquée
+n’est pas un second workload et n’expose aucune recette normale de démarrage ou
+de reprise. `migrate.sh` est lui aussi historique :
 **ne pas l'appliquer et ne pas exécuter son rollback**, car ces profils ciblent
 l'alpha disparu `~/code/j12zcontent`.
 

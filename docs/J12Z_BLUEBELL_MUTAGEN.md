@@ -1,6 +1,12 @@
 # J12Z Content → Bluebell Mutagen code mirror
 
-The infra-owned Bluebell mirror transports runtime code only:
+> **Historical pre-#800 contract.** The active mirror now uses
+> `hosts/marigold/services/content-sync/mimicontent-live-mirror.json` and
+> `~/code/mimicontent`. The J12Z profile is retained under
+> `hosts/marigold/services/content-sync/legacy/content-dev-sync/` as offline
+> recovery evidence and must not be resumed through normal recipes.
+
+The historical infra-owned Bluebell mirror transported runtime code only:
 
 ```text
 Marigold ~/code/j12zcontent
@@ -16,7 +22,7 @@ The session uses Mutagen `one-way-replica`. Beta additions are deleted and Beta 
 
 Ignore configuration is locked when a session is created. The code-only contract consequently uses a new session and state directory instead of modifying, resetting or terminating the existing session.
 
-## Active declaration
+## Historical declaration
 
 - profile: `hosts/marigold/services/content-sync/live-mirror.json`;
 - session: `j12z-content-code-bluebell`;
@@ -30,21 +36,14 @@ The profile combines `/content` with the shared exclusions for VCS metadata, dep
 
 ## Migration and rollback
 
-The historical declaration remains tracked as `hosts/marigold/services/content-sync/legacy-live-mirror.json`.
+The historical declarations remain tracked as
+`hosts/marigold/services/content-sync/legacy-live-mirror.json` and under
+`hosts/marigold/services/content-sync/legacy/content-dev-sync/`.
 
-```bash
-just content-sync-migrate
-# explicit approval boundary
-just content-sync-migrate apply content-code-only
-```
-
-The migration pauses and preserves `j12z-content-bluebell`, creates `j12z-content-code-bluebell`, and validates the new session. It never invokes `terminate` or `reset`.
-
-```bash
-just content-sync-migrate rollback restore-legacy
-```
-
-Rollback pauses the code-only session and resumes the preserved historical profile. No session state or Beta content is deleted.
+`just content-sync-migrate` remains a fail-closed historical planner. Its apply
+and rollback modes are retired by #800. Recovery must follow
+`hosts/marigold/services/content-sync/RECONCILIATION-800.md`; it never resumes an
+old writer implicitly and never invokes `terminate` or `reset`.
 
 ## Operations
 

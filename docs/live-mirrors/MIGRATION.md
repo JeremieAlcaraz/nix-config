@@ -59,6 +59,15 @@ La comparaison rsync dry-run avant et après bascule n’a trouvé aucune diffé
 
 Le contrôleur dupliqué a été retiré après ces validations. Son implémentation reste récupérable dans Git au commit `a9934935` et l’ancien state directory reste intact.
 
+### Archivage déclaratif #831
+
+La déclaration courante du profil historique est imbriquée sous
+`hosts/marigold/services/content-sync/legacy/content-dev-sync/` et l’ancien
+runtime Bluebell sous `hosts/bluebell/services/content/rollback/content-dev/`.
+Ces chemins sont des archives de récupération, pas des workloads actifs. Les
+commandes `git archive a9934935` ci-dessous conservent volontairement les anciens
+chemins tels qu’ils existaient dans ce commit.
+
 ### Évolution code-only #761
 
 #761 ajoute `/content` aux ignores verrouillés. Comme la session existante ne peut pas être éditée, `hosts/marigold/services/content-sync/migrate.sh` pause et préserve `j12z-content-bluebell`, puis crée `j12z-content-code-bluebell` dans `~/.local/state/live-mirror/content-code-sync`. Le profil historique exact reste suivi dans `legacy-live-mirror.json`; le rollback déclaré ne termine ni ne reset aucune session. `/content` ignoré reste présent sur Beta mais n’est plus scanné, propagé ou supprimé.

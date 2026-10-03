@@ -196,6 +196,7 @@ step host anemone ./tests/inventory/test-anemone-promotion.sh
 step host anemone ./tests/inventory/test-anemone-oom-guardrails.sh
 step quick global ./tests/inventory/test-live-mirror.sh
 step quick global ./tests/inventory/test-content-sync.sh
+step quick global ./tests/inventory/test-content-legacy-layout.sh
 step quick global ./tests/inventory/test-mimirelation-sync.sh
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh

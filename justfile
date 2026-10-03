@@ -292,42 +292,10 @@ content-sync-test:
 content-sync-migrate mode='dry-run' confirm='':
 	./hosts/marigold/services/content-sync/migrate.sh {{mode}} "{{confirm}}"
 
-# Temporary rollback entrypoints retained until #756 retires svc:dev-content.
-content-dev-sync-apply mode='dry-run':
-	./ops/mutagen/live-mirror/apply.sh hosts/marigold/services/content-dev-sync/live-mirror.json {{mode}}
-
-content-dev-sync-start:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json start
-
-content-dev-sync-status:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json status
-
-content-dev-sync-monitor:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json monitor
-
-content-dev-sync-flush:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json flush
-
-content-dev-sync-pause:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json pause
-
-content-dev-sync-resume:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json resume
-
-content-dev-sync-smoke:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json smoke
-
-content-dev-sync-check:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json check
-
-content-dev-sync-stop:
-	./ops/mutagen/live-mirror/live-mirror.sh hosts/marigold/services/content-dev-sync/live-mirror.json stop
-
-content-dev-sync-launchd-check:
-	./ops/mutagen/live-mirror/launchd.sh hosts/marigold/services/content-dev-sync/live-mirror.json check
-
-content-dev-sync-test:
-	./tests/inventory/test-content-dev-sync.sh
+# Offline-only validation for the archived pre-#800 Content declarations.
+# No normal recipe may start, resume, reset or terminate historical writers.
+content-legacy-contract-test:
+	./tests/inventory/test-content-legacy-layout.sh
 
 mimirelation-sync-validate:
 	./ops/mutagen/live-mirror/profile.py validate hosts/marigold/services/mimirelation-sync/live-mirror.json --repo-root "$PWD"

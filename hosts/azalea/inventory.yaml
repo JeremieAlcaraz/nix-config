@@ -65,7 +65,12 @@ spec:
     administrators:
       - jeremiealcaraz
 
-  workloads: []
+  workloads:
+    - name: content
+      source: services/content
+      runtime: none
+      data_paths:
+        - /opt/daisy-apps/content
 
   backup:
     required: true

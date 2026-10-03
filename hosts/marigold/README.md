@@ -6,17 +6,17 @@ Le backup local Restic/launchd de marigold est documenté dans [`../../docs/back
 
 Implémentation : `hosts/marigold/backups/marigold-essentials/`.
 
-## J12Z Content development mirror
+## MimiContent development mirror
 
-Le workload [`services/content-dev-sync/`](./services/content-dev-sync/) pilote depuis Marigold le miroir Mutagen unidirectionnel vers Bluebell avec le moteur partagé `ops/mutagen/live-mirror/`. Son profil, son état, son LaunchAgent, ses commandes et ses tests appartiennent à `infra` et ne dépendent pas fonctionnellement des dotfiles.
+Le workload [`services/content-sync/`](./services/content-sync/) pilote depuis Marigold le miroir Mutagen unidirectionnel canonique vers Bluebell avec le moteur partagé `ops/mutagen/live-mirror/`. La source autoritative est `~/code/mimicontent`; Bluebell reste une réplique runtime reconstructible.
 
 ```bash
-just content-dev-sync-status
-just content-dev-sync-monitor
-just content-dev-sync-smoke
+just content-sync-status
+just content-sync-monitor
+just content-sync-check
 ```
 
-Le checkout `~/code/j12zcontent` reste l’unique source de travail. Bluebell est une réplique runtime destructible ; Acacia et Azalea ne font pas partie de cette session.
+Les anciens profils J12Z sont pausés et conservés uniquement sous `services/content-sync/legacy/` comme preuve de récupération. Ils ne constituent pas un second workload et ne doivent pas être repris en parallèle du profil canonique.
 
 ## MimiRelation live mirror
 

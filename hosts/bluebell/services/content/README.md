@@ -55,6 +55,10 @@ just content-runtime-smoke
 
 Les trois mutations — création du workspace, nouvelle session Mutagen et restart runtime — exigent des approbations séparées. Voir `hosts/bluebell/runbook.md`.
 
+## Rollback historique
+
+L’ancienne déclaration `content-dev.service` est conservée sous [`rollback/content-dev/`](./rollback/content-dev/) comme preuve de rollback, pas comme second workload. Les commandes normales ne l’appliquent ni ne l’activent. Sa suppression reste bloquée jusqu’à la certification #763 et une décision de rétention séparée.
+
 ## Secrets et sauvegarde
 
 Aucun secret n’est stocké ici. Le bundle contient uniquement des objets Git commités. L’URL `origin` ne contient aucun credential ; #763 fournira l’authentification minimale par un mécanisme séparé.
