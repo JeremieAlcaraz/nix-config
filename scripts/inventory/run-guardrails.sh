@@ -155,8 +155,11 @@ if [[ "$LIST_ONLY" -eq 0 ]]; then
       echo "inventory guardrails: GUARDRAIL_WORKERS must be between 1 and 4" >&2
       exit 2
     }
-    PARALLEL_MANIFEST_DIR="$GUARDRAIL_RUN_DIR/manifests"
-    PARALLEL_JOBS_DIR="$GUARDRAIL_RUN_DIR/jobs"
+    # CI may reuse an artifact root between dispatches. Never append this
+    # run's schedule to a previous run's manifests or reuse worker logs.
+    parallel_batch="$(mktemp -d "$GUARDRAIL_RUN_DIR/batch.XXXXXX")"
+    PARALLEL_MANIFEST_DIR="$parallel_batch/manifests"
+    PARALLEL_JOBS_DIR="$parallel_batch/jobs"
     mkdir -p "$PARALLEL_MANIFEST_DIR" "$PARALLEL_JOBS_DIR"
   fi
 fi

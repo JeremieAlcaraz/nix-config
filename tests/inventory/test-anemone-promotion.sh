@@ -60,7 +60,11 @@ grep -Fq 'POCKETBASE_VERSION=0.39.9' "$HOST/services/mimifit/release.conf" || fa
   .pocketbase.s3_bucket \
   .pocketbase.s3_access_key_id \
   .pocketbase.s3_secret_access_key >/dev/null || fail "SOPS backup and PocketBase validation failed"
-sops -d "$SECRETS_FILE" | yq -e 'has("assistant") | not' >/dev/null || fail "legacy assistant secret branch remains"
+if [[ "${INVENTORY_SECRET_VALIDATION_MODE:-decrypt}" == structural ]]; then
+  yq -e 'has("assistant") | not' "$SECRETS_FILE" >/dev/null || fail "legacy assistant secret branch remains"
+else
+  sops -d "$SECRETS_FILE" | yq -e 'has("assistant") | not' >/dev/null || fail "legacy assistant secret branch remains"
+fi
 
 [[ ! -e "$HOST/scripts/apply-assistant.sh" ]]
 [[ ! -e "$HOST/scripts/sync-assistant-secrets.sh" ]]
