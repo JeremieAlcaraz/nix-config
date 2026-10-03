@@ -128,7 +128,12 @@ case "${1:-}" in
   *) printf 'Darwin\n' ;;
 esac
 EOF
-chmod +x "$fake/bin/launchctl" "$fake/bin/uname"
+cat >"$fake/bin/plutil" <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "${1:-}" == -lint ]]
+EOF
+chmod +x "$fake/bin/launchctl" "$fake/bin/uname" "$fake/bin/plutil"
 
 export HOME="$fake/home"
 export LIVE_MIRROR_MUTAGEN_BIN="$fake/bin/mutagen"
