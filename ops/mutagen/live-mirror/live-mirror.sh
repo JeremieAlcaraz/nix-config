@@ -42,6 +42,14 @@ EOF
 
 log() { printf 'live-mirror[%s]: %s\n' "$LIVE_MIRROR_ID" "$*"; }
 
+local_file_mode() {
+  if stat -f '%Lp' "$1" >/dev/null 2>&1; then
+    stat -f '%Lp' "$1"
+  else
+    stat -c '%a' "$1"
+  fi
+}
+
 require_commands() {
   [[ -x "$MUTAGEN_BIN" ]] || {
     echo "live-mirror[$LIVE_MIRROR_ID]: missing pinned Mutagen $MUTAGEN_VERSION: $MUTAGEN_BIN" >&2
@@ -261,7 +269,7 @@ smoke() {
 check() {
   require_commands
   [[ -r "$LIVE_MIRROR_KNOWN_HOSTS" ]] || { echo "missing dedicated Tailscale known_hosts" >&2; exit 1; }
-  [[ "$(stat -f '%Lp' "$LIVE_MIRROR_KNOWN_HOSTS")" == 600 ]] || { echo "unsafe known_hosts mode" >&2; exit 1; }
+  [[ "$(local_file_mode "$LIVE_MIRROR_KNOWN_HOSTS")" == 600 ]] || { echo "unsafe known_hosts mode" >&2; exit 1; }
   assert_valid_alpha_source
   "$SSH_BIN" "$LIVE_MIRROR_REMOTE_HOST" \
     "test -r '$LIVE_MIRROR_REMOTE_PATH/$LIVE_MIRROR_MARKER_NAME' && test \"\$(stat -c '%U:%G:%a' '$LIVE_MIRROR_REMOTE_PATH/$LIVE_MIRROR_MARKER_NAME')\" = 'root:$LIVE_MIRROR_GROUP:444'" || {
