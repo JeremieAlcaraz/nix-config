@@ -30,6 +30,8 @@ hosts/*/secrets/local/
 !hosts/dandelion/services/gitea/act_runner_config.yaml
 # 2.4. On autorise les inventaires déclaratifs non-secrets des hosts first-class
 !hosts/*/inventory.yaml
+# Contrat public de version/checksum Mutagen requis par le runtime et la CI.
+!ops/mutagen/live-mirror/runtime-versions.env
 !ops/proxmox/lxc-app-host/templates/host/inventory.yaml
 !ops/proxmox/qemu-host/templates/inventory.yaml
 !hosts/*/services/*/backup/config.yaml
