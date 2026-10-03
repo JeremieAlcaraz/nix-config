@@ -156,7 +156,7 @@ state_b="$fake/home/.local/state/live-mirror/beta"
 [[ -e "$state_a/mutagen/session" && -e "$state_b/mutagen/session" ]] || fail "isolated session state missing"
 [[ "$state_a" != "$state_b" ]] || fail "profiles share state"
 for known_hosts in "$state_a/ssh_known_hosts" "$state_b/ssh_known_hosts"; do
-  [[ "$(stat -f '%Lp' "$known_hosts")" == 600 ]] || fail "known_hosts mode is not 0600: $known_hosts"
+  [[ "$(python3 -c 'import os, stat, sys; print(oct(stat.S_IMODE(os.stat(sys.argv[1]).st_mode))[2:])' "$known_hosts")" == 600 ]] || fail "known_hosts mode is not 0600: $known_hosts"
 done
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$state_a/ssh_known_hosts" || fail "alpha host key missing"
 grep -Fq 'host.tailnet.example. ssh-ed25519 AAAATEST' "$state_b/ssh_known_hosts" || fail "beta host key missing"
