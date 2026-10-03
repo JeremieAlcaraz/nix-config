@@ -940,7 +940,7 @@ ts-policy-test:
 	python3 ./tests/inventory/test-ts-allow-all-migration.py
 	python3 ./tests/inventory/test-ts-service-remove.py
 	./tests/inventory/test-ts-allow-all-migration-cutover.sh
-	./tests/inventory/test-mimiremind-tailscale-service.sh
+	./tests/inventory/test-mimiremind-service-declaration.sh
 
 mimiremind-consumer-registry-validate:
 	./scripts/mimiremind/consumer-registry.py validate

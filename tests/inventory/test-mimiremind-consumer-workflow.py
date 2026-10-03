@@ -363,7 +363,7 @@ class CanonicalWorkflowSurfaceTest(unittest.TestCase):
         services = json.loads((SOURCE_ROOT / "ops/tailscale/services.json").read_text())
         mimiremind = next(item for item in services["services"] if item["name"] == "mimiremind")
         self.assertEqual(
-            {"192.0.2.20", "192.0.2.20", "192.0.2.20"},
+            {"192.0.2.20", "192.0.2.20", "192.0.2.20", "192.0.2.20"},
             set(mimiremind["accessSources"]),
         )
         self.assertTrue({"192.0.2.20", "192.0.2.20"}.isdisjoint(mimiremind["accessSources"]))
