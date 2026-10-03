@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Panerelay Lab</title><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body>
+<h1 id="title">Panerelay Lab</h1>
+<p>Fixture synthétique sans compte, cookies applicatifs ni stockage applicatif.</p>
+<label>Valeur test <input id="value" value="initial" autocomplete="off"></label>
+<button id="increment" type="button">Incrémenter</button>
+<p>Compteur : <output id="count">0</output></p>
+<script>
+const variant = new URL(location.href).searchParams.get('tab');
+const title = ({ A: 'Lab A', B: 'Lab B', C: 'Lab C - tiers', D: 'Lab D - agent' })[variant] || 'Panerelay Lab';
+document.title = title;
+document.getElementById('title').textContent = title;
+let count = 0;
+document.getElementById('increment').addEventListener('click', () => {
+  document.getElementById('count').textContent = String(++count);
+});
+</script>
+</body></html>

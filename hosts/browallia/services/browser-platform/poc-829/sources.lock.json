@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "nodeMinimum": "22.18.0",
+  "panerelay": {
+    "repository": "https://github.com/F-loat/panerelay.git",
+    "tag": "v0.11.1",
+    "commit": "852dcd8208f58a885187329c185df9167d45c9c3",
+    "packageManager": "pnpm@10.34.5",
+    "files": {
+      "packages/bridge/src/browser-relay-policy.ts": "80dd62e1ea81265c49b5bed6d09f434f15bc13eaf2507275cc1054c028e01618",
+      "apps/extension/src/background/index.ts": "4fb20a67e3203e96928b0f9a95433e319d8a3b6cedd4653decaad6cbe82c948b"
+    }
+  },
+  "agent-browser": {
+    "repository": "https://github.com/vercel-labs/agent-browser.git",
+    "tag": "v0.33.0",
+    "commit": "1ed371f3af472cc0d6cd8fdaea75d1a085ff7534",
+    "files": {
+      "cli/src/native/snapshot.rs": "40e133e2da98e58fd0f9c93c36832d169324b925c630d0d64d505f41286485cf",
+      "cli/src/native/interaction.rs": "2085738cbd6000d83acdf0d845a3a8b478f5cf9533d1e55574f345246ac59f74"
+    }
+  }
+}
