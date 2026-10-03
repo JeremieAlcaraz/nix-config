@@ -10,13 +10,12 @@ fail() { echo "Daisy guest index test failed: $*" >&2; exit 1; }
 [[ "$(yq -r '.spec.workloads // [] | length' "$ROOT/hosts/daisy/inventory.yaml")" == 0 ]] || fail "Daisy owns workloads"
 
 index="$($INDEX --root "$ROOT" --format tsv)"
-[[ "$(wc -l <<<"$index" | tr -d ' ')" == 19 ]] || fail "expected 19 Daisy workloads"
+[[ "$(wc -l <<<"$index" | tr -d ' ')" == 22 ]] || fail "expected 22 Daisy workloads"
 expected=$(cat <<'EOF'
 android-builder lavender
 brand peony
 cal-worker primrose
-content azalea
-content-dev bluebell
+content bluebell
 dashboard freesia
 documents lily
 garage lotus
@@ -27,9 +26,13 @@ inspiration zinnia
 memos violet
 mimibook buttercup
 mimifit anemone
+mimihome heather
+mimijob jonquil
+mimimacro petunia
 mimirelation jasmine
 oss cosmos
 pi-telegram-channel anemone
+tailscale-service-host anemone
 twenty gardenia
 EOF
 )
@@ -37,11 +40,11 @@ actual="$(awk -F '\t' '{print $1, $2}' <<<"$index")"
 [[ "$actual" == "$expected" ]] || { diff -u <(printf '%s\n' "$expected") <(printf '%s\n' "$actual") >&2 || true; fail "canonical mapping mismatch"; }
 
 backups="$($INDEX --root "$ROOT" --format backup-tsv)"
-[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 15 ]] || fail "expected 15 backup records"
+[[ "$(wc -l <<<"$backups" | tr -d ' ')" == 17 ]] || fail "expected 17 backup records"
 cmp -s <(printf '%s\n' "$backups") "$ROOT/hosts/daisy/generated/backup-inventory.tsv" || fail "committed backup inventory is stale"
 grep -q '^twenty|126|gardenia|.*|paused$' <<<"$backups" || fail "Gardenia backup is not paused"
 active="$($INDEX --root "$ROOT" --format active-backup-targets)"
-[[ "$(wc -l <<<"$active" | tr -d ' ')" == 14 ]] || fail "expected 14 active backup targets"
+[[ "$(wc -l <<<"$active" | tr -d ' ')" == 16 ]] || fail "expected 16 active backup targets"
 ! grep -q '^gardenia:' <<<"$active" || fail "Gardenia leaked into active backup targets"
 
 fake="$(mktemp -d)"; fixture="$(mktemp -d)"; invalid="$(mktemp -d)"; backup_fixture="$(mktemp -d)"
@@ -128,4 +131,4 @@ EOF
 multi_backup="$($INDEX --root "$backup_fixture" --format backup-tsv)"
 [[ "$multi_backup" == app\|205\|multi\|app-restic-backup.timer\|app-restic-backup.service\|rclone:test:app\|active ]] || fail "multi-workload backup owner was not derived from its configuration path"
 
-printf 'Daisy guest index tests: v1 node, 19 owners, backups, multi-workload ownership, aliases, ambiguity and fail-closed isolation passed\n'
+printf 'Daisy guest index tests: v1 node, 22 workloads, backups, multi-workload ownership, aliases, ambiguity and fail-closed isolation passed\n'

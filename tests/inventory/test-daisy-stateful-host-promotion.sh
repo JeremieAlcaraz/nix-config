@@ -26,7 +26,7 @@ grep -q 'After=network-online.target garage.service' "$ROOT/hosts/lotus/services
 grep -q 'GARAGE_THUMBNAIL_BUCKETS' "$ROOT/hosts/daisy/scripts/garage-render-secrets.sh" || fail "Garage thumbnail worker env rendering lost"
 grep -q 'thumbnail-worker-venv' "$ROOT/hosts/daisy/scripts/garage-bootstrap.sh" || fail "Garage thumbnail worker bootstrap lost"
 grep -q 'def thumbnail_key' "$ROOT/hosts/lotus/services/garage/thumbnail-worker/worker.py" || fail "Garage thumbnail key convention lost"
-grep -q 'sha256:ff8b6a48' "$ROOT/hosts/freesia/services/dashboard/release.conf" || fail "Dashboard digest lost"
+grep -q 'sha256:74af7305a02662f43c6c6aa595d57e5cf39d9e3d8b5dffda34cc84e584eb67ef' "$ROOT/hosts/freesia/services/dashboard/release.conf" || fail "Dashboard digest lost"
 grep -q 'v1.18.1' "$ROOT/hosts/gardenia/services/twenty/.env.template" || fail "Twenty release pin lost"
 grep -q '^pre_backup: /opt/daisy-apps/twenty/prepare-backup-source.sh$' "$ROOT/hosts/gardenia/services/twenty/backup/config.yaml" || fail "Twenty pre-backup contract lost"
 
