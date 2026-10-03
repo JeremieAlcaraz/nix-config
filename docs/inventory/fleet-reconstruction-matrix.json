@@ -1,20 +1,21 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 46,
+  "host_count": 50,
   "mode_counts": {
-    "lxc-reconstruction": 27,
-    "negative-contract": 4,
-    "qemu-reconstruction": 6,
+    "lxc-reconstruction": 29,
+    "negative-contract": 5,
+    "qemu-reconstruction": 7,
     "read-only": 6,
     "template-clone": 3
   },
   "recommended_first_pilot": "bluebell",
   "result_counts": {
+    "BLOCKED": 1,
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 23
+    "PENDING": 26
   },
   "rows": [
     {
@@ -125,7 +126,8 @@
       "storage": "local-zfs",
       "workloads": [
         "mimifit",
-        "pi-telegram-channel"
+        "pi-telegram-channel",
+        "tailscale-service-host"
       ]
     },
     {
@@ -166,35 +168,6 @@
       "blocker": null,
       "environment": "production",
       "evidence": [
-        "docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"
-      ],
-      "host": "azalea",
-      "hypervisor": "daisy",
-      "kind": "proxmox-lxc",
-      "lifecycle": "active",
-      "mode": "lxc-reconstruction",
-      "production_object_id": 128,
-      "result": "PASS",
-      "secrets": {
-        "manifest": "secrets/azalea.yaml",
-        "provider": "sops",
-        "required": true
-      },
-      "source": "hosts/azalea/inventory.yaml",
-      "storage": "local-zfs",
-      "workloads": [
-        "content"
-      ]
-    },
-    {
-      "backup": {
-        "configured": true,
-        "required": true,
-        "strategy": "restic"
-      },
-      "blocker": null,
-      "environment": "production",
-      "evidence": [
         "docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"
       ],
       "host": "bellflower",
@@ -222,7 +195,7 @@
         "strategy": "declarative-rebuild"
       },
       "blocker": null,
-      "environment": "development",
+      "environment": "personal",
       "evidence": [],
       "host": "bluebell",
       "hypervisor": "daisy",
@@ -239,7 +212,7 @@
       "source": "hosts/bluebell/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "content-dev"
+        "content"
       ]
     },
     {
@@ -295,7 +268,7 @@
       "source": "hosts/calendula/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "reminderd"
+        "mimiremind"
       ]
     },
     {
@@ -566,6 +539,33 @@
         "strategy": "restic"
       },
       "blocker": null,
+      "environment": "personal",
+      "evidence": [],
+      "host": "heather",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 158,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/heather.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/heather/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimihome"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
       "environment": "lab",
       "evidence": [
         "docs/inventory/HYACINTH-CERTIFICATION-2026-08-02.md"
@@ -613,6 +613,33 @@
       "storage": "local-zfs",
       "workloads": [
         "mimirelation"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "personal",
+      "evidence": [],
+      "host": "jonquil",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 159,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/jonquil.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/jonquil/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimijob"
       ]
     },
     {
@@ -761,6 +788,33 @@
       "blocker": null,
       "environment": "production",
       "evidence": [],
+      "host": "petunia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 160,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": "secrets/petunia.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/petunia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimimacro"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "production",
+      "evidence": [],
       "host": "primrose",
       "hypervisor": "daisy",
       "kind": "proxmox-lxc",
@@ -884,6 +938,33 @@
       "source": "hosts/acacia/inventory.yaml",
       "storage": "local-zfs",
       "workloads": []
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "production",
+      "evidence": [],
+      "host": "browallia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-qemu",
+      "lifecycle": "active",
+      "mode": "qemu-reconstruction",
+      "production_object_id": 161,
+      "result": "BLOCKED",
+      "secrets": {
+        "manifest": "secrets/browallia.yaml.example",
+        "provider": "runtime-env",
+        "required": true
+      },
+      "source": "hosts/browallia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "browser-platform"
+      ]
     },
     {
       "backup": {
@@ -1119,8 +1200,10 @@
       "source": "hosts/marigold/inventory.yaml",
       "storage": "apfs",
       "workloads": [
-        "content-dev-sync",
+        "content-sync",
         "mimirelation-sync",
+        "mimihome-sync",
+        "mimijob-sync",
         "mimibook-sync",
         "oss-sync"
       ]
@@ -1175,6 +1258,35 @@
       "storage": null,
       "workloads": [
         "android-automation"
+      ]
+    },
+    {
+      "backup": {
+        "configured": true,
+        "required": true,
+        "strategy": "restic"
+      },
+      "blocker": null,
+      "environment": "none",
+      "evidence": [
+        "docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"
+      ],
+      "host": "azalea",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "retired",
+      "mode": "negative-contract",
+      "production_object_id": 128,
+      "result": "PASS",
+      "secrets": {
+        "manifest": "secrets/azalea.yaml",
+        "provider": "sops",
+        "required": true
+      },
+      "source": "hosts/azalea/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "content"
       ]
     },
     {
