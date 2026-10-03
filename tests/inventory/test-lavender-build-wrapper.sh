@@ -29,7 +29,7 @@ if [[ "$command" == /opt/android-builder/run-profile.sh* ]]; then
     exit "$FAKE_BUILD_EXIT"
   fi
   if [[ "${FAKE_CREATE_ARTIFACT:-0}" == 1 ]]; then
-    out="$FAKE_REMOTE_ROOT/var/lib/android-builder/workspaces/$project/android/app/build/outputs/apk/debug"
+    out="$FAKE_REMOTE_ROOT/var/lib/android-builder/workspaces/$project/apps/android/app/build/outputs/apk/debug"
     mkdir -p "$out"
     printf 'fake-apk-%s\n' "$build_id" > "$out/app-debug.apk"
   fi
@@ -103,7 +103,7 @@ fi
 PULL_DEST="$TMP/artifacts with spaces/current"
 PULL_RESULT="$TMP/pull-result.json"
 "$BUILD" --artifact-mode pull --destination "$PULL_DEST" --build-id test-pull --result-json "$PULL_RESULT" "$PROJECT" mimifit-debug >/dev/null
-APK="$PULL_DEST/android/app/build/outputs/apk/debug/app-debug.apk"
+APK="$PULL_DEST/apps/android/app/build/outputs/apk/debug/app-debug.apk"
 [[ -f "$APK" ]] || fail "pulled APK is missing"
 grep -Fq 'fake-apk-test-pull' "$APK" || fail "pulled APK does not belong to current build"
 [[ "$(jq -r '.artifactDir' "$PULL_RESULT")" == "$PULL_DEST" ]] || fail "structured result lost destination"
