@@ -3,7 +3,6 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SERVICE="$ROOT/hosts/jonquil/services/mimijob"
-SNAPSHOT="${MIMIJOB_INITIAL_SNAPSHOT_PATH:-$HOME/.local/state/mimijob/pocketbase-snapshots/mimijob-pocketbase-20260917T164906Z.tar.gz}"
 fail() { echo "mimijob data migration test failed: $*" >&2; exit 1; }
 
 for file in initial-data.conf validate-initial-data.sh check-initial-data.sh apply-initial-data.sh import-initial-data.sh; do
@@ -19,17 +18,16 @@ source "$SERVICE/initial-data.conf"
 [[ "$MIMIJOB_INITIAL_DATA_DB_SHA256" == 06d7c9adb30a07358d2dc9f055c26a5bad570fb372ebaf2583bd5aff336403c3 ]] || fail "data.db pin drift"
 [[ "$MIMIJOB_EXPECTED_USERS:$MIMIJOB_EXPECTED_JOB_POSTS:$MIMIJOB_EXPECTED_PROFILE_SETTINGS:$MIMIJOB_EXPECTED_APPLICATION_PROFILES:$MIMIJOB_EXPECTED_JOB_FIT_ASSESSMENTS" == 1:5:1:1:1 ]] || fail "expected logical counts drift"
 
-"$SERVICE/validate-initial-data.sh" "$SNAPSHOT" >/dev/null
-"$SERVICE/import-initial-data.sh" dry-run '' "$SNAPSHOT" >/dev/null
-
+# Positive private-artifact and corruption checks are retained separately in
+# test-mimijob-snapshot-contract.sh with an explicit caller-supplied path.
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-for suffix in '' .manifest.json .sha256; do cp "$SNAPSHOT$suffix" "$TMP/$(basename "$SNAPSHOT")$suffix"; done
-printf 'corruption' >>"$TMP/$(basename "$SNAPSHOT")"
-if "$SERVICE/validate-initial-data.sh" "$TMP/$(basename "$SNAPSHOT")" >/dev/null 2>&1; then fail "corrupted archive was accepted"; fi
-cp "$SNAPSHOT" "$TMP/$(basename "$SNAPSHOT")"
-printf '\n' >>"$TMP/$(basename "$SNAPSHOT").manifest.json"
-if "$SERVICE/validate-initial-data.sh" "$TMP/$(basename "$SNAPSHOT")" >/dev/null 2>&1; then fail "modified manifest was accepted"; fi
+if "$SERVICE/validate-initial-data.sh" "$TMP/missing.tar.gz" >/dev/null 2>&1; then
+  fail "missing snapshot was accepted"
+fi
+for guard in 'archive digest differs' 'external manifest digest differs' 'data.db digest differs' 'SQLite quick_check failed'; do
+  grep -Fq "$guard" "$SERVICE/validate-initial-data.sh" || fail "artifact guard missing: $guard"
+done
 
 stop_line="$(grep -n 'systemctl stop "$SERVICE"' "$SERVICE/apply-initial-data.sh" | tail -1 | cut -d: -f1)"
 move_line="$(grep -n 'mv "$TARGET" "$ROLLBACK_PATH/pocketbase"' "$SERVICE/apply-initial-data.sh" | cut -d: -f1)"
@@ -50,4 +48,4 @@ for recipe in mimijob-data-plan mimijob-data-apply mimijob-data-check mimijob-da
   rg -q "^${recipe}" "$ROOT/justfile" || fail "missing just recipe: $recipe"
 done
 shellcheck "$SERVICE"/{validate-initial-data.sh,check-initial-data.sh,apply-initial-data.sh,import-initial-data.sh}
-printf 'mimijob data migration tests: pinned artifacts, logical integrity, corruption rejection, writer stop, atomic promotion, rollback and boundaries passed\n'
+printf 'mimijob data migration tests: pinned contracts, missing artifact rejection, writer stop, atomic promotion, rollback and boundaries passed\n'
