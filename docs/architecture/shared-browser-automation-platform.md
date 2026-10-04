@@ -330,7 +330,11 @@ Après certification T11, le défaut global est `remote/scraping`. Le mode local
 
 ### MimiMacro
 
-MimiMacro utilise le client `recipe-authoring`, sans autorité `operator`. Le Browser Host remplace le worker propre à Petunia. `activeTab` reste le parcours de sélection visuelle et le fallback pour une session devant rester locale.
+MimiMacro utilise un credential dédié au scope `profile:recipe-authoring`, sans `operator` ni `human-control:write`. Le Browser Host évite un worker navigateur propre à Petunia. `activeTab` reste le parcours de sélection visuelle et un handoff explicitement autorisé si la session doit rester locale ; une panne Broker ne le déclenche jamais automatiquement.
+
+Découpage approuvé : Infra T14/#815 livre le provider HTTP v1 (leases/heartbeat/release, observations bornées, annulation, refus et états Studio), prouvé sur pages synthétiques. MimiMacro #20 consomme ce provider pour URL/chat et candidats ; #21 possède autofix et preuves d'actions interactives ; #22 WTTJ ; #23 LinkedIn ; #24 la certification croisée avec MimiJob. Le Broker garde politiques/profil/leases, le Hub garde règles de sites/recettes/publication et MimiJob garde la revue Inbox/données canoniques. Ne pas faire dépendre #815 des livraisons métier qu'il doit permettre.
+
+La pause #801/#815 reste effective. Readiness/ownership et backup/restore (#813) doivent être vérifiés avant un essai runtime distinctement approuvé ; aucune activation de profil persistant, credential ou déploiement Petunia n'est incluse dans ce recadrage. Les preuves simulées, connexion réelle et déploiement sont des jalons séparés. Une perte réseau impose un release tenté puis expiration/reaper et réconciliation bornée, pas une promesse de cleanup immédiat. Voir le [plan T14](../../_factory/epic-shared-browser-automation-platform/tasks-plan.md).
 
 ### MCP
 
