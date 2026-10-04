@@ -1,5 +1,13 @@
 # Runbook — hyacinth
 
+## Upgrade Hermes — arrêt avant production
+
+Pour la #842, suivre le [dossier de mise à niveau contrôlée](services/hermes-gateway/upgrade/README.md).
+Les recettes normales ci-dessous ne constituent pas un upgrade atomique : ne pas
+les exécuter pour passer de 0.17.0 à 0.21.5 sans validation de la fenêtre et du rollback.
+Un `sync --source-only` protège les données/configuration mais extrait encore en
+place : ce n'est **pas** une commande sûre de basculement de version.
+
 ## Inspect
 
 ```bash
@@ -96,7 +104,7 @@ EnvironmentFile=-/root/.local/state/hermes-runtime/.env
 
 Sync overwrite protection:
 
-- `hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude` protects CT-owned runtime state (`state.db*`, `memories/`, `sessions/`, selected lock/runtime files) from marigold sync.
+- `hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude` protects all CT-owned SQLite databases/sidecars, `cron/`, pairing/platform metadata, Plannotator/review state, memories, sessions and locks from marigold sync. `config.yaml` and auth/secrets are still copied by a normal full sync; `--source-only` skips that entire runtime copy.
 - `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
 - `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
 - `ensure-agents-checkout.sh` refuses to replace `/root/c/agents` when that checkout is dirty. If `hyacinth-apply` fails with a dirty checkout, inspect and resolve the skill diff first (`git diff`, then commit/push/stash intentionally) before re-running apply.

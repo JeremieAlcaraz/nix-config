@@ -12,10 +12,11 @@ AGENT_SOURCE_DIR="${HYACINTH_AGENT_SOURCE:-~/code/hermes-agent}"
 AGENT_DEST_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 EXCLUDE_FILE="${HYACINTH_EXCLUDE_FILE:-hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude}"
 DRY_RUN=0
+SOURCE_ONLY=0
 
 usage() {
   cat <<'EOF'
-Usage: hosts/hyacinth/scripts/sync-runtime.sh [--dry-run]
+Usage: hosts/hyacinth/scripts/sync-runtime.sh [--dry-run] [--source-only]
 
 Synchronize Hermes runtime/config/secrets and source from marigold to CT113/hyacinth.
 
@@ -29,6 +30,12 @@ Secrets/auth/config under the Hermes runtime are intentionally copied from
 marigold to the CT, but are never committed to this repo. Skills are excluded
 from this runtime sync because versioned skills are managed via the agents Git
 checkout on hyacinth.
+
+--source-only skips runtime/config/auth staging and copying entirely. Use it
+when reviewing an upgrade so stale marigold settings cannot overwrite live state.
+It does NOT make source replacement safe while the gateway is running, nor remove
+obsolete source files. A production upgrade needs a separately approved,
+validated maintenance procedure; do not use this command as an upgrade by itself.
 EOF
 }
 
@@ -38,15 +45,18 @@ fail() { printf '[hyacinth-sync] ERROR: %s\n' "$*" >&2; exit 1; }
 while (($#)); do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
+    --source-only) SOURCE_ONLY=1 ;;
     -h|--help) usage; exit 0 ;;
     *) fail "unknown argument: $1" ;;
   esac
   shift
 done
 
-[[ -d "$RUNTIME_SOURCE_DIR" ]] || fail "runtime source dir not found: $RUNTIME_SOURCE_DIR"
-[[ -f "$RUNTIME_SOURCE_DIR/config.yaml" ]] || fail "missing runtime config.yaml"
-[[ -f "$RUNTIME_SOURCE_DIR/auth.json" ]] || fail "missing runtime auth.json"
+if [[ "$SOURCE_ONLY" -eq 0 ]]; then
+  [[ -d "$RUNTIME_SOURCE_DIR" ]] || fail "runtime source dir not found: $RUNTIME_SOURCE_DIR"
+  [[ -f "$RUNTIME_SOURCE_DIR/config.yaml" ]] || fail "missing runtime config.yaml"
+  [[ -f "$RUNTIME_SOURCE_DIR/auth.json" ]] || fail "missing runtime auth.json"
+fi
 [[ -d "$AGENT_SOURCE_DIR" ]] || fail "Hermes source dir not found: $AGENT_SOURCE_DIR"
 [[ -f "$AGENT_SOURCE_DIR/pyproject.toml" ]] || fail "missing Hermes pyproject.toml in: $AGENT_SOURCE_DIR"
 [[ -f "$EXCLUDE_FILE" ]] || fail "missing exclude file: $EXCLUDE_FILE"
@@ -60,9 +70,13 @@ RUNTIME_STAGE_DIR="$TMP_DIR/hermes-runtime"
 AGENT_STAGE_DIR="$TMP_DIR/hermes-agent"
 mkdir -p "$RUNTIME_STAGE_DIR" "$AGENT_STAGE_DIR"
 
-log "staging Hermes runtime from $RUNTIME_SOURCE_DIR"
-rsync -a --delete --exclude-from "$EXCLUDE_FILE" "$RUNTIME_SOURCE_DIR/" "$RUNTIME_STAGE_DIR/"
-rm -f "$RUNTIME_STAGE_DIR/hermes-agent"
+if [[ "$SOURCE_ONLY" -eq 0 ]]; then
+  log "staging Hermes runtime from $RUNTIME_SOURCE_DIR"
+  rsync -a --delete --exclude-from "$EXCLUDE_FILE" "$RUNTIME_SOURCE_DIR/" "$RUNTIME_STAGE_DIR/"
+  rm -f "$RUNTIME_STAGE_DIR/hermes-agent"
+else
+  log "source-only: runtime/config/auth remain CT-owned and are not staged"
+fi
 
 log "staging Hermes source from $AGENT_SOURCE_DIR"
 rsync -a --delete \
@@ -70,6 +84,10 @@ rsync -a --delete \
   --exclude '.git/**' \
   --exclude 'venv/' \
   --exclude 'venv/**' \
+  --exclude '.venv/' \
+  --exclude '.venv/**' \
+  --exclude '.env' \
+  --exclude '.env.*' \
   --exclude 'node_modules/' \
   --exclude 'node_modules/**' \
   --exclude '__pycache__/' \
@@ -79,8 +97,10 @@ rsync -a --delete \
   "$AGENT_SOURCE_DIR/" "$AGENT_STAGE_DIR/"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  log "dry-run: staged runtime files that would sync to $RUNTIME_DEST_DIR"
-  find "$RUNTIME_STAGE_DIR" -maxdepth 3 -print | sed "s#$RUNTIME_STAGE_DIR#$RUNTIME_DEST_DIR#" | sort | head -200
+  if [[ "$SOURCE_ONLY" -eq 0 ]]; then
+    log "dry-run: staged runtime files that would sync to $RUNTIME_DEST_DIR"
+    find "$RUNTIME_STAGE_DIR" -maxdepth 3 -print | sed "s#$RUNTIME_STAGE_DIR#$RUNTIME_DEST_DIR#" | sort | head -200
+  fi
   log "dry-run: staged source files that would sync to $AGENT_DEST_DIR"
   find "$AGENT_STAGE_DIR" -maxdepth 2 -print | sed "s#$AGENT_STAGE_DIR#$AGENT_DEST_DIR#" | sort | head -200
   log "dry-run complete; CT was not modified"
@@ -90,9 +110,11 @@ fi
 log "checking CT $CTID is running"
 ssh "$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
 
-log "deploying staged runtime to $RUNTIME_DEST_DIR"
-tar -C "$RUNTIME_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
-  "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$RUNTIME_DEST_DIR\"; tar -xzf - -C \"$RUNTIME_DEST_DIR\" 2>/dev/null; rm -f \"$RUNTIME_DEST_DIR/hermes-agent\"; rm -f \"$RUNTIME_DEST_DIR/.update_check\" \"/root/.hermes/.update_check\"; chmod 700 \"$RUNTIME_DEST_DIR\"; chmod 600 \"$RUNTIME_DEST_DIR/auth.json\" \"$RUNTIME_DEST_DIR/config.yaml\" \"$RUNTIME_DEST_DIR/.env\" 2>/dev/null || true'"
+if [[ "$SOURCE_ONLY" -eq 0 ]]; then
+  log "deploying staged runtime to $RUNTIME_DEST_DIR"
+  tar -C "$RUNTIME_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
+    "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$RUNTIME_DEST_DIR\"; tar -xzf - -C \"$RUNTIME_DEST_DIR\" 2>/dev/null; rm -f \"$RUNTIME_DEST_DIR/hermes-agent\"; rm -f \"$RUNTIME_DEST_DIR/.update_check\" \"/root/.hermes/.update_check\"; chmod 700 \"$RUNTIME_DEST_DIR\"; chmod 600 \"$RUNTIME_DEST_DIR/auth.json\" \"$RUNTIME_DEST_DIR/config.yaml\" \"$RUNTIME_DEST_DIR/.env\" 2>/dev/null || true'"
+fi
 
 log "deploying staged source to $AGENT_DEST_DIR"
 tar -C "$AGENT_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \

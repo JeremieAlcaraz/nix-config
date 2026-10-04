@@ -122,17 +122,12 @@ just hyacinth-agents-git-access
 # Configure/refresh account-level Gitea SSH access for /root/c/workspaces
 just hyacinth-workspaces-git-access
 
-# Preview live runtime backup sources without creating a Restic snapshot
-just hyacinth-backup-dry-run
+# Preview/check the native Restic backup declaration
+just hyacinth-backup-setup-dry-run
+just hyacinth-backup-setup check
 
-# Back up live Hermes runtime state from the CT to Restic
-just hyacinth-backup
-
-# List live runtime Restic snapshots
-just hyacinth-backup-check
-
-# Restore latest snapshot to a temporary directory and verify key files/state.db
-just hyacinth-restore-smoke
+# Restore latest snapshot privately and verify files/SQLite without replacing live state
+just hyacinth-restore-smoke apply
 ```
 
 ## Plannotator CLI
@@ -192,12 +187,12 @@ HERMES_HOME=/root/.local/state/hermes-runtime
 so gateway auth/config comes from the mutable Hermes runtime state directory, not `/root/.hermes`.
 Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
 
-Runtime state (`memories/`, `sessions/`, `state.db`) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is excluded from marigold syncs. Versioned skills live in the `/root/c/agents` checkout instead.
+Runtime state (all SQLite databases/sidecars, `memories/`, `sessions/`, `cron/`, pairing/platform metadata and review state) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is excluded from marigold syncs. Versioned skills live in the `/root/c/agents` checkout instead.
 
 Live runtime backups are created from the CT, not from marigold's local Hermes checkout. The default Restic repository is:
 
 ```txt
-rclone:gdrive_backup:hermes-hyacinth-runtime
+rclone:gdrive_crocus:hyacinth-hermes-runtime
 ```
 
 The previous marigold launchd backup `com.jeremiealcaraz.hermes-restic-backup` targeting `rclone:gdrive_backup:hermes` is retired. It must not be treated as the live Hermes runtime backup anymore.
@@ -206,9 +201,9 @@ The previous marigold launchd backup `com.jeremiealcaraz.hermes-restic-backup` t
 
 Restic/rclone backs up **mutable runtime state** only. Git must remain the source of truth for versioned skills and source code.
 
-Backed up by `just hyacinth-backup` from the live CT runtime:
+Backed up by the native `hermes-runtime-restic-backup.service` inside the CT (see [the authoritative backup procedure](services/hermes-gateway/backup/README.md)):
 
-- `state.db`, copied through a consistent SQLite backup inside the CT;
+- all SQLite databases, copied through the SQLite backup API inside the CT;
 - `memories/`, `sessions/`, `cron/`;
 - runtime config/secrets: `.env`, `auth.json`, `config.yaml`, `SOUL.md`;
 - gateway/channel/platform metadata such as `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `pairing/`, `platforms/` when present.
@@ -222,6 +217,14 @@ Intentionally **not** backed up as runtime state:
 This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
 
 The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
+
+## Mise à niveau contrôlée de Hermes
+
+La préparation de la #842, le candidat exact et ses preuves sont documentés dans
+[`services/hermes-gateway/upgrade/README.md`](services/hermes-gateway/upgrade/README.md).
+**Ne pas utiliser un `hyacinth-apply` ou un sync en place pour ce saut de version.**
+Même sans restart, ils peuvent modifier le code/config d'un processus actif.
+Le basculement de production exige un feu vert séparé et une fenêtre annoncée.
 
 ## Safety
 

@@ -1,0 +1,163 @@
+# Hermes 0.17.0 → 0.21.5 — préparation contrôlée (#842)
+
+Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
+
+## État au 4 octobre 2026
+
+**Préparation et répétition réalisées ; aucun basculement de production.**
+CT113 sur `crocus` reste en 0.17.0, Python 3.13.5, avec le même gateway
+(PID 106265, démarré le 22 septembre). Aucun second polling Telegram,
+installation Desktop, accès au navigateur personnel, nouveau connecteur,
+changement Tailscale ou remplacement de CT.
+
+| Élément | Référence vérifiée |
+| --- | --- |
+| Upstream stable | `v2026.9.24`, version `0.21.5` |
+| SHA upstream | `f97608f178d1ffeca59860195ab7da295f7c8e5f` |
+| Fork de départ | `e88fb17f83341edf0cdec62d6d0419cf8eaea64f` |
+| Candidat intégrant le fork | `83eef741bd07d5d39d5d5ecb4b9bba022c9544fb` |
+| Snapshot natif répété | `078448ae5e3a83b479aaa6ad86ba1ff573538b363b8f19c94669cad2be44f0ba` |
+| Date snapshot | `2026-10-04T03:13:16.179926185Z` |
+| Repository Restic | `rclone:gdrive_crocus:hyacinth-hermes-runtime` |
+| Runtime live | `/root/.local/state/hermes-runtime` |
+| Skills live | `/root/c/agents/harness/hermes-runtime/skills` |
+
+Le candidat est un commit de merge à deux parents (upstream stable et ancien
+fork), préparé dans une copie **détachée** :
+`~/.local/state/infra/hermes-upgrade-842/source`. Il est intégré **localement**
+par fast-forward dans `~/code/hermes-agent` sur la branche existante
+`infra-384-plannotator-callback`, sans switch/création de branche ni réécriture
+d'historique. L'ancien HEAD reste parent du merge. Le CLI local est réparé
+avec un venv verrouillé à son chemin attendu ; `hermes --version` isolé
+confirme 0.21.5. Configuration/auth du harness local non modifiées.
+
+La publication du candidat reste un gate après les validations requises par
+le dépôt Hermes ; ne pas confondre ce SHA local avec un artefact déjà publié
+sur Gitea. L'accès SSH GitHub était indisponible (agent de clés) : lecture du
+tag public par HTTPS, sans modifier les remotes ni leur authentification.
+
+## Compatibilité du fork
+
+Les neuf commits Plannotator/revue des skills ne s'appliquaient plus directement :
+plusieurs points d'entrée upstream ont été scindés. Le portage conserve :
+
+- routes HTTP réelles via le mixin `api_server_plannotator` et la table de routes ;
+- consentement utilisateur, états par profil et callbacks signés/expirables ;
+- livraison via le résolveur d'adapter du profil autorisé, sans emprunter le bot
+  du profil par défaut quand l'adapter local manque ;
+- routage du message inbound vers le skill Plannotator ;
+- outil `skill_patch_review`, publication des mutations réussies sur une branche
+  de revue du checkout **réel** des skills, sans changer le checkout courant ;
+- usage mémoire/revue en arrière-plan existant.
+
+Les tests HTTP à date fixe expirée ont été corrigés pour utiliser la même
+horloge que le handler. Clover garde son endpoint, sa clé dédiée et son transport
+`codex_responses` sur les chemins principal et auxiliaire. Les tests utilisent
+**des clés fictives**, pas les credentials ni une inférence facturée.
+
+## Preuves et limites
+
+- Restauration native temporaire : **68.494 MiB**, **282 fichiers** validés ;
+  intégrité des quatre bases (`state.db`, `kanban.db`,
+  `verification_evidence.db`, `response_store.db`).
+- Répétition sur copies des données, d'abord macOS puis **Linux sur CT113** :
+  `state.db` passe du schéma **16 à 30** ; **253 sessions et 3 462 messages**
+  conservés, identifiants et digest du contenu historique identiques.
+- Rollback de données répété sous Linux : l'ancien code **et son ancien venv**
+  relisent une copie du snapshot initial, au schéma 16. On ne tente jamais de
+  donner une base migrée à l'ancien code.
+- Candidat installé depuis `uv.lock` avec uv **0.12.23**, extras
+  `dev,messaging,anthropic` pour la répétition ; uv 0.9.7 ne lit pas ce projet.
+  Pas d'upgrade global d'uv, ni installation apt après le manque d'ensurepip.
+- **156 tests / 18 fichiers passent sous Linux**, plus les guardrails offline
+  du sync et de la répétition. Imports de l'entrée gateway réussis en 0.21.5.
+- Job Linux borné à **512 MiB / 50 % CPU / 600 s**, pic observé **196.8 MiB**.
+  Répertoires, venvs, copies de credentials restaurées et unité temporaire nettoyés.
+- Guardrails infra complets : **110 étapes PASS** avec
+  `just --shell bash --shell-arg=-c inventory-guardrails` (Python 3.13 de marigold).
+  Le shell login par défaut sélectionne Python système 3.9 et expose un échec
+  préexistant du test de budget inter-processus sur macOS ; aucun budget n'a été
+  relevé et aucun test ignoré. Le helper de répétition est aussi testé en 3.9.
+- Aucun gateway lancé par les tests, cron jamais démarré, credentials du runtime
+  non chargés par les processus candidat ; historique initial inchangé.
+
+**Ce n'est pas une certification de déploiement complet** : pas de lifecycle
+start/stop/rollback systemd répété, pas d'E2E Telegram/Plannotator/Clover réel,
+pas de toute la suite upstream, pas de migration constructeur des trois autres
+stores ni de profils supplémentaires. Ces limites ne doivent pas être transformées
+en cases « pass » à partir des seuls tests ciblés. Les logs privés et rapports
+restent sous `~/.local/state/infra/hermes-upgrade-842/`, jamais dans Git.
+
+## Commandes de préparation (depuis marigold / infra)
+
+```bash
+# Inspection sans stop, restart ou sortie de secrets
+bash hosts/hyacinth/scripts/upgrade-preflight.sh --inspect
+
+# Répétition Linux temporaire, pas un déploiement
+bash hosts/hyacinth/scripts/rehearse-upgrade-linux.sh --run \
+  83eef741bd07d5d39d5d5ecb4b9bba022c9544fb \
+  078448ae5e3a83b479aaa6ad86ba1ff573538b363b8f19c94669cad2be44f0ba
+
+# Optionnel : export privé de quatre DB seulement pour répéter sur macOS
+bash hosts/hyacinth/scripts/stage-upgrade-databases.sh --snapshot \
+  078448ae5e3a83b479aaa6ad86ba1ff573538b363b8f19c94669cad2be44f0ba
+
+# Contrôles offline enregistrés dans les guardrails Hyacinth
+python3 tests/inventory/test-hyacinth-sync-runtime.py
+python3 tests/inventory/test-hyacinth-upgrade-rehearsal.py
+```
+
+L'export local doit rester en permissions privées (répertoire 0700, fichiers 0600).
+Les DB contiennent l'historique privé, même si `.env`/`auth.json` ne sont pas exportés.
+Ne pas les joindre à l'issue. Une restauration complète expose des secrets dans
+son dossier temporaire ; le job Linux le supprime **avant** tout test candidat.
+
+## Ownership et pièges corrigés
+
+Le filtre de sync protège désormais **toutes** les DB/sidecars, cron, pairing,
+platforms et états de revue/Plannotator ; source `.venv`, `venv` et `.env*` sont
+exclus. `--source-only` saute complètement le runtime/config/auth et ne copie
+pas le checkout des skills.
+
+Mais le sync source extrait toujours **en place** : fichiers upstream supprimés
+possiblement résiduels, dépendances anciennes, imports d'un processus actif
+potentiellement mixtes. Un sync complet copie encore `config.yaml`, `.env` et
+`auth.json` locaux. **Ni `--source-only`, ni `just hyacinth-apply` ne constituent
+un basculement sûr pour ce saut de version.** Ne pas les utiliser comme raccourci.
+
+## Gates avant activation — feu vert séparé obligatoire
+
+1. Publier le candidat déjà intégré localement, après la suite demandée par le
+   dépôt Hermes, en préservant l'historique et la branche existante. Le CLI local
+   est réparé, mais cela n'est **pas** une migration du CT. Pour reproduire son
+   installation : uv 0.12.23, `sync --frozen --python 3.13` et extras
+   `dev,messaging,anthropic,mcp`, `UV_PROJECT_ENVIRONMENT=~/code/hermes-agent/venv`.
+2. Fermer les gaps ci-dessus, confirmer la configuration effective sans exposer
+   de valeurs sensibles et certifier la procédure de lifecycle/rollback. Conserver
+   `approvals.mode=manual`, `cron_mode=deny`, pas de YOLO, limites de délégation
+   observées `3` enfants / `50` itérations ; ne pas activer de feature payante,
+   télémétrie exportée ou connecteur par défaut.
+3. Vérifier le dossier de récupération **1Password** (références de secrets,
+   accès au repository Restic, ancien/candidat SHA et procédure). La réussite
+   Restic ne prouve pas à elle seule que ce dossier est complet.
+4. Obtenir l'approbation exacte du candidat et de la fenêtre. **Prévenir que les
+   tâches Telegram/agents en cours seront interrompues**, puis drainer/arrêter
+   explicitement le gateway ; aucune interruption pendant la préparation.
+5. Prendre/valider le snapshot final après drain, préserver les états en échec,
+   l'ancien code **et son venv avec ses chemins originaux**. Préparer la nouvelle
+   source dans un répertoire vide de release et son venv à son chemin définitif
+   (ne pas déplacer un venv après construction). Garder le même `HERMES_HOME`,
+   les auth/config live et le checkout des skills ; pas de full sync local.
+6. Implémenter/revoir le swap source atomique et son inverse avant de l'exécuter.
+   Démarrer un seul gateway systemd ; contrôler service utilisateur absent,
+   version, DB, autorisations, secrets redacted, Clover et callback Plannotator.
+7. Observation et rollback si nécessaire : stopper le candidat, préserver son
+   état pour investigation, remettre ancien code/dépendances **et snapshot
+   pré-migration complet**, puis vérifier l'ancien gateway. Documenter les
+   messages/tâches post-snapshot qui nécessiteraient réconciliation ; un ancien
+   binaire seul n'est pas un rollback de données.
+
+Référence backup/restauration live : [README natif](../backup/README.md).
+Références upstream : [release pin](https://github.com/NousResearch/hermes-agent/releases/tag/v2026.9.24),
+[docs de sécurité au tag](https://github.com/NousResearch/hermes-agent/blob/v2026.9.24/website/docs/user-guide/security.md).

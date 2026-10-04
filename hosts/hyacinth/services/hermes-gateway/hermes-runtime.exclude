@@ -26,9 +26,26 @@ memories/
 memories/**
 sessions/
 sessions/**
-state.db
-state.db-*
-cron/.tick.lock
+# All SQLite stores and sidecars are CT-owned, including stores added upstream.
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+cron/
+cron/**
+pairing/
+pairing/**
+platforms/
+platforms/**
+plannotator-sessions/
+plannotator-sessions/**
+channel_directory.json
+gateway_state.json
+matrix_threads.json
+skill-review-branches.json
+plannotator-confirmations.json
 # Local compatibility source symlink is recreated on the CT; source sync is handled separately.
 hermes-agent
 hermes-agent/
