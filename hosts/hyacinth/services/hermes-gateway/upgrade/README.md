@@ -2,6 +2,21 @@
 
 Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
 
+## Récupération 1Password — vérifiée le 4 octobre 2026
+
+Après accord explicite pour l'accès via l'application, récupération ciblée de la
+note **`sops-age-key`**, coffre **`Personal`**, compte **`my.1password.eu`**,
+champ **`notesPlain`**, référence déjà documentée dans `docs/SECRETS.md`.
+Aucun nouvel item ou « dossier » n'a été créé.
+
+La clé récupérée correspond au recipient configuré ; un HOME vierge refuse
+l'accès ambiant puis déchiffre avec cette clé les deux fichiers chiffrés :
+`secrets/common.yaml` et
+`hosts/hyacinth/services/hermes-gateway/secrets/hermes-gateway.yaml`.
+Valeurs jamais affichées, clé et copies temporaires supprimées. Cela prouve la
+récupération des secrets versionnés, pas une nouvelle connexion Google Drive ni
+un rollback du gateway. Le point d'accès indépendant 1Password est levé.
+
 ## Dernier contrôle borné — 4 octobre, 18:06–18:21 UTC
 
 - Constructeurs des **quatre stores** exécutés sous Linux sur copies du snapshot,
