@@ -22,7 +22,7 @@ class SyncTests(unittest.TestCase):
         self.bin = self.root / "bin"
         for directory in (self.runtime, self.source, self.bin):
             directory.mkdir()
-        self.put(self.source, "pyproject.toml", '[project]\nname = "fixture"\n')
+        self.put(self.source, "pyproject.toml", '[project]\nname = "fixture"\nversion = "0.17.0"\n')
         self.put(self.source, "hermes_cli/main.py", "# source fixture\n")
         for name in (".env", ".env.production", ".venv/bin/python", "venv/bin/python", ".git/config"):
             self.put(self.source, name, "SOURCE_PRIVATE_FIXTURE")
@@ -44,6 +44,7 @@ class SyncTests(unittest.TestCase):
         ssh.write_text('''#!/bin/bash
 set -euo pipefail
 if [[ "$*" == *"pct status"* ]]; then exit 0; fi
+if [[ "$*" == *"python3 -"* ]]; then printf '%s\\n' "${FAKE_REMOTE_VERSION:-0.17.0}"; exit 0; fi
 if [[ "$*" != *"tar -xzf"* ]]; then exit 98; fi
 n=0
 while [[ -e "$CAPTURE/archive-$n.tgz" ]]; do n=$((n+1)); done
@@ -85,6 +86,35 @@ while [[ -e "$CAPTURE/archive-$n.tgz" ]]; do n=$((n+1)); done
         self.run_sync("--source-only")
         self.assertEqual(self.archive_names(0), {"pyproject.toml", "hermes_cli/main.py"})
         self.assertFalse((self.root / "archive-1.tgz").exists())
+
+    def test_version_upgrade_refuses_before_any_archive_is_sent(self):
+        self.put(self.source, "pyproject.toml", '[project]\nversion = "0.21.5"\n')
+        result = subprocess.run(["bash", str(SCRIPT), "--source-only"], env=self.env,
+                                cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("version transition refused", result.stderr)
+        self.assertNotIn("staging", result.stdout)
+        self.assertFalse(list(self.root.glob("archive-*.tgz")))
+
+    def test_unreadable_live_version_fails_closed(self):
+        self.env["FAKE_REMOTE_VERSION"] = "INVALID_METADATA"
+        result = subprocess.run(["bash", str(SCRIPT)], env=self.env,
+                                cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("INVALID_METADATA", result.stderr)
+        self.assertFalse(list(self.root.glob("archive-*.tgz")))
+
+    def test_initial_install_without_source_is_allowed(self):
+        self.env["FAKE_REMOTE_VERSION"] = "NO_SOURCE"
+        self.run_sync("--source-only")
+        self.assertEqual(self.archive_names(0), {"pyproject.toml", "hermes_cli/main.py"})
+
+    def test_active_gateway_without_source_refuses(self):
+        self.env["FAKE_REMOTE_VERSION"] = "ACTIVE_WITHOUT_SOURCE"
+        result = subprocess.run(["bash", str(SCRIPT), "--source-only"], env=self.env,
+                                cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(list(self.root.glob("archive-*.tgz")))
 
     def test_dry_run_has_no_transport_and_source_only_skips_runtime(self):
         self.env["HYACINTH_SOURCE_DIR"] = str(self.root / "missing-runtime")

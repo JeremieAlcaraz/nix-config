@@ -73,8 +73,15 @@ horloge que le handler. Clover garde son endpoint, sa clé dédiée et son trans
   du sync et de la répétition. Imports de l'entrée gateway réussis en 0.21.5.
 - Job Linux borné à **512 MiB / 50 % CPU / 600 s**, pic observé **196.8 MiB**.
   Répertoires, venvs, copies de credentials restaurées et unité temporaire nettoyés.
-- Guardrails infra complets : **110 étapes PASS** avec
+- Guardrails infra : **110 contrôles individuels PASS** avec
   `just --shell bash --shell-arg=-c inventory-guardrails` (Python 3.13 de marigold).
+  La première passe complète a réussi. La passe après ajout du verrou de version
+  conserve 110 PASS, mais le garde final refuse l'état Git partagé/verrouillé.
+  Son origine n'est pas établie. Une relance en copie a atteint le watchdog de
+  480 s ; son `core.worktree` pointait encore vers le workspace original, donc
+  cette copie n'était pas correctement isolée. Ce réglage a été corrigé, sans
+  nouvelle relance générale. Ne pas présenter cette relance comme une suite
+  complète certifiée. Les **7 tests de sync** et **3 tests de répétition** passent.
   Le shell login par défaut sélectionne Python système 3.9 et expose un échec
   préexistant du test de budget inter-processus sur macOS ; aucun budget n'a été
   relevé et aucun test ignoré. Le helper de répétition est aussi testé en 3.9.
@@ -118,7 +125,12 @@ son dossier temporaire ; le job Linux le supprime **avant** tout test candidat.
 Le filtre de sync protège désormais **toutes** les DB/sidecars, cron, pairing,
 platforms et états de revue/Plannotator ; source `.venv`, `venv` et `.env*` sont
 exclus. `--source-only` saute complètement le runtime/config/auth et ne copie
-pas le checkout des skills.
+pas le checkout des skills. Le sync refuse désormais un changement de version
+avant tout staging/envoi ; métadonnées illisibles ou gateway actif sans source
+échouent fermées. Aucun flag de contournement. Le refus live **0.17.0 → 0.21.5**
+a été vérifié sans écriture de runtime. Le skill opérateur et son script de
+statut sont corrigés dans le dépôt `agents` (chemin live, backup natif, branche
+préservée et lecture de métadonnées sans démarrer le CLI ni son update checker).
 
 Mais le sync source extrait toujours **en place** : fichiers upstream supprimés
 possiblement résiduels, dépendances anciennes, imports d'un processus actif

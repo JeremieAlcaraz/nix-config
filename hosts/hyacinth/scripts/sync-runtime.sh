@@ -36,6 +36,8 @@ when reviewing an upgrade so stale marigold settings cannot overwrite live state
 It does NOT make source replacement safe while the gateway is running, nor remove
 obsolete source files. A production upgrade needs a separately approved,
 validated maintenance procedure; do not use this command as an upgrade by itself.
+A non-dry-run sync refuses a different deployed version before staging/sending
+any runtime data. There is intentionally no upgrade-bypass flag.
 EOF
 }
 
@@ -62,6 +64,30 @@ fi
 [[ -f "$EXCLUDE_FILE" ]] || fail "missing exclude file: $EXCLUDE_FILE"
 command -v rsync >/dev/null || fail "rsync is required on marigold"
 command -v tar >/dev/null || fail "tar is required on marigold"
+
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  log "checking CT $CTID is running"
+  ssh "$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
+  LOCAL_VERSION="$(awk -F '"' '/^version[[:space:]]*=/ {print $2; exit}' "$AGENT_SOURCE_DIR/pyproject.toml")"
+  [[ "$LOCAL_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9.+-]*)$ ]] || fail "cannot determine local source version"
+  REMOTE_VERSION="$(ssh "$PROXMOX_NODE" "pct exec $CTID -- python3 - '$AGENT_DEST_DIR/pyproject.toml'" <<'PY'
+from pathlib import Path
+import subprocess
+import sys
+import tomllib
+path = Path(sys.argv[1])
+if path.is_file():
+    print(tomllib.loads(path.read_text())['project']['version'])
+else:
+    active = subprocess.run(['systemctl', 'is-active', '--quiet', 'hermes-gateway.service']).returncode == 0
+    print('ACTIVE_WITHOUT_SOURCE' if active else 'NO_SOURCE')
+PY
+)"
+  [[ "$REMOTE_VERSION" == NO_SOURCE || "$REMOTE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([a-zA-Z0-9.+-]*)$ ]] || fail "source metadata missing/unreadable or gateway active without source; sync refused"
+  if [[ "$REMOTE_VERSION" != "$LOCAL_VERSION" && "$REMOTE_VERSION" != NO_SOURCE ]]; then
+    fail "version transition refused ($REMOTE_VERSION -> $LOCAL_VERSION): use the approved staged upgrade/rollback procedure, not in-place sync"
+  fi
+fi
 
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "$TMP_DIR"; }
@@ -106,9 +132,6 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
   log "dry-run complete; CT was not modified"
   exit 0
 fi
-
-log "checking CT $CTID is running"
-ssh "$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
 
 if [[ "$SOURCE_ONLY" -eq 0 ]]; then
   log "deploying staged runtime to $RUNTIME_DEST_DIR"
