@@ -48,6 +48,26 @@ def metrics(path: Path) -> dict:
         connection.close()
 
 
+def store_metrics(path: Path, schema=None) -> dict:
+    connection = sqlite3.connect(f'file:{path}?mode=ro', uri=True)
+    try:
+        assert connection.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+        if schema is None:
+            tables = [r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+            schema = {table: [r[1] for r in connection.execute(f'PRAGMA table_info("{table}")')] for table in tables}
+        result = {}
+        for table, columns in schema.items():
+            select = ','.join('"' + column.replace('"', '""') + '"' for column in columns)
+            rows = list(connection.execute(f'SELECT {select} FROM "{table}"'))
+            if table == 'meta' and 'key' in columns:
+                rows = [row for row in rows if row[columns.index('key')] != 'schema_version']
+            encoded = sorted(json.dumps(row, ensure_ascii=False, default=str) for row in rows)
+            result[table] = {'rows': len(rows), 'sha256': hashlib.sha256('\n'.join(encoded).encode()).hexdigest()}
+        return {'schema': schema, 'data': result}
+    finally:
+        connection.close()
+
+
 CHILD = '''
 import sys, socket
 from pathlib import Path
@@ -61,10 +81,21 @@ import hermes_state
 assert Path(hermes_state.__file__).resolve() == (Path(sys.argv[1]) / "hermes_state.py").resolve()
 db = hermes_state.SessionDB(Path(sys.argv[2]) / "state.db")
 db.close()
+if sys.argv[3] == 'all':
+    from hermes_cli.kanban_db import connect
+    conn = connect(db_path=Path(sys.argv[2]) / 'kanban.db')
+    conn.close()
+    from agent.verification_evidence import _connect
+    conn = _connect()
+    conn.close()
+    from gateway.platforms.api_server import ResponseStore
+    store = ResponseStore(db_path=str(Path(sys.argv[2]) / 'response_store.db'))
+    assert Path(store._conn.execute('PRAGMA database_list').fetchone()[2]).resolve() == (Path(sys.argv[2]) / 'response_store.db').resolve()
+    store.close()
 '''
 
 
-def migrate(source: Path, home: Path, python: Path) -> None:
+def migrate(source: Path, home: Path, python: Path, all_stores=False) -> None:
     user_home = home / 'isolated-user'
     user_home.mkdir(mode=0o700)
     environment = {
@@ -72,7 +103,7 @@ def migrate(source: Path, home: Path, python: Path) -> None:
         'PATH': str(python.parent) + os.pathsep + '/usr/bin:/bin',
         'LANG': 'C.UTF-8', 'TZ': 'UTC', 'PYTHONHASHSEED': '0',
     }
-    result = subprocess.run([str(python), '-c', CHILD, str(source), str(home)],
+    result = subprocess.run([str(python), '-c', CHILD, str(source), str(home), 'all' if all_stores else 'state'],
                             env=environment, cwd=home, capture_output=True, timeout=120)
     # Captured output stays private: exceptions may include transcript fragments.
     log = home / 'migration-output.log'
@@ -89,6 +120,7 @@ def main() -> None:
     parser.add_argument('--baseline-source', type=Path, required=True)
     parser.add_argument('--python', type=Path, required=True)
     parser.add_argument('--baseline-python', type=Path)
+    parser.add_argument('--all-stores', action='store_true')
     args = parser.parse_args()
     snapshot = args.snapshot_dir.resolve()
     source = args.source.resolve()
@@ -104,6 +136,7 @@ def main() -> None:
     if not python.is_file() or not baseline_python.is_file():
         parser.error('Python executable absent')
     before = metrics(snapshot / 'state.db')
+    other_before = {name: store_metrics(snapshot / name) for name in DATABASES[1:]} if args.all_stores else {}
     # All new writes stay in a sibling of the private snapshot, never in Git/live state.
     root = Path(tempfile.mkdtemp(prefix='rehearsal.', dir=snapshot.parent))
     root.chmod(0o700)
@@ -119,7 +152,10 @@ def main() -> None:
             (home / name).chmod(0o600)
         (home / 'config.yaml').write_text('approvals:\n  mode: manual\n  cron_mode: deny\n  unattended_mode: deny\n')
         (home / 'config.yaml').chmod(0o600)
-        migrate(tree, home, baseline_python if label == 'rollback_original_snapshot' else python)
+        migrate(tree, home, baseline_python if label == 'rollback_original_snapshot' else python, args.all_stores)
+        for name, original in other_before.items():
+            if store_metrics(home / name, original['schema'])['data'] != original['data']:
+                raise RuntimeError(f'{label}: original data changed in {name}')
         after = metrics(home / 'state.db')
         for key in ('sessions', 'messages', 'transcript_sha256', 'session_ids_sha256'):
             if after[key] != before[key]:
@@ -130,7 +166,8 @@ def main() -> None:
     report = {'status': 'ok', 'before': before, 'results': results,
               'original_snapshot_unchanged': True, 'network_enabled': False,
               'gateway_started': False,
-              'limitation': 'SessionDB only; gateway lifecycle and other store migrations not rehearsed',
+              'stores_checked': list(DATABASES) if args.all_stores else ['state.db'],
+              'limitation': 'Database constructors only; gateway lifecycle not rehearsed',
               'platform': sys.platform,
               'rollback_original_dependencies': args.baseline_python is not None}
     report_path = root / 'report.json'

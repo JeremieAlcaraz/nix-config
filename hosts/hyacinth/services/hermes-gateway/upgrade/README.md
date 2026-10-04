@@ -2,6 +2,25 @@
 
 Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
 
+## Dernier contrôle borné — 4 octobre, 18:06–18:21 UTC
+
+- Constructeurs des **quatre stores** exécutés sous Linux sur copies du snapshot,
+  puis ancien code/ancien venv sur copies originales : intégrité et digests des
+  colonnes historiques conservés (hors métadonnée de version du schéma).
+- Fixture API du candidat : deux réponses `/health` HTTP 200 sur deux démarrages,
+  PID de production inchangé. Le journal indique toutefois un exit 1 après arrêt :
+  ne pas certifier un shutdown propre à partir du seul succès de `systemctl stop`.
+- Fixture legacy : refus du garde « gateway déjà supervisé ». Aucun `--force`,
+  aucun arrêt de production pour contourner ce garde. Rollback lifecycle **non certifié**.
+- SQLite liée 3.46.1 : le candidat détecte le risque WAL-reset et utilise DELETE.
+  Ce comportement doit être conservé ou le runtime SQLite corrigé avant activation.
+- 1Password : pas de service account disponible ni référence exacte connue du
+  dossier de récupération ; demander l'accord avant l'accès via l'application.
+- Aucun E2E réel Telegram/inférence Clover envoyé. Aucun nouveau test général.
+
+Les preuves antérieures ci-dessous restent datées de leur exécution ; ces nouveaux
+résultats ne constituent pas un go production.
+
 ## État au 4 octobre 2026
 
 **Préparation et répétition réalisées ; aucun basculement de production.**

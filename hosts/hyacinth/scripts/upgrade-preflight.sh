@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Read-only observations for #842. No package install, config write or restart.
 set -euo pipefail
+if [[ "$#" -eq 1 && "$1" == --fixture-journal ]]; then
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 -- journalctl --since "-10min" -u "hermes-upgrade-842-fixture-*" --no-pager -n 35'
+  exit 0
+fi
 if [[ "${1:-}" != "--inspect" || "$#" -ne 1 ]]; then
   echo 'Usage: bash hosts/hyacinth/scripts/upgrade-preflight.sh --inspect'
   echo 'Reads CT113 service, dependency/source identity and backup snapshot metadata.'

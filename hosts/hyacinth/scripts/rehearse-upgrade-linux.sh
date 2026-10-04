@@ -3,7 +3,9 @@
 set -euo pipefail
 export COPYFILE_DISABLE=1
 umask 077
-if [[ "$#" -ne 3 || "$1" != --run || ! "$2" =~ ^[0-9a-f]{40}$ || ! "$3" =~ ^[0-9a-f]{64}$ ]]; then
+FOCUSED=0
+if [[ "$#" -eq 4 && "$4" == --focused ]]; then FOCUSED=1; fi
+if [[ ( "$#" -ne 3 && "$FOCUSED" -ne 1 ) || "$1" != --run || ! "$2" =~ ^[0-9a-f]{40}$ || ! "$3" =~ ^[0-9a-f]{64}$ ]]; then
   echo 'Usage: bash hosts/hyacinth/scripts/rehearse-upgrade-linux.sh --run <candidate-sha> <snapshot-id>' >&2
   exit 2
 fi
@@ -24,7 +26,11 @@ cleanup() {
 trap cleanup EXIT
 mkdir "$STAGE/source" "$STAGE/ops"
 git -C "$SOURCE" archive "$SHA" | tar -xf - -C "$STAGE/source"
-cp hosts/hyacinth/scripts/rehearse-database-upgrade.py "$STAGE/ops/"
+cp hosts/hyacinth/scripts/rehearse-database-upgrade.py hosts/hyacinth/scripts/rehearse-gateway-lifecycle.py "$STAGE/ops/"
+if [[ "$FOCUSED" -eq 1 ]]; then
+  mkdir "$STAGE/old-source"
+  git -C "$SOURCE" archive e88fb17f83341edf0cdec62d6d0419cf8eaea64f | tar -xf - -C "$STAGE/old-source"
+fi
 printf '%s\n' "$SHA" > "$STAGE/candidate-sha"
 cat > "$STAGE/job.sh" <<'JOB'
 #!/usr/bin/env bash
@@ -33,6 +39,7 @@ umask 077
 ROOT="$1"
 SNAPSHOT="$2"
 SHA="$3"
+FOCUSED="$4"
 [[ "$(<"$ROOT/candidate-sha")" == "$SHA" ]] || exit 1
 mkdir "$ROOT/isolated-home"
 # Restore stays private. Its config/credentials are NEVER loaded by test processes.
@@ -59,7 +66,19 @@ UV_TOOL_DIR="$ROOT/uv-tools" "$UV_BIN" --cache-dir "$ROOT/uv-cache" tool run --f
   --python /root/c/hermes-agent/venv/bin/python --extra dev --extra messaging --extra anthropic
 "$ROOT/source/.venv/bin/python" "$ROOT/ops/rehearse-database-upgrade.py" \
   --snapshot-dir "$ROOT/databases" --source "$ROOT/source" --baseline-source /root/c/hermes-agent \
-  --python "$ROOT/source/.venv/bin/python" --baseline-python /root/c/hermes-agent/venv/bin/python
+  --python "$ROOT/source/.venv/bin/python" --baseline-python /root/c/hermes-agent/venv/bin/python --all-stores
+if [[ "$FOCUSED" -eq 1 ]]; then
+  "$ROOT/source/.venv/bin/python" "$ROOT/ops/rehearse-gateway-lifecycle.py" \
+    --source "$ROOT/source" --python "$ROOT/source/.venv/bin/python" --home "$ROOT/fixture-new"
+  "$ROOT/source/.venv/bin/python" "$ROOT/ops/rehearse-gateway-lifecycle.py" \
+    --source "$ROOT/old-source" --python /root/c/hermes-agent/venv/bin/python --home "$ROOT/fixture-old"
+  cd "$ROOT/source"
+  HOME="$ROOT/isolated-home" scripts/run_tests.sh -j 1 --file-timeout 45 \
+    tests/gateway/test_plannotator_callbacks.py tests/gateway/test_plannotator_routes.py \
+    tests/agent/test_clover_provider_contract.py
+  systemctl show hermes-gateway.service -p MainPID -p ActiveState
+  exit 0
+fi
 # Upstream's canonical runner clears credentials and redirects HERMES_HOME.
 cd "$ROOT/source"
 HOME="$ROOT/isolated-home" PYTHON_CPU_COUNT=2 scripts/run_tests.sh -j 1 --file-timeout 90 \
@@ -84,6 +103,8 @@ REMOTE_ROOT="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 --
 tar --no-xattrs -C "$STAGE" -czf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
   "pct exec 113 -- tar -xzf - -C '$REMOTE_ROOT'"
 # CPU and memory limits prevent test parallelism from starving the production bot.
+LIMIT=600
+if [[ "$FOCUSED" -eq 1 ]]; then LIMIT=180; fi
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-rehearsal-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=600 env PYTHON_CPU_COUNT=2 bash '$REMOTE_ROOT/job.sh' '$REMOTE_ROOT' '$SNAPSHOT' '$SHA'"
-echo 'Linux rehearsal passed; temporary directory cleanup runs on exit. No gateway was started/restarted.'
+  "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-rehearsal-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=$LIMIT env PYTHON_CPU_COUNT=2 bash '$REMOTE_ROOT/job.sh' '$REMOTE_ROOT' '$SNAPSHOT' '$SHA' '$FOCUSED'"
+echo 'Linux rehearsal passed; temporary directory cleanup runs on exit. Production gateway untouched.'
