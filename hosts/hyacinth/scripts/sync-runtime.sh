@@ -136,7 +136,7 @@ fi
 if [[ "$SOURCE_ONLY" -eq 0 ]]; then
   log "deploying staged runtime to $RUNTIME_DEST_DIR"
   tar -C "$RUNTIME_STAGE_DIR" -czf - . | ssh "$PROXMOX_NODE" \
-    "pct exec $CTID -- sh -lc 'set -e; mkdir -p \"$RUNTIME_DEST_DIR\"; tar -xzf - -C \"$RUNTIME_DEST_DIR\" 2>/dev/null; rm -f \"$RUNTIME_DEST_DIR/hermes-agent\"; rm -f \"$RUNTIME_DEST_DIR/.update_check\" \"/root/.hermes/.update_check\"; chmod 700 \"$RUNTIME_DEST_DIR\"; chmod 600 \"$RUNTIME_DEST_DIR/auth.json\" \"$RUNTIME_DEST_DIR/config.yaml\" \"$RUNTIME_DEST_DIR/.env\" 2>/dev/null || true'"
+    "pct exec $CTID -- sh -lc 'set -e; exec 9>/run/lock/hermes-runtime-sync.lock; flock -x 9; if test -f \"$RUNTIME_DEST_DIR/.notion-managed\"; then echo \"Runtime sync refused: Notion secrets are CT-owned; use --source-only and targeted convergence\" >&2; exit 1; fi; mkdir -p \"$RUNTIME_DEST_DIR\"; tar -xzf - -C \"$RUNTIME_DEST_DIR\" 2>/dev/null; rm -f \"$RUNTIME_DEST_DIR/hermes-agent\"; rm -f \"$RUNTIME_DEST_DIR/.update_check\" \"/root/.hermes/.update_check\"; chmod 700 \"$RUNTIME_DEST_DIR\"; chmod 600 \"$RUNTIME_DEST_DIR/auth.json\" \"$RUNTIME_DEST_DIR/config.yaml\" \"$RUNTIME_DEST_DIR/.env\" 2>/dev/null || true'"
 fi
 
 log "deploying staged source to $AGENT_DEST_DIR"

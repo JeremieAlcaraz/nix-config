@@ -1327,6 +1327,10 @@ crocus-lxc-rename-apply host confirm:
 hyacinth-provision:
 	./hosts/hyacinth/scripts/provision.sh
 
+# Convergence ciblée des credentials Notion ; apply exige « hyacinth », sans restart.
+hyacinth-notion-secrets mode='dry-run' confirmation='':
+    bash hosts/hyacinth/scripts/notion-secrets.sh {{mode}} {{confirmation}}
+
 hyacinth-sync:
 	./hosts/hyacinth/scripts/sync-runtime.sh
 

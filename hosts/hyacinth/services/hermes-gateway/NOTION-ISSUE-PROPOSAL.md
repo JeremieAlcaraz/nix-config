@@ -1,6 +1,8 @@
 # Proposition d'issue — Notion déclaratif pour Hermes sur Hyacinth
 
-Statut : **proposition, non créée dans Gitea et non appliquée**.
+Statut : **approuvée, créée et claim — [#844](https://host.tailnet.example/jeremiealcaraz/infra/issues/844)**.
+Implémentation et procédure : [NOTION.md](NOTION.md). L'activation par restart
+reste soumise à un accord séparé.
 Audit en lecture seule le 5 octobre 2026, CT113 sur Crocus, gateway PID 118740.
 Aucun secret déchiffré, aucun appel authentifié à Notion et aucun restart.
 
@@ -41,9 +43,14 @@ interactif dans le CT ni conserver une clé en clair dans Git ou dans les issues
 
 ## Solution proposée
 
-1. Créer ou sélectionner une **connexion Notion interne dédiée à Hermes** avec
-   le périmètre minimal. La clé sera fournie via SOPS, jamais par chat/issue.
-   Ne pas reprendre implicitement le login Notion personnel de Marigold.
+1. Utiliser la connexion interne existante indiquée par l'utilisateur : référence
+   1Password **`notion-prod-interne-api-token`**. Coffre, identifiant d'item et champ
+   exact restent à confirmer, sans inventer de référence `op://`. Ne pas récupérer
+   la valeur pendant la proposition. Lors de l'import approuvé, transférer le champ
+   directement de 1Password vers SOPS via un flux contrôlé, sans affichage, capture
+   dans le contexte agent, argv, substitution shell ou historique. Respecter la
+   procédure 1Password du harness et nettoyer tout staging privé sur erreur.
+   Ne pas reprendre le profil/login Notion personnel de Marigold.
 2. Ajouter une clé canonique `notion.api_token` au manifeste workload existant
    `hosts/hyacinth/services/hermes-gateway/secrets/hermes-gateway.yaml`, et le
    placeholder correspondant dans `.yaml.example`. Si une clé réellement partagée
@@ -66,7 +73,16 @@ interactif dans le CT ni conserver une clé en clair dans Git ou dans les issues
 6. Accorder manuellement à la connexion les pages/bases autorisées dans Notion.
    Injection de la clé et permissions Notion sont deux prérequis distincts.
 
+La référence 1Password est une métadonnée, jamais une clé API en clair. Une fois
+l'import fait, SOPS est la source déclarative de déploiement ; 1Password reste la
+source d'import opérateur, sans récupération automatique à chaque restart. Examiner
+les consommateurs de la clé de production avant de choisir sa portée workload ou
+commune. La réutilisation d'une clé partagée augmente le périmètre d'accès : ne pas
+révoquer/faire tourner cette clé depuis Hyacinth sans coordonner ses consommateurs.
+
 Une connexion interne limite le périmètre aux ressources explicitement partagées.
+« Accéder à tout » signifie ici tout le périmètre autorisé à cette connexion,
+pas un contournement des droits Notion ni un accès garanti à tout le workspace.
 Un PAT personnel est désormais supporté par Notion mais agit avec les permissions
 de son propriétaire : alternative à arbitrer explicitement, pas le défaut.
 L'installation de `ntn` peut rester un suivi séparé ; commencer par le fallback
@@ -82,7 +98,10 @@ REST évite de mêler installation de CLI et déploiement du secret.
 
 ## Conditions de réalisation et tests
 
-- [ ] Source canonique SOPS, règle `.sops.yaml` vérifiée, permissions minimales approuvées.
+- [ ] Référence 1Password complète confirmée, import aveugle approuvé et testé avec
+      un faux secret ; aucune récupération de valeur par l'agent lors du planning.
+- [ ] Source canonique SOPS, règle `.sops.yaml` vérifiée, consommateurs partagés et
+      périmètre de permissions confirmés ; absence de duplication de la clé.
 - [ ] Dry-run sans SSH, déchiffrement, secret, mutation ou restart.
 - [ ] Tests avec faux tokens : idempotence, alias, clés étrangères conservées,
       écriture atomique 0600, refus si clé absente/invalide et nettoyage sur erreur.
