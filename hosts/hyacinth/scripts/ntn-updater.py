@@ -166,7 +166,8 @@ def update():
         selected = 'v'+'.'.join(map(str,version(latest.read_text())))
         if current and version(selected) < version(current.name): raise ValueError('automatic downgrade refused')
         if current and selected == current.name:
-            return {'status':'unchanged','version':selected}
+            probe(current/'ntn', selected, private/'home')
+            return {'status':'unchanged','version':selected,'probes':'passed'}
         name = f'ntn-{TARGET}.tar.gz'
         archive = private/name; checksum = private/(name+'.sha256')
         PHASE = 'release-download'

@@ -43,5 +43,5 @@ systemctl enable --now ntn-update.timer
 systemctl is-active --quiet ntn-update.timer
 '
 # shellcheck disable=SC2029 # Reviewed constant script is quoted for the remote shell.
-tar -C "$PRIVATE" -cf - ntn-updater.py ntn-managed ntn-update.service ntn-update.timer | \
+COPYFILE_DISABLE=1 tar --format ustar -C "$PRIVATE" -cf - ntn-updater.py ntn-managed ntn-update.service ntn-update.timer | \
   ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- bash -c $(printf '%q' "$STAGE")"

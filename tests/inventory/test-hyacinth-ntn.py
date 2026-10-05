@@ -108,6 +108,14 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(U.release_for(self.root/'current'),old)
         self.assertEqual(list(self.root.glob('.candidate-*')),[])
 
+    def test_unchanged_still_probes_under_service_sandbox(self):
+        old=self.release('v1.0.0');U.atomic_link(self.root/'current',old)
+        def fake_download(url,path,limit):path.write_text('v1.0.0')
+        with patch.object(U,'download',side_effect=fake_download),patch.object(U,'probe') as probe:
+            result=U.update();probe.assert_called_once()
+        self.assertEqual(result['status'],'unchanged');self.assertEqual(result['probes'],'passed')
+        self.assertEqual(U.release_for(self.root/'current'),old)
+
     def test_auto_downgrade_refused(self):
         old=self.release('v2.0.0');U.atomic_link(self.root/'current',old)
         def fake_download(url,path,limit):path.write_text('v1.0.0')
