@@ -69,9 +69,9 @@ UV_TOOL_DIR="$ROOT/uv-tools" "$UV_BIN" --cache-dir "$ROOT/uv-cache" tool run --f
   --python "$ROOT/source/.venv/bin/python" --baseline-python /root/c/hermes-agent/venv/bin/python --all-stores
 if [[ "$FOCUSED" -eq 1 ]]; then
   "$ROOT/source/.venv/bin/python" "$ROOT/ops/rehearse-gateway-lifecycle.py" \
-    --source "$ROOT/source" --python "$ROOT/source/.venv/bin/python" --home "$ROOT/fixture-new"
+    --source "$ROOT/source" --python "$ROOT/source/.venv/bin/python" --home "$ROOT/fixture-new" --database-snapshot "$ROOT/databases"
   "$ROOT/source/.venv/bin/python" "$ROOT/ops/rehearse-gateway-lifecycle.py" \
-    --source "$ROOT/old-source" --python /root/c/hermes-agent/venv/bin/python --home "$ROOT/fixture-old"
+    --source "$ROOT/old-source" --python /root/c/hermes-agent/venv/bin/python --home "$ROOT/fixture-old" --database-snapshot "$ROOT/databases"
   cd "$ROOT/source"
   HOME="$ROOT/isolated-home" scripts/run_tests.sh -j 1 --file-timeout 45 \
     tests/gateway/test_plannotator_callbacks.py tests/gateway/test_plannotator_routes.py \

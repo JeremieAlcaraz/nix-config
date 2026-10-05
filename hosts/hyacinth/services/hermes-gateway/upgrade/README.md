@@ -2,6 +2,90 @@
 
 Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
 
+## Préparation du cutover final — 5 octobre 2026
+
+Le candidat est publié et installé dans un release séparé, **pas activé**.
+Voir [le déroulé exact et son retour arrière](CUTOVER-842.md).
+
+Inspection réelle du contrôleur préparé : PID 106265 actif, ancien package 0.17.0,
+candidat 0.21.5, zéro agent actif, auto-prune false, aucune unité utilisateur ni
+journal d'une précédente tentative. Tests de compensation offline **4 PASS**, plus
+**3 tests de répétition et 7 tests de sync PASS** ; échange atomique/inverse Linux
+sur sandbox réussi. Ces preuves sont distinctes d'un rollback de production.
+
+Le contrôleur exige un accord sur le SHA/PID, prend un snapshot final après drain,
+garde l'ancien source/venv et le runtime complet à leurs inodes originaux, puis
+compense si le démarrage candidat échoue. Aucun `hyacinth-apply`/sync en place.
+La fenêtre doit être confirmée avec avertissement d'interruption Telegram. Les E2E
+réels Telegram/Clover/Plannotator restent à valider après activation ; le résultat
+initial sera `activated_pending_e2e`, pas une certification finale.
+
+## Diagnostic de l'historique — 5 octobre 2026, 10:49–10:59 UTC
+
+Cause isolée : la fixture utilisait une configuration minimale sans la règle
+`sessions.auto_prune: false` **déjà présente dans la configuration live**.
+Le candidat adopte sinon `auto_prune: true` et `retention_days: 90`, puis lance la
+maintenance au démarrage. Cette fixture supprimait 175 sessions et 1 785 messages
+sur la copie du snapshot. Aucune suppression de production.
+
+Avec `auto_prune: false` et `auto_archive: false` dans la fixture : **253 sessions,
+3 462 messages, zéro ajout/suppression, zéro modification de message** après deux
+cycles de démarrage/arrêt planifié (exit 0). Les quatre bases restent intègres.
+La colonne brute `system_prompt` change par déduplication de schéma v25 ; jointure
+vers `system_prompts` vérifiée : **zéro prompt historique changé ou manquant**.
+
+Diagnostic via le release/venv déjà préparé, sans reconstruction ni suite générale.
+Rapports uniquement agrégés, aucun contenu utilisateur affiché. PID de production
+106265 inchangé ; copies temporaires supprimées. Le blocage historique est levé :
+préserver impérativement la politique live, ne jamais copier une configuration
+minimale/de développement lors du basculement. Cela ne certifie pas encore une
+activation réelle ni les E2E Telegram/Clover/Plannotator réels.
+
+## Diagnostic du code de sortie — 5 octobre 2026
+
+**Le code 1 observé est expliqué par la politique d'arrêt d'Hermes, pas par une
+panne établie.** La fixture faisait `systemctl stop` sans écrire le marqueur
+`planned-stop`. Le handler traite alors SIGTERM comme un signal inattendu,
+positionne `signal_initiated_shutdown`, et `_resolve_gateway_exit_verdict`
+retourne intentionnellement False ; le CLI traduit ce résultat en exit 1 pour
+permettre la relance par le superviseur.
+
+Le vrai chemin opérateur `systemd_stop` dans `hermes_cli/gateway.py` appelle
+`_mark_planned_stop()` **avant** `systemctl stop`. Le verdict d'un arrêt planifié
+est True (exit 0) en l'absence d'une autre erreur. Ces deux décisions ont été
+vérifiées hors ligne avec les fonctions exactes du candidat, sans importer le
+runtime ni lancer un gateway. Références :
+`gateway/run.py:_start_gateway_make_shutdown_signal_handler`,
+`gateway/run_shutdown.py:_resolve_gateway_exit_verdict`,
+`hermes_cli/gateway.py:systemd_stop`.
+
+Le critère de la fixture « raw systemctl stop doit retourner 0 » était donc
+incorrect. Il faut tester le protocole d'arrêt planifié, uniquement pour le PID
+et HOME de la fixture, sans invoquer le CLI opérateur qui pourrait cibler le
+service de production. La répétition Linux corrigée n'a pas encore été exécutée :
+le rollback complet demeure non certifié, mais **exit 1 brut n'est plus une
+raison suffisante de conclure à un défaut du candidat**.
+
+## Essai ciblé du 5 octobre 2026 — arrêt non certifié
+
+Un seul essai Linux, plafonné à 180 secondes, arrêté en échec après **56,295 s**
+(170,6 MiB maximum). Les quatre constructeurs de stores et la relecture avec
+l'ancien code/venv passent : 253 sessions, 3 462 messages, digests inchangés,
+schéma 16 → 30 sur copie et schéma 16 conservé dans le snapshot original.
+
+Fixture corrigée : préservation du véritable `INVOCATION_ID` fourni par systemd,
+sans `--force` ni faux marqueur ; rafraîchissement automatique des unités installé
+neutralisé uniquement dans la fixture ; attente de `/health` **et** de
+`gateway_state=running`. Enregistrement du vrai code de sortie, sans le modifier.
+
+Malgré ces contrôles, le premier arrêt candidat par SIGTERM retourne **1**.
+Le journal confirme `under_systemd=yes`, parent systemd. Le processus atteint
+`running`, mais cela ne suffit pas à prouver la fin de toutes les phases internes
+de démarrage. Cause exacte du code 1 non établie ; ne pas conclure à un défaut
+production ni à un shutdown propre. Le deuxième cycle, le gateway legacy et les
+tests situés ensuite ne sont pas exécutés. Aucun autre essai ni activation lancé.
+**NO-GO maintenu** ; prochaines investigations limitées au chemin de shutdown.
+
 ## Récupération 1Password — vérifiée le 4 octobre 2026
 
 Après accord explicite pour l'accès via l'application, récupération ciblée de la
