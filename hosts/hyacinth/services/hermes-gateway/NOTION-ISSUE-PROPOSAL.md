@@ -1,8 +1,9 @@
 # Proposition d'issue — Notion déclaratif pour Hermes sur Hyacinth
 
 Statut : **approuvée, créée et claim — [#844](https://host.tailnet.example/jeremiealcaraz/infra/issues/844)**.
-Implémentation et procédure : [NOTION.md](NOTION.md). L'activation par restart
-reste soumise à un accord séparé.
+Implémentation et procédure : [NOTION.md](NOTION.md). Import, injection et
+activation réalisés après accords ciblés ; terminal Hermes et lecture API de la
+base autorisée validés. Le restart a été approuvé séparément avant exécution.
 Audit en lecture seule le 5 octobre 2026, CT113 sur Crocus, gateway PID 118740.
 Aucun secret déchiffré, aucun appel authentifié à Notion et aucun restart.
 
