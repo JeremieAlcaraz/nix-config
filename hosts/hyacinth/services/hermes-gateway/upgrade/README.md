@@ -1,6 +1,19 @@
-# Hermes 0.17.0 → 0.21.5 — préparation contrôlée (#842)
+# Hermes 0.17.0 → 0.21.5 — upgrade accepté (#842)
 
 Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
+
+## Acceptation utilisateur et clôture — 5 octobre 2026
+
+Après échanges réels, l'utilisateur valide explicitement « tout est au vert »
+et demande la clôture de #842. Plannotator s'affiche en moins de dix secondes
+sans nouveau cycle d'onboarding lors du dernier essai rapporté. Il s'agit d'une
+acceptation opérateur/utilisateur, pas d'une nouvelle suite E2E automatisée.
+
+Le journal technique demeure `activated_pending_e2e` : aucune réécriture du
+journal de cutover pour fabriquer une preuve de test. Aucun autre redémarrage,
+suppression de copies rollback ou changement de secret n'est effectué pour la
+clôture. La couverture des deux nouvelles bases reste un point de suivi explicite
+ci-dessous ; la validation utilisateur n'est pas une certification de backup.
 
 ## Cutover exécuté après accord « OUI » — 5 octobre 2026
 
@@ -19,8 +32,9 @@ email et API server connectés par le nouveau PID : mêmes plateformes qu'avant,
 aucun nouveau connecteur. Six bases présentes et intègres. Clover `GET /v1/models`
 retourne 200 avec le modèle configuré listé ; aucune inférence/test payant envoyé.
 
-**Restent les E2E réels** : message utilisateur/réponse Telegram via Clover et
-workflow Plannotator. Ne pas confondre connectivité avec un échange complet.
+Au checkpoint technique initial, les échanges réels Telegram/Clover/Plannotator
+restaient à valider. L'acceptation utilisateur ultérieure est consignée ci-dessus.
+Ne pas confondre les sondes techniques de connectivité avec cette acceptation.
 Surveiller aussi la couverture backup des nouvelles bases `runs_idempotency.db`
 et `shared-state.db` : la procédure historique en listait quatre. Ne pas supprimer
 les sauvegardes/copies de retour arrière pendant cette observation.
