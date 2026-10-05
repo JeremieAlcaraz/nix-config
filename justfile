@@ -1327,6 +1327,10 @@ crocus-lxc-rename-apply host confirm:
 hyacinth-provision:
 	./hosts/hyacinth/scripts/provision.sh
 
+# CLI Notion : stable auto-update avec candidat validé ; aucun restart Hermes.
+hyacinth-ntn mode='dry-run' confirmation='':
+    bash hosts/hyacinth/scripts/ntn-setup.sh {{mode}} {{confirmation}}
+
 # Convergence ciblée des credentials Notion ; apply exige « hyacinth », sans restart.
 hyacinth-notion-secrets mode='dry-run' confirmation='':
     bash hosts/hyacinth/scripts/notion-secrets.sh {{mode}} {{confirmation}}

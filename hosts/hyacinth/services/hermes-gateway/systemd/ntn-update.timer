@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily supervised stable Notion CLI update
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 UTC
+RandomizedDelaySec=30min
+Persistent=true
+Unit=ntn-update.service
+
+[Install]
+WantedBy=timers.target

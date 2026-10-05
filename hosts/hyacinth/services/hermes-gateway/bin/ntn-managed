@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Native self-update is replaced by the declarative candidate/promote pipeline.
+set -euo pipefail
+if [[ "${1:-}" == update ]]; then
+  echo 'ntn is managed by infra. Use: just hyacinth-ntn update (or the daily timer).' >&2
+  exit 2
+fi
+exec /opt/ntn/current/ntn "$@"

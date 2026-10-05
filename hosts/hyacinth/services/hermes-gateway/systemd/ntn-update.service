@@ -1,0 +1,20 @@
+[Unit]
+Description=Validate and atomically promote the latest stable Notion CLI
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/root/.local/state/hermes-runtime/.env
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/root/c/hermes-agent/venv/bin/python /usr/local/lib/hyacinth/ntn-updater.py update
+TimeoutStartSec=5min
+MemoryMax=256M
+CPUQuota=50%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/ntn
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
