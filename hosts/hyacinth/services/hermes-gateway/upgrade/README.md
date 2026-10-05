@@ -2,6 +2,29 @@
 
 Issue : https://host.tailnet.example/jeremiealcaraz/infra/issues/842
 
+## Cutover exécuté après accord « OUI » — 5 octobre 2026
+
+**Hermes 0.21.5 / `83eef741` est actif**, PID **118740**, depuis 11:57:43 UTC.
+Le contrôleur retourne `activated_pending_e2e`, sans compensation nécessaire.
+Snapshot final après arrêt planifié :
+`63273f5deed235ea2e2bc6b2f13ada97ee3c70d040d1cc6c71ddc8be484de2e2`,
+daté 11:56:51 UTC. L'historique réel au cutover (plus récent que la copie de test)
+contient **257 sessions / 3 507 messages** ; toutes les lignes historiques sont
+conservées. Ancien source/venv et runtime complet gardés aux chemins `.previous-842`.
+
+Contrôles post-activation : versions source/package 0.21.5, PID runtime/système
+identique, zéro agent actif, policy manual/cron deny, YOLO false, délégation 3/50,
+auto-prune false, checkout skills inchangé, absence unité utilisateur. Telegram,
+email et API server connectés par le nouveau PID : mêmes plateformes qu'avant,
+aucun nouveau connecteur. Six bases présentes et intègres. Clover `GET /v1/models`
+retourne 200 avec le modèle configuré listé ; aucune inférence/test payant envoyé.
+
+**Restent les E2E réels** : message utilisateur/réponse Telegram via Clover et
+workflow Plannotator. Ne pas confondre connectivité avec un échange complet.
+Surveiller aussi la couverture backup des nouvelles bases `runs_idempotency.db`
+et `shared-state.db` : la procédure historique en listait quatre. Ne pas supprimer
+les sauvegardes/copies de retour arrière pendant cette observation.
+
 ## Préparation du cutover final — 5 octobre 2026
 
 Le candidat est publié et installé dans un release séparé, **pas activé**.
