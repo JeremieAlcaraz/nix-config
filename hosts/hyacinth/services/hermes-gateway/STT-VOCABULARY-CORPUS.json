@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "status": "planned_not_executed",
+  "provider": "openai",
+  "model": "whisper-1",
+  "language": "fr",
+  "comparison": "same_audio_static_prompt_vs_compiled_prompt",
+  "approval_required": ["real_audio_use", "two_paid_calls_per_case_and_total_budget", "production_enable", "telegram_validation", "restart_if_needed"],
+  "audio_storage": "private_outside_git",
+  "cases": [
+    {"id": "notion-tasks", "profile": "notion", "suggested_utterance": "Crée une tâche dans la base Tasks de Notion.", "check": "Notion/Tasks, pas d'omissions"},
+    {"id": "sony", "profile": "common", "suggested_utterance": "J'utilise mon casque Sony pour écouter ce message.", "check": "Sony, qualité hors lexique"},
+    {"id": "infra-names", "profile": "infra", "suggested_utterance": "Hyacinth utilise Tailscale et Gitea.", "check": "Noms rares, seulement si entrées approuvées dans le maître"},
+    {"id": "legitimate-ambiguous-phrase", "profile": "notion", "suggested_utterance": "Nos chaînes de télévision diffusent ce documentaire.", "check": "Ne pas transformer une vraie expression en Notion"},
+    {"id": "ordinary-speech", "profile": "notion", "suggested_utterance": "Demain je vais chercher du pain puis marcher dans le parc.", "check": "Pas d'ajouts de noms du lexique ni d'omissions"},
+    {"id": "silence", "profile": "notion", "suggested_utterance": null, "check": "Pas de récitation du lexique sur audio réellement silencieux"},
+    {"id": "real-dictated-list", "profile": "notion", "suggested_utterance": "Notion, Tasks et Sony.", "check": "Ne pas supprimer une vraie liste comme un écho"},
+    {"id": "moderate-noise", "profile": "infra", "suggested_utterance": "Le service Hermes tourne sur Hyacinth.", "check": "Reconnaissance contextualisée avec bruit raisonnable, pas de promesse phonétique"}
+  ],
+  "metrics": ["rare_term_accuracy", "word_error_rate", "omissions", "false_additions", "ambiguous_phrase_corruption", "dictionary_echo_on_silence", "latency_including_compiler", "actual_cost", "prompt_tokens_and_characters", "selected_and_excluded_count"]
+}

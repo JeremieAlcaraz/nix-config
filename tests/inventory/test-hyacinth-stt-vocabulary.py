@@ -1,0 +1,286 @@
+import copy
+from concurrent.futures import ThreadPoolExecutor
+import importlib.util
+import io
+import json
+from pathlib import Path
+import subprocess
+import tarfile
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+SCRIPT = Path(__file__).resolve().parents[2]/"hosts/hyacinth/scripts/configure-stt-vocabulary.py"
+spec = importlib.util.spec_from_file_location("stt_vocabulary_control", SCRIPT)
+c = importlib.util.module_from_spec(spec); spec.loader.exec_module(c)
+
+CONFIG = '''# Keep this comment and private data.
+stt:
+  provider: openai
+  language: fr
+  prompt: "Notion. Créer une tâche."\n  openai:
+    model: whisper-1
+    language: fr
+private_other_section:
+  credential: NEVER-PRINT-THIS
+'''.encode()
+
+
+class ControlTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(); self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.runtime = self.root/"runtime"; self.runtime.mkdir(mode=0o700)
+        self.config = self.runtime/"config.yaml"; self.config.write_bytes(CONFIG); self.config.chmod(0o600)
+        self.source = self.root/"source"; self.source.mkdir()
+        self.agents = self.root/"agents"
+        for path in c.PLUGIN_FILES:
+            p=self.agents/"harness/hermes-runtime/plugins/stt-vocabulary"/path
+            p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b"public-plugin\n")
+        for path in c.COMPILER_FILES:
+            p=self.agents/"harness/hermes-runtime/vocabulary"/path
+            p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b"public-compiler\n")
+        self.bundle = self.root/"bundle.tar"
+        self.info = c.build_bundle(self.agents, self.bundle)
+        self.contents = self.bundle.read_bytes(); self.id = self.info["bundle_sha"]
+        self.native = patch.object(c,"native_contract",return_value={"core_sha":c.CORE_SHA})
+        self.native.start(); self.addCleanup(self.native.stop)
+        self.pip = patch.object(c.subprocess,"run",return_value=subprocess.CompletedProcess([],0,b"",b""))
+        self.pip_mock = self.pip.start(); self.addCleanup(self.pip.stop)
+        self.venv = patch.object(c.venv.EnvBuilder,"create",side_effect=lambda path:path.mkdir(mode=0o700))
+        self.venv.start(); self.addCleanup(self.venv.stop)
+
+    def approval(self, action):
+        revision=c.sha(self.config.read_bytes())
+        return revision, f"{action.upper()}:{self.id}:{revision}"
+
+    def install(self):
+        revision, confirmation=self.approval("install")
+        return c.install(self.runtime,self.source,self.contents,self.id,revision,confirmation)
+
+    def switch(self, enable):
+        revision, confirmation=self.approval("enable" if enable else "rollback")
+        with patch.object(c,"worker",return_value={"tokens":40,"characters":80,"selected_count":3,"excluded_count":0}), patch.object(c,"cold_probe",return_value={"ok":True}):
+            return c.switch(self.runtime,self.source,self.id,revision,confirmation,enable=enable)
+
+    def test_check_is_read_only(self):
+        before = sorted(str(p) for p in self.runtime.rglob("*"))
+        result=c.check(self.runtime,self.source)
+        self.assertTrue(result["read_only"])
+        self.assertFalse(result["enabled"])
+        self.assertEqual(sorted(str(p) for p in self.runtime.rglob("*")),before)
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+        self.pip_mock.assert_not_called()
+
+    def test_pack_is_whitelisted_deterministic_and_verified(self):
+        (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
+        second=self.root/"second.tar"; c.build_bundle(self.agents,second)
+        self.assertEqual(second.read_bytes(),self.contents)
+        raw=c.unpack_bundle(self.contents,self.id)
+        self.assertEqual(set(raw),c.PAYLOAD_FILES|{"manifest.json"})
+        self.assertNotIn(b"PERSONAL DATA",self.contents)
+        for contents,digest in [(self.contents+b"corrupt",self.id),(self.contents,"bad")]:
+            with self.assertRaises(c.SafetyError): c.unpack_bundle(contents,digest)
+
+    def test_archive_traversal_symlink_duplicate_rejected(self):
+        raw=c.unpack_bundle(self.contents,self.id)
+        for kind in ("traversal","symlink","duplicate"):
+            output=io.BytesIO()
+            with tarfile.open(fileobj=output,mode="w") as archive:
+                for n,(name,data) in enumerate(raw.items()):
+                    entry=tarfile.TarInfo(("../../config.yaml" if kind=="traversal" else "manifest.json") if n==1 and kind!="symlink" else name)
+                    entry.size=len(data)
+                    if n==1 and kind=="symlink": entry.type=tarfile.SYMTYPE; entry.linkname="/root/.env"; entry.size=0
+                    archive.addfile(entry,io.BytesIO(data) if entry.isfile() else None)
+            contents=output.getvalue()
+            with self.subTest(kind=kind),self.assertRaises(c.SafetyError):
+                c.unpack_bundle(contents,c.sha(contents))
+
+    def test_missing_or_stale_confirmation_refuses_install(self):
+        revision, confirmation=self.approval("install")
+        for digest,token in [(revision,None),(revision,"ENABLE:wrong"),("0"*64,confirmation)]:
+            with self.subTest(digest=digest),self.assertRaises(c.SafetyError):
+                c.install(self.runtime,self.source,self.contents,self.id,digest,token)
+        self.assertFalse((self.runtime/".stt-vocabulary-releases").exists())
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+        self.pip_mock.assert_not_called()
+
+    def test_install_private_env_never_enables_or_touches_checkout(self):
+        result=self.install()
+        self.assertFalse(result["enabled"]); self.assertFalse(result["restart_done"])
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+        pointer=self.runtime/"plugins/stt-vocabulary"
+        self.assertTrue(pointer.is_symlink())
+        release=c.installed_release(self.runtime,self.id)
+        self.assertEqual(pointer.resolve(),(release/"plugin").resolve())
+        for path in release.rglob("*"):
+            self.assertEqual(path.stat().st_mode&0o077,0)
+        command=self.pip_mock.call_args.args[0]
+        self.assertEqual(command[0],str(release/".venv/bin/python"))
+        self.assertIn("--isolated",command)
+        self.assertNotIn("/root/c/hermes-agent/venv",str(command))
+        self.assertEqual(self.pip_mock.call_args.kwargs["env"],c.PIP_ENV)
+        self.assertEqual(c.PIP_ENV["PIP_CONFIG_FILE"],"/dev/null")
+        self.assertIn("--only-binary=:all:",command)
+        self.assertFalse(self.install()["changed"])
+
+    def test_active_plugin_requires_disable_before_update(self):
+        parsed=yaml_load(CONFIG); parsed["plugins"]={"enabled":[c.NAME]}
+        self.config.write_text(c.yaml.safe_dump(parsed,sort_keys=False))
+        with self.assertRaises(c.SafetyError): self.install()
+        self.pip_mock.assert_not_called()
+
+    def test_enable_only_changes_own_plugin_keys_and_rollback(self):
+        self.install(); before=yaml_load(self.config.read_bytes())
+        enabled=self.switch(True)
+        self.assertTrue(enabled["enabled"]); self.assertFalse(enabled["restart_done"])
+        after=yaml_load(self.config.read_bytes())
+        self.assertEqual({k:v for k,v in after.items() if k!="plugins"},before)
+        self.assertEqual(after["plugins"]["enabled"],[c.NAME])
+        self.assertEqual(after["plugins"]["entries"][c.NAME]["settings"]["dictionary_path"],str(self.runtime/"vocabulary/dictionary.yaml"))
+        self.assertEqual(Path(enabled["backup"]).read_bytes(),CONFIG)
+        self.assertEqual(Path(enabled["backup"]).stat().st_mode&0o777,0o600)
+        self.assertFalse(self.switch(True)["changed"])
+        self.assertFalse(self.switch(False)["enabled"])
+        disabled=yaml_load(self.config.read_bytes())
+        self.assertEqual(disabled["stt"],before["stt"])
+        self.assertIn(c.NAME,disabled["plugins"]["disabled"])
+
+    def test_reviewed_update_after_rollback_preserves_dictionary_and_stt(self):
+        self.install(); self.switch(True); self.switch(False)
+        old_id=self.id
+        source=self.agents/"harness/hermes-runtime/plugins/stt-vocabulary/__init__.py"
+        source.write_bytes(source.read_bytes()+b"new reviewed version\n")
+        path=self.root/"update.tar"; info=c.build_bundle(self.agents,path)
+        self.id=info["bundle_sha"]; self.contents=path.read_bytes()
+        self.assertNotEqual(self.id,old_id)
+        self.install(); self.switch(True)
+        config=yaml_load(self.config.read_bytes())
+        settings=config["plugins"]["entries"][c.NAME]["settings"]
+        self.assertIn(self.id,settings["compiler_python"])
+        self.assertEqual(settings["dictionary_path"],str(self.runtime/"vocabulary/dictionary.yaml"))
+        self.assertEqual(config["stt"],yaml_load(CONFIG)["stt"])
+
+    def test_concurrent_enable_requests_share_lock_and_reject_stale_revision(self):
+        self.install(); revision,confirmation=self.approval("enable")
+        started=threading.Event(); finish=threading.Event()
+        def slow(*args):
+            started.set(); finish.wait(3)
+            return {"tokens":40,"characters":80,"selected_count":3,"excluded_count":0}
+        def enable():
+            try: return c.switch(self.runtime,self.source,self.id,revision,confirmation,enable=True)["changed"]
+            except c.SafetyError: return False
+        with patch.object(c,"worker",side_effect=slow),patch.object(c,"cold_probe",return_value={"ok":True}),ThreadPoolExecutor(max_workers=2) as pool:
+            first=pool.submit(enable)
+            try:
+                self.assertTrue(started.wait(2)); second=pool.submit(enable)
+            finally: finish.set()
+            self.assertEqual([first.result(timeout=3),second.result(timeout=3)].count(True),1)
+        self.assertEqual(yaml_load(self.config.read_bytes())["plugins"]["enabled"],[c.NAME])
+
+    def test_failed_compiler_or_other_enabled_plugin_never_enables(self):
+        self.install(); before=self.config.read_bytes()
+        revision, confirmation=self.approval("enable")
+        with patch.object(c,"worker",side_effect=c.SafetyError("compiler_failed")),self.assertRaises(c.SafetyError):
+            c.switch(self.runtime,self.source,self.id,revision,confirmation,enable=True)
+        self.assertEqual(self.config.read_bytes(),before)
+        cfg=yaml_load(before); cfg["plugins"]={"enabled":["other"]}
+        self.config.write_text(c.yaml.safe_dump(cfg))
+        with self.assertRaises(c.SafetyError): self.switch(True)
+        self.assertEqual(yaml_load(self.config.read_bytes())["plugins"]["enabled"],["other"])
+
+    def test_rollback_works_after_missing_release_core_drift_and_changed_stt(self):
+        self.install(); self.switch(True)
+        release=self.runtime/".stt-vocabulary-releases"/self.id
+        (release/"bundle.tar").unlink()
+        cfg=yaml_load(self.config.read_bytes()); cfg["stt"]["provider"]="local"
+        self.config.write_text(c.yaml.safe_dump(cfg))
+        with patch.object(c,"native_contract",side_effect=c.SafetyError("new_core")):
+            self.switch(False)
+        self.assertEqual(yaml_load(self.config.read_bytes())["stt"]["provider"],"local")
+
+    def test_payload_tampering_refuses_enable(self):
+        self.install()
+        target=self.runtime/".stt-vocabulary-releases"/self.id/"plugin/__init__.py"
+        target.write_text("modified")
+        with self.assertRaises(c.SafetyError): self.switch(True)
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+
+    def test_symlink_and_shared_config_refused(self):
+        self.config.chmod(0o644)
+        with self.assertRaises(c.SafetyError): c.check(self.runtime,self.source)
+        self.config.chmod(0o600)
+        self.config.rename(self.runtime/"real-config")
+        self.config.symlink_to(self.runtime/"real-config")
+        with self.assertRaises(c.SafetyError): c.check(self.runtime,self.source)
+
+    def test_patch_preserves_other_comments_sections_and_entries(self):
+        original=CONFIG+b'''plugins:
+  enabled: []
+  entries:
+    other:
+      settings: {keep: yes}
+# NEXT COMMENT MUST SURVIVE
+next_section:
+  keep: true
+'''
+        before=yaml_load(original)
+        plugins=copy.deepcopy(before["plugins"]); plugins["enabled"]=[c.NAME]
+        updated=c.patch_config(original,plugins)
+        self.assertIn(b"# NEXT COMMENT MUST SURVIVE",updated)
+        after=yaml_load(updated)
+        self.assertEqual(after["plugins"]["entries"],before["plugins"]["entries"])
+        self.assertEqual(after["private_other_section"],before["private_other_section"])
+        self.assertEqual(after["next_section"],before["next_section"])
+        self.assertTrue(updated.startswith(CONFIG))
+
+    def test_duplicate_yaml_flow_plugin_and_wrong_baseline_refused(self):
+        for contents in [CONFIG+b"stt: {}\n",CONFIG+b"plugins: {enabled: []}\n"]:
+            with self.subTest(contents=contents),self.assertRaises(c.SafetyError):
+                if b"stt: {}" in contents:
+                    self.config.write_bytes(contents); c.load_config(self.runtime)
+                else: c.patch_config(contents,{"enabled":[c.NAME]})
+        self.config.write_bytes(CONFIG.replace(b"whisper-1",b"another-model"))
+        with self.assertRaises(c.SafetyError): c.load_config(self.runtime)
+
+    def test_source_hash_drift_is_detected(self):
+        self.native.stop()
+        path=self.source/"test.py"; path.write_bytes(b"reviewed")
+        with patch.object(c,"CORE_FILES",{"test.py":c.sha(b"reviewed")}):
+            self.assertEqual(c.native_contract(self.source)["files_verified"],1)
+            path.write_bytes(b"changed")
+            with self.assertRaises(c.SafetyError): c.native_contract(self.source)
+
+    def test_cold_probe_isolates_config_env_cwd_and_never_copies_credentials(self):
+        expected={"ok":True,"hook_count":1,"model":"whisper-1","language_override":None,
+                  "native_limiter_unchanged":True,"network_blocked":True,"backend_mocked":True}
+        self.pip_mock.return_value=subprocess.CompletedProcess([],0,json.dumps(expected).encode(),b"")
+        release=self.root/"release"
+        self.assertEqual(c.cold_probe(self.source,release,self.root/"dictionary.yaml",yaml_load(CONFIG)),expected)
+        call=self.pip_mock.call_args
+        self.assertNotIn("NEVER-PRINT",call.kwargs["input"].decode())
+        self.assertNotEqual(call.kwargs["env"]["HERMES_HOME"],str(self.runtime))
+        self.assertEqual(call.kwargs["env"]["HOME"],call.kwargs["env"]["HERMES_HOME"])
+        self.assertEqual(str(call.kwargs["cwd"]),call.kwargs["env"]["HOME"])
+        self.assertFalse(Path(call.kwargs["cwd"]).exists())
+        self.assertNotIn("VOICE_TOOLS_OPENAI_KEY",call.kwargs["env"])
+
+    def test_foreign_plugin_collision_refused_before_installing_dependencies(self):
+        (self.runtime/"plugins/stt-vocabulary").mkdir(parents=True)
+        with self.assertRaises(c.SafetyError): self.install()
+        self.pip_mock.assert_not_called()
+        self.assertFalse((self.runtime/".stt-vocabulary-releases").exists())
+
+    def test_partial_dependency_install_never_publishes_plugin(self):
+        self.pip_mock.return_value=subprocess.CompletedProcess([],1,b"",b"SECRET diagnostic")
+        with self.assertRaises(c.SafetyError): self.install()
+        self.assertFalse((self.runtime/"plugins/stt-vocabulary").exists())
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+        with self.assertRaises(c.SafetyError): self.install()
+
+
+def yaml_load(text): return c.yaml.load(text,Loader=c.UniqueLoader)
+
+
+if __name__=="__main__": unittest.main()

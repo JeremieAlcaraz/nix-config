@@ -1356,6 +1356,10 @@ hyacinth-agents-git-access:
 hyacinth-workspaces-git-access:
 	./hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 
+# #850 : uniquement inspection readonly, jamais installation/activation implicite.
+hyacinth-stt-vocabulary-check:
+	bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh check
+
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 

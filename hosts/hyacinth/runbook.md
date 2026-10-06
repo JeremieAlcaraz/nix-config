@@ -299,6 +299,24 @@ La clé peut rester dans 1Password ; retrait de sa copie runtime séparé et exp
 Validation : transcription API via les outils Hermes sans gateway de test,
 puis nouveau vocal Telegram réel. Ne pas confondre ces deux niveaux de preuve.
 
+## Vocabulaire STT par profil — #849/#850
+
+Composant offline #849 versionné dans agents ; plugin #850 et contrôles de
+installation/activation/rollback décrits dans
+[`STT-VOCABULARY-DEPLOYMENT.md`](services/hermes-gateway/STT-VOCABULARY-DEPLOYMENT.md).
+
+```bash
+just hyacinth-stt-vocabulary-check
+```
+
+Ce check est readonly : baseline OpenAI whisper-1/fr, empreintes du core 0.21.5,
+état déclaré du plugin et présence du maître. Aucun import gateway, lecture auth,
+appel STT, restart, mise à jour du checkout agents ou activation implicite.
+L'installation du bundle, l'init du maître, l'enable et les tests vocaux payants
+restent des actions approuvées séparément. Un restart éventuel nécessite accord et
+vérification des tâches Telegram actives. Ne pas considérer #850 complète avant
+validation vocale/Telegram réelle ; recovery durable du dictionnaire reste #846.
+
 ## Back up live runtime state
 
 See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).

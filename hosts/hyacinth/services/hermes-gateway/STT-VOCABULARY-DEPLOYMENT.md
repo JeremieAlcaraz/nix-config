@@ -1,0 +1,171 @@
+# Plugin vocabulaire STT — déploiement contrôlé (#850)
+
+**Phase livrée : code et tests offline, check readonly sur Hyacinth.** Installation,
+activation, comparaison payante et validation Telegram nécessitent un accord
+séparé ; ne pas confondre un bundle préparé avec un plugin live validé.
+
+Sources : contrat [#849](STT-DICTIONARY-CONTRACT.md), code agents sous
+`harness/hermes-runtime/plugins/stt-vocabulary/`, source Hermes 0.21.5 épinglé
+`83eef741bd07d5d39d5d5ecb4b9bba022c9544fb`. Pas de modification du core.
+
+## 1. Vérifier sans modifier
+
+Depuis marigold/infra :
+
+```sh
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh check
+```
+
+Valide cinq empreintes du core (plugin manager/dispatch, STT dispatcher/hooks,
+ratio caractères). Vérifie baseline OpenAI `whisper-1`, français global/provider,
+config régulière 0600 ; rapporte digest config, opt-in, éventuels autres plugins,
+collision de nom et présence du maître. **Ne charge aucun plugin/Hermes/auth/.env**,
+ne crée aucun fichier et ne transcrit aucun audio. Le rapport config `enabled`
+n'est pas une introspection des callbacks du gateway déjà en mémoire.
+
+Un drift du core bloque install/enable, sans bypass. Ne pas utiliser un full sync,
+`just hyacinth-apply`, Git reset du checkout skills ou copie de config/auth locales.
+
+## 2. Préparer et revoir un bundle local
+
+Python avec PyYAML, par exemple le venv de tests #849 :
+
+```sh
+python hosts/hyacinth/scripts/configure-stt-vocabulary.py bundle \
+  --agents ~/code/agents --output /tmp/hyacinth-stt-vocabulary-850.tar
+```
+
+Tar déterministe contenant seulement fichiers plugin + module/schema/CLI public
+#849, exemple public, lock et tokenizer/licence MIT. Jamais le maître, pending,
+checkpoint, auth, audio ou fichiers arbitraires du harness. Manifest/hash de chaque
+fichier, whitelist de noms, taille bornée ; pas d'extraction `extractall`, liens
+ou chemins fournis par l'archive. Relever `bundle_sha` et faire revoir code/digest.
+
+Les copies de distribution sont immutables. Source canonique dans Git agents,
+pas une copie modifiable du compilateur à maintenir séparément.
+
+## 3. Installation séparément approuvée (sans enable)
+
+Après approbation du bundle exact, refaire `check` et relever `config_sha` :
+
+```text
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh install \
+  /tmp/hyacinth-stt-vocabulary-850.tar <bundle-sha> <config-sha> \
+  INSTALL:<bundle-sha>:<config-sha>
+```
+
+Les chevrons sont des valeurs à remplacer **après revue**, pas un consentement.
+Commandes dirigées uniquement vers crocus/CT113, runtime et source canoniques.
+Le script refuse une config modifiée depuis la revue, un plugin actif à mettre à
+jour, un nom existant non possédé, symlinks ou payload non conforme.
+
+Installe dans `HERMES_HOME/.stt-vocabulary-releases/<bundle-sha>/`, privé 0700/0600.
+Crée un venv **dédié**, installé depuis PyPI officiel avec versions verrouillées,
+config pip désactivée, environnement réduit, wheels uniquement (aucune compilation
+sur le CT) et sans credentials hérités. Ne touche ni le venv gateway ni agents live.
+Le marqueur `.ready` signifie installation terminée, pas validation vocale.
+Puis lien atomique `HERMES_HOME/plugins/stt-vocabulary` vers la release.
+**Aucune activation/restart/Git update.**
+
+Install réussie idempotente. Une installation partielle reste non publiée ; ne pas
+la réutiliser ni supprimer un répertoire sans inspection/accord ciblé. Garder le
+maître hors de la release. Pour un futur update : désactivation revue, nouvelle
+release/digest puis activation contrôlée, pas d'overwrite du code utilisé live.
+
+## 4. Maître personnel revu avant enable
+
+Chemin : `/root/.local/state/hermes-runtime/vocabulary/dictionary.yaml`, dossier
+0700/fichier 0600, régulier, indépendant du checkout et de la release. **Jamais
+copier automatiquement l'exemple public comme un dictionnaire approuvé**.
+
+Le package transporte la CLI #849. Après accord sur le seed/profil, proposer
+l'init avec le Python dédié et `plugin/vocabulary/cli.py`, inspecter son diff/ID,
+puis confirmer cet ID dans une action séparée. Le skill #851 n'est pas encore
+nécessaire pour ce bootstrap CLI, mais ne doit pas être prétendu livré ici.
+La protection distante/restic de ces données reste #846.
+
+## 5. Activation séparément approuvée
+
+Refaire `check`, relever sa nouvelle révision, revoir profil/termes sélectionnés :
+
+```text
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh enable \
+  <bundle-sha> <config-sha> ENABLE:<bundle-sha>:<config-sha>
+```
+
+Exige baseline/fr, payload intact, worker opérationnel/au moins un terme sélectionné
+et aucun autre plugin explicitement activé sans revue de hooks. Avant de modifier
+la config : **discovery et dispatcher natifs** dans un HOME jetable sans .env/auth/
+cron, avec seulement ce plugin, bundled/project plugins absents. Réseau bloqué,
+backend OpenAI doublé ; modèle/language override, prompt et limiteur vérifiés.
+Ce test ne mesure pas la qualité Whisper, ne parle pas à Telegram et ne lance
+aucun gateway parallèle. En cas d'échec : aucun opt-in écrit.
+
+Ne change que `plugins.enabled`, le retrait de ce nom de `plugins.disabled` et ses
+propres settings (maître, Python worker). Vérification sémantique des autres clés,
+backup config privé, lock POSIX, publication atomique, check anti-drift concurrent.
+Les autres sections/commentaires hors bloc plugins restent identiques ; le bloc
+plugins peut être re-sérialisé (commentaires internes dans le backup). Aucune
+restauration aveugle d'une ancienne config ; aucun secret dans stdout/stderr.
+Writers externes ignorant le lock ne bénéficient pas d'un CAS parfait.
+
+L'exclusivité réelle des callbacks est aussi vérifiée à chaque appel par le plugin :
+le core 0.21.5 ne chaîne pas les résultats des hooks. En conflit, notre plugin
+s'abstient ; les changements de l'autre plugin ne sont pas contrôlés par nous.
+
+**Enable peut affecter la discovery dynamique** ; ce n'est pas une action neutre.
+Le script ne redémarre rien. Si un reload/restart s'avère nécessaire, demander un
+accord spécifique après vérification/drain des tâches Telegram actives. Garder le
+PID antérieur, puis vérifier une seule instance du service après toute activation.
+
+## 6. Validation vocale à approuver
+
+Corpus [STT-VOCABULARY-CORPUS.json](STT-VOCABULARY-CORPUS.json), **pas des résultats**.
+Enregistrer/autoriser les audios réels, garder sources/résultats en dossier privé
+hors Git. Comparer prompt statique et compilé sur **le même audio**, Whisper-1/fr,
+endpoint OpenAI identique. Deux appels par cas ; fixer volume/durée/coût maximal
+avant toute clé/API payante (clé audio-only 1Password, workflow tmux existant).
+Pas de reprise de l'historique ou de capture écran pour fabriquer du contexte.
+
+Mesurer : graphies rares reconnues, WER/omissions/ajouts, faux « Notion » quand
+« nos chaînes » est réellement voulu, qualité hors lexique, récitation en silence,
+latence incluant le worker, coût, budget et sélection. Une vraie liste dictée ne
+doit pas être supprimée comme un écho. Pas de correction regex/LLM systématique.
+
+Puis vocal Telegram nouveau et retour utilisateur. Ne déclarer #850 terminée
+qu'après ces validations/activation revues ; signaler explicitement toute étape
+non réalisée. Si pas d'amélioration ou régression, désactiver/revoir les indices,
+ne pas passer à une seconde écoute automatique.
+
+## 7. Rollback ciblé, séparément approuvé
+
+```text
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh rollback \
+  <bundle-sha> <config-sha> ROLLBACK:<bundle-sha>:<config-sha>
+```
+
+Retire seulement ce plugin d'`enabled` et le met dans `disabled` ; préserve STT et
+les autres changements intervenus. Fonctionne même si release/dictionnaire/core
+ont dérivé : pas de worker, pas de restauration globale, pas de destruction de
+données ou de code. Confirmation du digest **courant**, backup privé et lock.
+La disparition des callbacks en mémoire doit être vérifiée ; éventuel restart
+approuvé séparément. Valider le prompt statique et un vocal après rollback.
+Ne jamais committer ou afficher les fichiers `config.yaml.before-stt-vocabulary-*`.
+
+## Tests reproductibles hors production
+
+```sh
+python tests/inventory/test-hyacinth-stt-vocabulary.py -v
+bash -n hosts/hyacinth/scripts/configure-stt-vocabulary.sh
+# Dans agents, venv #849 :
+python -m unittest discover -s harness/hermes-runtime/vocabulary/tests -v
+HERMES_STT_REFERENCE=/tmp/hermes-850-reference python -m unittest discover \
+  -s harness/hermes-runtime/plugins/stt-vocabulary/tests -v
+```
+
+Les tests transactions doublent venv/pip/discovery ; aucun install réseau/CT.
+Tests plugin : worker réel local, fonctions STT natives extraites AST, bus plugins
+et backend doublés. Référence épinglée nécessaire pour le test AST natif ; sans
+elle ce test est skipped. Le probe complet de discovery sur CT, wheels Linux,
+latence réelle, qualité STT, Telegram et backup distant ne sont pas certifiés par
+ces tests locaux macOS. Toutes ces limites sont intentionnellement explicites.
