@@ -227,6 +227,36 @@ Expected:
 - `/usr/local/bin/hermes-plannotator-annotate` is available and reports the Tailscale URL;
 - journald logs are readable.
 
+## STT français — correction #847
+
+Depuis Hermes 0.21.5, le default global `stt.language: en` est fusionné avec
+le YAML live. `stt.local.language: ''` ne garantit donc plus l'autodétection :
+le provider local hérite du global. Fixer explicitement **les deux** à `fr`.
+Le modèle reste `base` ; ni Groq, ni Turbo, ni lexique ne sont activés par cette correction.
+
+```bash
+bash hosts/hyacinth/scripts/configure-stt-language.sh dry-run
+# Après approbation explicite de la modification live :
+bash hosts/hyacinth/scripts/configure-stt-language.sh apply
+```
+
+Le helper préserve les autres valeurs/commentaires, refuse les YAML ambigus et
+les modèles/providers non revus, garde une copie privée
+`config.yaml.before-stt-847-<id>` et écrit atomiquement. Le dry-run lit le CT
+mais ne modifie rien. Ne jamais afficher la config complète : elle peut contenir des secrets.
+
+Aucun redémarrage requis sur cette version : le STT appelle `load_config()` à
+chaque transcription ; son cache est invalidé quand le fichier change. Valider
+ensuite un vrai vocal Telegram et vérifier `base, lang=fr` dans les logs.
+Ne pas clôturer #847 sur le seul test offline. Rejouer le dry-run après restore
+ou sync approuvé pour détecter une ancienne config qui réintroduirait le défaut.
+
+Rollback : après revue et approbation, restaurer la copie exacte en écriture
+atomique privée (sans afficher son contenu). Attention : cette copie ramène
+le défaut anglais et peut écraser des modifications ultérieures ; ne jamais
+la restaurer aveuglément. L'autodétection exige `stt.language: ''` **et**
+`stt.local.language: ''` explicites, sans override env/plugin.
+
 ## Back up live runtime state
 
 See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
