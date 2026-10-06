@@ -261,6 +261,44 @@ le défaut anglais et peut écraser des modifications ultérieures ; ne jamais
 la restaurer aveuglément. L'autodétection exige `stt.language: ''` **et**
 `stt.local.language: ''` explicites, sans override env/plugin.
 
+## STT OpenAI — choix utilisateur #847
+
+Après comparaison du même vocal, OpenAI `whisper-1` reconnaît Notion, Tasks
+et Sony alors que `base` local ne reconnaît pas Notion même avec le même contexte.
+L'utilisateur approuve l'envoi des vocaux à OpenAI et la facturation API.
+
+Configuration active : provider `openai`, modèle `whisper-1`, langues global/provider
+`fr`, endpoint exact `https://api.openai.com/v1`, prompt
+« Notion. Créer une tâche dans la base de données Tasks de Notion. ».
+Cela ne modifie ni Clover ni le modèle de conversation. Pas de fallback automatique.
+
+Source de vérité de la clé : `op://Personal/Hyacinth OpenAI STT/credential`,
+compte `my.1password.eu`. Copie runtime : `VOICE_TOOLS_OPENAI_KEY` dans le
+`.env` live, mode `0600`, couverte par le backup runtime existant. Ne jamais
+mettre la clé dans Git, argv, logs ou le chat ; aucune dépendance au presse-papiers
+pour une reconstruction.
+
+```bash
+bash hosts/hyacinth/scripts/configure-stt-openai.sh dry-run
+# Après accord explicite, dans la session tmux dédiée authentifiée auprès de 1Password :
+bash hosts/hyacinth/scripts/configure-stt-openai.sh apply
+```
+
+Le helper refuse un endpoint inattendu, des credentials explicites dans le YAML,
+un provider non revu ou une clé audio existante différente. Il préserve les valeurs
+hors STT et les réglages locaux, avec backups privés `.before-openai-stt-847-*`.
+Le bloc STT est sérialisé à nouveau ; ses commentaires ne sont pas conservés.
+La clé audio est installée avant le changement de provider. Aucun restart requis
+sur 0.21.5 : la configuration et la clé audio sont résolues par appel.
+
+Pour revenir au local après approbation : restaurer/revoir **uniquement** la config
+pré-OpenAI exacte (provider local, langues fr et lexique), en préservant les changements
+ultérieurs. Ne pas restaurer la copie pré-correction de langue qui réintroduit l'anglais.
+La clé peut rester dans 1Password ; retrait de sa copie runtime séparé et explicite.
+
+Validation : transcription API via les outils Hermes sans gateway de test,
+puis nouveau vocal Telegram réel. Ne pas confondre ces deux niveaux de preuve.
+
 ## Back up live runtime state
 
 See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
