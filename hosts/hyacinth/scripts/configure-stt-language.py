@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fixe uniquement les deux langues STT, sans charger Hermes ni ses secrets.
+"""Fixe les deux langues STT et, sur demande, ajoute Notion au lexique local.
+
+Ne charge ni Hermes ni ses secrets.
 
 Dry-run par défaut. Préserve le YAML (commentaires compris), refuse les structures
 ambiguës et conserve une copie privée avant une écriture atomique. Aucun restart.
@@ -42,7 +44,7 @@ def child(node, key):
     return matches[0]
 
 
-def patch(text):
+def patch(text, add_notion=False):
     before = yaml.load(text, Loader=UniqueLoader)
     if not isinstance(before, dict) or not isinstance(before.get("stt"), dict):
         raise ValueError("missing stt mapping")
@@ -72,22 +74,48 @@ def patch(text):
                 raise ValueError("requires a plain block mapping header")
             indent = mapping.value[0][0].start_mark.column if mapping.value else parent.start_mark.column + 2
             replacements.append((end + 1, end + 1, " " * indent + "language: fr\n"))
+    prompt = None
+    if add_notion:
+        if stt.get("prompt"):
+            raise ValueError("global STT prompt would override local initial_prompt; review required")
+        previous = stt["local"].get("initial_prompt", "")
+        if not isinstance(previous, str):
+            raise ValueError("initial_prompt must be a string")
+        import re
+        prompt = previous if re.search(r"\bNotion\b", previous, re.IGNORECASE) else (
+            previous.rstrip() + ", Notion" if previous.strip() else "Notion"
+        )
+        if prompt != previous:
+            encoded = json.dumps(prompt, ensure_ascii=False)
+            if "initial_prompt" in stt["local"]:
+                _, value = child(local_node, "initial_prompt")
+                if not isinstance(value, yaml.ScalarNode) or value.start_mark.line != value.end_mark.line:
+                    raise ValueError("initial_prompt must be a single-line scalar for this patch")
+                replacements.append((value.start_mark.index, value.end_mark.index, encoded))
+            else:
+                end = text.find("\n", local_key.end_mark.index)
+                if local_node.flow_style or end < 0 or text[local_key.end_mark.index:end].strip() != ":":
+                    raise ValueError("requires a plain local block mapping header")
+                indent = local_node.value[0][0].start_mark.column
+                replacements.append((end + 1, end + 1, " " * indent + "initial_prompt: " + encoded + "\n"))
     updated = text
     for start, end, replacement in sorted(replacements, reverse=True):
         updated = updated[:start] + replacement + updated[end:]
     expected = copy.deepcopy(before)
     expected["stt"]["language"] = "fr"
     expected["stt"]["local"]["language"] = "fr"
+    if add_notion:
+        expected["stt"]["local"]["initial_prompt"] = prompt
     if yaml.load(updated, Loader=UniqueLoader) != expected:
-        raise ValueError("refusing changes beyond the two STT language keys")
+        raise ValueError("refusing changes beyond reviewed STT language/prompt keys")
     return updated
 
 
-def apply(path):
+def apply(path, add_notion=False):
     if path.is_symlink():
         raise ValueError("config symlink unsupported")
     original = path.read_text()
-    updated = patch(original)
+    updated = patch(original, add_notion=add_notion)
     if updated == original:
         return {"changed": False, "language": "fr"}
     metadata = path.stat()
@@ -121,12 +149,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--add-notion", action="store_true", help="Ajoute Notion au lexique local sans remplacer les termes existants")
     args = parser.parse_args()
     if args.apply:
-        print(json.dumps(apply(args.config)))
+        print(json.dumps(apply(args.config, add_notion=args.add_notion)))
     else:
         original = args.config.read_text()
-        print(json.dumps({"dry_run": True, "changed": patch(original) != original, "language": "fr"}))
+        print(json.dumps({"dry_run": True, "changed": patch(original, add_notion=args.add_notion) != original, "language": "fr"}))
 
 
 if __name__ == "__main__":

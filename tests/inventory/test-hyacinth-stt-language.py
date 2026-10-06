@@ -65,6 +65,19 @@ class LanguageTests(unittest.TestCase):
             self.assertFalse(module.apply(path)["changed"])
             self.assertEqual(len(list(Path(directory).glob("*.before-stt-*"))), 1)
 
+    def test_notion_preserves_existing_vocabulary(self):
+        actual = module.patch(CONFIG, add_notion=True)
+        self.assertIn('initial_prompt: "vocabulaire, Notion"', actual)
+        self.assertEqual(module.patch(actual, add_notion=True), actual)
+
+    def test_notion_creates_missing_prompt(self):
+        actual = module.patch(CONFIG.replace("    initial_prompt: vocabulaire\n", ""), add_notion=True)
+        self.assertIn('initial_prompt: "Notion"', actual)
+
+    def test_refuses_global_prompt_override(self):
+        with self.assertRaises(ValueError):
+            module.patch(CONFIG.replace("stt:\n", "stt:\n  prompt: other\n"), add_notion=True)
+
     def test_refuses_symlink(self):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "real.yaml"

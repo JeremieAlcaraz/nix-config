@@ -232,7 +232,11 @@ Expected:
 Depuis Hermes 0.21.5, le default global `stt.language: en` est fusionné avec
 le YAML live. `stt.local.language: ''` ne garantit donc plus l'autodétection :
 le provider local hérite du global. Fixer explicitement **les deux** à `fr`.
-Le modèle reste `base` ; ni Groq, ni Turbo, ni lexique ne sont activés par cette correction.
+Le modèle reste `base` ; ni Groq ni Turbo ne sont activés. Sans option,
+le helper ne modifie pas le lexique. Après accord, ajouter `--add-notion`
+aux commandes ci-dessous ajoute **Notion** à `stt.local.initial_prompt` sans
+remplacer les termes existants. Un prompt STT global non vide entraîne un refus
+car il prendrait le dessus sur le lexique local.
 
 ```bash
 bash hosts/hyacinth/scripts/configure-stt-language.sh dry-run
