@@ -66,13 +66,21 @@ jour, un nom existant non possédé, symlinks ou payload non conforme.
 Installe dans `HERMES_HOME/.stt-vocabulary-releases/<bundle-sha>/`, privé 0700/0600.
 Crée un venv **dédié**, installé depuis PyPI officiel avec versions verrouillées,
 config pip désactivée, environnement réduit, wheels uniquement (aucune compilation
-sur le CT) et sans credentials hérités. Ne touche ni le venv gateway ni agents live.
+sur le CT) et sans credentials hérités. Sans `ensurepip` (Python Debian 3.13 sur
+Hyacinth), crée le venv sans pip et utilise `/root/.local/bin/uv` déjà installé,
+avec `--python` pointant exclusivement ce venv, `--no-config`, `--no-cache` et
+`--no-python-downloads`. Aucun apt, bootstrap get-pip ou changement système.
+Ne touche ni le venv gateway ni agents live.
 Le marqueur `.ready` signifie installation terminée, pas validation vocale.
 Puis lien atomique `HERMES_HOME/plugins/stt-vocabulary` vers la release.
 **Aucune activation/restart/Git update.**
 
 Install réussie idempotente. Une installation partielle reste non publiée ; ne pas
-la réutiliser ni supprimer un répertoire sans inspection/accord ciblé. Garder le
+la réutiliser ni supprimer un répertoire sans inspection/accord ciblé. Après
+inspection d'un stage non publié, la reprise explicite ajoute `--recover-incomplete`
+et exige `INSTALL-RECOVER:<bundle-sha>:<config-sha>`. Elle vérifie tous les fichiers
+du payload et conserve intégralement le stage sous `.failed-<sha>-<uuid>` avant de
+recréer le venv ; aucun effacement. Un stage altéré ou publié est refusé. Garder le
 maître hors de la release. Pour un futur update : désactivation revue, nouvelle
 release/digest puis activation contrôlée, pas d'overwrite du code utilisé live.
 

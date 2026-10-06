@@ -11,6 +11,7 @@ import hashlib
 import fcntl
 from functools import wraps
 import io
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ import sys
 import tarfile
 import tempfile
 import venv
+import uuid
 
 import yaml
 
@@ -199,6 +201,9 @@ def check(runtime, source):
     p = config.get("plugins", {})
     location = runtime / "plugins" / NAME
     return {"read_only": True, "native": contract, "config_sha": sha(raw),
+            "installer_python": sys.version.split()[0],
+            "ensurepip_available": importlib.util.find_spec("ensurepip") is not None,
+            "uv_available": (Path("/root/.local/bin/uv").is_file()),
             "enabled": NAME in p.get("enabled", []) and NAME not in p.get("disabled", []),
             "other_enabled_plugins": [v for v in p.get("enabled", []) if v != NAME],
             "configured_hook_conflicts": configured_hook_conflicts(config),
@@ -261,7 +266,7 @@ def cold_probe(source, release, dictionary, config):
         return report
 
 
-def installed_release(runtime, release_id):
+def installed_release(runtime, release_id, *, require_ready=True):
     release = runtime / ".stt-vocabulary-releases" / release_id
     if release.is_symlink() or not release.is_dir(): raise SafetyError("release_missing")
     contents = (release/"bundle.tar").read_bytes()
@@ -270,7 +275,7 @@ def installed_release(runtime, release_id):
         path = release/relative
         if path.is_symlink() or path.read_bytes() != payload[relative]:
             raise SafetyError("installed_payload_changed")
-    if not (release/".ready").is_file(): raise SafetyError("installation_incomplete")
+    if require_ready and not (release/".ready").is_file(): raise SafetyError("installation_incomplete")
     return release
 
 
@@ -287,8 +292,9 @@ def runtime_lock(function):
 
 
 @runtime_lock
-def install(runtime, source, contents, bundle_sha, config_sha, confirmation):
-    original, config = guard(runtime, source, config_sha, confirmation, "install", bundle_sha)
+def install(runtime, source, contents, bundle_sha, config_sha, confirmation, *, recover_incomplete=False):
+    action = "install-recover" if recover_incomplete else "install"
+    original, config = guard(runtime, source, config_sha, confirmation, action, bundle_sha)
     if NAME in config.get("plugins", {}).get("enabled", []):
         raise SafetyError("disable_before_install_or_update")
     payload = unpack_bundle(contents, bundle_sha)  # Tout vérifier avant création runtime.
@@ -301,6 +307,13 @@ def install(runtime, source, contents, bundle_sha, config_sha, confirmation):
             raise SafetyError("existing_plugin_not_owned")
     private_dir(releases)
     release = releases/bundle_sha
+    if release.exists() and not (release/".ready").is_file() and recover_incomplete:
+        # Explicit recovery: retain, never delete, a verified unpublished partial.
+        installed_release(runtime, bundle_sha, require_ready=False)
+        private_dir(release)
+        if destination.is_symlink() and destination.resolve() == (release/"plugin").resolve():
+            raise SafetyError("partial_release_is_published")
+        release.rename(releases/(".failed-"+bundle_sha+"-"+uuid.uuid4().hex))
     if release.exists():
         installed_release(runtime, bundle_sha)
     else:
@@ -309,12 +322,23 @@ def install(runtime, source, contents, bundle_sha, config_sha, confirmation):
         for relative, data in payload.items():
             path = release/relative; private_dir(path.parent); atomic(path, data, replace=False)
         # Jamais le venv du gateway. Stage privé non découvert avant publication du lien.
-        venv.EnvBuilder(with_pip=True).create(release/".venv")
-        result = subprocess.run([str(release/".venv/bin/python"), "-I", "-m", "pip", "--isolated",
-                                 "--disable-pip-version-check", "install", "--require-virtualenv", "--no-cache-dir", "--no-input",
-                                 "--only-binary=:all:", "--index-url", "https://pypi.org/simple",
-                                 "-r", str(release/"plugin/vocabulary/requirements.lock.txt")],
-                                env=PIP_ENV, capture_output=True, timeout=300)
+        ensurepip = importlib.util.find_spec("ensurepip") is not None
+        uv = Path("/root/.local/bin/uv")
+        if not ensurepip and not uv.is_file(): raise SafetyError("ensurepip_or_existing_uv_required")
+        try:
+            venv.EnvBuilder(with_pip=ensurepip).create(release/".venv")
+        except SystemExit as exc:
+            raise SafetyError("private_venv_creation_failed") from exc
+        if ensurepip:
+            command = [str(release/".venv/bin/python"), "-I", "-m", "pip", "--isolated",
+                       "--disable-pip-version-check", "install", "--require-virtualenv", "--no-cache-dir", "--no-input",
+                       "--only-binary=:all:", "--index-url", "https://pypi.org/simple",
+                       "-r", str(release/"plugin/vocabulary/requirements.lock.txt")]
+        else:
+            command = [str(uv), "--no-config", "--no-cache", "pip", "install", "--python",
+                       str(release/".venv/bin/python"), "--no-python-downloads", "--only-binary=:all:",
+                       "--index-url", "https://pypi.org/simple", "-r", str(release/"plugin/vocabulary/requirements.lock.txt")]
+        result = subprocess.run(command, env=PIP_ENV, capture_output=True, timeout=300)
         if result.returncode != 0: raise SafetyError("private_dependencies_install_failed")
         atomic(release/".ready", b"installed-not-enabled\n", replace=False)
     if (runtime/"config.yaml").read_bytes() != original: raise SafetyError("config_changed_during_install")
@@ -423,6 +447,7 @@ def main():
     parser.add_argument("--release-id")
     parser.add_argument("--config-sha")
     parser.add_argument("--confirm")
+    parser.add_argument("--recover-incomplete", action="store_true")
     args = parser.parse_args()
     try:
         if args.action == "bundle":
@@ -431,7 +456,8 @@ def main():
         elif args.action == "check": result = check(args.runtime, args.source)
         elif args.action == "install":
             contents = sys.stdin.buffer.read(2*1024*1024+1)
-            result = install(args.runtime, args.source, contents, args.bundle_sha, args.config_sha, args.confirm)
+            result = install(args.runtime, args.source, contents, args.bundle_sha, args.config_sha, args.confirm,
+                             recover_incomplete=args.recover_incomplete)
         else:
             result = switch(args.runtime, args.source, args.release_id, args.config_sha, args.confirm, enable=args.action=="enable")
         print(json.dumps(result, ensure_ascii=False))

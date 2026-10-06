@@ -10,10 +10,12 @@ BUNDLE=""
 case "$ACTION" in
  check) [[ $# == 0 ]] || { echo 'check takes no arguments' >&2; exit 2; } ;;
  install)
-  [[ $# == 4 ]] || { echo 'install <bundle.tar> <bundle-sha> <config-sha> <exact-confirmation>' >&2; exit 2; }
+  [[ $# == 4 || ( $# == 5 && "$5" == --recover-incomplete ) ]] || { echo 'install <bundle.tar> <bundle-sha> <config-sha> <exact-confirmation> [--recover-incomplete]' >&2; exit 2; }
+  PREFIX=INSTALL
+  [[ $# != 5 ]] || { PREFIX=INSTALL-RECOVER; ARGS+=(--recover-incomplete); }
   BUNDLE="$1"
   [[ -f "$BUNDLE" && ! -L "$BUNDLE" ]] || { echo 'regular reviewed bundle required' >&2; exit 2; }
-  [[ "$2" =~ ^[0-9a-f]{64}$ && "$3" =~ ^[0-9a-f]{64}$ && "$4" == "INSTALL:$2:$3" ]] || { echo 'exact reviewed digests/confirmation required' >&2; exit 2; }
+  [[ "$2" =~ ^[0-9a-f]{64}$ && "$3" =~ ^[0-9a-f]{64}$ && "$4" == "$PREFIX:$2:$3" ]] || { echo 'exact reviewed digests/confirmation required' >&2; exit 2; }
   ARGS+=(--bundle-sha "$2" --config-sha "$3" --confirm "$4") ;;
  enable|rollback)
   [[ $# == 3 ]] || { echo "$ACTION <release-id> <config-sha> <exact-confirmation>" >&2; exit 2; }

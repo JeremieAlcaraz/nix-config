@@ -308,6 +308,48 @@ next_section:
         self.pip_mock.assert_not_called()
         self.assertFalse((self.runtime/".stt-vocabulary-releases").exists())
 
+    def test_uv_installs_into_only_the_private_venv_without_ensurepip(self):
+        original = c.Path.is_file
+        with patch.object(c.importlib.util, "find_spec", return_value=None), patch.object(
+                c.Path, "is_file", autospec=True,
+                side_effect=lambda p: True if p == c.Path("/root/.local/bin/uv") else original(p)):
+            self.install()
+        command = self.pip_mock.call_args.args[0]
+        self.assertEqual(command[0], "/root/.local/bin/uv")
+        self.assertIn("--no-config", command)
+        self.assertIn("--no-python-downloads", command)
+        self.assertIn("--only-binary=:all:", command)
+        self.assertEqual(command[command.index("--python")+1], str(self.runtime/".stt-vocabulary-releases"/self.id/".venv/bin/python"))
+        self.assertEqual(self.pip_mock.call_args.kwargs["env"], c.PIP_ENV)
+        self.assertEqual(self.config.read_bytes(), CONFIG)
+
+    def test_incomplete_recovery_requires_explicit_confirmation_and_retains_old_stage(self):
+        self.pip_mock.return_value = subprocess.CompletedProcess([], 1, b"", b"")
+        with self.assertRaises(c.SafetyError): self.install()
+        revision, old_confirmation = self.approval("install")
+        with self.assertRaisesRegex(c.SafetyError, "exact_confirmation_required"):
+            c.install(self.runtime, self.source, self.contents, self.id, revision, old_confirmation, recover_incomplete=True)
+        self.pip_mock.return_value = subprocess.CompletedProcess([], 0, b"", b"")
+        result = c.install(self.runtime, self.source, self.contents, self.id, revision,
+                           f"INSTALL-RECOVER:{self.id}:{revision}", recover_incomplete=True)
+        self.assertTrue(result["installed"])
+        failed = list((self.runtime/".stt-vocabulary-releases").glob(".failed-*"))
+        self.assertEqual(len(failed), 1)
+        self.assertEqual((failed[0]/"bundle.tar").read_bytes(), self.contents)
+        self.assertEqual(self.config.read_bytes(), CONFIG)
+
+    def test_incomplete_recovery_refuses_changed_payload(self):
+        self.pip_mock.return_value = subprocess.CompletedProcess([], 1, b"", b"")
+        with self.assertRaises(c.SafetyError): self.install()
+        release = self.runtime/".stt-vocabulary-releases"/self.id
+        (release/"plugin/__init__.py").write_text("unreviewed")
+        revision, _ = self.approval("install")
+        with self.assertRaisesRegex(c.SafetyError, "installed_payload_changed"):
+            c.install(self.runtime, self.source, self.contents, self.id, revision,
+                      f"INSTALL-RECOVER:{self.id}:{revision}", recover_incomplete=True)
+        self.assertTrue(release.exists())
+        self.assertFalse(list(release.parent.glob(".failed-*")))
+
     def test_partial_dependency_install_never_publishes_plugin(self):
         self.pip_mock.return_value=subprocess.CompletedProcess([],1,b"",b"SECRET diagnostic")
         with self.assertRaises(c.SafetyError): self.install()
