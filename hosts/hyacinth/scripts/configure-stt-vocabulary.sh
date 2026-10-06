@@ -8,7 +8,10 @@ shift "$(( $# > 0 ? 1 : 0 ))"
 ARGS=("$ACTION")
 BUNDLE=""
 case "$ACTION" in
- check) [[ $# == 0 ]] || { echo 'check takes no arguments' >&2; exit 2; } ;;
+ check|status) [[ $# == 0 ]] || { echo 'check takes no arguments' >&2; exit 2; } ;;
+ probe)
+  [[ $# == 1 && "$1" =~ ^[0-9a-f]{64}$ ]] || { echo 'probe <reviewed-release-id>' >&2; exit 2; }
+  ARGS+=(--release-id "$1") ;;
  install)
   [[ $# == 4 || ( $# == 5 && "$5" == --recover-incomplete ) ]] || { echo 'install <bundle.tar> <bundle-sha> <config-sha> <exact-confirmation> [--recover-incomplete]' >&2; exit 2; }
   PREFIX=INSTALL
@@ -23,7 +26,7 @@ case "$ACTION" in
   PREFIX=ENABLE; [[ "$ACTION" != rollback ]] || PREFIX=ROLLBACK
   [[ "$3" == "$PREFIX:$1:$2" ]] || { echo 'exact confirmation required' >&2; exit 2; }
   ARGS+=(--release-id "$1" --config-sha "$2" --confirm "$3") ;;
- *) echo 'Usage: configure-stt-vocabulary.sh [check|install|enable|rollback] ...' >&2; exit 2 ;;
+ *) echo 'Usage: configure-stt-vocabulary.sh [check|status|probe|install|enable|rollback] ...' >&2; exit 2 ;;
 esac
 CODE=$(python3 - "$HERE/configure-stt-vocabulary.py" <<'PY'
 import base64,sys

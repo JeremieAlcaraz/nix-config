@@ -279,6 +279,31 @@ def installed_release(runtime, release_id, *, require_ready=True):
     return release
 
 
+def status(runtime, source):
+    report = check(runtime, source)
+    result = subprocess.run(["/bin/systemctl", "show", "hermes-gateway.service", "-p", "MainPID", "-p", "ActiveState", "-p", "SubState"],
+                            capture_output=True, env=PRIVATE_ENV, timeout=10)
+    if result.returncode: raise SafetyError("gateway_status_unavailable")
+    report["gateway"] = {key: value for line in result.stdout.decode().splitlines() if "=" in line
+                         for key, value in [line.split("=", 1)] if key in ("MainPID", "ActiveState", "SubState")}
+    return report
+
+
+def probe(runtime, source, release_id):
+    """Full native discovery on CT, public test dictionary, no production opt-in."""
+    native_contract(source)
+    raw, config = load_config(runtime)
+    require_exclusive_config_hooks(config)
+    release = installed_release(runtime, release_id)
+    with tempfile.TemporaryDirectory(prefix="stt-vocabulary-public-probe-") as temporary:
+        dictionary = Path(temporary)/"dictionary.yaml"
+        atomic(dictionary, (release/"plugin/vocabulary/dictionary.example.yaml").read_bytes(), replace=False)
+        diagnostics = worker(release, dictionary, config["stt"].get("prompt") or "")
+        diagnostics["native_probe"] = cold_probe(source, release, dictionary, config)
+    if (runtime/"config.yaml").read_bytes() != raw: raise SafetyError("config_changed_during_probe")
+    return {"probe": diagnostics, "public_fixture_only": True, "activation_done": False, "restart_done": False}
+
+
 def runtime_lock(function):
     @wraps(function)
     def locked(runtime, *args, **kwargs):
@@ -438,7 +463,7 @@ def switch(runtime, source, release_id, config_sha, confirmation, *, enable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["bundle", "check", "install", "enable", "rollback"])
+    parser.add_argument("action", choices=["bundle", "check", "status", "probe", "install", "enable", "rollback"])
     parser.add_argument("--runtime", type=Path, default=Path('/root/.local/state/hermes-runtime'))
     parser.add_argument("--source", type=Path, default=Path('/root/c/hermes-agent'))
     parser.add_argument("--agents", type=Path)
@@ -454,6 +479,8 @@ def main():
             if args.agents is None or args.output is None: raise SafetyError("bundle_paths_required")
             result = build_bundle(args.agents, args.output)
         elif args.action == "check": result = check(args.runtime, args.source)
+        elif args.action == "status": result = status(args.runtime, args.source)
+        elif args.action == "probe": result = probe(args.runtime, args.source, args.release_id)
         elif args.action == "install":
             contents = sys.stdin.buffer.read(2*1024*1024+1)
             result = install(args.runtime, args.source, contents, args.bundle_sha, args.config_sha, args.confirm,

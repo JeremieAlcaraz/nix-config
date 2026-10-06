@@ -109,6 +109,21 @@ class ControlTests(unittest.TestCase):
         self.switch(True)
         self.assertEqual(yaml_load(self.config.read_bytes())["hooks"], document["hooks"])
 
+    def test_public_probe_does_not_create_personal_dictionary_or_enable(self):
+        self.install()
+        paths = []
+        def public_worker(release, dictionary, base):
+            paths.append(dictionary)
+            self.assertEqual(dictionary.read_bytes(), b"public-compiler\n")
+            return {"tokens": 40, "selected_count": 3}
+        with patch.object(c, "worker", side_effect=public_worker), patch.object(c, "cold_probe", return_value={"ok": True}):
+            report = c.probe(self.runtime, self.source, self.id)
+        self.assertTrue(report["public_fixture_only"])
+        self.assertFalse(report["activation_done"])
+        self.assertFalse(paths[0].exists())
+        self.assertFalse((self.runtime/"vocabulary/dictionary.yaml").exists())
+        self.assertEqual(self.config.read_bytes(), CONFIG)
+
     def test_pack_is_whitelisted_deterministic_and_verified(self):
         (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
         second=self.root/"second.tar"; c.build_bundle(self.agents,second)

@@ -1,8 +1,10 @@
 # Plugin vocabulaire STT — déploiement contrôlé (#850)
 
-**Phase livrée : code et tests offline, check readonly sur Hyacinth.** Installation,
-activation, comparaison payante et validation Telegram nécessitent un accord
-séparé ; ne pas confondre un bundle préparé avec un plugin live validé.
+**Phase livrée : code, installation inactive, discovery native et petit A/B réel.**
+Le gateway n'est pas activé ; le maître personnel n'est pas créé. Deux vocaux
+historiques autorisés ont été comparés (4 appels Whisper-1/fr). Aucun gain lexical
+n'a été démontré sur cet échantillon ; le corpus complet et Telegram restent ouverts.
+Activation durable, seed personnel et éventuel restart restent séparément revus.
 
 Sources : contrat [#849](STT-DICTIONARY-CONTRACT.md), code agents sous
 `harness/hermes-runtime/plugins/stt-vocabulary/`, source Hermes 0.21.5 épinglé
@@ -84,6 +86,18 @@ recréer le venv ; aucun effacement. Un stage altéré ou publié est refusé. G
 maître hors de la release. Pour un futur update : désactivation revue, nouvelle
 release/digest puis activation contrôlée, pas d'overwrite du code utilisé live.
 
+### Discovery complète avant le maître personnel
+
+```sh
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh probe <bundle-sha>
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh status
+```
+
+`probe` utilise l'exemple public dans un dossier temporaire privé, worker réel
+et discovery/dispatcher natifs, réseau interdit/backend doublé. Ne crée pas le
+maître et ne change pas l'opt-in. `status` ajoute seulement MainPID/ActiveState/
+SubState via systemctl, sans credentials, requête cloud ou lecture des conversations.
+
 ## 4. Maître personnel revu avant enable
 
 Chemin : `/root/.local/state/hermes-runtime/vocabulary/dictionary.yaml`, dossier
@@ -145,6 +159,42 @@ Mesurer : graphies rares reconnues, WER/omissions/ajouts, faux « Notion » quan
 « nos chaînes » est réellement voulu, qualité hors lexique, récitation en silence,
 latence incluant le worker, coût, budget et sélection. Une vraie liste dictée ne
 doit pas être supprimée comme un écho. Pas de correction regex/LLM systématique.
+
+### Petit A/B reproductible sur les fixtures déjà autorisés de #847
+
+```text
+bash hosts/hyacinth/scripts/test-stt-vocabulary.sh plan <bundle-sha>
+bash hosts/hyacinth/scripts/test-stt-vocabulary.sh run <bundle-sha> WHISPER-AB:<plan-sha>
+```
+
+Plan gratuit : deux chemins audio fixes déjà testés, taille/durée/hash vérifiés,
+SHA du config, du dictionnaire expérimental public (exemple + Sony), des prompts
+et de la release. Le run exige ce SHA exact et fait au plus quatre appels,
+sans retry, endpoint OpenAI fixe, clé audio-only existante `.env` lue uniquement en
+mémoire. Plafond 120 secondes par audio, 480 secondes uploadées, soit 0,048 USD
+estimés au tarif Whisper publié de 0,006 USD/minute. Sources consultées :
+[modèle/prix](https://developers.openai.com/api/docs/models/whisper-1),
+[transcription/prompt](https://developers.openai.com/api/docs/guides/speech-to-text).
+Aucun changement de modèle vers le nouveau modèle recommandé par la documentation.
+
+JSON contenant transcripts : `/tmp/hermes-stt-850-ab-<plan-sha>.json`, 0600 sur
+Hyacinth, hors Git/backups durables. Le stdout normal ne contient que des métriques.
+Un résultat existant interdit une relance implicite. Lecture explicite privée :
+`test-stt-vocabulary.sh review <bundle-sha> WHISPER-AB:<plan-sha>` ; jamais copier
+cette sortie brute dans Gitea ou Git.
+
+Bilan observé : 24,58 + 18,94 secondes, quatre réponses réussies, coût estimé
+0,008704 USD (pas une vérification de facture). Prompt expérimental : 64 tokens,
+210 caractères, quatre termes sélectionnés. Notion/Tasks/Sony reconnus avec les
+deux prompts dans le vocal pertinent ; aucun de ces termes injecté dans le vocal
+hors lexique. Transcripts différents (ponctuation/reformulations/omissions) : sans
+référence humaine ni répétitions, pas de WER ni de conclusion causale. Les latences
+API ne comprennent pas le worker et quatre appels ne prouvent aucun gain de vitesse.
+Ni silence ni « nos chaînes » légitime ni nouveaux noms infra validés ici.
+
+État après test : config SHA inchangé, gateway PID 119889 actif, plugin installé
+mais désactivé, aucun maître personnel ni restart. Le stage ensurepip échoué est
+conservé en quarantaine privée, pas supprimé. Ce smoke test ne clôture pas #850.
 
 Puis vocal Telegram nouveau et retour utilisateur. Ne déclarer #850 terminée
 qu'après ces validations/activation revues ; signaler explicitement toute étape
