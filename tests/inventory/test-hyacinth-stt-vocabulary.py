@@ -73,6 +73,42 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(),CONFIG)
         self.pip_mock.assert_not_called()
 
+    def test_config_owned_hook_conflicts_are_reported_and_block_mutations(self):
+        cases = [
+            ({"pre_transcription": [{"command": "PRIVATE-COMMAND"}]}, "shell_pre_transcription"),
+            ({"outbound": [{"url": "https://PRIVATE-ENDPOINT", "events": ["pre_transcription"]}]}, "outbound_pre_transcription"),
+            (["malformed"], "hooks_unreviewed_shape"),
+            ({"outbound": [{"events": "pre_transcription"}]}, "outbound_unreviewed_shape"),
+        ]
+        self.install()
+        for hooks, category in cases:
+            with self.subTest(category=category):
+                document = yaml_load(CONFIG); document["hooks"] = hooks
+                raw = c.yaml.safe_dump(document).encode(); self.config.write_bytes(raw)
+                report = c.check(self.runtime, self.source)
+                self.assertIn(category, report["configured_hook_conflicts"])
+                self.assertNotIn("PRIVATE-", json.dumps(report))
+                with self.assertRaisesRegex(c.SafetyError, "configured_pre_transcription_hooks_need_review"):
+                    self.install()
+                with self.assertRaisesRegex(c.SafetyError, "configured_pre_transcription_hooks_need_review"):
+                    self.switch(True)
+                with self.assertRaisesRegex(c.SafetyError, "configured_pre_transcription_hooks_need_review"):
+                    c.cold_probe(self.source, self.root/"release", self.root/"dictionary.yaml", document)
+                self.assertEqual(self.config.read_bytes(), raw)
+                # Config-owned conflicts must never make rollback unavailable.
+                self.switch(False)
+                self.assertEqual(yaml_load(self.config.read_bytes())["hooks"], hooks)
+
+    def test_unrelated_config_hooks_do_not_block_vocabulary(self):
+        document = yaml_load(CONFIG)
+        document["hooks"] = {"pre_transcription": [], "post_tool_call": [{"command": "true"}],
+                             "outbound": [{"url": "https://private", "events": ["post_tool_call"]}]}
+        self.config.write_bytes(c.yaml.safe_dump(document).encode())
+        self.assertEqual(c.check(self.runtime, self.source)["configured_hook_conflicts"], [])
+        self.install()
+        self.switch(True)
+        self.assertEqual(yaml_load(self.config.read_bytes())["hooks"], document["hooks"])
+
     def test_pack_is_whitelisted_deterministic_and_verified(self):
         (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
         second=self.root/"second.tar"; c.build_bundle(self.agents,second)

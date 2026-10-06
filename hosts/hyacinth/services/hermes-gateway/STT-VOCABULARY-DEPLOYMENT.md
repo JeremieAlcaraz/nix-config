@@ -19,7 +19,11 @@ bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh check
 Valide cinq empreintes du core (plugin manager/dispatch, STT dispatcher/hooks,
 ratio caractères). Vérifie baseline OpenAI `whisper-1`, français global/provider,
 config régulière 0600 ; rapporte digest config, opt-in, éventuels autres plugins,
-collision de nom et présence du maître. **Ne charge aucun plugin/Hermes/auth/.env**,
+conflits déclarés `hooks.pre_transcription` / `hooks.outbound` et formes inconnues
+sans imprimer commandes/URLs. Ces déclarations bloquent install/enable même si
+pas encore approuvées : le HOME jetable ne reproduit pas l'allowlist de production.
+Les hooks sans rapport sont préservés ; rollback n'est jamais bloqué par ces conflits.
+Collision de nom et présence du maître. **Ne charge aucun plugin/Hermes/auth/.env**,
 ne crée aucun fichier et ne transcrit aucun audio. Le rapport config `enabled`
 n'est pas une introspection des callbacks du gateway déjà en mémoire.
 
@@ -94,7 +98,9 @@ bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh enable \
 ```
 
 Exige baseline/fr, payload intact, worker opérationnel/au moins un terme sélectionné
-et aucun autre plugin explicitement activé sans revue de hooks. Avant de modifier
+et aucun autre plugin explicitement activé ni hook config pré-transcription
+(shell/outbound) sans revue. Ne jamais exécuter ces commandes/webhooks pour les
+reproduire dans le probe ; les refuser avant le HOME isolé. Avant de modifier
 la config : **discovery et dispatcher natifs** dans un HOME jetable sans .env/auth/
 cron, avec seulement ce plugin, bundled/project plugins absents. Réseau bloqué,
 backend OpenAI doublé ; modèle/language override, prompt et limiteur vérifiés.

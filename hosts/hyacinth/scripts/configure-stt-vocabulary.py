@@ -162,6 +162,37 @@ def load_config(runtime, *, require_stt=True):
     return raw, config
 
 
+def configured_hook_conflicts(config):
+    """Inventory declarations without loading Hermes or executing commands/webhooks.
+
+    A fresh HOME cannot reproduce already approved config-owned callbacks. V1
+    therefore refuses their declarations conservatively, even if not approved yet.
+    Report only categories, never commands, endpoints or credentials.
+    """
+    hooks = config.get("hooks")
+    if hooks is None: return []
+    if not isinstance(hooks, dict): return ["hooks_unreviewed_shape"]
+    conflicts = []
+    if hooks.get("pre_transcription"):
+        conflicts.append("shell_pre_transcription")
+    outbound = hooks.get("outbound")
+    if outbound is not None:
+        if not isinstance(outbound, list):
+            conflicts.append("outbound_unreviewed_shape")
+        else:
+            for target in outbound:
+                if not isinstance(target, dict) or not isinstance(target.get("events"), list):
+                    conflicts.append("outbound_unreviewed_shape")
+                elif "pre_transcription" in target["events"]:
+                    conflicts.append("outbound_pre_transcription")
+    return sorted(set(conflicts))
+
+
+def require_exclusive_config_hooks(config):
+    if configured_hook_conflicts(config):
+        raise SafetyError("configured_pre_transcription_hooks_need_review")
+
+
 def check(runtime, source):
     contract = native_contract(source)
     raw, config = load_config(runtime)
@@ -170,6 +201,7 @@ def check(runtime, source):
     return {"read_only": True, "native": contract, "config_sha": sha(raw),
             "enabled": NAME in p.get("enabled", []) and NAME not in p.get("disabled", []),
             "other_enabled_plugins": [v for v in p.get("enabled", []) if v != NAME],
+            "configured_hook_conflicts": configured_hook_conflicts(config),
             "plugin_installed": location.is_symlink(), "plugin_collision": location.exists() and not location.is_symlink(),
             "dictionary_present": (runtime / "vocabulary/dictionary.yaml").is_file(),
             "activation_done": False, "restart_done": False}
@@ -179,6 +211,7 @@ def guard(runtime, source, expected, confirmation, action, release_id):
     if action != "rollback": native_contract(source)
     raw, config = load_config(runtime, require_stt=action != "rollback")
     if sha(raw) != expected: raise SafetyError("config_changed_since_review")
+    if action != "rollback": require_exclusive_config_hooks(config)
     if not release_id or len(release_id) != 64 or any(c not in "0123456789abcdef" for c in release_id):
         raise SafetyError("release_id_invalid")
     if confirmation != f"{action.upper()}:{release_id}:{expected}":
@@ -200,6 +233,8 @@ def worker(release, dictionary, base_prompt):
 
 
 def cold_probe(source, release, dictionary, config):
+    # Ne jamais exécuter des hooks config pour les reproduire dans le probe.
+    require_exclusive_config_hooks(config)
     # Discovery natif dans un HOME jetable : aucune auth/.env/cron copiée.
     with tempfile.TemporaryDirectory(prefix="stt-vocabulary-probe-") as temporary:
         home = Path(temporary)
