@@ -408,6 +408,75 @@ def patch_config(raw, updated_plugins):
     return updated.encode()
 
 
+APPROVED_STATIC_PROMPT = "Notion. Créer une tâche dans la base de données de Notion."
+PREVIOUS_STATIC_PROMPT = "Notion. Créer une tâche dans la base de données Tasks de Notion."
+
+
+def patch_static_prompt(raw):
+    """Only the exact reviewed scalar, preserving everything else byte-for-byte."""
+    before = yaml.load(raw, Loader=UniqueLoader)
+    if before["stt"].get("prompt") == APPROVED_STATIC_PROMPT: return raw
+    if before["stt"].get("prompt") != PREVIOUS_STATIC_PROMPT:
+        raise SafetyError("static_prompt_not_reviewed")
+    tree = yaml.compose(raw.decode(), Loader=UniqueLoader)
+    stt = next(value for key, value in tree.value if key.value == "stt")
+    prompt = next(value for key, value in stt.value if key.value == "prompt")
+    if not isinstance(prompt, yaml.ScalarNode) or prompt.start_mark.line != prompt.end_mark.line:
+        raise SafetyError("static_prompt_single_line_required")
+    text = raw.decode()
+    updated = text[:prompt.start_mark.index] + json.dumps(APPROVED_STATIC_PROMPT, ensure_ascii=False) + text[prompt.end_mark.index:]
+    expected = copy.deepcopy(before); expected["stt"]["prompt"] = APPROVED_STATIC_PROMPT
+    if yaml.load(updated, Loader=UniqueLoader) != expected:
+        raise SafetyError("patch_outside_static_prompt_scope")
+    return updated.encode()
+
+
+@runtime_lock
+def initialize(runtime, source, release_id, config_sha, proposal_id, contents, confirmation):
+    if confirmation != f"INIT:{proposal_id}:{release_id}:{config_sha}":
+        raise SafetyError("exact_initialization_confirmation_required")
+    raw, config = guard(runtime, source, config_sha, f"INITIALIZE:{release_id}:{config_sha}", "initialize", release_id)
+    if NAME in config.get("plugins", {}).get("enabled", []): raise SafetyError("initialization_requires_inactive_plugin")
+    release = installed_release(runtime, release_id)
+    proposal = json.loads(contents)
+    target = runtime/"vocabulary/dictionary.yaml"
+    if (proposal.get("id") != proposal_id or proposal.get("target") != str(target)
+            or proposal.get("kind") != "init" or proposal.get("before") is not None or proposal.get("base_sha256") is not None):
+        raise SafetyError("initialization_target_or_proposal_mismatch")
+    updated = patch_static_prompt(raw)
+    # Dedicated compiler validates the hash/diff/schema before any publication.
+    validator = "import sys,json; sys.path.insert(0,sys.argv[1]); import vocabulary as v; p=json.load(sys.stdin); v._validate_proposal(p); print(json.dumps({'valid':True}))"
+    result = subprocess.run([str(release/".venv/bin/python"), "-I", "-B", "-c", validator, str(release/"plugin/vocabulary")],
+                            input=contents, capture_output=True, env=PRIVATE_ENV, timeout=5)
+    if result.returncode or json.loads(result.stdout) != {"valid": True}: raise SafetyError("initialization_proposal_invalid")
+    with tempfile.TemporaryDirectory(prefix="stt-vocabulary-init-check-") as temporary:
+        candidate = Path(temporary)/"dictionary.yaml"
+        atomic(candidate, yaml.safe_dump(proposal["after"], allow_unicode=True).encode(), replace=False)
+        diagnostics = worker(release, candidate, APPROVED_STATIC_PROMPT)
+        probe_config = copy.deepcopy(config); probe_config["stt"]["prompt"] = APPROVED_STATIC_PROMPT
+        diagnostics["native_probe"] = cold_probe(source, release, candidate, probe_config)
+    if (runtime/"config.yaml").read_bytes() != raw: raise SafetyError("config_changed_before_initialization")
+    backup = runtime/("config.yaml.before-stt-vocabulary-init-"+config_sha)
+    if updated != raw:
+        if backup.exists() or backup.is_symlink():
+            if backup.is_symlink() or backup.read_bytes() != raw: raise SafetyError("backup_collision")
+        else: atomic(backup, raw, replace=False)
+    private_dir(target.parent)
+    writer = "import sys,json; from pathlib import Path; sys.path.insert(0,sys.argv[1]); import vocabulary as v; p=json.load(sys.stdin); v.save_proposal(p,Path(p['target']).parent/'pending'); print(json.dumps(v.apply_proposal(p,confirm=sys.argv[2])))"
+    result = subprocess.run([str(release/".venv/bin/python"), "-I", "-B", "-c", writer, str(release/"plugin/vocabulary"), proposal_id],
+                            input=contents, capture_output=True, env=PRIVATE_ENV, timeout=5)
+    if result.returncode: raise SafetyError("dictionary_initialization_failed_or_stale")
+    dictionary_result = json.loads(result.stdout)
+    try:
+        if (runtime/"config.yaml").read_bytes() != raw: raise SafetyError("config_changed_after_dictionary_initialization")
+        if updated != raw: atomic(runtime/"config.yaml", updated, replace=True)
+    except Exception as exc:
+        # Two files are not a cross-file transaction. Never silently delete the approved master.
+        raise SafetyError("dictionary_initialized_prompt_not_written_recheck_required") from exc
+    return {"dictionary": dictionary_result, "static_prompt_changed": updated != raw, "compiler": diagnostics,
+            "config_sha": sha(updated), "activation_done": False, "restart_done": False}
+
+
 @runtime_lock
 def switch(runtime, source, release_id, config_sha, confirmation, *, enable):
     action = "enable" if enable else "rollback"
@@ -463,7 +532,7 @@ def switch(runtime, source, release_id, config_sha, confirmation, *, enable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["bundle", "check", "status", "probe", "install", "enable", "rollback"])
+    parser.add_argument("action", choices=["bundle", "check", "status", "probe", "initialize", "install", "enable", "rollback"])
     parser.add_argument("--runtime", type=Path, default=Path('/root/.local/state/hermes-runtime'))
     parser.add_argument("--source", type=Path, default=Path('/root/c/hermes-agent'))
     parser.add_argument("--agents", type=Path)
@@ -472,6 +541,7 @@ def main():
     parser.add_argument("--release-id")
     parser.add_argument("--config-sha")
     parser.add_argument("--confirm")
+    parser.add_argument("--proposal-id")
     parser.add_argument("--recover-incomplete", action="store_true")
     args = parser.parse_args()
     try:
@@ -481,6 +551,10 @@ def main():
         elif args.action == "check": result = check(args.runtime, args.source)
         elif args.action == "status": result = status(args.runtime, args.source)
         elif args.action == "probe": result = probe(args.runtime, args.source, args.release_id)
+        elif args.action == "initialize":
+            contents = sys.stdin.buffer.read(128*1024+1)
+            if len(contents) > 128*1024: raise SafetyError("proposal_oversized")
+            result = initialize(args.runtime, args.source, args.release_id, args.config_sha, args.proposal_id, contents, args.confirm)
         elif args.action == "install":
             contents = sys.stdin.buffer.read(2*1024*1024+1)
             result = install(args.runtime, args.source, contents, args.bundle_sha, args.config_sha, args.confirm,

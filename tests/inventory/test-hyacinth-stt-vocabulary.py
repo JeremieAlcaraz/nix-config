@@ -124,6 +124,62 @@ class ControlTests(unittest.TestCase):
         self.assertFalse((self.runtime/"vocabulary/dictionary.yaml").exists())
         self.assertEqual(self.config.read_bytes(), CONFIG)
 
+    def test_static_prompt_patch_changes_only_reviewed_scalar(self):
+        raw = CONFIG.replace("Notion. Créer une tâche.".encode(), c.PREVIOUS_STATIC_PROMPT.encode())
+        updated = c.patch_static_prompt(raw)
+        before = yaml_load(raw); after = yaml_load(updated)
+        before["stt"]["prompt"] = c.APPROVED_STATIC_PROMPT
+        self.assertEqual(before, after)
+        self.assertIn(b"NEVER-PRINT-THIS", updated)
+        self.assertTrue(updated.startswith(b"# Keep this comment"))
+        self.assertEqual(c.patch_static_prompt(updated), updated)
+        with self.assertRaises(c.SafetyError): c.patch_static_prompt(CONFIG)
+
+    def init_fixture(self):
+        self.install()
+        self.config.write_bytes(CONFIG.replace("Notion. Créer une tâche.".encode(), c.PREVIOUS_STATIC_PROMPT.encode()))
+        proposal = {"id": "a"*24, "target": str(self.runtime/"vocabulary/dictionary.yaml"),
+                    "kind": "init", "before": None, "base_sha256": None, "after": {"fixture": True}}
+        revision = c.sha(self.config.read_bytes())
+        confirmation = f"INIT:{proposal['id']}:{self.id}:{revision}"
+        return proposal, revision, confirmation
+
+    def test_initialize_requires_exact_confirmation_and_expected_target(self):
+        p, revision, confirmation = self.init_fixture()
+        with self.assertRaises(c.SafetyError):
+            c.initialize(self.runtime, self.source, self.id, revision, p["id"], json.dumps(p).encode(), "wrong")
+        p["target"] = "/unreviewed/dictionary.yaml"
+        with self.assertRaises(c.SafetyError):
+            c.initialize(self.runtime, self.source, self.id, revision, p["id"], json.dumps(p).encode(), confirmation)
+        self.assertFalse((self.runtime/"vocabulary").exists())
+
+    def test_initialize_validates_before_writing_and_keeps_plugin_inactive(self):
+        p, revision, confirmation = self.init_fixture()
+        calls = []
+        def process(command, **kwargs):
+            calls.append(command)
+            self.assertEqual(kwargs["env"], c.PRIVATE_ENV)
+            if len(calls) == 1: return subprocess.CompletedProcess([], 0, b'{"valid":true}', b'')
+            c.atomic(self.runtime/"vocabulary/dictionary.yaml", b"fixture: true\n", replace=False)
+            return subprocess.CompletedProcess([], 0, b'{"changed":true}', b'')
+        self.pip_mock.side_effect = process
+        with patch.object(c, "worker", return_value={"tokens":50}), patch.object(c, "cold_probe", return_value={"ok":True}):
+            result = c.initialize(self.runtime, self.source, self.id, revision, p["id"], json.dumps(p).encode(), confirmation)
+        self.assertFalse(result["activation_done"])
+        self.assertTrue(result["static_prompt_changed"])
+        self.assertEqual(yaml_load(self.config.read_bytes())["stt"]["prompt"], c.APPROVED_STATIC_PROMPT)
+        self.assertNotIn(c.NAME, yaml_load(self.config.read_bytes()).get("plugins", {}).get("enabled", []))
+        self.assertEqual((self.runtime/"vocabulary/dictionary.yaml").stat().st_mode & 0o777, 0o600)
+
+    def test_invalid_initialization_proposal_writes_neither_file(self):
+        p, revision, confirmation = self.init_fixture()
+        raw = self.config.read_bytes()
+        self.pip_mock.return_value = subprocess.CompletedProcess([], 2, b'', b'PRIVATE ERROR')
+        with self.assertRaisesRegex(c.SafetyError, "initialization_proposal_invalid"):
+            c.initialize(self.runtime, self.source, self.id, revision, p["id"], json.dumps(p).encode(), confirmation)
+        self.assertEqual(self.config.read_bytes(), raw)
+        self.assertFalse((self.runtime/"vocabulary").exists())
+
     def test_pack_is_whitelisted_deterministic_and_verified(self):
         (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
         second=self.root/"second.tar"; c.build_bundle(self.agents,second)

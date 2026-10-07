@@ -110,6 +110,32 @@ puis confirmer cet ID dans une action séparée. Le skill #851 n'est pas encore
 nécessaire pour ce bootstrap CLI, mais ne doit pas être prétendu livré ici.
 La protection distante/restic de ces données reste #846.
 
+Bootstrap combiné **uniquement après confirmation de la proposition et du prompt** :
+
+```text
+bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh initialize \
+  /private/proposal.json <proposal-id> <bundle-sha> <config-sha> \
+  INIT:<proposal-id>:<bundle-sha>:<config-sha>
+```
+
+Exige plugin inactif, target canonique, proposition `init` liée à l'absence du
+maître, SHA/diff/schema validés dans le Python dédié. Compile et teste la discovery
+native avec le candidat temporaire avant de publier. Le writer #849 sauvegarde la
+proposition privée et applique uniquement son ID confirmé ; Sony/alias/remplacements
+ne sont pas réintroduits implicitement. Aucun dictionnaire personnel dans Git.
+
+Le changement de prompt permis est exactement le retrait du nom anglais de la base
+(`Tasks`) de la phrase statique, sans renommer la base Notion ni changer le provider,
+le modèle, la langue ou les autres clés. Remplace un seul scalaire YAML, backup
+0600 et vérification sémantique/anti-drift. Le maître reste 0600 dans un dossier
+0700. Aucun enable/restart/appel STT payant.
+
+Ces deux publications ne sont **pas une transaction multi-fichiers**. Si le maître
+est écrit mais la config dérive ensuite, l'opération refuse le patch du prompt et
+rapporte explicitement `dictionary_initialized_prompt_not_written_recheck_required`.
+Ne jamais effacer le maître approuvé pour simuler un rollback global ; inspecter
+l'état puis confirmer une reprise ciblée.
+
 ## 5. Activation séparément approuvée
 
 Refaire `check`, relever sa nouvelle révision, revoir profil/termes sélectionnés :

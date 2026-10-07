@@ -12,6 +12,11 @@ case "$ACTION" in
  probe)
   [[ $# == 1 && "$1" =~ ^[0-9a-f]{64}$ ]] || { echo 'probe <reviewed-release-id>' >&2; exit 2; }
   ARGS+=(--release-id "$1") ;;
+ initialize)
+  [[ $# == 5 ]] || { echo 'initialize <proposal.json> <proposal-id> <release-sha> <config-sha> <INIT:id:release:config>' >&2; exit 2; }
+  BUNDLE="$1"
+  [[ -f "$BUNDLE" && ! -L "$BUNDLE" && "$2" =~ ^[0-9a-f]{24}$ && "$3" =~ ^[0-9a-f]{64}$ && "$4" =~ ^[0-9a-f]{64}$ && "$5" == "INIT:$2:$3:$4" ]] || { echo 'exact reviewed initialization required' >&2; exit 2; }
+  ARGS+=(--proposal-id "$2" --release-id "$3" --config-sha "$4" --confirm "$5") ;;
  install)
   [[ $# == 4 || ( $# == 5 && "$5" == --recover-incomplete ) ]] || { echo 'install <bundle.tar> <bundle-sha> <config-sha> <exact-confirmation> [--recover-incomplete]' >&2; exit 2; }
   PREFIX=INSTALL
@@ -26,7 +31,7 @@ case "$ACTION" in
   PREFIX=ENABLE; [[ "$ACTION" != rollback ]] || PREFIX=ROLLBACK
   [[ "$3" == "$PREFIX:$1:$2" ]] || { echo 'exact confirmation required' >&2; exit 2; }
   ARGS+=(--release-id "$1" --config-sha "$2" --confirm "$3") ;;
- *) echo 'Usage: configure-stt-vocabulary.sh [check|status|probe|install|enable|rollback] ...' >&2; exit 2 ;;
+ *) echo 'Usage: configure-stt-vocabulary.sh [check|status|probe|initialize|install|enable|rollback] ...' >&2; exit 2 ;;
 esac
 CODE=$(python3 - "$HERE/configure-stt-vocabulary.py" <<'PY'
 import base64,sys
@@ -36,7 +41,7 @@ PY
 )
 printf -v QUOTED ' %q' "${ARGS[@]}"
 REMOTE="pct exec 113 -- /root/c/hermes-agent/venv/bin/python -I -B -c \"import base64; exec(compile(base64.b64decode('$CODE'), '<infra-stt-vocabulary>', 'exec'))\"$QUOTED"
-if [[ "$ACTION" == install ]]; then
+if [[ "$ACTION" == install || "$ACTION" == initialize ]]; then
  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "$REMOTE" < "$BUNDLE"
 else
  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "$REMOTE" < /dev/null
