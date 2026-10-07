@@ -18,6 +18,30 @@ class ABTests(unittest.TestCase):
         for target,value in [('RESULTS_DIR',self.root),('AUDIO',[('fixture',self.audio)])]:
             p=patch.object(ab,target,value);p.start();self.addCleanup(p.stop)
 
+    def test_explicit_batch_rejects_paths_and_generates_only_known_silence(self):
+        batch={'include_silence':True,'cases':[{'case':f'case-{i}','file':f'audio_{i:012x}.ogg','reference':'test'} for i in range(4)]}
+        with patch.object(ab,'RUNTIME',self.root):
+            ab.configure_batch(batch)
+            self.assertEqual(len(ab.AUDIO),5)
+            self.assertEqual(ab.AUDIO[-1][0],'silence')
+            silence=ab.AUDIO[-1][1]
+            self.assertTrue(silence.read_bytes().startswith(b'RIFF'))
+            self.assertEqual(silence.stat().st_mode & 0o777,0o600)
+            batch['cases'][0]['file']='../../other.ogg'
+            with self.assertRaises(ab.c.SafetyError):ab.configure_batch(batch)
+
+    def test_wer_preserves_spelling_and_silence_additions(self):
+        self.assertEqual(ab.word_error_rate('Jérémie','Jérémy')['word_errors'],1)
+        self.assertEqual(ab.word_error_rate('Nos chaînes','Notion')['word_errors'],2)
+        self.assertEqual(ab.word_error_rate('','')['empty'],True)
+        self.assertEqual(ab.word_error_rate('','Notion tâche')['added_words'],2)
+
+    def test_batch_count_mismatch_stops_before_key(self):
+        plan={**self.plan,'max_requests':10}
+        with patch.object(ab,'read_audio_key') as key,self.assertRaises(ab.c.SafetyError):
+            ab.run(plan,'abc','static','compiled','WHISPER-AB:abc')
+        key.assert_not_called()
+
     def test_no_key_or_request_without_exact_confirmation(self):
         with patch.object(ab,'read_audio_key') as key,patch.object(ab,'request_transcription') as request:
             with self.assertRaises(ab.c.SafetyError): ab.run(self.plan,'abc','static','compiled','wrong')

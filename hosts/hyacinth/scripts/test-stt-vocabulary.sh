@@ -3,15 +3,19 @@
 set -euo pipefail
 set +x
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-[[ $# == 2 || $# == 3 ]] || { echo 'plan|run <release-sha> [WHISPER-AB:<plan-sha>]' >&2; exit 2; }
+[[ $# -ge 2 && $# -le 4 ]] || { echo 'plan|run|review|recent|plan-batch|run-batch <release-sha> [confirmation] [manifest.json]' >&2; exit 2; }
 ACTION="$1"; RELEASE="$2"
 [[ "$RELEASE" =~ ^[0-9a-f]{64}$ ]] || exit 2
+INPUT=/dev/null
 ARGS=("$ACTION" --release-id "$RELEASE")
 case "$ACTION" in
- plan) [[ $# == 2 ]] || exit 2 ;;
+ plan|recent) [[ $# == 2 ]] || exit 2 ;;
  run|review) [[ $# == 3 && "$3" =~ ^WHISPER-AB:[0-9a-f]{64}$ ]] || exit 2; ARGS+=(--confirm "$3") ;;
+ plan-batch) [[ $# == 3 ]] || exit 2; INPUT="$3"; ARGS=(plan --release-id "$RELEASE" --batch-stdin) ;;
+ run-batch) [[ $# == 4 && "$3" =~ ^WHISPER-AB:[0-9a-f]{64}$ ]] || exit 2; INPUT="$4"; ARGS=(run --release-id "$RELEASE" --batch-stdin --confirm "$3") ;;
  *) exit 2 ;;
 esac
+[[ -f "$INPUT" && ! -L "$INPUT" || "$INPUT" == /dev/null ]] || exit 2
 CODE=$(python3 - "$HERE" <<'PY'
 import base64,sys
 from pathlib import Path
@@ -23,4 +27,4 @@ print(base64.b64encode(program.encode()).decode())
 PY
 )
 printf -v QUOTED ' %q' "${ARGS[@]}"
-ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python -I -B -c \"import base64; exec(compile(base64.b64decode('$CODE'), '<infra-stt-ab>', 'exec'))\"$QUOTED" < /dev/null
+ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python -I -B -c \"import base64; exec(compile(base64.b64decode('$CODE'), '<infra-stt-ab>', 'exec'))\"$QUOTED" < "$INPUT"

@@ -226,6 +226,52 @@ gateway PID 119889 actif, plugin installé
 mais désactivé, aucun maître personnel ni restart. Le stage ensurepip échoué est
 conservé en quarantaine privée, pas supprimé. Ce smoke test ne clôture pas #850.
 
+### A/B sur le maître approuvé et quatre nouveaux vocaux Telegram
+
+L'utilisateur a envoyé une introduction puis quatre phrases de test. Métadonnées
+cache seulement dans une fenêtre de 45 minutes, ordre confirmé par l'utilisateur :
+introduction exclue, aucun autre historique consulté. Le manifeste privé contient
+exactement quatre basenames `audio_<hash>.ogg` uniques et les références dictées.
+Aucune sélection automatique de recordings lors du run. Ajouter un WAV déterministe
+de six secondes de silence (0600), jamais un enregistrement ambiant.
+
+```text
+bash hosts/hyacinth/scripts/test-stt-vocabulary.sh recent <bundle-sha>
+bash hosts/hyacinth/scripts/test-stt-vocabulary.sh plan-batch <bundle-sha> /private/batch.json
+bash hosts/hyacinth/scripts/test-stt-vocabulary.sh run-batch <bundle-sha> WHISPER-AB:<plan-sha> /private/batch.json
+```
+
+Charge le maître privé et exige son égalité avec le candidat personnel confirmé
+305295cc6c40f33c067e8f9a ; pas l'ancien exemple avec Sony. Limite 30 secondes par
+fixture, dix appels maximum, plafond coût inchangé ; SHA du manifeste/références,
+config/master/prompts/audios/release liés au plan. Case WAV reconnue explicitement
+par le MIME/filename. WER compare les mots avec casse/ponctuation normalisées,
+accents/graphies préservés ; référence = phrase demandée, pas référence humaine
+indépendamment réécoutée. La phrase vide mesure les mots ajoutés, pas un WER infini.
+
+**Résultat observé : 10 réponses réelles, 48,76 secondes uploadées, ~0,004876 USD
+estimés.** Un essai par variante/cas, aucune répétition automatique :
+
+- Prénom de l'utilisateur : une erreur de graphie avec statique, zéro avec maître.
+- « Nos chaînes » : trois erreurs avec statique, zéro avec maître ; faux Notion disparu.
+- Autre prénom homophone explicitement épelé : zéro erreur avec statique, une erreur
+  avec maître (biais du prénom préféré malgré une autre graphie annoncée).
+- Phrase ordinaire : zéro erreur avec les deux, même transcript.
+- Silence : texte halluciné de sous-titres avec les deux (neuf/cinq mots selon la
+  tokenisation), pas de récitation des termes sélectionnés.
+
+**Pas de GO activation.** Le gain sur deux phrases ne justifie pas la régression
+sur un autre prénom. Ne pas corriger par substitution globale de transcript ni
+modifier le maître sans une nouvelle proposition/confirmation. Le silence est un
+problème observé sur l'API Whisper brute ; l'équivalence avec le pipeline complet
+Hermes (trim/filter éventuels) n'est pas certifiée par ce test. Examiner ces gardes
+avant toute prétention de fix silence ou patch cross-cutting du core.
+
+État final inchangé : hook désactivé, gateway PID 119889 actif, config/master
+inchangés pendant l'A/B. Sources/transcripts et manifeste restent privés, hors Git.
+Étape suivante : proposer un contexte moins exclusif pour le prénom et examiner
+le traitement d'un audio sans parole, puis faire approuver un nouveau test borné.
+
 Puis vocal Telegram nouveau et retour utilisateur. Ne déclarer #850 terminée
 qu'après ces validations/activation revues ; signaler explicitement toute étape
 non réalisée. Si pas d'amélioration ou régression, désactiver/revoir les indices,
