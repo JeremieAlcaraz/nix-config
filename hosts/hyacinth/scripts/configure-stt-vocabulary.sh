@@ -9,6 +9,12 @@ ARGS=("$ACTION")
 BUNDLE=""
 case "$ACTION" in
  check|status) [[ $# == 0 ]] || { echo 'check takes no arguments' >&2; exit 2; } ;;
+ pause-propose)
+  [[ $# == 1 && "$1" =~ ^[0-9a-f]{64}$ ]] || exit 2
+  ARGS+=(--release-id "$1") ;;
+ pause-apply)
+  [[ $# == 4 && "$1" =~ ^[0-9a-f]{24}$ && "$2" =~ ^[0-9a-f]{64}$ && "$3" =~ ^[0-9a-f]{64}$ && "$4" == "PAUSE:$1:$2:$3" ]] || exit 2
+  ARGS+=(--proposal-id "$1" --release-id "$2" --config-sha "$3" --confirm "$4") ;;
  probe)
   [[ $# == 1 && "$1" =~ ^[0-9a-f]{64}$ ]] || { echo 'probe <reviewed-release-id>' >&2; exit 2; }
   ARGS+=(--release-id "$1") ;;

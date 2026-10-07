@@ -180,6 +180,24 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(self.config.read_bytes(), raw)
         self.assertFalse((self.runtime/"vocabulary").exists())
 
+    def test_pause_name_requires_inactive_plugin_and_exact_confirmation(self):
+        self.install()
+        revision=c.sha(self.config.read_bytes())
+        with self.assertRaisesRegex(c.SafetyError,'exact_pause_confirmation_required'):
+            c.pause_name(self.runtime,self.source,self.id,proposal_id='a'*24,config_sha=revision,confirmation='wrong')
+        document=yaml_load(CONFIG);document['plugins']={'enabled':[c.NAME]}
+        self.config.write_bytes(c.yaml.safe_dump(document).encode())
+        with self.assertRaisesRegex(c.SafetyError,'pause_requires_inactive_plugin'):
+            c.pause_name(self.runtime,self.source,self.id)
+
+    def test_pause_propose_isolated_worker_does_not_touch_config(self):
+        self.install();self.pip_mock.reset_mock()
+        self.pip_mock.return_value=subprocess.CompletedProcess([],0,b'{"proposal_id":"aaaaaaaaaaaaaaaaaaaaaaaa","dictionary_changed":false}',b'')
+        report=c.pause_name(self.runtime,self.source,self.id)
+        self.assertFalse(report['dictionary_changed']);self.assertFalse(report['activation_done'])
+        self.assertEqual(self.config.read_bytes(),CONFIG)
+        self.assertEqual(self.pip_mock.call_args.kwargs['env'],c.PRIVATE_ENV)
+
     def test_pack_is_whitelisted_deterministic_and_verified(self):
         (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
         second=self.root/"second.tar"; c.build_bundle(self.agents,second)

@@ -38,7 +38,7 @@ AUDIO = [
 def configure_batch(batch):
     """Explicitly approved file manifest; never select recordings automatically."""
     global AUDIO
-    if not isinstance(batch, dict) or set(batch) != {'cases', 'include_silence'} or batch['include_silence'] is not True:
+    if not isinstance(batch, dict) or set(batch) not in ({'cases', 'include_silence'}, {'cases', 'include_silence', 'dictionary_proposal_id'}) or batch['include_silence'] is not True:
         raise c.SafetyError('invalid_batch_manifest')
     if not isinstance(batch['cases'], list) or len(batch['cases']) != 4:
         raise c.SafetyError('exactly_four_approved_recordings_required')
@@ -76,13 +76,15 @@ def prepare(release_id, batch=None):
         dictionary = c.yaml.safe_dump(document, allow_unicode=True).encode()
     else:
         master=RUNTIME/'vocabulary/dictionary.yaml'
-        pending=RUNTIME/'vocabulary/pending/305295cc6c40f33c067e8f9a.json'
+        approved_id=batch.get('dictionary_proposal_id','305295cc6c40f33c067e8f9a')
+        if not isinstance(approved_id,str) or not re.fullmatch(r'[a-f0-9]{24}',approved_id): raise c.SafetyError('invalid_dictionary_proposal_id')
+        pending=RUNTIME/'vocabulary/pending'/(approved_id+'.json')
         if master.is_symlink() or pending.is_symlink() or master.stat().st_mode & 0o077 or pending.stat().st_mode & 0o077:
             raise c.SafetyError('private_reviewed_dictionary_required')
         dictionary=master.read_bytes()
         document=c.yaml.load(dictionary,Loader=c.UniqueLoader)
         approved=json.loads(pending.read_text())
-        if approved.get('id')!='305295cc6c40f33c067e8f9a' or document!=approved.get('after'):
+        if approved.get('id')!=approved_id or document!=approved.get('after'):
             raise c.SafetyError('dictionary_changed_since_user_confirmation')
         configure_batch(batch)
     base = config['stt'].get('prompt') or ''

@@ -272,6 +272,31 @@ inchangés pendant l'A/B. Sources/transcripts et manifeste restent privés, hors
 Étape suivante : proposer un contexte moins exclusif pour le prénom et examiner
 le traitement d'un audio sans parole, puis faire approuver un nouveau test borné.
 
+### Revue suivante : prénom stocké mais désactivé, test conditionnant l'activation
+
+Après nouvel accord utilisateur : proposer puis confirmer une unique mutation
+`active -> disabled` pour l'entrée du prénom, sans la supprimer ni modifier les
+autres termes/profils/contextes. Helpers `pause-propose <release-sha>` et
+`pause-apply <proposal-id> <release-sha> <config-sha> PAUSE:<id>:<release>:<config>` :
+writer commun, révision/diff/ID vérifiés, checkpoint privé, aucun opt-in/config/restart.
+Le manifeste de test peut fournir `dictionary_proposal_id` (24 hex) pour lier le
+master exactement au candidat désormais approuvé, plutôt qu'à l'init historique.
+
+Nouveau prompt : 46 tokens/135 caractères, trois termes sélectionnés, prénom en
+pause mais toujours stocké. Dix appels réels supplémentaires approuvés, même lot
+et silence, ~0,004876 USD estimés, aucun retry. Les quatre transcripts parlés sont
+identiques au statique : prénom utilisateur toujours mal orthographié, faux Notion
+sur « nos chaînes », collègue et phrase ordinaire corrects. Le silence renvoie du
+texte avec les deux variantes ; un terme du prompt apparaît dans la variante avec
+vocabulaire. **Aucun GO activation** : pas de gain observé dans ce profil, et le
+risque sur les entrées sans parole subsiste. L'activation approuvée était conditionnée
+à un résultat satisfaisant ; elle n'a donc pas été exécutée. Aucun appel ou restart
+supplémentaire implicite. Un essai ne prouve pas une causalité/statistique générale.
+
+Le master reste dans cet état désactivé pour le prénom, avec checkpoint de sa version
+antérieure ; les autres données/config et le gateway sont inchangés. Ne pas réactiver
+le prénom ou injecter un autre contexte sans nouvelle proposition/confirmation.
+
 Puis vocal Telegram nouveau et retour utilisateur. Ne déclarer #850 terminée
 qu'après ces validations/activation revues ; signaler explicitement toute étape
 non réalisée. Si pas d'amélioration ou régression, désactiver/revoir les indices,

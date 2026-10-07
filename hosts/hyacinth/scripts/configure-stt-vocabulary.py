@@ -408,6 +408,44 @@ def patch_config(raw, updated_plugins):
     return updated.encode()
 
 
+@runtime_lock
+def pause_name(runtime, source, release_id, *, proposal_id=None, config_sha=None, confirmation=None):
+    native_contract(source)
+    raw, config = load_config(runtime)
+    require_exclusive_config_hooks(config)
+    if NAME in config.get("plugins", {}).get("enabled", []): raise SafetyError("pause_requires_inactive_plugin")
+    release = installed_release(runtime, release_id)
+    if proposal_id is not None:
+        if len(proposal_id)!=24 or any(c not in "0123456789abcdef" for c in proposal_id): raise SafetyError("proposal_id_invalid")
+        if sha(raw)!=config_sha or confirmation!=f"PAUSE:{proposal_id}:{release_id}:{config_sha}":
+            raise SafetyError("exact_pause_confirmation_required")
+    program = '''import sys,json,copy
+from pathlib import Path
+sys.path.insert(0,sys.argv[1]); import vocabulary as v
+path=Path(sys.argv[2]); action=sys.argv[3]
+if action=='propose':
+ d=v.load(path); t=next(t for t in d['terms'] if t['id']=='jeremie')
+ assert t['status']=='active'
+ p=v.make_proposal(path,'upsert',{**t,'status':'disabled'})
+ v.save_proposal(p,path.parent/'pending')
+ print(json.dumps({'proposal_id':p['id'],'base_sha':p['base_sha256'],'entry_id':'jeremie','before_status':'active','after_status':'disabled','dictionary_changed':False}))
+else:
+ p=json.loads((path.parent/'pending'/(sys.argv[4]+'.json')).read_text()); v._validate_proposal(p)
+ assert p['target']==str(path) and p['kind']=='upsert'
+ expected=copy.deepcopy(p['before']); t=next(t for t in expected['terms'] if t['id']=='jeremie')
+ assert t['status']=='active'; t['status']='disabled'
+ assert expected==p['after']
+ print(json.dumps(v.apply_proposal(p,confirm=sys.argv[4])))
+'''
+    command=[str(release/".venv/bin/python"),"-I","-B","-c",program,str(release/"plugin/vocabulary"),str(runtime/"vocabulary/dictionary.yaml"),"apply" if proposal_id else "propose"]
+    if proposal_id: command.append(proposal_id)
+    result=subprocess.run(command,capture_output=True,env=PRIVATE_ENV,timeout=5)
+    if result.returncode: raise SafetyError("pause_proposal_failed_or_stale")
+    report=json.loads(result.stdout)
+    report.update(config_sha=sha(raw),activation_done=False,restart_done=False)
+    return report
+
+
 APPROVED_STATIC_PROMPT = "Notion. Créer une tâche dans la base de données de Notion."
 PREVIOUS_STATIC_PROMPT = "Notion. Créer une tâche dans la base de données Tasks de Notion."
 
@@ -532,7 +570,7 @@ def switch(runtime, source, release_id, config_sha, confirmation, *, enable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["bundle", "check", "status", "probe", "initialize", "install", "enable", "rollback"])
+    parser.add_argument("action", choices=["bundle", "check", "status", "probe", "pause-propose", "pause-apply", "initialize", "install", "enable", "rollback"])
     parser.add_argument("--runtime", type=Path, default=Path('/root/.local/state/hermes-runtime'))
     parser.add_argument("--source", type=Path, default=Path('/root/c/hermes-agent'))
     parser.add_argument("--agents", type=Path)
@@ -551,6 +589,9 @@ def main():
         elif args.action == "check": result = check(args.runtime, args.source)
         elif args.action == "status": result = status(args.runtime, args.source)
         elif args.action == "probe": result = probe(args.runtime, args.source, args.release_id)
+        elif args.action == "pause-propose": result = pause_name(args.runtime,args.source,args.release_id)
+        elif args.action == "pause-apply": result = pause_name(args.runtime,args.source,args.release_id,
+                proposal_id=args.proposal_id,config_sha=args.config_sha,confirmation=args.confirm)
         elif args.action == "initialize":
             contents = sys.stdin.buffer.read(128*1024+1)
             if len(contents) > 128*1024: raise SafetyError("proposal_oversized")
