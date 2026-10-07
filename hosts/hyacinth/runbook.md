@@ -106,6 +106,7 @@ Sync overwrite protection:
 
 - `hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude` protects all CT-owned SQLite databases/sidecars, `cron/`, pairing/platform metadata, Plannotator/review state, memories, sessions and locks from marigold sync. `config.yaml` and auth/secrets are still copied by a normal full sync; `--source-only` skips that entire runtime copy.
 - `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
+- Maintenance conversationnelle STT (#851) : [scope, livraison ciblée, consentement et limites de recovery](services/hermes-gateway/STT-VOCABULARY-MAINTENANCE.md). Le skill utilise #849 sans activer le plugin ; pas de sync globale pour le livrer.
 - `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
 - `ensure-agents-checkout.sh` refuses to replace `/root/c/agents` when that checkout is dirty. If `hyacinth-apply` fails with a dirty checkout, inspect and resolve the skill diff first (`git diff`, then commit/push/stash intentionally) before re-running apply.
 - `ensure-agents-checkout.sh` also refuses to replace a clean checkout that is not on `main` or whose `HEAD` has local commits/diverged from `origin/main`. A plain behind-`origin/main` checkout is replaceable. This protects live Hermes skill review branches that are already pushed but not yet merged. To intentionally discard/replace such a branch, set `HYACINTH_REPLACE_AGENTS_BRANCH=1` for that apply.
