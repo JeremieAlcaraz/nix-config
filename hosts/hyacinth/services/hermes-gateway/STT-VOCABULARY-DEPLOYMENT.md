@@ -1,10 +1,13 @@
 # Plugin vocabulaire STT — déploiement contrôlé (#850)
 
 **Phase livrée : code, installation inactive, discovery native et petit A/B réel.**
-Le gateway n'est pas activé ; le maître personnel n'est pas créé. Deux vocaux
+Le hook reste désactivé ; le maître personnel a ensuite été initialisé après
+confirmation séparée (17 termes, profil `notion`), avec le prompt statique français
+revu. Le candidat passe discovery native et compilation à 50 tokens/144 caractères.
+Aucun nouvel appel payant ni restart pendant ce bootstrap. Deux vocaux
 historiques autorisés ont été comparés (4 appels Whisper-1/fr). Aucun gain lexical
 n'a été démontré sur cet échantillon ; le corpus complet et Telegram restent ouverts.
-Activation durable, seed personnel et éventuel restart restent séparément revus.
+Activation durable, corpus complémentaire et éventuel restart restent séparément revus.
 
 Sources : contrat [#849](STT-DICTIONARY-CONTRACT.md), code agents sous
 `harness/hermes-runtime/plugins/stt-vocabulary/`, source Hermes 0.21.5 épinglé
@@ -218,7 +221,8 @@ référence humaine ni répétitions, pas de WER ni de conclusion causale. Les l
 API ne comprennent pas le worker et quatre appels ne prouvent aucun gain de vitesse.
 Ni silence ni « nos chaînes » légitime ni nouveaux noms infra validés ici.
 
-État après test : config SHA inchangé, gateway PID 119889 actif, plugin installé
+État après ce petit A/B, **avant l'initialisation ultérieure** : config SHA inchangé,
+gateway PID 119889 actif, plugin installé
 mais désactivé, aucun maître personnel ni restart. Le stage ensurepip échoué est
 conservé en quarantaine privée, pas supprimé. Ce smoke test ne clôture pas #850.
 
