@@ -170,8 +170,30 @@ idempotence et aucune activation/config/maître modifiés.
   création concurrente d'un dossier vide avant publication. Refus et préservation
   vérifiés ; tests additionnels pour collision d'ID, édition de format, revue d'un
   pending existant, composant chargé incompatible et absence de fallback destructif.
-- Preflight live read-only : lien vers le checkout réel, branche de revue et fichiers
-  suivis modifiés détectés ; skill non installé, aucun remplacement effectué.
+- Preflight live read-only avant livraison : lien vers le checkout réel, branche de
+  revue et fichiers suivis modifiés détectés ; aucun remplacement effectué.
+
+### Livraison live approuvée du skill uniquement
+
+Après confirmation séparée utilisateur : bundle revu
+`581bac3f8abfbd9ebbfdafbdfd138da62bee7f05bede0b0b8e9f6b5f96527f96`, source
+`agents f2a8352`, livré dans le checkout réel par le helper ciblé ; exactement les
+trois fichiers attendus, hashes vérifiés, aucune autre copie/sync globale.
+
+L'adaptateur **installé** compile le profil courant sans écriture : 46 tokens,
+135 caractères, trois sélectionnés et quatorze exclus. Aucun prompt personnel
+journalisé, aucun candidat pending créé ou appliqué. Découverte/`skill_view` natifs
+sur le répertoire réellement installé, paramètres de skills de production respectés,
+mais HOME auxiliaire jetable pour empêcher bootstrap/dedup dans le runtime gateway.
+Skill et référence lus avec succès ; ce n'est pas encore une conversation Telegram
+ou une preuve de chargement dans le processus gateway déjà actif.
+
+Hashes avant/après identiques pour config, **tout le dossier vocabulary**, HEAD,
+branche, diff des fichiers suivis et index du checkout live. Gateway toujours actif,
+PID inchangé ; plugin STT toujours désactivé. Aucun restart, appel STT, édition du
+maître personnel ou remplacement des changements live. Le dossier neuf peut rester
+ignoré par la branche live historique : publication canonique dans Git vérifiée,
+mais protection des fichiers live/ignorés via #846 toujours non certifiée.
 
 La grille de dialogues est dans `references/workflow.md`. Revue structurelle/test
 statique du dialogue du skill seulement ; pas une conversation LLM certifiée. #851 reste ouverte
