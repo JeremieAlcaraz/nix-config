@@ -68,6 +68,46 @@ class DeliveryTests(unittest.TestCase):
         self.assertFalse(self.skill.exists());self.assertFalse(list(self.agents.glob('.stt-skill-stage-*')))
         self.assertEqual((self.runtime/'config.yaml').read_bytes(),self.config)
 
+    def test_concurrent_empty_destination_is_not_replaced(self):
+        original=c.publish_directory;created=[]
+        def concurrent(stage,destination):
+            destination.mkdir();created.append(destination.stat().st_ino)
+            return original(stage,destination)
+        with mock.patch.object(c,'publish_directory',side_effect=concurrent):
+            with self.assertRaisesRegex(c.SafetyError,'destination_appeared_no_overwrite'):self.install()
+        self.assertEqual(self.skill.stat().st_ino,created[0]);self.assertEqual(list(self.skill.iterdir()),[])
+        self.assertFalse(list(self.agents.glob('.stt-skill-stage-*')))
+        self.assertEqual((self.runtime/'config.yaml').read_bytes(),self.config)
+        self.assertEqual((self.runtime/'vocabulary/dictionary.yaml').read_bytes(),self.dictionary)
+
+    def test_atomic_publication_never_replaces_file_or_dangling_link(self):
+        for kind in ('file','symlink'):
+            with self.subTest(kind=kind):
+                stage=self.agents/'stage';stage.mkdir();(stage/'SKILL.md').write_text('new\n')
+                destination=self.agents/'destination'
+                if kind=='file':destination.write_text('original\n')
+                else:destination.symlink_to(self.agents/'missing')
+                with self.assertRaisesRegex(c.SafetyError,'destination_appeared_no_overwrite'):
+                    c.publish_directory(stage,destination)
+                if kind=='file':self.assertEqual(destination.read_text(),'original\n')
+                else:self.assertTrue(destination.is_symlink())
+                self.assertTrue(stage.is_dir());destination.unlink();(stage/'SKILL.md').unlink();stage.rmdir()
+
+    def test_atomic_publication_unsupported_never_falls_back_to_rename(self):
+        stage=self.agents/'stage';stage.mkdir();destination=self.agents/'destination'
+        with mock.patch.object(c.sys,'platform','unsupported'),mock.patch.object(c.os,'rename') as rename:
+            with self.assertRaisesRegex(c.SafetyError,'atomic_noreplace_unsupported'):c.publish_directory(stage,destination)
+        rename.assert_not_called();self.assertTrue(stage.exists());self.assertFalse(destination.exists())
+
+    def test_linux_binding_flags_and_unsupported_filesystem_fail_closed(self):
+        stage=self.agents/'stage';stage.mkdir();destination=self.agents/'destination'
+        operation=mock.Mock(return_value=-1);libc=mock.Mock(renameat2=operation)
+        with mock.patch.object(c.sys,'platform','linux'),mock.patch.object(c.ctypes,'CDLL',return_value=libc),\
+             mock.patch.object(c.ctypes,'get_errno',return_value=c.errno.EOPNOTSUPP),mock.patch.object(c.os,'rename') as rename:
+            with self.assertRaisesRegex(c.SafetyError,'atomic_noreplace_unsupported'):c.publish_directory(stage,destination)
+        self.assertEqual(operation.call_args.args[0],-100);self.assertEqual(operation.call_args.args[-1],1)
+        rename.assert_not_called();self.assertTrue(stage.exists());self.assertFalse(destination.exists())
+
     def test_idempotence(self):
         self.install();self.assertFalse(self.install()['changed'])
     def test_bad_confirmation_no_lock_no_files(self):

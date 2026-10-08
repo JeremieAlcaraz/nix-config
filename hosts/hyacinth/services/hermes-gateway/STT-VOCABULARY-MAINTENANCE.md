@@ -53,6 +53,13 @@ ID/intégrité/révision sont contrôlés par #849. L'aperçu renvoie un `review
 liant ID + config + release + adaptateur. L'agent conserve ce token de la revue
 présentée ; si le contexte change, refus et **nouvelle revue puis nouvelle
 confirmation**, pas de rafraîchissement silencieux. Aucun registre parallèle ajouté.
+Après review : révision brute et état du maître lus pour préparer le patch sont
+comparés à la base réellement relue par le moteur ; tout écart refuse le candidat
+avant publication pending. Le hash de config utilise les mêmes octets que la
+compilation, et la stabilité du contexte est contrôlée après celle-ci. La release
+observée doit aussi correspondre au composant chargé par le worker. Ces contrôles
+ne constituent pas une transaction atomique multi-fichiers contre tout éditeur
+externe non coopératif ; le writer #849 protège toujours la révision du maître.
 
 Le script ne prouve PAS que son champ JSON `confirmation` provient d'un humain :
 le respect du dernier tour utilisateur est une règle de dialogue du skill. Ce
@@ -90,6 +97,12 @@ d'un LLM ; un essai réel Hermes de dialogue est une preuve séparée.
    avec stage hors racine skills ; aucun checkout/reset/pull/index/branche modifié,
    aucun autre skill copié/effacé. Un dossier existant différent, fichier inconnu ou
    symlink est refusé, jamais écrasé. Une copie identique est un no-op.
+   La publication utilise `renameat2(RENAME_NOREPLACE)` sur Linux, sans fallback
+   vers `os.rename` : même un dossier vide créé entre contrôle et publication est
+   conservé. Primitive/filesystem non supportés = refus et nettoyage du stage.
+   Les tests Marigold utilisent l'équivalent Darwin `renamex_np(RENAME_EXCL)`.
+   Référence Linux : https://man7.org/linux/man-pages/man2/rename.2.html ; constantes
+   et prototype Darwin : SDK `sys/stdio.h`.
 
 La branche live peut encore ignorer ce nouveau dossier tant qu'elle ne contient pas
 l'allowlist de `main`. Le code reste publié dans le dépôt canonique ; la livraison ne
@@ -143,13 +156,20 @@ idempotence et aucune activation/config/maître modifiés.
 
 ### Preuves de cette réalisation
 
-- 23 tests maintenance et 12 tests livraison ciblée, fixtures privées synthétiques.
+- 29 tests maintenance et 16 tests livraison ciblée, fixtures privées synthétiques.
+  Les 16 tests livraison passent aussi sur Linux/Hyacinth dans un répertoire jetable
+  contenant uniquement code + tests + wrapper shell, sans installation live.
 - Non-régression : 100 tests existants exécutés, 99 réussis et un probe natif ignoré
-  par sa suite faute de l'environnement requis. Total : 135 exécutés, 134 réussis,
+  par sa suite faute de l'environnement requis. Total local : 145 exécutés, 144 réussis,
   un ignoré ; metadata/syntaxe shell/diff-check validés.
 - Probe sur le véritable source Hermes de Hyacinth, HOME jetable, réseau bloqué :
   découverte du nom, lecture du SKILL et de sa référence réussies. Source natif
   `tools/skills_tool.py` SHA `0d47bda41ed9d1ec84856df3d336a42bb94161e89bd9a8b857e76ec76be9f7b7`.
+- Trois reproductions de peer review corrigées et rejouées : writer coopératif qui
+  ajoute alias/pinned pendant préparation, changement config pendant compilation,
+  création concurrente d'un dossier vide avant publication. Refus et préservation
+  vérifiés ; tests additionnels pour collision d'ID, édition de format, revue d'un
+  pending existant, composant chargé incompatible et absence de fallback destructif.
 - Preflight live read-only : lien vers le checkout réel, branche de revue et fichiers
   suivis modifiés détectés ; skill non installé, aucun remplacement effectué.
 

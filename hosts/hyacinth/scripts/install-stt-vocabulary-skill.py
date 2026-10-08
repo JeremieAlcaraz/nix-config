@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse
 import base64
+import ctypes
+import errno
 import fcntl
 import hashlib
 import json
@@ -110,6 +112,35 @@ def check(runtime,agents,raw):
             'recovery_certified':False,'source_published_verified':False,
             'gateway_skill_discovery':'not_probed','compiler_pointer_present':(runtime/'plugins/stt-vocabulary').is_symlink()}
 
+def publish_directory(stage,destination):
+    """Kernel-enforced no-replace, including an empty directory created concurrently.
+
+    Linux: renameat2(RENAME_NOREPLACE), man7 rename(2).
+    Darwin test host: renamex_np(RENAME_EXCL), SDK sys/stdio.h.
+    No unsafe os.rename fallback on unsupported kernels/filesystems/platforms.
+    """
+    libc=ctypes.CDLL(None,use_errno=True)
+    old=os.fsencode(stage);new=os.fsencode(destination)
+    try:
+        if sys.platform.startswith('linux'):
+            operation=libc.renameat2
+            operation.argtypes=[ctypes.c_int,ctypes.c_char_p,ctypes.c_int,ctypes.c_char_p,ctypes.c_uint]
+            operation.restype=ctypes.c_int
+            result=operation(-100,old,-100,new,1)  # AT_FDCWD, RENAME_NOREPLACE
+        elif sys.platform=='darwin':
+            operation=libc.renamex_np
+            operation.argtypes=[ctypes.c_char_p,ctypes.c_char_p,ctypes.c_uint]
+            operation.restype=ctypes.c_int
+            result=operation(old,new,0x4)  # RENAME_EXCL
+        else:raise SafetyError('atomic_noreplace_unsupported')
+    except AttributeError as exc:raise SafetyError('atomic_noreplace_unsupported') from exc
+    if result!=0:
+        error=ctypes.get_errno()
+        if error in (errno.EEXIST,errno.ENOTEMPTY):raise SafetyError('destination_appeared_no_overwrite')
+        if error in (errno.ENOSYS,errno.EINVAL,errno.EOPNOTSUPP):raise SafetyError('atomic_noreplace_unsupported')
+        raise SafetyError('atomic_noreplace_failed')
+
+
 def install(runtime,agents,raw,context,confirmation):
     payload,files=unpack(raw)
     if confirmation!=f"INSTALL-SKILL:{payload['id']}:{context}":raise SafetyError('exact_install_confirmation_required')
@@ -129,7 +160,7 @@ def install(runtime,agents,raw,context,confirmation):
                 path.chmod(0o644)
             if check(runtime,agents,raw)['context_sha']!=context:raise SafetyError('install_context_changed_during_stage')
             if destination.exists() or destination.is_symlink():raise SafetyError('destination_appeared_no_overwrite')
-            os.rename(stage,destination)
+            publish_directory(stage,destination)
             directory=os.open(category,os.O_RDONLY)
             try:os.fsync(directory)
             finally:os.close(directory)
