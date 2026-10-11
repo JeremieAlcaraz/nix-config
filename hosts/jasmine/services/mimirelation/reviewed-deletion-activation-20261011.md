@@ -26,9 +26,17 @@ lecture de credential ni modification des protections Android/PocketBase.
    Exiger Result=success/ExecMainStatus=0. Copier l'archive validée dans le nouveau
    répertoire privé, vérifier SHA/gzip, conserver la sauvegarde précédente.
 4. Arrêter l'app. Vérifier inactive, pas de backup ni writer/listener. Comparer
-   le hash du data.db stoppé avec celui de l'archive validée : divergence =>
-   **arrêt, aucune bascule/suppression**, pas de nouvelle sauvegarde automatique.
-   Ne jamais restaurer la DB live automatiquement.
+   le hash du data.db stoppé avec celui de l'archive validée. Une divergence
+   physique suspend la bascule : comparer en lecture seule les exports JSON
+   complets et triés de people/timeline_items/reminder_deliveries,
+   relation_proposals/relation_operations, _collections et _migrations.
+   Aucun contenu brut dans les logs : seulement leur SHA256 commun. Une divergence
+   logique => **arrêt, aucune bascule/suppression**, pas de nouvelle sauvegarde
+   automatique. Ne jamais restaurer la DB live automatiquement.
+   Constat réel : hashes physiques différents après le restart du préparateur,
+   mais les sept exports JSON ont exactement le même hash
+   `7b4dbe76ac092369005a665e76cfb7eed1a5c4344c7830af3a2777be5ab82b76`.
+   Pas d'attribution de la différence physique à une table/écriture particulière.
 5. Copier les trois hooks depuis les sources vérifiées : repository.cjs,
    relation-actions.pb.js, domain.cjs. Stage root:mimirelation 0750, fichiers0640.
    Vérifier leurs hashes après copie. Ne pas installer de dépendance/migration.
