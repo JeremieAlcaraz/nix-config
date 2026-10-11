@@ -65,3 +65,28 @@ par restore implicite. Aucune certification n'est présumée par cette préparat
 Suppression fictive 66 personnes / 35 éléments atomique, contact/élément conservés,
 CAS/stale, modèle/consentement forgé/direct DELETE refusés, concurrence, rollback
 et photo, échec ledger, réponse perdue et réconciliation après restart vérifiés.
+
+## Résultat réel
+
+Opération **complète**, voir `reviewed-deletion-result-20261011.json` (constat
+manuel non assimilé à un reçu du runner natif). Backup success19:02:13–19:02:54UTC,
+archive SHA `7af6d43ecbb575e47f962eef51b073cb52eca1fa3957258fe628161d5a8c8fb2`,
+ancien backup conservé. Service start19:06:15UTC, trois health200 et HTTPS owner.
+Proposition `25793319-0535-4e01-bfbd-e3026de371bb` v1, **UNE** confirmation
+applied19:07:28.078UTC, postcheck indépendant19:07:50.236UTC : 1 contact / 1
+élément / 0 deliveries, exports du contact et élément conservés inchangés,
+66cibles/35éléments tous absents, preuve ledger liée exacte. Propositions4 conservées,
+operations1→2, accès2/superuser1 inchangés. App et timer actifs, vrai écran People
+HTTPS vérifié. Seul le chemin de stage change dans delivery.env ; aucun ancien
+stage/job/reçu écrasé/rejoué, SQL en lecture seule uniquement. Aucun appel provider
+ou daemon de rappels par cette opération. Le préparateur backup redémarre avant
+l'arrêt de cutover ; les deux démarrages contrôlés sont donc explicitement inclus.
+
+Deux préparations de commande printf non conformes à la grammaire du garde
+ont été bloquées **avant exécution** ; commandes corrigées en vraie écriture de
+configuration littérale supportée (arguments entre doubles quotes), sans modifier
+ni désactiver le garde. Première inspection tar avec `./pb_data/data.db` n'a pas
+trouvé le membre : son hash vide n'est pas une preuve ; lecture exacte
+`pb_data/data.db` ensuite. Les curl immédiatement après start n'ont pas trouvé
+les listeners : contrôles suivants réussis, premiers échecs non assimilés à preuve.
+Ces inspections échouées n'ont pas été transformées en rejeu de mutation.
