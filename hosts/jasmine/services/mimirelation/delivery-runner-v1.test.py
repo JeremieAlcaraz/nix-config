@@ -7,6 +7,9 @@ spec=importlib.util.spec_from_file_location('delivery',HERE/'delivery-runner-v1.
 AGENTS=Path.home()/'c/agents/extensions/pi-mimirelation-rollout';APP=Path.home()/'c/mimirelation'
 FLAGS={f:False for f in r.FEATURES}
 def sha(b):return hashlib.sha256(b).hexdigest()
+# Offline source bytes must not depend on a mutable/HMR app checkout. This only
+# changes fixtures, never the executed v1 runner, reviewed manifests or pins.
+def fixture_bytes(name):return ('// Fictional reviewed fixture: '+name+'\n').encode()
 def serialized(x):return json.dumps(x,sort_keys=True)+'\n'
 def plan(identity='story-100-capture',before=None,previous=None):
  return dict(version=1,id=identity,feature='capture',sourceSha256='0'*64,previous=previous or {'kind':'actions98'},before=before or dict(FLAGS),after={**(before or FLAGS),'capture':True},provider='capture')
@@ -14,7 +17,7 @@ class Host:
  def __init__(self,tmp,source):
   self.repo=tmp/'repo';self.stage=tmp/'stage98';self.db=tmp/'data.db';self.calls=[];self.fault=None;self.flags=dict(FLAGS);self.versions={};self.source=source;self.mutations=False;self.units={};self.receipts=[]
   for name in source:
-   p=self.repo/name;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(APP/name,p)
+   p=self.repo/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(fixture_bytes(name))
   # Representative old installed stage, deliberately DIFFERENT from candidate hooks.
   self.old=dict(source);self.old['server/actions/domain.cjs']=sha(b'old-domain')
   for name in source:
@@ -60,7 +63,7 @@ class Host:
  def install(self,H):
   H.REPO=self.repo;H.STAGE=self.stage;H.run=self.run;H.state=self.state;H.request=self.request
   H.PROVISION_SHA256=sha(b'fictional-provision');H.db_open=lambda:closing(sqlite3.connect('file:'+str(self.db)+'?mode=ro',uri=True))
-  H.prepare_work=self.forbid;r.OLD=self.old
+  H.prepare_work=self.forbid;r.OLD=self.old;r.BASELINE=dict(self.old)
   if self.mutations:
    H.ctl=self.ctl;H.no_writer=self.no_writer
    original=H.receipt
@@ -73,7 +76,7 @@ class Host:
 class Fixture:
  def __init__(self):
   self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name).resolve();self.stack=ExitStack()
-  self.manifest=(AGENTS/'capture-100-source.json').read_bytes();source=json.loads(self.manifest);self.host=Host(self.root,source)
+  source={n:sha(fixture_bytes(n)) for n in json.loads((AGENTS/'capture-100-source.json').read_bytes())};self.manifest=serialized(source).encode();self.host=Host(self.root,source)
   key=self.root/'key';key.write_text('FICTIONAL SECRET NEVER READ');key.chmod(0o640)
   self.config={}
   for i,text in enumerate(r.baseline_config().values()):
