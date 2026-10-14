@@ -69,6 +69,11 @@ spec:
   workloads:
     - name: dashboard
       source: services/dashboard
+      dependencies:
+        coverage: partial
+        notes: Redis/SQLite inclus dans Homarr ; intégrations du board authentifié runtime-only, non lues et non inventées comme dépendances.
+        evidence: [services/dashboard/README.md]
+        services: []
       runtime: podman
       ports:
         web: 7575

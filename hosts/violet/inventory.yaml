@@ -67,6 +67,11 @@ spec:
   workloads:
     - name: memos
       source: services/memos
+      dependencies:
+        coverage: partial
+        notes: État Memos local et backup Google Drive documentés ; présence d'un bucket memos sur Garage insuffisante pour certifier son utilisation applicative actuelle.
+        evidence: [services/memos/README.md, repo://hosts/lotus/services/garage/README.md]
+        services: []
       runtime: podman
       ports:
         web: 5230

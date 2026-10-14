@@ -57,6 +57,10 @@
       {
         "name": "nix-cache",
         "source": "services/nix-cache",
+        "dependencies": {
+          "coverage": "partial", "notes": "Cache binaire Nix documenté ; upstreams de substitution/build non exhaustivement documentés dans le README workload. Les clients ne sont pas des fournisseurs.",
+          "evidence": ["services/nix-cache/README.md"], "services": []
+        },
         "runtime": "nixos-service",
         "ports": {
           "http": 5000

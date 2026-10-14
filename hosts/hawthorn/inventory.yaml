@@ -63,6 +63,14 @@
       {
         "name": "public-gateway",
         "source": "services/public-gateway",
+        "dependencies": {
+          "coverage": "partial", "notes": "Upstreams Caddy vérifiés ; Cloudflare Tunnel/DNS externes non modélisés, autres routes à revoir lors de chaque ajout.",
+          "evidence": ["README.md", "services/public-gateway/gateway.nix"],
+          "services": [
+            {"target": "lotus/garage", "purpose": "Origine publique des assets J12Z", "evidence": ["README.md", "services/public-gateway/gateway.nix"]},
+            {"target": "mimosa/j12zdotcom", "purpose": "Reverse proxy du site, Core et assets Astro", "evidence": ["services/public-gateway/gateway.nix"]}
+          ]
+        },
         "runtime": "nixos-service",
         "ports": {
           "http": 80,

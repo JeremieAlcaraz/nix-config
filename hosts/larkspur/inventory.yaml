@@ -86,6 +86,10 @@
       {
         "name": "matrix-core",
         "source": "services/matrix-core",
+        "dependencies": {
+          "coverage": "partial", "notes": "Tuwunel/nginx/Element internes ; fédération externe et appels sortants des trois appservices à confirmer dans le dépôt Matrix. Ne pas inverser automatiquement les liens entrants des bridges.",
+          "evidence": ["README.md", "runbook.md", "services/matrix-core/README.md"], "services": []
+        },
         "runtime": "native-systemd",
         "ports": {
           "client": 8008,

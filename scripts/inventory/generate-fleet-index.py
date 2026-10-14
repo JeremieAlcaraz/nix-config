@@ -42,6 +42,10 @@ def build_fleet(root: Path) -> dict[str, Any]:
                     "runtime": workload["runtime"],
                     "ports": workload.get("ports", {}),
                     "data_paths": workload.get("data_paths", []),
+                    "dependencies": workload.get("dependencies", {
+                        "coverage": "unreviewed", "services": [], "evidence": [],
+                        "notes": "Champ absent : dépendances non évaluées.",
+                    }),
                 }
             )
         hosts.append(
@@ -106,6 +110,18 @@ def render_markdown(fleet: dict[str, Any]) -> str:
             f"| [{host['name']}]({host['name']}/) | {host['kind']} | {host['lifecycle']} | "
             f"{host['environment']} | {placement} | {os_label} | {workloads} |"
         )
+    lines.extend([
+        "", "## Couverture des dépendances de services", "",
+        "Liens consommateur → fournisseur ; aucune relation ne définit un ordre de démarrage.",
+        "Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan détaillé](dependencies.md) ; usages, notes et preuves restent dans `fleet.json` et les inventaires.",
+        "", "| Workload | Couverture | Fournisseurs déclarés |",
+        "| --- | --- | --- |",
+    ])
+    for host in fleet["hosts"]:
+        for workload in host["workloads"]:
+            dependencies = workload["dependencies"]
+            targets = ", ".join(item["target"] for item in dependencies["services"]) or "—"
+            lines.append(f"| {host['name']}/{workload['name']} | {dependencies['coverage']} | {targets} |")
     lines.extend(
         [
             "",
@@ -122,6 +138,32 @@ def render_markdown(fleet: dict[str, Any]) -> str:
         ]
     )
     return "\n".join(lines)
+
+
+def render_dependency_review(fleet: dict[str, Any]) -> str:
+    """A derived coverage report, never an additional hand-maintained registry."""
+    def cell(value: str) -> str:
+        return value.replace("|", "\\|").replace("\n", " ")
+
+    workloads = [(host, workload) for host in fleet["hosts"] for workload in host["workloads"]]
+    counts = {state: sum(w["dependencies"]["coverage"] == state for _, w in workloads)
+              for state in ("unreviewed", "partial", "reviewed")}
+    relations = sum(len(w["dependencies"]["services"]) for _, w in workloads)
+    lines = [HEADER, "# Revue des dépendances déclarées", "",
+             f"Hosts : **{fleet['host_count']}** ; workloads : **{len(workloads)}** ; relations : **{relations}**.",
+             f"Couverture : unreviewed={counts['unreviewed']}, partial={counts['partial']}, reviewed={counts['reviewed']}.",
+             "", "Projection offline des inventaires, pas une certification runtime ni une preuve d'exhaustivité.",
+             "Les notes identifient les inconnues, intégrations externes et workloads manquants. Les preuves sont relatives au host sauf préfixe `repo://`.",
+             "", "| Host/workload | Couverture | Fournisseurs | Limites et preuves |", "| --- | --- | --- | --- |"]
+    for host in fleet["hosts"]:
+        if not host["workloads"]:
+            lines.append(f"| {host['name']}/— | aucun workload déclaré | — | {host['lifecycle']} ; aucune conclusion sur les services non modélisés du host. |")
+        for workload in host["workloads"]:
+            dependency = workload["dependencies"]
+            targets = ", ".join(item["target"] for item in dependency["services"]) or "—"
+            evidence = ", ".join(dependency["evidence"]) or "aucune preuve de revue"
+            lines.append(f"| {host['name']}/{workload['name']} | {dependency['coverage']} | {targets} | {cell(dependency['notes'])} Preuves : {cell(evidence)} |")
+    return "\n".join(lines) + "\n"
 
 
 def write_or_check(path: Path, content: str, check: bool) -> bool:
@@ -145,6 +187,7 @@ def main() -> int:
         targets = [
             (root / "hosts/fleet.json", json_content),
             (root / "hosts/README.md", markdown_content),
+            (root / "hosts/dependencies.md", render_dependency_review(fleet)),
         ]
         drift = [str(path.relative_to(root)) for path, content in targets if not write_or_check(path, content, args.check)]
         if drift:

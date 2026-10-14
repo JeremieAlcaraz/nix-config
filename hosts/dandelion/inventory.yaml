@@ -83,6 +83,10 @@
       {
         "name": "gitea",
         "source": "services/gitea",
+        "dependencies": {
+          "coverage": "partial", "notes": "PostgreSQL est interne au workload. Tulip est un consommateur Actions, pas un prérequis de Gitea ; mails, hooks et backup externes non exhaustivement documentés.",
+          "evidence": ["services/gitea/README.md"], "services": []
+        },
         "runtime": "nixos-service",
         "ports": {
           "http": 3000,

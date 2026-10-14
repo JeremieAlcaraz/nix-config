@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: imagia
       source: services/imagia
+      dependencies:
+        coverage: partial
+        notes: Bucket Garage confirmé ; providers applicatifs et backup Google Drive externes à compléter sans lire les environnements privés.
+        evidence: [services/imagia/README.md]
+        services:
+          - target: lotus/garage
+            purpose: Stockage S3 du bucket imagia
+            evidence: [services/imagia/README.md]
       runtime: native-systemd
       ports:
         web: 3006

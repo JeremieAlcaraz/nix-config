@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: inspiration
       source: services/inspiration
+      dependencies:
+        coverage: partial
+        notes: Garage documenté ; providers et backup Google Drive externes non modélisés.
+        evidence: [services/inspiration/README.md]
+        services:
+          - target: lotus/garage
+            purpose: Stockage S3 du bucket inspiration
+            evidence: [services/inspiration/README.md]
       runtime: native-systemd
       ports:
         web: 3005

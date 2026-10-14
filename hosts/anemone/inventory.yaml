@@ -74,6 +74,17 @@ spec:
   workloads:
     - name: mimifit
       source: services/mimifit
+      dependencies:
+        coverage: partial
+        notes: Assistant Web via Clover et fichiers PocketBase sur Garage ; providers externes et configuration applicative à compléter.
+        evidence: [services/mimifit/README.md, repo://hosts/lotus/services/garage/README.md]
+        services:
+          - target: clover/cliproxyapi
+            purpose: Modèles IA du runtime Pi Web
+            evidence: [services/mimifit/README.md]
+          - target: lotus/garage
+            purpose: Stockage S3 des fichiers PocketBase de production
+            evidence: [repo://hosts/lotus/services/garage/README.md]
       runtime: native-systemd
       ports:
         pocketbase: 8090
@@ -85,6 +96,17 @@ spec:
 
     - name: pi-telegram-channel
       source: services/pi-telegram-channel
+      dependencies:
+        coverage: partial
+        notes: Clover et PocketBase vérifiés ; Telegram est externe à cet inventaire.
+        evidence: [services/pi-telegram-channel/README.md]
+        services:
+          - target: clover/cliproxyapi
+            purpose: Modèles IA du worker MimiFit
+            evidence: [services/pi-telegram-channel/README.md]
+          - target: anemone/mimifit
+            purpose: API PocketBase MimiFit ; dépendance souple avec retry
+            evidence: [services/pi-telegram-channel/README.md]
       runtime: native-systemd
       ports:
         health: 8765
@@ -93,6 +115,11 @@ spec:
 
     - name: tailscale-service-host
       source: services/tailscale-service-host
+      dependencies:
+        coverage: partial
+        notes: Publication réseau Tailscale ; ne pas confondre son rôle de transport avec une dépendance applicative. README workload absent.
+        evidence: [README.md]
+        services: []
       runtime: native-systemd
 
   backup:

@@ -72,6 +72,11 @@ spec:
   workloads:
     - name: content
       source: services/content
+      dependencies:
+        coverage: partial
+        notes: Git/Gitea est l'autorité éditoriale ; cutover versioning et nouvelles sources MimiContent à réconcilier avec le contrat runtime encore KIWIFS_VERSIONING=none. Aucune cible historique déduite.
+        evidence: [services/content/README.md, repo://hosts/marigold/services/content-sync/README.md]
+        services: []
       runtime: process-compose
       ports:
         api: 3333

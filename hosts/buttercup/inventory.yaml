@@ -67,6 +67,11 @@ spec:
   workloads:
     - name: mimibook
       source: services/mimibook
+      dependencies:
+        coverage: partial
+        notes: Hono/Vite/proxy et Review Core internes ; chat désactivé dans la déclaration. Configuration applicative externe au dépôt infra à compléter, sans dépendance runtime au controller Mutagen.
+        evidence: [services/mimibook/README.md]
+        services: []
       runtime: process-compose
       ports:
         app: 8765

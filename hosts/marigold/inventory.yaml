@@ -46,6 +46,7 @@
       {
         "name": "content-sync",
         "source": "services/content-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/content-sync/README.md"], "notes": "Controller code-only vers Bluebell via SSH/Mutagen ; aucune API workload requise pour la réplication. Dépendances de transport hors périmètre applicatif ; anciens profils pausés exclus."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/content-sync",
@@ -57,6 +58,7 @@
       {
         "name": "mimirelation-sync",
         "source": "services/mimirelation-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimirelation-sync/README.md"], "notes": "Controller code-only vers Jasmine via SSH/Mutagen ; ne consomme pas l'API MimiRelation. Transport et checkout local hors périmètre des dépendances applicatives."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/live-mirror/mimirelation-sync",
@@ -66,6 +68,7 @@
       {
         "name": "mimihome-sync",
         "source": "services/mimihome-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimihome-sync/README.md"], "notes": "Controller code-only vers Heather via SSH/Mutagen ; aucune API workload nécessaire. Le runtime distant continue sur la dernière réplique sans controller."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/live-mirror/mimihome-sync",
@@ -75,6 +78,7 @@
       {
         "name": "mimijob-sync",
         "source": "services/mimijob-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimijob-sync/README.md"], "notes": "Controller code-only vers Jonquil via SSH/Mutagen ; aucune API workload consommée. Le miroir ne démarre ni application ni migration."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/live-mirror/mimijob-sync",
@@ -84,6 +88,7 @@
       {
         "name": "mimibook-sync",
         "source": "services/mimibook-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimibook-sync/README.md"], "notes": "Controller code-only vers Buttercup via SSH/Mutagen ; aucune API workload consommée. Ancien controller préservé mais pausé, runtime et données indépendants."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/libexec/mimibook-sync",
@@ -94,6 +99,7 @@
       {
         "name": "oss-sync",
         "source": "services/oss-sync",
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/oss-sync/README.md"], "notes": "Controller code-only vers Cosmos via SSH/Mutagen ; aucune API OSS nécessaire pour répliquer. Le bridge Aster appartient au workload distant, pas au controller."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/live-mirror/oss-sync",

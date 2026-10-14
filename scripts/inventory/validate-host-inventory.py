@@ -271,6 +271,8 @@ class Validator:
             self._validate_management_entrypoints(inventory)
             self._validate_just_commands(inventory)
 
+        self._validate_service_dependencies(inventories)
+
         for inventory in inventories:
             spec = inventory.data.get("spec", {})
             controller = spec.get("management", {}).get("controller")
@@ -313,6 +315,57 @@ class Validator:
                     )
                 else:
                     self._validate_template_reference(inventory, referenced, template)
+
+    def _validate_service_dependencies(self, inventories: list[Inventory]) -> None:
+        # Build the whole fleet first: references must survive moves/renames/removals.
+        identities: set[str] = set()
+        for inventory in inventories:
+            for workload in inventory.data.get("spec", {}).get("workloads", []):
+                identity = f"{inventory.name}/{workload['name']}"
+                if identity in identities:
+                    self.add("FAIL", "DUPLICATE_WORKLOAD", inventory.path, identity)
+                identities.add(identity)
+
+        for inventory in inventories:
+            for workload in inventory.data.get("spec", {}).get("workloads", []):
+                identity = f"{inventory.name}/{workload['name']}"
+                dependencies = workload.get("dependencies")
+                if dependencies is None:
+                    # Backwards-compatible v1: absence is unknown, never reviewed-empty.
+                    continue
+                targets: set[str] = set()
+                for relation in dependencies["services"]:
+                    target = relation["target"]
+                    if target in targets:
+                        self.add("FAIL", "DUPLICATE_DEPENDENCY", inventory.path,
+                                 f"{identity} repeats {target}")
+                    targets.add(target)
+                    if target == identity:
+                        self.add("FAIL", "DEPENDENCY_SELF_REFERENCE", inventory.path, identity)
+                    elif target not in identities:
+                        self.add("FAIL", "DEPENDENCY_TARGET_NOT_FOUND", inventory.path,
+                                 f"{identity} -> {target}; check incoming references before removal or rename")
+                    # Multi-workload cycles are valid application relationships, not boot order.
+                references = list(dependencies["evidence"])
+                for relation in dependencies["services"]:
+                    references.extend(relation["evidence"])
+                for reference in references:
+                    resolved = resolve_reference(self.root, inventory.path.parent, reference)
+                    if resolved is None or not resolved.is_file():
+                        self.add("FAIL", "DEPENDENCY_EVIDENCE_NOT_FOUND", inventory.path,
+                                 f"{identity}: missing or escaping evidence {reference!r}")
+                        continue
+                    relative = resolved.relative_to(self.root)
+                    # Evidence is public repository documentation/source metadata, never env
+                    # files, encrypted manifests, private captures or application state.
+                    unsafe = any(part.startswith(".") or part in {"secrets", "_secrets", "pb_data"}
+                                 for part in relative.parts)
+                    allowed = (resolved.suffix in {".md", ".nix", ".json", ".service", ".template"}
+                               or resolved.name == "Caddyfile")
+                    private_env = ".env" in resolved.name and not resolved.name.endswith(".env.template")
+                    if unsafe or not allowed or private_env:
+                        self.add("FAIL", "DEPENDENCY_EVIDENCE_UNSAFE", inventory.path,
+                                 f"{identity}: evidence must be non-secret documentation/source metadata")
 
     def _add_missing_relation(
         self,

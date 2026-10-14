@@ -67,6 +67,11 @@ spec:
   workloads:
     - name: documents
       source: services/documents
+      dependencies:
+        coverage: partial
+        notes: Playwright et proxy sont locaux ; provider Gemini déclaré vide et backup Google Drive externe. Dépendances du code applicatif non certifiées par une liste vide.
+        evidence: [services/documents/README.md]
+        services: []
       runtime: native-systemd
       ports:
         web: 3013

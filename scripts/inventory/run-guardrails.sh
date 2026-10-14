@@ -169,6 +169,7 @@ fi
 step quick global python3 ./tests/repository/test-architecture.py
 step full global ./scripts/inventory/check-schema-v1.sh
 step full global python3 ./tests/inventory/test-validator.py
+step full global python3 ./tests/inventory/test-service-dependencies.py
 step quick global python3 ./scripts/inventory/validate-host-inventory.py --strict
 
 step full global python3 ./tests/inventory/test-host-skeleton.py

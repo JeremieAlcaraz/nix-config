@@ -90,6 +90,12 @@
       {
         "name": "matrix-gmessages",
         "source": "services/matrix-gmessages",
+        "dependencies": {
+          "coverage": "partial",
+          "notes": "Core partagé vérifié ; Google Messages est externe. Le README workload décrit encore un Tuwunel local historique, contrairement au runbook actuel.",
+          "evidence": ["README.md", "runbook.md"],
+          "services": [{"target": "larkspur/matrix-core", "purpose": "Homeserver Matrix partagé", "evidence": ["README.md", "runbook.md"]}]
+        },
         "runtime": "native-systemd",
         "ports": {
           "homeserver": 8008,

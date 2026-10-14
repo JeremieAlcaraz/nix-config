@@ -68,6 +68,11 @@ spec:
   workloads:
     - name: cal-worker
       source: services/cal-worker
+      dependencies:
+        coverage: partial
+        notes: APIs Google Calendar/Meet/Gmail externes ; SQLite interne. Aucun workload fournisseur fictif pour ces APIs SaaS.
+        evidence: [services/cal-worker/README.md]
+        services: []
       runtime: native-systemd
       ports: {}
       data_paths:

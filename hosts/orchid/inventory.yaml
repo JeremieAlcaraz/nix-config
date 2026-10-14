@@ -41,6 +41,10 @@
       {
         "name": "android-automation",
         "source": "services/android-automation",
+        "dependencies": {
+          "coverage": "partial", "notes": "Appareil Android/Termux géré extérieurement ; intégrations et destinataires non documentés comme fournisseurs de services. Pas de runtime natif fictif.",
+          "evidence": ["services/android-automation/README.md"], "services": []
+        },
         "runtime": "external",
         "ports": {
           "ssh": 8022,

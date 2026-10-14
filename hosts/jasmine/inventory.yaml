@@ -72,6 +72,14 @@ spec:
   workloads:
     - name: mimirelation
       source: services/mimirelation
+      dependencies:
+        coverage: partial
+        notes: Relais MimiRemind confirmé ; chat/capture récents et provider IA à revalider depuis une déclaration suivie. Worker Marigold absent des workloads déclarés.
+        evidence: [services/mimirelation/README.md]
+        services:
+          - target: calendula/mimiremind
+            purpose: Rappels via le relais serveur same-origin
+            evidence: [services/mimirelation/README.md]
       runtime: process-compose
       ports:
         web: 5173

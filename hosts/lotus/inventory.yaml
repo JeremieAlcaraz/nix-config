@@ -70,6 +70,11 @@ spec:
   workloads:
     - name: garage
       source: services/garage
+      dependencies:
+        coverage: partial
+        notes: Garage et thumbnail worker internes ; backup Google Drive externe. Les consommateurs S3 non déclarés comme workloads ne sont pas inventés (SMF, TTS et environnements locaux).
+        evidence: [services/garage/README.md]
+        services: []
       runtime: podman
       ports:
         s3_api: 3900

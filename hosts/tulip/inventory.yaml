@@ -68,6 +68,14 @@ spec:
   workloads:
     - name: gitea-large-runner
       source: services/gitea-large-runner
+      dependencies:
+        coverage: partial
+        notes: Serveur Gitea vérifié ; registries, caches et dépendances des jobs varient selon les workflows.
+        evidence: [services/gitea-large-runner/README.md]
+        services:
+          - target: dandelion/gitea
+            purpose: File Actions et récupération des jobs act_runner
+            evidence: [services/gitea-large-runner/README.md]
       runtime: native-systemd
       ports: {}
       data_paths:

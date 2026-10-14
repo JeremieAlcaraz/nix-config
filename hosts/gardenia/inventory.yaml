@@ -69,6 +69,11 @@ spec:
   workloads:
     - name: twenty
       source: services/twenty
+      dependencies:
+        coverage: partial
+        notes: CT intentionnellement arrêté ; PostgreSQL/Redis internes au workload Twenty. Intégrations de l'application conservée à revoir avant reprise, sans démarrer le CT.
+        evidence: [services/twenty/README.md]
+        services: []
       runtime: podman
       ports:
         web: 3000

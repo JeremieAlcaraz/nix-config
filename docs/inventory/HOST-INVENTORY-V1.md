@@ -381,6 +381,52 @@ none
 
 Les index transverses doivent être dérivés de ces champs. Par exemple, l'index Daisy sélectionne les inventaires `proxmox-lxc` actifs dont `spec.placement.hypervisor` vaut `daisy`, puis associe chaque `workloads[].name` à `metadata.name` et `workloads[].source`. Un doublon ou un chemin absent échoue fail-closed ; aucun mapping parallèle n'est versionné.
 
+## Dépendances applicatives
+
+L'extension optionnelle `spec.workloads[].dependencies` conserve l'API v1. Elle appartient au **consommateur** ; son identité est `metadata.name/workloads[].name`. Aucune table centrale manuelle ne doit la doubler.
+
+```yaml
+dependencies:
+  coverage: partial
+  notes: Clover confirmé ; Telegram externe à cet inventaire.
+  evidence: [services/pi-telegram-channel/README.md]
+  services:
+    - target: clover/cliproxyapi
+      purpose: Modèles IA du worker
+      evidence: [services/pi-telegram-channel/README.md]
+```
+
+### Couverture et périmètre
+
+- Champ absent : **non examiné**, compatible avec les anciens inventaires v1, jamais « aucune dépendance ».
+- `unreviewed` : revue non faite ; `services` doit être vide, `evidence` peut être vide. C'est le défaut explicite des scaffolds, pas une certification.
+- `partial` : revue commencée, au moins une preuve documentaire de revue ; notes obligatoires décrivant les inconnues, providers externes ou workloads absents. Les relations confirmées peuvent être présentes même si l'inventaire n'est pas exhaustif.
+- `reviewed` : revue achevée dans le périmètre applicatif décrit par les notes, preuves obligatoires. `services: []` signifie **examiné sans dépendance à un autre workload** ; une liste non vide signifie **examiné avec dépendances**. Ne pas utiliser cet état lorsque des dépendances applicatives restent non identifiées.
+
+Le périmètre est celui des appels/consommations de **workloads applicatifs déclarés**, pas de toutes les capacités d'une machine. DNS, Tailscale, SSH, hyperviseur, packages, chemins et processus internes au même workload ne deviennent pas artificiellement des fournisseurs. Par exemple, un controller Mutagen utilise SSH vers un host mais ne dépend pas de l'API de l'application qu'il réplique ; l'application conserve sa dernière réplique sans dépendre du controller.
+
+Pour un SaaS/provider externe ou un service non modélisé, conserver `partial` et préciser la limite dans `notes` plutôt que créer une cible fictive. Une vraie nouvelle identité exige d'abord une déclaration dans le bon inventaire. Un host sans workload déclaré ne prouve pas qu'il n'exécute aucun service.
+
+### Relations et preuves
+
+- Sens unique **consommateur → fournisseur**, distinct de l'hébergement et du placement.
+- Une cible unique par consommateur ; regrouper les usages dans `purpose` et les preuves dans `evidence`.
+- Les références locales entre workloads différents sont valides. L'auto-référence à la même identité est refusée : ses processus restent internes au workload.
+- Les cycles entre workloads sont autorisés : ces liens ne sont **ni un ordonnanceur de boot, ni un plan de déploiement/restauration**.
+- Un workload retiré reste une identité résoluble tant qu'il est déclaré. Ses liens sont documentaires/historiques, pas une preuve de disponibilité. Ne pas migrer automatiquement les anciennes relations vers un remplaçant.
+- Preuves : chemins relatifs au host ou `repo://` relatifs au dépôt, sans traversée hors du dépôt ni symlink sortant. Fichiers existants non secrets `.md`, `.nix`, `.json`, `.service`, `.template` ou `Caddyfile`. Aucun environnement privé, manifest de secrets ou état applicatif ; seul un `*.env.template` placeholder-only est admissible. Le validateur vérifie le chemin et le type, **pas la vérité de son contenu** : revue humaine obligatoire.
+
+### Maintenance et migration
+
+1. Lire README, runbook et déclarations publiques du workload ; confirmer les appels, pas simplement la présence d'un bucket ou d'un port.
+2. À chaque ajout/changement, déclarer les liens prouvés, leur usage, leurs preuves et la couverture réelle. Documenter les cas non résolus dans `notes`.
+3. Avant déplacement/renommage/retrait, rechercher les `dependencies.services[].target` entrants dans **tous** les inventaires ; adapter les consommateurs ou bloquer le retrait. Un déplacement de dossier nécessite aussi la révision des chemins de preuves.
+4. Exécuter `just inventory-validate --strict` (résolution globale, doublons, preuves), puis `just fleet-index-generate` et `just fleet-index-check`.
+5. Examiner `hosts/dependencies.md` : bilan dérivé de tous les hosts/workloads, avec notes de couverture ; `hosts/fleet.json` conserve les preuves et usages sans secret. Un champ absent y est projeté `unreviewed`, jamais `reviewed`.
+6. Exécuter les guardrails offline. Les anciens inventaires sans le champ restent valides ; le test de migration vérifie que tous les workloads de la flotte actuelle sont explicitement couverts. Les nouveaux scaffolds restent inconnus jusqu'à une vraie revue.
+
+La revue initiale #852 a vérifié les cinq relations historiques Atlas et élargi les liens documentés. Ses limites sont dans les notes des inventaires et le bilan généré : elles demandent acceptation en revue, pas un accès runtime ou aux secrets. Le consommateur Atlas est livré séparément (#3).
+
 ## Backup
 
 ```yaml
@@ -725,7 +771,7 @@ Les fichiers `docs/inventory/examples/*.yaml` restent des exemples de forme. Ils
 Les vues globales sont dérivées, jamais maintenues comme une seconde source de vérité :
 
 ```bash
-just fleet-index-generate       # écrit hosts/README.md et hosts/fleet.json
+just fleet-index-generate       # écrit hosts/README.md, hosts/fleet.json et hosts/dependencies.md
 just fleet-index-check          # vérifie une génération sans diff
 just fleet-reconciliation-test  # fixtures offline
 just fleet-reconcile            # Proxmox + Tailscale read-only

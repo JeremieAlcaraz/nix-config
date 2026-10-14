@@ -89,6 +89,11 @@
       {
         "name": "hermes-gateway",
         "source": "services/hermes-gateway",
+        "dependencies": {
+          "coverage": "partial", "notes": "Provider Clover documenté ; canaux, STT, cron et outils dynamiques Hermes à compléter, sans inférer leurs dépendances depuis les secrets.",
+          "evidence": ["README.md", "services/hermes-gateway/README.md"],
+          "services": [{"target": "clover/cliproxyapi", "purpose": "Provider modèles Hermes", "evidence": ["README.md", "services/hermes-gateway/hermes-clover-provider.json"]}]
+        },
         "runtime": "native-systemd",
         "data_paths": [
           "/root/c/agents/harness/hermes-runtime"

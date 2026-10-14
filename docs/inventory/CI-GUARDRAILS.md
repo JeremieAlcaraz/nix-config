@@ -109,6 +109,12 @@ A clean detached worktree validation on Marigold completed the entire four-worke
 
 `.gitea/workflows/inventory-guardrails-full.yml` is an explicit milestone workflow. It runs the full profile with four workers, structural secret validation and a `<480s` budget. Its artifacts live at `/tmp/inventory-full`, outside the checkout, so the strict shared-Git-state fingerprint still detects real fixture writes instead of the workflow's own logs. Gitea 1.26 requires `actions/upload-artifact@v3`; the workflows also install pinned uv `0.9.7` and Go `1.26.3` for the build-backed Calendula fixture.
 
+### Horloge portable des budgets
+
+Les deux mesures du budget et celles du test de parallélisme utilisent `scripts/inventory/monotonic-clock.py`, qui lit l'horloge noyau `CLOCK_MONOTONIC`, commune aux processus sur macOS/Linux. Ne pas soustraire deux appels `python3 -c '...time.monotonic()...'` : avant Python 3.10, macOS utilisait une origine propre à chaque interpréteur ([documentation Python](https://docs.python.org/3.10/library/time.html#time.monotonic)). Les recettes `just` lancent un shell de connexion qui peut sélectionner le Python système 3.9, même si le shell interactif utilise Python 3.13. Une durée nulle ou négative pouvait ainsi faire accepter un dépassement réel ; le parallélisme n'était pas la cause.
+
+`tests/inventory/test-guardrail-budget.sh` conserve les seuils existants et simule cette origine locale pour vérifier le refus du dépassement, même sur Python récent/Linux. Il vérifie aussi qu'une durée négative ou un échec de lecture de l'horloge n'est jamais accepté. Le code de sortie du workload en échec reste conservé avec une mesure valide. Le test de parallélisme impose désormais des bornes inférieures correspondant aux attentes réelles de ses fixtures, sans relever les budgets quick/host/full.
+
 Runner evidence on 2026-08-01:
 
 - matrix run `6472`: quick **35s**, generated-state check green, 16/16 host rows green; slowest row Anemone **1m15s**, below `<180s`; 17 artifacts published;

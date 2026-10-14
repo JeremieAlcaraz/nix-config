@@ -90,6 +90,11 @@
       {
         "name": "matrix-instagram",
         "source": "services/matrix-instagram",
+        "dependencies": {
+          "coverage": "partial", "notes": "Core Larkspur confirmé par le runbook ; Instagram et session Meta externes, runtime géré dans le dépôt Matrix.",
+          "evidence": ["runbook.md"],
+          "services": [{"target": "larkspur/matrix-core", "purpose": "Homeserver Matrix du bridge Instagram", "evidence": ["runbook.md", "repo://hosts/larkspur/runbook.md"]}]
+        },
         "runtime": "native-systemd",
         "ports": {
           "bridge": 29320

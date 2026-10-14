@@ -68,6 +68,11 @@ spec:
   workloads:
     - name: content
       source: services/content
+      dependencies:
+        coverage: partial
+        notes: Host retiré, runtime none ; README de publication Gitea historique conservé pour récupération, aucune relation active réinventée.
+        evidence: [services/content/README.md]
+        services: []
       runtime: none
       data_paths:
         - /opt/daisy-apps/content

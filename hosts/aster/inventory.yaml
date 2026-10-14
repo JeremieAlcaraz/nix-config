@@ -86,6 +86,14 @@
       {
         "name": "ai-worker",
         "source": "services/ai-worker",
+        "dependencies": {
+          "coverage": "partial", "notes": "Clover et rappels documentés ; outils et projets exécutés à la demande non exhaustivement inventoriés.",
+          "evidence": ["README.md", "runbook.md"],
+          "services": [
+            {"target": "clover/cliproxyapi", "purpose": "Enrichissement Pi via API modèles", "evidence": ["runbook.md"]},
+            {"target": "calendula/mimiremind", "purpose": "Rappels du consommateur pi-worker", "evidence": ["README.md"]}
+          ]
+        },
         "runtime": "native-systemd",
         "data_paths": [
           "/srv/pi-worker"

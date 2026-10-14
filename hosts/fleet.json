@@ -66,6 +66,30 @@
             "/var/lib/mimifit/pb_data",
             "/var/lib/mimifit-pi-web"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimifit/README.md",
+              "repo://hosts/lotus/services/garage/README.md"
+            ],
+            "notes": "Assistant Web via Clover et fichiers PocketBase sur Garage ; providers externes et configuration applicative \u00e0 compl\u00e9ter.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimifit/README.md"
+                ],
+                "purpose": "Mod\u00e8les IA du runtime Pi Web",
+                "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "repo://hosts/lotus/services/garage/README.md"
+                ],
+                "purpose": "Stockage S3 des fichiers PocketBase de production",
+                "target": "lotus/garage"
+              }
+            ]
+          },
           "name": "mimifit",
           "ports": {
             "assistant": 8093,
@@ -79,6 +103,29 @@
           "data_paths": [
             "/var/lib/pi-telegram-channel"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/pi-telegram-channel/README.md"
+            ],
+            "notes": "Clover et PocketBase v\u00e9rifi\u00e9s ; Telegram est externe \u00e0 cet inventaire.",
+            "services": [
+              {
+                "evidence": [
+                  "services/pi-telegram-channel/README.md"
+                ],
+                "purpose": "Mod\u00e8les IA du worker MimiFit",
+                "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "services/pi-telegram-channel/README.md"
+                ],
+                "purpose": "API PocketBase MimiFit ; d\u00e9pendance souple avec retry",
+                "target": "anemone/mimifit"
+              }
+            ]
+          },
           "name": "pi-telegram-channel",
           "ports": {
             "health": 8765
@@ -88,6 +135,14 @@
         },
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md"
+            ],
+            "notes": "Publication r\u00e9seau Tailscale ; ne pas confondre son r\u00f4le de transport avec une d\u00e9pendance applicative. README workload absent.",
+            "services": []
+          },
           "name": "tailscale-service-host",
           "ports": {},
           "runtime": "native-systemd",
@@ -128,6 +183,30 @@
           "data_paths": [
             "/srv/pi-worker"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md",
+              "runbook.md"
+            ],
+            "notes": "Clover et rappels document\u00e9s ; outils et projets ex\u00e9cut\u00e9s \u00e0 la demande non exhaustivement inventori\u00e9s.",
+            "services": [
+              {
+                "evidence": [
+                  "runbook.md"
+                ],
+                "purpose": "Enrichissement Pi via API mod\u00e8les",
+                "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "README.md"
+                ],
+                "purpose": "Rappels du consommateur pi-worker",
+                "target": "calendula/mimiremind"
+              }
+            ]
+          },
           "name": "ai-worker",
           "ports": {},
           "runtime": "native-systemd",
@@ -168,6 +247,14 @@
           "data_paths": [
             "/opt/daisy-apps/content"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/content/README.md"
+            ],
+            "notes": "Host retir\u00e9, runtime none ; README de publication Gitea historique conserv\u00e9 pour r\u00e9cup\u00e9ration, aucune relation active r\u00e9invent\u00e9e.",
+            "services": []
+          },
           "name": "content",
           "ports": {},
           "runtime": "none",
@@ -210,6 +297,24 @@
             "/opt/matrix/bridges/gmessages",
             "/opt/matrix/runtime/gmessages-login"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md",
+              "runbook.md"
+            ],
+            "notes": "Core partag\u00e9 v\u00e9rifi\u00e9 ; Google Messages est externe. Le README workload d\u00e9crit encore un Tuwunel local historique, contrairement au runbook actuel.",
+            "services": [
+              {
+                "evidence": [
+                  "README.md",
+                  "runbook.md"
+                ],
+                "purpose": "Homeserver Matrix partag\u00e9",
+                "target": "larkspur/matrix-core"
+              }
+            ]
+          },
           "name": "matrix-gmessages",
           "ports": {
             "bridge": 29336,
@@ -257,6 +362,15 @@
             "/var/lib/content/runtime",
             "/var/cache/content"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/content/README.md",
+              "repo://hosts/marigold/services/content-sync/README.md"
+            ],
+            "notes": "Git/Gitea est l'autorit\u00e9 \u00e9ditoriale ; cutover versioning et nouvelles sources MimiContent \u00e0 r\u00e9concilier avec le contrat runtime encore KIWIFS_VERSIONING=none. Aucune cible historique d\u00e9duite.",
+            "services": []
+          },
           "name": "content",
           "ports": {
             "api": 3333,
@@ -301,6 +415,14 @@
             "/var/lib/browser-broker",
             "/var/lib/browser-platform/profiles/scraping"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/browser-platform/README.md"
+            ],
+            "notes": "Chrome, KasmVNC et Broker sont internes au workload ; sites et profils pilot\u00e9s sont dynamiques, plateformes externes non mod\u00e9lis\u00e9es.",
+            "services": []
+          },
           "name": "browser-platform",
           "ports": {
             "broker": 7333,
@@ -349,6 +471,14 @@
             "/var/lib/mimibook",
             "/var/lib/mimibook-workspaces"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimibook/README.md"
+            ],
+            "notes": "Hono/Vite/proxy et Review Core internes ; chat d\u00e9sactiv\u00e9 dans la d\u00e9claration. Configuration applicative externe au d\u00e9p\u00f4t infra \u00e0 compl\u00e9ter, sans d\u00e9pendance runtime au controller Mutagen.",
+            "services": []
+          },
           "name": "mimibook",
           "ports": {
             "app": 8765
@@ -391,6 +521,14 @@
           "data_paths": [
             "/opt/reminderd/reminders.sqlite"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimiremind/README.md"
+            ],
+            "notes": "SQLite interne ; canaux ntfy/Telegram et backup Google Drive externes \u00e0 v\u00e9rifier dans le contrat applicatif, sans cr\u00e9er de workload fictif.",
+            "services": []
+          },
           "name": "mimiremind",
           "ports": {
             "http": 8787
@@ -433,6 +571,15 @@
           "data_paths": [
             "/srv/j12z-admin"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/j12z-admin/README.md",
+              "services/j12z-admin/Caddyfile"
+            ],
+            "notes": "Caddy proxy vers une IP litt\u00e9rale : identit\u00e9 fournisseur non prouv\u00e9e. ACME/Cloudflare externes ; ne pas inventer de cible \u00e0 partir d'un num\u00e9ro de port.",
+            "services": []
+          },
           "name": "j12z-admin",
           "ports": {
             "http": 80,
@@ -477,6 +624,23 @@
             "/opt/matrix/bridges/meta-instagram",
             "/opt/matrix/runtime/meta-instagram-login"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "runbook.md"
+            ],
+            "notes": "Core Larkspur confirm\u00e9 par le runbook ; Instagram et session Meta externes, runtime g\u00e9r\u00e9 dans le d\u00e9p\u00f4t Matrix.",
+            "services": [
+              {
+                "evidence": [
+                  "runbook.md",
+                  "repo://hosts/larkspur/runbook.md"
+                ],
+                "purpose": "Homeserver Matrix du bridge Instagram",
+                "target": "larkspur/matrix-core"
+              }
+            ]
+          },
           "name": "matrix-instagram",
           "ports": {
             "bridge": 29320
@@ -519,6 +683,14 @@
           "data_paths": [
             "/var/lib/cliproxyapi/auth"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/cliproxyapi/README.md"
+            ],
+            "notes": "Providers de mod\u00e8les et credentials CLIProxyAPI runtime-only ; services externes non mod\u00e9lis\u00e9s, aucun acc\u00e8s aux secrets pendant cette revue.",
+            "services": []
+          },
           "name": "cliproxyapi",
           "ports": {
             "http": 9768
@@ -564,6 +736,22 @@
             "/opt/daisy-apps/oss/runtime",
             "/opt/daisy-apps/oss/data"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/oss/README.md"
+            ],
+            "notes": "Bridge de contr\u00f4le et collecte du worker Aster confirm\u00e9 ; GitHub et providers externes non mod\u00e9lis\u00e9s, PocketBase interne.",
+            "services": [
+              {
+                "evidence": [
+                  "services/oss/README.md"
+                ],
+                "purpose": "Contr\u00f4le et collecte du worker OSS distant",
+                "target": "aster/ai-worker"
+              }
+            ]
+          },
           "name": "oss",
           "ports": {
             "ops": 8788,
@@ -637,6 +825,22 @@
           "data_paths": [
             "/opt/daisy-apps/imagia/.local"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/imagia/README.md"
+            ],
+            "notes": "Bucket Garage confirm\u00e9 ; providers applicatifs et backup Google Drive externes \u00e0 compl\u00e9ter sans lire les environnements priv\u00e9s.",
+            "services": [
+              {
+                "evidence": [
+                  "services/imagia/README.md"
+                ],
+                "purpose": "Stockage S3 du bucket imagia",
+                "target": "lotus/garage"
+              }
+            ]
+          },
           "name": "imagia",
           "ports": {
             "web": 3006
@@ -709,6 +913,14 @@
             "/var/lib/gitea",
             "/var/lib/postgresql"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/gitea/README.md"
+            ],
+            "notes": "PostgreSQL est interne au workload. Tulip est un consommateur Actions, pas un pr\u00e9requis de Gitea ; mails, hooks et backup externes non exhaustivement document\u00e9s.",
+            "services": []
+          },
           "name": "gitea",
           "ports": {
             "http": 3000,
@@ -811,6 +1023,14 @@
           "data_paths": [
             "/opt/daisy-apps/dashboard/appdata"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/dashboard/README.md"
+            ],
+            "notes": "Redis/SQLite inclus dans Homarr ; int\u00e9grations du board authentifi\u00e9 runtime-only, non lues et non invent\u00e9es comme d\u00e9pendances.",
+            "services": []
+          },
           "name": "dashboard",
           "ports": {
             "web": 7575
@@ -856,6 +1076,24 @@
             "/opt/matrix/bridges/meta",
             "/opt/matrix/runtime/meta-login"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "runbook.md",
+              "README.md"
+            ],
+            "notes": "Runbooks Fuchsia/Larkspur confirment le core partag\u00e9 ; le README conserve un Tuwunel local. Convergence documentaire et providers Meta externes \u00e0 compl\u00e9ter.",
+            "services": [
+              {
+                "evidence": [
+                  "runbook.md",
+                  "repo://hosts/larkspur/runbook.md"
+                ],
+                "purpose": "Disponibilit\u00e9 du core Matrix partag\u00e9",
+                "target": "larkspur/matrix-core"
+              }
+            ]
+          },
           "name": "matrix-meta",
           "ports": {
             "bridge": 29319,
@@ -899,6 +1137,14 @@
           "data_paths": [
             "/var/lib/containers/storage/volumes"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/twenty/README.md"
+            ],
+            "notes": "CT intentionnellement arr\u00eat\u00e9 ; PostgreSQL/Redis internes au workload Twenty. Int\u00e9grations de l'application conserv\u00e9e \u00e0 revoir avant reprise, sans d\u00e9marrer le CT.",
+            "services": []
+          },
           "name": "twenty",
           "ports": {
             "postgres": 5432,
@@ -941,6 +1187,31 @@
       "workloads": [
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md",
+              "services/public-gateway/gateway.nix"
+            ],
+            "notes": "Upstreams Caddy v\u00e9rifi\u00e9s ; Cloudflare Tunnel/DNS externes non mod\u00e9lis\u00e9s, autres routes \u00e0 revoir lors de chaque ajout.",
+            "services": [
+              {
+                "evidence": [
+                  "README.md",
+                  "services/public-gateway/gateway.nix"
+                ],
+                "purpose": "Origine publique des assets J12Z",
+                "target": "lotus/garage"
+              },
+              {
+                "evidence": [
+                  "services/public-gateway/gateway.nix"
+                ],
+                "purpose": "Reverse proxy du site, Core et assets Astro",
+                "target": "mimosa/j12zdotcom"
+              }
+            ]
+          },
           "name": "public-gateway",
           "ports": {
             "http": 80,
@@ -986,6 +1257,22 @@
             "/var/lib/mimihome",
             "/var/cache/mimihome"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimihome/README.md"
+            ],
+            "notes": "Mod\u00e8les Clover confirm\u00e9s ; integrations de collecte et backup Google Drive hors mod\u00e8le. Mutagen n'est pas requis pour servir la derni\u00e8re r\u00e9plique.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimihome/README.md"
+                ],
+                "purpose": "Mod\u00e8les de l'assistant Pi MimiHome",
+                "target": "clover/cliproxyapi"
+              }
+            ]
+          },
           "name": "mimihome",
           "ports": {
             "assistant": 8091,
@@ -1030,6 +1317,24 @@
           "data_paths": [
             "/root/c/agents/harness/hermes-runtime"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md",
+              "services/hermes-gateway/README.md"
+            ],
+            "notes": "Provider Clover document\u00e9 ; canaux, STT, cron et outils dynamiques Hermes \u00e0 compl\u00e9ter, sans inf\u00e9rer leurs d\u00e9pendances depuis les secrets.",
+            "services": [
+              {
+                "evidence": [
+                  "README.md",
+                  "services/hermes-gateway/hermes-clover-provider.json"
+                ],
+                "purpose": "Provider mod\u00e8les Hermes",
+                "target": "clover/cliproxyapi"
+              }
+            ]
+          },
           "name": "hermes-gateway",
           "ports": {},
           "runtime": "native-systemd",
@@ -1102,6 +1407,22 @@
             "/var/lib/mimirelation/pb_data",
             "/var/lib/mimirelation/runtime"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimirelation/README.md"
+            ],
+            "notes": "Relais MimiRemind confirm\u00e9 ; chat/capture r\u00e9cents et provider IA \u00e0 revalider depuis une d\u00e9claration suivie. Worker Marigold absent des workloads d\u00e9clar\u00e9s.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimirelation/README.md"
+                ],
+                "purpose": "Rappels via le relais serveur same-origin",
+                "target": "calendula/mimiremind"
+              }
+            ]
+          },
           "name": "mimirelation",
           "ports": {
             "pocketbase": 8170,
@@ -1147,6 +1468,22 @@
             "/var/lib/mimijob",
             "/var/cache/mimijob"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimijob/README.md"
+            ],
+            "notes": "Provider Clover certifi\u00e9 dans le README ; collecte d'offres et int\u00e9grations applicatives hors inventaire \u00e0 compl\u00e9ter.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimijob/README.md"
+                ],
+                "purpose": "Mod\u00e8les de l'assistant Pi MimiJob",
+                "target": "clover/cliproxyapi"
+              }
+            ]
+          },
           "name": "mimijob",
           "ports": {
             "assistant": 8093,
@@ -1195,6 +1532,16 @@
             "/opt/matrix/matrix-core/data/admin-session.json",
             "/opt/matrix/matrix-core/tls-proxy"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "README.md",
+              "runbook.md",
+              "services/matrix-core/README.md"
+            ],
+            "notes": "Tuwunel/nginx/Element internes ; f\u00e9d\u00e9ration externe et appels sortants des trois appservices \u00e0 confirmer dans le d\u00e9p\u00f4t Matrix. Ne pas inverser automatiquement les liens entrants des bridges.",
+            "services": []
+          },
           "name": "matrix-core",
           "ports": {
             "client": 8008,
@@ -1240,6 +1587,22 @@
           "data_paths": [
             "/var/lib/android-builder"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/android-builder/README.md"
+            ],
+            "notes": "Enregistrement Actions sur Dandelion confirm\u00e9 ; builds manuels ind\u00e9pendants et registries/caches par projet non exhaustivement mod\u00e9lis\u00e9s.",
+            "services": [
+              {
+                "evidence": [
+                  "services/android-builder/runner.env.template"
+                ],
+                "purpose": "Serveur Actions pour le mode act_runner du builder",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
           "name": "android-builder",
           "ports": {},
           "runtime": "native-systemd",
@@ -1280,6 +1643,14 @@
           "data_paths": [
             "/opt/daisy-apps/documents/generated"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/documents/README.md"
+            ],
+            "notes": "Playwright et proxy sont locaux ; provider Gemini d\u00e9clar\u00e9 vide et backup Google Drive externe. D\u00e9pendances du code applicatif non certifi\u00e9es par une liste vide.",
+            "services": []
+          },
           "name": "documents",
           "ports": {
             "app_local": 3006,
@@ -1323,6 +1694,14 @@
           "data_paths": [
             "/opt/daisy-apps/garage/data"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/garage/README.md"
+            ],
+            "notes": "Garage et thumbnail worker internes ; backup Google Drive externe. Les consommateurs S3 non d\u00e9clar\u00e9s comme workloads ne sont pas invent\u00e9s (SMF, TTS et environnements locaux).",
+            "services": []
+          },
           "name": "garage",
           "ports": {
             "admin": 3903,
@@ -1367,6 +1746,14 @@
       "workloads": [
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/nix-cache/README.md"
+            ],
+            "notes": "Cache binaire Nix document\u00e9 ; upstreams de substitution/build non exhaustivement document\u00e9s dans le README workload. Les clients ne sont pas des fournisseurs.",
+            "services": []
+          },
           "name": "nix-cache",
           "ports": {
             "http": 5000
@@ -1411,6 +1798,14 @@
             "~/.local/state/live-mirror/content-dev-sync",
             "~/.local/state/content-dev-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/content-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Bluebell via SSH/Mutagen ; aucune API workload requise pour la r\u00e9plication. D\u00e9pendances de transport hors p\u00e9rim\u00e8tre applicatif ; anciens profils paus\u00e9s exclus.",
+            "services": []
+          },
           "name": "content-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1422,6 +1817,14 @@
             "~/.local/log/mimibook-sync",
             "~/.local/state/mimibook-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/mimibook-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Buttercup via SSH/Mutagen ; aucune API workload consomm\u00e9e. Ancien controller pr\u00e9serv\u00e9 mais paus\u00e9, runtime et donn\u00e9es ind\u00e9pendants.",
+            "services": []
+          },
           "name": "mimibook-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1432,6 +1835,14 @@
             "~/.local/log/live-mirror/mimihome-sync",
             "~/.local/state/live-mirror/mimihome-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/mimihome-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Heather via SSH/Mutagen ; aucune API workload n\u00e9cessaire. Le runtime distant continue sur la derni\u00e8re r\u00e9plique sans controller.",
+            "services": []
+          },
           "name": "mimihome-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1442,6 +1853,14 @@
             "~/.local/log/live-mirror/mimijob-sync",
             "~/.local/state/live-mirror/mimijob-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/mimijob-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Jonquil via SSH/Mutagen ; aucune API workload consomm\u00e9e. Le miroir ne d\u00e9marre ni application ni migration.",
+            "services": []
+          },
           "name": "mimijob-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1452,6 +1871,14 @@
             "~/.local/log/live-mirror/mimirelation-sync",
             "~/.local/state/live-mirror/mimirelation-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/mimirelation-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Jasmine via SSH/Mutagen ; ne consomme pas l'API MimiRelation. Transport et checkout local hors p\u00e9rim\u00e8tre des d\u00e9pendances applicatives.",
+            "services": []
+          },
           "name": "mimirelation-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1463,6 +1890,14 @@
             "~/.local/state/live-mirror/oss-sync",
             "~/.local/state/oss-sync"
           ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/oss-sync/README.md"
+            ],
+            "notes": "Controller code-only vers Cosmos via SSH/Mutagen ; aucune API OSS n\u00e9cessaire pour r\u00e9pliquer. Le bridge Aster appartient au workload distant, pas au controller.",
+            "services": []
+          },
           "name": "oss-sync",
           "ports": {},
           "runtime": "native-launchd",
@@ -1505,6 +1940,23 @@
             "/var/lib/j12zdotcom-content-incoming",
             "/var/lib/j12zdotcom-content-releases"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/j12zdotcom/README.md",
+              "repo://docs/daisy/garage-endpoint-policy.md"
+            ],
+            "notes": "Core/SurrealDB internes ; m\u00e9dias publics consomm\u00e9s via Hawthorn/Garage. Cloudflare purge/DNS et int\u00e9grations applicatives externes \u00e0 compl\u00e9ter. Le cycle avec la gateway est documentaire, pas un ordre de boot.",
+            "services": [
+              {
+                "evidence": [
+                  "repo://docs/daisy/garage-endpoint-policy.md"
+                ],
+                "purpose": "Origine publique des m\u00e9dias \u00e9ditoriaux J12Z",
+                "target": "hawthorn/public-gateway"
+              }
+            ]
+          },
           "name": "j12zdotcom",
           "ports": {
             "astro_assets": 4322,
@@ -1577,6 +2029,14 @@
       "workloads": [
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/monitoring/README.md"
+            ],
+            "notes": "Stack monitoring d\u00e9clar\u00e9e ; exporters et cibles par host ne sont pas des workloads applicatifs inventori\u00e9s. Cartographie scrape/alerting \u00e0 compl\u00e9ter sans assimiler h\u00e9bergement et d\u00e9pendance.",
+            "services": []
+          },
           "name": "monitoring",
           "ports": {
             "grafana": 3000,
@@ -1615,6 +2075,14 @@
       "workloads": [
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/android-automation/README.md"
+            ],
+            "notes": "Appareil Android/Termux g\u00e9r\u00e9 ext\u00e9rieurement ; int\u00e9grations et destinataires non document\u00e9s comme fournisseurs de services. Pas de runtime natif fictif.",
+            "services": []
+          },
           "name": "android-automation",
           "ports": {
             "adb": 5555,
@@ -1659,6 +2127,22 @@
           "data_paths": [
             "/opt/daisy-apps/brand"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/brand/README.md"
+            ],
+            "notes": "Garage pour les objets et liens sign\u00e9s ; PocketBase est interne au m\u00eame workload, autres int\u00e9grations non exhaustivement v\u00e9rifi\u00e9es.",
+            "services": [
+              {
+                "evidence": [
+                  "services/brand/README.md"
+                ],
+                "purpose": "Stockage des assets Brand et liens sign\u00e9s S3",
+                "target": "lotus/garage"
+              }
+            ]
+          },
           "name": "brand",
           "ports": {
             "pocketbase": 8090,
@@ -1702,6 +2186,23 @@
           "data_paths": [
             "/var/lib/mimimacro"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimimacro/README.md"
+            ],
+            "notes": "Replay MimiHome accept\u00e9 ; autres destinations configur\u00e9es runtime-only et int\u00e9gration Browser Broker \u00e0 confirmer. Aucun provider IA actif d\u00e9clar\u00e9.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimimacro/README.md",
+                  "repo://hosts/heather/services/mimihome/README.md"
+                ],
+                "purpose": "Livraison et replay idempotent des imports MimiHome",
+                "target": "heather/mimihome"
+              }
+            ]
+          },
           "name": "mimimacro",
           "ports": {
             "app": 7331
@@ -1769,6 +2270,14 @@
           "data_paths": [
             "/var/lib/cal-worker"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/cal-worker/README.md"
+            ],
+            "notes": "APIs Google Calendar/Meet/Gmail externes ; SQLite interne. Aucun workload fournisseur fictif pour ces APIs SaaS.",
+            "services": []
+          },
           "name": "cal-worker",
           "ports": {},
           "runtime": "native-systemd",
@@ -1837,6 +2346,14 @@
       "workloads": [
         {
           "data_paths": [],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/dotfiles-sandbox/README.md"
+            ],
+            "notes": "Sandbox et configuration externes au d\u00e9p\u00f4t ; d\u00e9pendances des exp\u00e9rimentations non \u00e9tablies, convergence d'identit\u00e9 runtime suivie s\u00e9par\u00e9ment.",
+            "services": []
+          },
           "name": "dotfiles-sandbox",
           "ports": {},
           "runtime": "external",
@@ -1877,6 +2394,22 @@
           "data_paths": [
             "/root/runners/gitea-large-runner/data"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/gitea-large-runner/README.md"
+            ],
+            "notes": "Serveur Gitea v\u00e9rifi\u00e9 ; registries, caches et d\u00e9pendances des jobs varient selon les workflows.",
+            "services": [
+              {
+                "evidence": [
+                  "services/gitea-large-runner/README.md"
+                ],
+                "purpose": "File Actions et r\u00e9cup\u00e9ration des jobs act_runner",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
           "name": "gitea-large-runner",
           "ports": {},
           "runtime": "native-systemd",
@@ -1946,6 +2479,15 @@
           "data_paths": [
             "/opt/daisy-apps/memos/data"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/memos/README.md",
+              "repo://hosts/lotus/services/garage/README.md"
+            ],
+            "notes": "\u00c9tat Memos local et backup Google Drive document\u00e9s ; pr\u00e9sence d'un bucket memos sur Garage insuffisante pour certifier son utilisation applicative actuelle.",
+            "services": []
+          },
           "name": "memos",
           "ports": {
             "web": 5230
@@ -2044,6 +2586,22 @@
           "data_paths": [
             "/opt/daisy-apps/inspiration"
           ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/inspiration/README.md"
+            ],
+            "notes": "Garage document\u00e9 ; providers et backup Google Drive externes non mod\u00e9lis\u00e9s.",
+            "services": [
+              {
+                "evidence": [
+                  "services/inspiration/README.md"
+                ],
+                "purpose": "Stockage S3 du bucket inspiration",
+                "target": "lotus/garage"
+              }
+            ]
+          },
           "name": "inspiration",
           "ports": {
             "web": 3005

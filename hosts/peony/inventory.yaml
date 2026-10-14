@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: brand
       source: services/brand
+      dependencies:
+        coverage: partial
+        notes: Garage pour les objets et liens signés ; PocketBase est interne au même workload, autres intégrations non exhaustivement vérifiées.
+        evidence: [services/brand/README.md]
+        services:
+          - target: lotus/garage
+            purpose: Stockage des assets Brand et liens signés S3
+            evidence: [services/brand/README.md]
       runtime: native-systemd
       ports:
         web: 3006

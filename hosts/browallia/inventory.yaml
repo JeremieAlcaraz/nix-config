@@ -53,6 +53,11 @@ spec:
   workloads:
     - name: browser-platform
       source: services/browser-platform
+      dependencies:
+        coverage: partial
+        notes: Chrome, KasmVNC et Broker sont internes au workload ; sites et profils pilotés sont dynamiques, plateformes externes non modélisées.
+        evidence: [services/browser-platform/README.md]
+        services: []
       runtime: native-systemd
       ports:
         broker: 7333

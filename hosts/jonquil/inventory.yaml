@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: mimijob
       source: services/mimijob
+      dependencies:
+        coverage: partial
+        notes: Provider Clover certifié dans le README ; collecte d'offres et intégrations applicatives hors inventaire à compléter.
+        evidence: [services/mimijob/README.md]
+        services:
+          - target: clover/cliproxyapi
+            purpose: Modèles de l'assistant Pi MimiJob
+            evidence: [services/mimijob/README.md]
       runtime: process-compose
       ports:
         web: 5174

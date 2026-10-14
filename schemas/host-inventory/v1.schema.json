@@ -1012,6 +1012,42 @@
       },
       "additionalProperties": false
     },
+    "serviceDependencies": {
+      "type": "object",
+      "required": ["coverage", "services", "evidence", "notes"],
+      "properties": {
+        "coverage": {"enum": ["unreviewed", "partial", "reviewed"]},
+        "notes": {"type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S"},
+        "evidence": {
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/$defs/pathReference"}
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["target", "purpose", "evidence"],
+            "properties": {
+              "target": {"type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"},
+              "purpose": {"type": "string", "minLength": 1, "maxLength": 160, "pattern": "\\S"},
+              "evidence": {
+                "type": "array", "minItems": 1, "uniqueItems": true,
+                "items": {"$ref": "#/$defs/pathReference"}
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"coverage": {"const": "unreviewed"}}},
+          "then": {"properties": {"services": {"maxItems": 0}}},
+          "else": {"properties": {"evidence": {"minItems": 1}}}
+        }
+      ],
+      "additionalProperties": false
+    },
     "workload": {
       "type": "object",
       "required": [
@@ -1050,6 +1086,9 @@
             "minimum": 1,
             "maximum": 65535
           }
+        },
+        "dependencies": {
+          "$ref": "#/$defs/serviceDependencies"
         },
         "data_paths": {
           "type": "array",

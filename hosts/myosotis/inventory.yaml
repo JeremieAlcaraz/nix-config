@@ -63,6 +63,10 @@
       {
         "name": "monitoring",
         "source": "services/monitoring",
+        "dependencies": {
+          "coverage": "partial", "notes": "Stack monitoring déclarée ; exporters et cibles par host ne sont pas des workloads applicatifs inventoriés. Cartographie scrape/alerting à compléter sans assimiler hébergement et dépendance.",
+          "evidence": ["services/monitoring/README.md"], "services": []
+        },
         "runtime": "nixos-service",
         "ports": {
           "grafana": 3000,

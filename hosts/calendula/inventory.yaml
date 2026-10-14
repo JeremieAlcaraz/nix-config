@@ -86,6 +86,10 @@
       {
         "name": "mimiremind",
         "source": "services/mimiremind",
+        "dependencies": {
+          "coverage": "partial", "notes": "SQLite interne ; canaux ntfy/Telegram et backup Google Drive externes à vérifier dans le contrat applicatif, sans créer de workload fictif.",
+          "evidence": ["services/mimiremind/README.md"], "services": []
+        },
         "runtime": "native-systemd",
         "ports": {
           "http": 8787

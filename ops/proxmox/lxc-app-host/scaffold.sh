@@ -215,5 +215,7 @@ Required before cutover:
 2. Declare backup and restore.
 3. Add the Notion Machines page ID.
 4. Ensure the parent/template inventories are v1 or use the migration compatibility plan.
-5. Run: just inventory-validate
+5. Examiner les dépendances du workload selon docs/inventory/HOST-INVENTORY-V1.md ; le scaffold reste unreviewed, jamais une absence confirmée.
+6. Run: just inventory-validate --strict
+7. Run: just fleet-index-generate && just fleet-index-check
 EOF

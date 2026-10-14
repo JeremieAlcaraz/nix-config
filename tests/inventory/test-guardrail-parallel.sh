@@ -51,19 +51,23 @@ run_parallel_case() {
   rm -f "$tmp/evidence"/*
   make_manifests "$manifests" "$failing"
   local start end status=0
-  start="$(python3 -c 'import time; print(time.monotonic())')"
+  start="$(python3 "$ROOT/scripts/inventory/monotonic-clock.py")"
   guardrail_run_parallel_manifests "$manifests" "$jobs" "$results" "$workers" >"$root/console.log" 2>&1 || status=$?
-  end="$(python3 -c 'import time; print(time.monotonic())')"
+  end="$(python3 "$ROOT/scripts/inventory/monotonic-clock.py")"
   printf '%s\t%s\n' "$status" "$(awk -v a="$start" -v b="$end" 'BEGIN {printf "%.3f", b-a}')"
 }
 
 read -r serial_status serial_duration < <(run_parallel_case serial 1)
 [[ "$serial_status" -eq 0 ]]
+# Four sequential 0.4s fixtures must include their sleep time, not a difference
+# between process-local Python clock origins.
+awk -v duration="$serial_duration" 'BEGIN {exit !(duration >= 1.6)}'
 [[ "$(jq -s 'length' "$tmp/serial/results.jsonl")" -eq 4 ]]
 [[ "$(jq -s '[.[].status] | unique == ["PASS"]' "$tmp/serial/results.jsonl")" == true ]]
 
 read -r parallel_status parallel_duration < <(run_parallel_case parallel 4)
 [[ "$parallel_status" -eq 0 ]]
+awk -v duration="$parallel_duration" 'BEGIN {exit !(duration >= 0.4)}'
 [[ "$(jq -s 'length' "$tmp/parallel/results.jsonl")" -eq 4 ]]
 max_concurrency="$(sort -nr "$tmp/evidence/concurrency.counts" | head -1)"
 (( max_concurrency >= 2 )) || { echo 'four-worker run did not overlap fixture jobs' >&2; exit 1; }

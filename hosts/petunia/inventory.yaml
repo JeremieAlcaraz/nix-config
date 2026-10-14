@@ -69,6 +69,14 @@ spec:
   workloads:
     - name: mimimacro
       source: services/mimimacro
+      dependencies:
+        coverage: partial
+        notes: Replay MimiHome accepté ; autres destinations configurées runtime-only et intégration Browser Broker à confirmer. Aucun provider IA actif déclaré.
+        evidence: [services/mimimacro/README.md]
+        services:
+          - target: heather/mimihome
+            purpose: Livraison et replay idempotent des imports MimiHome
+            evidence: [services/mimimacro/README.md, repo://hosts/heather/services/mimihome/README.md]
       runtime: native-systemd
       ports:
         app: 7331

@@ -57,6 +57,11 @@
       {
         "name": "j12zdotcom",
         "source": "services/j12zdotcom",
+        "dependencies": {
+          "coverage": "partial", "notes": "Core/SurrealDB internes ; médias publics consommés via Hawthorn/Garage. Cloudflare purge/DNS et intégrations applicatives externes à compléter. Le cycle avec la gateway est documentaire, pas un ordre de boot.",
+          "evidence": ["services/j12zdotcom/README.md", "repo://docs/daisy/garage-endpoint-policy.md"],
+          "services": [{"target": "hawthorn/public-gateway", "purpose": "Origine publique des médias éditoriaux J12Z", "evidence": ["repo://docs/daisy/garage-endpoint-policy.md"]}]
+        },
         "runtime": "nixos-service",
         "ports": {
           "core": 3000,

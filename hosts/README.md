@@ -61,6 +61,59 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [wisteria](wisteria/) | proxmox-lxc | retired | none | daisy/154 | debian 12 | — |
 | [zinnia](zinnia/) | proxmox-lxc | active | production | daisy/122 | debian 12 | inspiration |
 
+## Couverture des dépendances de services
+
+Liens consommateur → fournisseur ; aucune relation ne définit un ordre de démarrage.
+Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan détaillé](dependencies.md) ; usages, notes et preuves restent dans `fleet.json` et les inventaires.
+
+| Workload | Couverture | Fournisseurs déclarés |
+| --- | --- | --- |
+| anemone/mimifit | partial | clover/cliproxyapi, lotus/garage |
+| anemone/pi-telegram-channel | partial | clover/cliproxyapi, anemone/mimifit |
+| anemone/tailscale-service-host | partial | — |
+| aster/ai-worker | partial | clover/cliproxyapi, calendula/mimiremind |
+| azalea/content | partial | — |
+| bellflower/matrix-gmessages | partial | larkspur/matrix-core |
+| bluebell/content | partial | — |
+| browallia/browser-platform | partial | — |
+| buttercup/mimibook | partial | — |
+| calendula/mimiremind | partial | — |
+| camellia/j12z-admin | partial | — |
+| carnation/matrix-instagram | partial | larkspur/matrix-core |
+| clover/cliproxyapi | partial | — |
+| cosmos/oss | partial | aster/ai-worker |
+| dahlia/imagia | partial | lotus/garage |
+| dandelion/gitea | partial | — |
+| freesia/dashboard | partial | — |
+| fuchsia/matrix-meta | partial | larkspur/matrix-core |
+| gardenia/twenty | partial | — |
+| hawthorn/public-gateway | partial | lotus/garage, mimosa/j12zdotcom |
+| heather/mimihome | partial | clover/cliproxyapi |
+| hyacinth/hermes-gateway | partial | clover/cliproxyapi |
+| jasmine/mimirelation | partial | calendula/mimiremind |
+| jonquil/mimijob | partial | clover/cliproxyapi |
+| larkspur/matrix-core | partial | — |
+| lavender/android-builder | partial | dandelion/gitea |
+| lily/documents | partial | — |
+| lotus/garage | partial | — |
+| magnolia/nix-cache | partial | — |
+| marigold/content-sync | reviewed | — |
+| marigold/mimibook-sync | reviewed | — |
+| marigold/mimihome-sync | reviewed | — |
+| marigold/mimijob-sync | reviewed | — |
+| marigold/mimirelation-sync | reviewed | — |
+| marigold/oss-sync | reviewed | — |
+| mimosa/j12zdotcom | partial | hawthorn/public-gateway |
+| myosotis/monitoring | partial | — |
+| orchid/android-automation | partial | — |
+| peony/brand | partial | lotus/garage |
+| petunia/mimimacro | partial | heather/mimihome |
+| primrose/cal-worker | partial | — |
+| snowdrop/dotfiles-sandbox | partial | — |
+| tulip/gitea-large-runner | partial | dandelion/gitea |
+| violet/memos | partial | — |
+| zinnia/inspiration | partial | lotus/garage |
+
 ## Commandes
 
 ```bash

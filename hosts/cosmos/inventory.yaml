@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: oss
       source: services/oss
+      dependencies:
+        coverage: partial
+        notes: Bridge de contrôle et collecte du worker Aster confirmé ; GitHub et providers externes non modélisés, PocketBase interne.
+        evidence: [services/oss/README.md]
+        services:
+          - target: aster/ai-worker
+            purpose: Contrôle et collecte du worker OSS distant
+            evidence: [services/oss/README.md]
       runtime: process-compose
       ports:
         web: 3010

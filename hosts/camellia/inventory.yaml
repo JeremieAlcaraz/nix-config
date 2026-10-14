@@ -87,6 +87,10 @@
       {
         "name": "j12z-admin",
         "source": "services/j12z-admin",
+        "dependencies": {
+          "coverage": "partial", "notes": "Caddy proxy vers une IP littérale : identité fournisseur non prouvée. ACME/Cloudflare externes ; ne pas inventer de cible à partir d'un numéro de port.",
+          "evidence": ["services/j12z-admin/README.md", "services/j12z-admin/Caddyfile"], "services": []
+        },
         "runtime": "native-systemd",
         "ports": {
           "http": 80,

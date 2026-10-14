@@ -68,6 +68,11 @@ spec:
     - name: WORKLOAD_NAME
       source: services/WORKLOAD_NAME
       runtime: WORKLOAD_RUNTIME
+      dependencies:
+        coverage: unreviewed
+        services: []
+        evidence: []
+        notes: Revue des dépendances applicatives requise avant livraison ; une liste vide ne signifie pas aucune dépendance.
       ports:
         app: APP_PORT
       data_paths:

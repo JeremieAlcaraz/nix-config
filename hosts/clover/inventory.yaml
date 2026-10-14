@@ -89,6 +89,10 @@
       {
         "name": "cliproxyapi",
         "source": "services/cliproxyapi",
+        "dependencies": {
+          "coverage": "partial", "notes": "Providers de modèles et credentials CLIProxyAPI runtime-only ; services externes non modélisés, aucun accès aux secrets pendant cette revue.",
+          "evidence": ["services/cliproxyapi/README.md"], "services": []
+        },
         "runtime": "native-systemd",
         "ports": {
           "http": 9768

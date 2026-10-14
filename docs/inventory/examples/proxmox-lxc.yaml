@@ -73,6 +73,11 @@ spec:
     - name: mimifit
       source: services/mimifit
       runtime: native-systemd
+      dependencies:
+        coverage: unreviewed
+        services: []
+        evidence: []
+        notes: Exemple non examiné ; ne pas assimiler cette liste vide à une absence confirmée.
       ports:
         pocketbase: 8090
       data_paths:

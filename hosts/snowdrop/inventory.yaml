@@ -56,6 +56,10 @@
       {
         "name": "dotfiles-sandbox",
         "source": "services/dotfiles-sandbox",
+        "dependencies": {
+          "coverage": "partial", "notes": "Sandbox et configuration externes au dépôt ; dépendances des expérimentations non établies, convergence d'identité runtime suivie séparément.",
+          "evidence": ["services/dotfiles-sandbox/README.md"], "services": []
+        },
         "runtime": "external"
       }
     ],

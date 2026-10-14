@@ -67,6 +67,14 @@ spec:
   workloads:
     - name: mimihome
       source: services/mimihome
+      dependencies:
+        coverage: partial
+        notes: Modèles Clover confirmés ; integrations de collecte et backup Google Drive hors modèle. Mutagen n'est pas requis pour servir la dernière réplique.
+        evidence: [services/mimihome/README.md]
+        services:
+          - target: clover/cliproxyapi
+            purpose: Modèles de l'assistant Pi MimiHome
+            evidence: [services/mimihome/README.md]
       runtime: process-compose
       ports:
         web: 5173

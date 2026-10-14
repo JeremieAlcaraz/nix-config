@@ -73,6 +73,14 @@ spec:
   workloads:
     - name: android-builder
       source: services/android-builder
+      dependencies:
+        coverage: partial
+        notes: Enregistrement Actions sur Dandelion confirmé ; builds manuels indépendants et registries/caches par projet non exhaustivement modélisés.
+        evidence: [services/android-builder/README.md]
+        services:
+          - target: dandelion/gitea
+            purpose: Serveur Actions pour le mode act_runner du builder
+            evidence: [services/android-builder/runner.env.template]
       runtime: native-systemd
       ports: {}
       data_paths:
