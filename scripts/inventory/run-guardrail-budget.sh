@@ -21,12 +21,13 @@ export GUARDRAIL_RUN_DIR="$ARTIFACT_DIR/run"
 
 command=("$RUNNER" --profile "$PROFILE")
 [[ "$PROFILE" != host ]] || command+=(--host "$HOST")
-start="$(python3 -c 'import time; print(time.monotonic())')"
+# Both samples must share an origin, including macOS's system Python 3.9.
+start="$(python3 "$ROOT/scripts/inventory/monotonic-clock.py")" || exit 2
 status=0
 "${command[@]}" || status=$?
-end="$(python3 -c 'import time; print(time.monotonic())')"
+end="$(python3 "$ROOT/scripts/inventory/monotonic-clock.py")" || exit 2
 duration="$(awk -v a="$start" -v b="$end" 'BEGIN {printf "%.3f", b-a}')"
-within_budget="$(awk -v duration="$duration" -v budget="$BUDGET" 'BEGIN {print (duration < budget) ? "true" : "false"}')"
+within_budget="$(awk -v duration="$duration" -v budget="$BUDGET" 'BEGIN {print (duration >= 0 && duration < budget) ? "true" : "false"}')"
 
 jq -n \
   --arg profile "$PROFILE" \
