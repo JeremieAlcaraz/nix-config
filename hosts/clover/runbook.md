@@ -27,6 +27,53 @@ The apply flow:
 tailscale serve --yes --bg --https=443 http://127.0.0.1:9768
 ```
 
+## Pinned binary delivery (2026-10-14)
+
+Current version: **8.0.29**, commit `5fc580b1d72d87a7bcfe5cfb6f479c1aea5625b3`.
+`services/cliproxyapi/release.json` links the private Gitea fork to the exact
+upstream release artifact and its SHA-256. This deployment uses the official binary
+because the fork has the identical source commit; it does not build on Clover,
+configure an automatic updater, or deploy future fork edits implicitly.
+
+```bash
+just clover-upgrade                  # offline plan, no SSH
+just clover-upgrade preflight        # read-only prerequisites, refuses completed operation
+just clover-upgrade-test             # offline fixtures
+just clover-upgrade status           # bounded, credential-free receipt
+```
+
+A **new explicitly approved** delivery uses `just clover-upgrade apply clover-v8.0.29`.
+This exact operation is already complete; do not replay it. To prepare a future
+release, review source/artifact pins and the version-specific worker/state path
+first. The runner deliberately refuses an existing operation directory or old
+binary drift, rather than overwriting a receipt or automatically retrying.
+
+Sequence: verified download and old-binary preservation → pause timer/stop writer →
+encrypted Restic snapshot without retention/prune → isolated restore and checksums →
+private loopback candidate probe → atomic binary replacement → public HTTPS and
+authenticated API postflight → `just clover-upgrade finish clover-v8.0.29`.
+Finish is only appropriate after the real successful postflight, never inferred
+from a local readiness check. It resumes the timer and deletes only the successful
+isolated secret copies. No data restore or config migration is automatic.
+
+Completed evidence:
+
+- Restic snapshot: `e623fd4fcd6a65c61772446b23fb2f0de7af79dbe0e6d66005ea15c223e156b4`;
+- installed binary SHA-256: `03a4a8c1026bdcc27879f7a0557e81c25db803787f775b41eea8bb9a30a29023`;
+- receipt: `/var/lib/cliproxyapi/deployments/v8.0.29/receipt.json` (`0600`);
+- previous binary: `/var/lib/cliproxyapi/deployments/v8.0.29/previous-binary`;
+- original binary SHA-256: `e3f952d10a9e9d20f4221decee8c8cf48bbfe56e7af4f1445aa8fc3f81711f80`;
+- production config bytes unchanged; mode corrected from `0644` to `0600`;
+- service active, tailnet HTTPS and `gpt-6-luna` Responses verified, backup timer active.
+
+Failure handling: after transport uncertainty, inspect `status` and live service
+metadata first, never repeat apply. Before the swap, a failed probe restarts the
+original writer and timer without modifying its binary or data. After the swap,
+the runner does not automatically roll back or restore auth. A separately approved
+binary rollback must verify the saved original hash, stop the service, atomically
+replace `/usr/local/bin/cliproxyapi` from `previous-binary`, start and postflight;
+leave config/auth untouched. Data recovery follows the separate backup runbook.
+
 ## Runtime paths
 
 - Config: `/etc/cliproxyapi/config.yaml` — contains sensitive values, do not commit.

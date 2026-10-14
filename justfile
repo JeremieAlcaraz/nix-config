@@ -1307,6 +1307,13 @@ clover-apply:
 clover-check:
 	./hosts/clover/scripts/check.sh
 
+# Pinned delivery; apply/finish require explicit confirmation, never automatic replay.
+clover-upgrade mode='dry-run' confirmation='':
+	./hosts/clover/scripts/upgrade-cliproxyapi.sh {{mode}} {{confirmation}}
+
+clover-upgrade-test:
+	PYTHONDONTWRITEBYTECODE=1 python3 ./tests/inventory/test-clover-upgrade.py
+
 # ── crocus LXC fleet validation ────────────────────────────────────
 crocus-lxc-check:
 	./ops/proxmox/check-crocus-lxc.sh
