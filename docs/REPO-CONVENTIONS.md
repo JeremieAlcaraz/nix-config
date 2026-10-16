@@ -64,13 +64,13 @@ Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune op
 
 ## Création d'un LXC durable
 
-Utiliser le skill global `infra-create-lxc-host` et le planner read-only :
+Utiliser le skill projet `.pi/skills/infra-create-lxc-host/SKILL.md`, découvert par Pi lancé à la racine d’`infra`, et le planner read-only :
 
 ```bash
 just lxc-host-new <flower> <workload> <port>
 ```
 
-Daisy est la cible par défaut. La déclaration Git complète, ses validations et son commit/push précèdent toujours l'approbation de `just host-provision <flower> apply`. Les CT éphémères restent du ressort direct de `pve-ct-provider`.
+Daisy est la cible par défaut. La déclaration Git complète, ses validations et son commit/push précèdent toujours l'approbation de `just host-provision <flower> apply`. Les CT éphémères relèvent du skill global `create-temp-lxc` après livraison de agents#150 ; jusque-là, le skill `pve-ct-provider` reste disponible avec sa limitation historique d’authentification du template. Le moteur technique `pve-ct-provider` et les scripts de provisioning existants restent inchangés.
 
 ## Règle pour Proxmox/Packer
 

@@ -24,7 +24,7 @@ just lxc-host-new amaryllis example-api 8080
 
 The planner checks Git, Proxmox and Tailscale for name/CTID collisions, verifies the pinned OS template on the target node, and prints three separate phases: repository dry-run, repository apply, and the runtime command that remains blocked until the declaration is committed and explicitly approved. Notion is queried separately through the `notion-cli` workflow; a machine title snapshot can be supplied to the planner with `--notion-file`.
 
-The planner never creates a CT, writes Git files, authenticates Tailscale, mutates Notion or deploys an application. Temporary/ephemeral CTs continue to use the standalone `pve-ct-provider` skill instead of this durable host workflow.
+The planner never creates a CT, writes Git files, authenticates Tailscale, mutates Notion or deploys an application. Temporary/ephemeral CTs use the global `create-temp-lxc` skill once agents#150 is delivered; until then the existing `pve-ct-provider` skill remains available with its historical template-authentication limitation. The durable project skill lives at `.pi/skills/infra-create-lxc-host/SKILL.md` and is discovered when Pi starts at the infra repository root. The technical provider and runtime entrypoints remain unchanged.
 
 ## Scaffold a new first-class host
 
