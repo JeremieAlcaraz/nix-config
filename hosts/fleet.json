@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 51,
+  "host_count": 50,
   "hosts": [
     {
       "ctid": null,
@@ -1153,52 +1153,6 @@
           },
           "runtime": "podman",
           "source": "services/twenty"
-        }
-      ]
-    },
-    {
-      "ctid": 162,
-      "description": "Disposable lab exercising the durable provisioning path for agents issue 150",
-      "environment": "lab",
-      "hostname": "gentian",
-      "hypervisor": "daisy",
-      "kind": "proxmox-lxc",
-      "lifecycle": "active",
-      "name": "gentian",
-      "notion_page_id": null,
-      "os": {
-        "configuration_mode": "scripts",
-        "distribution": "debian",
-        "family": "linux",
-        "release": "12"
-      },
-      "platform": "proxmox",
-      "resources": {
-        "architecture": "amd64",
-        "cores": 2,
-        "disk_gb": 8,
-        "memory_mb": 2048,
-        "storage": "local-zfs",
-        "swap_mb": 512
-      },
-      "storage": "local-zfs",
-      "tailscale_name": "gentian",
-      "vmid": null,
-      "workloads": [
-        {
-          "data_paths": [],
-          "dependencies": {
-            "coverage": "reviewed",
-            "evidence": [
-              "services/lxc-smoke/README.md"
-            ],
-            "notes": "Lab sans application ; seuls SSH et Tailscale sont v\u00e9rifi\u00e9s, sans d\u00e9pendance applicative.",
-            "services": []
-          },
-          "name": "lxc-smoke",
-          "ports": {},
-          "runtime": "none",
-          "source": "services/lxc-smoke"
         }
       ]
     },
@@ -2659,5 +2613,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 46
+  "workload_count": 45
 }
