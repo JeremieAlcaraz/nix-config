@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **50**
-- Workloads : **45**
+- Hosts : **51**
+- Workloads : **46**
 
 ## Machines
 
@@ -32,6 +32,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [freesia](freesia/) | proxmox-lxc | active | production | daisy/125 | debian 13 | dashboard |
 | [fuchsia](fuchsia/) | proxmox-lxc | active | production | crocus/117 | debian 13 | matrix-meta |
 | [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty |
+| [gentian](gentian/) | proxmox-lxc | active | lab | daisy/162 | debian 12 | lxc-smoke |
 | [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway |
 | [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome |
 | [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
@@ -87,6 +88,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | freesia/dashboard | partial | — |
 | fuchsia/matrix-meta | partial | larkspur/matrix-core |
 | gardenia/twenty | partial | — |
+| gentian/lxc-smoke | reviewed | — |
 | hawthorn/public-gateway | partial | lotus/garage, mimosa/j12zdotcom |
 | heather/mimihome | partial | clover/cliproxyapi |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi |

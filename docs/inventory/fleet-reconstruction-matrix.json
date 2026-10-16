@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 50,
+  "host_count": 51,
   "mode_counts": {
-    "lxc-reconstruction": 29,
+    "lxc-reconstruction": 30,
     "negative-contract": 5,
     "qemu-reconstruction": 7,
     "read-only": 6,
@@ -15,7 +15,7 @@
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
-    "PENDING": 26
+    "PENDING": 27
   },
   "rows": [
     {
@@ -530,6 +530,33 @@
       "storage": "local-zfs",
       "workloads": [
         "twenty"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": false,
+        "strategy": null
+      },
+      "blocker": null,
+      "environment": "lab",
+      "evidence": [],
+      "host": "gentian",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 162,
+      "result": "PENDING",
+      "secrets": {
+        "manifest": null,
+        "provider": "none",
+        "required": false
+      },
+      "source": "hosts/gentian/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "lxc-smoke"
       ]
     },
     {
