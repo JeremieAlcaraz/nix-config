@@ -70,7 +70,7 @@ Utiliser le skill projet `.pi/skills/infra-create-lxc-host/SKILL.md`, découvert
 just lxc-host-new <flower> <workload> <port>
 ```
 
-Daisy est la cible par défaut. La déclaration Git complète, ses validations et son commit/push précèdent toujours l'approbation de `just host-provision <flower> apply`. Les CT éphémères relèvent du skill global `create-temp-lxc` après livraison de agents#150 ; jusque-là, le skill `pve-ct-provider` reste disponible avec sa limitation historique d’authentification du template. Le moteur technique `pve-ct-provider` et les scripts de provisioning existants restent inchangés.
+Daisy est la cible par défaut. La déclaration Git complète, ses validations et son commit/push précèdent toujours l'approbation de `just host-provision <flower> apply`. Les CT éphémères relèvent du skill global `create-temp-lxc`, qui utilise une archive OS et une clé Tailscale à usage unique, sans dépendre de l’ancienne clé du template 106. Le moteur technique `pve-ct-provider` et les scripts de provisioning existants restent inchangés.
 
 ## Règle pour Proxmox/Packer
 
