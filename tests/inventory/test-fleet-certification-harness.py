@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib.util
+from collections import Counter
+from copy import deepcopy
 import json
 import os
 import subprocess
@@ -26,23 +28,71 @@ def run(command: list[str], env: dict[str, str] | None = None) -> subprocess.Com
     return subprocess.run(command, capture_output=True, text=True, env=env)
 
 
+def assert_inventory_coverage(matrix: dict, root: Path) -> None:
+    """Oracle indépendant : présence, classification et compteurs, sans taille de flotte figée."""
+    inventories = {path.parent.name: module.load_yaml(path) for path in (root / 'hosts').glob('*/inventory.yaml')}
+    rows = matrix['rows']
+    assert len(rows) == len(inventories) == matrix['host_count']
+    assert len({row['host'] for row in rows}) == len(rows), 'Duplicate host'
+    assert {row['host'] for row in rows} == set(inventories), 'Missing or foreign host'
+    modes, results = Counter(), Counter()
+    for row in rows:
+        data = inventories[row['host']]
+        metadata, spec = data['metadata'], data['spec']
+        assert metadata['name'] == row['host']
+        mode = 'negative-contract' if metadata['lifecycle'] in {'retired', 'missing'} else POLICY['kind_modes'][data['kind']]
+        assert row['mode'] == mode, 'Incorrect host classification'
+        assert row['kind'] == data['kind'] and row['lifecycle'] == metadata['lifecycle']
+        backup = spec.get('backup', {})
+        result = 'N/A' if mode == 'negative-contract' else 'BLOCKED' if backup.get('required') and not backup.get('configured') else 'PENDING'
+        result = POLICY.get('result_overrides', {}).get(row['host'], {}).get('result', result)
+        assert row['result'] == result, 'Incorrect certification result'
+        modes[mode] += 1
+        results[result] += 1
+    assert matrix['mode_counts'] == dict(modes), 'Incorrect mode counters'
+    assert matrix['result_counts'] == dict(results), 'Incorrect result counters'
+
+
 def main() -> None:
     matrix = module.build_matrix(ROOT, POLICY)
-    assert matrix["host_count"] == 50
-    assert matrix["mode_counts"] == {
-        "template-clone": 3,
-        "lxc-reconstruction": 29,
-        "qemu-reconstruction": 7,
-        "read-only": 6,
-        "negative-contract": 5,
-    }
-    assert matrix["result_counts"] == {
-        "BLOCKED": 1,
-        "PENDING": 26,
-        "N/A": 4,
-        "PASS": 13,
-        "PASS-NO-RESTORE": 6,
-    }
+    assert_inventory_coverage(matrix, ROOT)
+    # Prouver que l'oracle rejette omissions, doublons, classifications et agrégats faux.
+    for fault in ['missing', 'duplicate', 'classification', 'count']:
+        broken = deepcopy(matrix)
+        if fault == 'missing':
+            broken['rows'].pop()
+        elif fault == 'duplicate':
+            broken['rows'][-1] = deepcopy(broken['rows'][0])
+        elif fault == 'classification':
+            broken['rows'][0]['mode'] = 'invalid'
+        else:
+            broken['result_counts']['PENDING'] = broken['result_counts'].get('PENDING', 0) + 1
+        try:
+            assert_inventory_coverage(broken, ROOT)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f'Coverage oracle accepted {fault}')
+    # Une vraie entrée supplémentaire doit être admise et conservée, pas filtrée.
+    with tempfile.TemporaryDirectory() as growth:
+        fixture = Path(growth)
+        (fixture / 'hosts').mkdir()
+        for path in (ROOT / 'hosts').glob('*/inventory.yaml'):
+            (fixture / 'hosts' / path.parent.name).symlink_to(path.parent, target_is_directory=True)
+        lab = fixture / 'hosts' / 'cardinality-lab'
+        assert not lab.exists()
+        lab.mkdir()
+        (lab / 'inventory.yaml').write_text(json.dumps({
+            'api_version': 'infra.jeremiealcaraz.com/v1', 'kind': 'proxmox-lxc',
+            'metadata': {'name': 'cardinality-lab', 'lifecycle': 'active', 'environment': 'lab'},
+            'spec': {'placement': {'hypervisor': 'daisy', 'ctid': 999999}, 'workloads': [],
+                     'backup': {'required': False, 'configured': False}},
+        }))
+        grown = module.build_matrix(fixture, POLICY)
+        assert_inventory_coverage(grown, fixture)
+        assert grown['host_count'] == matrix['host_count'] + 1
+        assert grown['mode_counts']['lxc-reconstruction'] == matrix['mode_counts'].get('lxc-reconstruction', 0) + 1
+        assert grown['result_counts']['PENDING'] == matrix['result_counts'].get('PENDING', 0) + 1
     by_host = {row["host"]: row for row in matrix["rows"]}
     assert by_host["wisteria"]["result"] == "N/A"
     assert by_host["wisteria"]["lifecycle"] == "retired"
