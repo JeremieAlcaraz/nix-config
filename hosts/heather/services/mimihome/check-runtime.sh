@@ -81,7 +81,27 @@ connection.close()
 PY
 curl -fsS --max-time 10 http://127.0.0.1:8090/api/health | jq -e '.code == 200' >/dev/null || diagnose
 curl -fsS --max-time 10 http://127.0.0.1:8091/health | jq -e '.ok == true' >/dev/null || diagnose
-curl -fsS --max-time 20 http://127.0.0.1:8091/api/models | jq -e '.provider == "pi" and (.models | length > 0)' >/dev/null || diagnose
+# The shared chat catalog is owner-authenticated. Keep the transient PB token in
+# process memory only, never shell variables/argv/logs; compatible with the old API.
+python3 - <<'PY_MODELS'
+import json
+import urllib.request
+
+try:
+    with urllib.request.urlopen('http://127.0.0.1:8091/api/dev-session', timeout=20) as response:
+        session = json.load(response)
+    token = session.get('token')
+    assert isinstance(token, str) and len(token) > 20
+    request = urllib.request.Request('http://127.0.0.1:8091/api/models', headers={'Authorization': 'Bearer ' + token})
+    with urllib.request.urlopen(request, timeout=20) as response:
+        catalog = json.load(response)
+    assert catalog.get('provider') == 'pi'
+    models = catalog.get('models')
+    assert isinstance(models, list) and 0 < len(models) <= 1000
+    assert any(isinstance(model, dict) and model.get('selectable', True) is True for model in models)
+except Exception:
+    raise SystemExit('Authenticated assistant model healthcheck failed; sensitive details suppressed.') from None
+PY_MODELS
 [[ -f /run/mimihome/auth.json && ! -L /run/mimihome/auth.json ]]
 [[ "$(stat -c '%U:%G:%a' /run/mimihome/auth.json)" == mimihome:mimihome:600 ]]
 python3 - <<'PY'
