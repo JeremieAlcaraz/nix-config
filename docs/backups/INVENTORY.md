@@ -2,6 +2,8 @@
 
 Dernier audit initial : 2026-05-23.
 
+> **Audit live avant déménagement du 2026-10-20 :** voir [`AUDIT-DEMENAGEMENT-2026-10-20.md`](./AUDIT-DEMENAGEMENT-2026-10-20.md). Il confirme 25 dépôts actifs récents et structurellement sains, mais signale l'absence de PBS/images machine, le backup manquant de Browallia, le prune Marigold en échec et une couverture monitoring incomplète. Les tableaux historiques ci-dessous ne constituent pas une certification de l'état actuel.
+
 Ce document est la source de vérité humaine pour les backups connus dans le repo `infra`. Il sert à préparer les changements de rétention, les alertes, et le rapport hebdomadaire.
 
 Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie finale et les commandes de restore/smoke test.
