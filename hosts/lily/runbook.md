@@ -1,5 +1,11 @@
 # Runbook — Lily
 
+## Démarrage Proxmox
+
+`spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot lily check`. Convergence autorisée :
+`just guest-onboot lily apply lily:129` (aucun redémarrage).
+
 ## Purpose
 
 Operate CT129 as the dedicated `documents` host while keeping Daisy limited to hypervisor and shared deployment helpers.

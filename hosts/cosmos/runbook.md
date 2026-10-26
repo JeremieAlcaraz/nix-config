@@ -1,5 +1,11 @@
 # Runbook — Cosmos
 
+## Démarrage Proxmox
+
+`spec.lxc.onboot: true` reste la source de vérité ; la dérive Proxmox a été corrigée.
+Vérification : `just guest-onboot cosmos check`. Convergence autorisée :
+`just guest-onboot cosmos apply cosmos:127` (aucun redémarrage).
+
 ## Purpose
 
 Opérer CT127 comme host personnel canonique d’OSS Observatory. Cosmos sert la dernière réplique lorsque Marigold est hors ligne ; le checkout local et Git restent les seules sources éditables.

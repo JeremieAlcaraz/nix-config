@@ -231,6 +231,7 @@ step full global ./tests/inventory/test-lxc-host-tooling.sh
 step full global python3 ./tests/inventory/test-lxc-host-creation-workflow.py
 step host lavender ./tests/inventory/test-lavender-android-builder.sh
 step full global python3 ./tests/inventory/test-lxc-lifecycle-flags.py
+step full global python3 ./tests/inventory/test-guest-onboot.py
 step full global ./tests/inventory/test-nixos-template-pair.sh
 step full global python3 ./tests/inventory/test-qemu-host-identity.py
 step quick global python3 ./scripts/inventory/plan-fleet-certification.py --check-matrix

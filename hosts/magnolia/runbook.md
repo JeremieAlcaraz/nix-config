@@ -2,6 +2,12 @@
 
 Magnolia is NixOS VM 100 on Muscari and provides the fleet binary cache. It is the build and deployment orchestrator for NixOS hosts.
 
+## Démarrage Proxmox
+
+`spec.qemu.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot magnolia check`. Convergence autorisée :
+`just guest-onboot magnolia apply magnolia:100` (aucun redémarrage).
+
 ## Read-only checks
 
 ```bash

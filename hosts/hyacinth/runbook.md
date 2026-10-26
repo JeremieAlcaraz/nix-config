@@ -8,6 +8,12 @@ les exécuter pour passer de 0.17.0 à 0.21.5 sans validation de la fenêtre et 
 Un `sync --source-only` protège les données/configuration mais extrait encore en
 place : ce n'est **pas** une commande sûre de basculement de version.
 
+## Démarrage Proxmox
+
+`spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot hyacinth check`. Convergence autorisée :
+`just guest-onboot hyacinth apply hyacinth:113` (aucun redémarrage).
+
 ## Inspect
 
 ```bash

@@ -31,6 +31,50 @@ The staging operation pauses only `matrix-core-tuwunel`, unpauses it before uplo
 
 No full application apply entrypoint is declared. Preserve data and credentials by default. Backup setup is separate from application deployment and never recreates containers. Reconstruction or service mutation requires a separate reviewed plan: restore the verified `larkspur-matrix-core` snapshot (which preserves the server signing identity), then verify Matrix health read-only. Never run two live homeservers from the same restored identity simultaneously.
 
+## Réparation Element et démarrage automatique
+
+Le CT a déjà `onboot: true`. À l'intérieur, `containerd` et `tailscaled` sont
+activés ; les conteneurs utilisent `restart=unless-stopped`. Cette politique ne
+peut pas réparer un bind mount dont le fichier source a disparu.
+
+Le dépôt runtime `~/code/matrix` fournit désormais :
+
+- `matrix-core/ct/prepare-element-config.sh` : recrée uniquement les fichiers
+  générés manquants depuis la `.env` protégée, sans écraser les réglages existants ;
+- `matrix-core/ct/systemd/matrix-element-config.service` et le drop-in containerd :
+  préparent ces fichiers avant le démarrage du runtime ;
+- `matrix-core/ct/install-element-boot.sh` : installation explicite sur le CT,
+  sans redémarrer containerd ;
+- une synchronisation `apply-to-ct.sh` par overlay, sans nettoyage destructif
+  des répertoires runtime non versionnés.
+
+La réparation du 2026-10-26 a conservé l'image personnalisée
+`localhost/matrix-element-web-audit:88688a4c0605` et les PIDs de Tuwunel,
+de l'archive et du proxy. Elle n'a pas restauré/modifié les données métier.
+Le nettoyage historique est une cause possible du dossier manquant, pas une
+attribution prouvée. L'absence de config empêche le démarrage après reboot.
+
+Contrôles read-only :
+
+```bash
+tailscale ssh root@larkspur 'systemctl is-enabled matrix-element-config.service containerd tailscaled; systemctl is-active matrix-element-config.service containerd tailscaled'
+curl -fsS https://host.tailnet.example/ >/dev/null
+curl -fsS https://host.tailnet.example/_matrix/client/versions >/dev/null
+```
+
+Si le backend local fonctionne mais pas le VIP, republier uniquement via le
+flux déclaré, après autorisation :
+
+```bash
+just ts-service-add matrix root@larkspur 8443 tag:newmachine https-insecure
+```
+
+Ne pas utiliser le full `up` pour réparer uniquement Element : il recrée d'autres
+conteneurs et n'est pas nécessaire à cette intervention. Retirer le drop-in
+`/etc/systemd/system/containerd.service.d/element-config.conf` et désactiver
+`matrix-element-config.service` permet de revenir au démarrage antérieur, sans
+suppression de données ; cette régression n'est pas appliquée automatiquement.
+
 ## Proxmox lifecycle policy
 
 Larkspur uses `onboot: true` and `protection: true` because it hosts the Matrix core required by Bellflower, Fuchsia and Carnation. The dependent bridge CTs may boot in any Proxmox order and must retry until this core is healthy. Lifecycle convergence changes no service or container process.

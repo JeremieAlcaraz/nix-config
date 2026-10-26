@@ -30,6 +30,9 @@
       "clone": "linked",
       "storage": "local-zfs"
     },
+    "qemu": {
+      "onboot": true
+    },
     "resources": {
       "architecture": "amd64",
       "cores": 4,

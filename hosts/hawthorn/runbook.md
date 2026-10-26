@@ -2,6 +2,12 @@
 
 Hawthorn is the NixOS public gateway VM on Crocus. The Caddy and Cloudflare Tunnel module is owned by `services/public-gateway/`.
 
+## Démarrage Proxmox
+
+`spec.qemu.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot hawthorn check`. Convergence autorisée :
+`just guest-onboot hawthorn apply hawthorn:107` (aucun redémarrage).
+
 ## Read-only checks
 
 ```bash

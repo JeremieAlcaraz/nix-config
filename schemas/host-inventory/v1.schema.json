@@ -174,6 +174,13 @@
     },
     {
       "if": {
+        "properties": {"kind": {"not": {"const": "proxmox-qemu"}}},
+        "required": ["kind"]
+      },
+      "then": {"properties": {"spec": {"not": {"required": ["qemu"]}}}}
+    },
+    {
+      "if": {
         "properties": {
           "kind": {
             "const": "proxmox-node"
@@ -493,6 +500,12 @@
         },
         "lxc": {
           "$ref": "#/$defs/lxcConfig"
+        },
+        "qemu": {
+          "type": "object",
+          "required": ["onboot"],
+          "properties": {"onboot": {"type": "boolean"}},
+          "additionalProperties": false
         },
         "os": {
           "$ref": "#/$defs/os"

@@ -2,6 +2,12 @@
 
 `aster` is CT `112`, currently named `ai-lxc`, used as a long-lived Tailscale worker with ephemeral per-task workspaces.
 
+## Démarrage Proxmox
+
+`spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot aster check`. Convergence autorisée :
+`just guest-onboot aster apply aster:112` (aucun redémarrage).
+
 ## Inspect
 
 ```bash

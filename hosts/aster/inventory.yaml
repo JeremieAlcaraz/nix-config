@@ -52,7 +52,7 @@
         "bridge": "vmbr0",
         "ipv4": "dhcp"
       },
-      "onboot": false,
+      "onboot": true,
       "protection": false,
       "expected_state": "running",
       "tags": [

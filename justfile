@@ -156,6 +156,13 @@ lxc-lifecycle-flags host mode='dry-run' confirm='' evidence='':
 lxc-lifecycle-flags-test:
 	python3 ./tests/inventory/test-lxc-lifecycle-flags.py
 
+# Existing LXC/QEMU guests: onboot only, never power actions or protection changes.
+guest-onboot host mode='dry-run' confirm='':
+	python3 ./ops/proxmox/guest-onboot.py {{host}} {{mode}} $([ -n "{{confirm}}" ] && printf '%s' '--confirm {{confirm}}')
+
+guest-onboot-test:
+	python3 ./tests/inventory/test-guest-onboot.py
+
 qemu-host-scaffold host vmid hypervisor mode='dry-run' storage='local-lvm':
 	./ops/proxmox/qemu-host/scaffold.sh --host {{host}} --vmid {{vmid}} --hypervisor {{hypervisor}} --mode {{mode}} --storage {{storage}}
 

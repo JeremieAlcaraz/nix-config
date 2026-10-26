@@ -2,6 +2,12 @@
 
 Mimosa is the NixOS web VM on Iris and owns the J12Z website under `services/j12zdotcom/`.
 
+## Démarrage Proxmox
+
+`spec.qemu.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot mimosa check`. Convergence autorisée :
+`just guest-onboot mimosa apply mimosa:103` (aucun redémarrage).
+
 ## Read-only checks
 
 ```bash

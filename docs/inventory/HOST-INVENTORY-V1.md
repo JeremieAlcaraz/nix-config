@@ -216,6 +216,34 @@ placement:
 
 Un `proxmox-qemu` exige `vmid` et interdit `ctid`.
 
+Le démarrage automatique d'une VM peut être déclaré explicitement :
+
+```yaml
+qemu:
+  onboot: true
+```
+
+`spec.qemu` est optionnel et réservé à `proxmox-qemu`. Son absence signifie
+« non modélisé », pas `false`. La réconciliation détecte la dérive des valeurs
+explicites. Pour LXC, le champ existant reste `spec.lxc.onboot`.
+
+La convergence ciblée de ce seul réglage utilise :
+
+```bash
+just guest-onboot <host>                    # dry-run offline
+just guest-onboot <host> check              # read-only
+just guest-onboot <host> apply <host>:<id>   # après autorisation
+```
+
+Ce helper dérive la cible de l'inventaire, refuse les templates, guests verrouillés
+ou arrêtés, utilise le digest Proxmox contre les écritures concurrentes et vérifie
+que tous les autres paramètres et l'uptime sont préservés. Il ne change ni
+`protection`, ni l'ordre de boot, ni l'état d'alimentation. Les reçus hors Git
+(`~/.local/state/infra/guest-onboot/`, mode 0600) ne contiennent aucune configuration
+VM brute pouvant exposer les secrets cloud-init. Après une réponse incertaine,
+relire l'état et comparer le reçu avant toute nouvelle opération ; ne pas rejouer
+l'apply automatiquement.
+
 ### Node Proxmox
 
 ```yaml

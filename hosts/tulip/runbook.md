@@ -1,5 +1,11 @@
 # Runbook — Tulip
 
+## Démarrage Proxmox
+
+`spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :
+`just guest-onboot tulip check`. Convergence autorisée :
+`just guest-onboot tulip apply tulip:130` (aucun redémarrage).
+
 ## Purpose
 
 Operate CT130 as the dedicated native host-mode runner for both `large-runner` and `ubuntu-latest`, while keeping Daisy limited to hypervisor and shared deployment helpers.

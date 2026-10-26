@@ -136,6 +136,29 @@ def test_reconcile() -> None:
     assert any(item["check"] == "lxc.unprivileged" and item["status"] == "OBSERVED" for item in report["findings"])
 
 
+def test_qemu_onboot() -> None:
+    inventory = lxc_inventory()
+    inventory['kind'] = 'proxmox-qemu'
+    spec = inventory['spec']
+    spec.pop('lxc')
+    spec['placement'].pop('ctid')
+    spec['placement']['vmid'] = 101
+    spec['qemu'] = {'onboot': True}
+    proxmox = proxmox_fixture()
+    proxmox['resources'][1]['type'] = 'qemu'
+    config = proxmox['configs'].pop('node/lxc/101')
+    config['scsi0'] = 'local-zfs:vm-101-disk-0,size=8G'
+    proxmox['configs']['node/qemu/101'] = config
+    for onboot, expected_status in ((1, 'OK'), (0, 'DRIFT')):
+        config['onboot'] = onboot
+        report = module.reconcile([inventory], proxmox, tailscale_fixture(), [], '2026-01-01T00:00:00Z')
+        assert any(item['check'] == 'qemu.onboot' and item['status'] == expected_status
+                   for item in report['findings'])
+    spec.pop('qemu')
+    report = module.reconcile([inventory], proxmox, tailscale_fixture(), [], '2026-01-01T00:00:00Z')
+    assert not any(item['check'] == 'qemu.onboot' for item in report['findings'])
+
+
 def test_generator() -> None:
     kinds = ["physical", "proxmox-node", "proxmox-qemu", "proxmox-lxc", "template", "external-device"]
     with tempfile.TemporaryDirectory() as temp:
@@ -193,6 +216,7 @@ def test_read_only_contract() -> None:
 
 def main() -> None:
     test_reconcile()
+    test_qemu_onboot()
     test_generator()
     test_read_only_contract()
     print("fleet index and reconciliation tests passed")
