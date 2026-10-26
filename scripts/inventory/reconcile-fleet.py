@@ -220,6 +220,11 @@ def reconcile(
                     expected_disk = desired_resources["disk_gb"]
                     add(host, "proxmox.resources.disk_gb", "OK" if actual_disk == expected_disk else "DRIFT", expected_disk, actual_disk, disk_field)
 
+                if guest_type == "qemu" and "onboot" in (spec.get("qemu") or {}):
+                    expected = spec["qemu"]["onboot"]
+                    actual = bool_value(config.get("onboot"), False)
+                    add(host, "qemu.onboot", "OK" if expected == actual else "DRIFT", expected, actual, key)
+
                 if guest_type == "lxc":
                     lxc = spec.get("lxc")
                     actual_unprivileged = bool_value(config.get("unprivileged"))
