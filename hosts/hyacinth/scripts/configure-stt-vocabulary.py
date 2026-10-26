@@ -74,7 +74,7 @@ def native_contract(source):
 
 
 def build_bundle(agents, destination):
-    root = agents / "harness/hermes-runtime"
+    root = agents / "harness/hermes"
     files = {}
     for relative in PLUGIN_FILES:
         files["plugin/"+relative] = root / "plugins" / NAME / relative

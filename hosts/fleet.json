@@ -1315,7 +1315,7 @@
       "workloads": [
         {
           "data_paths": [
-            "/root/c/agents/harness/hermes-runtime"
+            "/root/c/agents/harness/hermes"
           ],
           "dependencies": {
             "coverage": "partial",

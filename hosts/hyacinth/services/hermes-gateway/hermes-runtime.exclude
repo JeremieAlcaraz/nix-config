@@ -1,4 +1,4 @@
-# Exclusions for syncing marigold ~/code/agents/harness/hermes-runtime to hyacinth.
+# Exclusions for syncing marigold ~/code/agents/harness/hermes to hyacinth.
 # Keep secrets/auth/config files in scope intentionally; do not commit their values.
 
 .DS_Store

@@ -96,7 +96,7 @@
         },
         "runtime": "native-systemd",
         "data_paths": [
-          "/root/c/agents/harness/hermes-runtime"
+          "/root/c/agents/harness/hermes"
         ]
       }
     ],

@@ -175,7 +175,7 @@ changement Tailscale ou remplacement de CT.
 | Date snapshot | `2026-10-04T03:13:16.179926185Z` |
 | Repository Restic | `rclone:gdrive_crocus:hyacinth-hermes-runtime` |
 | Runtime live | `/root/.local/state/hermes-runtime` |
-| Skills live | `/root/c/agents/harness/hermes-runtime/skills` |
+| Skills live | `/root/c/agents/harness/hermes/skills` |
 
 Le candidat est un commit de merge à deux parents (upstream stable et ancien
 fork), préparé dans une copie **détachée** :

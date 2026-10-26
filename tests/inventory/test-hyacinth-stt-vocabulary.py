@@ -36,10 +36,10 @@ class ControlTests(unittest.TestCase):
         self.source = self.root/"source"; self.source.mkdir()
         self.agents = self.root/"agents"
         for path in c.PLUGIN_FILES:
-            p=self.agents/"harness/hermes-runtime/plugins/stt-vocabulary"/path
+            p=self.agents/"harness/hermes/plugins/stt-vocabulary"/path
             p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b"public-plugin\n")
         for path in c.COMPILER_FILES:
-            p=self.agents/"harness/hermes-runtime/vocabulary"/path
+            p=self.agents/"harness/hermes/vocabulary"/path
             p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(b"public-compiler\n")
         self.bundle = self.root/"bundle.tar"
         self.info = c.build_bundle(self.agents, self.bundle)
@@ -199,7 +199,7 @@ class ControlTests(unittest.TestCase):
         self.assertEqual(self.pip_mock.call_args.kwargs['env'],c.PRIVATE_ENV)
 
     def test_pack_is_whitelisted_deterministic_and_verified(self):
-        (self.agents/"harness/hermes-runtime/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
+        (self.agents/"harness/hermes/vocabulary/dictionary.yaml").write_text("PERSONAL DATA")
         second=self.root/"second.tar"; c.build_bundle(self.agents,second)
         self.assertEqual(second.read_bytes(),self.contents)
         raw=c.unpack_bundle(self.contents,self.id)
@@ -275,7 +275,7 @@ class ControlTests(unittest.TestCase):
     def test_reviewed_update_after_rollback_preserves_dictionary_and_stt(self):
         self.install(); self.switch(True); self.switch(False)
         old_id=self.id
-        source=self.agents/"harness/hermes-runtime/plugins/stt-vocabulary/__init__.py"
+        source=self.agents/"harness/hermes/plugins/stt-vocabulary/__init__.py"
         source.write_bytes(source.read_bytes()+b"new reviewed version\n")
         path=self.root/"update.tar"; info=c.build_bundle(self.agents,path)
         self.id=info["bundle_sha"]; self.contents=path.read_bytes()

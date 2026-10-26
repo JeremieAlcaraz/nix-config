@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 NAME='stt-vocabulary-maintenance'
-PREFIX='harness/hermes-runtime/skills/productivity/'+NAME
+PREFIX='harness/hermes/skills/productivity/'+NAME
 FILES=('SKILL.md','scripts/vocabulary-maintenance.py','references/workflow.md')
 LIMIT=256*1024
 
@@ -88,7 +88,7 @@ def check(runtime,agents,raw):
     payload,files=unpack(raw)
     if runtime.is_symlink() or not runtime.is_dir():raise SafetyError('runtime_must_be_regular_directory')
     runtime=runtime.resolve();agents=agents.resolve()
-    skills=runtime/'skills';expected=agents/'harness/hermes-runtime/skills'
+    skills=runtime/'skills';expected=agents/'harness/hermes/skills'
     if not skills.is_symlink() or skills.resolve(strict=True)!=expected:raise SafetyError('real_agents_skill_checkout_required')
     category=expected/'productivity'
     if category.is_symlink() or not category.is_dir():raise SafetyError('category_must_exist_without_symlink')

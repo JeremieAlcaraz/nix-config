@@ -32,9 +32,9 @@ log "checking agents Git checkout and skills link"
 pct_sh "set -e
   test -d '$AGENTS_DIR/.git'
   test -L '$HERMES_DIR/skills'
-  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$AGENTS_DIR/harness/hermes-runtime/skills' ]
-  test -f '$AGENTS_DIR/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md'
-  test -f '$AGENTS_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md'
+  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$AGENTS_DIR/harness/hermes/skills' ]
+  test -f '$AGENTS_DIR/harness/hermes/skills/plannotator-telegram/SKILL.md'
+  test -f '$AGENTS_DIR/harness/hermes/skills/software-development/test-driven-development/SKILL.md'
 "
 
 log "checking Plannotator annotation roots"

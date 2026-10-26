@@ -1,7 +1,7 @@
 # Dictionnaire STT — contrat offline v1 (#849)
 
 Parent #848 ; composant dictionnaire #849 ; intégration #850 ; maintenance #851.
-Le code est dans le dépôt `agents`, sous `harness/hermes-runtime/vocabulary/`.
+Le code est dans le dépôt `agents`, sous `harness/hermes/vocabulary/`.
 Son README contient le schéma, l'API/CLI, les dépendances verrouillées et les tests.
 
 **Livraison offline seulement.** Aucun changement de `config.yaml`, `.env`,
@@ -12,7 +12,7 @@ Aucune branche créée ; préserver le checkout live existant lors du futur racc
 
 | Élément | Source canonique / propriétaire |
 |---|---|
-| Module/CLI, schéma YAML, exemples publics, tokenizer et tests | Git `agents`, `harness/hermes-runtime/vocabulary/` |
+| Module/CLI, schéma YAML, exemples publics, tokenizer et tests | Git `agents`, `harness/hermes/vocabulary/` |
 | Contrat host-first et activation future | Git `infra`, ce dossier |
 | Dictionnaire personnel | Runtime Hyacinth : `/root/.local/state/hermes-runtime/vocabulary/dictionary.yaml` |
 | Propositions non appliquées | `/root/.local/state/hermes-runtime/vocabulary/pending/<id>.json` |

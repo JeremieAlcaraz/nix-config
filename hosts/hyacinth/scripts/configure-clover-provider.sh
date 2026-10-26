@@ -2,7 +2,7 @@
 # shellcheck disable=SC2029 # The Clover CTID is intentionally expanded before remote pct execution.
 set -euo pipefail
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}"
+SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes}"
 DECLARATION="${HYACINTH_CLOVER_DECLARATION:-hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json}"
 CLOVER_CTID="${CLOVER_CTID:-115}"
 CONFIG_PATH="${HERMES_CONFIG_PATH:-${SOURCE_DIR}/config.yaml}"

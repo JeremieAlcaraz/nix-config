@@ -19,7 +19,7 @@ class DeliveryTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name).resolve()
         self.agents=self.root/'agents';self.agents.mkdir();self.runtime=self.root/'runtime';self.runtime.mkdir(mode=0o700)
         self.skill=self.agents/c.PREFIX;self.skill.parent.mkdir(parents=True)
-        (self.runtime/'skills').symlink_to(self.agents/'harness/hermes-runtime/skills')
+        (self.runtime/'skills').symlink_to(self.agents/'harness/hermes/skills')
         (self.runtime/'config.yaml').write_text('stt: {provider: openai}\n')
         (self.runtime/'vocabulary').mkdir();(self.runtime/'vocabulary/dictionary.yaml').write_text('private fixture untouched\n')
         self.config=(self.runtime/'config.yaml').read_bytes();self.dictionary=(self.runtime/'vocabulary/dictionary.yaml').read_bytes()

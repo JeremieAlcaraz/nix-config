@@ -33,8 +33,8 @@ git clone --quiet --no-local "$AGENTS_SOURCE_DIR" "$STAGE_DIR"
 git -C "$STAGE_DIR" remote set-url origin "$REMOTE_URL"
 
 git -C "$STAGE_DIR" status --porcelain=v1 --untracked-files=no | grep -q . && fail "staged checkout is dirty"
-test -f "$STAGE_DIR/harness/hermes-runtime/skills/plannotator-telegram/SKILL.md" || fail "staged checkout missing plannotator-telegram skill"
-test -f "$STAGE_DIR/harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md" || fail "staged checkout missing CT-preserved TDD skill"
+test -f "$STAGE_DIR/harness/hermes/skills/plannotator-telegram/SKILL.md" || fail "staged checkout missing plannotator-telegram skill"
+test -f "$STAGE_DIR/harness/hermes/skills/software-development/test-driven-development/SKILL.md" || fail "staged checkout missing CT-preserved TDD skill"
 
 log "checking CT $CTID is running"
 ssh "$PROXMOX_NODE" "pct status '$CTID' | grep -q 'status: running'"
@@ -94,13 +94,13 @@ fi
 
 cd \"\$agents\"
 git remote set-url origin '$REMOTE_URL'
-test -f harness/hermes-runtime/skills/plannotator-telegram/SKILL.md
-test -f harness/hermes-runtime/skills/software-development/test-driven-development/SKILL.md
+test -f harness/hermes/skills/plannotator-telegram/SKILL.md
+test -f harness/hermes/skills/software-development/test-driven-development/SKILL.md
 mkdir -p \"\$runtime\"
 if [ -e \"\$runtime/skills\" ] && [ ! -L \"\$runtime/skills\" ]; then
   mv \"\$runtime/skills\" \"\$runtime/skills.pre-git-\$stamp\"
 fi
-ln -sfn \"\$agents/harness/hermes-runtime/skills\" \"\$runtime/skills\"
+ln -sfn \"\$agents/harness/hermes/skills\" \"\$runtime/skills\"
 if [ -n \"\$backup\" ] && [ '${HYACINTH_KEEP_AGENTS_BACKUP:-0}' != '1' ]; then
   rm -rf \"\$backup\"
 fi

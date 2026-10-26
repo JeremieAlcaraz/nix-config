@@ -22,7 +22,7 @@ interactif dans le CT ni conserver une clé en clair dans Git ou dans les issues
 ## Audit confirmé
 
 - Skill **`productivity/notion/SKILL.md`, version 2.0.0**, réellement présent dans
-  `/root/c/agents/harness/hermes-runtime/skills`, cible du lien runtime `skills`.
+  `/root/c/agents/harness/hermes/skills`, cible du lien runtime `skills`.
   Il exige `NOTION_API_KEY`, utilise curl en fallback et peut utiliser `ntn`.
   La copie live comporte des différences avec celle de Marigold : ne pas l'écraser.
 - `NOTION_API_KEY` et `NOTION_API_TOKEN` absents/non renseignés à la fois dans

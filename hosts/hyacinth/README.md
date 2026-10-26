@@ -26,7 +26,7 @@ The Hermes source/runtime split is mirrored from `marigold`:
 
 ```txt
 ~/code/hermes-agent                    # source checkout
-~/code/agents/harness/hermes-runtime   # runtime/config/secrets
+~/code/agents/harness/hermes   # runtime/config/secrets
 ```
 
 The Clover/Codex provider integration is declared in:
@@ -42,9 +42,9 @@ hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json
 ```txt
 /root/c/hermes-agent                         # synced Hermes source, no .git on CT
 /root/c/agents                               # real Git checkout of jeremiealcaraz/agents
-/root/c/agents/harness/hermes-runtime/skills # versioned, Git-managed skills
+/root/c/agents/harness/hermes/skills # versioned, Git-managed skills
 /root/.local/state/hermes-runtime            # mutable Hermes runtime state
-/root/.local/state/hermes-runtime/skills -> /root/c/agents/harness/hermes-runtime/skills
+/root/.local/state/hermes-runtime/skills -> /root/c/agents/harness/hermes/skills
 ```
 
 The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`. Gitea access for that checkout uses a repo-scoped deploy key stored only on the CT.
@@ -211,7 +211,7 @@ Backed up by the native `hermes-runtime-restic-backup.service` inside the CT (se
 Intentionally **not** backed up as runtime state:
 
 - `/root/c/hermes-agent` source checkout;
-- `/root/c/agents/harness/hermes-runtime/skills/` versioned skill files;
+- `/root/c/agents/harness/hermes/skills/` versioned skill files;
 - logs, transient backups, caches, virtualenvs, node modules, `.skills_prompt_snapshot.json`, and Restic password material.
 
 This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.

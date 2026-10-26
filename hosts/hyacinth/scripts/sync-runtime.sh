@@ -6,7 +6,7 @@ export COPYFILE_DISABLE=1
 
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-RUNTIME_SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}"
+RUNTIME_SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes}"
 RUNTIME_DEST_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_SOURCE_DIR="${HYACINTH_AGENT_SOURCE:-~/code/hermes-agent}"
 AGENT_DEST_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
@@ -21,7 +21,7 @@ Usage: hosts/hyacinth/scripts/sync-runtime.sh [--dry-run] [--source-only]
 Synchronize Hermes runtime/config/secrets and source from marigold to CT113/hyacinth.
 
 Defaults:
-  runtime source: ~/code/agents/harness/hermes-runtime
+  runtime source: ~/code/agents/harness/hermes
   runtime dest:   /root/.local/state/hermes-runtime
   source checkout:~/code/hermes-agent
   source dest:    /root/c/hermes-agent

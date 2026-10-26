@@ -28,13 +28,13 @@ The apply flow:
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
 2. applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
 3. migrates mutable runtime state into `/root/.local/state/hermes-runtime` if needed;
-4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes-runtime` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
+4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
 5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
 6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
 7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
 8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.local/state/hermes-runtime/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
-10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes-runtime/skills`;
+10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes/skills`;
 11. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
 12. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
 13. ensures the Python venv exists and can import Hermes;
@@ -86,9 +86,9 @@ The workspace key is broad user-repo access by design. Revoke it from Gitea user
 | Path | Current role | Git status on CT | Notes |
 | --- | --- | --- | --- |
 | `/root/c/agents` | Git checkout of `jeremiealcaraz/agents` | Git-managed | Holds versioned Hermes skills and allows CT-side skill edits to appear in `git diff`. |
-| `/root/c/agents/harness/hermes-runtime/skills` | Versioned skills tree | Git-managed | Contains curated/versioned skills, including `plannotator-telegram` and `software-development/test-driven-development`. |
+| `/root/c/agents/harness/hermes/skills` | Versioned skills tree | Git-managed | Contains curated/versioned skills, including `plannotator-telegram` and `software-development/test-driven-development`. |
 | `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
-| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes-runtime/skills`. |
+| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes/skills`. |
 | `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
 | `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; Plannotator allows this root instead of all `/root/c`. |
 | `/root/.local/state/hermes-runtime/plannotator-inputs` | Plannotator input staging root | Runtime state | Temporary/generated markdown inputs for Telegram or agent-prepared annotation sessions. |
@@ -344,7 +344,7 @@ Backed up runtime state, each SQLite database copied through the SQLite online b
 Not backed up by this Restic job:
 
 - Hermes source code under `/root/c/hermes-agent`;
-- versioned skill files under `/root/c/agents/harness/hermes-runtime/skills/`;
+- versioned skill files under `/root/c/agents/harness/hermes/skills/`;
 - logs, caches, lock/PID files and SQLite WAL/SHM sidecar files.
 
 This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.

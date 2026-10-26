@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes-runtime}"
+SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes}"
 ENV_PATH="${HERMES_ENV_PATH:-${SOURCE_DIR}/.env}"
 HOST="${HYACINTH_API_SERVER_HOST:-127.0.0.1}"
 PORT="${HYACINTH_API_SERVER_PORT:-8642}"

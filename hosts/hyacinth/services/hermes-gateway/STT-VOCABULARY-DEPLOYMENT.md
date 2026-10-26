@@ -10,7 +10,7 @@ n'a été démontré sur cet échantillon ; le corpus complet et Telegram resten
 Activation durable, corpus complémentaire et éventuel restart restent séparément revus.
 
 Sources : contrat [#849](STT-DICTIONARY-CONTRACT.md), code agents sous
-`harness/hermes-runtime/plugins/stt-vocabulary/`, source Hermes 0.21.5 épinglé
+`harness/hermes/plugins/stt-vocabulary/`, source Hermes 0.21.5 épinglé
 `83eef741bd07d5d39d5d5ecb4b9bba022c9544fb`. Pas de modification du core.
 
 ## 1. Vérifier sans modifier
@@ -323,9 +323,9 @@ Ne jamais committer ou afficher les fichiers `config.yaml.before-stt-vocabulary-
 python tests/inventory/test-hyacinth-stt-vocabulary.py -v
 bash -n hosts/hyacinth/scripts/configure-stt-vocabulary.sh
 # Dans agents, venv #849 :
-python -m unittest discover -s harness/hermes-runtime/vocabulary/tests -v
+python -m unittest discover -s harness/hermes/vocabulary/tests -v
 HERMES_STT_REFERENCE=/tmp/hermes-850-reference python -m unittest discover \
-  -s harness/hermes-runtime/plugins/stt-vocabulary/tests -v
+  -s harness/hermes/plugins/stt-vocabulary/tests -v
 ```
 
 Les tests transactions doublent venv/pip/discovery ; aucun install réseau/CT.
