@@ -4,6 +4,9 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Dedicated Gitea pin for Dandelion: bumping it upgrades only Gitea, not
+    # the shared unstable consumers (Tailscale, Darwin Home Manager).
+    nixpkgs-gitea.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     nix-yazi-plugins = {
       url = "github:lordkekz/nix-yazi-plugins";
