@@ -1,0 +1,18 @@
+{
+  "providers": {
+    "clover": {
+      "baseUrl": "https://host.tailnet.example/v1",
+      "api": "openai-responses",
+      "apiKey": "!/usr/bin/head -c 8192 /etc/mimirelation/chat-99/clover-api-key",
+      "models": [{
+        "id": "gpt-6-luna",
+        "name": "GPT-6 Luna (Clover)",
+        "reasoning": true,
+        "input": ["text", "image"],
+        "contextWindow": 200000,
+        "maxTokens": 16384,
+        "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}
+      }]
+    }
+  }
+}

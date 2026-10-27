@@ -1,0 +1,12 @@
+[
+  {
+    "name": "read-the-damn-docs",
+    "source": "skills/read-the-damn-docs/SKILL.md",
+    "sha256": "f4550c1112090e5f08f7d63354c1416e4ca3969910ea535faf7946e459c0740d"
+  },
+  {
+    "name": "contextual-commit",
+    "source": "skills/contextual-commits/skills/contextual-commit/SKILL.md",
+    "sha256": "5629c23e41ebefe7e5a90c7988022963d2e72544ab544192fdefba08c13d6110"
+  }
+]
