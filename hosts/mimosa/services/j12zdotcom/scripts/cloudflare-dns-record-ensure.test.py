@@ -77,13 +77,13 @@ class CloudflareDnsRecordEnsureTest(unittest.TestCase):
         self.server.server_close()
         self.thread.join(timeout=5)
 
-    def ensure(self):
+    def ensure(self, content="host.tailnet.example"):
         return MODULE.ensure_record(
             api_base=self.api_base,
             zone_id="zone-id",
             token="secret-token",
             name="surrealist.jeremiealcaraz.com",
-            content="host.tailnet.example",
+            content=content,
         )
 
     def test_creates_dns_only_cname_and_is_idempotent(self):
@@ -114,6 +114,28 @@ class CloudflareDnsRecordEnsureTest(unittest.TestCase):
         self.assertEqual(self.ensure(), "updated")
         self.assertEqual([request[0] for request in FakeCloudflareHandler.requests], ["GET", "PUT"])
         self.assertTrue(FakeCloudflareHandler.requests[-1][1].endswith("/record-1"))
+
+    def test_migrates_owned_legacy_cname_to_tailvip_a_and_is_idempotent(self):
+        FakeCloudflareHandler.records = [{
+            "id": "record-1",
+            **MODULE.desired_record("surrealist.jeremiealcaraz.com", "host.tailnet.example"),
+        }]
+        self.assertEqual(self.ensure("192.0.2.20"), "updated")
+        self.assertEqual(self.ensure("192.0.2.20"), "unchanged")
+        self.assertEqual(FakeCloudflareHandler.records[0]["type"], "A")
+        self.assertEqual(FakeCloudflareHandler.records[0]["content"], "192.0.2.20")
+        self.assertIs(FakeCloudflareHandler.records[0]["proxied"], False)
+        self.assertEqual([r[0] for r in FakeCloudflareHandler.requests], ["GET", "PUT", "GET"])
+
+    def test_refuses_to_migrate_unowned_cname(self):
+        FakeCloudflareHandler.records = [{
+            "id": "record-1",
+            **MODULE.desired_record("surrealist.jeremiealcaraz.com", "host.tailnet.example"),
+            "comment": "manual",
+        }]
+        with self.assertRaisesRegex(MODULE.CloudflareError, "refusing to replace existing CNAME"):
+            self.ensure("192.0.2.20")
+        self.assertEqual([r[0] for r in FakeCloudflareHandler.requests], ["GET"])
 
     def test_resolves_the_zone_id_by_name(self):
         self.assertEqual(

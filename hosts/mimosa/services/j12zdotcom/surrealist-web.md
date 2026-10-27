@@ -14,7 +14,7 @@ Cette URL désigne l'application d'administration. Elle n'est pas le nom public 
 - SurrealDB conserve son écoute exclusive sur `127.0.0.1:8000`.
 - Surrealist est livré comme SPA statique épinglée et reproductible ; aucun Docker ou runtime applicatif supplémentaire n'est introduit.
 - Un service Tailscale distinct, `svc:j12z-surrealist`, porte l'accès HTTPS de l'application sur le port 443.
-- Le DNS public DNS-only `surrealist.jeremiealcaraz.com` est un CNAME vers `host.tailnet.example`, qui résout vers le TailVIP uniquement depuis le tailnet.
+- Le DNS public DNS-only `surrealist.jeremiealcaraz.com` est un enregistrement A vers le TailVIP `192.0.2.20`. La résolution est publique ; l'accès réseau exige Tailscale. Le CNAME initial vers MagicDNS a été remplacé le 27 octobre 2026 car les résolveurs récursifs renvoyaient NXDOMAIN, notamment depuis Homarr.
 - Le service Tailscale transmet le TCP 443 brut sans terminer TLS vers Caddy sur `127.0.0.1:8443` sur Mimosa. Caddy présente le certificat du domaine obtenu par challenge DNS Cloudflare.
 - Caddy sert la SPA et reverse-proxy uniquement les routes SurrealDB explicitement nécessaires vers `127.0.0.1:8000`.
 - Le compte quotidien est un utilisateur SurrealDB database-level `EDITOR` sur `prod/j12z`. Le compte `root` n'est pas utilisé dans le navigateur.
@@ -176,7 +176,7 @@ La story `infra#675` ajoute :
 - `surrealist-web.nix`, qui sert le package statique depuis Caddy sur `127.0.0.1:8443` ;
 - une allowlist Caddy limitée aux routes SurrealDB documentées, avec support WebSocket natif de `reverse_proxy` sur `/rpc` ;
 - le certificat ACME DNS-01 obtenu avec le credential SOPS commun `cloudflare/jeremiealcaraz_dns_api_token` ;
-- une unité oneshot idempotente qui maintient le CNAME Cloudflare DNS-only sans imprimer le credential ;
+- une unité oneshot idempotente qui maintient l'enregistrement A Cloudflare DNS-only vers le TailVIP sans imprimer le credential ;
 - `svc:j12z-surrealist:443` en mode Tailscale TCP brut, distinct de `svc:j12z-surrealdb:8000`.
 
 Le changement Nix, la policy et le registre Tailscale restent déclaratifs. Leur activation, la mutation DNS et la publication `tailscale serve` restent des opérations runtime séparées soumises à approbation explicite.
@@ -186,7 +186,7 @@ Le changement Nix, la policy et le registre Tailscale restent déclaratifs. Leur
 - La configuration NixOS démarre SurrealDB avec `--bind 127.0.0.1:8000`.
 - Le service `host.tailnet.example:8000/health` répond dans le tailnet.
 - Le service `j12z-surrealist` est déclaré dans `ops/tailscale/services.json` avec le backend `8443`, le port de service `443` et le mode TCP brut.
-- Le CNAME souhaité est `surrealist.jeremiealcaraz.com -> host.tailnet.example`, sans proxy Cloudflare.
+- Le DNS souhaité est `surrealist.jeremiealcaraz.com A 192.0.2.20`, sans proxy Cloudflare. Revérifier le TailVIP si le service Tailscale est recréé.
 - Le code officiel Surrealist 3.9.9 utilise `/rpc`, `/version`, `/graphql`, `/export` et les routes SurrealML listées ci-dessus ; les imports utilisent l'endpoint `/import` du SDK.
 
 ## Validation fonctionnelle et sécurité — infra#677
@@ -211,7 +211,7 @@ Validation réalisée le 2026-08-03 avec Surrealist Web 3.9.9, SurrealDB 3.0.5 e
 | Reconnexion | validé | rechargement navigateur, reconnexion avec la session stockée et nouvelle requête réussie |
 | Expiration de session | validé par contrat | `$session.exp` est renseigné et l'identité est déclarée avec une session maximale de 12 h ; une session expirée doit se réauthentifier selon le contrat SurrealDB |
 | Rotation | validé | infra#676 a remplacé le secret ; ancien secret refusé localement et en WSS |
-| Hors tailnet | validé | le CNAME public existe mais sa cible MagicDNS renvoie NXDOMAIN via un résolveur public |
+| Hors tailnet | résolution actualisée le 27 octobre 2026 | le DNS public renvoie le TailVIP privé ; l'accès réseau reste soumis à Tailscale |
 | Fallback Desktop | validé | `/health`, signin database-level et requête authentifiée via `host.tailnet.example:8000` |
 | Vue Authentication | non ouverte volontairement | SurrealDB 3.0.5 précède la rédaction systématique des passhash ajoutée en 3.2.2 ; utiliser les inspections ciblées documentées |
 

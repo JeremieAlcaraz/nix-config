@@ -56,7 +56,20 @@ ssh mimosa 'sudo systemctl start tailscale-serve-j12z-surrealist.service tailsca
 ```
 
 
-L'état déclaré ajoute Caddy sur `127.0.0.1:8443`, le certificat ACME DNS-01, le CNAME DNS-only et `svc:j12z-surrealist:443`. Le service existant `svc:j12z-surrealdb:8000` reste inchangé.
+L'état déclaré ajoute Caddy sur `127.0.0.1:8443`, le certificat ACME DNS-01, le DNS A vers le TailVIP `192.0.2.20` et `svc:j12z-surrealist:443`. Le service existant `svc:j12z-surrealdb:8000` reste inchangé.
+
+Le 27 octobre 2026, le CNAME vers MagicDNS a été remplacé par cet enregistrement
+A : Homarr renvoyait `ENOTFOUND` alors que le service était accessible en TCP.
+Le helper DNS accepte la migration du seul CNAME Surrealist portant son commentaire
+de gestion ; les conflits de types non gérés sont refusés. La configuration
+NixOS est corrigée. En attendant son activation, le drop-in persistant
+`/etc/systemd/system.attached/j12z-surrealist-cloudflare-dns.service.d/tailvip.conf`
+applique le modèle `systemd/surrealist-dns-tailvip.conf`. Le helper est sous
+`/etc/j12z-surrealist-recovery/` et l'interpréteur Python existant est conservé par
+`/nix/var/nix/gcroots/j12z-surrealist-dns-python`. Retirer ce drop-in, cette copie
+du helper et la racine GC après activation et vérification du module NixOS
+corrigé. Si le service Tailscale est recréé, vérifier son TailVIP et modifier
+`tailscaleServiceIPv4` ainsi que le drop-in s'il est encore présent.
 
 Validation hors ligne :
 
@@ -79,7 +92,7 @@ curl -fsS https://surrealist.jeremiealcaraz.com/health
 curl -fsS https://surrealist.jeremiealcaraz.com/version
 ```
 
-Rollback : drainer d'abord uniquement le service Surrealist avec `just ts-service-drain j12z-surrealist mimosa apply`, puis réactiver la génération NixOS précédente sur Mimosa. Le CNAME privé restant ne publie aucun backend après le drain ; sa suppression Cloudflare éventuelle reste une mutation explicite séparée. Ne jamais réinitialiser l'identité Tailscale de Mimosa.
+Rollback : drainer d'abord uniquement le service Surrealist avec `just ts-service-drain j12z-surrealist mimosa apply`, puis réactiver la génération NixOS précédente sur Mimosa. L'enregistrement A privé restant ne publie aucun backend après le drain ; sa suppression Cloudflare éventuelle reste une mutation explicite séparée. Ne jamais réinitialiser l'identité Tailscale de Mimosa.
 
 L'identité navigateur est réconciliée par `j12zdotcom-surrealist-editor.service`. Contrôles non destructifs :
 

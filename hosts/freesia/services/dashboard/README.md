@@ -84,6 +84,13 @@ Les points de statut Homarr sont calculés depuis Freesia (`192.0.2.20`), dont l
 
 `ops/tailscale/services.json` déclare explicitement Freesia dans `accessSources` pour `mimihome`, `mimijob` et `mimiremind`. Conserver cette source lors des mises à jour ; si Freesia change d’identité Tailscale, mettre à jour ces trois déclarations avant de synchroniser la policy via le golden path. Les contrôles sont relancés chaque minute.
 
+Pour Surrealist, garder `https://surrealist.jeremiealcaraz.com/` : son certificat
+exige ce nom. Depuis le 27 octobre 2026, le DNS public est un A vers le TailVIP
+`192.0.2.20`. Le CNAME précédent vers MagicDNS provoquait `ENOTFOUND` depuis
+Homarr malgré un backend accessible. La correction est déclarée dans
+`hosts/mimosa/services/j12zdotcom/surrealist-web.nix`. Aucun contournement TLS ni
+entrée statique dans le conteneur Homarr n'est nécessaire.
+
 Les liens applicatifs sont :
 
 - `https://host.tailnet.example/`

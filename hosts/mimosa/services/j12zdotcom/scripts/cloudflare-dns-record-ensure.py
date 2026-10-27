@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import sys
 import urllib.error
@@ -78,8 +79,13 @@ def resolve_zone_id(*, api_base: str, token: str, zone_name: str) -> str:
 
 
 def desired_record(name: str, content: str) -> dict[str, Any]:
+    try:
+        address = ipaddress.ip_address(content)
+        record_type = "A" if address.version == 4 else "AAAA"
+    except ValueError:
+        record_type = "CNAME"
     return {
-        "type": "CNAME",
+        "type": record_type,
         "name": name,
         "content": content,
         "ttl": 1,
@@ -108,12 +114,21 @@ def ensure_record(
         raise CloudflareError("Cloudflare API returned an invalid DNS record list")
     if len(records) > 1:
         raise CloudflareError(f"multiple DNS records already exist for {name}")
-    if records and records[0].get("type") != "CNAME":
-        raise CloudflareError(
-            f"refusing to replace existing {records[0].get('type', 'unknown')} record for {name}"
-        )
-
     desired = desired_record(name, content)
+    if records and records[0].get("type") != desired["type"]:
+        current = records[0]
+        owned_legacy_cname = (
+            current.get("type") == "CNAME"
+            and current.get("comment") == MANAGED_COMMENT
+            and current.get("content", "").rstrip(".") == "host.tailnet.example"
+            and name == "surrealist.jeremiealcaraz.com"
+            and desired["type"] == "A"
+        )
+        if not owned_legacy_cname:
+            raise CloudflareError(
+                f"refusing to replace existing {current.get('type', 'unknown')} record for {name}"
+            )
+
     if not records:
         api_request(method="POST", url=records_url, token=token, payload=desired)
         return "created"

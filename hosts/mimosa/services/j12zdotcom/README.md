@@ -29,7 +29,7 @@ The browser workflow uses a database-scoped `EDITOR` identity for `prod/j12z`; i
 
 The reproducible static package is defined by [`surrealist-web-package.nix`](./surrealist-web-package.nix) and exposed as the flake output `packages.x86_64-linux.surrealist-web`. [`surrealist-web.nix`](./surrealist-web.nix) owns the loopback Caddy listener, ACME certificate and DNS reconciliation. `ops/tailscale/services.json` owns the `svc:j12z-surrealist` declaration. The database-level `EDITOR` identity remains a separate story and is never embedded in these files.
 
-The Cloudflare record is DNS-only and points to `host.tailnet.example`. Public resolvers cannot resolve that MagicDNS target; tailnet clients resolve it to the service TailVIP. Tailscale forwards TCP 443 without terminating TLS to Caddy on `127.0.0.1:8443`.
+The Cloudflare DNS-only A record points directly to the service TailVIP `192.0.2.20`. This avoids public recursive resolvers returning NXDOMAIN when following a CNAME to private MagicDNS. DNS is publicly resolvable, while network access remains restricted to the tailnet. Tailscale forwards TCP 443 without terminating TLS to Caddy on `127.0.0.1:8443`. If the Tailscale Service is recreated, verify its TailVIP and update `tailscaleServiceIPv4` in `surrealist-web.nix`.
 
 ### Database editor identity
 
