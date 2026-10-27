@@ -39,7 +39,7 @@ jq -e --arg default "$DEFAULT_MODEL" '.data | ((type == "array") and (map(.id) |
 jq -e '.data | map(select(.id | type == "string")) | length > 0' "$tmp/models.json" >/dev/null || fail "Clover advertised no usable models"
 chmod 600 "$tmp/models.json"
 
-tar -C "$tmp" -czf - clover-api-key models.json | tailscale ssh "$BUTTERCUP_HOST" 'set -euo pipefail; tmp=$(mktemp -d); trap '\''rm -rf "$tmp"'\'' EXIT; tar -xzf - -C "$tmp"; install -d -o root -g mimibook -m 0750 /etc/mimibook; install -m 0640 -o root -g mimibook "$tmp/clover-api-key" /etc/mimibook/clover-api-key; install -d -o mimibook -g mimibook -m 0700 /var/lib/mimibook/pi-agent; MODELS="$tmp/models.json" python3 - <<'"'"'PY'"'"'
+tar -C "$tmp" -czf - clover-api-key models.json | tailscale ssh "$BUTTERCUP_HOST" 'set -euo pipefail; tmp=$(mktemp -d); trap '\''rm -rf "$tmp"'\'' EXIT; tar -xzf - -C "$tmp"; install -d -o root -g mimibook-workspaces -m 0750 /etc/mimibook; install -m 0640 -o root -g mimibook "$tmp/clover-api-key" /etc/mimibook/clover-api-key; install -d -o mimibook -g mimibook -m 0700 /var/lib/mimibook/pi-agent; MODELS="$tmp/models.json" python3 - <<'"'"'PY'"'"'
 import json, os
 from pathlib import Path
 agent = Path("/var/lib/mimibook/pi-agent")

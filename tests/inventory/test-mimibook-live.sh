@@ -9,7 +9,7 @@ fail() { echo "mimibook-live test failed: $*" >&2; exit 1; }
 for file in \
   "$SERVICE/runtime-versions.conf" "$SERVICE/npmrc.public" "$SERVICE/install-runtime.sh" \
   "$SERVICE/deploy-live.sh" "$SERVICE/mimibook.service" \
-  "$SERVICE/check.sh" "$SERVICE/smoke.sh" \
+  "$SERVICE/check.sh" "$SERVICE/smoke.sh" "$SERVICE/converge-cache.sh" "$SERVICE/repair-cache.sh" "$SERVICE/check-package-managers.py" \
   "$HOST/scripts/apply.sh" "$HOST/scripts/check.sh" "$HOST/scripts/smoke.sh"; do
   [[ -f "$file" ]] || fail "missing runtime contract: $file"
 done
@@ -39,7 +39,31 @@ done
 
 grep -Fq 'MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"' "$SERVICE/install-runtime.sh" || fail "marker prerequisite missing"
 grep -Fq "root:mimibook:444" "$SERVICE/install-runtime.sh" || fail "marker ownership guard missing"
-grep -Fq "pnpm install --frozen-lockfile" "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
+grep -Fq 'bash "$ROOT/converge-cache.sh"' "$SERVICE/install-runtime.sh" || fail "cache ownership convergence missing"
+grep -Fq '"$NODE_ROOT/bin/corepack" prepare' "$SERVICE/install-runtime.sh" || fail "unprivileged Corepack preparation missing"
+if grep -Eq '^corepack prepare' "$SERVICE/install-runtime.sh"; then fail "Corepack cache must not be prepared as root"; fi
+grep -Fq 'runuser -u mimibook -- env' "$SERVICE/check.sh" || fail "runtime pnpm check must use service identity"
+grep -Fq 'package-manager cache ownership drift' "$SERVICE/check.sh" || fail "cache ownership check missing"
+if rg -n '(^|[[:space:]=])npm_config_store_dir=' "$SERVICE" >/dev/null; then fail "pnpm 11 ignores npm_config_store_dir"; fi
+grep -Fq 'install -d -o root -g mimibook-workspaces -m 0750 /etc/mimibook' "$HOST/scripts/configure-mimibook-clover.sh" || fail "Clover setup must preserve workspace controller config access"
+python3 - "$SERVICE/check-package-managers.py" "$fixture/pins" <<'PY'
+import json
+import subprocess
+import sys
+from pathlib import Path
+checker, directory = sys.argv[1:]
+root = Path(directory)
+paths = ['package.json', 'packages/book-project/package.json', 'apps/book-cover/package.json', 'apps/book-pdf-review/chat/package.json', 'apps/book-pdf-review/webapp/package.json']
+for name in paths:
+    path = root / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({'packageManager': 'pnpm@11.20.0'}))
+assert subprocess.run([sys.executable, checker, directory, '11.20.0'], capture_output=True).returncode == 0
+(root / paths[3]).write_text(json.dumps({'packageManager': 'pnpm@11.5.0'}))
+result = subprocess.run([sys.executable, checker, directory, '11.20.0'], capture_output=True, text=True)
+assert result.returncode != 0 and paths[3] in result.stderr
+PY
+grep -Fq 'pnpm install --frozen-lockfile' "$SERVICE/install-runtime.sh" || fail "locked dependency install missing"
 grep -Fq 'compile --book-root "$book_root" --output-root build' "$SERVICE/install-runtime.sh" || fail "fresh-mirror book compilation missing"
 grep -Fq 'NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public"' "$SERVICE/install-runtime.sh" || fail "public package routing is not isolated"
 grep -Fq 'ln -sfn "$NODE_ROOT/bin/$tool" "/usr/local/bin/$tool"' "$SERVICE/install-runtime.sh" || fail "login-shell Node/pnpm exposure missing"
@@ -59,7 +83,7 @@ for expected in \
   'MIMIBOOK_RUNTIME_REPO_ROOT=/srv/mimibook/repo' \
   'PDF_REVIEW_PI_AGENT_DIR=/var/lib/mimibook/pi-agent' \
   'NPM_CONFIG_USERCONFIG=/opt/infra/mimibook/npmrc.public' \
-  'npm_config_store_dir=/var/cache/mimibook/pnpm-store' \
+  'pnpm_config_store_dir=/var/cache/mimibook/pnpm-store' \
   'process-compose.mimibook.yaml' \
   'MIMIBOOK_PORT=8765' 'MIMIBOOK_BACKEND_PORT=8766' \
   'MIMIBOOK_REVIEW_PORT=5173' 'MIMIBOOK_COVER_PORT=5174' \

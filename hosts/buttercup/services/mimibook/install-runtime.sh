@@ -18,6 +18,7 @@ MARKER="$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR"
 [[ -f "$SOURCE_ROOT/process-compose.mimibook.yaml" ]] || { echo "missing canonical live profile in mirror" >&2; exit 1; }
 [[ -f "$SOURCE_ROOT/pnpm-lock.yaml" ]] || { echo "missing pnpm lockfile in mirror" >&2; exit 1; }
 
+python3 "$ROOT/check-package-managers.py" "$SOURCE_ROOT" "$PNPM_VERSION"
 install -d -m 0755 -o root -g root "$INSTALL_ROOT" "$BIN_DIR"
 install -d -m 0750 -o mimibook -g mimibook "$CACHE_ROOT" "$STATE_ROOT"
 
@@ -73,11 +74,14 @@ if [[ ! -x "$BIN_DIR/typst" ]] || [[ "$("$BIN_DIR/typst" --version 2>/dev/null |
   install -m 0755 "$tmp/typst-x86_64-unknown-linux-musl/typst" "$BIN_DIR/typst"
 fi
 
+# Corepack resolves packageManager from cwd, including for --version.
+cd "$SOURCE_ROOT"
 export PATH="$NODE_ROOT/bin:$BIN_DIR:$PATH"
 export COREPACK_HOME="$CACHE_ROOT/corepack"
-install -d -m 0750 -o mimibook -g mimibook "$COREPACK_HOME" "$CACHE_ROOT/pnpm-store"
+bash "$ROOT/converge-cache.sh"
 corepack enable
-corepack prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
+runuser -u mimibook -- env HOME=/srv/mimibook PATH="$PATH" COREPACK_HOME="$COREPACK_HOME" \
+  "$NODE_ROOT/bin/corepack" prepare "pnpm@$PNPM_VERSION" --activate >/dev/null
 
 # The product profile intentionally uses login shells. Debian's /etc/profile
 # resets PATH, so expose only the pinned tools through root-owned local links.
@@ -105,7 +109,7 @@ runuser -u mimibook -- env \
   PATH="$PATH" \
   COREPACK_HOME="$COREPACK_HOME" \
   NPM_CONFIG_USERCONFIG="$ROOT/npmrc.public" \
-  npm_config_store_dir="$CACHE_ROOT/pnpm-store" \
+  pnpm_config_store_dir="$CACHE_ROOT/pnpm-store" \
   CI=true \
   MIMIBOOK_DATA_ROOT="$STATE_ROOT" \
   PDF_REVIEW_CHAT_ENABLED=false \
@@ -117,7 +121,7 @@ verify_equal() {
   [[ "$actual" == "$expected" ]] || { echo "$label version mismatch: expected '$expected', got '$actual'" >&2; exit 1; }
 }
 verify_equal Node "v$NODE_VERSION" "$("$NODE_ROOT/bin/node" --version)"
-verify_equal pnpm "$PNPM_VERSION" "$(COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)"
+verify_equal pnpm "$PNPM_VERSION" "$(runuser -u mimibook -- env HOME=/srv/mimibook PATH="$PATH" COREPACK_HOME="$COREPACK_HOME" "$NODE_ROOT/bin/pnpm" --version)"
 process_compose_output="$("$BIN_DIR/process-compose" version 2>&1)"
 [[ "$process_compose_output" == *"v$PROCESS_COMPOSE_VERSION"* ]] || { echo "Process Compose version mismatch" >&2; exit 1; }
 verify_equal just "just $JUST_VERSION" "$("$BIN_DIR/just" --version)"

@@ -44,6 +44,38 @@ just mimibook-workspace-check              # check live lecture seule
 
 Le smoke live teste les routes picker/review/cover, le rebuild PDF, la récupération du backend par Process Compose et la récupération globale par systemd. Les quatre listeners doivent rester strictement loopback et Docker/Podman/nerdctl doivent rester absents.
 
+## Cache des gestionnaires de paquets
+
+`converge-cache.sh` déclare `mimibook:mimibook` comme propriétaire des arbres
+Corepack et pnpm-store, et répare les anciens fichiers créés par root sans suivre
+les liens symboliques. L’installateur exécute `corepack enable` comme root pour
+les shims, puis prépare pnpm sous l’utilisateur `mimibook`. Le check détecte les
+dérives de propriétaire et vérifie pnpm sous cette même identité, depuis la racine
+du projet. `check-package-managers.py` refuse une divergence des cinq pins du
+workspace avant l’installation et lors du check live. Le cache pnpm est configuré
+par `pnpm_config_store_dir`, préfixe attendu depuis pnpm 11.
+
+Le répertoire partagé `/etc/mimibook` appartient à `root:mimibook-workspaces`
+en `0750`, comme le déclare l’installateur du contrôleur. La configuration Clover
+conserve ce groupe pour que `mimibook-git` puisse lire sa configuration ; les
+permissions des fichiers de credentials restent spécifiques à chaque service.
+
+Pour réparer uniquement ces caches et redémarrer le service, sans réinstaller les
+paquets système ni changer les données ou la publication réseau :
+
+```bash
+just mimibook-cache-repair             # plan sans mutation
+just mimibook-cache-repair apply       # appliquer après autorisation
+just host-check buttercup
+bash tests/inventory/run-mimibook-cache-live.sh  # fixture temporaire Linux/root
+```
+
+La réparation installe aussi l’installateur, le check et l’unité systemd corrigés
+sur le host, puis recharge systemd.
+Le test Linux/root `tests/inventory/test-mimibook-cache.sh` reproduit un cache
+root-owned, vérifie l’écriture comme `mimibook`, l’idempotence et l’isolation des
+liens symboliques. Il utilise uniquement un répertoire temporaire.
+
 ## Validation live #737
 
 La convergence sur Buttercup a validé les quatre processus, les versions épinglées, le rebuild PDF et sa publication dans `__build-status`, puis la récupération d’un enfant et du superviseur complet. Un défaut TypeScript injecté temporairement depuis l’alpha Marigold a rendu le check rouge ; la restauration exacte du fichier et un flush Mutagen ont ramené automatiquement le runtime au vert. Le checkout est resté inchangé après le test.

@@ -380,6 +380,9 @@ mimibook-pi-auth mode='dry-run' confirmation='':
 mimibook-clover mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/configure-mimibook-clover.sh {{mode}} {{confirmation}}
 
+mimibook-cache-repair mode='dry-run':
+	bash ./hosts/buttercup/services/mimibook/repair-cache.sh {{mode}}
+
 mimibook-runtime-test:
 	./tests/inventory/test-mimibook-live.sh
 

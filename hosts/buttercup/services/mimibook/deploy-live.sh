@@ -12,7 +12,7 @@ LOCAL_SOURCE_ROOT="${MIMIBOOK_LOCAL_SOURCE_ROOT:-$HOME/c/mimibook}"
 [[ -d "$LOCAL_SOURCE_ROOT/.git" ]] || { echo "missing canonical Mimibook checkout: $LOCAL_SOURCE_ROOT" >&2; exit 1; }
 SOURCE_COMMIT="$(git -C "$LOCAL_SOURCE_ROOT" rev-parse HEAD)"
 [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$|^[0-9a-f]{64}$ ]] || { echo "invalid canonical source commit" >&2; exit 1; }
-FILES=(runtime-versions.conf npmrc.public install-runtime.sh mimibook.service check.sh smoke.sh)
+FILES=(runtime-versions.conf npmrc.public check-package-managers.py converge-cache.sh install-runtime.sh mimibook.service check.sh smoke.sh)
 
 for file in "${FILES[@]}"; do [[ -f "$SERVICE_DIR/$file" ]] || { echo "missing runtime declaration: $file" >&2; exit 1; }; done
 [[ -f "$PROFILE" ]] || { echo "missing Mimibook mirror profile" >&2; exit 1; }
