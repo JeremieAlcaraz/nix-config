@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'printf "Mimibook runtime check failed at line %s\n" "$LINENO" >&2' ERR
 
 SERVICE="mimibook.service"
 BASE_URL="http://127.0.0.1:8765"
@@ -21,12 +22,22 @@ systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=true'
 systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_PI_AGENT_DIR=/var/lib/mimibook/pi-agent'
 [[ "$(stat -c '%U:%G:%a' /var/lib/mimibook/pi-agent/auth.json)" == mimibook:mimibook:600 ]]
 systemctl cat "$SERVICE" | grep -Fq 'EnvironmentFile=/opt/infra/mimibook/source.env'
+systemctl cat "$SERVICE" | grep -Fq 'Environment=pnpm_config_store_dir=/var/cache/mimibook/pnpm-store'
 
 [[ -f "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR" ]]
 [[ "$(stat -c '%U:%G:%a' "$SOURCE_ROOT/.MIMIBOOK_MUTAGEN_MIRROR")" == root:mimibook:444 ]]
 [[ ! -e "$SOURCE_ROOT/.git" ]]
+# Check the project pin as the service user, never from root's home.
+cd "$SOURCE_ROOT"
+python3 "$INSTALL_ROOT/check-package-managers.py" "$SOURCE_ROOT" "$PNPM_VERSION"
 [[ "$($INSTALL_ROOT/node/bin/node --version)" == "v$NODE_VERSION" ]]
-[[ "$(COREPACK_HOME=/var/cache/mimibook/corepack "$INSTALL_ROOT/node/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
+for cache in /var/cache/mimibook/corepack /var/cache/mimibook/pnpm-store; do
+  [[ -z "$(find "$cache" -xdev \( ! -user mimibook -o ! -group mimibook \) -print -quit)" ]] || {
+    echo "package-manager cache ownership drift: $cache" >&2; exit 1;
+  }
+  runuser -u mimibook -- test -w "$cache"
+done
+[[ "$(runuser -u mimibook -- env HOME=/srv/mimibook PATH="$INSTALL_ROOT/node/bin:/usr/bin:/bin" COREPACK_HOME=/var/cache/mimibook/corepack "$INSTALL_ROOT/node/bin/pnpm" --version)" == "$PNPM_VERSION" ]]
 process_compose_output="$("$INSTALL_ROOT/bin/process-compose" version 2>&1)"
 [[ "$process_compose_output" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL_ROOT/bin/just" --version)" == "just $JUST_VERSION" ]]
