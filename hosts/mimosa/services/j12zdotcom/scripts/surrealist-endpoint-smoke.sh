@@ -6,7 +6,7 @@ set -euo pipefail
 : "${PYTHON_BIN:=python3}"
 : "${SURREALIST_URL:=https://surrealist.jeremiealcaraz.com}"
 : "${PUBLIC_NAME:=surrealist.jeremiealcaraz.com}"
-: "${MAGICDNS_TARGET:=host.tailnet.example}"
+: "${SURREALIST_TAILVIP:=192.0.2.20}"
 
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
@@ -55,24 +55,21 @@ for attempt in 1 2; do
   [[ "$websocket_rc" == 0 || "$websocket_rc" == 28 ]]
 done
 
-"$CURL_BIN" -fsS "https://dns.google/resolve?name=$PUBLIC_NAME&type=CNAME" >"$workdir/cname.json"
-"$CURL_BIN" -fsS "https://dns.google/resolve?name=$MAGICDNS_TARGET&type=A" >"$workdir/target.json"
-"$PYTHON_BIN" - "$workdir/cname.json" "$workdir/target.json" "$MAGICDNS_TARGET" <<'PY'
+"$CURL_BIN" -fsS "https://dns.google/resolve?name=$PUBLIC_NAME&type=A" >"$workdir/address.json"
+"$PYTHON_BIN" - "$workdir/address.json" "$SURREALIST_TAILVIP" <<'PY'
+import ipaddress
 import json
 import sys
 
 with open(sys.argv[1], encoding="utf-8") as handle:
-    cname = json.load(handle)
-with open(sys.argv[2], encoding="utf-8") as handle:
-    target = json.load(handle)
-expected = sys.argv[3]
-answers = cname.get("Answer", [])
+    result = json.load(handle)
+expected = sys.argv[2]
+assert ipaddress.ip_address(expected) in ipaddress.ip_network("192.0.2.20/10")
+assert result.get("Status") == 0
 assert any(
-    answer.get("type") == 5 and answer.get("data", "").rstrip(".") == expected
-    for answer in answers
+    answer.get("type") == 1 and answer.get("data") == expected
+    for answer in result.get("Answer", [])
 )
-assert target.get("Status") == 3
-assert not target.get("Answer")
 PY
 
-printf 'Surrealist endpoint smoke passed: SPA, security headers, health, version, RPC reconnect, route boundary and off-tailnet DNS\n'
+printf 'Surrealist endpoint smoke passed: SPA, security headers, health, version, RPC reconnect, route boundary and public DNS to private TailVIP\n'

@@ -34,7 +34,7 @@ grep -Fq 'reverse_proxy 127.0.0.1:8000' "$MODULE"
 grep -Fq 'try_files {path} /index.html' "$MODULE"
 grep -Fq 'X-Robots-Tag "noindex, nofollow, noarchive"' "$MODULE"
 grep -Fq 'Strict-Transport-Security "max-age=31536000"' "$MODULE"
-grep -Fq -- '--content ${tailscaleServiceDomain}' "$MODULE"
+grep -Fq -- '--content ${tailscaleServiceIPv4}' "$MODULE"
 
 if grep -Eq '@surrealdb path .*(/signin|/signup|/sql)' "$MODULE"; then
   echo "forbidden SurrealDB route present in the proxy allowlist" >&2

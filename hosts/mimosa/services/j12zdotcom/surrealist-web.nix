@@ -4,8 +4,9 @@ let
   cfg = config.services.j12zdotcom-surrealist-web;
   domain = "surrealist.jeremiealcaraz.com";
   cloudflareZone = "jeremiealcaraz.com";
-  tailscaleServiceName = "j12z-surrealist";
-  tailscaleServiceDomain = "${tailscaleServiceName}host.tailnet.example";
+  # Stable TailVIP observed from Freesia and Mimosa. Recheck if the service is recreated.
+  # A public CNAME to private MagicDNS returns NXDOMAIN for server-side clients.
+  tailscaleServiceIPv4 = "192.0.2.20";
   listenerPort = 8443;
   commonSecretFile = ../../../../secrets/common.yaml;
   surrealistWeb = import ./surrealist-web-package.nix { inherit pkgs; };
@@ -135,7 +136,7 @@ in
           --zone-name ${cloudflareZone} \
           --token-file "$CREDENTIALS_DIRECTORY/cloudflare-token" \
           --name ${domain} \
-          --content ${tailscaleServiceDomain}
+          --content ${tailscaleServiceIPv4}
       '';
     };
   };
