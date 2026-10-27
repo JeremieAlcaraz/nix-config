@@ -1,0 +1,12 @@
+{
+  "defaultProvider": "clover",
+  "defaultModel": "gpt-6-luna",
+  "enabledModels": ["clover/gpt-6-luna"],
+  "defaultThinkingLevel": "medium",
+  "quietStartup": false,
+  "packages": [],
+  "extensions": [],
+  "prompts": [],
+  "retry": {"enabled": false},
+  "compaction": {"enabled": false}
+}

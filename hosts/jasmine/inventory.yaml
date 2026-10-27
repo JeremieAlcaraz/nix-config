@@ -89,6 +89,27 @@ spec:
         - /var/cache/mimirelation
         - /var/lib/mimirelation/pb_data
         - /var/lib/mimirelation/runtime
+    - name: pi-dev
+      source: services/pi-dev
+      runtime: external
+      dependencies:
+        coverage: reviewed
+        notes: Pilote de développement distant infra#854 ; checkout et sessions séparés du miroir Mutagen. Aperçu frontend sans accès aux données sécurisé ; application complète sur l’origine canonique jusqu’à validation de la bascule. Git via agent SSH du poste connecté.
+        evidence: [services/pi-dev/README.md, services/pi-dev/pilot.json]
+        services:
+          - target: jasmine/mimirelation
+            purpose: Flags publics de l’aperçu frontend et référence à la clé Clover déjà installée ; bascule du backend canonique à valider
+            evidence: [services/pi-dev/README.md, services/pi-dev/models.json]
+          - target: clover/cliproxyapi
+            purpose: Inférence du développeur Pi via le provider Clover
+            evidence: [services/pi-dev/models.json]
+          - target: dandelion/gitea
+            purpose: Remote Git du checkout MimiRelation via agent SSH transféré
+            evidence: [services/pi-dev/pilot.json, services/pi-dev/README.md]
+      data_paths:
+        - /srv/jasmine-pi-dev
+        - /opt/infra/jasmine-pi-dev
+        - /root/.local/state/tuios
 
   backup:
     required: true

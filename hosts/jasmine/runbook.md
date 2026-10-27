@@ -125,6 +125,21 @@ just host-check jasmine
 
 Compléter avec les checks Mutagen, runtime, restore et `just mimirelation-publication-smoke`.
 
+## Développement distant — pilote infra#854
+
+Le workload [`pi-dev`](services/pi-dev/README.md) ajoute un checkout Git isolé, Pi, TUIOS et Starship sur Jasmine. Accès depuis Marigold :
+
+```bash
+just jasmine-pi-dev attach
+```
+
+L’aperçu frontend du checkout distant est accessible à `http://127.0.0.1:5174` via le tunnel OpenSSH ouvert par cette commande. L’accès aux données sécurisé exige l’origine Tailscale canonique et n’est pas disponible sur cet aperçu. L’application complète reste sur l’URL habituelle et le miroir Mutagen jusqu’à validation de la bascule. Les skills de projet sont découverts normalement ; le seed actuel n’en contient aucun.
+
+```bash
+just jasmine-pi-dev
+just jasmine-pi-dev check
+```
+
 ## Pannes et rollback
 
 - CT absent : rejouer le provisioning uniquement avec une nouvelle approbation et une auth key par fichier.

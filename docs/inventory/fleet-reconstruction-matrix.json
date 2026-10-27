@@ -613,7 +613,8 @@
       "source": "hosts/jasmine/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "mimirelation"
+        "mimirelation",
+        "pi-dev"
       ]
     },
     {

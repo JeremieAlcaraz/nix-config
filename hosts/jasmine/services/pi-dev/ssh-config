@@ -1,0 +1,6 @@
+# Managed by infra hosts/jasmine/services/pi-dev/manage.py.
+Host jasmine-pi-dev
+    HostName host.tailnet.example
+    User root
+    ForwardAgent yes
+    LocalForward 127.0.0.1:5174 127.0.0.1:5174

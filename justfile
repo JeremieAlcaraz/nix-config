@@ -1240,6 +1240,10 @@ garage-inspiration-dev mode='dry-run' output='':
 garage-imagia-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-imagia-dev.sh "{{mode}}" "{{output}}"
 
+# ── jasmine: remote MimiRelation development ───────────────────────
+jasmine-pi-dev mode='dry-run':
+	python3 ./hosts/jasmine/services/pi-dev/manage.py {{mode}}
+
 # ── aster: remote pi worker ────────────────────────────────────────
 # Pilote distant MimiRelation : déclaration et opérations explicites séparées.
 aster-dev-pilot mode='dry-run':

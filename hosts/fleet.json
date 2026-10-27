@@ -1464,6 +1464,50 @@
           },
           "runtime": "process-compose",
           "source": "services/mimirelation"
+        },
+        {
+          "data_paths": [
+            "/srv/jasmine-pi-dev",
+            "/opt/infra/jasmine-pi-dev",
+            "/root/.local/state/tuios"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/pi-dev/README.md",
+              "services/pi-dev/pilot.json"
+            ],
+            "notes": "Pilote de d\u00e9veloppement distant infra#854 ; checkout et sessions s\u00e9par\u00e9s du miroir Mutagen. Aper\u00e7u frontend sans acc\u00e8s aux donn\u00e9es s\u00e9curis\u00e9 ; application compl\u00e8te sur l\u2019origine canonique jusqu\u2019\u00e0 validation de la bascule. Git via agent SSH du poste connect\u00e9.",
+            "services": [
+              {
+                "evidence": [
+                  "services/pi-dev/README.md",
+                  "services/pi-dev/models.json"
+                ],
+                "purpose": "Flags publics de l\u2019aper\u00e7u frontend et r\u00e9f\u00e9rence \u00e0 la cl\u00e9 Clover d\u00e9j\u00e0 install\u00e9e ; bascule du backend canonique \u00e0 valider",
+                "target": "jasmine/mimirelation"
+              },
+              {
+                "evidence": [
+                  "services/pi-dev/models.json"
+                ],
+                "purpose": "Inf\u00e9rence du d\u00e9veloppeur Pi via le provider Clover",
+                "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "services/pi-dev/pilot.json",
+                  "services/pi-dev/README.md"
+                ],
+                "purpose": "Remote Git du checkout MimiRelation via agent SSH transf\u00e9r\u00e9",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
+          "name": "pi-dev",
+          "ports": {},
+          "runtime": "external",
+          "source": "services/pi-dev"
         }
       ]
     },
@@ -2647,5 +2691,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 46
+  "workload_count": 47
 }

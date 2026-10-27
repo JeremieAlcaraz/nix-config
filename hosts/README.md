@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **46**
+- Workloads : **47**
 
 ## Machines
 
@@ -36,7 +36,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome |
 | [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
-| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation |
+| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, pi-dev |
 | [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob |
 | [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core |
 | [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder |
@@ -92,6 +92,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | heather/mimihome | partial | clover/cliproxyapi |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi |
 | jasmine/mimirelation | partial | calendula/mimiremind |
+| jasmine/pi-dev | reviewed | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea |
 | jonquil/mimijob | partial | clover/cliproxyapi |
 | larkspur/matrix-core | partial | — |
 | lavender/android-builder | partial | dandelion/gitea |
