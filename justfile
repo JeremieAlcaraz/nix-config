@@ -1241,6 +1241,10 @@ garage-imagia-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-imagia-dev.sh "{{mode}}" "{{output}}"
 
 # ── aster: remote pi worker ────────────────────────────────────────
+# Pilote distant MimiRelation : déclaration et opérations explicites séparées.
+aster-dev-pilot mode='dry-run':
+	python3 ./hosts/aster/services/pi-dev-pilot/manage.py {{mode}}
+
 aster-apply mode='dry-run':
 	./hosts/aster/scripts/apply.sh "{{mode}}"
 

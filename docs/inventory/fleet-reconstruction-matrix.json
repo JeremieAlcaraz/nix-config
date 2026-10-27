@@ -156,7 +156,8 @@
       "source": "hosts/aster/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "ai-worker"
+        "ai-worker",
+        "pi-dev-pilot"
       ]
     },
     {

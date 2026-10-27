@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **45**
+- Workloads : **46**
 
 ## Machines
 
@@ -12,7 +12,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | --- | --- | --- | --- | --- | --- | --- |
 | [acacia](acacia/) | proxmox-qemu | active | development | crocus/133 | ubuntu 24.04 | — |
 | [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit, pi-telegram-channel, tailscale-service-host |
-| [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker |
+| [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker, pi-dev-pilot |
 | [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
@@ -72,6 +72,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | anemone/pi-telegram-channel | partial | clover/cliproxyapi, anemone/mimifit |
 | anemone/tailscale-service-host | partial | — |
 | aster/ai-worker | partial | clover/cliproxyapi, calendula/mimiremind |
+| aster/pi-dev-pilot | partial | aster/ai-worker, clover/cliproxyapi |
 | azalea/content | partial | — |
 | bellflower/matrix-gmessages | partial | larkspur/matrix-core |
 | bluebell/content | partial | — |

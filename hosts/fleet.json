@@ -211,6 +211,40 @@
           "ports": {},
           "runtime": "native-systemd",
           "source": "services/ai-worker"
+        },
+        {
+          "data_paths": [
+            "/srv/pi-worker/runs/mimirelation-tuios-pilot",
+            "/root/.local/state/tuios"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/pi-dev-pilot/README.md",
+              "services/pi-dev-pilot/pilot.json"
+            ],
+            "notes": "Pilote TUIOS/Pi MimiRelation : runtime et credentials du worker existant, mod\u00e8le Clover. Auth Git Gitea et capacit\u00e9s de d\u00e9veloppement suppl\u00e9mentaires non certifi\u00e9es ; aucun appel \u00e0 Jasmine.",
+            "services": [
+              {
+                "evidence": [
+                  "services/pi-dev-pilot/README.md"
+                ],
+                "purpose": "Installation Pi et configuration provider/credentials existantes du worker",
+                "target": "aster/ai-worker"
+              },
+              {
+                "evidence": [
+                  "services/pi-dev-pilot/README.md"
+                ],
+                "purpose": "Inf\u00e9rence de l'agent de d\u00e9veloppement distant",
+                "target": "clover/cliproxyapi"
+              }
+            ]
+          },
+          "name": "pi-dev-pilot",
+          "ports": {},
+          "runtime": "external",
+          "source": "services/pi-dev-pilot"
         }
       ]
     },
@@ -2613,5 +2647,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 45
+  "workload_count": 46
 }

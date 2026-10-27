@@ -8,6 +8,25 @@
 `just guest-onboot aster check`. Convergence autorisée :
 `just guest-onboot aster apply aster:112` (aucun redémarrage).
 
+## Pilote TUIOS / MimiRelation
+
+Le workload `pi-dev-pilot` est déclaré séparément dans l'inventaire et détaillé
+[dans son contrat](services/pi-dev-pilot/README.md). Il réutilise le runtime Pi
+existant avec un profil minimal isolé, sans synchroniser les extensions personnelles.
+
+```sh
+just aster-dev-pilot             # dry-run offline
+just aster-dev-pilot apply       # convergence explicite
+just aster-dev-pilot check
+just aster-dev-pilot smoke       # modèle réel, outils de lecture seulement
+just aster-dev-pilot start
+```
+
+Depuis Marigold : `tuios attach --host aster mimirelation-pilot`.
+Ce pilote est jetable et non sauvegardé ; il ne remplace pas le checkout
+Marigold et ne livre rien à Jasmine. Le daemon natif TUIOS est géré par son CLI,
+sans unité systemd ; après reboot il faut reprendre explicitement Pi.
+
 ## Inspect
 
 ```bash

@@ -98,6 +98,24 @@
         "data_paths": [
           "/srv/pi-worker"
         ]
+      },
+      {
+        "name": "pi-dev-pilot",
+        "source": "services/pi-dev-pilot",
+        "runtime": "external",
+        "dependencies": {
+          "coverage": "partial",
+          "notes": "Pilote TUIOS/Pi MimiRelation : runtime et credentials du worker existant, modèle Clover. Auth Git Gitea et capacités de développement supplémentaires non certifiées ; aucun appel à Jasmine.",
+          "evidence": ["services/pi-dev-pilot/README.md", "services/pi-dev-pilot/pilot.json"],
+          "services": [
+            {"target": "aster/ai-worker", "purpose": "Installation Pi et configuration provider/credentials existantes du worker", "evidence": ["services/pi-dev-pilot/README.md"]},
+            {"target": "clover/cliproxyapi", "purpose": "Inférence de l'agent de développement distant", "evidence": ["services/pi-dev-pilot/README.md"]}
+          ]
+        },
+        "data_paths": [
+          "/srv/pi-worker/runs/mimirelation-tuios-pilot",
+          "/root/.local/state/tuios"
+        ]
       }
     ],
     "backup": {
