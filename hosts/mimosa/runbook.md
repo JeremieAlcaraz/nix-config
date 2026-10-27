@@ -23,6 +23,39 @@ The first deployment of the editorial fast-release boundary also requires the de
 
 ## Studio Surrealist privé
 
+### Reprise automatique de la publication
+
+`surrealist-web.nix` déclare `tailscale-serve-j12z-surrealist.service` et son
+timer. Le contrôle démarre au boot puis toutes les minutes. Il vérifie le socket
+local, la redirection TCP 443 → 8443 et l'annonce du service, puis répare
+uniquement ce qui manque. Un échec est réessayé toutes les 15 secondes. Il ne
+réinitialise pas Tailscale et ne draine pas les connexions existantes.
+
+Le 27 octobre 2026, le site répondait localement mais l'annonce était absente.
+Le contrôleur a été installé immédiatement sous `/etc/systemd/system.attached/`
+(chemin de recherche systemd persistant, de priorité inférieure aux unités
+NixOS), avec le helper sous `/etc/j12z-surrealist-recovery/reconcile.sh` et les
+liens `multi-user.target.wants/` et `timers.target.wants/`. Les modèles de ces
+unités sont dans `services/j12zdotcom/systemd/`. Cette installation ciblée évite
+une activation globale depuis le checkout Magnolia qui comporte des changements
+locaux. Lors d'une prochaine activation NixOS du module corrigé, ses unités
+prennent la priorité ; les deux fichiers et leurs liens sous `system.attached`
+ainsi que le helper de secours peuvent alors être retirés après vérification.
+
+Pour un arrêt volontaire de la publication, arrêter d'abord le timer **et** le
+service avant de drainer, sinon la réconciliation rétablira l'annonce :
+
+```bash
+ssh mimosa 'sudo systemctl stop tailscale-serve-j12z-surrealist.timer tailscale-serve-j12z-surrealist.service'
+```
+
+Pour reprendre :
+
+```bash
+ssh mimosa 'sudo systemctl start tailscale-serve-j12z-surrealist.service tailscale-serve-j12z-surrealist.timer'
+```
+
+
 L'état déclaré ajoute Caddy sur `127.0.0.1:8443`, le certificat ACME DNS-01, le CNAME DNS-only et `svc:j12z-surrealist:443`. Le service existant `svc:j12z-surrealdb:8000` reste inchangé.
 
 Validation hors ligne :

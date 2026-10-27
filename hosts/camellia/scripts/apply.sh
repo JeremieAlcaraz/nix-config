@@ -77,6 +77,7 @@ cp "${SERVICE_DIR}/Caddyfile" "$tmpdir/Caddyfile"
 cp "${SERVICE_DIR}/cert-alert/admin-cert-expiry-check.sh" "$tmpdir/admin-cert-expiry-check.sh"
 cp "${SERVICE_DIR}/systemd/admin-cert-expiry-check.service" "$tmpdir/admin-cert-expiry-check.service"
 cp "${SERVICE_DIR}/systemd/admin-cert-expiry-check.timer" "$tmpdir/admin-cert-expiry-check.timer"
+cp "${SERVICE_DIR}/systemd/caddy-recovery.conf" "$tmpdir/caddy-recovery.conf"
 
 log "deploying Caddyfile and cert alert units"
 tar -C "$tmpdir" -czf - . | tailscale ssh "$SSH_TARGET" '
@@ -89,6 +90,7 @@ install -m 0644 "$tmp/Caddyfile" /etc/caddy/Caddyfile
 install -m 0755 "$tmp/admin-cert-expiry-check.sh" /usr/local/bin/admin-cert-expiry-check.sh
 install -m 0644 "$tmp/admin-cert-expiry-check.service" /etc/systemd/system/admin-cert-expiry-check.service
 install -m 0644 "$tmp/admin-cert-expiry-check.timer" /etc/systemd/system/admin-cert-expiry-check.timer
+install -m 0644 "$tmp/caddy-recovery.conf" /etc/systemd/system/caddy.service.d/recovery.conf
 rm -rf "$tmp"
 set -a
 . /etc/j12z-admin/cloudflare.env
