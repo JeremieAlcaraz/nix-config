@@ -1,165 +1,138 @@
 # SOP — Mise à jour de Gitea sur dandelion
 
-> Objectif : mettre à jour Gitea de façon reproductible via le flake Nix, avec backup, validation et rollback.
+> Objectif : mettre à jour Gitea de façon reproductible via le flake Nix, avec backup vérifié, snapshot de rollback et post-checks.
+
+Contexte :
+
+- `dandelion` = CT 134 sur `daisy` (stockage `local-zfs`), Gitea + PostgreSQL natifs NixOS.
+- `services.gitea.package = giteaPkgs.gitea;` où `giteaPkgs` vient de l'input dédié **`nixpkgs-gitea`**. Bumper cet input ne met à jour que Gitea ; `nixpkgs-unstable` (Tailscale, Home Manager Darwin) reste inchangé.
+- Le schéma de base est migré au premier démarrage d'une nouvelle version majeure : `nixos-rebuild --rollback` seul **ne suffit pas** à revenir en arrière.
+- Règle maison : pas d'évaluation/build Nix sur `marigold` ; build sur `magnolia`, switch sur la cible depuis le cache Magnolia.
 
 ---
 
-## 0) Pré-requis
+## 0) Préparation
 
-- Repo à jour sur la machine d’admin (ex: `marigold`) :
-  - `cd ~/code/infra`
-  - `git pull --ff-only`
-- Accès SSH à `dandelion`
-- Services backup Gitea opérationnels (`gitea-backup.service`)
+1. Lire les breaking changes de chaque release sautée (blog Gitea) et les confronter à `hosts/dandelion/configuration.nix`.
+2. Vérifier la version en prod :
+
+```bash
+curl -fsS https://host.tailnet.example/api/v1/version
+```
+
+3. Créer l'issue Gitea `[TASK] Upgrade Gitea on dandelion from X to Y`.
 
 ---
 
-## 1) Vérifier la version actuelle
+## 1) Backup complet + vérification d'intégrité (obligatoire)
 
-Depuis le repo `infra` :
+Backup Restic cohérent (Gitea arrêté pendant `pg_dump` + `/var/lib/gitea`, ~3 min d'arrêt) :
 
 ```bash
-nix eval --raw .#nixosConfigurations.dandelion.config.services.gitea.package.version
+./hosts/dandelion/scripts/gitea-restic-run-now.sh RUN-GITEA-BACKUP-NOW
 ```
 
-Sur `dandelion` (version réellement en prod) :
+Noter `snapshot_id`. Puis restore complet dans un répertoire jetable + `pg_restore` dans une base jetable (~10 min, ~18 GiB sur disque) :
 
 ```bash
-ssh jeremie@dandelion 'gitea --version'
+ssh dandelion sudo systemd-run --unit=gitea-upgrade-restore-smoke \
+  --setenv=SMOKE_DATABASE=gitea_upgrade_smoke \
+  --setenv=RESTORE_ROOT=/var/tmp/gitea-upgrade-smoke \
+  -p TimeoutStartSec=10800 --service-type=oneshot --no-block \
+  /run/current-system/sw/bin/gitea-restic-restore-smoke
+ssh dandelion sudo journalctl -u gitea-upgrade-restore-smoke -o cat -n 40 --no-pager
 ```
 
----
+Attendu : `restoring snapshot <snapshot_id>`, `database_restore_tables>0`, `restore_repository_count>0`, `pg_restore_list=ok`.
 
-## 2) Prendre un backup juste avant upgrade (obligatoire)
-
-```bash
-ssh jeremie@dandelion 'sudo systemctl start gitea-backup.service'
-ssh jeremie@dandelion 'sudo systemctl status gitea-backup.service --no-pager'
-ssh jeremie@dandelion 'ls -lt /var/backups/gitea | head -5'
-```
-
-Option suivi live :
+Contrôle structurel du dépôt Restic (lecture d'un échantillon de 5 %) :
 
 ```bash
-ssh jeremie@dandelion 'sudo journalctl -u gitea-backup -f'
-```
-
----
-
-## 3) Mettre à jour l’input qui fournit Gitea
-
-`dandelion` utilise `services.gitea.package = unstablePkgs.gitea;`, donc il faut mettre à jour `nixpkgs-unstable` :
-
-```bash
-cd ~/code/infra
-nix flake lock --update-input nixpkgs-unstable
-```
-
-Vérifier ce qui a changé :
-
-```bash
-git diff -- flake.lock
-```
-
-Vérifier la nouvelle version Gitea ciblée :
-
-```bash
-nix eval --raw .#nixosConfigurations.dandelion.config.services.gitea.package.version
+ssh dandelion sudo systemctl start gitea-restic-check.service
+ssh dandelion systemctl show gitea-restic-check -p Result
 ```
 
 ---
 
-## 4) Build de validation avant déploiement
+## 2) Bump de la version (sur magnolia)
+
+Modifier si besoin la config (breaking changes), puis mettre à jour l'input dédié depuis un clone temporaire sur `magnolia` :
 
 ```bash
-nix build .#nixosConfigurations.dandelion.config.system.build.toplevel
+ssh magnolia git clone -q --depth 1 ssh://gitea@dandelion:2222/jeremiealcaraz/infra.git /tmp/infra-gitea-upgrade
+# copier les fichiers modifiés localement vers /tmp/infra-gitea-upgrade si nécessaire
+ssh magnolia nix flake update nixpkgs-gitea --flake /tmp/infra-gitea-upgrade
+ssh magnolia nix eval --raw /tmp/infra-gitea-upgrade#nixosConfigurations.dandelion.config.services.gitea.package.version
+scp magnolia:/tmp/infra-gitea-upgrade/flake.lock flake.lock
 ```
 
-Si ça casse ici, **on n’applique pas** en prod.
+Vérifier que `git diff flake.lock` ne touche que `nixpkgs-gitea`.
 
 ---
 
-## 5) Déployer sur dandelion
-
-### Option A — depuis dandelion
+## 3) Build de validation (sur magnolia, remplit le cache)
 
 ```bash
-ssh jeremie@dandelion
-cd /etc/nixos
-git pull --ff-only
-sudo nixos-rebuild switch --flake .#dandelion
+ssh magnolia nix build --no-link --print-out-paths \
+  /tmp/infra-gitea-upgrade#nixosConfigurations.dandelion.config.system.build.toplevel \
+  /tmp/infra-gitea-upgrade#nixosConfigurations.dandelion-stage.config.system.build.toplevel
 ```
 
-### Option B — depuis la machine d’admin (si ton setup le permet)
-
-```bash
-cd ~/code/infra
-sudo nixos-rebuild switch --flake .#dandelion --target-host jeremie@dandelion --use-remote-sudo
-```
+Si ça casse ici, **on n'applique pas** en prod. Puis commit + push (référencer l'issue).
 
 ---
 
-## 6) Post-checks (smoke tests)
+## 4) Snapshot Proxmox de rollback
+
+Juste avant le switch, Gitea arrêté pour un état disque propre :
 
 ```bash
-# Service up
-ssh jeremie@dandelion 'systemctl is-active gitea && systemctl is-active postgresql'
-
-# Version API
-curl -fsS http://dandelion:3000/api/v1/version
-
-# Logs récents
-ssh jeremie@dandelion 'sudo journalctl -u gitea -n 80 --no-pager'
-
-# Runner (si utilisé)
-ssh jeremie@dandelion 'systemctl status podman-gitea-runner --no-pager'
+ssh dandelion sudo systemctl stop gitea
+# sur daisy (ou via l'API Proxmox) :
+pct snapshot 134 pre-gitea-<version>
 ```
 
-Vérifs fonctionnelles recommandées :
-- login UI
-- clone/push sur un repo de test
-- exécution d’un workflow Actions simple
+Le switch redémarre Gitea.
 
 ---
 
-## 7) Commit de traçabilité
+## 5) Déploiement (cache Magnolia)
 
 ```bash
-cd ~/code/infra
-git add flake.lock
-git commit -m "chore(dandelion): bump nixpkgs-unstable (gitea update)"
-git push
+ssh magnolia 'cd /etc/nixos && sudo git fetch origin && sudo git reset --hard origin/main && nix build .#nixosConfigurations.dandelion.config.system.build.toplevel'
+ssh dandelion 'cd /etc/nixos && sudo git fetch origin && sudo git reset --hard origin/main && sudo nixos-rebuild switch --flake .#dandelion'
 ```
 
 ---
 
-## 8) Rollback (si incident)
-
-Rollback immédiat :
+## 6) Post-checks
 
 ```bash
-ssh jeremie@dandelion 'sudo nixos-rebuild switch --rollback'
+curl -fsS https://host.tailnet.example/api/v1/version
+ssh dandelion systemctl is-active gitea postgresql
+ssh dandelion sudo journalctl -u gitea -b -n 120 --no-pager   # migrations, WARN/ERROR de config
+git ls-remote gitea@host.tailnet.example:jeremiealcaraz/infra.git HEAD   # SSH git
 ```
 
-Puis re-check :
-
-```bash
-ssh jeremie@dandelion 'systemctl status gitea --no-pager'
-```
-
-Si besoin de restauration de données (cas grave), utiliser :
-- `docs/GITEA-BACKUP-RESTORE.md`
+Vérifier aussi : bandeau d'avertissements de configuration dans *Administration du site*, login UI, un push, un workflow Actions sur Tulip.
 
 ---
 
-## Checklist rapide (copier/coller PR)
+## 7) Rollback (si incident)
 
-- [ ] Version actuelle notée
-- [ ] Backup manuel exécuté et vérifié
-- [ ] `nixpkgs-unstable` mis à jour
-- [ ] Build `dandelion` OK
-- [ ] `nixos-rebuild switch` OK
-- [ ] API/version + login + push test OK
-- [ ] Runner OK (si utilisé)
-- [ ] `flake.lock` commit/push
-- [ ] Plan rollback prêt
+1. Rollback complet (binaire **et** base) : `pct rollback 134 pre-gitea-<version>` sur daisy, puis `pct start 134`.
+2. À défaut : `nixos-rebuild switch --rollback` puis restore Restic du snapshot de l'étape 1 (`docs/GITEA-BACKUP-RESTORE.md`).
+
+Supprimer le snapshot Proxmox une fois l'upgrade validé quelques jours (il retient de l'espace ZFS).
+
+---
+
+## Checklist
+
+- [ ] Breaking changes relus et traités
+- [ ] Backup Restic manuel OK + restore smoke OK + `restic check` OK
+- [ ] Build `dandelion` et `dandelion-stage` OK sur magnolia
+- [ ] Commit/push référencant l'issue
+- [ ] Snapshot Proxmox pris
+- [ ] Switch OK, version attendue, logs propres
+- [ ] SSH/HTTPS/UI/Actions OK

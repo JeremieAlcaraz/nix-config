@@ -1,7 +1,8 @@
-{ config, lib, modulesPath, pkgs, nixpkgs-unstable, cutover ? false, ... }:
+{ config, lib, modulesPath, pkgs, nixpkgs-unstable, nixpkgs-gitea, cutover ? false, ... }:
 
 let
   unstablePkgs = import nixpkgs-unstable { system = "x86_64-linux"; };
+  giteaPkgs = import nixpkgs-gitea { system = "x86_64-linux"; };
   hostName = if cutover then "dandelion" else "dandelion-stage";
   giteaDomain = "${hostName}host.tailnet.example";
   catppuccinGiteaTheme = pkgs.fetchzip {
@@ -118,7 +119,7 @@ in
 
   services.gitea = {
     enable = true;
-    package = unstablePkgs.gitea;
+    package = giteaPkgs.gitea;
     appName = if cutover then "Dandelion" else "Dandelion staging";
     database = {
       type = "postgres";
@@ -138,11 +139,20 @@ in
         SSH_LISTEN_PORT = 2222;
       };
       service.DISABLE_REGISTRATION = true;
-      actions.ENABLED = cutover;
+      actions = {
+        ENABLED = cutover;
+        # Gitea 28 expires completed runs after 400 days by default; keep history.
+        RUN_RETENTION_DAYS = 0;
+      };
       mailer.ENABLED = false;
       cron.ENABLED = cutover;
       mirror.ENABLED = cutover;
-      webhook.ALLOWED_HOST_LIST = "loopback";
+      # Gitea 28 moved the webhook/OAuth2 allowlist to [security]; strict keeps
+      # it exclusive (lax would allow every public host).
+      security = {
+        EGRESS_MODE = "strict";
+        ALLOWED_HOST_LIST = "loopback";
+      };
       metrics.ENABLED = true;
       session.PROVIDER = "db";
       log.LEVEL = "Info";

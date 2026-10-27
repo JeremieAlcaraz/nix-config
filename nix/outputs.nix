@@ -1,5 +1,5 @@
 # Nix-only outputs. The repository-wide operational entry point is ../justfile.
-{ self, nixpkgs, nixpkgs-unstable, nix-yazi-plugins, j12zdotcom, sops-nix, home-manager, darwin, try, ... }:
+{ self, nixpkgs, nixpkgs-unstable, nixpkgs-gitea, nix-yazi-plugins, j12zdotcom, sops-nix, home-manager, darwin, try, ... }:
 let
   system = "x86_64-linux";
 
@@ -96,7 +96,7 @@ in {
     # Dandelion - canonical Gitea NixOS LXC on Daisy
     dandelion = nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit nixpkgs-unstable; cutover = true; };
+      specialArgs = { inherit nixpkgs-unstable nixpkgs-gitea; cutover = true; };
       modules = [
         sops-nix.nixosModules.sops
         ../hosts/dandelion/configuration.nix
@@ -108,7 +108,7 @@ in {
     # Tailscale state, SSH host keys or running scheduled Gitea activity.
     dandelion-stage = nixpkgs.lib.nixosSystem {
       inherit system;
-      specialArgs = { inherit nixpkgs-unstable; cutover = false; };
+      specialArgs = { inherit nixpkgs-unstable nixpkgs-gitea; cutover = false; };
       modules = [
         sops-nix.nixosModules.sops
         ../hosts/dandelion/configuration.nix
