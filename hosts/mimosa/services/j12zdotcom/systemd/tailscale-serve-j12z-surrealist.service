@@ -1,0 +1,16 @@
+[Unit]
+Description=Reconcile the private Surrealist Tailscale service
+Wants=tailscaled.service caddy.service
+After=tailscaled.service tailscale.service caddy.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+Environment=PATH=/run/current-system/sw/bin
+ExecStart=/run/current-system/sw/bin/bash /etc/j12z-surrealist-recovery/reconcile.sh
+Restart=on-failure
+RestartSec=15s
+TimeoutStartSec=30s
+
+[Install]
+WantedBy=multi-user.target

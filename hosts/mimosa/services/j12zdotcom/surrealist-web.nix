@@ -79,6 +79,33 @@ in
       };
     };
 
+    # Réparer aussi les annonces perdues après un redémarrage de tailscaled.
+    systemd.services.tailscale-serve-j12z-surrealist = {
+      description = "Reconcile the private Surrealist Tailscale service";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "tailscaled.service" "caddy.service" ];
+      after = [ "tailscaled.service" "tailscale.service" "caddy.service" ];
+      path = [ config.services.tailscale.package pkgs.jq pkgs.coreutils pkgs.bash ];
+      script = builtins.readFile ./scripts/surrealist-serve-reconcile.sh;
+      unitConfig.StartLimitIntervalSec = 0;
+      serviceConfig = {
+        Type = "oneshot";
+        Restart = "on-failure";
+        RestartSec = "15s";
+        TimeoutStartSec = "30s";
+      };
+    };
+
+    systemd.timers.tailscale-serve-j12z-surrealist = {
+      description = "Check the Surrealist service advertisement every minute";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnBootSec = "30s";
+        OnUnitInactiveSec = "60s";
+        Unit = "tailscale-serve-j12z-surrealist.service";
+      };
+    };
+
     systemd.services.j12z-surrealist-cloudflare-dns = {
       description = "Ensure the private Surrealist Cloudflare DNS record";
       wantedBy = [ "multi-user.target" ];

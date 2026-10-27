@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the Surrealist service advertisement every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=60s
+Unit=tailscale-serve-j12z-surrealist.service
+
+[Install]
+WantedBy=timers.target
