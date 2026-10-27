@@ -21,7 +21,7 @@ assert matches[0] == {
     "port": 5174,
     "autoApproveTag": "tag:newmachine",
     "transport": "tailscale-ssh",
-    "accessSources": ["autogroup:members"],
+    "accessSources": ["autogroup:members", "192.0.2.20"],
 }
 PY
 

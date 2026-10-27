@@ -15,10 +15,10 @@ fail() { echo "MimiRemind Tailscale service test failed: $*" >&2; exit 1; }
 [[ "$(jq -r '.services[] | select(.name == "mimiremind") | .autoApproveTag' "$SERVICES")" == "tag:newmachine" ]] || fail "wrong auto-approval boundary"
 [[ "$(jq -r '.services[] | select(.name == "mimiremind") | .transport' "$SERVICES")" == "tailscale-ssh" ]] || fail "wrong remote transport"
 
-expected_sources='["192.0.2.20","192.0.2.20","192.0.2.20","192.0.2.20"]'
+expected_sources='["192.0.2.20","192.0.2.20","192.0.2.20","192.0.2.20","192.0.2.20"]'
 actual_sources="$(jq -c '.services[] | select(.name == "mimiremind") | .accessSources | sort' "$SERVICES")"
 [[ "$actual_sources" == "$expected_sources" ]] || fail "least-privilege source list does not match Marigold, Jasmine, Aster and Heather"
-[[ "$(jq -r '.services[] | select(.name == "mimiremind") | .accessSources[]' "$SERVICES" | sort -u | wc -l | tr -d ' ')" == "4" ]] || fail "source identities must be unique"
+[[ "$(jq -r '.services[] | select(.name == "mimiremind") | .accessSources[]' "$SERVICES" | sort -u | wc -l | tr -d ' ')" == "5" ]] || fail "source identities must be unique"
 ! jq -e '.services[] | select(.name == "mimiremind") | .accessSources[] | select(. == "autogroup:members" or . == "tag:newmachine" or . == "*")' "$SERVICES" >/dev/null || fail "broad source selector is forbidden"
 
 [[ -x "$DRAIN" ]] || fail "targeted drain helper is not executable"

@@ -24,7 +24,7 @@ expected = {
     "port": 5173,
     "autoApproveTag": "tag:newmachine",
     "transport": "tailscale-ssh",
-    "accessSources": ["autogroup:members", "192.0.2.20"],
+    "accessSources": ["autogroup:members", "192.0.2.20", "192.0.2.20"],
 }
 if matches[0] != expected:
     raise SystemExit(f"unexpected mimihome service declaration: {matches[0]}")
@@ -38,7 +38,7 @@ Mimihome private publication plan
   host:         $HOST (tag:newmachine)
   endpoint:     HTTPS 443 -> http://127.0.0.1:$BACKEND_PORT
   URL:          $PUBLIC_URL
-  access:       autogroup:members + Petunia 192.0.2.20 -> svc:$SERVICE:443
+  access:       autogroup:members + Petunia 192.0.2.20 + Freesia 192.0.2.20 -> svc:$SERVICE:443
   policy:       targeted sync for svc:$SERVICE
   rollback:     drain then remove only svc:$SERVICE HTTPS 443
   preserves:    identity, other Serve entries, runtime, data and backup

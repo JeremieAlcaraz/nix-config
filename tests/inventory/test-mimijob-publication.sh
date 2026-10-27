@@ -16,7 +16,7 @@ service="$(jq -ec '[.services[] | select(.name == "mimijob")] | if length == 1 t
 [[ "$(jq -r .autoApproveTag <<<"$service")" == tag:newmachine ]] || fail "wrong auto-approver tag"
 [[ "$(jq -r .transport <<<"$service")" == tailscale-ssh ]] || fail "wrong transport"
 [[ "$(jq -r '.mode // "http"' <<<"$service")" == http ]] || fail "wrong Serve mode"
-[[ "$(jq -c .accessSources <<<"$service")" == '["autogroup:members"]' ]] || fail "unexpected access scope"
+[[ "$(jq -c .accessSources <<<"$service")" == '["autogroup:members","192.0.2.20"]' ]] || fail "unexpected access scope"
 
 PUBLISH="$SERVICE_DIR/publish-private.sh"
 CHECK="$SERVICE_DIR/check-publication.sh"
