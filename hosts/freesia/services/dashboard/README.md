@@ -78,6 +78,18 @@ Applied on 2026-07-10:
 - public URL: `https://host.tailnet.example/`;
 - former `poppy:3012` target replaced in `ops/tailscale/services.json`.
 
+## Contrôles de disponibilité des applications
+
+Les points de statut Homarr sont calculés depuis Freesia (`192.0.2.20`), dont l’identité Tailscale est taguée. Un accès autorisé à `autogroup:members` pour le navigateur de Jérémie ne suffit donc pas à autoriser les contrôles du dashboard.
+
+`ops/tailscale/services.json` déclare explicitement Freesia dans `accessSources` pour `mimihome`, `mimijob` et `mimiremind`. Conserver cette source lors des mises à jour ; si Freesia change d’identité Tailscale, mettre à jour ces trois déclarations avant de synchroniser la policy via le golden path. Les contrôles sont relancés chaque minute.
+
+Les liens applicatifs sont :
+
+- `https://host.tailnet.example/`
+- `https://host.tailnet.example/`
+- `https://host.tailnet.example/dashboard` (la racine `/` renvoie `404`).
+
 ## Checks
 
 From the repo:

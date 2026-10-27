@@ -211,6 +211,7 @@
       "transport": "tailscale-ssh",
       "accessSources": [
         "autogroup:members",
+        "192.0.2.20",
         "192.0.2.20"
       ]
     },
@@ -228,7 +229,8 @@
       "autoApproveTag": "tag:newmachine",
       "transport": "tailscale-ssh",
       "accessSources": [
-        "autogroup:members"
+        "autogroup:members",
+        "192.0.2.20"
       ]
     },
     {
@@ -238,6 +240,7 @@
       "autoApproveTag": "tag:newmachine",
       "transport": "tailscale-ssh",
       "accessSources": [
+        "192.0.2.20",
         "192.0.2.20",
         "192.0.2.20",
         "192.0.2.20",
