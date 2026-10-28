@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Remote half of the opt-in Debian interactive shell profile (payload via stdin)."""
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import pwd
 import shutil
 import subprocess
+import tarfile
+import urllib.request
 
 PACKAGES = ['fish', 'git', 'ripgrep', 'fd-find', 'bat', 'fzf', 'tree', 'htop', 'nano']
 START = '# BEGIN infra-dev-shell'
@@ -69,6 +72,22 @@ def execute(payload):
             run(['apt-get', 'install', '-y', '--no-install-recommends', *missing], env=env)
         root.mkdir(mode=0o700, parents=True, exist_ok=True)
         root.chmod(0o700)
+        tools = json.loads(payload['files']['tools.json'])
+        eza = root / 'bin/eza'
+        if not eza.exists() or json.loads((root / 'tools.json').read_text())['eza'] != tools['eza']:
+            assert os.uname().machine == 'x86_64', 'Pinned eza archive requires x86_64'
+            spec = tools['eza']
+            with urllib.request.urlopen(spec['archive_url'], timeout=30) as response:
+                archive = response.read(32 * 1024 * 1024)
+            assert hashlib.sha256(archive).hexdigest() == spec['archive_sha256'], 'eza archive checksum mismatch'
+            with tarfile.open(fileobj=io.BytesIO(archive), mode='r:gz') as tar:
+                members = [m for m in tar.getmembers() if m.isfile() and Path(m.name).name == 'eza']
+                assert len(members) == 1 and members[0].size < 32 * 1024 * 1024
+                binary = tar.extractfile(members[0]).read()
+            eza.parent.mkdir(mode=0o700, exist_ok=True)
+            eza.write_bytes(binary)
+            eza.chmod(0o700)
+        assert tools['eza']['version'] in run([str(eza), '--version'], capture_output=True, text=True).stdout
         for name, content in payload['files'].items():
             target = root / name
             target.write_text(content)
@@ -92,7 +111,7 @@ def execute(payload):
             (root / 'bashrc.before').chmod(0o600)
             bashrc.write_text(bash + '\n' + block + '\n')
         run(['/usr/bin/fish', '--no-config', '--no-execute', str(root / 'config.fish')])
-        managed = [root / name for name in payload['files']] + [loader, env_path]
+        managed = [root / name for name in payload['files']] + [loader, env_path, eza]
         result = {'host': payload['host'], 'config': cfg,
                   'files': {str(path): digest(path) for path in managed}}
         temp = receipt_path.with_suffix('.tmp')
@@ -100,11 +119,13 @@ def execute(payload):
         temp.chmod(0o600)
         temp.replace(receipt_path)
         assert services(cfg.get('preserve_services', [])) == before, 'Preserved service state/PID changed'
+    eza_version = json.loads(payload['files']['tools.json'])['eza']['version']
+    assert eza_version in run([str(root / 'bin/eza'), '--version'], capture_output=True, text=True).stdout
     for command in ['fish', 'git', 'rg', 'fdfind', 'batcat', 'fzf', 'tree', 'htop', 'nano']:
         assert shutil.which(command), 'Missing tool: ' + command
     run(['/usr/bin/fish', '-i', '-c',
          'test "$STARSHIP_CONFIG" = "$INFRA_DEV_SHELL_ROOT/starship.toml"; or exit 1; '
-         'functions -q c pi bat fd fish_prompt; or exit 1; '
+         'functions -q c pi bat fd ll la lla fish_prompt; or exit 1; '
          'abbr --query gs; or exit 1; '
          'bind \\cr | string match -q "*fzf-history-widget*"; or exit 1; '
          'c; or exit 1; test "$PWD" = "$INFRA_DEV_REPO"; or exit 1; '

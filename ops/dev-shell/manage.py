@@ -58,7 +58,7 @@ def main():
         print('apply: Debian Fish + tools; managed interactive Bash→Fish hook; no daemon restart.')
         return
     payload = {'host': options.host, 'mode': options.mode, 'config': cfg,
-               'files': {name: (HERE / name).read_text() for name in ['config.fish', 'starship.toml']}}
+               'files': {name: (HERE / name).read_text() for name in ['config.fish', 'starship.toml', 'tools.json']}}
     program = 'PAYLOAD = ' + repr(payload) + '\n' + (HERE / 'install.py').read_text()
     subprocess.run(['tailscale', 'ssh', target, shlex.join(['python3', '-'])],
                    input=program, text=True, check=True)
