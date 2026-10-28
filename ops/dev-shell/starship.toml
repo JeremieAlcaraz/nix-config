@@ -1,0 +1,44 @@
+# Style du Mac, limité aux informations utiles au développement distant.
+add_newline = true
+command_timeout = 1000
+format = "$hostname$shell$directory$git_branch$git_state$git_status$nodejs$cmd_duration$line_break$character"
+
+[hostname]
+ssh_only = false
+format = "[🌼 $hostname]($style) "
+style = "bold purple"
+
+[shell]
+disabled = false
+fish_indicator = "🐟"
+format = "[$indicator]($style) "
+style = "bold blue"
+
+[directory]
+truncation_length = 3
+fish_style_pwd_dir_length = 3
+style = "bold yellow"
+
+[git_branch]
+symbol = " "
+
+[git_status]
+format = '([$all_status$ahead_behind](bold red) )'
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇡${ahead_count}⇣${behind_count}"
+conflicted = "✖${count}"
+untracked = "?${count}"
+modified = "+${count}"
+staged = "●${count}"
+stashed = ""
+renamed = ""
+deleted = ""
+ignore_submodules = true
+
+[nodejs]
+symbol = "⬢ "
+
+[character]
+success_symbol = "[🚀 DX ➜](bold green)"
+error_symbol = "[💀 DX ➜](bold red)"

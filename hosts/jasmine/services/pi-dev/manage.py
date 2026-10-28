@@ -20,7 +20,8 @@ DECL = '/opt/infra/jasmine-pi-dev/declaration'
 assert C['root'] == ROOT and C['host'] == HOST and C['ctid'] == 157
 FILES = ['pilot.json', 'package.json', 'package-lock.json', 'install.py', 'launch.sh',
          'settings.json', 'models.json', 'context.md', 'starship.toml', 'shell.bash',
-         'tuios-link.sh', 'preview.py', 'skills.json']
+         'tuios-link.sh', 'preview.py', 'skills.json', 'dev-shell.json']
+SHELL_MANAGER = HERE.parents[3] / 'ops/dev-shell/manage.py'
 
 
 def run(args, **kw):
@@ -79,6 +80,7 @@ def apply(source):
     remote('sh', '-c', 'cd /srv/jasmine-pi-dev/repo && npm ci --ignore-scripts --no-audit --no-fund')
     sync_skills()
     connect()
+    run(['python3', str(SHELL_MANAGER), 'jasmine', 'apply'])
     check()
 
 
@@ -131,7 +133,8 @@ def check():
     for skill in json.loads((HERE / 'skills.json').read_text()):
         assert text('sha256sum', ROOT + '/profile/skills/' + skill['name'] + '/SKILL.md').split()[0] == skill['sha256'], 'Skill drift: ' + skill['name']
     run(['tuios', 'hosts', 'test', 'jasmine'])
-    print('Jasmine Pi/TUIOS/Starship, isolated checkout and profile: verified')
+    run(['python3', str(SHELL_MANAGER), 'jasmine', 'check'])
+    print('Jasmine Pi/TUIOS/Fish/Starship, isolated checkout and profile: verified')
 
 
 def sync_skills():
