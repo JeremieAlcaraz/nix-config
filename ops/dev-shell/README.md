@@ -24,7 +24,13 @@ Aucun gestionnaire de plugins ni copie complète des dotfiles.
 
 Raccourcis : `c` (dépôt de cet hôte), `pi`, `gs`, `ga`, `gc`, `gd`, `gdc`,
 `gl`, `gp`, `gpl` (pull fast-forward seulement), `ll`, `la`, `t2`, `t3`,
-`..`, `...`, `reload`, `shell-help`. `bat` utilise le binaire Debian batcat ;
+`..`, `...`, `reload`, `shell-help`. `ll` et `la` utilisent eza avec les mêmes
+options que le Mac : icônes, dossiers en premier et exclusions des dotfiles Zsh.
+`lla` affiche tout sans ces exclusions. eza **0.23.5** est installé dans
+`state_root/bin` depuis l'archive officielle Linux x86_64 musl, avec SHA-256
+épinglé dans `tools.json` (métadonnée digest de la release GitHub officielle).
+Son binaire est ensuite inclus dans les empreintes du reçu ; aucun dépôt APT
+supplémentaire. `bat` utilise le binaire Debian batcat ;
 `fd` conserve sa fonction native de recherche. Les commandes Git restent
 visibles grâce aux abréviations Fish. Aucun alias de reset automatique.
 
@@ -49,4 +55,5 @@ ne remplace ni la version ni le reçu du pilote Pi.
 
 Références : [Fish 3.6](https://fishshell.com/docs/3.6/interactive.html),
 [Starship Fish](https://starship.rs/guide/#step-2-set-up-your-shell-to-use-starship),
+[eza installation](https://github.com/eza-community/eza/blob/v0.23.5/INSTALL.md),
 [TUIOS 0.11.1](https://github.com/Gaurav-Gosain/tuios/blob/v0.11.1/docs/CONFIGURATION.md).

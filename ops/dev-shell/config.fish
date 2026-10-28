@@ -2,7 +2,7 @@
 status is-interactive; or return
 
 set -g fish_greeting
-fish_add_path --path $HOME/.local/bin $INFRA_DEV_EXTRA_PATHS
+fish_add_path --path "$INFRA_DEV_SHELL_ROOT/bin" $HOME/.local/bin $INFRA_DEV_EXTRA_PATHS
 set -gx STARSHIP_CONFIG "$INFRA_DEV_SHELL_ROOT/starship.toml"
 set -gx EDITOR nano
 set -gx VISUAL nano
@@ -26,11 +26,23 @@ end
 function fd --description 'fd (nom Debian : fdfind)'
     command fdfind $argv
 end
+abbr --erase ll
+abbr --erase la
+function ll --wraps eza --description 'Liste détaillée comme sur le Mac'
+    command eza -la --icons --group-directories-first \
+        --ignore-glob='.DS_Store|Android|Movies|Music|Pictures|node_modules|__pycache__|.pyc|venv|.venv|.git|.svn|.hg' $argv
+end
+function la --wraps eza --description 'Liste détaillée comme sur le Mac'
+    ll $argv
+end
+function lla --wraps eza --description 'Liste détaillée sans exclusions'
+    command eza -la --icons --group-directories-first $argv
+end
 function shell-help --description 'Raccourcis du profil distant'
     printf '%s\n' \
         'c : dépôt · pi : assistant · reload : nouveau shell Fish' \
         'gs/ga/gc/gd/gdc/gl/gp/gpl : Git (gpl = pull --ff-only)' \
-        'll/la : fichiers · bat : lecture colorée · fd/rg : recherche' \
+        'll/la : eza comme sur le Mac · lla : tout afficher · bat : lecture colorée · fd/rg : recherche' \
         't2/t3 : arborescence · htop : processus' \
         'Ctrl-R : historique · Ctrl-T : fichiers · Alt-C : répertoires'
 end
@@ -43,8 +55,6 @@ abbr --add gdc 'git diff --cached'
 abbr --add gl 'git log --oneline --graph --decorate -15'
 abbr --add gp 'git push'
 abbr --add gpl 'git pull --ff-only'
-abbr --add ll 'ls -lah --color=auto'
-abbr --add la 'ls -A --color=auto'
 abbr --add t2 'tree -L 2'
 abbr --add t3 'tree -L 3'
 abbr --add .. 'cd ..'
