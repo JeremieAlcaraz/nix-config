@@ -7,6 +7,8 @@ Pilote de développement **sur Jasmine CT157**, distinct du moteur de chat appli
 ```bash
 just jasmine-pi-dev                  # plan offline
 just jasmine-pi-dev apply            # installation des outils et checkout isolé
+just dev-shell jasmine apply         # profil Fish/Starship et outils interactifs
+just dev-shell jasmine check         # empreintes, outils et complétion
 just jasmine-pi-dev check            # versions, empreintes, profil, lien TUIOS
 just jasmine-pi-dev start            # session persistante, aucun rejeu si elle existe
 just jasmine-pi-dev smoke            # lecture package.json avec le vrai provider
@@ -26,7 +28,7 @@ just jasmine-pi-dev attach
 
 `attach` ouvre le tunnel OpenSSH puis TUIOS. Pour rejoindre seulement le terminal : `tuios attach --host jasmine mimirelation-dev`. Le transport natif TUIOS ne crée pas le port forwarding OpenSSH ; la commande `attach` du manager le garantit avec une connexion dédiée et un ControlPath propre au pilote. Son alias SSH versionné est inclus dans la configuration du Mac et reste limité à `jasmine-pi-dev`. Les clés d’hôte Jasmine proviennent des métadonnées authentifiées Tailscale ; aucune désactivation de vérification d’hôte.
 
-La session contient le shell Bash/Starship, `preview` et `pi`. `cdm` rejoint le checkout ; `pi` ouvre le profil distant. Pi et les tâches restent sur Jasmine pendant les déconnexions SSH ou la fermeture du Mac. Les sessions Pi sont enregistrées sous `/srv/jasmine-pi-dev/sessions`. Cette persistance couvre la déconnexion ; les travaux en cours ne survivent pas à un redémarrage du conteneur.
+La session contient le shell Fish/Starship, `preview` et `pi`. Le profil interactif est déclaré dans `dev-shell.json` et installé par le gestionnaire commun [`ops/dev-shell`](../../../../ops/dev-shell/README.md) : `just dev-shell jasmine apply`, puis `just dev-shell jasmine check`. `c` et `cdm` rejoignent le checkout ; `pi` ouvre le profil distant. Suggestions, coloration et complétion sont natives à Fish ; `shell-help` liste les raccourcis et les touches fzf. Les nouveaux terminaux TUIOS passent de Bash à Fish uniquement en mode interactif, sans changement du shell de connexion ni redémarrage du daemon. Un terminal déjà ouvert conserve son processus ; utiliser `exec fish` dans un terminal libre pour le mettre à jour. Pi et les tâches restent sur Jasmine pendant les déconnexions SSH ou la fermeture du Mac. Les sessions Pi sont enregistrées sous `/srv/jasmine-pi-dev/sessions`. Cette persistance couvre la déconnexion ; les travaux en cours ne survivent pas à un redémarrage du conteneur.
 
 Le tunnel du pilote déclare `LocalForward 127.0.0.1:5174 127.0.0.1:5174` : ouvrir **http://127.0.0.1:5174** pour voir le frontend du checkout distant avec hot reload. Il réutilise les seuls flags publics de Vite. **Cet aperçu frontend ne dispose pas de l’accès sécurisé aux données** : le backend actuel exige l’identité de Tailscale Serve sur l’origine canonique ; `/api/identity` renvoie 404 via cet aperçu. Aucune identité n’est forgée et aucune sécurité n’est désactivée. L’application complète reste disponible à son URL habituelle sur le miroir Mutagen. La bascule du frontend canonique vers ce checkout reste une étape à valider avec le propriétaire après essai du terminal distant.
 

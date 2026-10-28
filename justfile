@@ -1244,6 +1244,10 @@ garage-imagia-dev mode='dry-run' output='':
 jasmine-pi-dev mode='dry-run':
 	python3 ./hosts/jasmine/services/pi-dev/manage.py {{mode}}
 
+# Profil interactif léger, déclaré sous un workload de l’hôte.
+dev-shell host mode='dry-run':
+	python3 ./ops/dev-shell/manage.py {{host}} {{mode}}
+
 # ── aster: remote pi worker ────────────────────────────────────────
 # Pilote distant MimiRelation : déclaration et opérations explicites séparées.
 aster-dev-pilot mode='dry-run':
