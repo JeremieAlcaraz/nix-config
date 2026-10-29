@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browallia — diagnostic des raccourcis</title>
+<style>
+body{font:18px system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;background:#f6f8fb;color:#172033}h1{font-size:28px}pre{background:white;border:1px solid #ccd4df;border-radius:12px;padding:24px;white-space:pre-wrap}button{font:inherit;padding:10px 16px;cursor:pointer}small{color:#475569}
+</style>
+<h1>Diagnostic ⌘V / Ctrl+V</h1>
+<p>Clique sur <b>Démarrer</b>, puis appuie une fois sur <b>⌘V</b>, relâche les touches, puis une fois sur <b>Ctrl+V</b>.</p>
+<p>Le résultat reste dans cette page. Aucun contenu du presse-papiers n’est lu ni envoyé.</p>
+<button id="start">Démarrer / remettre à zéro</button>
+<pre id="result" aria-live="polite"></pre>
+<small>Ce test ne modifie ni la session distante, ni les réglages clavier.</small>
+<script>
+'use strict';
+const result=document.getElementById('result');
+let active=false;
+let readings={};
+function reset(){
+  let saved;
+  try{saved=localStorage.getItem('translate_shortcuts')}catch{saved='stockage inaccessible'}
+  readings={
+    macReconnu:/mac/i.test(navigator.platform),
+    traductionEnregistree:saved===null?'défaut KasmVNC (activé)':saved,
+    permissionPressePapiers:'non interrogée',
+    commandeRecue:false,
+    commandeV:null,
+    controleV:null,
+    evenementsColler:0
+  };
+  render();
+  if(navigator.permissions){
+    navigator.permissions.query({name:'clipboard-read'}).then(p=>{
+      readings.permissionPressePapiers=p.state;render();
+    }).catch(()=>{readings.permissionPressePapiers='non disponible';render()});
+  }
+}
+function render(){result.textContent=JSON.stringify(readings,null,2)}
+document.getElementById('start').addEventListener('click',()=>{reset();active=true});
+document.addEventListener('keydown',event=>{
+  if(!active)return;
+  if(event.code==='MetaLeft'||event.code==='MetaRight'){
+    readings.commandeRecue=true;render();return;
+  }
+  if(event.code!=='KeyV'&&event.key!=='v'&&event.key!=='V')return;
+  if(!event.metaKey&&!event.ctrlKey)return;
+  const entry={codeV:event.code==='KeyV',lettreV:event.key==='v'||event.key==='V',meta:event.metaKey,ctrl:event.ctrlKey,alt:event.altKey,shift:event.shiftKey};
+  if(event.metaKey)readings.commandeV=entry;
+  if(event.ctrlKey)readings.controleV=entry;
+  event.preventDefault();render();
+},true);
+document.addEventListener('paste',event=>{
+  if(!active)return;
+  event.preventDefault();readings.evenementsColler++;render();
+},true);
+reset();
+</script>
+</html>

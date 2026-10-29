@@ -60,6 +60,9 @@ install -d -o root -g browser -m 0750 /etc/browser-platform
 install -d -o root -g root -m 0755 /usr/local/libexec/browser-platform
 install -d -o root -g root -m 0755 /etc/opt/chrome/policies/managed
 
+install -o root -g root -m 0644 "$PAYLOAD_DIR/assets/keyboard-diagnostic.html" /usr/share/kasmvnc/www/keyboard-diagnostic.html
+install -o root -g root -m 0755 "$PAYLOAD_DIR/scripts/patch-mac-shortcuts.py" /usr/local/libexec/browser-platform/patch-mac-shortcuts.py
+python3 /usr/local/libexec/browser-platform/patch-mac-shortcuts.py --apply
 install -o root -g root -m 0644 "$PAYLOAD_DIR/config/kasmvnc.yaml" /etc/kasmvnc/kasmvnc.yaml
 install -o root -g root -m 0644 "$PAYLOAD_DIR/config/chrome-policy.json" /etc/opt/chrome/policies/managed/browser-platform.json
 install -o root -g root -m 0755 "$PAYLOAD_DIR/scripts/start-kasmvnc.sh" /usr/local/libexec/browser-platform/start-kasmvnc.sh

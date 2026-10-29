@@ -53,6 +53,20 @@ The snakeoil certificate warning is expected only for this temporary tunnel. Inf
 
 Client-to-server and server-to-client clipboard exchange are enabled for login and operator workflows, capped at 1 MiB per transaction. Primary-selection sharing and image MIME types are disabled. Clients cannot override these server settings. Clipboard content logging is disabled.
 
+On macOS clients, `Translate keyboard shortcuts` is intended to translate Command shortcuts to Control shortcuts. An enabled checkbox alone does not certify this behavior in the user's browser. If Ctrl+V works but Command+V does not, `/keyboard-diagnostic.html` provides a small same-origin test of Mac detection, the saved translation setting, clipboard permission state, and diagnostic counters for Meta/Control+V. It never reads clipboard content or transmits the collected results. The operator must start the test and share its displayed result explicitly. The page inherits the normal GUI authentication; installing it does not require a GUI restart.
+
+### Correctif des raccourcis Mac (KasmVNC 1.5.0)
+
+Le diagnostic utilisateur du 29 octobre 2026 confirme la détection du Mac, la réception de Command+V, la traduction activée et la permission clipboard accordée. Dans le client installé, la séquence originale transmet Command comme Alt puis ajoute un Control synthétique qui reste enfoncé après relâchement du raccourci. Le test isolé de la classe Keyboard reproduit ces événements ; cela ne remplace pas la validation du collage dans l’onglet utilisateur.
+
+`scripts/patch-mac-shortcuts.py` applique un correctif local borné à ce bundle : lorsque la traduction est activée sur Mac, Command seul n’est plus envoyé comme Alt et le raccourci traduit est émis comme une frappe complète sous Control, suivie du relâchement de ce Control synthétique. Les tests couvrent Command gauche/droit avec V/C/A, le keyup de lettre absent sur Mac, Ctrl+V physique, Shift maintenu, des combinaisons Alt/Control, Linux et la traduction désactivée.
+
+Le script refuse toute empreinte amont inattendue, est en dry-run sans `--apply`, conserve les cinq fichiers originaux dans `/var/lib/browser-platform-recovery/browallia-mac-shortcuts-v1`, et refuse de rejouer une application partielle. Une application complète déjà reconnue est sans effet. Il ajoute une version aux URL JS, y compris celles des écrans secondaires, pour renouveler le cache. Il ne redémarre aucun service. Le `remote-apply.sh` l’intègre après installation de KasmVNC ; une nouvelle version amont nécessite une nouvelle revue du correctif.
+
+Déploiement ponctuel vérifié : les pages principales et le bundle corrigé ont été récupérés via HTTP authentifié en loopback avec réponse 200 et SHA-256 conforme au reçu. Le test utilisateur ⌘V après rechargement reste requis pour confirmer la résolution du symptôme.
+
+Validation locale de la classe Keyboard réelle, à partir d’un exemplaire du bundle amont vérifié et de sa transformation par `patch_keyboard` : `node tests/test-mac-shortcuts.mjs ORIGINAL_BUNDLE PATCHED_BUNDLE`. Le fixture amont n’est pas dupliqué dans Git.
+
 ## Secret and persistence boundaries
 
 Runtime-only secrets:
