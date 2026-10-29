@@ -326,6 +326,10 @@ acquire_ensure_lock() {
   trap 'release_ensure_lock; exit 130' INT TERM
 }
 
+case "$COMMAND" in
+  start|ensure|resume|smoke) live_mirror_assert_active_profile ;;
+esac
+
 # launchd schedules ensure independently of prior invocations. Serialize it so
 # slow SSH/Tailscale checks cannot overlap and create duplicate sessions.
 if [[ "$COMMAND" == "ensure" ]]; then

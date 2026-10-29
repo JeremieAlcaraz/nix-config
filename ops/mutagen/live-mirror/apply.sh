@@ -9,6 +9,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "$ROOT/lib.sh"
 live_mirror_load_profile "$PROFILE"
+if [[ "$MODE" == apply ]]; then
+  live_mirror_assert_active_profile
+fi
 "$ROOT/profile.py" validate "$LIVE_MIRROR_PROFILE" --repo-root "$LIVE_MIRROR_REPO_ROOT" >/dev/null
 "$ROOT/bootstrap.sh" "$MODE"
 
