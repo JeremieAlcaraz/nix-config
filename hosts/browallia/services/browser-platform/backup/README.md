@@ -6,4 +6,4 @@ Le restore devra couvrir le profil `scraping`, `Local State`, le keyring requis 
 
 Aucune activation de profil restauré ne doit écraser un profil actif sans approbation séparée.
 
-La [préparation de migration du profil Mac](PROFILE-MIGRATION.md) décrit les constats, le point de récupération ponctuel et le blocage d’inspection distante. Les scripts préparés ne sont pas déployés et ne remplacent pas la certification de #813. Le plan sans effet se lit avec `python3 recovery-point.py` ; les tests synthétiques se lancent avec `python3 test-recovery-point.py`.
+La [migration du profil Mac](PROFILE-MIGRATION.md) documente la copie et l’activation réalisées le 29 octobre 2026, ainsi que les points de récupération ponctuels. Les scripts de récupération sont exécutés depuis le Mac ; ils ne remplacent pas la certification de #813. Le plan sans effet se lit avec `python3 recovery-point.py` ; les tests synthétiques se lancent avec `python3 test-recovery-point.py`.

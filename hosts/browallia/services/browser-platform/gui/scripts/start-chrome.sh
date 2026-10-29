@@ -11,7 +11,10 @@ export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_RUNTIME_DIR=/run/browser-platform
 
 profile=/var/lib/browser-platform/profiles/scraping
-install -d -m 0700 "$profile"
+if [[ ! -f "$profile/Local State" || ! -d "$profile/Default" ]]; then
+  echo "Canonical scraping profile missing or incomplete; restore it before starting Chrome." >&2
+  exit 1
+fi
 
 /usr/bin/google-chrome-stable \
   --user-data-dir="$profile" \

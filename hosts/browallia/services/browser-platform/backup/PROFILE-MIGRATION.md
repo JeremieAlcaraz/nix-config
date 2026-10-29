@@ -1,44 +1,38 @@
-# Préparation du profil scraping sur Browallia
+# Profil scraping migré sur Browallia
 
-État : préparation locale ; aucune copie du profil Mac vers Browallia ni activation distante réalisée par cette procédure.
+Le 29 octobre 2026, le profil `~/data/browser/profiles/scraping` du Mac a été copié, testé sous Linux puis activé dans `/var/lib/browser-platform/profiles/scraping` sur Browallia, sur demande explicite de Jérémie. Le profil source Mac reste conservé.
 
-## Constats vérifiés
+## Vérifications avant activation
 
-- Chrome distant utilise `/var/lib/browser-platform/profiles/scraping` ; c’est le profil Linux créé lors du provisioning, distinct du profil du Mac.
-- Source locale : `~/data/browser/profiles/scraping`.
-- Navigateur distant observé : Chrome `154.0.8037.57`.
-- Le profil source a été ouvert sur le Mac avec Chrome `156.0.8078.49`.
-- Le cache APT distant annonce `156.0.8078.73-1` comme candidat dans le dépôt officiel Google. Cette observation doit être relue avant installation ; aucun upgrade effectué.
-- Services actifs : `browser-gui.service` et `browser-broker.service`.
-- Browallia ne possède actuellement ni commande Restic ni commande rclone ; l’automatisation de #813 n’est pas configurée.
+- Le profil Linux initial, son trousseau, la configuration et une copie SQLite cohérente du Broker ont été archivés après arrêt des services et contrôle d’absence de leases actives ou cleanup incomplet.
+- L’archive a été transférée sur le Mac, sauvegardée dans le dépôt Restic existant, récupérée depuis le snapshot exact `dc28b2d99fa41739881cb08d9f854c4115b69600fb44d9305a7c3b07ff2ca8b4`, puis vérifiée par empreinte, métadonnées Chrome, présence du trousseau et intégrité SQLite.
+- Chrome Linux est passé de `154.0.8037.57` à `156.0.8078.73`, depuis le dépôt officiel Google. Le profil Mac avait été ouvert avec Chrome `156.0.8078.49` ; il n’a pas été ouvert avec l’ancienne version Linux.
+- La copie de migration exclut les caches reconstructibles et verrous. Les liens symboliques Mac ont été consignés dans un manifeste privé sans être matérialisés sous Linux.
+- Les 7 050 fichiers importés ont été comparés en taille et SHA-256 avant ouverture ; les bases contrôlées ont passé `integrity_check`.
+- Une instance Chrome headless isolée sur loopback `9224` a démarré avec la copie ; elle a été arrêtée proprement avant activation. Quatre répertoires d’extensions étaient présents ; leur présence n’est pas une preuve que chaque extension fonctionne sous Linux.
 
-## Ordre d’exécution
+## Activation
 
-1. Créer une récupération cohérente du profil Linux actuel, de son trousseau, de la configuration et de la base Broker. Prouver la récupération depuis le stockage chiffré avant tout remplacement.
-2. Aligner Chrome distant sur une version compatible avec le profil source, après sauvegarde. Le script GUI complet n’est pas un outil de mise à jour ciblée : il réinstalle d’autres composants et redémarre la GUI.
-3. Copier le profil source arrêté dans une destination privée de test. Préserver le profil source sur le Mac et le profil Linux existant.
-4. Tester une copie isolée avec la version Linux compatible ; contrôler les données et extensions sans publier leur contenu. Les liens Native Messaging et chemins d’extensions locaux au Mac doivent être adaptés séparément.
-5. Activer le profil distant après revue de l’essai et vérification des écrivains. Préserver toute écriture récente ; aucun mélange automatique de bases Chrome.
-6. Vérifier le profil dans la GUI Tailscale avec l’utilisateur, puis les possibilités réelles du Broker avant de changer le routage Pi.
+L’activation a vérifié le Broker idle, préparé une seconde copie du profil testé, arrêté Broker puis GUI, contrôlé l’arrêt de Chrome et conservé l’ancien profil sous `/var/lib/browser-platform/profiles/scraping-pre-migration-20261029`. La copie testée reste également dans le répertoire privé de migration. Aucun mélange de bases n’a été réalisé.
 
-Les secrets et cookies protégés par le trousseau macOS ne bénéficient d’aucune garantie de portabilité vers Linux. Les reconnexions se feront dans la GUI Browallia. Aucun export déchiffré des cookies, mots de passe ou clés n’est prévu.
+Le lanceur `start-chrome.sh` refuse désormais un profil sans `Local State` ou `Default`, au lieu de créer silencieusement un profil vide. Après activation, les deux services ont redémarré et CDP `9222` a annoncé Chrome `156.0.8078.73`.
 
-## Point de récupération ponctuel préparé
+Après activation, un second point de récupération a été créé depuis le nouveau profil et le trousseau Linux : snapshot Restic `2954e28cc8895d258c3cf32e920f9bf50c5e71da86a5bf29f910bd5221b80a66`. Son archive a été restaurée, comparée par SHA-256 et extraite en isolation : 8 134 fichiers réguliers, SQLite et métadonnées Chrome valides, trousseau présent. Ce nombre inclut les autres sources du point de récupération et les fichiers créés par Chrome au démarrage ; il ne représente pas le nombre de fichiers du seul import.
 
-- `prepare-recovery.py` : cible fixe Browallia, refus de leases actives ou cleanup incomplet, arrêt Broker puis GUI, contrôle d’arrêt, sauvegarde SQLite par l’API backup pour intégrer le WAL, archive de sources fixes, reprise des services arrêtés, empreinte SHA-256.
-- `recovery-point.py` : plan sans effet par défaut ; l’exécution transmet le script distant, copie l’archive via SSH dans `~/data/browser/recovery/browallia`, vérifie son empreinte, la sauvegarde avec les accès Restic existants du Mac, restaure l’archive depuis le snapshot exact et valide les fichiers en isolation.
-- Les liens sont conservés dans l’archive et décrits dans un manifeste privé lors du test ; ils ne sont pas matérialisés dans le staging. Les données régulières sont extraites sans suivre les liens.
-- Les credentials et trousseaux sont sensibles : archives, reçus et fichiers restaurés restent privés, hors Git. Aucun credential de sauvegarde n’est envoyé à Browallia.
-- Sept tests synthétiques passent : leases, cleanup, restauration SQLite, refus des traversées de chemin et doublons, conservation des liens sous forme de manifeste.
+Après cette seconde sauvegarde, GUI et Broker sont actifs, une fenêtre Chrome est présente sur `:0`, le GUI répond HTTP 401 sans identifiants (authentification attendue), et le healthcheck Broker répond HTTP 200. Ces contrôles n’attestent pas une connexion à un site tiers ni une inspection visuelle automatisée. Le contrôle automatique des commandes a refusé les diagnostics `tailscale ssh --help` et `ssh -G browallia` préparant l’inspection navigateur, car ces options ne pouvaient pas être analysées statiquement.
 
-Cette procédure ponctuelle ne certifie pas #813 : le timer, la rétention, l’intégrité complète des packs, le lancement du Chrome restauré, le smoke authentifié et le reboot restent à valider. L’inventaire conserve `backup.configured: false`.
+Les manifestes Native Messaging réguliers provenant du Mac sont conservés sous `NativeMessagingHosts.mac-preserved` ; leurs exécutables macOS ne sont pas utilisables sur Linux. Le trousseau Linux existant reste en place.
 
-## Blocage d’exécution observé
+Les scripts et reçus d’exécution restent privés dans `~/data/browser/recovery/browallia` sur le Mac et `/var/lib/browser-platform-migration/20261029` sur Browallia. Ne pas les publier : ils peuvent contenir des chemins et métadonnées privés. Ne jamais rejouer une activation ; commencer par lire le journal `cutover.json` et l’état des services.
 
-Le contrôle automatique Pi a refusé le diagnostic SQLite distant exécuté via Python : règle `non-lavender-remote-shell`, raison `Remote interpreter or unresolved script requires inspection`. Il n’a pas établi d’opération Android ; il exige une inspection du script distant. Aucun autre transport n’a été utilisé pour contourner ce refus. Les scripts préparés n’ont pas été exécutés sur Browallia. La prochaine exécution distante nécessite une voie d’inspection/revue autorisée par ce contrôle.
+## Limites et suite
+
+La copie d’un profil ne transfère pas automatiquement les clés du trousseau macOS. Les connexions aux sites, mots de passe enregistrés et extensions liées au Mac doivent être vérifiés dans la GUI ; certaines reconnexions sont nécessaires. Aucun export déchiffré des cookies, mots de passe ou clés n’a été effectué.
+
+Cette migration et ses points de récupération ponctuels ne certifient pas la sauvegarde automatique #813 : timer, rétention, check complet, récupération de service et reboot restent à terminer. Le routage IA et les garanties de Recipe Authoring restent des étapes distinctes ; cette migration ne les active pas.
 
 ## Références
 
-- [Chromium — User Data Storage](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_storage.md) : limites de rétrocompatibilité.
-- [Chromium — Security FAQ](https://chromium.googlesource.com/chromium/src/+/main/docs/security/faq.md) : protection des secrets par le système d’exploitation.
-- [Runbook Browallia](../../../runbook.md).
+- [Chromium — User Data Storage](https://chromium.googlesource.com/chromium/src/+/main/docs/user_data_storage.md) : compatibilité des versions.
+- [Chromium — Security FAQ](https://github.com/chromium/chromium/blob/main/docs/security/faq.md) : chiffrement des secrets par le système.
+- [Sauvegarde et récupération](README.md).
