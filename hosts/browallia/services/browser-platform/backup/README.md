@@ -5,3 +5,5 @@ Le backup est obligatoire mais pas encore configuré (`configured: false`). L'is
 Le restore devra couvrir le profil `scraping`, `Local State`, le keyring requis et l'état durable du Broker, tout en excluant les contextes `e2e-clean`, caches, locks, sockets, downloads et credentials de backup.
 
 Aucune activation de profil restauré ne doit écraser un profil actif sans approbation séparée.
+
+La [préparation de migration du profil Mac](PROFILE-MIGRATION.md) décrit les constats, le point de récupération ponctuel et le blocage d’inspection distante. Les scripts préparés ne sont pas déployés et ne remplacent pas la certification de #813. Le plan sans effet se lit avec `python3 recovery-point.py` ; les tests synthétiques se lancent avec `python3 test-recovery-point.py`.
