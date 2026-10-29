@@ -11,7 +11,7 @@ BROWALLIA_CONFIRM=apply-browallia-broker ./apply.sh apply
 Defaults:
 
 ```text
-source     ~/code/browser-broker
+source     ~/code/browser/broker
 listener   127.0.0.1:7333
 state      /var/lib/browser-broker
 service    browser-broker.service
