@@ -58,7 +58,7 @@
       {
         "name": "mimirelation-sync",
         "source": "services/mimirelation-sync",
-        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimirelation-sync/README.md"], "notes": "Controller code-only vers Jasmine via SSH/Mutagen ; ne consomme pas l'API MimiRelation. Transport et checkout local hors périmètre des dépendances applicatives."},
+        "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimirelation-sync/README.md"], "notes": "Contrôleur retiré après la bascule infra#856 : LaunchAgent désactivé, sessions Mutagen pausées et miroir conservé pour rollback ; aucune API MimiRelation consommée."},
         "runtime": "native-launchd",
         "data_paths": [
           "~/.local/log/live-mirror/mimirelation-sync",

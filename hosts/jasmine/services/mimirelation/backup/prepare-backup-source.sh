@@ -3,7 +3,11 @@ set -euo pipefail
 SERVICE=mimirelation.service
 SOURCE=/var/lib/mimirelation/pb_data
 DEST=/var/lib/mimirelation-backup/source
-REPO=/srv/mimirelation/repo
+REPO=$(systemctl show "$SERVICE" --property=WorkingDirectory --value)
+case "$REPO" in
+  /srv/mimirelation/repo|/srv/jasmine-pi-dev/repo) ;;
+  *) echo 'unsupported MimiRelation source directory' >&2; exit 1 ;;
+esac
 systemctl is-active --quiet "$SERVICE"
 [[ -s "$SOURCE/data.db" && -s "$SOURCE/auxiliary.db" ]]
 work=$(mktemp -d /var/lib/mimirelation-backup/.source.XXXXXX)

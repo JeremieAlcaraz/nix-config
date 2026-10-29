@@ -1,6 +1,6 @@
 # Vérification du pilote Jasmine — infra#854
 
-Résultat : terminal de développement distant utilisable ; bascule applicative et arrêt Mutagen en attente de l’essai propriétaire.
+Résultat : terminal de développement distant validé par le propriétaire ; bascule applicative infra#856 terminée et contrôlée en HTTPS. Le runtime utilise le Git sur Jasmine et Mutagen est en pause.
 
 ## Confirmé en réel
 
@@ -25,4 +25,23 @@ Résultat : terminal de développement distant utilisable ; bascule applicative 
 
 L’aperçu `http://127.0.0.1:5174` charge les fichiers du checkout distant. Il n’a pas l’identité fournie par Tailscale Serve à l’origine canonique : `/api/identity` renvoie 404. L’accès sécurisé aux données n’y fonctionne donc pas. Cette limite est conservée explicitement ; aucune identité injectée et aucune sécurité désactivée.
 
-L’application complète reste disponible à `https://host.tailnet.example`, sur le miroir Mutagen. Après essai du terminal distant : préparer et valider la bascule du frontend canonique vers le checkout Git, puis arrêter Mutagen. Préserver le checkout local et prévoir la sauvegarde du travail distant avant toute suppression pour libérer du disque.
+L’application complète reste disponible à `https://host.tailnet.example`, depuis le checkout Git sur Jasmine. Le plan de bascule est dans [`cutover/README.md`](cutover/README.md). Le checkout local est préservé.
+
+## Protection du travail distant et préparation #856
+
+- Restic hors hôte chiffré : snapshot `6b0cbc68`, tag `jasmine-workspace` ; 368 fichiers.
+- Restauration isolée vérifiée : Git au HEAD attendu, fichier témoin non committé, sessions et profil Pi ; comparaison de toutes les empreintes incluses. Un fichier `.env*` fictif est absent du restore ; l’arbre restauré est contrôlé contre tous les motifs exclus, dont credentials et dépendances.
+- Timer `jasmine-workspace-backup.timer` activé, toutes les 30 minutes ; aucun arrêt ou changement de PID applicatif pendant la preuve.
+- Preflight réussi : 127 fichiers applicatifs identiques entre miroir et checkout, Git propre, drop-ins sécurisés inchangés, timer actif.
+- Probe systemd réussi sur le LXC : code en lecture seule, cache isolé inscriptible et `.git` masqué ; PID canonique conservé.
+- Bascule appliquée après restauration vérifiée du snapshot `fa99dde9` ; journal en phase `complete`, service actif sur `/srv/jasmine-pi-dev/repo`.
+- Navigateur HTTPS : accueil et page People chargés avec données PocketBase, `/api/identity` en 200 avec l’en-tête client. Capture locale `/tmp/jasmine-856-browser-proof.png`.
+- LaunchAgent désactivé et déchargé ; les deux sessions Mutagen homonymes sont en pause et la garde refuse `resume`. Miroir et checkout local conservés.
+
+### Validation et suivi de la préparation
+
+- Quatre tests dédiés passent : périmètre sauvegardé, absence effective des exclusions lors du restore et refus de réactivation des profils retirés. Ils sont inclus dans les guardrails globaux.
+- Validation stricte : 50 inventaires, zéro avertissement et zéro échec ; index de flotte, dépendances et matrice vérifiés.
+- `just inventory-guardrails` complet : exit 0. Rapport local : `/var/folders/83/kwyrnwtx5jdfcgv0cfryqzg00000gn/T/infra-guardrail-run.XeqV5i/results.jsonl`.
+- Un verrou Git vide et sans détenteur, daté du 28 octobre, a été conservé sous `.git/index.lock.stale-20261029T095320` ; aucune modification de HEAD, aucun commit ou push.
+- Transition Gitea #856 initialement partielle puis réconciliée : seul `status:in-progress` subsiste et le rapport de bascule a été publié et vérifié.

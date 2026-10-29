@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "issue": 856,
+  "host": "jasmine",
+  "ctid": 157,
+  "desiredAuthority": "remote-git",
+  "gitHead": "25cc4a1e21564540c3d2e7fe91de350e9d10dbc7",
+  "sourceSha256": "03600279612d273011ae47ae26d5388620efcf7688c428daf0b5be23f273d173",
+  "preservedDropins": {
+    "76-reviewed-chat-v3.conf": "d7871f7b6b401b6bbc40479641a0f4c6ba9427602c86197732cde0927cc2bb7d",
+    "85-reviewed-delivery.conf": "5b45126771943fed515123ea19b27ab0d64b9c3d91c221384784b9c031bcd6fe",
+    "60-reviewed-actions.conf": "0cec0c899eab2786da2230b1c850d6ae3e3fffb71505a485f3c447debc60f29f",
+    "50-reviewed-security.conf": "b2b9538a2316add5f074edecb6e96b9d33f343e1004e6f9bcb1e21cff35bd693"
+  },
+  "previousBackupScriptSha256": "622299876bfcce2c23c5b1ea2f2601c6f00c031fceb59a2d05c247d452ca9b69",
+  "files": {
+    "cutover.py": "e0a1cad1a8456dceaf4dcf4a372e006aa110526f70ee570e0ad6bda271ce4e27",
+    "manage.py": "ddfc7ae1df17b554a6d8f047fa4e52db34f760310892faa12cabd55c316db303",
+    "source.json": "03600279612d273011ae47ae26d5388620efcf7688c428daf0b5be23f273d173",
+    "90-remote-git-workspace.conf": "30e54895f39f6aa5934b3082f19a6611884ee37c7909d78654a3a9300cd1fca0",
+    "prepare-backup-source.sh": "57b55128f460577a358b88db1c8aac50327f57c4af8a9f0a8c8ac2c8c1457598"
+  },
+  "backupFiles": {
+    "config.json": "9813d95ac4c2a7175cd22cf0d34f673ef6bda0f028d6b2bb04306d970932d88a",
+    "workspace-backup.py": "0b18ffa5efbf41ce6916f3d47e16ada5af179d1b572d2c57a57d7dd8cb4b5b41",
+    "jasmine-workspace-backup.service": "1c0cbb74758ab5137bff94ed4a423c34f06250f68a231ac0e880e7f977b4ce63",
+    "jasmine-workspace-backup.timer": "c9c34f9129afb5a019e57f5121a8888484fa68f5496eef4defd85a22187c84fe"
+  }
+}

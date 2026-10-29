@@ -1436,6 +1436,7 @@
       "workloads": [
         {
           "data_paths": [
+            "/srv/jasmine-pi-dev/repo",
             "/srv/mimirelation/repo",
             "/var/cache/mimirelation",
             "/var/lib/mimirelation/pb_data",
@@ -1469,22 +1470,24 @@
           "data_paths": [
             "/srv/jasmine-pi-dev",
             "/opt/infra/jasmine-pi-dev",
-            "/root/.local/state/tuios"
+            "/root/.local/state/tuios",
+            "/var/lib/jasmine-workspace-backup"
           ],
           "dependencies": {
-            "coverage": "reviewed",
+            "coverage": "partial",
             "evidence": [
               "services/pi-dev/README.md",
-              "services/pi-dev/pilot.json"
+              "services/pi-dev/pilot.json",
+              "services/pi-dev/backup/README.md"
             ],
-            "notes": "Pilote de d\u00e9veloppement distant infra#854 ; checkout et sessions s\u00e9par\u00e9s du miroir Mutagen. Aper\u00e7u frontend sans acc\u00e8s aux donn\u00e9es s\u00e9curis\u00e9 ; application compl\u00e8te sur l\u2019origine canonique jusqu\u2019\u00e0 validation de la bascule. Git via agent SSH du poste connect\u00e9.",
+            "notes": "D\u00e9veloppement distant infra#854 et bascule canonique infra#856 effectu\u00e9e ; sauvegarde Git/sessions Restic v\u00e9rifi\u00e9e, Google Drive externe non mod\u00e9lis\u00e9. Git via agent SSH du poste connect\u00e9.",
             "services": [
               {
                 "evidence": [
                   "services/pi-dev/README.md",
                   "services/pi-dev/models.json"
                 ],
-                "purpose": "Flags publics de l\u2019aper\u00e7u frontend et r\u00e9f\u00e9rence \u00e0 la cl\u00e9 Clover d\u00e9j\u00e0 install\u00e9e ; bascule du backend canonique \u00e0 valider",
+                "purpose": "Flags publics de l\u2019aper\u00e7u frontend et r\u00e9f\u00e9rence \u00e0 la cl\u00e9 Clover d\u00e9j\u00e0 install\u00e9e ; checkout partag\u00e9 avec le runtime canonique",
                 "target": "jasmine/mimirelation"
               },
               {
@@ -1954,7 +1957,7 @@
             "evidence": [
               "services/mimirelation-sync/README.md"
             ],
-            "notes": "Controller code-only vers Jasmine via SSH/Mutagen ; ne consomme pas l'API MimiRelation. Transport et checkout local hors p\u00e9rim\u00e8tre des d\u00e9pendances applicatives.",
+            "notes": "Contr\u00f4leur retir\u00e9 apr\u00e8s la bascule infra#856 : LaunchAgent d\u00e9sactiv\u00e9, sessions Mutagen paus\u00e9es et miroir conserv\u00e9 pour rollback ; aucune API MimiRelation consomm\u00e9e.",
             "services": []
           },
           "name": "mimirelation-sync",

@@ -85,6 +85,7 @@ spec:
         web: 5173
         pocketbase: 8170
       data_paths:
+        - /srv/jasmine-pi-dev/repo
         - /srv/mimirelation/repo
         - /var/cache/mimirelation
         - /var/lib/mimirelation/pb_data
@@ -93,12 +94,12 @@ spec:
       source: services/pi-dev
       runtime: external
       dependencies:
-        coverage: reviewed
-        notes: Pilote de développement distant infra#854 ; checkout et sessions séparés du miroir Mutagen. Aperçu frontend sans accès aux données sécurisé ; application complète sur l’origine canonique jusqu’à validation de la bascule. Git via agent SSH du poste connecté.
-        evidence: [services/pi-dev/README.md, services/pi-dev/pilot.json]
+        coverage: partial
+        notes: Développement distant infra#854 et bascule canonique infra#856 effectuée ; sauvegarde Git/sessions Restic vérifiée, Google Drive externe non modélisé. Git via agent SSH du poste connecté.
+        evidence: [services/pi-dev/README.md, services/pi-dev/pilot.json, services/pi-dev/backup/README.md]
         services:
           - target: jasmine/mimirelation
-            purpose: Flags publics de l’aperçu frontend et référence à la clé Clover déjà installée ; bascule du backend canonique à valider
+            purpose: Flags publics de l’aperçu frontend et référence à la clé Clover déjà installée ; checkout partagé avec le runtime canonique
             evidence: [services/pi-dev/README.md, services/pi-dev/models.json]
           - target: clover/cliproxyapi
             purpose: Inférence du développeur Pi via le provider Clover
@@ -110,6 +111,7 @@ spec:
         - /srv/jasmine-pi-dev
         - /opt/infra/jasmine-pi-dev
         - /root/.local/state/tuios
+        - /var/lib/jasmine-workspace-backup
 
   backup:
     required: true

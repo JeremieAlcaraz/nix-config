@@ -92,7 +92,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | heather/mimihome | partial | clover/cliproxyapi |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi |
 | jasmine/mimirelation | partial | calendula/mimiremind |
-| jasmine/pi-dev | reviewed | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea |
+| jasmine/pi-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea |
 | jonquil/mimijob | partial | clover/cliproxyapi |
 | larkspur/matrix-core | partial | — |
 | lavender/android-builder | partial | dandelion/gitea |

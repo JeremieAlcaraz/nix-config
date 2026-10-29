@@ -1,0 +1,7 @@
+{
+  "state": "retired",
+  "profile": "mimirelation-sync",
+  "issue": 856,
+  "authority": "jasmine:/srv/jasmine-pi-dev/repo",
+  "reason": "Canonical remote Git workspace; old mirror preserved for rollback."
+}

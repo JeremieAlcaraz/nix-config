@@ -2,7 +2,7 @@
 
 ## Rôle
 
-Jasmine est le LXC personnel toujours disponible de MimiRelation. Marigold conserve le checkout Git autoritatif ; Jasmine recevra une réplique Mutagen one-way et exécutera Vite/PocketBase sous Process Compose supervisé par systemd.
+Jasmine est le LXC personnel de MimiRelation. Le checkout Git canonique et le runtime résident sur Jasmine dans `/srv/jasmine-pi-dev/repo` depuis infra#856 ; l’ancien miroir Mutagen est conservé pour un éventuel retour arrière.
 
 ## État de livraison
 
@@ -58,7 +58,7 @@ L’apply crée uniquement :
 
 Il ne pose aucun marqueur Mutagen, n’installe aucun package applicatif et ne démarre aucun service.
 
-## 4. Installer le miroir Mutagen
+## 4. Miroir Mutagen historique
 
 Infra #735 déclare la session `mimirelation-jasmine` depuis Marigold avec `hosts/marigold/services/mimirelation-sync/live-mirror.json`. La beta `/srv/mimirelation/repo` est reconstructible et non éditable. Ne jamais y lancer Git ni modifier les sources directement.
 
@@ -70,7 +70,7 @@ just mimirelation-sync-apply
 just mimirelation-sync-test
 ```
 
-La session est active avec un state directory et un LaunchAgent isolés sur Marigold. Toute reconstruction par `just mimirelation-sync-apply apply` reste soumise à une approbation distincte. Elle ne démarre aucun runtime et ne touche pas `pb_data`.
+Depuis infra#856, les deux sessions sont en pause et le LaunchAgent est désactivé et déchargé. `retired.json` bloque leur réactivation ; tout retour arrière exige une décision explicite et une revue du contrôleur. Le miroir et `pb_data` restent conservés.
 
 ```bash
 just mimirelation-sync-status
@@ -133,12 +133,30 @@ Le workload [`pi-dev`](services/pi-dev/README.md) ajoute un checkout Git isolé,
 just jasmine-pi-dev attach
 ```
 
-L’aperçu frontend du checkout distant est accessible à `http://127.0.0.1:5174` via le tunnel OpenSSH ouvert par cette commande. L’accès aux données sécurisé exige l’origine Tailscale canonique et n’est pas disponible sur cet aperçu. L’application complète reste sur l’URL habituelle et le miroir Mutagen jusqu’à validation de la bascule. Les skills de projet sont découverts normalement ; le seed actuel n’en contient aucun.
+L’aperçu frontend du checkout distant est accessible à `http://127.0.0.1:5174` via le tunnel OpenSSH ouvert par cette commande. L’accès aux données sécurisé exige l’origine Tailscale canonique et n’est pas disponible sur cet aperçu. L’application complète utilise le même checkout Git sur son URL habituelle. Les skills de projet sont découverts normalement ; le seed initial n’en contenait aucun.
 
 ```bash
 just jasmine-pi-dev
 just jasmine-pi-dev check
 ```
+
+## Bascule vers le Git distant — infra#856
+
+La [bascule](services/pi-dev/cutover/README.md) est terminée : le service actif utilise `/srv/jasmine-pi-dev/repo`, le parcours HTTPS et la lecture des données ont été vérifiés dans un navigateur, et le contrôleur Mutagen est retiré. Le miroir et le checkout Mac sont conservés.
+
+Le workspace Git, le travail non committé et les sessions/profil Pi sont désormais
+[sauvegardés séparément](services/pi-dev/backup/README.md) dans Restic, avec preuve
+de restauration isolée et timer toutes les 30 minutes. La sauvegarde PocketBase
+conserve son périmètre et sa rétention. Le checkout Mac est conservé.
+
+```bash
+just jasmine-git-workspace            # plan figé, aucune bascule
+just jasmine-git-workspace status     # état réel ; ne rejoue jamais apply
+```
+
+Avant une reprise : rétablir le contrôle navigateur, rafraîchir la preuve de
+restauration si elle a plus de deux heures, relire le SHA256 du plan et relancer
+le preflight. Après tout transport incertain, consulter le journal avant mutation.
 
 ## Pannes et rollback
 

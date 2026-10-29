@@ -1,6 +1,8 @@
 # mimirelation-sync
 
-Profil déclaratif du miroir Mutagen partagé entre le checkout autoritatif MimiRelation sur Marigold et le runtime Jasmine :
+**Retiré depuis infra#856.** Les deux sessions `mimirelation-jasmine` sont en pause et le LaunchAgent est désactivé et déchargé. Le fichier `retired.json` empêche une réactivation courante. Le runtime utilise le Git `/srv/jasmine-pi-dev/repo` sur Jasmine ; l’ancien miroir et le checkout Mac sont conservés pour retour arrière explicite.
+
+Profil historique du miroir Mutagen entre le checkout MimiRelation sur Marigold et Jasmine :
 
 ```text
 ~/code/mimirelation
@@ -19,7 +21,7 @@ Profil déclaratif du miroir Mutagen partagé entre le checkout autoritatif Mimi
 - beta : `/srv/mimirelation/repo`, owner/group `mimirelation` ;
 - marker : `.MIMIRELATION_MUTAGEN_MIRROR`, root-owned mode `0444`.
 
-Marigold et Git restent les seules autorités éditables. Jasmine conserve une réplique runtime reconstructible et ne devient jamais un checkout Git. Le contrôleur ne committe et ne pousse rien.
+Ce contrat décrit le fonctionnement historique avant infra#856. Le contrôleur ne committe et ne pousse rien ; il ne constitue plus la source du runtime.
 
 ## Exclusions
 

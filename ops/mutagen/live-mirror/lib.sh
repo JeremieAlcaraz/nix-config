@@ -48,6 +48,22 @@ live_mirror_load_profile() {
   export MUTAGEN_SSH_PATH="${LIVE_MIRROR_MUTAGEN_SSH_PATH:-$LIVE_MIRROR_ROOT/openssh}"
 }
 
+live_mirror_assert_active_profile() {
+  # A host-owned retirement declaration blocks all ordinary reactivation paths.
+  local retired
+  retired="$(dirname "$LIVE_MIRROR_PROFILE")/retired.json"
+  [[ -e "$retired" ]] || return 0
+  python3 - "$retired" "$LIVE_MIRROR_ID" <<'PY'
+import json
+from pathlib import Path
+import sys
+record = json.loads(Path(sys.argv[1]).read_text())
+if record.get('state') != 'retired' or record.get('profile') != sys.argv[2]:
+    raise SystemExit('live-mirror: invalid retirement declaration; refusing activation')
+raise SystemExit('live-mirror: controller retired; activation requires an explicit reviewed rollback')
+PY
+}
+
 live_mirror_profile_ignores() {
   "$LIVE_MIRROR_PROFILE_TOOL" ignores "$LIVE_MIRROR_PROFILE" \
     --repo-root "$LIVE_MIRROR_REPO_ROOT" \

@@ -2,7 +2,7 @@
 # Revue des dépendances déclarées
 
 Hosts : **50** ; workloads : **47** ; relations : **28**.
-Couverture : unreviewed=0, partial=40, reviewed=7.
+Couverture : unreviewed=0, partial=41, reviewed=6.
 
 Projection offline des inventaires, pas une certification runtime ni une preuve d'exhaustivité.
 Les notes identifient les inconnues, intégrations externes et workloads manquants. Les preuves sont relatives au host sauf préfixe `repo://`.
@@ -39,7 +39,7 @@ Les notes identifient les inconnues, intégrations externes et workloads manquan
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi | Provider Clover documenté ; canaux, STT, cron et outils dynamiques Hermes à compléter, sans inférer leurs dépendances depuis les secrets. Preuves : README.md, services/hermes-gateway/README.md |
 | iris/— | aucun workload déclaré | — | active ; aucune conclusion sur les services non modélisés du host. |
 | jasmine/mimirelation | partial | calendula/mimiremind | Relais MimiRemind confirmé ; chat/capture récents et provider IA à revalider depuis une déclaration suivie. Worker Marigold absent des workloads déclarés. Preuves : services/mimirelation/README.md |
-| jasmine/pi-dev | reviewed | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea | Pilote de développement distant infra#854 ; checkout et sessions séparés du miroir Mutagen. Aperçu frontend sans accès aux données sécurisé ; application complète sur l’origine canonique jusqu’à validation de la bascule. Git via agent SSH du poste connecté. Preuves : services/pi-dev/README.md, services/pi-dev/pilot.json |
+| jasmine/pi-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea | Développement distant infra#854 et bascule canonique infra#856 effectuée ; sauvegarde Git/sessions Restic vérifiée, Google Drive externe non modélisé. Git via agent SSH du poste connecté. Preuves : services/pi-dev/README.md, services/pi-dev/pilot.json, services/pi-dev/backup/README.md |
 | jonquil/mimijob | partial | clover/cliproxyapi | Provider Clover certifié dans le README ; collecte d'offres et intégrations applicatives hors inventaire à compléter. Preuves : services/mimijob/README.md |
 | larkspur/matrix-core | partial | — | Tuwunel/nginx/Element internes ; fédération externe et appels sortants des trois appservices à confirmer dans le dépôt Matrix. Ne pas inverser automatiquement les liens entrants des bridges. Preuves : README.md, runbook.md, services/matrix-core/README.md |
 | lavender/android-builder | partial | dandelion/gitea | Enregistrement Actions sur Dandelion confirmé ; builds manuels indépendants et registries/caches par projet non exhaustivement modélisés. Preuves : services/android-builder/README.md |
@@ -50,7 +50,7 @@ Les notes identifient les inconnues, intégrations externes et workloads manquan
 | marigold/mimibook-sync | reviewed | — | Controller code-only vers Buttercup via SSH/Mutagen ; aucune API workload consommée. Ancien controller préservé mais pausé, runtime et données indépendants. Preuves : services/mimibook-sync/README.md |
 | marigold/mimihome-sync | reviewed | — | Controller code-only vers Heather via SSH/Mutagen ; aucune API workload nécessaire. Le runtime distant continue sur la dernière réplique sans controller. Preuves : services/mimihome-sync/README.md |
 | marigold/mimijob-sync | reviewed | — | Controller code-only vers Jonquil via SSH/Mutagen ; aucune API workload consommée. Le miroir ne démarre ni application ni migration. Preuves : services/mimijob-sync/README.md |
-| marigold/mimirelation-sync | reviewed | — | Controller code-only vers Jasmine via SSH/Mutagen ; ne consomme pas l'API MimiRelation. Transport et checkout local hors périmètre des dépendances applicatives. Preuves : services/mimirelation-sync/README.md |
+| marigold/mimirelation-sync | reviewed | — | Contrôleur retiré après la bascule infra#856 : LaunchAgent désactivé, sessions Mutagen pausées et miroir conservé pour rollback ; aucune API MimiRelation consommée. Preuves : services/mimirelation-sync/README.md |
 | marigold/oss-sync | reviewed | — | Controller code-only vers Cosmos via SSH/Mutagen ; aucune API OSS nécessaire pour répliquer. Le bridge Aster appartient au workload distant, pas au controller. Preuves : services/oss-sync/README.md |
 | mimosa/j12zdotcom | partial | hawthorn/public-gateway | Core/SurrealDB internes ; médias publics consommés via Hawthorn/Garage. Cloudflare purge/DNS et intégrations applicatives externes à compléter. Le cycle avec la gateway est documentaire, pas un ordre de boot. Preuves : services/j12zdotcom/README.md, repo://docs/daisy/garage-endpoint-policy.md |
 | muscari/— | aucun workload déclaré | — | active ; aucune conclusion sur les services non modélisés du host. |

@@ -1244,6 +1244,13 @@ garage-imagia-dev mode='dry-run' output='':
 jasmine-pi-dev mode='dry-run':
 	python3 ./hosts/jasmine/services/pi-dev/manage.py {{mode}}
 
+# Bascule #856 : dry-run par défaut, phases explicites et hash du plan pour apply/rollback.
+jasmine-git-workspace phase='dry-run' *args='':
+	python3 ./hosts/jasmine/services/pi-dev/cutover/manage.py {{phase}} {{args}}
+
+jasmine-git-workspace-test:
+	python3 ./tests/inventory/test-workspace-cutover.py
+
 # Profil interactif léger, déclaré sous un workload de l’hôte.
 dev-shell host mode='dry-run':
 	python3 ./ops/dev-shell/manage.py {{host}} {{mode}}

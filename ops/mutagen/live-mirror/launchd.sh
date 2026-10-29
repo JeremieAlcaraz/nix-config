@@ -78,6 +78,10 @@ Live-mirror LaunchAgent
   plist:       $PLIST
   logs:        $LIVE_MIRROR_LOG_DIRECTORY
 EOF
+if [[ "$MODE" == apply ]]; then
+  live_mirror_assert_active_profile
+fi
+
 case "$MODE" in
   dry-run)
     temp="$(mktemp)"

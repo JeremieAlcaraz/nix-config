@@ -1,12 +1,13 @@
 # MimiRelation sur Jasmine
 
-Jasmine est le host personnel canonique de MimiRelation. Le code reste édité exclusivement dans `~/code/mimirelation` sur Marigold et le profil infra #735 le réplique en `one-way-replica` vers `/srv/mimirelation/repo`. Jasmine conserve la dernière réplique disponible lorsque le contrôleur Marigold est pausé ou hors ligne.
+Jasmine est le host personnel canonique de MimiRelation. Depuis infra#856, le runtime et le développement utilisent le checkout Git `/srv/jasmine-pi-dev/repo`. L’ancien miroir `/srv/mimirelation/repo` et le checkout Marigold sont conservés pour retour arrière ; les sessions Mutagen sont pausées.
 
 ## Frontières
 
 | Élément | Chemin | Propriétaire | Durabilité |
 |---|---|---|---|
-| Miroir source | `/srv/mimirelation/repo` | Mutagen / `mimirelation` | reconstructible, non sauvegardé |
+| Checkout Git canonique | `/srv/jasmine-pi-dev/repo` | root ; lecture seule pour le service | sauvegardé avec le workspace |
+| Ancien miroir | `/srv/mimirelation/repo` | Mutagen / `mimirelation` | conservé pour rollback |
 | Données PocketBase | `/var/lib/mimirelation/pb_data` | `mimirelation` | persistantes, backup requis |
 | Métadonnées runtime | `/var/lib/mimirelation/runtime` | `mimirelation` | reconstructibles |
 | Caches et dépendances | `/var/cache/mimirelation` | `mimirelation` | reconstructibles |
@@ -46,7 +47,9 @@ just host-check jasmine
 
 Toutes les mutations sont explicitement confirmées. L’apply host ne doit jamais créer de session Mutagen, démarrer MimiRelation, restaurer `pb_data`, modifier Tailscale ou synchroniser Notion.
 
-## Miroir repository-only
+## Miroir repository-only historique
+
+Le contrôleur est retiré depuis infra#856 ; ces commandes documentent le profil historique, pas une activation courante.
 
 ```bash
 just mimirelation-sync-validate

@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypted Jasmine Git workspace and Pi session backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Nice=10
+ExecStart=/usr/bin/python3 /opt/infra/jasmine-pi-dev/workspace-backup/workspace-backup.py

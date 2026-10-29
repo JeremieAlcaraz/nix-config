@@ -1,0 +1,11 @@
+{
+  "host": "jasmine",
+  "sources": ["/srv/jasmine-pi-dev/repo", "/srv/jasmine-pi-dev/sessions", "/srv/jasmine-pi-dev/profile"],
+  "restic_config": "/etc/mimirelation/mimirelation-restic-backup.conf",
+  "state": "/var/lib/jasmine-workspace-backup",
+  "tag": "jasmine-workspace",
+  "exclude_directories": ["node_modules", "dist", ".cache", ".bin", "pb_data", "secrets", "_secrets", ".ssh", ".gnupg"],
+  "exclude_files": [".env*", "auth.json", "*.pem", "*.key", "id_rsa*", "id_ed25519*"],
+  "keep_daily": 7,
+  "keep_weekly": 4
+}
