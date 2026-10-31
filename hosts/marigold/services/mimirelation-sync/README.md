@@ -1,6 +1,6 @@
 # mimirelation-sync
 
-**Retiré depuis infra#856.** Les deux sessions `mimirelation-jasmine` sont en pause et le LaunchAgent est désactivé et déchargé. Le fichier `retired.json` empêche une réactivation courante. Le runtime utilise le Git `/srv/jasmine-pi-dev/repo` sur Jasmine ; l’ancien miroir et le checkout Mac sont conservés pour retour arrière explicite.
+**Retiré depuis infra#856.** Les deux sessions `mimirelation-jasmine` sont en pause et le LaunchAgent est désactivé et déchargé. Le fichier `retired.json` empêche une réactivation courante. Le runtime utilise le Git `/srv/mimirelation-dev/repo` sur Jasmine depuis l’harmonisation infra#858 ; l’ancien miroir et le checkout Mac sont conservés pour examen avant retrait.
 
 Profil historique du miroir Mutagen entre le checkout MimiRelation sur Marigold et Jasmine :
 

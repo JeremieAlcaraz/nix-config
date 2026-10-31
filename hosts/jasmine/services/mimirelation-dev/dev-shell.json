@@ -2,11 +2,11 @@
   "schema_version": 1,
   "backend": "debian-apt",
   "user": "root",
-  "state_root": "/srv/jasmine-pi-dev/dev-shell",
-  "repo": "/srv/jasmine-pi-dev/repo",
-  "pi": "/srv/jasmine-pi-dev/launch.sh",
+  "state_root": "/srv/mimirelation-dev/dev-shell",
+  "repo": "/srv/mimirelation-dev/repo",
+  "pi": "/srv/mimirelation-dev/launch.sh",
   "starship": "/root/.local/bin/starship",
   "extra_paths": ["/opt/infra/mimirelation/node/bin"],
-  "agent_socket": "/run/jasmine-pi-dev/ssh-agent.sock",
+  "agent_socket": "/run/mimirelation-dev/ssh-agent.sock",
   "preserve_services": ["mimirelation"]
 }

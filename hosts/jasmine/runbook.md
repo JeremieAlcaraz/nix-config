@@ -125,38 +125,24 @@ just host-check jasmine
 
 Compléter avec les checks Mutagen, runtime, restore et `just mimirelation-publication-smoke`.
 
-## Développement distant — pilote infra#854
+## Développement distant MimiRelation — infra#854, #856 et #858
 
-Le workload [`pi-dev`](services/pi-dev/README.md) ajoute un checkout Git isolé, Pi, TUIOS et Starship sur Jasmine. Accès depuis Marigold :
+Le workload [`mimirelation-dev`](services/mimirelation-dev/README.md) porte le Git canonique, Pi, TUIOS et le profil Fish/Starship. Depuis Marigold :
 
-```bash
-just jasmine-pi-dev attach
+```sh
+mimirelation
+mimirelation check
+just mimirelation-workspace status
+just mimirelation-workspace backup-verify
 ```
 
-L’aperçu frontend du checkout distant est accessible à `http://127.0.0.1:5174` via le tunnel OpenSSH ouvert par cette commande. L’accès aux données sécurisé exige l’origine Tailscale canonique et n’est pas disponible sur cet aperçu. L’application complète utilise le même checkout Git sur son URL habituelle. Les skills de projet sont découverts normalement ; le seed initial n’en contenait aucun.
+Le service actif utilise `/srv/mimirelation-dev/repo`. La session TUIOS `mimirelation` est persistante ; les anciens chemins `jasmine-pi-dev` sont des liens de compatibilité pour les processus déjà ouverts, pas une seconde copie. L’aperçu `http://127.0.0.1:5174` est tunnelisé ; les données sécurisées exigent l’origine Tailscale canonique.
 
-```bash
-just jasmine-pi-dev
-just jasmine-pi-dev check
-```
+La [bascule historique #856](services/mimirelation-dev/cutover/README.md) conserve ses preuves et son plan épinglé. La [migration #858](services/mimirelation-dev/harmonize/README.md) dispose de son propre journal et de sa procédure de retour arrière. Après une erreur, consulter ce journal avant toute mutation ; ne pas rejouer apply.
 
-## Bascule vers le Git distant — infra#856
+Le workspace Git, les fichiers non committés et les sessions/profil Pi sont sauvegardés toutes les 30 minutes par `mimirelation-workspace-backup.timer`, tag `mimirelation-workspace`. La restauration isolée sur les nouveaux chemins est vérifiée. La sauvegarde PocketBase reste indépendante. Le miroir Git Mac est sous `~/c-mirrors/jeremiealcaraz/mimirelation.git` et possède des snapshots historiques avant/après synchronisation.
 
-La [bascule](services/pi-dev/cutover/README.md) est terminée : le service actif utilise `/srv/jasmine-pi-dev/repo`, le parcours HTTPS et la lecture des données ont été vérifiés dans un navigateur, et le contrôleur Mutagen est retiré. Le miroir et le checkout Mac sont conservés.
-
-Le workspace Git, le travail non committé et les sessions/profil Pi sont désormais
-[sauvegardés séparément](services/pi-dev/backup/README.md) dans Restic, avec preuve
-de restauration isolée et timer toutes les 30 minutes. La sauvegarde PocketBase
-conserve son périmètre et sa rétention. Le checkout Mac est conservé.
-
-```bash
-just jasmine-git-workspace            # plan figé, aucune bascule
-just jasmine-git-workspace status     # état réel ; ne rejoue jamais apply
-```
-
-Avant une reprise : rétablir le contrôle navigateur, rafraîchir la preuve de
-restauration si elle a plus de deux heures, relire le SHA256 du plan et relancer
-le preflight. Après tout transport incertain, consulter le journal avant mutation.
+Le contrôleur Mutagen reste retiré. L’ancien miroir et le checkout Mac sont conservés pour examen avant retrait ; le checkout expérimental Pi engine reste hors périmètre.
 
 ## Pannes et rollback
 

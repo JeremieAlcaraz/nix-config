@@ -203,6 +203,7 @@ step quick global ./tests/inventory/test-content-sync.sh
 step quick global ./tests/inventory/test-content-legacy-layout.sh
 step quick global ./tests/inventory/test-mimirelation-sync.sh
 step quick global python3 ./tests/inventory/test-workspace-cutover.py
+step quick global python3 ./tests/inventory/test-mimirelation-remote-dev.py
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh
 step quick global ./tests/inventory/test-mimijob-live.sh

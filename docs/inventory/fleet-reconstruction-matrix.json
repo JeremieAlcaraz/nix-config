@@ -614,7 +614,7 @@
       "storage": "local-zfs",
       "workloads": [
         "mimirelation",
-        "pi-dev"
+        "mimirelation-dev"
       ]
     },
     {
@@ -1204,6 +1204,7 @@
       "workloads": [
         "content-sync",
         "mimirelation-sync",
+        "mimirelation-git-mirror",
         "mimihome-sync",
         "mimijob-sync",
         "mimibook-sync",

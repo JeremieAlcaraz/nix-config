@@ -1241,12 +1241,22 @@ garage-imagia-dev mode='dry-run' output='':
 	./hosts/lotus/services/garage/ensure-imagia-dev.sh "{{mode}}" "{{output}}"
 
 # ── jasmine: remote MimiRelation development ───────────────────────
+mimirelation mode='attach':
+	python3 ./hosts/jasmine/services/mimirelation-dev/manage.py {{mode}}
+
+# Ancienne recette conservée comme alias ; nouveaux accès via mimirelation.
 jasmine-pi-dev mode='dry-run':
-	python3 ./hosts/jasmine/services/pi-dev/manage.py {{mode}}
+	python3 ./hosts/jasmine/services/mimirelation-dev/manage.py {{mode}}
+
+mimirelation-workspace phase='dry-run' *args='':
+	python3 ./hosts/jasmine/services/mimirelation-dev/harmonize/manage.py {{phase}} {{args}}
+
+mimirelation-git-mirror phase='dry-run' *args='':
+	python3 ./hosts/marigold/services/mimirelation-git-mirror/manage.py {{phase}} {{args}}
 
 # Bascule #856 : dry-run par défaut, phases explicites et hash du plan pour apply/rollback.
 jasmine-git-workspace phase='dry-run' *args='':
-	python3 ./hosts/jasmine/services/pi-dev/cutover/manage.py {{phase}} {{args}}
+	python3 ./hosts/jasmine/services/mimirelation-dev/cutover/manage.py {{phase}} {{args}}
 
 jasmine-git-workspace-test:
 	python3 ./tests/inventory/test-workspace-cutover.py

@@ -54,7 +54,7 @@ L'outil navigateur doit pouvoir servir au contrôle après redémarrage ; un sim
 200 obtenu par un client HTTP n'est pas une preuve de parcours dans l'application.
 
 ```bash
-python3 hosts/jasmine/services/pi-dev/cutover/manage.py apply \
+python3 hosts/jasmine/services/mimirelation-dev/cutover/manage.py apply \
   --expected-plan-sha256 <SHA256-affiché-par-le-dry-run>
 just jasmine-git-workspace status
 just jasmine-git-workspace check
@@ -86,7 +86,7 @@ Enregistrer une preuve technique bornée, issue de ce contrôle effectif :
 ```
 
 ```bash
-python3 hosts/jasmine/services/pi-dev/cutover/manage.py retire-controller \
+python3 hosts/jasmine/services/mimirelation-dev/cutover/manage.py retire-controller \
   --expected-plan-sha256 <SHA256> --browser-proof /tmp/jasmine-browser-proof.json
 ```
 
@@ -102,7 +102,7 @@ Les inventaires et runbooks décrivent désormais le Git distant comme source ca
 ## Retour arrière explicite
 
 ```bash
-python3 hosts/jasmine/services/pi-dev/cutover/manage.py rollback \
+python3 hosts/jasmine/services/mimirelation-dev/cutover/manage.py rollback \
   --expected-plan-sha256 <SHA256>
 ```
 

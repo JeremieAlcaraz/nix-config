@@ -1,0 +1,11 @@
+{
+  "host": "jasmine",
+  "sources": ["/srv/mimirelation-dev/repo", "/srv/mimirelation-dev/sessions", "/srv/mimirelation-dev/profile"],
+  "restic_config": "/etc/mimirelation/mimirelation-restic-backup.conf",
+  "state": "/var/lib/mimirelation-workspace-backup",
+  "tag": "mimirelation-workspace",
+  "exclude_directories": ["node_modules", "dist", ".cache", ".bin", "pb_data", "secrets", "_secrets", ".ssh", ".gnupg"],
+  "exclude_files": [".env*", "auth.json", "*.pem", "*.key", "id_rsa*", "id_ed25519*"],
+  "keep_daily": 7,
+  "keep_weekly": 4
+}

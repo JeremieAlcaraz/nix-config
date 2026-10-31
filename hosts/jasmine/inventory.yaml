@@ -85,33 +85,34 @@ spec:
         web: 5173
         pocketbase: 8170
       data_paths:
-        - /srv/jasmine-pi-dev/repo
+        - /srv/mimirelation-dev/repo
         - /srv/mimirelation/repo
         - /var/cache/mimirelation
         - /var/lib/mimirelation/pb_data
         - /var/lib/mimirelation/runtime
-    - name: pi-dev
-      source: services/pi-dev
+    - name: mimirelation-dev
+      source: services/mimirelation-dev
       runtime: external
       dependencies:
         coverage: partial
-        notes: Développement distant infra#854 et bascule canonique infra#856 effectuée ; sauvegarde Git/sessions Restic vérifiée, Google Drive externe non modélisé. Git via agent SSH du poste connecté.
-        evidence: [services/pi-dev/README.md, services/pi-dev/pilot.json, services/pi-dev/backup/README.md]
+        notes: Développement distant infra#854, bascule canonique infra#856 et harmonisation infra#858 ; Git/sessions Restic sur chemins MimiRelation. Google Drive externe non modélisé ; Git via agent SSH du poste connecté.
+        evidence: [services/mimirelation-dev/README.md, services/mimirelation-dev/pilot.json, services/mimirelation-dev/harmonize/README.md]
         services:
           - target: jasmine/mimirelation
             purpose: Flags publics de l’aperçu frontend et référence à la clé Clover déjà installée ; checkout partagé avec le runtime canonique
-            evidence: [services/pi-dev/README.md, services/pi-dev/models.json]
+            evidence: [services/mimirelation-dev/README.md, services/mimirelation-dev/models.json]
           - target: clover/cliproxyapi
             purpose: Inférence du développeur Pi via le provider Clover
-            evidence: [services/pi-dev/models.json]
+            evidence: [services/mimirelation-dev/models.json]
           - target: dandelion/gitea
             purpose: Remote Git du checkout MimiRelation via agent SSH transféré
-            evidence: [services/pi-dev/pilot.json, services/pi-dev/README.md]
+            evidence: [services/mimirelation-dev/pilot.json, services/mimirelation-dev/README.md]
       data_paths:
-        - /srv/jasmine-pi-dev
-        - /opt/infra/jasmine-pi-dev
+        - /srv/mimirelation-dev
+        - /opt/infra/mimirelation-dev
         - /root/.local/state/tuios
-        - /var/lib/jasmine-workspace-backup
+        - /var/lib/mimirelation-workspace-backup
+        - /var/lib/mimirelation-workspace-migration-858
 
   backup:
     required: true

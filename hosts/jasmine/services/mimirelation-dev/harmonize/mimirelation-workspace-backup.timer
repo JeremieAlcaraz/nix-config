@@ -1,0 +1,11 @@
+[Unit]
+Description=Back up MimiRelation workspace every 30 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00,30:00
+RandomizedDelaySec=2m
+Persistent=true
+Unit=mimirelation-workspace-backup.service
+
+[Install]
+WantedBy=timers.target

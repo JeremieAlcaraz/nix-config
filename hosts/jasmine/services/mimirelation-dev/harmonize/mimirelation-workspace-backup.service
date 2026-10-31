@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypted MimiRelation workspace and Pi sessions backup
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Nice=10
+ExecStart=/usr/bin/python3 /opt/infra/mimirelation-dev/workspace-backup/workspace-backup.py

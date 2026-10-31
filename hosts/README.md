@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **47**
+- Workloads : **48**
 
 ## Machines
 
@@ -36,14 +36,14 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome |
 | [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
-| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, pi-dev |
+| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, mimirelation-dev |
 | [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob |
 | [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core |
 | [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder |
 | [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
 | [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
 | [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache |
-| [marigold](marigold/) | physical | active | personal | external | macos | content-sync, mimibook-sync, mimihome-sync, mimijob-sync, mimirelation-sync, oss-sync |
+| [marigold](marigold/) | physical | active | personal | external | macos | content-sync, mimibook-sync, mimihome-sync, mimijob-sync, mimirelation-git-mirror, mimirelation-sync, oss-sync |
 | [mimosa](mimosa/) | proxmox-qemu | active | production | iris/103 | nixos 24.11 | j12zdotcom |
 | [muscari](muscari/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring |
@@ -92,7 +92,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | heather/mimihome | partial | clover/cliproxyapi |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi |
 | jasmine/mimirelation | partial | calendula/mimiremind |
-| jasmine/pi-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea |
+| jasmine/mimirelation-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea |
 | jonquil/mimijob | partial | clover/cliproxyapi |
 | larkspur/matrix-core | partial | — |
 | lavender/android-builder | partial | dandelion/gitea |
@@ -103,6 +103,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | marigold/mimibook-sync | reviewed | — |
 | marigold/mimihome-sync | reviewed | — |
 | marigold/mimijob-sync | reviewed | — |
+| marigold/mimirelation-git-mirror | partial | dandelion/gitea |
 | marigold/mimirelation-sync | reviewed | — |
 | marigold/oss-sync | reviewed | — |
 | mimosa/j12zdotcom | partial | hawthorn/public-gateway |

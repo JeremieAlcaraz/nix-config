@@ -66,6 +66,22 @@
         ]
       },
       {
+        "name": "mimirelation-git-mirror",
+        "source": "services/mimirelation-git-mirror",
+        "runtime": "native-launchd",
+        "dependencies": {
+          "coverage": "partial",
+          "notes": "Lecture Git de Gitea ; snapshots historiques Restic dans marigold-essentials via Google Drive externe non modélisé. Le miroir ne couvre ni travail non poussé, ni données applicatives, ni métadonnées Gitea.",
+          "evidence": ["services/mimirelation-git-mirror/README.md"],
+          "services": [{"target": "dandelion/gitea", "purpose": "Synchronisation en lecture seule du dépôt Git MimiRelation", "evidence": ["services/mimirelation-git-mirror/README.md"]}]
+        },
+        "data_paths": [
+          "~/c-mirrors/jeremiealcaraz/mimirelation.git",
+          "~/.local/state/infra/mimirelation-git-mirror",
+          "~/.local/log/mimirelation-git-mirror"
+        ]
+      },
+      {
         "name": "mimihome-sync",
         "source": "services/mimihome-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimihome-sync/README.md"], "notes": "Controller code-only vers Heather via SSH/Mutagen ; aucune API workload nécessaire. Le runtime distant continue sur la dernière réplique sans controller."},

@@ -45,3 +45,17 @@ L’application complète reste disponible à `https://host.tailnet.example`, de
 - `just inventory-guardrails` complet : exit 0. Rapport local : `/var/folders/83/kwyrnwtx5jdfcgv0cfryqzg00000gn/T/infra-guardrail-run.XeqV5i/results.jsonl`.
 - Un verrou Git vide et sans détenteur, daté du 28 octobre, a été conservé sous `.git/index.lock.stale-20261029T095320` ; aucune modification de HEAD, aucun commit ou push.
 - Transition Gitea #856 initialement partielle puis réconciliée : seul `status:in-progress` subsiste et le rapport de bascule a été publié et vérifié.
+
+
+## Harmonisation infra#858 — 30 octobre 2026
+
+- Workspace et runtime : `/srv/mimirelation-dev/repo` ; outils `/opt/infra/mimirelation-dev`. Anciens chemins conservés comme liens pour les processus déjà ouverts.
+- Commande Mac `mimirelation`, alias SSH du même nom et session TUIOS `mimirelation` ; même identifiant et cinq mêmes fenêtres après migration. Deux attaches/détaches réels conservent aussi le PID Pi et le PID applicatif. Preuve locale `~/.local/state/infra/mimirelation-dev/access-proof.json`.
+- Profil et sources contrôlés : `MIMIRELATION_DEV_SOURCES_OK`, `FISH_PROFILE_OK`, tunnel frontend et agent Git transféré disponibles. Le tunnel remplace sa seule connexion auxiliaire lorsqu’un socket d’agent est devenu périmé ; aucun processus distant de développement n’est fermé.
+- Sauvegarde préalable restaurée `388106ed`, puis sauvegarde sur les nouveaux chemins restaurée `21471bc4` : 368 fichiers, HEAD attendu, fichier fictif non committé et exclusions vérifiés. Timer `mimirelation-workspace-backup.timer` actif, ancien timer désactivé.
+- Miroir Git Mac complet créé sans checkout ; 1 référence Gitea, 1 658 objets, environ 3,3 Mo. Snapshot `1b634cd6` restauré dans un checkout indépendant. Deuxième synchronisation réussie avec snapshots avant/après ; LaunchAgent horaire installé.
+- Examen préalable au retrait : checkout Mac propre, 245 références locales examinées ; 35 checkpoints `refs/pi-checkpoint-local` pointent vers des objets absents du miroir Gitea. Les références de branches publiées sont couvertes. Fichiers ignorés : 30 875 dans node_modules (457 Mo), 12 650 autres (274 Mo), à examiner avant retrait. Aucun ancien checkout supprimé.
+- Ancien miroir Jasmine : 333 fichiers suivis comparés, aucune différence ni absence ; seul fichier supplémentaire hors dépendances/caches : marqueur `.MIMIRELATION_MUTAGEN_MIRROR`. Le checkout expérimental Pi engine reste séparé.
+- Validation ciblée : huit tests dédiés (miroir/migration et bascule historique), contrôles de source/profil distants, deux attaches réelles, 50 inventaires stricts, index/dépendances et matrice de reconstruction réussis. HTTPS accueil, People et identité en 200 ; PocketBase backup en succès.
+- Suite globale exécutée, résultat non vert : contrat Mimosa `test-mimosa-surrealist-endpoint.sh` refusé car il attend la liste Tailscale sans `unix`, tandis que le script partagé modifié l’inclut. La garde de stabilité a aussi détecté des modifications du workspace pendant la suite, dont les dernières corrections documentaires de cette migration. Aucun succès global revendiqué. Rapport : `/var/folders/83/kwyrnwtx5jdfcgv0cfryqzg00000gn/T/infra-guardrail-run.DqQSbd/results.jsonl`.
+- Postflight navigateur #858 en attente : l’outil navigateur natif refuse la requête avec une erreur de validation des arguments avant toute navigation. La preuve HTTPS #856 reste une preuve historique ; elle ne vaut pas validation de cette migration. Le journal #858 reste en `awaiting-backup-and-browser`.

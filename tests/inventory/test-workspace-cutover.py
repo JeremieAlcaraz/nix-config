@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
-FILE = ROOT / 'hosts/jasmine/services/pi-dev/backup/workspace-backup.py'
+FILE = ROOT / 'hosts/jasmine/services/mimirelation-dev/backup/workspace-backup.py'
 spec = importlib.util.spec_from_file_location('workspace_backup', FILE)
 backup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(backup)

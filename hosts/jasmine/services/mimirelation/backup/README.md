@@ -4,9 +4,9 @@
 
 Le backup Restic applicatif chiffré protège les données durables PocketBase. Le premier snapshot et sa restauration isolée ont validé l’intégrité de l’archive, la préservation des données actives et la reprise du service.
 
-Depuis infra#856, le [workspace Git et les sessions Pi](../../pi-dev/backup/README.md)
-ont leur sauvegarde séparée dans le même dépôt chiffré, sous le tag
-`jasmine-workspace`. Le présent périmètre `mimirelation,pocketbase` reste inchangé ;
+Depuis infra#856 puis l’harmonisation #858, le [workspace Git et les sessions Pi](../../mimirelation-dev/harmonize/README.md)
+ont leur sauvegarde séparée dans le même dépôt chiffré, sous le tag actif
+`mimirelation-workspace` ; les snapshots historiques `jasmine-workspace` restent conservés. Le présent périmètre `mimirelation,pocketbase` reste inchangé ;
 les filtres de rétention ne sélectionnent pas les snapshots du workspace.
 Le helper de préparation utilise le `WorkingDirectory` effectif de systemd,
 limité au miroir ou au checkout Git déclaré.
