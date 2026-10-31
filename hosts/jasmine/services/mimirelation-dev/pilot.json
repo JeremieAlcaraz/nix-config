@@ -1,8 +1,8 @@
 {
   "host": "root@host.tailnet.example",
   "ctid": 157,
-  "root": "/srv/jasmine-pi-dev",
-  "session": "mimirelation-dev",
+  "root": "/srv/mimirelation-dev",
+  "session": "mimirelation",
   "source_remote": "gitea@host.tailnet.example:jeremiealcaraz/mimirelation.git",
   "seed_commit": "25cc4a1e21564540c3d2e7fe91de350e9d10dbc7",
   "node_version": "v22.23.3",

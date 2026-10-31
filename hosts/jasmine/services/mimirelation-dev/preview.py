@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import urllib.request
 
-root = Path('/srv/jasmine-pi-dev')
+root = Path('/srv/mimirelation-dev')
 os.chdir(root / 'repo')
 with urllib.request.urlopen('http://127.0.0.1:5173/src/data/secureRequest.ts', timeout=15) as response:
     source = response.read(2_000_000).decode()

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ "$(systemctl show mimirelation.service --property=WorkingDirectory --value 2>/dev/null || true)" == /srv/jasmine-pi-dev/repo ]]; then
+if [[ "$(systemctl show mimirelation.service --property=WorkingDirectory --value 2>/dev/null || true)" =~ ^/srv/(jasmine-pi-dev|mimirelation-dev)/repo$ ]]; then
   echo 'Remote Git runtime active: legacy mirror installer refused; use the infra#856 workspace workflow.' >&2
   exit 1
 fi

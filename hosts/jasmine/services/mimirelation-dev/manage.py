@@ -14,9 +14,9 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 C = json.loads((HERE / 'pilot.json').read_text())
-ROOT = '/srv/jasmine-pi-dev'
+ROOT = '/srv/mimirelation-dev'
 HOST = 'root@host.tailnet.example'
-DECL = '/opt/infra/jasmine-pi-dev/declaration'
+DECL = '/opt/infra/mimirelation-dev/declaration'
 assert C['root'] == ROOT and C['host'] == HOST and C['ctid'] == 157
 FILES = ['pilot.json', 'package.json', 'package-lock.json', 'install.py', 'launch.sh',
          'settings.json', 'models.json', 'context.md', 'starship.toml', 'shell.bash',
@@ -45,6 +45,7 @@ def python(code):
 
 
 def apply(source):
+    raise SystemExit('Legacy bootstrap retired after infra#858: use harmonize/manage.py for the existing workspace; never reinstall an active runtime implicitly.')
     assert C['tuios_version'] in run(['tuios', '--version'], capture_output=True, text=True).stdout
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode='w') as tar:
@@ -53,7 +54,7 @@ def apply(source):
     remote('install', '-d', '-m', '0700', DECL)
     remote('tar', '-xf', '-', '--no-same-owner', '-C', DECL, payload=archive.getvalue())
     remote('python3', DECL + '/install.py')
-    exists = python("from pathlib import Path\nprint(Path('/srv/jasmine-pi-dev/repo/.git').is_dir())")
+    exists = python("from pathlib import Path\nprint(Path('/srv/mimirelation-dev/repo/.git').is_dir())")
     if exists == 'False':
         commit = run(['git', '-C', str(source), 'rev-parse', 'main'], capture_output=True, text=True).stdout.strip()
         assert commit == C['seed_commit'], 'Local main differs from declared seed'
@@ -77,7 +78,7 @@ def apply(source):
            'f=p/"known_hosts"\ns=f.read_text() if f.exists() else ""\n'
            'keys=' + repr(key_lines) + '\n'
            'f.write_text(s+"".join(k+"\\n" for k in keys if k not in s.splitlines()))\nf.chmod(0o600)\n')
-    remote('sh', '-c', 'cd /srv/jasmine-pi-dev/repo && npm ci --ignore-scripts --no-audit --no-fund')
+    remote('sh', '-c', 'cd /srv/mimirelation-dev/repo && npm ci --ignore-scripts --no-audit --no-fund')
     sync_skills()
     connect()
     run(['python3', str(SHELL_MANAGER), 'jasmine', 'apply'])
@@ -104,37 +105,34 @@ def connect():
     known_hosts.write_text(known + ''.join(s + '\n' for s in additions if s not in known.splitlines()))
     known_hosts.chmod(0o600)
     content = target.read_text() if target.exists() else ''
+    legacy = 'Include ' + str(HERE.parent / 'pi-dev/ssh-config') + '\n'
+    if legacy in content.splitlines(keepends=True):
+        assert content.count(legacy) == 1
+        content = content.replace(legacy, '')
+        target.write_text(content)
+        target.chmod(0o600)
     include_path = str(HERE / 'ssh-config')
     line = 'Include ' + include_path + '\n'
     if line not in content.splitlines(keepends=True):
-        assert 'Host jasmine-pi-dev' not in content, 'Existing SSH alias requires review'
+        assert 'Host mimirelation' not in content, 'Existing SSH alias requires review'
         target.write_text(line + content)
         target.chmod(0o600)
-    run(['tuios', 'hosts', 'add', 'jasmine', 'jasmine-pi-dev', '--repos-root', ROOT])
+    run(['tuios', 'hosts', 'add', 'jasmine', 'mimirelation', '--repos-root', ROOT])
     # Official sync verifies release checksums. No existing daemon is restarted.
     run(['tuios', 'hosts', 'sync', 'jasmine', '--start', '--json'])
-    run(['tuios', 'hosts', 'add', 'jasmine', 'jasmine-pi-dev', '--repos-root', ROOT,
+    run(['tuios', 'hosts', 'add', 'jasmine', 'mimirelation', '--repos-root', ROOT,
          '--command', ROOT + '/tuios-link.sh'])
 
 
 def check():
-    assert text('/opt/infra/jasmine-pi-dev/node_modules/.bin/pi', '--version') == C['pi_version']
-    assert text('sha256sum', '/root/.local/bin/tuios').split()[0] == C['tuios_binary_sha256']
-    assert text('/root/.local/bin/starship', '--version').splitlines()[0] == 'starship ' + C['starship_version']
-    assert text('git', '-C', ROOT + '/repo', 'remote', 'get-url', 'origin') == C['source_remote']
-    remote('git', '-C', ROOT + '/repo', 'cat-file', '-e', C['seed_commit'] + '^{commit}')
-    for name in ['launch.sh', 'preview.py', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh']:
-        expected = hashlib.sha256((HERE / name).read_bytes()).hexdigest()
-        assert text('sha256sum', ROOT + '/' + name).split()[0] == expected, 'Source drift: ' + name
-    for name in ['settings.json', 'models.json']:
-        actual = json.loads(text('head', '-c', '65536', ROOT + '/profile/' + name))
-        actual.pop('lastChangelogVersion', None)
-        assert actual == json.loads((HERE / name).read_text()), 'Profile drift: ' + name
-    for skill in json.loads((HERE / 'skills.json').read_text()):
-        assert text('sha256sum', ROOT + '/profile/skills/' + skill['name'] + '/SKILL.md').split()[0] == skill['sha256'], 'Skill drift: ' + skill['name']
+    names = ['launch.sh', 'preview.py', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh']
+    payload = {'config': C, 'hashes': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names},
+               'profiles': {name: json.loads((HERE / name).read_text()) for name in ['settings.json', 'models.json']},
+               'skills': json.loads((HERE / 'skills.json').read_text())}
+    print(python((HERE / 'check.py').read_text() + '\nverify(' + repr(payload) + ')\n'))
     run(['tuios', 'hosts', 'test', 'jasmine'])
     run(['python3', str(SHELL_MANAGER), 'jasmine', 'check'])
-    print('Jasmine Pi/TUIOS/Fish/Starship, isolated checkout and profile: verified')
+    print('MimiRelation Pi/TUIOS/Fish/Starship, canonical checkout and profile: verified')
 
 
 def sync_skills():
@@ -168,29 +166,48 @@ def sync_sources():
 
 
 def tunnel():
-    # TUIOS's native SSH transport does not establish OpenSSH LocalForward.
-    # One real OpenSSH connection holds the preview tunnel and forwarded agent.
-    state = Path.home() / '.local/state/infra/jasmine-pi-dev'
+    # Current TUIOS opens a real OpenSSH stdio link, including scoped LocalForward.
+    # Reuse only the verified project link; never claim an arbitrary listener.
+    run(['tuios', 'hosts', 'test', 'jasmine'], capture_output=True)
+    listeners = subprocess.run(['/usr/sbin/lsof', '-t', '-nP', '-iTCP:5174', '-sTCP:LISTEN'],
+                               capture_output=True, text=True)
+    pids = sorted(set(listeners.stdout.split()))
+    native_preview = False
+    if len(pids) == 1:
+        process = run(['/bin/ps', '-p', pids[0], '-o', 'command='], capture_output=True, text=True).stdout
+        if '-- mimirelation /srv/mimirelation-dev/tuios-link.sh stdio-proxy' in process:
+            with urllib.request.urlopen('http://127.0.0.1:5174/', timeout=5) as response:
+                response.read(1)
+            native_preview = True
+    # A dedicated OpenSSH connection keeps the Git agent alive independently of
+    # TUIOS's stdio proxy. Reuse its preview forwarding when it already owns it.
+    state = Path.home() / '.local/state/infra/mimirelation-dev'
     state.mkdir(parents=True, mode=0o700, exist_ok=True)
     state.chmod(0o700)
     control = str(state / 'ssh-control')
-    probe = subprocess.run(['ssh', '-S', control, '-O', 'check', 'jasmine-pi-dev'],
+    probe = subprocess.run(['ssh', '-S', control, '-O', 'check', 'mimirelation'],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if probe.returncode == 0:
         # A sleeping Mac can leave a locally alive master with a dead network link.
         try:
             with urllib.request.urlopen('http://127.0.0.1:5174/', timeout=4) as response:
                 response.read(1)
+            text('test', '-S', '/run/mimirelation-dev/ssh-agent.sock')
+        except subprocess.CalledProcessError:
+            run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'])
+            probe.returncode = 1
         except urllib.error.HTTPError:
             pass  # HTTP errors still prove the tunnel carried a response.
         except (urllib.error.URLError, TimeoutError, ConnectionError):
-            run(['ssh', '-S', control, '-O', 'exit', 'jasmine-pi-dev'])
+            run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'])
             probe.returncode = 1
     if probe.returncode != 0:
         run(['ssh', '-f', '-T', '-o', 'ExitOnForwardFailure=yes',
              '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3',
              '-o', 'ControlMaster=yes', '-o', 'ControlPath=' + control,
-             'jasmine-pi-dev', ROOT + '/tuios-link.sh --keep-forwarding'])
+             *(['-o', 'ClearAllForwardings=yes'] if native_preview else []),
+             'mimirelation', ROOT + '/tuios-link.sh --keep-forwarding'])
+    assert text('test', '-S', '/run/mimirelation-dev/ssh-agent.sock') == ''
     print('Preview tunnel and forwarded Git agent: ready', flush=True)
 
 
@@ -205,7 +222,7 @@ def start():
            '--cwd', ROOT + '/repo', '--keep-open', '--', '/usr/bin/python3', ROOT + '/preview.py')
     remote('/root/.local/bin/tuios', 'new-window', 'pi', '--session', C['session'],
            '--cwd', ROOT + '/repo', '--keep-open', '--', ROOT + '/launch.sh', '--continue')
-    print('Attach: just jasmine-pi-dev attach (or tuios attach --host jasmine mimirelation-dev for terminal only)')
+    print('Attach: mimirelation (or tuios attach --host jasmine mimirelation for terminal only)')
 
 
 if __name__ == '__main__':

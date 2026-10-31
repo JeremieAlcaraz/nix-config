@@ -1,5 +1,5 @@
-# Managed by infra hosts/jasmine/services/pi-dev/manage.py.
-Host jasmine-pi-dev
+# Managed by infra hosts/jasmine/services/mimirelation-dev/manage.py.
+Host mimirelation
     HostName host.tailnet.example
     User root
     ForwardAgent yes

@@ -30,6 +30,7 @@ def digest(path):
 
 
 def apply():
+    raise SystemExit('Historical infra#854 installer retired: use the infra#858 harmonization manager for the active workspace.')
     assert os.geteuid() == 0
     assert output(['hostname']) == 'jasmine'
     assert output(['node', '--version']) == C['node_version']
