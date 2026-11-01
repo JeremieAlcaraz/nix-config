@@ -41,12 +41,12 @@ check_tool "pi coding-agent package" "test -d /opt/pi/node_modules/@earendil-wor
 
 log "checking pi runtime sync"
 check_tool "runtime harness" "test -d /srv/pi-worker/runtime/agents/harness/pi"
-for dir in extensions mcp skills packages prompts subagents; do
+for dir in harness/pi/extensions harness/pi/packages harness/pi/subagents harness/pi/prompts mcp skills packages; do
   check_tool "runtime ${dir}" "test -d /srv/pi-worker/runtime/agents/${dir}"
 done
-check_tool "MimiRemind extension" "test -f /srv/pi-worker/runtime/agents/extensions/mimiremind/index.ts"
-check_tool "MimiRemind loaded once" "test \"\$(find /srv/pi-worker/runtime/agents/extensions -path '*/mimiremind/index.ts' -type f | wc -l | tr -d ' ')\" = 1"
-check_tool "legacy Reminderd extension absent" "test ! -e /srv/pi-worker/runtime/agents/extensions/reminderd"
+check_tool "MimiRemind extension" "test -f /srv/pi-worker/runtime/agents/harness/pi/extensions/pi-mimiremind/index.ts"
+check_tool "MimiRemind loaded once" "test \"\$(find /srv/pi-worker/runtime/agents/harness/pi/extensions -path '*mimiremind/index.ts' -type f | wc -l | tr -d ' ')\" = 1"
+check_tool "legacy Reminderd extension absent" "test ! -e /srv/pi-worker/runtime/agents/harness/pi/extensions/reminderd && test ! -e /srv/pi-worker/runtime/agents/extensions"
 check_tool "runtime auth symlink" "test -L /srv/pi-worker/runtime/agents/harness/pi/auth.json"
 check_tool "runtime mcp-oauth symlink" "test -L /srv/pi-worker/runtime/agents/harness/pi/mcp-oauth"
 check_tool "worker auth file" "test -f /etc/pi-worker/pi-harness/auth.json"

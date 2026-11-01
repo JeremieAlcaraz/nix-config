@@ -6,6 +6,8 @@
 .git/**
 node_modules/
 node_modules/**
+.venv/
+.venv/**
 .DS_Store
 *.bak
 *.tmp

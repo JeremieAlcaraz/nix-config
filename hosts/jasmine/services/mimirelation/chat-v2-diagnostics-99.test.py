@@ -34,7 +34,7 @@ class Tests(unittest.TestCase):
 
     def test_real_job_pinned_only_preflight_dispatched(self):
         job = (ROOT / 'chat-rollout-99-v2.py').read_bytes()
-        manifest = Path('~/code/agents/extensions/pi-mimirelation-rollout/chat-99-source.json').read_text()
+        manifest = Path('~/code/agents/harness/pi/extensions/pi-mimirelation-rollout/chat-99-source.json').read_text()
         payload = dict(job=base64.b64encode(job).decode(), helper='fixture', manifest=manifest)
         calls = []
         def fake_exec(code, namespace):
