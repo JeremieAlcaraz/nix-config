@@ -10,13 +10,15 @@ from pathlib import Path
 import plistlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
 INFRA = HERE.parents[3]
 REMOTE = 'gitea@host.tailnet.example:jeremiealcaraz/mimirelation.git'
-DEST = Path.home() / 'c-mirrors/jeremiealcaraz/mimirelation.git'
+DEST = Path.home() / 'mirrors/jeremiealcaraz/mimirelation.git'
+LEGACY_DEST = Path.home() / 'c-mirrors/jeremiealcaraz/mimirelation.git'
 STATE = Path.home() / '.local/state/infra/mimirelation-git-mirror'
 PASSWORD = INFRA / 'hosts/marigold/backups/marigold-essentials/.env.password'
 RESTIC = 'rclone:gdrive_backup:marigold-essentials'
@@ -104,6 +106,7 @@ def sync():
         previous = snapshot()  # Preserve the old ref graph before any fetch rewrite/prune.
         git('-c', 'gc.auto=0', 'fetch', '--prune', 'origin')
     else:
+        assert not LEGACY_DEST.exists(), 'Legacy mirror exists: relocate it explicitly before sync'
         # A failed clone stays visible for explicit inspection; no implicit cleanup/retry.
         run(['git', 'clone', '--mirror', REMOTE, DEST])
         git('config', 'remote.origin.pushurl', 'disabled://read-only-mirror')
@@ -125,7 +128,10 @@ def restore(snapshot_id):
     with tempfile.TemporaryDirectory(prefix='mimirelation-mirror-restore-') as directory:
         root = Path(directory)
         run(['restic', '-r', RESTIC, 'restore', snapshot_id, '--target', root])
-        restored = root / str(DEST).lstrip('/')
+        candidates = [(path, root / str(path).lstrip('/')) for path in (DEST, LEGACY_DEST)]
+        found = [(path, restored) for path, restored in candidates if restored.is_dir()]
+        assert len(found) == 1, 'Snapshot mirror location absent or ambiguous'
+        source_path, restored = found[0]
         proof = verify(restored)
         assert refs(restored) == refs(), 'Snapshot refs differ from current mirror'
         copy = root / 'independent.git'
@@ -138,7 +144,8 @@ def restore(snapshot_id):
         assert not run(['git', '-C', checkout, 'status', '--porcelain'])
         assert run(['git', '-C', checkout, 'rev-parse', 'HEAD']) == git('rev-parse', 'HEAD')
         assert not (checkout / 'node_modules').exists()
-        result = dict(proof, snapshot=snapshot_id, restored=True, independentCheckout=True,
+        result = dict(proof, snapshot=snapshot_id, snapshotSourcePath=str(source_path),
+                      restored=True, independentCheckout=True,
                       time=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
         save('restore-proof.json', result)
         return result
@@ -180,6 +187,11 @@ def main():
     parser.add_argument('phase', choices=['dry-run', 'sync', 'verify', 'restore', 'install'])
     parser.add_argument('--snapshot')
     args = parser.parse_args()
+    if args.phase in ('dry-run', 'sync', 'install'):
+        # Compatibility entrypoints use the generic lightweight job; historical
+        # Restic snapshots remain available only through explicit restore tooling.
+        subprocess.run([sys.executable, str(HERE.parent / 'git-mirrors/sync.py'), 'plan' if args.phase == 'dry-run' else args.phase], check=True)
+        return
     if args.phase == 'dry-run':
         print(json.dumps({'remote': REMOTE, 'destination': str(DEST), 'backup': RESTIC,
                           'tag': TAG, 'push': False, 'historicalBackupBeforeFetch': True}, indent=2))

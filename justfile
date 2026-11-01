@@ -1251,6 +1251,10 @@ jasmine-pi-dev mode='dry-run':
 mimirelation-workspace phase='dry-run' *args='':
 	python3 ./hosts/jasmine/services/mimirelation-dev/harmonize/manage.py {{phase}} {{args}}
 
+# Lightweight hourly fetch for every existing bare mirror under ~/mirrors.
+git-mirrors phase='plan':
+	python3 ./hosts/marigold/services/git-mirrors/sync.py {{phase}}
+
 mimirelation-git-mirror phase='dry-run' *args='':
 	python3 ./hosts/marigold/services/mimirelation-git-mirror/manage.py {{phase}} {{args}}
 

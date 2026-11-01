@@ -1204,6 +1204,7 @@
       "workloads": [
         "content-sync",
         "mimirelation-sync",
+        "git-mirrors",
         "mimirelation-git-mirror",
         "mimihome-sync",
         "mimijob-sync",
