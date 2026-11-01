@@ -87,11 +87,11 @@ def main():
     parser = argparse.ArgumentParser(description="Add/update a Tailscale service and publish it")
     parser.add_argument("service", help="service name, without svc: prefix")
     parser.add_argument("host", help="SSH host where tailscale serve should run")
-    parser.add_argument("port", type=int, help="local port on host")
+    parser.add_argument("port", help="local port, or absolute Unix socket path in unix mode")
     parser.add_argument("--tag", default="tag:newmachine", help="auto-approver tag")
     parser.add_argument(
         "--mode",
-        choices=["http", "https-insecure", "tls-terminated-tcp", "tcp"],
+        choices=["http", "https-insecure", "tls-terminated-tcp", "tcp", "unix"],
         default="http",
         help="tailscale serve backend mode",
     )
@@ -104,6 +104,13 @@ def main():
     parser.add_argument("--no-apply", action="store_true", help="do not push ACL policy")
     args = parser.parse_args()
 
+    if args.mode == "unix":
+        if not args.port.startswith("/run/") or any(c in args.port for c in "\n\r\t ;|$`"):
+            parser.error("Unix socket must be a safe absolute path under /run")
+    else:
+        args.port = int(args.port)
+        if not 1 <= args.port <= 65535:
+            parser.error("invalid port")
     service = args.service.replace("svc:", "")
 
     payload = load_services()

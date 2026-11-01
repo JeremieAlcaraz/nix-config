@@ -257,12 +257,12 @@
     {
       "name": "browser",
       "host": "jeremie@browallia",
-      "port": 8443,
+      "port": "/run/browser-access/proxy.sock",
       "autoApproveTag": "tag:newmachine",
-      "mode": "https-insecure",
+      "mode": "unix",
       "transport": "tailscale-ssh",
       "accessSources": [
-        "autogroup:members"
+        "you@example.com"
       ]
     },
     {

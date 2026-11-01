@@ -13,7 +13,7 @@ done
 tailscale ping -c 1 host.tailnet.example >/dev/null
 tailscale ping -c 1 host.tailnet.example >/dev/null
 
-test "$(curl -sS -o /dev/null -w '%{http_code}' "$GUI_URL/")" = 401
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$GUI_URL/")" = 200
 curl -fsS "$BROKER_URL/health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d == {"status":"ok","service":"browser-broker","version":"0.5.0","schemaVersion":5}'
 curl -fsS "$BROKER_URL/dashboard" | grep -Fq 'Pause automation'
 test "$(curl -sS -o /dev/null -w '%{http_code}' "$BROKER_URL/v1/")" = 401
@@ -29,7 +29,7 @@ tailscale ssh "$TARGET" 'set -euo pipefail
   status="$(sudo tailscale serve status --json)"
   python3 -c '\''import json,sys
 s=json.load(sys.stdin)["Services"]
-assert s["svc:browser"]["Web"]["host.tailnet.example:443"]["Handlers"]["/"]["Proxy"] == "https+insecure://127.0.0.1:8443"
+assert s["svc:browser"]["Web"]["host.tailnet.example:443"]["Handlers"]["/"]["Proxy"] == "unix:/run/browser-access/proxy.sock"
 assert s["svc:browser-broker"]["Web"]["host.tailnet.example:443"]["Handlers"]["/"]["Proxy"] == "http://127.0.0.1:7333"
 assert "funnel" not in json.dumps(s).lower()
 '\'' <<<"$status"

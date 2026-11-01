@@ -46,6 +46,9 @@ fi
 # deliberately checks only the socket: a TLS backend may reject probes whose
 # SNI does not match its private custom domain.
 case "${MODE}" in
+  unix)
+    HTTP_CODE=$(sudo -n curl --unix-socket "$PORT" -o /dev/null -s -w "%{http_code}" --max-time 5 http://localhost/ || true)
+    ;;
   http|tls-terminated-tcp)
     CHECK_URL="http://127.0.0.1:${PORT}"
     CURL_FLAGS=()
@@ -77,6 +80,9 @@ fi
 "${TAILSCALE[@]}" serve advertise "${SVC}" >/dev/null 2>&1 || true
 
 case "${MODE}" in
+  unix)
+    SERVE_ARGS=(--https=443 "unix:${PORT}")
+    ;;
   http)
     SERVE_ARGS=(--https=443 "http://127.0.0.1:${PORT}")
     ;;

@@ -14,8 +14,8 @@ esac
 cat <<EOF
 Browallia private publication plan
   mode:       $MODE
-  GUI:        svc:browser -> https+insecure://127.0.0.1:8443
-  GUI access: autogroup:members plus KasmVNC Basic authentication
+  GUI:        svc:browser -> unix:/run/browser-access/proxy.sock
+  GUI access: you@example.com via Caddy; Basic retained upstream
   Broker:     svc:browser-broker -> http://127.0.0.1:7333
   API access: Marigold 192.0.2.20 and Petunia 192.0.2.20 plus bearer auth
   CDP:        remains loopback-only on 127.0.0.1:9222
@@ -34,7 +34,7 @@ tailscale ssh "$TARGET" 'curl -fsS http://127.0.0.1:7333/health >/dev/null'
 
 (
   cd "$ROOT"
-  just ts-service-add browser "$TARGET" 8443 tag:newmachine https-insecure tailscale-ssh
+  just ts-service-add browser "$TARGET" /run/browser-access/proxy.sock tag:newmachine unix tailscale-ssh
   just ts-service-add browser-broker "$TARGET" 7333 tag:newmachine http tailscale-ssh
 )
 
