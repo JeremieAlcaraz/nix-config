@@ -1,12 +1,12 @@
 # MimiRelation sur Jasmine
 
-Jasmine est le host personnel canonique de MimiRelation. Depuis infra#856, le runtime et le développement utilisent le même Git distant, harmonisé sous `/srv/mimirelation-dev/repo` par infra#858. L’ancien miroir `/srv/mimirelation/repo` et le checkout Marigold sont conservés pour examen avant retrait ; les sessions Mutagen sont pausées.
+Jasmine est le host personnel canonique de MimiRelation. Depuis infra#856, le runtime et le développement utilisent le même Git distant, harmonisé sous `/srv/mimirelation-dev` par infra#858, puis nommé `/srv/mimirelation-dev/mimirelation` selon la convention projet / projet.variante ([renommage](../mimirelation-dev/layout/README.md)). L’ancien miroir `/srv/mimirelation/repo` et le checkout Marigold sont conservés pour examen avant retrait ; les sessions Mutagen sont pausées.
 
 ## Frontières
 
 | Élément | Chemin | Propriétaire | Durabilité |
 |---|---|---|---|
-| Checkout Git canonique | `/srv/mimirelation-dev/repo` | root ; lecture seule pour le service | sauvegardé avec le workspace |
+| Checkout Git canonique | `/srv/mimirelation-dev/mimirelation` | root ; lecture seule pour le service | sauvegardé avec le workspace |
 | Ancien miroir | `/srv/mimirelation/repo` | Mutagen / `mimirelation` | conservé pour rollback |
 | Données PocketBase | `/var/lib/mimirelation/pb_data` | `mimirelation` | persistantes, backup requis |
 | Métadonnées runtime | `/var/lib/mimirelation/runtime` | `mimirelation` | reconstructibles |

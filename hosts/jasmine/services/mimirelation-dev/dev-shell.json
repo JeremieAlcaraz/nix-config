@@ -3,7 +3,7 @@
   "backend": "debian-apt",
   "user": "root",
   "state_root": "/srv/mimirelation-dev/dev-shell",
-  "repo": "/srv/mimirelation-dev/repo",
+  "repo": "/srv/mimirelation-dev/mimirelation",
   "pi": "/srv/mimirelation-dev/launch.sh",
   "starship": "/root/.local/bin/starship",
   "extra_paths": ["/opt/infra/mimirelation/node/bin"],

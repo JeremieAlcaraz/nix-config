@@ -5,7 +5,7 @@ SOURCE=/var/lib/mimirelation/pb_data
 DEST=/var/lib/mimirelation-backup/source
 REPO=$(systemctl show "$SERVICE" --property=WorkingDirectory --value)
 case "$REPO" in
-  /srv/mimirelation/repo|/srv/jasmine-pi-dev/repo|/srv/mimirelation-dev/repo) ;;
+  /srv/mimirelation/repo|/srv/jasmine-pi-dev/repo|/srv/mimirelation-dev/repo|/srv/mimirelation-dev/mimirelation) ;;
   *) echo 'unsupported MimiRelation source directory' >&2; exit 1 ;;
 esac
 systemctl is-active --quiet "$SERVICE"

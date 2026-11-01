@@ -85,7 +85,7 @@ spec:
         web: 5173
         pocketbase: 8170
       data_paths:
-        - /srv/mimirelation-dev/repo
+        - /srv/mimirelation-dev/mimirelation
         - /srv/mimirelation/repo
         - /var/cache/mimirelation
         - /var/lib/mimirelation/pb_data

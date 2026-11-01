@@ -16,6 +16,22 @@ chemins et examiner ses dépendances. Ce profil n'est pas un provisionneur de
 machines. Le backend actuel accepte Debian avec un utilisateur root ; NixOS et
 nix-darwin conservent Home Manager comme mécanisme de configuration.
 
+## Convention des checkouts
+
+Même règle que Worktrunk sur le Mac (`~/code/mimifit` et
+`~/code/mimifit.epic-expo-migration-v1`) :
+
+```text
+/srv/<projet>-dev/<projet>             # checkout principal (champ repo)
+/srv/<projet>-dev/<projet>.<variante>  # branche, epic ou expérimentation (champ variants)
+```
+
+Le checkout principal porte le nom du projet, jamais `repo`. Une variante est
+déclarée par son seul suffixe (`"variants": ["pi-engine"]`), en minuscules,
+chiffres et tirets ; elle vit à côté du principal avec ses propres ports et
+données de test. `manage.py` refuse toute déclaration hors convention
+(`tests/inventory/test-dev-checkout-layout.py`).
+
 Fish apporte suggestions, coloration et complétion. Starship reprend le style
 des dotfiles du Mac, avec hôte, Fish, dépôt et état Git. Le profil utilise Git,
 ripgrep, fd-find, bat, fzf, tree et htop depuis les dépôts APT de la distribution.

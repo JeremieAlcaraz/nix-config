@@ -74,7 +74,7 @@ def apply():
         marker.write_text(lock_hash + '\n')
     assert marker.read_text().strip() == lock_hash, 'Pi lock drift'
     assert output([str(RUNTIME / 'node_modules/.bin/pi'), '--version']) == C['pi_version']
-    for name in ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'preview.py', 'pilot.json']:
+    for name in ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'pilot.json']:
         shutil.copy2(HERE / name, ROOT / name)
         (ROOT / name).chmod(0o700 if name.endswith(('.sh', '.py')) else 0o600)
     for name in ['settings.json', 'models.json']:

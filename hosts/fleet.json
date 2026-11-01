@@ -1436,7 +1436,7 @@
       "workloads": [
         {
           "data_paths": [
-            "/srv/mimirelation-dev/repo",
+            "/srv/mimirelation-dev/mimirelation",
             "/srv/mimirelation/repo",
             "/var/cache/mimirelation",
             "/var/lib/mimirelation/pb_data",
@@ -1895,6 +1895,33 @@
         },
         {
           "data_paths": [
+            "~/mirrors",
+            "~/.local/state/infra/git-mirrors",
+            "~/.local/log/git-mirrors"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/git-mirrors/README.md"
+            ],
+            "notes": "D\u00e9couverte des miroirs Git sous ~/mirrors, fetch horaire sans Restic. Seule origine observ\u00e9e : Gitea pour MimiRelation ; les origines d\u2019\u00e9ventuels futurs miroirs sont \u00e0 r\u00e9examiner. Les conservations historiques restent s\u00e9par\u00e9es. Ne couvre ni travail non pouss\u00e9 ni donn\u00e9es applicatives.",
+            "services": [
+              {
+                "evidence": [
+                  "services/git-mirrors/README.md"
+                ],
+                "purpose": "Lecture des changements Git publi\u00e9s, dont le miroir MimiRelation",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
+          "name": "git-mirrors",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/git-mirrors"
+        },
+        {
+          "data_paths": [
             "~/.local/libexec/mimibook-sync",
             "~/.local/log/mimibook-sync",
             "~/.local/state/mimibook-sync"
@@ -1950,7 +1977,6 @@
         },
         {
           "data_paths": [
-            "~/c-mirrors/jeremiealcaraz/mimirelation.git",
             "~/.local/state/infra/mimirelation-git-mirror",
             "~/.local/log/mimirelation-git-mirror"
           ],
@@ -1959,20 +1985,12 @@
             "evidence": [
               "services/mimirelation-git-mirror/README.md"
             ],
-            "notes": "Lecture Git de Gitea ; snapshots historiques Restic dans marigold-essentials via Google Drive externe non mod\u00e9lis\u00e9. Le miroir ne couvre ni travail non pouss\u00e9, ni donn\u00e9es applicatives, ni m\u00e9tadonn\u00e9es Gitea.",
-            "services": [
-              {
-                "evidence": [
-                  "services/mimirelation-git-mirror/README.md"
-                ],
-                "purpose": "Synchronisation en lecture seule du d\u00e9p\u00f4t Git MimiRelation",
-                "target": "dandelion/gitea"
-              }
-            ]
+            "notes": "Ancien LaunchAgent retir\u00e9, remplac\u00e9 par git-mirrors. Outillage manuel de conservation/restauration ; snapshots historiques Restic via Google Drive externe non mod\u00e9lis\u00e9. Aucune synchronisation autonome active.",
+            "services": []
           },
           "name": "mimirelation-git-mirror",
           "ports": {},
-          "runtime": "native-launchd",
+          "runtime": "none",
           "source": "services/mimirelation-git-mirror"
         },
         {
@@ -2722,5 +2740,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 48
+  "workload_count": 49
 }

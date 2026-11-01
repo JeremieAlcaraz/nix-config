@@ -1,6 +1,6 @@
 # Développement distant MimiRelation sur Jasmine
 
-Le workspace canonique est `/srv/mimirelation-dev/repo`. Le service MimiRelation et Pi travaillent sur ce même checkout Git. Depuis le Mac :
+Le workspace canonique est `/srv/mimirelation-dev/mimirelation` ; une variante vit à côté sous `/srv/mimirelation-dev/mimirelation.<variante>` ([convention](../../../../ops/dev-shell/README.md#convention-des-checkouts), [renommage](layout/README.md)). Le service MimiRelation et Pi travaillent sur ce même checkout Git. Depuis le Mac :
 
 ```sh
 mimirelation
@@ -8,13 +8,13 @@ mimirelation
 just mimirelation
 ```
 
-La commande rejoint la session TUIOS **mimirelation**, établit le tunnel frontend `http://127.0.0.1:5174` et maintient le transfert de l’agent SSH pour Git. L’application complète et son identité Tailscale restent sur https://host.tailnet.example/ ; l’aperçu loopback ne permet pas l’accès sécurisé aux données.
+La commande rejoint la session TUIOS **mimirelation** (fenêtre Pi) et maintient le transfert de l’agent SSH pour Git. L’application tourne sur https://host.tailnet.example/ : le service y sert ce checkout en direct (rechargement à chaud) avec l’identité Tailscale requise pour les données. L’ancien aperçu loopback 5174 a été retiré car il faisait doublon sans accès aux données.
 
 ## Chemins et commandes
 
 | Usage | Chemin |
 |---|---|
-| Git et code applicatif | `/srv/mimirelation-dev/repo` |
+| Git et code applicatif | `/srv/mimirelation-dev/mimirelation` |
 | Conversations Pi | `/srv/mimirelation-dev/sessions` |
 | Profil Pi minimal | `/srv/mimirelation-dev/profile` |
 | Outils Pi épinglés et déclarations | `/opt/infra/mimirelation-dev` |

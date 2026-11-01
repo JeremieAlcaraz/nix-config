@@ -7,7 +7,7 @@ systemctl is-active --quiet mimirelation.service || {
 }
 REPO=$(systemctl show mimirelation.service --property=WorkingDirectory --value)
 case "$REPO" in
-  /srv/mimirelation/repo|/srv/jasmine-pi-dev/repo|/srv/mimirelation-dev/repo) ;;
+  /srv/mimirelation/repo|/srv/jasmine-pi-dev/repo|/srv/mimirelation-dev/repo|/srv/mimirelation-dev/mimirelation) ;;
   *) echo 'unsupported MimiRelation source directory' >&2; exit 1 ;;
 esac
 diagnose() { journalctl -u mimirelation.service -n 120 --no-pager >&2 || true; exit 1; }

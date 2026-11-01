@@ -9,8 +9,6 @@ import shlex
 import subprocess
 import tarfile
 import tempfile
-import urllib.error
-import urllib.request
 
 HERE = Path(__file__).resolve().parent
 C = json.loads((HERE / 'pilot.json').read_text())
@@ -20,7 +18,7 @@ DECL = '/opt/infra/mimirelation-dev/declaration'
 assert C['root'] == ROOT and C['host'] == HOST and C['ctid'] == 157
 FILES = ['pilot.json', 'package.json', 'package-lock.json', 'install.py', 'launch.sh',
          'settings.json', 'models.json', 'context.md', 'starship.toml', 'shell.bash',
-         'tuios-link.sh', 'preview.py', 'skills.json', 'dev-shell.json']
+         'tuios-link.sh', 'skills.json', 'dev-shell.json']
 SHELL_MANAGER = HERE.parents[3] / 'ops/dev-shell/manage.py'
 
 
@@ -54,7 +52,7 @@ def apply(source):
     remote('install', '-d', '-m', '0700', DECL)
     remote('tar', '-xf', '-', '--no-same-owner', '-C', DECL, payload=archive.getvalue())
     remote('python3', DECL + '/install.py')
-    exists = python("from pathlib import Path\nprint(Path('/srv/mimirelation-dev/repo/.git').is_dir())")
+    exists = python("from pathlib import Path\nprint(Path('/srv/mimirelation-dev/mimirelation/.git').is_dir())")
     if exists == 'False':
         commit = run(['git', '-C', str(source), 'rev-parse', 'main'], capture_output=True, text=True).stdout.strip()
         assert commit == C['seed_commit'], 'Local main differs from declared seed'
@@ -63,13 +61,13 @@ def apply(source):
             bundle = Path(temp) / 'source.bundle'
             run(['git', '-C', str(source), 'bundle', 'create', str(bundle), 'refs/heads/main'])
             remote('dd', 'of=' + ROOT + '/source.bundle', 'status=none', payload=bundle.read_bytes())
-        remote('git', 'clone', '--branch', 'main', ROOT + '/source.bundle', ROOT + '/repo')
-        remote('git', '-C', ROOT + '/repo', 'remote', 'set-url', 'origin', C['source_remote'])
+        remote('git', 'clone', '--branch', 'main', ROOT + '/source.bundle', ROOT + '/mimirelation')
+        remote('git', '-C', ROOT + '/mimirelation', 'remote', 'set-url', 'origin', C['source_remote'])
         for key in ['user.name', 'user.email']:
             value = run(['git', '-C', str(source), 'config', '--get', key], capture_output=True, text=True).stdout.strip()
             assert value
-            remote('git', '-C', ROOT + '/repo', 'config', key, value)
-    assert text('git', '-C', ROOT + '/repo', 'remote', 'get-url', 'origin') == C['source_remote']
+            remote('git', '-C', ROOT + '/mimirelation', 'config', key, value)
+    assert text('git', '-C', ROOT + '/mimirelation', 'remote', 'get-url', 'origin') == C['source_remote']
     # Only public host keys; private Git keys remain in the Mac's SSH agent.
     host_keys = run(['ssh-keygen', '-F', 'host.tailnet.example'], capture_output=True, text=True).stdout
     key_lines = [line for line in host_keys.splitlines() if line and not line.startswith('#')]
@@ -78,7 +76,7 @@ def apply(source):
            'f=p/"known_hosts"\ns=f.read_text() if f.exists() else ""\n'
            'keys=' + repr(key_lines) + '\n'
            'f.write_text(s+"".join(k+"\\n" for k in keys if k not in s.splitlines()))\nf.chmod(0o600)\n')
-    remote('sh', '-c', 'cd /srv/mimirelation-dev/repo && npm ci --ignore-scripts --no-audit --no-fund')
+    remote('sh', '-c', 'cd /srv/mimirelation-dev/mimirelation && npm ci --ignore-scripts --no-audit --no-fund')
     sync_skills()
     connect()
     run(['python3', str(SHELL_MANAGER), 'jasmine', 'apply'])
@@ -125,7 +123,7 @@ def connect():
 
 
 def check():
-    names = ['launch.sh', 'preview.py', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh']
+    names = ['launch.sh', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh']
     payload = {'config': C, 'hashes': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names},
                'profiles': {name: json.loads((HERE / name).read_text()) for name in ['settings.json', 'models.json']},
                'skills': json.loads((HERE / 'skills.json').read_text())}
@@ -153,7 +151,7 @@ def sync_skills():
 
 
 def sync_sources():
-    names = ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'preview.py', 'pilot.json']
+    names = ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'pilot.json']
     for dest, sources in [(ROOT, names), (DECL, FILES)]:
         archive = io.BytesIO()
         with tarfile.open(fileobj=archive, mode='w') as tar:
@@ -165,22 +163,22 @@ def sync_sources():
         remote('tar', '-xf', '-', '--no-same-owner', '-C', dest, payload=archive.getvalue())
 
 
+def require_local_agent():
+    # Git on Jasmine signs in through the Mac's forwarded agent (1Password).
+    probe = subprocess.run(['ssh-add', '-l'], capture_output=True, text=True)
+    if probe.returncode == 2:
+        raise SystemExit('Local SSH agent unreachable (' + probe.stderr.strip() + ').\n'
+                         'Open and unlock 1Password (Settings > Developer > SSH agent), '
+                         'then check with: ssh-add -l')
+    if probe.returncode != 0:
+        raise SystemExit('Local SSH agent has no keys: unlock 1Password, then check with: ssh-add -l')
+
+
 def tunnel():
-    # Current TUIOS opens a real OpenSSH stdio link, including scoped LocalForward.
-    # Reuse only the verified project link; never claim an arbitrary listener.
+    require_local_agent()
     run(['tuios', 'hosts', 'test', 'jasmine'], capture_output=True)
-    listeners = subprocess.run(['/usr/sbin/lsof', '-t', '-nP', '-iTCP:5174', '-sTCP:LISTEN'],
-                               capture_output=True, text=True)
-    pids = sorted(set(listeners.stdout.split()))
-    native_preview = False
-    if len(pids) == 1:
-        process = run(['/bin/ps', '-p', pids[0], '-o', 'command='], capture_output=True, text=True).stdout
-        if '-- mimirelation /srv/mimirelation-dev/tuios-link.sh stdio-proxy' in process:
-            with urllib.request.urlopen('http://127.0.0.1:5174/', timeout=5) as response:
-                response.read(1)
-            native_preview = True
     # A dedicated OpenSSH connection keeps the Git agent alive independently of
-    # TUIOS's stdio proxy. Reuse its preview forwarding when it already owns it.
+    # TUIOS's stdio proxy. The app itself is only served on its Tailscale origin.
     state = Path.home() / '.local/state/infra/mimirelation-dev'
     state.mkdir(parents=True, mode=0o700, exist_ok=True)
     state.chmod(0o700)
@@ -190,25 +188,23 @@ def tunnel():
     if probe.returncode == 0:
         # A sleeping Mac can leave a locally alive master with a dead network link.
         try:
-            with urllib.request.urlopen('http://127.0.0.1:5174/', timeout=4) as response:
-                response.read(1)
+            subprocess.run(['ssh', '-S', control, 'mimirelation', 'true'], check=True, timeout=8,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             text('test', '-S', '/run/mimirelation-dev/ssh-agent.sock')
-        except subprocess.CalledProcessError:
-            run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'])
-            probe.returncode = 1
-        except urllib.error.HTTPError:
-            pass  # HTTP errors still prove the tunnel carried a response.
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
-            run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'])
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            subprocess.run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'])
             probe.returncode = 1
     if probe.returncode != 0:
-        run(['ssh', '-f', '-T', '-o', 'ExitOnForwardFailure=yes',
-             '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3',
+        run(['ssh', '-f', '-T', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=3',
              '-o', 'ControlMaster=yes', '-o', 'ControlPath=' + control,
-             *(['-o', 'ClearAllForwardings=yes'] if native_preview else []),
              'mimirelation', ROOT + '/tuios-link.sh --keep-forwarding'])
-    assert text('test', '-S', '/run/mimirelation-dev/ssh-agent.sock') == ''
-    print('Preview tunnel and forwarded Git agent: ready', flush=True)
+    try:
+        text('test', '-S', '/run/mimirelation-dev/ssh-agent.sock')
+    except subprocess.CalledProcessError:
+        raise SystemExit('Connected, but Jasmine received no forwarded agent '
+                         '(/run/mimirelation-dev/ssh-agent.sock is dead).\n'
+                         'Check ssh-add -l locally, then rerun: mimirelation') from None
+    print('Forwarded Git agent: ready. App: https://host.tailnet.example/', flush=True)
 
 
 def start():
@@ -217,11 +213,9 @@ def start():
     if any(s.get('name') == C['session'] for s in sessions):
         print('Existing session preserved; attach without replaying an agent.')
         return
-    remote('/root/.local/bin/tuios', 'new', C['session'], '-d', '--cwd', ROOT + '/repo')
-    remote('/root/.local/bin/tuios', 'new-window', 'preview', '--session', C['session'],
-           '--cwd', ROOT + '/repo', '--keep-open', '--', '/usr/bin/python3', ROOT + '/preview.py')
+    remote('/root/.local/bin/tuios', 'new', C['session'], '-d', '--cwd', ROOT + '/mimirelation')
     remote('/root/.local/bin/tuios', 'new-window', 'pi', '--session', C['session'],
-           '--cwd', ROOT + '/repo', '--keep-open', '--', ROOT + '/launch.sh', '--continue')
+           '--cwd', ROOT + '/mimirelation', '--keep-open', '--', ROOT + '/launch.sh', '--continue')
     print('Attach: mimirelation (or tuios attach --host jasmine mimirelation for terminal only)')
 
 
@@ -233,7 +227,7 @@ if __name__ == '__main__':
     if options.mode == 'dry-run':
         print(json.dumps(C, indent=2))
         print('apply: apt git/rg, checksum-pinned Starship/TUIOS, locked Pi, Git bundle and npm ci in isolated checkout.')
-        print('start: detached shell + frontend-only preview (5174) + Pi; project skills discovery enabled.')
+        print('start: detached shell + Pi; project skills discovery enabled. App: https://host.tailnet.example/')
         print('Preserve Mutagen and the existing MimiRelation service. No Git branch/push, data migration or cleanup.')
     elif options.mode == 'apply':
         apply(options.source)

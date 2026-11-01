@@ -2,7 +2,7 @@
 
 ## Rôle
 
-Jasmine est le LXC personnel de MimiRelation. Le checkout Git canonique et le runtime résident sur Jasmine dans `/srv/jasmine-pi-dev/repo` depuis infra#856 ; l’ancien miroir Mutagen est conservé pour un éventuel retour arrière.
+Jasmine est le LXC personnel de MimiRelation. Le checkout Git canonique et le runtime résident sur Jasmine dans `/srv/mimirelation-dev/mimirelation` (infra#856, infra#858 puis renommage du checkout) ; l’ancien miroir Mutagen est conservé pour un éventuel retour arrière.
 
 ## État de livraison
 
@@ -136,7 +136,7 @@ just mimirelation-workspace status
 just mimirelation-workspace backup-verify
 ```
 
-Le service actif utilise `/srv/mimirelation-dev/repo`. La session TUIOS `mimirelation` est persistante ; les anciens chemins `jasmine-pi-dev` sont des liens de compatibilité pour les processus déjà ouverts, pas une seconde copie. L’aperçu `http://127.0.0.1:5174` est tunnelisé ; les données sécurisées exigent l’origine Tailscale canonique.
+Le service actif utilise `/srv/mimirelation-dev/mimirelation` et sert ce checkout en direct sur https://host.tailnet.example/. La session TUIOS `mimirelation` est persistante (fenêtre Pi) ; `/srv/jasmine-pi-dev` reste un lien de compatibilité, pas une seconde copie. Il n’y a plus d’aperçu loopback 5174.
 
 La [bascule historique #856](services/mimirelation-dev/cutover/README.md) conserve ses preuves et son plan épinglé. La [migration #858](services/mimirelation-dev/harmonize/README.md) dispose de son propre journal et de sa procédure de retour arrière. Après une erreur, consulter ce journal avant toute mutation ; ne pas rejouer apply.
 

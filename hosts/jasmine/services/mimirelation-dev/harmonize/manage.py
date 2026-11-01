@@ -19,7 +19,7 @@ def payload():
     files = {}
     def add(destination, source, mode=0o600):
         files[destination] = {'content': source.read_text(), 'mode': mode}
-    active = ['pilot.json', 'launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'preview.py']
+    active = ['pilot.json', 'launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh']
     for name in active:
         add(ROOT + '/' + name, PROFILE / name, 0o700 if name.endswith(('.sh', '.py')) else 0o600)
     declaration = [*active, 'settings.json', 'models.json', 'skills.json', 'dev-shell.json',
