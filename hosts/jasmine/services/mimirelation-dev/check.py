@@ -14,8 +14,8 @@ def verify(payload):
     assert output('/opt/infra/mimirelation-dev/node_modules/.bin/pi', '--version') == config['pi_version']
     assert hashlib.sha256(Path('/root/.local/bin/tuios').read_bytes()).hexdigest() == config['tuios_binary_sha256']
     assert output('/root/.local/bin/starship', '--version').splitlines()[0] == 'starship ' + config['starship_version']
-    assert output('git', '-C', str(root / 'repo'), 'remote', 'get-url', 'origin') == config['source_remote']
-    output('git', '-C', str(root / 'repo'), 'cat-file', '-e', config['seed_commit'] + '^{commit}')
+    assert output('git', '-C', str(root / 'mimirelation'), 'remote', 'get-url', 'origin') == config['source_remote']
+    output('git', '-C', str(root / 'mimirelation'), 'cat-file', '-e', config['seed_commit'] + '^{commit}')
     for name, expected in payload['hashes'].items():
         assert hashlib.sha256((root / name).read_bytes()).hexdigest() == expected, 'Source drift: ' + name
     for name, expected in payload['profiles'].items():

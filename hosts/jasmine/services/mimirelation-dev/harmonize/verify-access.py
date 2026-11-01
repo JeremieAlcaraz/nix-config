@@ -18,7 +18,7 @@ pids=[]
 for p in Path('/proc').iterdir():
  if not p.name.isdigit():continue
  try:
-  if (p/'comm').read_text().strip()=='pi' and (p/'cwd').resolve()==Path('/srv/mimirelation-dev/repo'):pids.append(int(p.name))
+  if (p/'comm').read_text().strip()=='pi' and (p/'cwd').resolve()==Path('/srv/mimirelation-dev/mimirelation'):pids.append(int(p.name))
  except (PermissionError,FileNotFoundError,ProcessLookupError):pass
 print(json.dumps({'id':s['id'],'piPids':sorted(pids),'windows':[w['id'] for w in s['windows']],'mainPid':subprocess.run(['systemctl','show','mimirelation','-p','MainPID','--value'],check=True,capture_output=True,text=True).stdout.strip()}))
 '''

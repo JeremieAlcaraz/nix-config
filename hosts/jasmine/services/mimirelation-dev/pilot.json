@@ -11,6 +11,5 @@
   "tuios_binary_sha256": "384f153756a802b99bee5286c776093e949662c2b7a0f4f5e2bcb39eeb0ac2f7",
   "starship_version": "1.27.0",
   "starship_archive_sha256": "10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89",
-  "credential_file": "/etc/mimirelation/chat-99/clover-api-key",
-  "preview_port": 5174
+  "credential_file": "/etc/mimirelation/chat-99/clover-api-key"
 }

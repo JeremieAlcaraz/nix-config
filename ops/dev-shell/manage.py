@@ -10,6 +10,19 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 PATH = re.compile(r'/[A-Za-z0-9_./-]+\Z')
+PROJECT = re.compile(r'[a-z][a-z0-9-]*\Z')
+VARIANT = re.compile(r'[a-z0-9][a-z0-9-]*\Z')
+
+
+def checkout_layout(cfg):
+    """<parent>/<project> for the main checkout, <parent>/<project>.<variant> beside it."""
+    repo = Path(cfg['repo'])
+    assert PROJECT.fullmatch(repo.name) and repo.name != 'repo', 'Main checkout must be named after its project'
+    assert repo.parent.name in (repo.name, repo.name + '-dev'), 'Checkout parent must be <project> or <project>-dev'
+    variants = cfg.get('variants', [])
+    assert len(set(variants)) == len(variants), 'Duplicate checkout variant'
+    assert all(VARIANT.fullmatch(v) for v in variants), 'Variant names use lowercase letters, digits and hyphens'
+    return [str(repo.parent / (repo.name + '.' + v)) for v in variants]
 
 
 def declaration(host):
@@ -34,7 +47,7 @@ def declaration(host):
     assert cfg['schema_version'] == 1 and cfg['backend'] == 'debian-apt' and cfg['user'] == 'root'
     assert spec['os']['distribution'] == 'debian', 'This backend targets Debian; Nix hosts use Home Manager'
     paths = [cfg[key] for key in ['state_root', 'repo', 'pi', 'starship']]
-    paths += cfg['extra_paths']
+    paths += cfg['extra_paths'] + checkout_layout(cfg)
     if cfg.get('agent_socket'):
         paths.append(cfg['agent_socket'])
     assert all(PATH.fullmatch(p) and '..' not in Path(p).parts and p != '/' for p in paths)
@@ -54,7 +67,8 @@ def main():
     cfg, target, path = declaration(options.host)
     if options.mode == 'dry-run':
         print(json.dumps({'host': options.host, 'target': target,
-                          'declaration': str(path.relative_to(REPO)), 'profile': cfg}, indent=2))
+                          'declaration': str(path.relative_to(REPO)), 'profile': cfg,
+                          'variants': checkout_layout(cfg)}, indent=2))
         print('apply: Debian Fish + tools; managed interactive Bash→Fish hook; no daemon restart.')
         return
     payload = {'host': options.host, 'mode': options.mode, 'config': cfg,
