@@ -1,0 +1,24 @@
+[Unit]
+Description=MimiRelation #121 fictional chat engine demo
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/srv/mimirelation-dev/mimirelation.pi-engine/node_modules
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/mimirelation-dev/mimirelation.pi-engine
+ExecStart=/usr/local/bin/node scripts/chat-engine-demo.mjs
+Environment=NODE_ENV=development
+Environment=MIMIRELATION_CHAT_DEMO_PORT=8791
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+MemoryHigh=256M
+MemoryMax=384M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
