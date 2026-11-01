@@ -36,7 +36,7 @@ Le profil commun Fish/Starship/eza est déclaré par `dev-shell.json` et géré 
 
 TUIOS conserve les processus pendant une déconnexion SSH. Les sessions Pi sont aussi sauvegardées sur disque ; un redémarrage du conteneur ne conserve pas les processus actifs. Les clés privées Git restent sur le Mac : les opérations Git authentifiées nécessitent le tunnel et l’agent du Mac. Un push reste une action distincte autorisée par le propriétaire.
 
-Pi **1.4.0**, Node **22.23.3**, TUIOS **0.11.1**, Starship **1.27.0** et eza **0.23.5** restent épinglés. Clover `gpt-6-luna` est le seul modèle déclaré. Extensions, MCP, templates et thèmes sont désactivés ; la clé existante est résolue dans le processus Pi, sans export. Deux skills portables sont déclarés par empreinte dans `skills.json` ; les skills du projet sont découverts normalement après confiance Pi lorsque requise. Le harness complet du Mac n’est pas synchronisé.
+Pi **1.4.0**, Node **22.23.3**, TUIOS **0.12.1**, Starship **1.27.0** et eza **0.23.5** restent épinglés. Clover `gpt-6-luna` est le seul modèle déclaré. Extensions, MCP, templates et thèmes sont désactivés ; la clé existante est résolue dans le processus Pi, sans export. Deux skills portables sont déclarés par empreinte dans `skills.json` ; les skills du projet sont découverts normalement après confiance Pi lorsque requise. Le harness complet du Mac n’est pas synchronisé.
 
 ## Protection et historique
 
