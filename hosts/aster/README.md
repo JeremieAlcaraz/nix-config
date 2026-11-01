@@ -79,7 +79,7 @@ Future work is tracked in:
 
 ## MimiRemind consumer
 
-Aster représente le consommateur stable `pi-worker`. La synchronisation exige exactement une extension `extensions/mimiremind`, refuse l’ancien nom `extensions/reminderd` et continue d’exclure tous les `.env` et secrets. Les tâches orchestrées utilisent `https://host.tailnet.example` ; le token reste uniquement dans `/etc/pi-worker/mimiremind.env`, installé par `scripts/install-mimiremind-credential.sh`, et ne doit jamais être collecté avec les artefacts.
+Aster représente le consommateur stable `pi-worker`. La synchronisation exige exactement une extension `harness/pi/extensions/pi-mimiremind`, refuse l’ancien nom `harness/pi/extensions/reminderd` et le dossier racine `extensions/` et continue d’exclure tous les `.env` et secrets. Les tâches orchestrées utilisent `https://host.tailnet.example` ; le token reste uniquement dans `/etc/pi-worker/mimiremind.env`, installé par `scripts/install-mimiremind-credential.sh`, et ne doit jamais être collecté avec les artefacts.
 
 La topologie et les contrôles complets sont documentés dans [`../../docs/MIMIREMIND-CONSUMERS.md`](../../docs/MIMIREMIND-CONSUMERS.md).
 

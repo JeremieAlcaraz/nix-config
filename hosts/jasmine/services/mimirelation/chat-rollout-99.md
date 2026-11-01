@@ -5,7 +5,7 @@ Autorisation de Jérémie : activation complète du chat, test modèle fictif et
 ## Pins avant exécution
 
 - Job `chat-rollout-99.py` : `eff95f04d3a2904244ac6eeb7cd82f373f18b310728d3e3258f31e83fd8d8e05`.
-- Graph 72 sources `agents/extensions/pi-mimirelation-rollout/chat-99-source.json` : `0e4cdbfdb4c7fc778c276093aefbbf582bc3d5a33bd73f1554c5c39d7baa9688`.
+- Graph 72 sources `agents/harness/pi/extensions/pi-mimirelation-rollout/chat-99-source.json` : `0e4cdbfdb4c7fc778c276093aefbbf582bc3d5a33bd73f1554c5c39d7baa9688`.
 - Helper #98 réutilisé comme code inerte uniquement : `dc152f55145273d9ab6f9e956cec1cde0aae403cef62c66bbfe82d6411260113`. Pas de phase/migration de l'ancien job appelée.
 - Cible fixe Jasmine CT157, Node22.23.3/PB0.38.1, profil sécurisé + actions existants, même données/service/Serve. Nouveau WORK `/var/lib/mimirelation-chat-rollout/99-reviewed-chat`, env `chat-99.env`, drop-in `70-reviewed-chat.conf`. Destinations existantes refusées, pas de rejeu.
 

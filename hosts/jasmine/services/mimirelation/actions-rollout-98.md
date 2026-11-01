@@ -8,7 +8,7 @@ Published main: `4160b124d68a50d7c8f783d70676b84aa83e832f`; relay correction
 
 - New job `actions-rollout-98.py`: SHA256
   `dc152f55145273d9ab6f9e956cec1cde0aae403cef62c66bbfe82d6411260113`.
-- New 60-file source graph `agents/extensions/pi-mimirelation-rollout/actions-98-source.json`:
+- New 60-file source graph `agents/harness/pi/extensions/pi-mimirelation-rollout/actions-98-source.json`:
   `c7ad13b9ede307c182109753d560b446606d4fe33d5b8bb887020c8bb6a50631`.
 - New native tool `mimirelation_actions_rollout`; interactive approval required
   for activate and finish, showing both pins and exact scope. No runtime auto-repin.

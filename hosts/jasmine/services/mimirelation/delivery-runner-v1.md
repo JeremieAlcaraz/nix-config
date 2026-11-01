@@ -10,6 +10,6 @@ Preserves immutable helper #98 SHA `dc152f55145273d9ab6f9e956cec1cde0aae403cef62
 
 Offline tests: `python3 delivery-runner-v1.test.py` — 17 passed, including full readonly preflight with real source/stage/SQLite fixture; apply/stop/snapshot/stage/rollback/finish ordering, unknown journal, lost final receipt. Host/provider/snapshot operations are MOCKS, not real acceptance/restore certification.
 
-Current state: LOCAL only. No execution on Jasmine, #100 remains OFF and actual original preflight fault unknown. Native initial load requires explicit user request. First prepared plan and workflow details: `~/code/agents/extensions/pi-mimirelation-rollout/delivery.md`.
+Current state: LOCAL only. No execution on Jasmine, #100 remains OFF and actual original preflight fault unknown. Native initial load requires explicit user request. First prepared plan and workflow details: `~/code/agents/harness/pi/extensions/pi-mimirelation-rollout/delivery.md`.
 
 Do not edit/repin a runner version after native execution. A supported correction needs a separately reviewed immutable runner version/pin with unchanged bounded capability; never replay an uncertain operation.

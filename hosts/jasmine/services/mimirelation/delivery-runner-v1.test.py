@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 HERE=Path(__file__).parent
 spec=importlib.util.spec_from_file_location('delivery',HERE/'delivery-runner-v1.py');r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
-AGENTS=Path.home()/'c/agents/extensions/pi-mimirelation-rollout';APP=Path.home()/'c/mimirelation'
+AGENTS=Path.home()/'c/agents/harness/pi/extensions/pi-mimirelation-rollout';APP=Path.home()/'c/mimirelation'
 FLAGS={f:False for f in r.FEATURES}
 def sha(b):return hashlib.sha256(b).hexdigest()
 # Offline source bytes must not depend on a mutable/HMR app checkout. This only

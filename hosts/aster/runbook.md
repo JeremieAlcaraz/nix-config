@@ -115,13 +115,10 @@ hosts/aster/scripts/sync-pi-runtime.sh --dry-run
 The script copies only these curated `~/code/agents` subtrees:
 
 ```txt
-harness/pi/
-extensions/
+harness/pi/  # includes extensions, packages, prompts and subagents
 mcp/
 skills/
 packages/
-prompts/
-subagents/
 ```
 
 Runtime destination:

@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 HERE=Path(__file__).parent
 spec=importlib.util.spec_from_file_location('current_delivery_v3',HERE/'delivery-runner-v3.py');r=importlib.util.module_from_spec(spec);spec.loader.exec_module(r)
-AGENTS=Path.home()/'c/agents/extensions/pi-mimirelation-rollout';APP=Path.home()/'c/mimirelation'
+AGENTS=Path.home()/'c/agents/harness/pi/extensions/pi-mimirelation-rollout';APP=Path.home()/'c/mimirelation'
 def sha(b):return hashlib.sha256(b).hexdigest()
 class Fixture:
  def __init__(self):

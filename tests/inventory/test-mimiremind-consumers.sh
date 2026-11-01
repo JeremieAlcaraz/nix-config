@@ -22,7 +22,7 @@ for script in "$ASTER_SYNC" "$ASTER_CHECK" "$ASTER_RUN" "$ASTER_CREDENTIAL" "$AS
 done
 
 for file in "$ASTER_SYNC" "$ASTER_CHECK"; do
-  grep -Fq 'extensions/mimiremind/index.ts' "$file" || fail "$file does not certify the renamed extension"
+  grep -Fq 'harness/pi/extensions/pi-mimiremind/index.ts' "$file" || fail "$file does not certify the renamed extension"
   grep -Fq 'extensions/reminderd' "$file" || fail "$file does not reject the legacy extension"
 done
 grep -Fq 'MIMIREMIND_SOURCE="pi-worker"' "$ASTER_RUN" || fail 'Aster launcher lacks stable consumer attribution'
@@ -55,10 +55,10 @@ for value in 'pi-local' 'pi-worker' 'mimirelation' 'Aucun profil Pi Telegram iso
 done
 
 if [[ -n "$AGENTS_ROOT" && -d "$AGENTS_ROOT" ]]; then
-  CONFIG="$AGENTS_ROOT/extensions/mimiremind/config.ts"
-  EXTENSION="$AGENTS_ROOT/extensions/mimiremind/index.ts"
-  PROFILE="$AGENTS_ROOT/packages/pi-telegram-channel/src/isolated/profile.ts"
-  EXAMPLE="$AGENTS_ROOT/packages/pi-telegram-channel/config/isolated-runtimes.example.json"
+  CONFIG="$AGENTS_ROOT/harness/pi/extensions/pi-mimiremind/config.ts"
+  EXTENSION="$AGENTS_ROOT/harness/pi/extensions/pi-mimiremind/index.ts"
+  PROFILE="$AGENTS_ROOT/harness/pi/packages/pi-telegram-channel/src/isolated/profile.ts"
+  EXAMPLE="$AGENTS_ROOT/harness/pi/packages/pi-telegram-channel/config/isolated-runtimes.example.json"
   grep -Fq 'https://host.tailnet.example' "$CONFIG" || fail 'Pi extension lacks stable service default'
   grep -Fq 'MIMIREMIND_SOURCE' "$CONFIG" || fail 'Pi extension lacks consumer attribution configuration'
   grep -Fq 'source,' "$EXTENSION" || fail 'Pi create payload lacks consumer attribution'
