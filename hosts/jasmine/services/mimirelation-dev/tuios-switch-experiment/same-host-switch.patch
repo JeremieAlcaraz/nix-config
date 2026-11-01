@@ -1,0 +1,121 @@
+diff --git a/internal/app/command_keys.go b/internal/app/command_keys.go
+index 055b197..4aa1c35 100644
+--- a/internal/app/command_keys.go
++++ b/internal/app/command_keys.go
+@@ -27,6 +27,7 @@ import (
+ // (the scratch terminal's rule: a folder on this machine, else home), with
+ // four variables beside the pane's own environment:
+ //
++//	TUIOS_CLIENT_ID         the client that invoked the binding (when attached)
+ //	TUIOS_SESSION           the session the key was pressed in
+ //	TUIOS_SOCKET            the daemon's socket (a pane has it already)
+ //	TUIOS_ACTIVE_PANE_ID    the pane that had the focus
+@@ -280,6 +281,11 @@ func (m *OS) commandEnv(dir string) map[string]string {
+ 	if w := m.GetFocusedWindow(); w != nil {
+ 		env["TUIOS_ACTIVE_PANE_ID"] = w.ID
+ 	}
++	if m.DaemonClient != nil {
++		if id := m.DaemonClient.ClientID(); id != "" {
++			env["TUIOS_CLIENT_ID"] = id
++		}
++	}
+ 	// The socket is this machine's. A pane on another machine has its own
+ 	// daemon's socket set already.
+ 	if m.IsDaemonSession && m.AttachedHost == "" {
+diff --git a/internal/session/tuiclient.go b/internal/session/tuiclient.go
+index f9d9496..f9d3653 100644
+--- a/internal/session/tuiclient.go
++++ b/internal/session/tuiclient.go
+@@ -585,6 +585,16 @@ func (c *TUIClient) noteDaemonBuild(clientVersion, daemonVersion string) {
+ // ClientVersion is the build this client announced at the handshake.
+ func (c *TUIClient) ClientVersion() string { return c.clientBuild }
+ 
++// ClientID is the ID assigned to this attachment by its session's daemon.
++// It lets a client-started picker address its own client without guessing among
++// several clients attached to the same session.
++func (c *TUIClient) ClientID() string {
++	if id := c.selfID.Load(); id != nil {
++		return *id
++	}
++	return ""
++}
++
+ // DaemonVersion is the build the daemon named at the handshake.
+ func (c *TUIClient) DaemonVersion() string {
+ 	c.multiClientMu.RLock()
+diff --git a/internal/session/tuiclient_host.go b/internal/session/tuiclient_host.go
+index 076696c..63e0bb3 100644
+--- a/internal/session/tuiclient_host.go
++++ b/internal/session/tuiclient_host.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"fmt"
+ 	"net"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/Gaurav-Gosain/tuios/internal/tape"
+@@ -116,6 +117,11 @@ func hostCommandAllowed(p *RemoteCommandPayload) bool {
+ 	switch p.CommandType {
+ 	case "send_keys":
+ 		return true
++	case "switch_session":
++		// A single session name switches within the daemon this client is
++		// already attached to. Extra arguments can name another machine and
++		// must remain forbidden to a remote daemon.
++		return len(p.TapeArgs) == 1 && strings.TrimSpace(p.TapeArgs[0]) != ""
+ 	case "list_dock_components", "list_hooks", "refresh_dock":
+ 		return true
+ 	case "tape_command":
+diff --git a/internal/session/remote_session_switch_audit_test.go b/internal/session/remote_session_switch_audit_test.go
+new file mode 100644
+index 0000000..54d0a1b
+--- /dev/null
++++ b/internal/session/remote_session_switch_audit_test.go
+@@ -0,0 +1,46 @@
++package session
++
++import "testing"
++
++func TestAuditRemoteSessionSwitchStaysOnAttachedHost(t *testing.T) {
++	cases := []struct {
++		name string
++		args []string
++		want bool
++	}{
++		{"same daemon session", []string{"api"}, true},
++		{"spaces in a session name", []string{"project api"}, true},
++		{"missing target", nil, false},
++		{"empty target", []string{""}, false},
++		{"blank target", []string{" \t"}, false},
++		{"another host", []string{"api", "other-host"}, false},
++		{"local host escape", []string{"api", "local"}, false},
++		{"create on another host", []string{"api", "other-host", "create", "/tmp"}, false},
++		{"unexpected extra argument", []string{"api", ""}, false},
++	}
++	for _, tc := range cases {
++		t.Run(tc.name, func(t *testing.T) {
++			p := &RemoteCommandPayload{CommandType: "switch_session", TapeArgs: tc.args}
++			if got := hostCommandAllowed(p); got != tc.want {
++				t.Fatalf("allowed = %v, want %v", got, tc.want)
++			}
++		})
++	}
++	for _, kind := range []string{"set_config", "set_theme", "pip", "unknown_action"} {
++		if hostCommandAllowed(&RemoteCommandPayload{CommandType: kind}) {
++			t.Fatalf("unrelated command %q was permitted", kind)
++		}
++	}
++}
++
++func TestAuditAttachmentIDIsUnavailableUntilAttach(t *testing.T) {
++	c := &TUIClient{}
++	if c.ClientID() != "" {
++		t.Fatal("unattached client has an ID")
++	}
++	id := "fixture-client"
++	c.selfID.Store(&id)
++	if c.ClientID() != id {
++		t.Fatal("client ID differs from attachment")
++	}
++}
