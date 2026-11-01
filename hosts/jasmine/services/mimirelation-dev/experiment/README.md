@@ -1,10 +1,13 @@
 # Expérimentation MimiRelation #121 sur Jasmine
 
-Le checkout indépendant est `/srv/mimirelation-dev/mimirelation.pi-engine`, branche
+Le dossier `/srv/mimirelation-dev/mimirelation.pi-engine` est un worktree lié au
+Git commun de `/srv/mimirelation-dev/mimirelation`, sur la branche existante
 `pi-engine-test`. Il conserve le HEAD `25cc4a1e21564540c3d2e7fe91de350e9d10dbc7`,
 les changements non committés et les références de checkpoints Pi du dossier Mac.
+D’abord rendu indépendant pour permettre le retrait du parent Mac, il a été lié
+au dépôt principal sur Jasmine après autorisation le 1er novembre 2026.
 La comparaison finale couvre 345 fichiers hors `.git`, dépendances et builds,
-ainsi que HEAD, branche, références, configuration Git, index et diff.
+leurs permissions/liens, HEAD, branche, index, diff staged/unstaged et références.
 
 Depuis le Mac :
 
@@ -41,7 +44,49 @@ Les dépendances, builds et binaires se reconstruisent ; le service et le tunnel
 sont pas un état sauvegardé. Le reçu du retrait Mac est sous
 `~/.local/state/infra/mimirelation-dev/pi-engine-move/receipt.json` sur Marigold.
 
+## Liaison Git vérifiée — 1er novembre 2026
+
+La procédure ponctuelle [`link-worktree.py`](link-worktree.py) a importé 243
+références sans conflit et sans modifier les références préexistantes du principal.
+Elle a enregistré un worktree sans checkout, déplacé seulement son fichier `.git`
+puis exécuté `git worktree repair`. Le dossier de travail n’a pas bougé.
+L’index, les journaux et les métadonnées privées ont été restitués ; seule la racine
+Mac obsolète des trois journaux de checkpoints est adaptée au chemin Jasmine.
+Les autres champs de ces journaux sont identiques. Le Git commun reprend la
+configuration Linux du principal ; l’ancienne configuration Mac est archivée.
+
+- Avant : snapshot chiffré `fdad36af`, restauration isolée des deux Git indépendants.
+- Après : snapshot `57d31fd6`, restauration isolée du Git commun et du worktree,
+  avec réparation des deux pointeurs dans la copie restaurée avant vérification.
+- Branche, index, diff et fichiers des deux dossiers identiques ; `git fsck --full`
+  passe sur les dossiers actifs et restaurés. Conversations/profil inchangés.
+- Service canonique resté actif avec le même PID ; seule la démo a été arrêtée
+  puis relancée, avec HTTP 200. Timer workspace réactivé.
+
+Le reçu définitif est
+`/var/lib/mimirelation-workspace-backup/pi-engine-worktree-conversion/receipt.json`
+sur Jasmine, phase `complete`. Le `before.json` contient les empreintes et
+l’ancien `.git` complet est conservé dans `original.git` sous ce même dossier.
+Ces preuves ne sont pas un checkout supplémentaire à utiliser. Les snapshots
+spécifiques à la conversion ont leurs propres tags, sans appliquer de rétention
+supplémentaire pendant cette opération. Ne pas rejouer `--apply` ; lire le reçu.
+Trois tests sur dépôts jetables couvrent adoption, restauration et refus avant
+mutation ; ils passent sur Mac et Jasmine.
+
+L’audit du picker TUIOS est consigné dans
+[`WORKTREE-PICKER-AUDIT.md`](../WORKTREE-PICKER-AUDIT.md), pour
+[infra#859](https://host.tailnet.example/jeremiealcaraz/infra/issues/859).
+
 ## Reconstruction après restauration du workspace
+
+Restaurer ensemble le principal, le worktree et les conversations/profil. Le
+fichier `.git` du worktree et le fichier `gitdir` de son administration sous
+`mimirelation/.git/worktrees/` contiennent des chemins absolus. À un emplacement
+isolé, les faire pointer tous deux vers la copie restaurée avant d’appeler Git,
+puis exécuter `git -C <principal-restauré> worktree repair <variante-restaurée>`.
+Ne jamais lancer Git depuis un worktree restauré dont le `.git` vise le dépôt actif.
+L’exemple testé se trouve dans `backup_and_restore()` de `link-worktree.py` et
+`tests/inventory/test-pi-engine-worktree.py` à la racine d’infra.
 
 Dans le checkout restauré sur Jasmine :
 
