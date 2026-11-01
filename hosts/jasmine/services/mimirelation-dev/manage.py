@@ -207,15 +207,24 @@ def tunnel():
     print('Forwarded Git agent: ready. App: https://host.tailnet.example/', flush=True)
 
 
-def start():
-    check()
+def ensure_session():
+    # TUIOS "kill and quit" destroys the session; recreate it instead of failing to attach.
+    # Pi starts with --continue, so the latest conversation resumes.
     sessions = json.loads(text('/root/.local/bin/tuios', 'ls', '--json'))
     if any(s.get('name') == C['session'] for s in sessions):
-        print('Existing session preserved; attach without replaying an agent.')
-        return
+        return False
     remote('/root/.local/bin/tuios', 'new', C['session'], '-d', '--cwd', ROOT + '/mimirelation')
     remote('/root/.local/bin/tuios', 'new-window', 'pi', '--session', C['session'],
            '--cwd', ROOT + '/mimirelation', '--keep-open', '--', ROOT + '/launch.sh', '--continue')
+    print('Session ' + C['session'] + ' recreated (shell + Pi --continue).', flush=True)
+    return True
+
+
+def start():
+    check()
+    if not ensure_session():
+        print('Existing session preserved; attach without replaying an agent.')
+        return
     print('Attach: mimirelation (or tuios attach --host jasmine mimirelation for terminal only)')
 
 
@@ -239,6 +248,7 @@ if __name__ == '__main__':
         tunnel()
     elif options.mode == 'attach':
         tunnel()
+        ensure_session()
         run(['tuios', 'attach', '--host', 'jasmine', C['session']])
     elif options.mode == 'connect':
         connect()

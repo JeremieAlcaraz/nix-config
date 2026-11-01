@@ -10,6 +10,8 @@ just mimirelation
 
 La commande rejoint la session TUIOS **mimirelation** (fenêtre Pi) et maintient le transfert de l’agent SSH pour Git. L’application tourne sur https://host.tailnet.example/ : le service y sert ce checkout en direct (rechargement à chaud) avec l’identité Tailscale requise pour les données. L’ancien aperçu loopback 5174 a été retiré car il faisait doublon sans accès aux données.
 
+Quitter TUIOS : `prefix + d` détache et laisse tourner Pi. « Kill and quit » (`prefix + q`) détruit la session ; la commande suivante la recrée alors automatiquement (shell + Pi `--continue`, qui reprend la dernière conversation).
+
 ## Chemins et commandes
 
 | Usage | Chemin |
