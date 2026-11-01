@@ -99,10 +99,10 @@ spec:
         evidence: [services/mimirelation-dev/README.md, services/mimirelation-dev/pilot.json, services/mimirelation-dev/harmonize/README.md]
         services:
           - target: jasmine/mimirelation
-            purpose: Flags publics de l’aperçu frontend et référence à la clé Clover déjà installée ; checkout partagé avec le runtime canonique
+            purpose: Checkout partagé avec le runtime canonique et référence à la clé Clover existante pour Pi et la démo fictive #121
             evidence: [services/mimirelation-dev/README.md, services/mimirelation-dev/models.json]
           - target: clover/cliproxyapi
-            purpose: Inférence du développeur Pi via le provider Clover
+            purpose: Inférence du développeur Pi et de la démo fictive des moteurs de chat via Clover
             evidence: [services/mimirelation-dev/models.json]
           - target: dandelion/gitea
             purpose: Remote Git du checkout MimiRelation via agent SSH transféré

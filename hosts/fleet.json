@@ -1488,14 +1488,14 @@
                   "services/mimirelation-dev/README.md",
                   "services/mimirelation-dev/models.json"
                 ],
-                "purpose": "Flags publics de l\u2019aper\u00e7u frontend et r\u00e9f\u00e9rence \u00e0 la cl\u00e9 Clover d\u00e9j\u00e0 install\u00e9e ; checkout partag\u00e9 avec le runtime canonique",
+                "purpose": "Checkout partag\u00e9 avec le runtime canonique et r\u00e9f\u00e9rence \u00e0 la cl\u00e9 Clover existante pour Pi et la d\u00e9mo fictive",
                 "target": "jasmine/mimirelation"
               },
               {
                 "evidence": [
                   "services/mimirelation-dev/models.json"
                 ],
-                "purpose": "Inf\u00e9rence du d\u00e9veloppeur Pi via le provider Clover",
+                "purpose": "Inf\u00e9rence du d\u00e9veloppeur Pi et de la d\u00e9mo fictive des moteurs de chat via Clover",
                 "target": "clover/cliproxyapi"
               },
               {

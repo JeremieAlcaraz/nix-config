@@ -18,7 +18,7 @@ DECL = '/opt/infra/mimirelation-dev/declaration'
 assert C['root'] == ROOT and C['host'] == HOST and C['ctid'] == 157
 FILES = ['pilot.json', 'package.json', 'package-lock.json', 'install.py', 'launch.sh',
          'settings.json', 'models.json', 'context.md', 'starship.toml', 'shell.bash',
-         'tuios-link.sh', 'skills.json', 'dev-shell.json']
+         'tuios-link.sh', 'skills.json', 'dev-shell.json', 'experiment/context.md']
 SHELL_MANAGER = HERE.parents[3] / 'ops/dev-shell/manage.py'
 
 
@@ -123,7 +123,7 @@ def connect():
 
 
 def check():
-    names = ['launch.sh', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh']
+    names = ['launch.sh', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'experiment/context.md']
     payload = {'config': C, 'hashes': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names},
                'profiles': {name: json.loads((HERE / name).read_text()) for name in ['settings.json', 'models.json']},
                'skills': json.loads((HERE / 'skills.json').read_text())}
@@ -151,7 +151,7 @@ def sync_skills():
 
 
 def sync_sources():
-    names = ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'pilot.json']
+    names = ['launch.sh', 'context.md', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'pilot.json', 'experiment/context.md']
     for dest, sources in [(ROOT, names), (DECL, FILES)]:
         archive = io.BytesIO()
         with tarfile.open(fileobj=archive, mode='w') as tar:
@@ -207,6 +207,32 @@ def tunnel():
     print('Forwarded Git agent: ready. App: https://host.tailnet.example/', flush=True)
 
 
+def experiment():
+    """Expose the fictional #121 demo through a dedicated, reusable SSH tunnel."""
+    health = json.loads(text('curl', '--fail', '--silent', '--show-error',
+                             'http://127.0.0.1:8791/api/health'))
+    assert health.get('ok') is True and health.get('fictional') is True, 'Demo is not ready on Jasmine'
+    state = Path.home() / '.local/state/infra/mimirelation-dev'
+    state.mkdir(parents=True, mode=0o700, exist_ok=True)
+    control = str(state / 'experiment-ssh-control')
+    probe = subprocess.run(['ssh', '-S', control, '-O', 'check', 'mimirelation'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if probe.returncode == 0:
+        try:
+            subprocess.run(['ssh', '-S', control, 'mimirelation', 'true'], check=True, timeout=8,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            subprocess.run(['ssh', '-S', control, '-O', 'exit', 'mimirelation'],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            probe.returncode = 1
+    if probe.returncode != 0:
+        run(['ssh', '-f', '-N', '-T', '-o', 'ForwardAgent=no',
+             '-o', 'ExitOnForwardFailure=yes', '-o', 'ServerAliveInterval=15',
+             '-o', 'ServerAliveCountMax=3', '-o', 'ControlMaster=yes',
+             '-o', 'ControlPath=' + control, '-L', '127.0.0.1:8791:127.0.0.1:8791', 'mimirelation'])
+    print('Expérimentation #121 (contacts fictifs) : http://127.0.0.1:8791', flush=True)
+
+
 def ensure_session():
     # TUIOS "kill and quit" destroys the session; recreate it instead of failing to attach.
     # Pi starts with --continue, so the latest conversation resumes.
@@ -230,7 +256,7 @@ def start():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', nargs='?', default='dry-run', choices=['dry-run', 'apply', 'connect', 'sync-sources', 'sync-skills', 'tunnel', 'attach', 'check', 'start', 'smoke'])
+    parser.add_argument('mode', nargs='?', default='dry-run', choices=['dry-run', 'apply', 'connect', 'sync-sources', 'sync-skills', 'tunnel', 'attach', 'experiment', 'check', 'start', 'smoke'])
     parser.add_argument('--source', type=Path, default=Path.home() / 'c/mimirelation')
     options = parser.parse_args()
     if options.mode == 'dry-run':
@@ -246,6 +272,8 @@ if __name__ == '__main__':
         sync_sources()
     elif options.mode == 'tunnel':
         tunnel()
+    elif options.mode == 'experiment':
+        experiment()
     elif options.mode == 'attach':
         tunnel()
         ensure_session()

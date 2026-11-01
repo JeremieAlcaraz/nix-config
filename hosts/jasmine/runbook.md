@@ -132,6 +132,7 @@ Le workload [`mimirelation-dev`](services/mimirelation-dev/README.md) porte le G
 ```sh
 mimirelation
 mimirelation check
+mimirelation experiment # démo fictive #121 : http://127.0.0.1:8791
 just mimirelation-workspace status
 just mimirelation-workspace backup-verify
 ```
@@ -140,9 +141,9 @@ Le service actif utilise `/srv/mimirelation-dev/mimirelation` et sert ce checkou
 
 La [bascule historique #856](services/mimirelation-dev/cutover/README.md) conserve ses preuves et son plan épinglé. La [migration #858](services/mimirelation-dev/harmonize/README.md) dispose de son propre journal et de sa procédure de retour arrière. Après une erreur, consulter ce journal avant toute mutation ; ne pas rejouer apply.
 
-Le workspace Git, les fichiers non committés et les sessions/profil Pi sont sauvegardés toutes les 30 minutes par `mimirelation-workspace-backup.timer`, tag `mimirelation-workspace`. La restauration isolée sur les nouveaux chemins est vérifiée. La sauvegarde PocketBase reste indépendante. Le miroir Git Mac est sous `~/c-mirrors/jeremiealcaraz/mimirelation.git` et possède des snapshots historiques avant/après synchronisation.
+Le workspace Git, les fichiers non committés et les sessions/profil Pi sont sauvegardés toutes les 30 minutes par `mimirelation-workspace-backup.timer`, tag `mimirelation-workspace`. La restauration isolée sur les nouveaux chemins est vérifiée. La sauvegarde PocketBase reste indépendante. Le miroir Git Mac est sous `~/mirrors/jeremiealcaraz/mimirelation.git`, synchronisé par fetch horaire.
 
-Le contrôleur Mutagen reste retiré. L’ancien miroir et le checkout Mac sont conservés pour examen avant retrait ; le checkout expérimental Pi engine reste hors périmètre.
+Le contrôleur Mutagen reste retiré. Le checkout Mac `~/code/mimirelation` a été retiré après vérification. L’expérimentation Pi engine réside désormais sous `/srv/mimirelation-dev/mimirelation.pi-engine`, avec sa branche et son travail non committé, et fait partie de la sauvegarde du workspace. Sa [procédure](services/mimirelation-dev/experiment/README.md) décrit le service de démo et sa reconstruction.
 
 ## Pannes et rollback
 

@@ -1,6 +1,6 @@
 {
   "host": "jasmine",
-  "sources": ["/srv/mimirelation-dev/mimirelation", "/srv/mimirelation-dev/sessions", "/srv/mimirelation-dev/profile"],
+  "sources": ["/srv/mimirelation-dev/mimirelation", "/srv/mimirelation-dev/mimirelation.pi-engine", "/srv/mimirelation-dev/sessions", "/srv/mimirelation-dev/profile"],
   "restic_config": "/etc/mimirelation/mimirelation-restic-backup.conf",
   "state": "/var/lib/mimirelation-workspace-backup",
   "tag": "mimirelation-workspace",

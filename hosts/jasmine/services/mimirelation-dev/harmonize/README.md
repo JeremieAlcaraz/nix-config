@@ -21,7 +21,7 @@ La configuration active est `config.json` dans ce dossier ; le moteur éprouvé 
 
 Git, fichiers non committés, conversations et profil Pi sont couverts ; dépendances, builds, credentials et bases applicatives sont exclus. `backup-verify` crée des témoins fictifs, sauvegarde, restaure temporairement et compare les empreintes, le HEAD et les exclusions sans changer le PID du service. PocketBase utilise son propre job de sauvegarde ; ne pas restaurer une base pour corriger un chemin de code.
 
-Les processus TUIOS et son état de daemon ne sont pas inclus dans cette sauvegarde ; les conversations Pi le sont. Pour reprendre après perte de la machine : reconstruire les outils épinglés, restaurer les trois sources du dernier snapshot dans une zone d’examen puis sur les chemins déclarés après validation, réinstaller les dépendances depuis le lock et ouvrir une nouvelle session TUIOS. Les références de credentials doivent être rétablies via leur gestion sécurisée habituelle.
+Les processus TUIOS et son état de daemon ne sont pas inclus dans cette sauvegarde ; les conversations Pi le sont. Pour reprendre après perte de la machine : reconstruire les outils épinglés, restaurer les quatre sources du dernier snapshot (checkout canonique, expérimentation, sessions et profil) dans une zone d’examen puis sur les chemins déclarés après validation, réinstaller les dépendances depuis le lock et ouvrir une nouvelle session TUIOS. Les références de credentials doivent être rétablies via leur gestion sécurisée habituelle.
 
 ## Déroulé réel et incident contrôlé
 
@@ -48,4 +48,4 @@ Les deux dossiers de dépendances de l’ancien checkout Mac ont ensuite été r
 
 Sur Jasmine, les 333 fichiers suivis de l’ancien miroir correspondent au Git canonique ; le seul fichier supplémentaire hors caches/dépendances est le marqueur Mutagen. Cette ancienne copie distante n’a pas été supprimée. Audit initial conservé : `~/.local/state/infra/mimirelation-dev/retirement-audit.json` ; détail des fichiers ignorés avant nettoyage : `retirement-ignored-summary.json`.
 
-Le checkout expérimental `~/code/mimirelation-pi-engine` est hors périmètre. Le contrôleur Mutagen reste retiré ; aucun rollback n’autorise sa reprise implicite.
+Le déplacement ultérieur de l’expérimentation #121 vers `/srv/mimirelation-dev/mimirelation.pi-engine` est documenté dans [`../experiment/README.md`](../experiment/README.md). Cette quatrième source est ajoutée à la sauvegarde actuelle ; aucun journal de migration historique n’a été rejoué. Le contrôleur Mutagen reste retiré ; aucun rollback n’autorise sa reprise implicite.

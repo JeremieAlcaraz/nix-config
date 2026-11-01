@@ -42,7 +42,7 @@ Pi **1.4.0**, Node **22.23.3**, TUIOS **0.11.1**, Starship **1.27.0** et eza **0
 
 Le timer `mimirelation-workspace-backup.timer` sauvegarde Git, fichiers non committés, conversations et profil toutes les 30 minutes. Il exclut dépendances, builds, données PocketBase et credentials. Voir [`harmonize/README.md`](harmonize/README.md) pour restauration et reprise.
 
-La sauvegarde PocketBase demeure séparée sous `../mimirelation/backup/`. Le miroir Git Mac se trouve sous `~/c-mirrors/jeremiealcaraz/mimirelation.git`, sans checkout ni dépendances ; son [gestionnaire](../../../marigold/services/mimirelation-git-mirror/README.md) crée des snapshots historiques avant toute synchronisation et après vérification.
+La sauvegarde PocketBase demeure séparée sous `../mimirelation/backup/`. Le miroir Git Mac se trouve sous `~/mirrors/jeremiealcaraz/mimirelation.git`, sans checkout ni dépendances ; le [job générique](../../../marigold/services/git-mirrors/README.md) lance un fetch horaire.
 
 - **#854** : installation du pilote, preuves dans [`VERIFIED.md`](VERIFIED.md).
 - **#856** : bascule du runtime vers le Git distant ; plan et reçus historiques dans [`cutover/`](cutover/README.md).
@@ -50,4 +50,4 @@ La sauvegarde PocketBase demeure séparée sous `../mimirelation/backup/`. Le mi
 
 Le bootstrap #854 est désormais refusé pour éviter une réinstallation implicite sur un runtime actif. Les fichiers `backup/` et le plan #856 sont conservés comme sources historiques épinglées ; la configuration active de sauvegarde se trouve dans `harmonize/config.json`. Les anciens chemins `/srv/jasmine-pi-dev` et `/opt/infra/jasmine-pi-dev` sont des liens de compatibilité nécessaires aux processus déjà ouverts. Ils ne désignent pas d’autres copies du code.
 
-L’ancien miroir Mutagen `/srv/mimirelation/repo` et le checkout Mac `~/code/mimirelation` restent conservés ; leur retrait exige un examen des données utiles. Le travail expérimental `mimirelation-pi-engine` reste indépendant. Les autres projets feront l’objet d’opérations séparées.
+Le checkout Mac `~/code/mimirelation` a été retiré après vérification. L’expérimentation #121 est copiée sous `/srv/mimirelation-dev/mimirelation.pi-engine`, avec sa branche `pi-engine-test`, ses changements non committés et ses checkpoints Pi. HEAD, références, diff et fichiers non suivis ont été comparés avec la copie Mac. La variante et la sauvegarde sont déployées ; les 56 tests chat passent sur Linux et les deux moteurs répondent dans le navigateur. `mimirelation experiment` ouvre le tunnel vers la démo sur http://127.0.0.1:8791. Voir la [procédure de l’expérimentation](experiment/README.md) pour le service, la restauration et les preuves du déplacement. Les autres projets feront l’objet d’opérations séparées.

@@ -4,6 +4,7 @@
   "user": "root",
   "state_root": "/srv/mimirelation-dev/dev-shell",
   "repo": "/srv/mimirelation-dev/mimirelation",
+  "variants": ["pi-engine"],
   "pi": "/srv/mimirelation-dev/launch.sh",
   "starship": "/root/.local/bin/starship",
   "extra_paths": ["/opt/infra/mimirelation/node/bin"],
