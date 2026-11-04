@@ -164,7 +164,7 @@ For the Hermes wrapper, run it from the CT and open the reported URL from any Ta
 ssh root@hyacinth 'sh -lc '\''
   mkdir -p /tmp/hermes-plannotator
   echo "# Wrapper smoke" > /tmp/hermes-plannotator/wrapper-smoke.md
-  hermes-plannotator-annotate /tmp/hermes-plannotator/wrapper-smoke.md
+  HERMES_PLANNOTATOR_ALLOWED_ROOTS=/tmp/hermes-plannotator hermes-plannotator-annotate --sync /tmp/hermes-plannotator/wrapper-smoke.md
 '\'''
 ```
 
@@ -174,7 +174,23 @@ The stable URL to share is:
 https://host.tailnet.example/
 ```
 
-The wrapper keeps stdout reserved for a single final JSON object and prints progress/URL information to stderr.
+The wrapper defaults to async callback mode. Routing comes from an explicit callback chat, otherwise the current Telegram session chat/topic, then the legacy home channel. Missing routing refuses startup rather than opening a session without a callback. Callback registration uses `/root/c/hermes-agent/venv/bin/python`; system Python does not contain the Hermes package. Use `--sync` only for deliberate CLI debugging, which has no Telegram callback.
+
+The wrapper keeps stdout reserved for a single JSON object (immediate `pending` in async mode, final decision in `--sync` mode) and prints progress/URL information to stderr. It passes this URL as `PLANNOTATOR_PUBLIC_URL` in both sync and async modes. In remote mode, upstream uses that origin's hostname for its Host allowlist; a loopback-only HTTP test will miss a missing proxy hostname.
+
+The Tailscale Service needs both its proxy configuration and a host advertisement. Inspect the service configuration with `tailscale serve status --json` (plain `status` can say `No serve config` while a named Service exists). If the existing `svc:plannotator` configuration points to `http://127.0.0.1:19432` but Hyacinth is no longer advertising it, restore the advertisement:
+
+```bash
+ssh crocus 'pct exec 113 -- tailscale serve advertise svc:plannotator'
+```
+
+Verify the full HTTPS URL from another tailnet device, including the JavaScript assets. A timeout before TCP connects points to routing or service advertisement; HTTP 403 with `X-Plannotator-Error: host_not_allowed` points to the session's proxy hostname configuration. Changes to `PLANNOTATOR_PUBLIC_URL` require a fresh Plannotator process.
+
+The wrapper origin contract can be checked locally without networking or real callback data:
+
+```bash
+python3 -m unittest discover -s hosts/hyacinth/tests -p 'test_plannotator_wrapper.py'
+```
 
 ### Annotation root restrictions
 

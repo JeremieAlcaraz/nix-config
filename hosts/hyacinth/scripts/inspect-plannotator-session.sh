@@ -7,7 +7,7 @@ if [[ "$#" != 1 || ! "$1" =~ ^pln_[A-Za-z0-9_-]+$ ]]; then
 fi
 # shellcheck disable=SC2029 # The session ID is restricted to a safe alphabet above.
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- python3 - $1" <<'PY'
-import hashlib,json,sys,urllib.request
+import hashlib,json,subprocess,sys,urllib.error,urllib.request
 from pathlib import Path
 sid=sys.argv[1]
 root=Path('/root/.local/state/hermes-runtime/plannotator-sessions')
@@ -34,5 +34,14 @@ try:
         report['local_http_status']=response.status
         report['headers']={name:response.headers.get(name) for name in ('Content-Security-Policy','Cache-Control')}
 except Exception as exc:report['http_error_type']=type(exc).__name__
+try:
+    request=urllib.request.Request('http://127.0.0.1:19432/',headers={'Host':'host.tailnet.example'})
+    with urllib.request.urlopen(request,timeout=5) as response:report['proxy_host_http_status']=response.status
+except urllib.error.HTTPError as exc:report['proxy_host_http_status']=exc.code
+except Exception as exc:report['proxy_host_error_type']=type(exc).__name__
+try:
+    result=subprocess.run(['tailscale','debug','prefs'],capture_output=True,text=True,timeout=5,check=True)
+    report['service_advertised']='svc:plannotator' in (json.loads(result.stdout).get('AdvertiseServices') or [])
+except Exception as exc:report['tailscale_error_type']=type(exc).__name__
 print(json.dumps(report))
 PY

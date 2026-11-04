@@ -6,27 +6,30 @@ PORT="${HERMES_PLANNOTATOR_PORT:-19432}"
 LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}"
 DEFAULT_ALLOWED_ROOTS="/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs"
 ALLOWED_ROOTS="${HERMES_PLANNOTATOR_ALLOWED_ROOTS:-$DEFAULT_ALLOWED_ROOTS}"
-PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-plannotator}"
+PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-/usr/local/bin/plannotator}"
 HERMES_HOME="${HERMES_HOME:-/root/.local/state/hermes-runtime}"
 HERMES_API_URL="${HERMES_PLANNOTATOR_CALLBACK_URL:-http://127.0.0.1:8642/api/plannotator/callback}"
+CALLBACK_PYTHON="${HERMES_PLANNOTATOR_PYTHON:-/root/c/hermes-agent/venv/bin/python}"
 
 usage() {
   cat <<'EOF'
-Usage: hermes-plannotator-annotate [--async] <file.md|file.txt|file.html|folder|https://...> [-- <extra plannotator args>]
+Usage: hermes-plannotator-annotate [--async|--sync] <file.md|file.txt|file.html|folder|https://...> [-- <extra plannotator args>]
 
 Starts a Plannotator annotation session for Hermes/Telegram usage.
 
 Behavior:
   - prints the stable Tailscale URL on stderr for the agent to share;
   - runs Plannotator in remote mode on port 19432;
+  - declares the stable proxy URL so its hostname passes Plannotator's Host guard;
   - allows one active remote session at a time via a non-blocking flock;
   - allows HTTP(S) targets, but restricts local files/folders to approved roots.
 
-Default sync mode:
+Synchronous debug mode (--sync):
   - waits for Approve / Send Annotations / Close;
-  - emits one JSON object on stdout with the stable URL included.
+  - emits one JSON object on stdout with the stable URL included;
+  - does not deliver a Telegram callback.
 
-Async mode (--async):
+Async mode (--async) [default]:
   - creates a Hermes callback session under HERMES_HOME;
   - starts Plannotator in the background with callback metadata;
   - returns immediately with {"decision":"pending", "async":true, ...};
@@ -38,9 +41,10 @@ Environment:
   HERMES_PLANNOTATOR_LOCK          Lock file (default: /run/lock/hermes-plannotator.lock)
   HERMES_PLANNOTATOR_ALLOWED_ROOTS Colon-separated local roots allowed for annotation
                                    (default: /root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs)
-  HERMES_PLANNOTATOR_BIN           Plannotator command (default: plannotator)
-  HERMES_PLANNOTATOR_CALLBACK_CHAT_ID    Telegram chat id for async callbacks (default: TELEGRAM_HOME_CHANNEL)
-  HERMES_PLANNOTATOR_CALLBACK_THREAD_ID  Optional Telegram thread/topic id for async callbacks
+  HERMES_PLANNOTATOR_BIN           Plannotator command (default: /usr/local/bin/plannotator)
+  HERMES_PLANNOTATOR_PYTHON             Hermes Python runtime for callback registration
+  HERMES_PLANNOTATOR_CALLBACK_CHAT_ID    Explicit Telegram destination; otherwise current Telegram session, then TELEGRAM_HOME_CHANNEL
+  HERMES_PLANNOTATOR_CALLBACK_THREAD_ID  Explicit topic; otherwise current Telegram session's topic
   HERMES_PLANNOTATOR_CALLBACK_URL        Hermes callback URL (default: http://127.0.0.1:8642/api/plannotator/callback)
 EOF
 }
@@ -54,13 +58,15 @@ PY
   exit 1
 }
 
-ASYNC_MODE=0
+ASYNC_MODE=1
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
   usage
   exit 0
 fi
 if [ "${1:-}" = "--async" ]; then
-  ASYNC_MODE=1
+  shift
+elif [ "${1:-}" = "--sync" ]; then
+  ASYNC_MODE=0
   shift
 fi
 
@@ -144,6 +150,7 @@ run_sync() {
   set +e
   PLANNOTATOR_REMOTE=1 \
   PLANNOTATOR_PORT="$PORT" \
+  PLANNOTATOR_PUBLIC_URL="$URL" \
   PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
   "$PLANNOTATOR_BIN" annotate --json --gate "$TARGET" "$@" >"$stdout_file" 2>"$stderr_file"
   status=$?
@@ -184,13 +191,27 @@ PY
 }
 
 run_async() {
-  chat_id="${HERMES_PLANNOTATOR_CALLBACK_CHAT_ID:-${TELEGRAM_HOME_CHANNEL:-}}"
-  thread_id="${HERMES_PLANNOTATOR_CALLBACK_THREAD_ID:-}"
+  if [ -n "${HERMES_PLANNOTATOR_CALLBACK_CHAT_ID:-}" ]; then
+    chat_id="$HERMES_PLANNOTATOR_CALLBACK_CHAT_ID"
+    thread_id="${HERMES_PLANNOTATOR_CALLBACK_THREAD_ID:-}"
+  elif [ "${HERMES_SESSION_PLATFORM:-}" = "telegram" ] && [ -n "${HERMES_SESSION_CHAT_ID:-}" ]; then
+    chat_id="$HERMES_SESSION_CHAT_ID"
+    thread_id="${HERMES_PLANNOTATOR_CALLBACK_THREAD_ID-${HERMES_SESSION_THREAD_ID:-}}"
+  else
+    chat_id="${TELEGRAM_HOME_CHANNEL:-}"
+    thread_id="${HERMES_PLANNOTATOR_CALLBACK_THREAD_ID:-}"
+  fi
   if [ -z "$chat_id" ]; then
-    fail_json "async mode requires HERMES_PLANNOTATOR_CALLBACK_CHAT_ID or TELEGRAM_HOME_CHANNEL"
+    fail_json "async mode requires verified Telegram routing; provide the current Telegram session or HERMES_PLANNOTATOR_CALLBACK_CHAT_ID (use --sync only for CLI debugging)"
+  fi
+  if ! [[ "$chat_id" =~ ^-?[0-9]+$ ]] || { [ -n "$thread_id" ] && ! [[ "$thread_id" =~ ^[1-9][0-9]*$ ]]; }; then
+    fail_json "invalid Telegram callback chat or topic identifier"
+  fi
+  if ! command -v "$CALLBACK_PYTHON" >/dev/null 2>&1; then
+    fail_json "Hermes Python runtime unavailable for callback registration"
   fi
 
-  session_env="$(HERMES_HOME="$HERMES_HOME" python3 - "$TARGET" "$chat_id" "$thread_id" <<'PY'
+  session_env="$(HERMES_HOME="$HERMES_HOME" "$CALLBACK_PYTHON" - "$TARGET" "$chat_id" "$thread_id" <<'PY'
 import os
 import shlex
 import sys
@@ -228,6 +249,7 @@ PY
     export HERMES_HOME
     export PLANNOTATOR_REMOTE=1
     export PLANNOTATOR_PORT="$PORT"
+    export PLANNOTATOR_PUBLIC_URL="$URL"
     export PLANNOTATOR_SKIP_BROWSER_OPEN=1
     export PLANNOTATOR_CALLBACK_URL="$HERMES_API_URL"
     export PLANNOTATOR_CALLBACK_SESSION_ID="$SESSION_ID"
