@@ -1505,6 +1505,13 @@
                 ],
                 "purpose": "Remote Git du checkout MimiRelation via agent SSH transf\u00e9r\u00e9",
                 "target": "dandelion/gitea"
+              },
+              {
+                "evidence": [
+                  "services/mimirelation-dev/README.md"
+                ],
+                "purpose": "Ouverture dans le navigateur du Mac des liens choisis dans la popup urls, par le RemoteForward de l\u2019alias jasmine-tuios",
+                "target": "marigold/tuios-open"
               }
             ]
           },
@@ -2029,6 +2036,24 @@
           "ports": {},
           "runtime": "native-launchd",
           "source": "services/oss-sync"
+        },
+        {
+          "data_paths": [
+            "~/.local/state/tuios-open",
+            "~/.local/log/tuios-open"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/tuios-open/README.md"
+            ],
+            "notes": "Relais local \u00e0 la demande : aucun service consomm\u00e9. Fournit l\u2019ouverture de liens aux popups TUIOS des machines reli\u00e9es par le RemoteForward de leur alias SSH (Jasmine : jasmine-tuios).",
+            "services": []
+          },
+          "name": "tuios-open",
+          "ports": {},
+          "runtime": "native-launchd",
+          "source": "services/tuios-open"
         }
       ]
     },
@@ -2740,5 +2765,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 49
+  "workload_count": 50
 }

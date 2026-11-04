@@ -115,10 +115,11 @@ def connect():
         assert 'Host mimirelation' not in content, 'Existing SSH alias requires review'
         target.write_text(line + content)
         target.chmod(0o600)
-    run(['tuios', 'hosts', 'add', 'jasmine', 'mimirelation', '--repos-root', ROOT])
+    # jasmine-tuios (ssh-config) porte le relais tuios-open du Mac.
+    run(['tuios', 'hosts', 'add', 'jasmine', 'jasmine-tuios', '--repos-root', ROOT])
     # Official sync verifies release checksums. No existing daemon is restarted.
     run(['tuios', 'hosts', 'sync', 'jasmine', '--start', '--json'])
-    run(['tuios', 'hosts', 'add', 'jasmine', 'mimirelation', '--repos-root', ROOT,
+    run(['tuios', 'hosts', 'add', 'jasmine', 'jasmine-tuios', '--repos-root', ROOT,
          '--command', ROOT + '/tuios-link.sh'])
 
 

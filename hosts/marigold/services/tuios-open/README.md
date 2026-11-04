@@ -1,0 +1,49 @@
+# Relais tuios-open sur Marigold
+
+Ouvre dans le navigateur du Mac les liens choisis dans une session TUIOS qui
+tourne sur une autre machine (popup `urls`, `prefix+y`, ou `tuios-open <lien>`).
+Code : dépôt `jeremiealcaraz/tuios-tools` (`cmd/tuios-open`, `internal/opener`).
+
+## Chemin d’un lien
+
+1. Sur Jasmine, `urls` (⏎) ou `tuios-open <lien>` écrit le lien dans
+   `/root/.cache/tuios-open.sock`.
+2. Ce socket n’existe que pendant une connexion SSH de l’alias `jasmine-tuios`
+   (`hosts/jasmine/services/mimirelation-dev/ssh-config`), celle que TUIOS ouvre
+   pour `[hosts.jasmine]`. Son `RemoteForward` le relie au socket du Mac.
+3. Sur le Mac, launchd écoute `~/.local/state/tuios-open/open.sock` (mode
+   `0600`, dossier `0700`) et lance `tuios-open serve` à chaque connexion
+   (`inetdCompatibility`) : un lien lu, vérifié, passé à `/usr/bin/open`, réponse
+   `ok` ou `err <raison>`. Aucun processus entre deux liens, aucun port réseau.
+
+Seuls les liens `http(s)` avec une machine, sans espace ni caractère de
+contrôle, sont ouverts. Risque accepté : un root d’une machine reliée peut
+ouvrir des pages web dans le navigateur du Mac, rien d’autre.
+
+L’alias dédié évite qu’un `ssh mimirelation` ordinaire reprenne le socket puis
+le supprime en se fermant. Tailscale SSH remplace un vieux socket laissé par
+une coupure (vérifié sur Jasmine, Tailscale 1.102.3) ; Aster (1.96.4) refuse ce
+`RemoteForward`, il reste bloqué tant que Tailscale n’y est pas mis à jour.
+
+Sans tunnel (connexion pas encore réétablie, machine non reliée), ⏎ dans `urls`
+copie le lien (OSC 52) et le signale ; `tuios-open` sort en erreur
+« relais du Mac injoignable ».
+
+## Commandes
+
+```sh
+just tuios-tools install marigold   # binaires épinglés (ops/tuios-tools)
+just tuios-open                     # plan
+just tuios-open install             # (re)charge le LaunchAgent
+just tuios-open check               # agent, socket privé, relais qui refuse un non-lien
+```
+
+Après un changement de `addr` dans `[hosts.jasmine]`, TUIOS ne recompose pas le
+lien à chaud : lancer `tuios config apply` hors de TUIOS (le lien vers Jasmine
+est rétabli ; les sessions de Jasmine continuent).
+
+Erreurs du relais : `~/.local/log/tuios-open/error.log` (une ligne par lien
+refusé, sans autre donnée).
+
+Références : `man 5 launchd.plist` (`Sockets`, `inetdCompatibility`),
+`man 5 ssh_config` (`RemoteForward` vers un socket Unix).

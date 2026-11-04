@@ -3,3 +3,12 @@ Host mimirelation
     HostName host.tailnet.example
     User root
     ForwardAgent yes
+
+# Connexion de TUIOS (addr de [hosts.jasmine]) : porte le relais tuios-open du
+# Mac sur Jasmine. Alias à part, pour qu’un `ssh mimirelation` ordinaire ne
+# reprenne pas le socket puis ne le supprime en se fermant.
+# Voir hosts/marigold/services/tuios-open/.
+Host jasmine-tuios
+    HostName host.tailnet.example
+    User root
+    RemoteForward /root/.cache/tuios-open.sock ~/.local/state/tuios-open/open.sock

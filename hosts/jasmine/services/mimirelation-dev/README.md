@@ -12,6 +12,8 @@ La commande rejoint la session TUIOS **mimirelation** (fenêtre Pi) et maintient
 
 Quitter TUIOS : `prefix + d` détache et laisse tourner Pi. « Kill and quit » (`prefix + q`) détruit la session ; la commande suivante la recrée alors automatiquement (shell + Pi `--continue`, qui reprend la dernière conversation).
 
+Popups TUIOS (dépôt `tuios-tools`, installées et épinglées par `just tuios-tools install jasmine`, voir `ops/tuios-tools/`) : `prefix + l` liste les worktrees et bascule de session, `prefix + y` liste les liens du panneau et ⏎ les ouvre dans le navigateur du Mac. Ce relais passe par l’alias SSH `jasmine-tuios` (`ssh-config`), qui est l’`addr` de `[hosts.jasmine]` côté Mac ; voir `hosts/marigold/services/tuios-open/`.
+
 ## Chemins et commandes
 
 | Usage | Chemin |

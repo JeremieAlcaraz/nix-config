@@ -92,3 +92,12 @@ L’application complète reste disponible à `https://host.tailnet.example`, de
 - `tuios restart-server --yes` avec Pi `idle` et shells inactifs : daemon 0.12.1, session `mimirelation` revenue avec le même ID et trois fenêtres, client Mac rattaché ; Pi arrêté (conversation sur disque).
 - Session détachée `mimirelation.pi-engine` ouverte dans le worktree : `tuios worktree ls` liste les deux sessions sous le dépôt `mimirelation` (`main` et `pi-engine-test`, 19 changements comptés). `git status` inchangé (17 lignes).
 - Client Mac `tuios-patched` 0.12.1 : preuve Kitty à deux clients rejouée contre ce daemon, `verified`, 10 transitions, nettoyage complet.
+
+## Popups épinglées et ouverture des liens sur le Mac — 4 novembre 2026
+
+- `ops/tuios-tools` : `worktrees`, `urls` et `tuios-open` à la révision `f4ff1ef` (Go 1.26.3). Deux constructions depuis un cache vide donnent les mêmes six empreintes. `install` puis `check` sur `marigold` et `jasmine` : tout `ok`, empreinte revérifiée sur Jasmine avant le renommage.
+- `hosts/marigold/services/tuios-open` : LaunchAgent à la demande (`inetdCompatibility`), socket `srw-------` dans un dossier `0700`. `check` envoie un non-lien, le relais répond `err` sans rien ouvrir.
+- Tunnel SSH `jasmine-tuios` (`RemoteForward`) ouvert à part, sans multiplexage : `/root/.cache/tuios-open.sock` présent en `0600`. `tuios-open https://example.com/?…` sort à 0, et l’onglet s’ouvre sur le Mac. Dans une session jetable `urlproof-*`, la popup `urls` affiche `Ouvert : https://example.com/?tuios-open-popup` après ⏎. La session a été supprimée et `mimirelation` n’a pas été touchée.
+- Tunnel fermé : le socket disparaît. `tuios-open` répond alors « relais du Mac injoignable » (exit 1), et `urls` copie le lien à la place. `file:///etc/passwd` est refusé.
+- Le client TUIOS du Mac n’a **pas** encore été basculé : le nouvel `addr` (`jasmine-tuios`) ne s’applique qu’après `tuios config apply`, lancé hors de TUIOS, ce qui rétablit le lien vers Jasmine.
+- Aster : non installé. Tailscale 1.96.4 refuse le `RemoteForward` de socket ; la mise à jour est à approuver.

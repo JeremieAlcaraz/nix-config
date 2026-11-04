@@ -82,6 +82,21 @@
         ]
       },
       {
+        "name": "tuios-open",
+        "source": "services/tuios-open",
+        "runtime": "native-launchd",
+        "dependencies": {
+          "coverage": "reviewed",
+          "notes": "Relais local à la demande : aucun service consommé. Fournit l’ouverture de liens aux popups TUIOS des machines reliées par le RemoteForward de leur alias SSH (Jasmine : jasmine-tuios).",
+          "evidence": ["services/tuios-open/README.md"],
+          "services": []
+        },
+        "data_paths": [
+          "~/.local/state/tuios-open",
+          "~/.local/log/tuios-open"
+        ]
+      },
+      {
         "name": "mimirelation-git-mirror",
         "source": "services/mimirelation-git-mirror",
         "runtime": "none",

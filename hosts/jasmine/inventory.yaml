@@ -107,6 +107,9 @@ spec:
           - target: dandelion/gitea
             purpose: Remote Git du checkout MimiRelation via agent SSH transféré
             evidence: [services/mimirelation-dev/pilot.json, services/mimirelation-dev/README.md]
+          - target: marigold/tuios-open
+            purpose: Ouverture dans le navigateur du Mac des liens choisis dans la popup urls, par le RemoteForward de l’alias jasmine-tuios
+            evidence: [services/mimirelation-dev/README.md]
       data_paths:
         - /srv/mimirelation-dev
         - /opt/infra/mimirelation-dev

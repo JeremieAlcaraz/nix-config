@@ -1255,6 +1255,14 @@ mimirelation-workspace phase='dry-run' *args='':
 git-mirrors phase='plan':
 	python3 ./hosts/marigold/services/git-mirrors/sync.py {{phase}}
 
+# Popups et relais TUIOS épinglés (ops/tuios-tools/release.json).
+tuios-tools phase='plan' host='':
+	python3 ./ops/tuios-tools/manage.py {{phase}} {{host}}
+
+# Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
+tuios-open phase='plan':
+	python3 ./hosts/marigold/services/tuios-open/manage.py {{phase}}
+
 mimirelation-git-mirror phase='dry-run' *args='':
 	python3 ./hosts/marigold/services/mimirelation-git-mirror/manage.py {{phase}} {{args}}
 
