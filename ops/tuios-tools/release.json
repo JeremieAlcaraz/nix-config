@@ -1,5 +1,5 @@
 {
-  "repo": "ssh://git@host.tailnet.example/jeremiealcaraz/tuios-tools.git",
+  "repo": "ssh://gitea@host.tailnet.example/jeremiealcaraz/tuios-tools.git",
   "checkout": "~/code/tuios-tools",
   "rev": "982ca34e0e6f1c6042d6912bc9e2e34725e8a3ab",
   "go": "1.26.3",
