@@ -34,6 +34,7 @@ in
     ./wezterm.nix
     ./yazi.nix
     ./marigold-rclone-gdrive.nix
+    ./tuios-tools.nix
   ];
 
   # === GIT CONFIGURATION ===

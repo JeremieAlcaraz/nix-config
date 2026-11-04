@@ -1,4 +1,0 @@
-{
-  "socket": ".local/state/tuios-open/open.sock",
-  "remote_socket": "/root/.cache/tuios-open.sock"
-}

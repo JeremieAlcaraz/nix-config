@@ -1,17 +1,40 @@
 {
   "repo": "ssh://git@host.tailnet.example/jeremiealcaraz/tuios-tools.git",
   "checkout": "~/code/tuios-tools",
-  "rev": "f4ff1efb2617726f9bc3bf13a779856fbb7171ab",
+  "rev": "982ca34e0e6f1c6042d6912bc9e2e34725e8a3ab",
   "go": "1.26.3",
-  "tools": ["worktrees", "urls", "tuios-open"],
+  "tools": [
+    "worktrees",
+    "urls",
+    "tuios-open"
+  ],
   "sha256": {
-    "darwin-arm64": {"worktrees": "cdac766a0e22ba4d701049b116ad230ed568e2f6ecd60425b24bcd0302b1eab1", "urls": "3bb5f519f260fcbfea423931d405e37dcd26ccda10e5675a5829c6b04f2c668d", "tuios-open": "94aba6151ad0bba5a2dd1cba6b11af12e221ac01acbd0a863d0e0fc23c7dc8d9"},
-    "linux-amd64": {"worktrees": "d85681544a7b472abaeb4604863bb657721acdbcfe9d4155cae79d9da0e298a1", "urls": "47e089f39e874c79df893feebfb5832dce7641c0fcd73b125ac67d8c1488d719", "tuios-open": "33ca41e1f2189b08563a82172208e94aee6a0f403354e179240a7846c607f522"}
+    "linux-amd64": {
+      "worktrees": "88b3660ca0051be540660ce4febad93dbb17220abf362d0c342e358340157737",
+      "urls": "29054f746c27f9f9cfea290afed11bf1b62a5324c534b4c261c7827d14dbf761",
+      "tuios-open": "714adb306f29be72f70241322aa21e0c573c20f2dcb8774afcd3da066fb7d1cc"
+    }
   },
   "hosts": {
-    "marigold": {"platform": "darwin-arm64", "dir": "~/.local/bin"},
-    "jasmine": {"platform": "linux-amd64", "ssh": "mimirelation", "dir": "/root/.local/bin"},
-    "aster": {"platform": "linux-amd64", "ssh": "root@host.tailnet.example", "dir": "/root/.local/bin",
-              "blocked": "Tailscale 1.96.4 refuse le RemoteForward de socket (1.102.3 sur Jasmine l'accepte) ; mise à jour à approuver"}
+    "marigold": {
+      "platform": "darwin-arm64",
+      "dir": "~/.local/bin",
+      "managed": "home-manager",
+      "module": "nix/home/tuios-tools.nix"
+    },
+    "jasmine": {
+      "platform": "linux-amd64",
+      "ssh": "mimirelation",
+      "dir": "/root/.local/bin"
+    },
+    "aster": {
+      "platform": "linux-amd64",
+      "ssh": "root@host.tailnet.example",
+      "dir": "/root/.local/bin",
+      "blocked": "Tailscale 1.96.4 refuse le RemoteForward de socket (1.102.3 sur Jasmine l'accepte) ; mise à jour à approuver"
+    }
+  },
+  "nix": {
+    "vendorHash": "sha256-XBL6ILkVvNzEcspo/OdQXfKn/X05tGMk+59fSzXUfkg="
   }
 }
