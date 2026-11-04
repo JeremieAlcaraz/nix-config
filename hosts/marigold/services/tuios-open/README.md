@@ -29,13 +29,25 @@ Sans tunnel (connexion pas encore réétablie, machine non reliée), ⏎ dans `u
 copie le lien (OSC 52) et le signale ; `tuios-open` sort en erreur
 « relais du Mac injoignable ».
 
-## Commandes
+## Installation : `darwin-rebuild switch`
+
+Tout est déclaré dans `nix/home/tuios-tools.nix` (home-manager) : Nix construit
+`worktrees`, `urls` et `tuios-open` depuis la révision et le `vendorHash` de
+`ops/tuios-tools/release.json`, les lie dans `~/.local/bin`, crée les dossiers
+privés et charge le LaunchAgent (`launchd.agents.tuios-open`). Un nouveau Mac
+n’a rien d’autre à faire.
 
 ```sh
-just tuios-tools install marigold   # binaires épinglés (ops/tuios-tools)
-just tuios-open                     # plan
-just tuios-open install             # (re)charge le LaunchAgent
-just tuios-open check               # agent, socket privé, relais qui refuse un non-lien
+just tuios-open           # plan
+just tuios-open check     # binaire du store épinglé, agent, socket privé, relais qui refuse un non-lien
+```
+
+Première bascule depuis l’ancienne installation par script : retirer l’agent
+posé à la main, sinon home-manager refuse de l’écraser :
+
+```sh
+launchctl bootout gui/$(id -u)/com.jeremiealcaraz.tuios-open
+rm ~/Library/LaunchAgents/com.jeremiealcaraz.tuios-open.plist
 ```
 
 Après un changement de `addr` dans `[hosts.jasmine]`, TUIOS ne recompose pas le

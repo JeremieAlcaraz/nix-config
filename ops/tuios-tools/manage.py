@@ -6,6 +6,10 @@
   install <host>    construit si besoin, puis installe sur l'hôte
   check <host>      compare les binaires installés aux empreintes
   pin               (après un changement de révision) affiche les empreintes
+
+Un hôte « managed: home-manager » (Marigold) est construit par Nix depuis la même
+révision et le vendorHash de release.json : darwin-rebuild l'installe, check
+vérifie seulement que les liens pointent vers le store et la version.
 """
 import argparse
 import hashlib
@@ -88,6 +92,8 @@ def install(name):
     h = host(name)
     if h.get('blocked'):
         sys.exit(f'{name} bloqué : {h["blocked"]}')
+    if h.get('managed'):
+        sys.exit(f'{name} géré par {h["managed"]} ({h["module"]}) : lancer darwin-rebuild switch')
     cache = build()
     pins = RELEASE['sha256'][h['platform']]
     for tool in RELEASE['tools']:
@@ -131,11 +137,26 @@ def installed(name):
     return out
 
 
+def check_managed(name, h):
+    bad = 0
+    for tool in RELEASE['tools']:
+        path = Path(os.path.expanduser(h['dir'] + '/' + tool))
+        target = os.path.realpath(path)
+        version = subprocess.run([str(path), '--version'], capture_output=True, text=True).stdout.strip() \
+            if path.exists() else ''
+        ok = target.startswith('/nix/store/') and RELEASE['rev'][:7] in version
+        bad += not ok
+        print(f'{name}: {tool} ' + ('ok' if ok else f'différent ({target}, version {version or "?"})'))
+    return 1 if bad else 0
+
+
 def check(name):
     h = host(name)
     if h.get('blocked'):
         print(f'{name}: bloqué ({h["blocked"]})')
         return 0
+    if h.get('managed'):
+        return check_managed(name, h)
     pins = RELEASE['sha256'][h['platform']]
     bad = 0
     for tool, digest in installed(name).items():
@@ -154,6 +175,7 @@ def main():
         print(f'révision {RELEASE["rev"]} (go {RELEASE["go"]}), outils : {", ".join(RELEASE["tools"])}')
         for name, h in RELEASE['hosts'].items():
             where = h.get('ssh', 'local')
+            where = f'{h["managed"]} ({h["module"]})' if h.get('managed') else where
             print(f'  {name}: {h["platform"]} → {where}:{h["dir"]}' + (f'  [bloqué : {h["blocked"]}]' if h.get('blocked') else ''))
         return 0
     if args.phase == 'build':

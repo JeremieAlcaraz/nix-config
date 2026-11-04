@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Relais tuios-open sur Marigold : LaunchAgent à la demande sur un socket Unix.
 
-  plan      affiche ce qui serait installé
-  install   (re)charge le LaunchAgent ; tuios-open doit être installé et épinglé
+Installé par darwin-rebuild (home-manager, nix/home/tuios-tools.nix).
+
+  plan      affiche la déclaration
   check     agent chargé, socket privé, relais qui répond (sans rien ouvrir)
 """
 import argparse
 import json
 import os
-import plistlib
 import socket
 import stat
 import subprocess
@@ -18,10 +18,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INFRA = HERE.parents[3]
 LABEL = 'com.jeremiealcaraz.tuios-open'
-CONFIG = json.loads((HERE / 'config.json').read_text())
+MODULE = INFRA / 'nix/home/tuios-tools.nix'
 HOME = Path.home()
-BINARY = HOME / '.local/bin/tuios-open'
-SOCKET = HOME / CONFIG['socket']
+SOCKET = HOME / '.local/state/tuios-open/open.sock'
 LOGS = HOME / '.local/log/tuios-open'
 AGENT = HOME / 'Library/LaunchAgents' / (LABEL + '.plist')
 DOMAIN = f'gui/{os.getuid()}'
@@ -35,34 +34,8 @@ def pinned_binary_ok():
     return ok, release['rev'][:7]
 
 
-def render():
-    text = (HERE / 'launchagent.plist').read_text()
-    for key, value in {'__BINARY__': BINARY, '__SOCKET__': SOCKET, '__LOGS__': LOGS}.items():
-        text = text.replace(key, str(value))
-    return plistlib.loads(text.encode())
-
-
 def loaded():
     return subprocess.run(['launchctl', 'print', f'{DOMAIN}/{LABEL}'], capture_output=True).returncode == 0
-
-
-def install():
-    ok, rev = pinned_binary_ok()
-    if not ok:
-        sys.exit(f'tuios-open absent ou non épinglé : lancer d’abord `just tuios-tools install marigold` ({rev})')
-    for directory in (SOCKET.parent, LOGS):
-        directory.mkdir(parents=True, exist_ok=True)
-        directory.chmod(0o700)
-    AGENT.parent.mkdir(parents=True, exist_ok=True)
-    tmp = AGENT.with_suffix('.plist.tmp')
-    tmp.write_bytes(plistlib.dumps(render()))
-    os.replace(tmp, AGENT)
-    if loaded():
-        subprocess.run(['launchctl', 'bootout', f'{DOMAIN}/{LABEL}'], check=True, capture_output=True)
-    SOCKET.unlink(missing_ok=True)
-    subprocess.run(['launchctl', 'bootstrap', DOMAIN, str(AGENT)], check=True, capture_output=True)
-    print(f'{LABEL} chargé, socket {SOCKET}')
-    return check()
 
 
 def probe():
@@ -103,13 +76,14 @@ def check():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('phase', choices=['plan', 'install', 'check'], nargs='?', default='plan')
+    parser.add_argument('phase', choices=['plan', 'check'], nargs='?', default='plan')
     phase = parser.parse_args().phase
     if phase == 'plan':
-        print(f'{LABEL} : {BINARY} serve, à la demande sur {SOCKET} (0600)')
+        print(f'{LABEL} : tuios-open serve (store Nix), à la demande sur {SOCKET} (0600)')
+        print(f'déclaré dans {MODULE.relative_to(INFRA)} ; installé par darwin-rebuild switch')
         print(f'agent : {AGENT}, erreurs : {LOGS}/error.log')
         return 0
-    return install() if phase == 'install' else check()
+    return check()
 
 
 if __name__ == '__main__':
