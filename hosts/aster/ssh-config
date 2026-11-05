@@ -1,0 +1,10 @@
+# Inclus par dotfiles ssh/config.
+# Connexion de TUIOS (addr de [hosts.aster]) : porte le relais tuios-open du
+# Mac sur Aster. Alias à part, pour qu’un `ssh root@aster…` ordinaire ne
+# reprenne pas le socket puis ne le supprime en se fermant.
+# Requiert Tailscale ≥ 1.104.4 sur Aster (transfert de socket de Tailscale SSH).
+# Voir hosts/marigold/services/tuios-open/.
+Host aster-tuios
+    HostName host.tailnet.example
+    User root
+    RemoteForward /root/.cache/tuios-open.sock ~/.local/state/tuios-open/open.sock
