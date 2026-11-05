@@ -23,9 +23,10 @@ ouvrir des pages web dans le navigateur du Mac, rien d’autre.
 
 L’alias dédié évite qu’un `ssh mimirelation` ordinaire reprenne le socket puis
 le supprime en se fermant. Tailscale SSH remplace un vieux socket laissé par
-une coupure (vérifié sur Jasmine, Tailscale 1.102.3). Il faut Tailscale ≥ 1.98
-pour ce `RemoteForward`, ≥ 1.104.4 recommandé (correctifs TS-2026-014) ; Aster,
-passé de 1.96.4 à 1.104.5, l’accepte depuis le 5 novembre 2026.
+une coupure (vérifié sur Jasmine). Il faut Tailscale ≥ 1.98 pour ce
+`RemoteForward`, ≥ 1.104.4 recommandé (correctifs TS-2026-014). Jasmine
+(1.102.3) et Aster (1.96.4) sont passés en 1.104.5 le 5 novembre 2026 ; procédure
+dans leurs runbooks.
 
 Sans tunnel (connexion pas encore réétablie, machine non reliée), ⏎ dans `urls`
 copie le lien (OSC 52) et le signale ; `tuios-open` sort en erreur
