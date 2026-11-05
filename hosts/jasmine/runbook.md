@@ -145,6 +145,23 @@ Le workspace Git, les fichiers non committés et les sessions/profil Pi sont sau
 
 Le contrôleur Mutagen reste retiré. Le checkout Mac `~/code/mimirelation` a été retiré après vérification. L’expérimentation Pi engine réside désormais sous `/srv/mimirelation-dev/mimirelation.pi-engine`, avec sa branche et son travail non committé, et fait partie de la sauvegarde du workspace. Sa [procédure](services/mimirelation-dev/experiment/README.md) décrit le service de démo et sa reconstruction.
 
+### Tailscale
+
+Tailscale SSH porte aussi le relais `tuios-open` (`RemoteForward` de l’alias
+`jasmine-tuios`) : garder **Tailscale ≥ 1.104.4** (correctifs TS-2026-014 sur le
+transfert de socket). Mise à jour par apt (dépôt officiel `stable`), lancée par
+l’hyperviseur pour ne pas être coupée au redémarrage de `tailscaled`, Pi au
+repos :
+
+```sh
+ssh root@daisy 'pct exec 157 -- sh -c "apt-get update && apt-get install -y --only-upgrade tailscale=<version> && tailscale version"'
+```
+
+Le redémarrage coupe quelques secondes les connexions SSH Tailscale et
+https://host.tailnet.example/ ; le daemon TUIOS (détaché) et Pi
+continuent, le Mac se reconnecte. Passé de 1.102.3 à 1.104.5 le 5 novembre
+2026 : `RunSSH` et `serve` conservés, HTTPS 200, relais vérifié.
+
 ## Pannes et rollback
 
 - CT absent : rejouer le provisioning uniquement avec une nouvelle approbation et une auth key par fichier.
