@@ -109,7 +109,8 @@
           "evidence": ["services/pi-dev-pilot/README.md", "services/pi-dev-pilot/pilot.json"],
           "services": [
             {"target": "aster/ai-worker", "purpose": "Installation Pi et configuration provider/credentials existantes du worker", "evidence": ["services/pi-dev-pilot/README.md"]},
-            {"target": "clover/cliproxyapi", "purpose": "Inférence de l'agent de développement distant", "evidence": ["services/pi-dev-pilot/README.md"]}
+            {"target": "clover/cliproxyapi", "purpose": "Inférence de l'agent de développement distant", "evidence": ["services/pi-dev-pilot/README.md"]},
+            {"target": "marigold/tuios-open", "purpose": "Ouverture dans le navigateur du Mac des liens choisis dans la popup urls, par le RemoteForward de l’alias aster-tuios", "evidence": ["runbook.md"]}
           ]
         },
         "data_paths": [

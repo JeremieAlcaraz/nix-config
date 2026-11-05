@@ -238,6 +238,13 @@
                 ],
                 "purpose": "Inf\u00e9rence de l'agent de d\u00e9veloppement distant",
                 "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "runbook.md"
+                ],
+                "purpose": "Ouverture dans le navigateur du Mac des liens choisis dans la popup urls, par le RemoteForward de l\u2019alias aster-tuios",
+                "target": "marigold/tuios-open"
               }
             ]
           },

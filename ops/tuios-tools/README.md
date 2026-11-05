@@ -28,8 +28,9 @@ recopier les empreintes, puis `install` et `check` sur chaque hôte Linux. Si
 les dépendances Go changent, recalculer `nix.vendorHash` (Nix donne la bonne
 valeur au premier échec), puis `darwin-rebuild switch` pour Marigold.
 
-Hôtes : `marigold` (home-manager), `jasmine` (`mimirelation`). `aster` est déclaré mais
-bloqué : son Tailscale 1.96.4 refuse le tunnel du relais `tuios-open`.
+Hôtes : `marigold` (home-manager), `jasmine` (`mimirelation`), `aster`
+(`root@aster…`, Tailscale ≥ 1.104.4 requis pour le tunnel du relais, voir
+`hosts/aster/runbook.md`).
 
 Les raccourcis (`prefix+l`, `prefix+y`) sont dans dotfiles `tuios/config.toml`.
 Le relais du Mac : `hosts/marigold/services/tuios-open/`.

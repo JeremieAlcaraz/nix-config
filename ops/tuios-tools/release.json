@@ -30,8 +30,7 @@
     "aster": {
       "platform": "linux-amd64",
       "ssh": "root@host.tailnet.example",
-      "dir": "/root/.local/bin",
-      "blocked": "Tailscale 1.96.4 refuse le RemoteForward de socket (1.102.3 sur Jasmine l'accepte) ; mise à jour à approuver"
+      "dir": "/root/.local/bin"
     }
   },
   "nix": {

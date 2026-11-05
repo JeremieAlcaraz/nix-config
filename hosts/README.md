@@ -72,7 +72,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | anemone/pi-telegram-channel | partial | clover/cliproxyapi, anemone/mimifit |
 | anemone/tailscale-service-host | partial | — |
 | aster/ai-worker | partial | clover/cliproxyapi, calendula/mimiremind |
-| aster/pi-dev-pilot | partial | aster/ai-worker, clover/cliproxyapi |
+| aster/pi-dev-pilot | partial | aster/ai-worker, clover/cliproxyapi, marigold/tuios-open |
 | azalea/content | partial | — |
 | bellflower/matrix-gmessages | partial | larkspur/matrix-core |
 | bluebell/content | partial | — |

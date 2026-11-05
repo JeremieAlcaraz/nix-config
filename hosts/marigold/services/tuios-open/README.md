@@ -6,11 +6,12 @@ Code : dépôt `jeremiealcaraz/tuios-tools` (`cmd/tuios-open`, `internal/opener`
 
 ## Chemin d’un lien
 
-1. Sur Jasmine, `urls` (⏎) ou `tuios-open <lien>` écrit le lien dans
+1. Sur Jasmine ou Aster, `urls` (⏎) ou `tuios-open <lien>` écrit le lien dans
    `/root/.cache/tuios-open.sock`.
 2. Ce socket n’existe que pendant une connexion SSH de l’alias `jasmine-tuios`
-   (`hosts/jasmine/services/mimirelation-dev/ssh-config`), celle que TUIOS ouvre
-   pour `[hosts.jasmine]`. Son `RemoteForward` le relie au socket du Mac.
+   (`hosts/jasmine/services/mimirelation-dev/ssh-config`) ou `aster-tuios`
+   (`hosts/aster/ssh-config`), celle que TUIOS ouvre pour `[hosts.jasmine]` ou
+   `[hosts.aster]`. Son `RemoteForward` le relie au socket du Mac.
 3. Sur le Mac, launchd écoute `~/.local/state/tuios-open/open.sock` (mode
    `0600`, dossier `0700`) et lance `tuios-open serve` à chaque connexion
    (`inetdCompatibility`) : un lien lu, vérifié, passé à `/usr/bin/open`, réponse
@@ -22,8 +23,9 @@ ouvrir des pages web dans le navigateur du Mac, rien d’autre.
 
 L’alias dédié évite qu’un `ssh mimirelation` ordinaire reprenne le socket puis
 le supprime en se fermant. Tailscale SSH remplace un vieux socket laissé par
-une coupure (vérifié sur Jasmine, Tailscale 1.102.3) ; Aster (1.96.4) refuse ce
-`RemoteForward`, il reste bloqué tant que Tailscale n’y est pas mis à jour.
+une coupure (vérifié sur Jasmine, Tailscale 1.102.3). Il faut Tailscale ≥ 1.98
+pour ce `RemoteForward`, ≥ 1.104.4 recommandé (correctifs TS-2026-014) ; Aster,
+passé de 1.96.4 à 1.104.5, l’accepte depuis le 5 novembre 2026.
 
 Sans tunnel (connexion pas encore réétablie, machine non reliée), ⏎ dans `urls`
 copie le lien (OSC 52) et le signale ; `tuios-open` sort en erreur

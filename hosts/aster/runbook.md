@@ -27,6 +27,30 @@ Ce pilote est jetable et non sauvegardé ; il ne remplace pas le checkout
 Marigold et ne livre rien à Jasmine. Le daemon natif TUIOS est géré par son CLI,
 sans unité systemd ; après reboot il faut reprendre explicitement Pi.
 
+## Tailscale et relais tuios-open
+
+TUIOS joint Aster par l’alias `aster-tuios` (`hosts/aster/ssh-config`, inclus par
+dotfiles `ssh/config`, `addr` de `[hosts.aster]`). Son `RemoteForward` relie
+`/root/.cache/tuios-open.sock` au relais du Mac : ⏎ dans `urls` ouvre le lien
+sur le Mac ([relais](../marigold/services/tuios-open/README.md)). Popups :
+`just tuios-tools install aster` puis `check aster`.
+
+Ce transfert de socket passe par Tailscale SSH : il faut **Tailscale ≥ 1.104.4**
+(transfert de socket Unix apparu en 1.98 ; 1.104.4 corrige TS-2026-014 à 017).
+1.96.4 refusait le tunnel (« remote port forwarding failed »).
+
+Mise à jour : paquet apt du dépôt officiel `stable/debian trixie`, lancée par
+l’hyperviseur pour ne pas être coupée au redémarrage de `tailscaled` (qui coupe
+les connexions SSH Tailscale ; le daemon TUIOS, détaché, et ses sessions
+survivent, le Mac se reconnecte) :
+
+```sh
+ssh crocus 'pct exec 112 -- sh -c "apt-get update && apt-get install -y --only-upgrade tailscale=<version> && tailscale version"'
+```
+
+Passé de 1.96.4 à 1.104.5 le 5 novembre 2026 : même IP, `RunSSH` conservé,
+daemon TUIOS intact, socket transféré joignable et refus d’un non-lien vérifié.
+
 ## Inspect
 
 ```bash
