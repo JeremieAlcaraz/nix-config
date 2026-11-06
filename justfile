@@ -371,6 +371,9 @@ jasmine-restore-smoke mode='dry-run' confirmation='':
 mimibook-live-prepare mode='dry-run':
 	./hosts/buttercup/scripts/prepare-live.sh {{mode}}
 
+mimibook-node-upgrade mode='dry-run':
+	bash ./hosts/buttercup/services/mimibook/upgrade-node.sh {{mode}}
+
 mimibook-runtime-smoke:
 	./hosts/buttercup/scripts/smoke.sh
 

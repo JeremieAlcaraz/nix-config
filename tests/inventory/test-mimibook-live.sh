@@ -28,7 +28,7 @@ grep -Fq 'No Git clone' <<<"$plan" || fail "dry-run does not declare source auth
 grep -Fq 'DRY RUN: no SSH' <<<"$plan" || fail "dry-run safety boundary missing"
 
 source "$SERVICE/runtime-versions.conf"
-[[ "$NODE_VERSION" == 22.14.0 && "$PNPM_VERSION" == 11.20.0 ]] || fail "Node/pnpm pins drifted"
+[[ "$NODE_VERSION" == 22.23.4 && "$PNPM_VERSION" == 11.20.0 ]] || fail "Node/pnpm pins drifted"
 [[ "$PROCESS_COMPOSE_VERSION" == 1.116.0 ]] || fail "Process Compose pin drifted"
 [[ "$JUST_VERSION" == 1.46.0 ]] || fail "just pin drifted"
 [[ "$TYPST_VERSION" == 0.13.1 ]] || fail "Typst pin drifted"
