@@ -12,8 +12,8 @@ Freesia owns the Homarr-style operational dashboard restored from former `poppy`
 - Tailscale DNS observed: `host.tailnet.example`
 - Public service: `svc:dashboard` / `https://host.tailnet.example/`
 - Runtime: rootful Podman inside the CT; kept as an explicit Homarr containerized exception after #509
-- Image: `ghcr.io/homarr-labs/homarr:v1.70.0@sha256:ff8b6a48b8efb81f485a20142fb4952c1a983a85f4664b29403b103dfd2f5608`
-- Rollback image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.6@sha256:82182bcb5b1de5384a67e227b9427ddd1fa73747ee1ee7ffe69b04a7e0644817`
+- Image: `host.tailnet.example/jeremiealcaraz/dashboard:homarr-2.12.0-issue-1-r2@sha256:fc9532a5be85c30cbaf31785f021be234b230493e50fd93b65de24cbd0affb27` (fork based on Homarr 2.12.0)
+- Rollback image: `host.tailnet.example/jeremiealcaraz/dashboard:v0.1.9@sha256:74af7305a02662f43c6c6aa595d57e5cf39d9e3d8b5dffda34cc84e584eb67ef` — **only with the pre-upgrade data restored** (see below)
 - Local app port: `7575`
 
 The CT uses the flower hostname `freesia`; the application name remains only the Tailscale service name `svc:dashboard`.
@@ -32,6 +32,34 @@ Rationale:
 Decision: keep Homarr as a pinned containerized exception for now. Revisit only if Homarr documents a first-class Linux/native install path or if the dashboard is replaced by a simpler native app.
 
 #525 upgraded the accepted exception from the restored custom image to upstream Homarr `v1.70.0`, pinned by the linux/amd64 manifest digest. The side-by-side preflight ran the new image against a copy of `/opt/daisy-apps/dashboard/appdata` before the production restart.
+
+## Mise à jour Homarr 2.12.0 (dashboard#1, 2026-11-07)
+
+Le fork `jeremiealcaraz/dashboard` est passé de la base 1.70.0 (`v0.1.9`) à Homarr 2.12.0 en conservant les descriptions Cmd+K, le `Containerfile`, la publication Gitea et les adaptations de routage/nginx. L'assistant IA reste désactivé par défaut.
+
+Répétition avant bascule, sur copies indépendantes et réseau Podman interne (`NO_EXTERNAL_CONNECTION=true`) :
+
+- restauration de `v0.1.9` sur une copie pré-migration : santé 200, SQLite intègre ;
+- migration 2.12.0 : intégrité OK, apps/intégration/médias/utilisateur identiques, positions desktop conservées ;
+- un défaut upstream omettait les sections legacy `dynamic` du layout mobile généré ; corrigé dans le fork (image r2) avec tests de régression.
+
+Bascule : sauvegarde cohérente service arrêté dans `/opt/daisy-apps/dashboard-upgrade-issue-1/cutover-backup-20261107T100259Z/` (`appdata`, `runtime.env` en 600, `release.conf`), puis `release.conf` épinglé sur l'image r2. Vérification post-bascule avec `verify-upgrade-copy.py` (même dossier) : OK. La sauvegarde initiale de l'essai reste dans `.../dashboard-upgrade-issue-1/backup/`.
+
+### Retour arrière
+
+Une image v1 ne doit jamais ouvrir une base déjà migrée en v2.
+
+```bash
+ssh root@freesia
+systemctl stop dashboard.service
+B=/opt/daisy-apps/dashboard-upgrade-issue-1/cutover-backup-20261107T100259Z
+mv /opt/daisy-apps/dashboard/appdata /opt/daisy-apps/dashboard/appdata-v2-failed-$(date -u +%Y%m%dT%H%M%SZ)
+cp -a "$B/appdata" /opt/daisy-apps/dashboard/appdata
+cp -a "$B/release.conf" /opt/daisy-apps/dashboard/release.conf
+systemctl start dashboard.service
+```
+
+Puis vérifier santé, HTTPS et le board authentifié. Les modifications faites après la bascule ne figurent pas dans la sauvegarde.
 
 ## Data
 
