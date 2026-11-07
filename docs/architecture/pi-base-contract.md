@@ -4,7 +4,7 @@ Document de travail pour [infra#866](https://host.tailnet.example/jeremiealcaraz
 
 ## Responsabilités
 
-- `agents` maintient un unique socle `base` portable, ses ressources non secrètes, leurs dépendances et leur provenance.
+- `agents` maintient un unique socle `base` portable, ses ressources non secrètes, leurs dépendances et leur provenance. Le fichier `agents/harness/pi/base/resources.json` sélectionne les fichiers de skills et d'extensions à inclure ; une modification nécessite une nouvelle construction puis une distribution explicite. Le constructeur actuel copie seulement les fichiers listés : les extensions multi-fichiers ou à dépendances supplémentaires nécessitent un support dédié.
 - `infra` définit l'installation du runtime, la distribution et les comptes dans #867. Un binaire installé globalement ne partage pas automatiquement les ressources, secrets ou sessions d'autres utilisateurs.
 - Chaque projet possède ses ressources métier dans `.pi/`. L'intégration qui démarre le SDK choisit explicitement son répertoire de travail, son répertoire d'agent et ses chemins additionnels.
 - Chaque consommateur conserve ses credentials, ses sessions et ses données selon son propre contrat. Aucun de ces états ne fait partie de `base`.
