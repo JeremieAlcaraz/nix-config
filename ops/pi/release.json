@@ -1,0 +1,26 @@
+{
+  "pi": "1.4.0",
+  "node": {
+    "version": "22.23.4",
+    "sha256": {
+      "x64": "1805bcd35e6815559bd2eb97db438d3fdb0eb3a5e6a977b7c1badca76337e9ce",
+      "arm64": "6287aa46b6c375d816e63ae66d024fbbfd70404825aabdfdf898a970871d2f4b"
+    }
+  },
+  "agents": {
+    "repo": "gitea@host.tailnet.example:jeremiealcaraz/agents.git",
+    "checkout": "~/code/agents",
+    "rev": "94532cb041b737d5e2561f2ac35a16456a415e10"
+  },
+  "base_build_sha256": "c4eabd028c300d25e7eb442a0cf3e5db62d908a60f7fc9c9da87a0f637cd8f17",
+  "expected_skills": [
+    "contextual-commit",
+    "gitea-backlog-audit",
+    "gitea-epic-plan",
+    "gitea-idea-archive",
+    "gitea-issue-author",
+    "gitea-issue-execute",
+    "gitea-repository",
+    "read-the-damn-docs"
+  ]
+}

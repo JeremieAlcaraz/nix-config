@@ -1262,6 +1262,13 @@ git-mirrors phase='plan':
 tuios-tools phase='plan' host='':
 	python3 ./ops/tuios-tools/manage.py {{phase}} {{host}}
 
+# Pi global et socle partagé épinglés (ops/pi/release.json, infra#867).
+pi phase='plan' target='' *args='':
+	python3 ./ops/pi/manage.py {{phase}} {{target}} {{args}}
+
+pi-test:
+	python3 ./tests/inventory/test-pi-install.py
+
 # Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
 tuios-open phase='plan':
 	python3 ./hosts/marigold/services/tuios-open/manage.py {{phase}}

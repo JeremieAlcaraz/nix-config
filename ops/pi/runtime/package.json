@@ -1,0 +1,7 @@
+{
+  "name": "infra-pi-runtime",
+  "private": true,
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.4.0"
+  }
+}

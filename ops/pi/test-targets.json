@@ -1,0 +1,7 @@
+{
+  "pi-base-test": {
+    "description": "CT 109 temporaire sur Daisy (create-temp-lxc), tests infra#866/#867 ; pas un host durable",
+    "ssh": ["tailscale", "ssh", "root@192.0.2.20"],
+    "accounts": [{"user": "pi-test"}]
+  }
+}
