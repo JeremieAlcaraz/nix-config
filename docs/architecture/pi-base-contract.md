@@ -4,12 +4,12 @@ Document de travail pour [infra#866](https://host.tailnet.example/jeremiealcaraz
 
 ## Responsabilités
 
-- `agents` maintient un unique socle `base` portable, ses ressources non secrètes, leurs dépendances et leur provenance. Le fichier `agents/harness/pi/base/resources.json` sélectionne les fichiers de skills et d'extensions à inclure ; une modification nécessite une nouvelle construction puis une distribution explicite. Le constructeur actuel copie seulement les fichiers listés : les extensions multi-fichiers ou à dépendances supplémentaires nécessitent un support dédié.
+- `agents` maintient un unique socle `base` portable, ses ressources non secrètes, leurs dépendances et leur provenance. Le fichier `agents/harness/pi/base/resources.json` sélectionne les dossiers de skills, fichiers ou dossiers d'extensions et packages Pi complets. Aucun package.json nécessaire pour un skill simple. Les fichiers associés et les imports locaux conservent leur structure sous `sources/` ; un manifeste Pi explicite référence les ressources sélectionnées. Les fichiers distribuables des packages suivent la sélection npm ; les dépendances npm verrouillées sont préparées séparément sur l'OS cible, sans scripts lifecycle. Une modification nécessite une nouvelle construction puis une distribution explicite.
 - `infra` définit l'installation du runtime, la distribution et les comptes dans #867. Un binaire installé globalement ne partage pas automatiquement les ressources, secrets ou sessions d'autres utilisateurs.
 - Chaque projet possède ses ressources métier dans `.pi/`. L'intégration qui démarre le SDK choisit explicitement son répertoire de travail, son répertoire d'agent et ses chemins additionnels.
 - Chaque consommateur conserve ses credentials, ses sessions et ses données selon son propre contrat. Aucun de ces états ne fait partie de `base`.
 
-Il n'existe pas de deuxième profil à niveaux. Une ressource Gitea ou navigateur nécessaire à un projet appartient à ce projet ou à son intégration, avec ses propres permissions ; elle n'est pas introduite dans tous les services via `base`.
+Il n'existe pas de deuxième profil à niveaux. Par décision complémentaire du propriétaire, `pi-gitea` fait partie du socle commun partout : ses six skills, helpers, références et sa dépendance YAML sont conservés. L'authentification et les permissions restent propres à chaque consommateur. Le navigateur et les autres ressources métier spécifiques restent dans le projet ou son intégration.
 
 ## Composition native à respecter
 
@@ -37,7 +37,15 @@ Avant de déclarer #866 prête pour revue, exécuter les scénarios suivants ave
 4. Une session SDK de test garde exactement la liste d'outils autorisés, y compris en présence de ressources supplémentaires ; vérifier qu'un outil apporté par une extension est exclu de la liste d'outils active lorsqu'il n'est pas autorisé.
 5. Vérifier la portabilité sous un compte Linux isolé, et l'absence de credentials, sessions et chemins Mac dans l'artefact.
 
-### Résultats du premier passage Linux
+### Résultats de la composition complète
+
+Le 2026-11-07, sur le même CT Linux isolé : **8 tests du constructeur** et **34 contrôles CLI/SDK Pi 1.4.0** passent. Le socle contient huit skills, dont les six Gitea ; la fixture séparée prouve la conservation d'une référence de skill, une extension avec import de fichier frère et dépendance YAML, et l'exclusion de son outil hors allowlist. Le hook d'installation synthétique n'est pas exécuté. La sélection npm utilise une copie temporaire sans hooks, après avoir observé que npm sous Linux pouvait exécuter `prepare` malgré `pack --dry-run --ignore-scripts`.
+
+Les **1 084 tests portables Gitea** passent sur une copie du package distribué complétée de ses tests sources ; `PI_RUNTIME_DIR` pointe sur le runtime de test. Le fichier `tests/discovery.test.mjs` est exclu de ce passage car il exige la disposition du harness personnel complet ; sa tentative hors de cette disposition échoue sur l'absence de `harness/pi/settings.json`. Ce passage ne certifie donc pas toute la suite Gitea ni la découverte du harness personnel. La découverte des six skills dans le nouveau socle est vérifiée par les contrôles CLI/SDK ci-dessus. Git a été ajouté au seul CT de test pour les fixtures Git locales ; aucun accès forge métier ni appel modèle.
+
+Construction Linux : `/home/pi-test/work/pi866-final-kuxdyckx/base2` ; fixture : `fixture2` dans le même dossier. Les tentatives antérieures et les logs de diagnostic sont conservés, sans attribuer rétroactivement une réussite aux premiers passages. Le constructeur refuse les symlinks, chemins sortants, fichiers privés usuels et destinations existantes ; les exclusions ne constituent pas un scanner universel de secrets. Les sources sélectionnées restent à examiner. Les dépendances requérant un script d'installation et les lockfiles exclusivement Bun/pnpm nécessitent un support explicite supplémentaire.
+
+### Résultats du premier passage Linux (historique)
 
 Sur le CT temporaire `pi-base-test` (Debian 13, compte `pi-test`, Node 22.23.4, Pi 1.4.0), le script `agents/harness/pi/base/test-contract.mjs` a passé 26 contrôles, dont la vérification explicite des versions CLI et SDK : découverte CLI et SDK pour deux projets, trust positif/négatif, déduplication de package, collision de skill, priorité des settings et de `APPEND_SYSTEM.md`, découverte de prompt et d'extension CLI, et restriction d'outils SDK avec une extension fixture. Les tests n'appellent aucun modèle et utilisent des répertoires temporaires. La vérification négative repose sur l'allowlist native SDK ; elle ne teste pas encore le refus supplémentaire du code `chat-pi` réel, dont le portage 1.4.0 relève de #870. La distribution définitive du bundle reste à compléter dans #867.
 

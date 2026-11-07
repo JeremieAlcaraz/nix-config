@@ -6,7 +6,7 @@ Décisions du 6 novembre 2026, après l'[audit #865](pi-installations-audit.md) 
 
 La cible reste un seul socle `base`, possédé par `agents`, complété par les ressources `.pi` des projets ; `infra` installe les runtimes. Pi **1.4.0** est la cible du CLI et des bibliothèques SDK. Chaque application garde ses dépendances et son état privés.
 
-Buttercup utilise désormais Node **22.23.4**. Cette réparation est terminée ; elle n'est ni un portage SDK ni un pilote du socle. L'audit #865 reste en review, sans acceptation ni clôture implicite.
+Buttercup utilise désormais Node **22.23.4**. Cette réparation est terminée ; elle n'est ni un portage SDK ni un pilote du socle. L'audit #865 a depuis été explicitement accepté et fermé. #866 est reprise pour compléter la composition configurable et inclure le package Gitea commun.
 
 ## Ce qui bloque aujourd'hui le chargement commun
 
@@ -26,8 +26,8 @@ Les corps d'issues ont été relus dans Gitea pendant cette revue. #861 est éga
 | Issue | Périmètre retenu |
 |---|---|
 | #864, epic | Remplacer les exceptions SDK possibles par l'obligation d'aligner CLI et SDK sur 1.4.0 ; actualiser les constats à partir du rapport daté. |
-| #863, workspace distant | Remplacer la définition de profils à niveaux par l'utilisation du contrat unique de #866. Conserver les besoins Gitea/navigateur dans le projet et la parenté #861 ; aucun déploiement/clôture induit. |
-| #866, contrat | Tester explicitement le même `base` avec deux projets en CLI et via un chargeur SDK ; vérifier le contenu effectivement visible, trust, collisions et allowlists. Produire le socle minimal et l'exemple projet. |
+| #863, workspace distant | Remplacer la définition de profils à niveaux par l'utilisation du contrat unique de #866. Gitea est désormais fourni par le socle commun selon la décision complémentaire de #866 ; garder credentials et accès bornés au consommateur. Conserver le navigateur dans le projet et la parenté #861 ; aucun déploiement/clôture induit. |
+| #866, contrat | Tester explicitement le même `base` avec deux projets en CLI et via un chargeur SDK ; vérifier le contenu effectivement visible, trust, collisions et allowlists. Produire le socle configurable dans `resources.json` (skills complets, extensions fichier/dossier, packages Pi), inclure `pi-gitea` partout avec ses fichiers associés et dépendances verrouillées, et conserver l'exemple projet. Ne pas imposer de package à un skill simple. |
 | #867, installation | Conserver son périmètre infra : installation épinglée, comptes/chemins, distribution du socle, check, dry-run et retour arrière. Aucun portage applicatif ou redémarrage métier implicite. |
 | #868 / T04, convergence | Migrer les autres consommateurs un par un après T05 et T06, avec une ligne de contrôle par consommateur, preuves, conservation de l'état et arrêt sur échec. Le portage et le premier pilote sont sortis de cette tâche. Un SDK à 0.84.1 n'est pas convergé. |
 | [#870 / T05](https://host.tailnet.example/jeremiealcaraz/infra/issues/870), préparation SDK | Nouvelle tâche spécialisée sous la même epic infra : porter et tester chat-pi dans `ai-sdk`, adapter les intégrations dans `agents` et les applications, dont le provider direct MimiBook et le chargeur Telegram ; pins/locks et chemin de distribution vérifiés. Les modifications restent dans les dépôts propriétaires, sans déploiement de service dans cette tâche. |
@@ -38,7 +38,7 @@ Coordination avec la décision [mimirelation#121](https://host.tailnet.example/j
 ## Ordre retenu
 
 1. Publier les deux commits ciblés : réparation Node déjà appliquée, puis audit, plan accepté, sources Factory et références Gitea vérifiées. Traiter l'acceptation/clôture de #865 séparément de la publication Git.
-2. Synchroniser #861/#863/#864/#866/#868 et créer T05/T06 en lot vérifié, avec parentés et liens retour. La révision des issues déjà ready est explicite : retirer leur seul statut ready pendant la modification, utiliser content_version, relire puis rétablir le même statut ; ne pas changer priorité, type, complexité, assignations ni état. Arrêter et inspecter le journal en cas d'incertitude ; aucun rejeu automatique. #863 garde son absence de statut et #865 reste review.
+2. Synchroniser #861/#863/#864/#866/#868 et créer T05/T06 en lot vérifié, avec parentés et liens retour. La révision des issues déjà ready est explicite : retirer leur seul statut ready pendant la modification, utiliser content_version, relire puis rétablir le même statut ; ne pas changer priorité, type, complexité, assignations ni état. Arrêter et inspecter le journal en cas d'incertitude ; aucun rejeu automatique. À la date de cette synchronisation, #863 gardait son absence de statut et #865 était en review ; #865 a ensuite été explicitement acceptée et fermée.
 3. Commencer par **#866** : définir et prouver le contrat avec des fixtures locales en CLI et SDK, sans migration de machines.
 4. Après le contrat, **#867 / T03** prépare l'installation infra ; **#870 / T05** prépare les intégrations SDK dans les dépôts propriétaires. Ces travaux peuvent progresser indépendamment.
 5. Après #867, **#871 / T06** teste le pilote **Jasmine CLI**, déjà en Pi 1.4.0 et doté d'une sauvegarde workspace. Il ne dépend pas du portage SDK.
