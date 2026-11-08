@@ -141,6 +141,82 @@ class Remote(unittest.TestCase):
         with self.assertRaises(remote.Refused):
             remote.stage(self.p, self.root, {'release_id': 'r1'})
 
+    def test_rollback_requires_current_and_previous(self):
+        fake_release(self.p, 'r1')
+        set_link = remote.set_link
+        set_link(self.p['previous'], 'releases/r1')
+        with self.assertRaises(remote.Refused):
+            remote.rollback({'release_id': 'r1'}, self.p)
+
+
+def make_tar(entries):
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode='w') as tar:
+        for name, kind, value in entries:
+            info = tarfile.TarInfo(name)
+            if kind == 'file':
+                info.size, info.mode = len(value), 0o4755
+                tar.addfile(info, io.BytesIO(value))
+            else:
+                info.type, info.linkname = (tarfile.SYMTYPE if kind == 'sym' else tarfile.LNKTYPE), value
+                info.mode = 0o4755  # un lien dur partage l'inode : son mode s'applique à la cible
+                tar.addfile(info)
+    out.seek(0)
+    return tarfile.open(fileobj=out)
+
+
+class Extract(unittest.TestCase):
+    """Le repli sans filtre tarfile (Python 3.11.2 de Debian 12) est testé quel que soit le Python local."""
+
+    def extract(self, entries):
+        saved = remote.tarfile.__dict__.pop('data_filter', None)
+        self.addCleanup(lambda: saved and setattr(remote.tarfile, 'data_filter', saved))
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp, 'dest')
+            dest.mkdir()
+            remote.safe_extract(make_tar(entries), dest)
+            return sorted(p.relative_to(dest).as_posix() for p in dest.rglob('*')), (dest / 'bin/node').stat().st_mode & 0o7777 if (dest / 'bin/node').exists() else None
+
+    def test_fallback_extracts_inner_links_and_drops_setuid(self):
+        names, mode = self.extract([('bin/node', 'file', b'x'), ('bin/npm', 'sym', 'node'), ('lib/hard', 'link', 'bin/node')])
+        self.assertEqual(names, ['bin', 'bin/node', 'bin/npm', 'lib', 'lib/hard'])
+        self.assertEqual(mode, 0o755)
+
+    def test_fallback_refuses_escapes(self):
+        for entries in ([('../evil', 'file', b'x')], [('/abs', 'file', b'x')], [('a', 'sym', '/etc/passwd')],
+                        [('a', 'sym', '../../x')], [('a', 'link', '../x')]):
+            with self.assertRaises(remote.Refused, msg=entries):
+                self.extract(entries)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = Path(self.tmp.name)
+        (self.base / 'skills/a').mkdir(parents=True)
+        (self.base / 'skills/a/SKILL.md').write_text('a')
+        files = {'skills/a/SKILL.md': remote.sha256(self.base / 'skills/a/SKILL.md')}
+        (self.base / 'build.json').write_text(json.dumps({'files': files}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_intact_base_passes(self):
+        remote.verify_base(self.base)
+
+    def test_modified_extra_or_missing_file_refused(self):
+        (self.base / 'skills/a/SKILL.md').write_text('b')
+        with self.assertRaises(remote.Refused):
+            remote.verify_base(self.base)
+        (self.base / 'skills/a/SKILL.md').write_text('a')
+        (self.base / 'extra.md').write_text('x')
+        with self.assertRaises(remote.Refused):
+            remote.verify_base(self.base)
+        (self.base / 'extra.md').unlink()
+        (self.base / 'skills/a/SKILL.md').unlink()
+        with self.assertRaises(remote.Refused):
+            remote.verify_base(self.base)
+
 
 class Manage(unittest.TestCase):
     def test_release_id_follows_every_pin(self):
