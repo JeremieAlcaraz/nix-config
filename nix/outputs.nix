@@ -29,6 +29,7 @@ in {
     # Magnolia - Infrastructure Proxmox
     magnolia = nixpkgs.lib.nixosSystem {
       inherit system;
+      specialArgs = { inherit nixpkgs-unstable; };
       modules = [
         ./modules/home-manager/base.nix
         ./modules/home-manager/ssh.nix

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, nixpkgs-unstable, ... }:
 
 {
   imports = [
@@ -20,6 +20,9 @@
   networking.useDHCP = true;
   services.tailscale = {
     enable = true;
+    # Tailscale Services need a recent client to route VIPs without accepting
+    # every advertised subnet, including Magnolia's own LAN.
+    package = nixpkgs-unstable.legacyPackages.${pkgs.system}.tailscale;
     useRoutingFeatures = "none";
     openFirewall = false;
   };
