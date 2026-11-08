@@ -132,6 +132,8 @@ log "building locked Web host, shared core and Pi resource deployments"
   "$COREPACK_BIN" pnpm --filter @mimifit/pi-runtime --prod deploy --legacy "$work_dir/bundle/release/product/.pi"
 )
 rm -rf "$work_dir/bundle/release/product/apps/assistants/pi-web/test" "$work_dir/bundle/release/product/.pi/test"
+# pnpm can also retain the workspace package's test fixtures via its self-link.
+rm -rf "$work_dir/bundle/release/product/.pi/node_modules/.pnpm/node_modules/@mimifit/pi-runtime/test"
 rm -f "$work_dir/bundle/release/product/apps/assistants/pi-web/README.md"
 find "$work_dir/bundle/release/product" \( -name '.env' -o -name '.env.*' -o -name '*.env.example' \) -delete
 
