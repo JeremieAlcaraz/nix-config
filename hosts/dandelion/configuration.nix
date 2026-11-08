@@ -134,7 +134,9 @@ in
         HTTP_PORT = 3000;
         ROOT_URL = if cutover then "https://${giteaDomain}/" else "http://${giteaDomain}:3000/";
         START_SSH_SERVER = true;
-        SSH_DOMAIN = giteaDomain;
+        # Production Git SSH is exposed by the Tailscale service, not host OpenSSH.
+        # Keep the isolated stage identity and direct port unchanged.
+        SSH_DOMAIN = if cutover then "host.tailnet.example" else giteaDomain;
         SSH_PORT = if cutover then 22 else 2222;
         SSH_LISTEN_PORT = 2222;
       };

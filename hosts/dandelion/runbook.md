@@ -109,6 +109,30 @@ ssh root@daisy 'pct exec 134 -- /run/current-system/sw/bin/bash -lc '\''systemct
 The declared `jeremie` authorized key is available from both Marigold and
 Magnolia through their SSH agents; no private key belongs in this repository.
 
+### Gitea clone URL and legacy SSH
+
+Production advertises `gitea@host.tailnet.example:<owner>/<repo>.git` via
+`SSH_DOMAIN`; `svc:gitea` forwards that service's port 22 to Gitea's built-in
+SSH server on 2222. This is independent of Dandelion's system SSH on port 22.
+The staging configuration advertises `host.tailnet.example`
+on port 2222 and must not advertise the production service.
+
+Run `bash hosts/dandelion/tests/gitea-ssh-settings.sh` on Magnolia to check both
+Nix configurations. Verify the advertised `ssh_url` through the API and UI,
+Git read and push through the service, host administration SSH, HTTPS, and the
+runner after deployment. Capture the current system generation and confirm a
+recent successful backup before switching; for a configuration-only regression,
+return to the previously recorded system generation after reviewing the impact.
+Do not restore the database snapshot automatically: it would discard later writes.
+
+Legacy references include `nix/modules/home-manager/deployment.nix` (direct
+port 2222), `hosts/orchid/facts.json` (host port 22), and historical recovery
+and upgrade documentation. The host's `/var/lib/gitea/.ssh/authorized_keys`
+contains forced commands pointing to a removed Gitea 1.22.6 store path; host
+port 22 is therefore not a working fallback for those keys. Its complete
+consumer inventory is not established: retain it and operator SSH unchanged
+until consumers and a separately reviewed compatibility strategy are known.
+
 ## Recovery
 
 The root flake keeps `nixosConfigurations.dandelion-stage` as the buildable recovery image. It uses the same configuration with `cutover = false`, which preserves the temporary `dandelion-stage` identity and disables Actions, cron, mirrors, backup timers and `svc:gitea` publication.
