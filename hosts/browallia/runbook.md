@@ -26,6 +26,7 @@ provision → restore → apply → check
 5. Converger le Broker avec `services/browser-platform/broker/apply.sh`.
 6. Publier les deux services privés avec `services/browser-platform/publication/apply.sh`.
 7. Exécuter les checks identité, GUI, Broker, ACL, CDP, services, backup et failed units.
+8. Installer et restaurer le profil Google Workspace professionnel selon [le runbook gogcli](services/gogcli/README.md), puis vérifier l'authentification.
 
 ## Avant le premier provisioning
 

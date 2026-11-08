@@ -4,7 +4,7 @@
 
 ## Why it exists
 
-It runs Hermes Agent in gateway mode for remote messaging access.
+It runs Hermes Agent in gateway mode for remote messaging access, and a separately supervised [Plannotator Inbox](services/plannotator-inbox/README.md).
 
 ## Naming note
 

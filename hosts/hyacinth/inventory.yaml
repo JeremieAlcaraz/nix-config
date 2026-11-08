@@ -98,6 +98,18 @@
         "data_paths": [
           "/root/c/agents/harness/hermes"
         ]
+      },
+      {
+        "name": "plannotator-inbox",
+        "source": "services/plannotator-inbox",
+        "runtime": "native-systemd",
+        "data_paths": ["/root/.plannotator"],
+        "dependencies": {
+          "coverage": "partial",
+          "notes": "Interface et liaisons de machines sur Tailscale ; sauvegarde chiffrée Restic partagée avec Hermes.",
+          "evidence": ["services/plannotator-inbox/README.md"],
+          "services": []
+        }
       }
     ],
     "backup": {

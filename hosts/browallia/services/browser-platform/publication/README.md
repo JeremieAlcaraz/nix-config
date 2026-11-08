@@ -5,7 +5,7 @@ Canonical tailnet-only services:
 | URL | Backend | Network policy | Application auth |
 | --- | --- | --- | --- |
 | `https://host.tailnet.example` | KasmVNC `127.0.0.1:8443` | `autogroup:members` | KasmVNC Basic auth |
-| `https://host.tailnet.example` | Broker `127.0.0.1:7333` | Marigold and Petunia only | Browser Broker bearer token |
+| `https://host.tailnet.example` | Broker `127.0.0.1:7333` | Marigold, Petunia and Jasmine | Browser Broker bearer token |
 
 CDP remains reachable only at `127.0.0.1:9222` inside Browallia. Funnel is forbidden.
 

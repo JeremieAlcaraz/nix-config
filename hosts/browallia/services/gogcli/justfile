@@ -1,0 +1,11 @@
+set shell := ["bash", "-e", "-o", "pipefail", "-c"]
+set positional-arguments := true
+root := justfile_directory()
+
+# Utiliser le compte Google professionnel.
+pro *args:
+    @"{{ root }}/ops/scripts/gog-profile" pro "$@"
+
+# Contrôler le jeton du seul profil installé.
+auth-check profile *args:
+    @[[ "$1" == pro ]] || { echo 'Only pro is configured' >&2; exit 2; }; "{{ root }}/ops/scripts/gog-profile" pro auth list --check "${@:2}"

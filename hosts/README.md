@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **50**
+- Workloads : **52**
 
 ## Machines
 
@@ -16,7 +16,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
-| [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform |
+| [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform, gogcli |
 | [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook |
 | [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |
@@ -34,7 +34,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty |
 | [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway |
 | [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome |
-| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway |
+| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway, plannotator-inbox |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, mimirelation-dev |
 | [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob |
@@ -77,6 +77,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | bellflower/matrix-gmessages | partial | larkspur/matrix-core |
 | bluebell/content | partial | — |
 | browallia/browser-platform | partial | — |
+| browallia/gogcli | partial | — |
 | buttercup/mimibook | partial | — |
 | calendula/mimiremind | partial | — |
 | camellia/j12z-admin | partial | — |
@@ -91,6 +92,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | hawthorn/public-gateway | partial | lotus/garage, mimosa/j12zdotcom |
 | heather/mimihome | partial | clover/cliproxyapi |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi |
+| hyacinth/plannotator-inbox | partial | — |
 | jasmine/mimirelation | partial | calendula/mimiremind |
 | jasmine/mimirelation-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea, marigold/tuios-open |
 | jonquil/mimijob | partial | clover/cliproxyapi |

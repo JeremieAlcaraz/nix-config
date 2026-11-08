@@ -586,7 +586,8 @@
       "source": "hosts/hyacinth/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "hermes-gateway"
+        "hermes-gateway",
+        "plannotator-inbox"
       ]
     },
     {
@@ -965,7 +966,8 @@
       "source": "hosts/browallia/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "browser-platform"
+        "browser-platform",
+        "gogcli"
       ]
     },
     {

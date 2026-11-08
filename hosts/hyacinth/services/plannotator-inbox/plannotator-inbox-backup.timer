@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted backup of Hyacinth Plannotator Inbox
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=plannotator-inbox-backup.service
+
+[Install]
+WantedBy=timers.target

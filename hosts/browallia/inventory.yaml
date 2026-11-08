@@ -66,6 +66,17 @@ spec:
         - /var/lib/browser-broker
         - /var/lib/browser-platform/profiles/scraping
 
+    - name: gogcli
+      source: services/gogcli
+      dependencies:
+        coverage: partial
+        notes: Google Workspace est un fournisseur externe non modélisé ; accès professionnel via OAuth.
+        evidence: [services/gogcli/README.md]
+        services: []
+      runtime: none
+      data_paths:
+        - /home/jeremie/c/gogcli/runtime/pro
+
   backup:
     required: true
     configured: false

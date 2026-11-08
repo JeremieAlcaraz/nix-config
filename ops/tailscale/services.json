@@ -273,6 +273,7 @@
       "transport": "tailscale-ssh",
       "accessSources": [
         "192.0.2.20",
+        "192.0.2.20",
         "192.0.2.20"
       ]
     }

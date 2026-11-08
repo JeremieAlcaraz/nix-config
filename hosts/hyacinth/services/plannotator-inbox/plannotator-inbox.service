@@ -1,0 +1,18 @@
+[Unit]
+Description=Plannotator Inbox on hyacinth
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=/root
+Environment=PLANNOTATOR_INBOX_CONNECT=0
+Environment=PLANNOTATOR_UPDATE_CHECK=0
+ExecStart=/usr/local/bin/plannotator inbox --no-open --tailscale
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

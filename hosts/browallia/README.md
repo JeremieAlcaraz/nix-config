@@ -28,7 +28,8 @@ Browallia doit héberger :
 - Agent Browser sur CDP loopback-only ;
 - le profil authentifié `scraping` ;
 - les contextes temporaires `e2e-clean` ;
-- le backup Restic du profil et du keyring.
+- le backup Restic du profil et du keyring ;
+- le profil gogcli professionnel pour les agents du compte `jeremie` ([installation et restauration](./services/gogcli/README.md)).
 
 Architecture canonique : [`../../docs/architecture/shared-browser-automation-platform.md`](../../docs/architecture/shared-browser-automation-platform.md).
 

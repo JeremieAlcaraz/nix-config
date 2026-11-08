@@ -471,6 +471,23 @@
           },
           "runtime": "native-systemd",
           "source": "services/browser-platform"
+        },
+        {
+          "data_paths": [
+            "/home/jeremie/c/gogcli/runtime/pro"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/gogcli/README.md"
+            ],
+            "notes": "Google Workspace est un fournisseur externe non mod\u00e9lis\u00e9 ; acc\u00e8s professionnel via OAuth.",
+            "services": []
+          },
+          "name": "gogcli",
+          "ports": {},
+          "runtime": "none",
+          "source": "services/gogcli"
         }
       ]
     },
@@ -1380,6 +1397,23 @@
           "ports": {},
           "runtime": "native-systemd",
           "source": "services/hermes-gateway"
+        },
+        {
+          "data_paths": [
+            "/root/.plannotator"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/plannotator-inbox/README.md"
+            ],
+            "notes": "Interface et liaisons de machines sur Tailscale ; sauvegarde chiffr\u00e9e Restic partag\u00e9e avec Hermes.",
+            "services": []
+          },
+          "name": "plannotator-inbox",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/plannotator-inbox"
         }
       ]
     },
@@ -2772,5 +2806,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 50
+  "workload_count": 52
 }
