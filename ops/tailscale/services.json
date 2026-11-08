@@ -276,6 +276,12 @@
         "192.0.2.20",
         "192.0.2.20"
       ]
+    },
+    {
+      "name": "hermes",
+      "host": "root@hyacinth",
+      "port": 9119,
+      "autoApproveTag": "tag:newmachine"
     }
   ]
 }

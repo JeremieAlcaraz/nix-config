@@ -1,0 +1,11 @@
+# Backend distant Hermes Desktop — préparation
+
+État au 8 novembre 2026 : unité installée et active sur Hyacinth ; gateway Telegram indépendant et actif. L'URL Tailscale HTTPS répond et affiche la page de connexion. WebSocket et session authentifiée restent à vérifier.
+
+Le backend `hermes serve` écoute sur `127.0.0.1:9119`. L'URL prévue est `https://host.tailnet.example`, publiée par le service Tailscale déclaratif `hermes`. La version installée engage l'authentification et accepte le nom du proxy lorsque `HERMES_DASHBOARD_PUBLIC_URL` est défini. La connexion Desktop utilise HTTP et WebSocket ; tester les deux avant de déclarer le service opérationnel.
+
+L'unité dépend d'un fichier `/etc/hermes-desktop-backend/auth.env`, propriétaire root et mode `0600`, contenant les paramètres `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`, `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` et `HERMES_DASHBOARD_BASIC_AUTH_SECRET`. Les valeurs durables doivent être récupérables depuis 1Password ; ne jamais les inclure dans Git, les journaux ou les arguments de commandes exposés. Vérifier que les paramètres du fichier runtime Hermes ne supplantent pas l'URL et l'authentification attendues.
+
+L'interface web a été construite sur Hyacinth à partir d'une copie isolée de la version installée, avec `npm ci --ignore-scripts` puis `npm run build -w web`. Les fichiers produits sont installés dans `/var/lib/hermes-desktop-backend/web-dist` et l'unité les référence via `HERMES_WEB_DIST`. Le login `hermes-desktop-backend` est conservé dans le coffre Personal de 1Password. Le contrôle local indique `auth_required: true`, provider `basic`, et `/api/config` retourne HTTP 401 sans authentification. L'accès HTTPS externe et une connexion WebSocket restent à vérifier.
+
+La recette `just ts-service-add hermes root@hyacinth 9119` a configuré le VIP, l'ACL et Serve. La page de connexion HTTPS est accessible ; vérifier la session authentifiée et une connexion WebSocket réelle sans envoyer de message métier. Le 8 novembre, la copie de construction dans `/tmp` (tmpfs) occupait 762 Mo et a contribué à un arrêt OOM du dashboard ; elle a été supprimée et le service a redémarré. Pour les prochains builds, éviter une copie volumineuse dans `/tmp` et nettoyer les fichiers temporaires. Ne pas redémarrer le gateway Telegram pour gérer ce service distinct.

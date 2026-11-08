@@ -1,0 +1,24 @@
+[Unit]
+Description=Hermes Desktop remote backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/c/hermes-agent
+Environment=HOME=/root
+Environment=HERMES_HOME=/root/.local/state/hermes-runtime
+Environment=VIRTUAL_ENV=/root/c/hermes-agent/venv
+Environment=PATH=/root/c/hermes-agent/venv/bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=HERMES_DASHBOARD_PUBLIC_URL=https://host.tailnet.example
+Environment=HERMES_WEB_DIST=/var/lib/hermes-desktop-backend/web-dist
+EnvironmentFile=-/root/.local/state/hermes-runtime/.env
+EnvironmentFile=/etc/hermes-desktop-backend/auth.env
+ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main dashboard --host 127.0.0.1 --port 9119 --skip-build --no-open
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=78
+
+[Install]
+WantedBy=multi-user.target
