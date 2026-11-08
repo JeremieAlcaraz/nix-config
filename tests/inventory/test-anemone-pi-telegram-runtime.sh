@@ -8,7 +8,9 @@ STAGE="$ROOT/hosts/anemone/scripts/apply-pi-telegram-channel.sh"
 PREPARE="$ROOT/hosts/anemone/scripts/prepare-pi-telegram-update.sh"
 CUTOVER="$ROOT/hosts/anemone/scripts/cutover-pi-telegram-channel.sh"
 CHECK="$SERVICE/check.sh"
-EXPECTED_REF="8acfbbe30f8a1c9fc7310b107939b255250014df"
+EXPECTED_REF="262c355ad287c1f0c841783a01770086227c8324"
+EXPECTED_MIMIFIT_REF="37307d7a6e3515e9e5b8c9dc9cd8baced45d33ae"
+EXPECTED_PI_VERSION="1.4.0"
 EXPECTED_ENV_SHA="7efe9ac3b223258b4e08f3b1b40887f231ac31b83eb610294a3550f0452490b2"
 
 fail() { echo "Anemone Pi Telegram runtime test failed: $*" >&2; exit 1; }
@@ -20,6 +22,9 @@ done
 # shellcheck disable=SC1090
 source "$RELEASE"
 [[ "$PI_TELEGRAM_AGENTS_SOURCE_REF" == "$EXPECTED_REF" ]] || fail "hardened agents source is not pinned"
+[[ "$PI_TELEGRAM_MIMIFIT_SOURCE_REF" == "$EXPECTED_MIMIFIT_REF" ]] || fail "MimiFit product source is not pinned"
+[[ "$PI_TELEGRAM_PI_VERSION" == "$EXPECTED_PI_VERSION" ]] || fail "Pi runtime version is not the fleet version"
+grep -Fq 'harness/pi/packages/pi-telegram-channel | tar -xf - -C "$tmp/pkg" --strip-components=4' "$STAGE" || fail "stage does not archive the harness package path"
 [[ "$PI_TELEGRAM_DAEMON_ENV_SHA256" == "$EXPECTED_ENV_SHA" ]] || fail "daemon input checksum is not pinned"
 [[ "$PI_TELEGRAM_STALE_FAILURE_THRESHOLD" == 3 ]] || fail "stale failure threshold is not declared"
 

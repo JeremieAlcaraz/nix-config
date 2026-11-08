@@ -36,7 +36,7 @@ daemon_env_mode="$(stat -f '%Lp' "$DIR/daemon.env" 2>/dev/null || stat -c '%a' "
 [[ "$daemon_env_mode" == 600 ]] || { echo "daemon.env mode must be 600" >&2; exit 1; }
 for repo_ref in "$AGENTS:$PI_TELEGRAM_AGENTS_SOURCE_REF" "$MIMIFIT:$PI_TELEGRAM_MIMIFIT_SOURCE_REF"; do repo=${repo_ref%%:*}; ref=${repo_ref#*:}; git -C "$repo" cat-file -e "$ref^{commit}"; done
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT; mkdir -p "$tmp/pkg" "$tmp/product" "$tmp/config"
-git -C "$AGENTS" archive "$PI_TELEGRAM_AGENTS_SOURCE_REF" packages/pi-telegram-channel | tar -xf - -C "$tmp/pkg" --strip-components=2
+git -C "$AGENTS" archive "$PI_TELEGRAM_AGENTS_SOURCE_REF" harness/pi/packages/pi-telegram-channel | tar -xf - -C "$tmp/pkg" --strip-components=4
 git -C "$MIMIFIT" archive "$PI_TELEGRAM_MIMIFIT_SOURCE_REF" .npmrc package.json pnpm-lock.yaml pnpm-workspace.yaml .pi apps/assistants/core apps/assistants/pi-web | tar -xf - -C "$tmp/product"
 install -m 0755 "$DIR/preflight.sh" "$tmp/pkg/preflight.sh"
 install -m 0600 "$DIR/daemon.env" "$tmp/config/daemon.env"
