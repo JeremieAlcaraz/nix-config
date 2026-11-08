@@ -75,6 +75,11 @@ def build(release: dict, verify: bool = True) -> Path:
             builder = Path(tmp) / 'harness/pi/base/build.py'
             subprocess.run([sys.executable, '-I', str(builder), str(cache / 'base')], check=True, capture_output=True)
             (cache / 'build.py').write_bytes(builder.read_bytes())
+    # Le cache local est relu à chaque usage : tout fichier doit encore correspondre à build.json.
+    files = json.loads((cache / 'base/build.json').read_text())['files']
+    for rel, digest in files.items():
+        if hashlib.sha256((cache / 'base' / rel).read_bytes()).hexdigest() != digest:
+            sys.exit(f'cache {cache / "base" / rel} modifié : retirer {cache} puis reconstruire')
     got = hashlib.sha256((cache / 'base/build.json').read_bytes()).hexdigest()
     if verify and got != release['base_build_sha256']:
         sys.exit(f'build.json du socle {got} ≠ pin {release["base_build_sha256"]} (lancer pin)')

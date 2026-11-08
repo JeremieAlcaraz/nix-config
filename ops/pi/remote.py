@@ -57,6 +57,45 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def safe_extract(tar: tarfile.TarFile, dest: Path) -> None:
+    """Extraction sans sortie de dest : filtre 'data' si présent, sinon validation équivalente.
+
+    Debian 12 fournit Python 3.11.2, dont tarfile peut ne pas avoir le filtre (PEP 706).
+    """
+    if hasattr(tarfile, 'data_filter'):
+        tar.extractall(dest, filter='data')
+        return
+    dest = dest.resolve()
+    members = tar.getmembers()
+    for m in members:
+        target = (dest / m.name).resolve()
+        if Path(m.name).is_absolute() or not target.is_relative_to(dest):
+            raise Refused(f'archive : chemin sortant {m.name}')
+        if not (m.isreg() or m.isdir() or m.issym() or m.islnk()):
+            raise Refused(f'archive : type refusé {m.name}')
+        if m.issym():
+            link = Path(m.linkname)
+            if link.is_absolute() or not (target.parent / link).resolve().is_relative_to(dest):
+                raise Refused(f'archive : lien sortant {m.name}')
+        if m.islnk() and not (dest / m.linkname).resolve().is_relative_to(dest):
+            raise Refused(f'archive : lien dur sortant {m.name}')
+        m.mode &= 0o755 if (m.isdir() or m.mode & 0o100) else 0o644
+        m.uid = m.gid = 0
+        m.uname = m.gname = 'root'
+    tar.extractall(dest, members=members)
+
+
+def verify_base(base: Path) -> None:
+    """Chaque fichier du socle correspond à build.json, sans fichier en plus ni en moins."""
+    expected = json.loads((base / 'build.json').read_text())['files']
+    found = {(Path(d) / f).relative_to(base).as_posix() for d, _, fs in os.walk(base) for f in fs} - {'build.json'}
+    if found != set(expected):
+        raise Refused(f'socle : fichiers en trop {sorted(found - set(expected))[:3]}, manquants {sorted(set(expected) - found)[:3]}')
+    for rel, digest in expected.items():
+        if (base / rel).is_symlink() or sha256(base / rel) != digest:
+            raise Refused(f'socle : {rel} différent de build.json')
+
+
 def tree_digest(root: Path) -> str:
     """Empreinte du contenu d'une release (chemins, types, modes, liens, fichiers), hors receipt."""
     h = hashlib.sha256()
@@ -202,7 +241,7 @@ def stage(p: dict, bundle: Path, manifest: dict) -> Path:
     staging.chmod(0o755)
     print(f'préparation {release_id}', flush=True)
     with tarfile.open(fileobj=io.BytesIO(node_archive(manifest)), mode='r:xz') as tar:
-        tar.extractall(staging / '.node', filter='data')
+        safe_extract(tar, staging / '.node')
     (unpacked,) = list((staging / '.node').iterdir())
     unpacked.rename(staging / 'node')
     (staging / '.node').rmdir()
@@ -218,9 +257,10 @@ def stage(p: dict, bundle: Path, manifest: dict) -> Path:
     if version != manifest['pi']:
         raise Refused(f'Pi installé {version}, attendu {manifest["pi"]}')
     with tarfile.open(bundle / 'base.tar') as tar:
-        tar.extractall(staging / 'base', filter='data')
+        safe_extract(tar, staging / 'base')
     if sha256(staging / 'base/build.json') != manifest['base_build_sha256']:
         raise Refused('build.json du socle différent du pin')
+    verify_base(staging / 'base')
     if sha256(bundle / BUILDER) != manifest['build_py_sha256']:
         raise Refused('build.py transmis altéré')
     # Préparation des dépendances du socle par le constructeur de la même révision agents.
@@ -312,8 +352,8 @@ def apply(bundle: Path, manifest: dict, p: dict) -> int:
 def rollback(manifest: dict, p: dict) -> int:
     with locked(p):
         guard_wrapper(p)
-        if not p['previous'].is_symlink():
-            raise Refused('aucune release previous')
+        if not p['previous'].is_symlink() or not p['current'].is_symlink():
+            raise Refused('rollback impossible : current et previous doivent exister')
         previous, current = os.readlink(p['previous']), os.readlink(p['current'])
         verify_release(p['home'] / previous)
         set_link(p['current'], previous)
@@ -382,8 +422,8 @@ def main() -> int:
     args = parser.parse_args()
     if os.geteuid() != 0:
         raise Refused('exécuter en root sur la machine cible')
-    if sys.version_info < (3, 11, 4):
-        raise Refused('Python >= 3.11.4 requis (filtre tarfile)')
+    if sys.version_info < (3, 9):
+        raise Refused('Python >= 3.9 requis')
     manifest = json.loads((args.bundle / 'manifest.json').read_text())
     p = paths()
     if args.phase == 'apply':
