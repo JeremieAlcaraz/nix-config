@@ -78,3 +78,23 @@ suppression de données ; cette régression n'est pas appliquée automatiquement
 ## Proxmox lifecycle policy
 
 Larkspur uses `onboot: true` and `protection: true` because it hosts the Matrix core required by Bellflower, Fuchsia and Carnation. The dependent bridge CTs may boot in any Proxmox order and must retry until this core is healthy. Lifecycle convergence changes no service or container process.
+
+## Index des messages bridgés
+
+Le workload `services/message-index/` tourne sur ce CT via `matrix-message-index.timer`
+(toutes les 5 minutes, service oneshot). Il lit uniquement l'API Client-Server locale avec le
+compte non-admin `@archivist` et écrit `/opt/matrix/matrix-core/data/message-index/index.db`.
+Cette base est dérivée et volontairement hors sauvegarde Restic : après restauration, réenregistrer
+la session puis reconstruire depuis `~/code/matrix/matrix-core` :
+
+```bash
+op read op://Personal/matrix-archivist/password | TS_IP=larkspur just archivist-register
+TS_IP=larkspur just message-index-install
+TS_IP=larkspur just message-index-run --full
+```
+
+Contrôle read-only :
+
+```bash
+tailscale ssh root@larkspur 'systemctl is-active matrix-message-index.timer; journalctl -u matrix-message-index -n 3 -o cat --no-pager'
+```

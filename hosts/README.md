@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **52**
+- Workloads : **53**
 
 ## Machines
 
@@ -38,7 +38,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, mimirelation-dev |
 | [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob |
-| [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core |
+| [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core, message-index |
 | [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder |
 | [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
 | [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
@@ -97,6 +97,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | jasmine/mimirelation-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea, marigold/tuios-open |
 | jonquil/mimijob | partial | clover/cliproxyapi |
 | larkspur/matrix-core | partial | — |
+| larkspur/message-index | reviewed | larkspur/matrix-core |
 | lavender/android-builder | partial | dandelion/gitea |
 | lily/documents | partial | — |
 | lotus/garage | partial | — |

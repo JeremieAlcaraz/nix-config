@@ -1681,6 +1681,32 @@
           },
           "runtime": "native-systemd",
           "source": "services/matrix-core"
+        },
+        {
+          "data_paths": [
+            "/opt/matrix/matrix-core/data/message-index",
+            "/opt/matrix/matrix-core/data/archivist-session.json"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/message-index/README.md"
+            ],
+            "notes": "Lit uniquement l'API Client-Server locale de Tuwunel avec le compte @archivist ; les bots des bridges invitent via leur as_token local, sans appel vers les CT des bridges.",
+            "services": [
+              {
+                "evidence": [
+                  "services/message-index/README.md"
+                ],
+                "purpose": "Lecture des salons bridg\u00e9s et invitations des bots via l'API Client-Server locale",
+                "target": "larkspur/matrix-core"
+              }
+            ]
+          },
+          "name": "message-index",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/message-index"
         }
       ]
     },
@@ -2806,5 +2832,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 52
+  "workload_count": 53
 }

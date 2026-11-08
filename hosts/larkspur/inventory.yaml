@@ -104,6 +104,22 @@
           "/opt/matrix/matrix-core/data/admin-session.json",
           "/opt/matrix/matrix-core/tls-proxy"
         ]
+      },
+      {
+        "name": "message-index",
+        "source": "services/message-index",
+        "dependencies": {
+          "coverage": "reviewed", "notes": "Lit uniquement l'API Client-Server locale de Tuwunel avec le compte @archivist ; les bots des bridges invitent via leur as_token local, sans appel vers les CT des bridges.",
+          "evidence": ["services/message-index/README.md"],
+          "services": [
+            {"target": "larkspur/matrix-core", "purpose": "Lecture des salons bridgés et invitations des bots via l'API Client-Server locale", "evidence": ["services/message-index/README.md"]}
+          ]
+        },
+        "runtime": "native-systemd",
+        "data_paths": [
+          "/opt/matrix/matrix-core/data/message-index",
+          "/opt/matrix/matrix-core/data/archivist-session.json"
+        ]
       }
     ],
     "backup": {
