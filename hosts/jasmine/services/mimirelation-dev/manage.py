@@ -164,8 +164,14 @@ def sync_sources():
         remote('tar', '-xf', '-', '--no-same-owner', '-C', dest, payload=archive.getvalue())
 
 
+def tunnel():
+    # Attaching must not require a Mac Git agent, or even a working Gitea endpoint.
+    run(['tuios', 'hosts', 'test', 'jasmine'], capture_output=True)
+    print('TUIOS: ready. Git uses the Jasmine deploy key. App: https://host.tailnet.example/', flush=True)
+
+
 def require_local_agent():
-    # Git on Jasmine signs in through the Mac's forwarded agent (1Password).
+    # Explicit supplemental relay only; the default attach uses the host deploy key.
     probe = subprocess.run(['ssh-add', '-l'], capture_output=True, text=True)
     if probe.returncode == 2:
         raise SystemExit('Local SSH agent unreachable (' + probe.stderr.strip() + ').\n'
@@ -175,7 +181,7 @@ def require_local_agent():
         raise SystemExit('Local SSH agent has no keys: unlock 1Password, then check with: ssh-add -l')
 
 
-def tunnel():
+def relay_agent():
     require_local_agent()
     run(['tuios', 'hosts', 'test', 'jasmine'], capture_output=True)
     # A dedicated OpenSSH connection keeps the Git agent alive independently of
@@ -257,7 +263,7 @@ def start():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', nargs='?', default='dry-run', choices=['dry-run', 'apply', 'connect', 'sync-sources', 'sync-skills', 'tunnel', 'attach', 'experiment', 'check', 'start', 'smoke'])
+    parser.add_argument('mode', nargs='?', default='dry-run', choices=['dry-run', 'apply', 'connect', 'sync-sources', 'sync-skills', 'tunnel', 'relay-agent', 'attach', 'experiment', 'check', 'start', 'smoke'])
     parser.add_argument('--source', type=Path, default=Path.home() / 'c/mimirelation')
     options = parser.parse_args()
     if options.mode == 'dry-run':
@@ -273,6 +279,8 @@ if __name__ == '__main__':
         sync_sources()
     elif options.mode == 'tunnel':
         tunnel()
+    elif options.mode == 'relay-agent':
+        relay_agent()
     elif options.mode == 'experiment':
         experiment()
     elif options.mode == 'attach':

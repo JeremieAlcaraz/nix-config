@@ -1513,7 +1513,8 @@
             "/opt/infra/mimirelation-dev",
             "/root/.local/state/tuios",
             "/var/lib/mimirelation-workspace-backup",
-            "/var/lib/mimirelation-workspace-migration-858"
+            "/var/lib/mimirelation-workspace-migration-858",
+            "/var/lib/mimirelation-gitea"
           ],
           "dependencies": {
             "coverage": "partial",
@@ -1522,7 +1523,7 @@
               "services/mimirelation-dev/pilot.json",
               "services/mimirelation-dev/harmonize/README.md"
             ],
-            "notes": "D\u00e9veloppement distant infra#854, bascule canonique infra#856 et harmonisation infra#858 ; Git/sessions Restic sur chemins MimiRelation. Google Drive externe non mod\u00e9lis\u00e9 ; Git via agent SSH du poste connect\u00e9.",
+            "notes": "D\u00e9veloppement distant infra#854, bascule canonique infra#856 et harmonisation infra#858 ; Git/sessions Restic sur chemins MimiRelation. Git autonome infra#879 ; compte API Bot partag\u00e9 gitea-workspace install\u00e9 depuis Personal/gitea-workspace et v\u00e9rifi\u00e9 le 2026-11-08. Google Drive externe non mod\u00e9lis\u00e9 ; aucun parcours Telegram d\u00e9ploy\u00e9 sur Jasmine.",
             "services": [
               {
                 "evidence": [
@@ -1542,9 +1543,9 @@
               {
                 "evidence": [
                   "services/mimirelation-dev/pilot.json",
-                  "services/mimirelation-dev/README.md"
+                  "services/mimirelation-dev/gitea-access.md"
                 ],
-                "purpose": "Remote Git du checkout MimiRelation via agent SSH transf\u00e9r\u00e9",
+                "purpose": "Git par deploy key d\u00e9di\u00e9e sans agent Mac ; API via gitea-workspace (1Password)",
                 "target": "dandelion/gitea"
               },
               {

@@ -95,7 +95,7 @@ spec:
       runtime: external
       dependencies:
         coverage: partial
-        notes: Développement distant infra#854, bascule canonique infra#856 et harmonisation infra#858 ; Git/sessions Restic sur chemins MimiRelation. Google Drive externe non modélisé ; Git via agent SSH du poste connecté.
+        notes: Développement distant infra#854, bascule canonique infra#856 et harmonisation infra#858 ; Git/sessions Restic sur chemins MimiRelation. Git autonome infra#879 ; compte API Bot partagé gitea-workspace installé depuis Personal/gitea-workspace et vérifié le 2026-11-08. Google Drive externe non modélisé ; aucun parcours Telegram déployé sur Jasmine.
         evidence: [services/mimirelation-dev/README.md, services/mimirelation-dev/pilot.json, services/mimirelation-dev/harmonize/README.md]
         services:
           - target: jasmine/mimirelation
@@ -105,8 +105,8 @@ spec:
             purpose: Inférence du développeur Pi et de la démo fictive des moteurs de chat via Clover
             evidence: [services/mimirelation-dev/models.json]
           - target: dandelion/gitea
-            purpose: Remote Git du checkout MimiRelation via agent SSH transféré
-            evidence: [services/mimirelation-dev/pilot.json, services/mimirelation-dev/README.md]
+            purpose: Git par deploy key dédiée sans agent Mac ; API via gitea-workspace (1Password)
+            evidence: [services/mimirelation-dev/pilot.json, services/mimirelation-dev/gitea-access.md]
           - target: marigold/tuios-open
             purpose: Ouverture dans le navigateur du Mac des liens choisis dans la popup urls, par le RemoteForward de l’alias jasmine-tuios
             evidence: [services/mimirelation-dev/README.md]
@@ -116,6 +116,7 @@ spec:
         - /root/.local/state/tuios
         - /var/lib/mimirelation-workspace-backup
         - /var/lib/mimirelation-workspace-migration-858
+        - /var/lib/mimirelation-gitea
 
   backup:
     required: true

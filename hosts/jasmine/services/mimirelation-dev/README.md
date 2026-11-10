@@ -8,7 +8,7 @@ mimirelation
 just mimirelation
 ```
 
-La commande rejoint la session TUIOS **mimirelation** (fenêtre Pi) et maintient le transfert de l’agent SSH pour Git. L’application tourne sur https://host.tailnet.example/ : le service y sert ce checkout en direct (rechargement à chaud) avec l’identité Tailscale requise pour les données. L’ancien aperçu loopback 5174 a été retiré car il faisait doublon sans accès aux données.
+La commande rejoint la session TUIOS **mimirelation** (fenêtre Pi) et maintient le relais SSH optionnel du Mac. Git utilise désormais une clé propre à Jasmine, limitée au dépôt MimiRelation ([accès autonome #879](gitea-access.md)). L’application tourne sur https://host.tailnet.example/ : le service y sert ce checkout en direct (rechargement à chaud) avec l’identité Tailscale requise pour les données. L’ancien aperçu loopback 5174 a été retiré car il faisait doublon sans accès aux données.
 
 Quitter TUIOS : `prefix + d` détache et laisse tourner Pi. « Kill and quit » (`prefix + q`) détruit la session ; la commande suivante la recrée alors automatiquement (shell + Pi `--continue`, qui reprend la dernière conversation).
 
@@ -36,13 +36,13 @@ just mimirelation-workspace backup-verify
 
 Le profil commun Fish/Starship/eza est déclaré par `dev-shell.json` et géré dans [`ops/dev-shell`](../../../../ops/dev-shell/README.md). `c` rejoint le checkout, `pi` ouvre le profil distant et `ll` reprend les options du Mac. Les terminaux déjà ouverts conservent leurs processus ; un nouveau shell charge le profil actualisé.
 
-TUIOS conserve les processus pendant une déconnexion SSH. Les sessions Pi sont aussi sauvegardées sur disque ; un redémarrage du conteneur ne conserve pas les processus actifs. Les clés privées Git restent sur le Mac : les opérations Git authentifiées nécessitent le tunnel et l’agent du Mac. Un push reste une action distincte autorisée par le propriétaire.
+TUIOS conserve les processus pendant une déconnexion SSH. Les sessions Pi sont aussi sauvegardées sur disque ; un redémarrage du conteneur ne conserve pas les processus actifs. La clé Git dédiée à Jasmine permet les opérations authentifiées sans Mac ; lecture, écriture temporaire et refus hors dépôt ont été vérifiés sans agent SSH. L’accès API utilise le compte Bot non-admin et l’unique jeton commun `gitea-workspace`, installé depuis `Personal/gitea-workspace` et vérifié depuis Jasmine le 2026-11-08 ; voir [gitea-access.md](gitea-access.md). Les prochains hosts réutiliseront le même item après intégration déclarative. Aucun jeton administrateur central ni jeton API par host. Un push métier reste une action distincte autorisée par le propriétaire.
 
 Pi **1.4.0**, Node **22.23.3**, TUIOS **0.12.1**, Starship **1.27.0** et eza **0.23.5** restent épinglés. Clover `gpt-6-luna` est le seul modèle déclaré. Extensions, MCP, templates et thèmes sont désactivés ; la clé existante est résolue dans le processus Pi, sans export. Deux skills portables sont déclarés par empreinte dans `skills.json` ; les skills du projet sont découverts normalement après confiance Pi lorsque requise. Le harness complet du Mac n’est pas synchronisé.
 
 ## Protection et historique
 
-Le timer `mimirelation-workspace-backup.timer` sauvegarde Git, fichiers non committés, conversations et profil toutes les 30 minutes. Il exclut dépendances, builds, données PocketBase et credentials. Voir [`harmonize/README.md`](harmonize/README.md) pour restauration et reprise.
+Le timer `mimirelation-workspace-backup.timer` sauvegarde Git, fichiers non committés, conversations et profil toutes les 30 minutes. Il exclut dépendances, builds, données PocketBase et credentials. Les credentials Gitea ont une récupération séparée : sauvegarde historique de la clé Git sous SOPS, puis source durable 1Password pour le nouveau provisioning, avec sa procédure et l’état des preuves dans [gitea-access.md](gitea-access.md). Voir [`harmonize/README.md`](harmonize/README.md) pour restauration et reprise.
 
 La sauvegarde PocketBase demeure séparée sous `../mimirelation/backup/`. Le miroir Git Mac se trouve sous `~/mirrors/jeremiealcaraz/mimirelation.git`, sans checkout ni dépendances ; le [job générique](../../../marigold/services/git-mirrors/README.md) lance un fetch horaire.
 
