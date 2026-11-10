@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "origin": "https://host.tailnet.example",
+  "host_name": "jasmine",
+  "repo": "jeremiealcaraz/mimirelation",
+  "workspace": {
+    "vault": "REPLACE",
+    "item": "gitea-workspace"
+  }
+}

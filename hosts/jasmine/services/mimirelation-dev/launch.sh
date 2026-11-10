@@ -4,7 +4,10 @@ ROOT=/srv/mimirelation-dev
 export PI_CODING_AGENT_DIR="$ROOT/profile"
 export PI_OFFLINE=1
 export PATH="/root/.local/bin:/opt/infra/mimirelation/node/bin:/usr/local/bin:/usr/bin:/bin"
+# Optional Mac relay remains available; Git core.sshCommand uses the host key.
 export SSH_AUTH_SOCK=/run/mimirelation-dev/ssh-agent.sock
+# Only the path is exported, never the API token. Existing sessions need no restart.
+export GITEA_CONFIG_PATH=/var/lib/mimirelation-gitea/tea.json
 CHECKOUT="$ROOT/mimirelation"
 SESSIONS="$ROOT/sessions"
 CONTEXT="$ROOT/context.md"
