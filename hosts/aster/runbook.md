@@ -348,6 +348,8 @@ hosts/aster/scripts/configure-clover-provider.sh
 
 This retrieves the runtime-only CLIProxyAPI key from CT `115` (`clover`), stores it on Aster as `/etc/pi-worker/clover-api-key`, discovers the authenticated `/v1/models` catalog, and configures those text-capable models in Pi through `openai-responses`. The exact API identifier for the default is `clover/gpt-6-luna`. The bootstrap migrates the former `clover/gpt-5.3-codex-spark` default to GPT-6 Luna, but preserves any later explicit valid selection. The key is never printed.
 
+`sync-pi-runtime.sh` also adds the worker's `clover/gpt-6-luna` provider to the staged Pi configuration, without changing the shared default model. It references the existing Aster key file; synchronization does not provision that key. Other Clover models configured by the bootstrap must be rediscovered after a runtime sync.
+
 Inspect the current model and sanitized catalog:
 
 ```bash

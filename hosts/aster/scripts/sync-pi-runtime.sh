@@ -102,6 +102,9 @@ settings = rewrite(settings)
 settings_path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
 PY
 
+log "preserving the Clover provider required by the GitHub stars worker"
+python3 "$(dirname "$0")/configure-worker-clover.py" "${STAGE_DIR}/harness/pi/models.json"
+
 log "installing auth symlink placeholders in staged harness"
 rm -rf "${STAGE_DIR}/harness/pi/auth.json" "${STAGE_DIR}/harness/pi/mcp-oauth"
 ln -s "${REMOTE_AUTH_DIR}/auth.json" "${STAGE_DIR}/harness/pi/auth.json"
