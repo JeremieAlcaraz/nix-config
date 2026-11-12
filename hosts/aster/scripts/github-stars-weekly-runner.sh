@@ -40,7 +40,7 @@ set -a
 . "${RUN_DIR}/.env"
 set +a
 
-export PATH="/opt/pi:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
+export PATH="/usr/local/bin:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
 export PI_CODING_AGENT_DIR="/srv/pi-worker/runtime/agents/harness/pi"
 export PI_CODING_AGENT_SESSION_DIR="${RUN_DIR}/work/.cache/star-enrichment/pi-sessions"
 
