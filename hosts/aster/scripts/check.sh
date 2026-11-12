@@ -36,8 +36,8 @@ done
 
 log "checking pi release install"
 check_tool "Node 22 runtime" "/opt/node-v22.19.0-linux-x64/bin/node --version"
-check_tool "pi CLI" "/opt/pi/pi --help"
-check_tool "pi coding-agent package" "test -d /opt/pi/node_modules/@earendil-works/pi-coding-agent"
+check_tool "pi CLI" "/usr/local/bin/pi --help"
+check_tool "pi coding-agent package" "test -d /opt/infra/pi/current/runtime/node_modules/@earendil-works/pi-coding-agent"
 
 log "checking pi runtime sync"
 check_tool "runtime harness" "test -d /srv/pi-worker/runtime/agents/harness/pi"
@@ -55,7 +55,7 @@ check_tool "worker auth file permissions" "test \"\$(stat -c %a /etc/pi-worker/p
 check_tool "worker auth ownership" "test \"\$(stat -c %U:%G /etc/pi-worker/pi-harness/auth.json)\" = root:root"
 check_tool "remote settings paths" "! grep -R '~/code/agents\|~/code/agents' /srv/pi-worker/runtime/agents/harness/pi/settings.json"
 check_tool "runtime exclusions" "! find /srv/pi-worker/runtime/agents \\( -name .git -o -name '*.env' -o \\( -path '/srv/pi-worker/runtime/agents/harness/pi/sessions/*' ! -type d \\) \\) | grep ."
-check_tool "pi loads synced harness" "PROXMOX_CONFIG_PATH=/etc/pi-worker/proxmox.env PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi /opt/pi/pi --offline --no-session --list-models"
+check_tool "pi loads synced harness" "PROXMOX_CONFIG_PATH=/etc/pi-worker/proxmox.env PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi /usr/local/bin/pi --offline --no-session --list-models"
 check_tool "stable MimiRemind service" "curl --noproxy '*' -fsS --max-time 12 https://host.tailnet.example/health | grep -Fq '\"ok\":true'"
 check_tool "MimiRemind worker credential" "test -f /etc/pi-worker/mimiremind.env && test \"\$(stat -c '%U:%G:%a' /etc/pi-worker/mimiremind.env)\" = root:root:600 && grep -Fxq 'MIMIREMIND_URL=https://host.tailnet.example' /etc/pi-worker/mimiremind.env && grep -Fxq 'MIMIREMIND_SOURCE=pi-worker' /etc/pi-worker/mimiremind.env && grep -Eq '^MIMIREMIND_API_TOKEN=.+$' /etc/pi-worker/mimiremind.env"
 

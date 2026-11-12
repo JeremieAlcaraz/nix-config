@@ -6,8 +6,8 @@ une éventuelle migration du poste de travail. Jasmine continue d'exécuter l'ap
 
 ## Déclaration et reconstruction
 
-`pilot.json` épingle TUIOS 0.11.1 (binaire Linux amd64 et SHA256), Pi 0.75.4 déjà
-installé sous `/opt/pi/pi`, le commit initial MimiRelation et les chemins runtime.
+`pilot.json` épingle TUIOS 0.11.1 (binaire Linux amd64 et SHA256), Pi 1.4.0
+installé par `ops/pi` sous `/usr/local/bin/pi`, le commit initial MimiRelation et les chemins runtime.
 `manage.py` est l'entrypoint reproductible ; le défaut est un dry-run offline.
 
 ```sh

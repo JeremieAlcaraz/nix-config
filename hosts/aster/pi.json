@@ -1,0 +1,1 @@
+{"aster": {"ssh": ["tailscale", "ssh", "root@aster"], "accounts": [{"user": "root", "agent_dir": "~/.pi/agent"}]}}

@@ -76,8 +76,8 @@ The check is read-only. It verifies the current worker baseline, pi-worker prere
 - rsync is installed.
 - curl is installed.
 - tar/unzip are installed.
-- Node `22.19.0` runtime for pi is installed under `/opt/node-v22.19.0-linux-x64`.
-- pi CLI is installed under `/opt/pi` and `/opt/pi/pi --help` works.
+- The worker's Node `22.19.0` remains under `/opt/node-v22.19.0-linux-x64` for its existing tooling.
+- The standard Pi CLI and its own pinned Node are installed by `ops/pi`; `/usr/local/bin/pi --version` returns `1.4.0`.
 
 ## Reconstruct or converge the worker
 
@@ -104,7 +104,9 @@ The script is idempotent. It only installs the baseline packages needed before p
 
 ## Install or update pi release
 
-Run from the infra repo on `marigold`:
+For the current standard installation use `just pi plan`, `just pi apply aster`, then `just pi check aster`. The legacy procedure below installs a separate `/opt/pi`; it does not update the active standard launcher.
+
+Legacy procedure, run from the infra repo on `marigold`:
 
 ```bash
 hosts/aster/scripts/install-pi-release.sh

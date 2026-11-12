@@ -188,7 +188,7 @@ set +a
 export MIMIREMIND_URL="https://host.tailnet.example"
 export MIMIREMIND_SOURCE="pi-worker"
 export PROXMOX_CONFIG_PATH="${PROXMOX_CONFIG_PATH:-/etc/pi-worker/proxmox.env}"
-export PATH="/opt/pi:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
+export PATH="/usr/local/bin:/opt/node-v22.19.0-linux-x64/bin:${PATH}"
 RUNTIME_NODE_PATH="$(find /srv/pi-worker/runtime/agents/packages /srv/pi-worker/runtime/agents/harness/pi/packages /srv/pi-worker/runtime/agents/harness/pi/extensions -mindepth 2 -maxdepth 2 -type d -name node_modules 2>/dev/null | paste -sd: -)"
 if [[ -n "${RUNTIME_NODE_PATH}" ]]; then
   export NODE_PATH="${RUNTIME_NODE_PATH}${NODE_PATH:+:${NODE_PATH}}"
@@ -281,7 +281,7 @@ command_status() {
     echo \"Model: \${model:-not configured}\"
     if test -d $(shell_quote "${run_dir}/work/.cache/star-enrichment"); then
       echo '--- app status ---'
-      cd $(shell_quote "${run_dir}/work") && PATH='/opt/pi:/opt/node-v22.19.0-linux-x64/bin':\$PATH PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=$(shell_quote "${run_dir}/work/.cache/star-enrichment/pi-sessions") npm run enrich:status
+      cd $(shell_quote "${run_dir}/work") && PATH='/usr/local/bin:/opt/node-v22.19.0-linux-x64/bin':\$PATH PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi PI_CODING_AGENT_SESSION_DIR=$(shell_quote "${run_dir}/work/.cache/star-enrichment/pi-sessions") npm run enrich:status
     fi"
 }
 
@@ -311,7 +311,7 @@ command_refresh() {
     set -a
     . $(shell_quote "${run_dir}/.env")
     set +a
-    export PATH='/opt/pi:/opt/node-v22.19.0-linux-x64/bin':\$PATH
+    export PATH='/usr/local/bin:/opt/node-v22.19.0-linux-x64/bin':\$PATH
     export PI_CODING_AGENT_DIR=/srv/pi-worker/runtime/agents/harness/pi
     export PI_CODING_AGENT_SESSION_DIR=$(shell_quote "${run_dir}/work/.cache/star-enrichment/pi-sessions")
     npm run enrich:init -- --incremental
