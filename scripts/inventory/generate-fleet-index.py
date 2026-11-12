@@ -40,6 +40,7 @@ def build_fleet(root: Path) -> dict[str, Any]:
                     "name": workload["name"],
                     "source": workload["source"],
                     "runtime": workload["runtime"],
+                    "code_source": workload["code_source"],
                     "ports": workload.get("ports", {}),
                     "data_paths": workload.get("data_paths", []),
                     "dependencies": workload.get("dependencies", {
@@ -94,7 +95,7 @@ def render_markdown(fleet: dict[str, Any]) -> str:
         "",
         "## Machines",
         "",
-        "| Host | Kind | Lifecycle | Environment | Placement | OS | Workloads |",
+        "| Host | Kind | Lifecycle | Environment | Placement | OS | Workloads (code_source) |",
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for host in fleet["hosts"]:
@@ -105,7 +106,7 @@ def render_markdown(fleet: dict[str, Any]) -> str:
         os_label = host["os"].get("distribution") or host["os"].get("family") or "other"
         if host["os"].get("release"):
             os_label += f" {host['os']['release']}"
-        workloads = ", ".join(workload["name"] for workload in host["workloads"]) or "—"
+        workloads = ", ".join(f"{w['name']} ({w['code_source']})" for w in host["workloads"]) or "—"
         lines.append(
             f"| [{host['name']}]({host['name']}/) | {host['kind']} | {host['lifecycle']} | "
             f"{host['environment']} | {placement} | {os_label} | {workloads} |"
@@ -134,6 +135,7 @@ def render_markdown(fleet: dict[str, Any]) -> str:
             "```",
             "",
             "La réconciliation live est strictement read-only et écrit ses rapports hors du dépôt par défaut.",
+            "Matrice des modèles de code : [code-sources.md](code-sources.md).",
             "",
         ]
     )
@@ -166,6 +168,41 @@ def render_dependency_review(fleet: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+CODE_SOURCE_ROLES = {
+    "remote": "Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets.",
+    "mutagen": "Édition sur le poste de dev (Marigold), miroir one-way Mutagen vers le host.",
+    "sync": "Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync.",
+    "local": "Code édité directement sur le host sans workspace distant structuré.",
+    "deployed": "Service installé sans workspace de développement associé identifié.",
+    "unknown": "Origine ou mode de développement à vérifier.",
+}
+DEFAULT_CODE_SOURCE = "remote"
+
+
+def render_code_sources(fleet: dict[str, Any]) -> str:
+    """Matrix of where each workload's running code is edited; derived from inventories only."""
+    workloads = [(host, workload) for host in fleet["hosts"] for workload in host["workloads"]]
+    counts = {name: sum(w["code_source"] == name for _, w in workloads) for name in CODE_SOURCE_ROLES}
+    lines = [HEADER, "# Modèles de code (`code_source`)", "",
+             "Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/architecture/code-source-models.md](../docs/architecture/code-source-models.md).",
+             "", "| Modèle | Rôle | Workloads |", "| --- | --- | --- |"]
+    for name, role in CODE_SOURCE_ROLES.items():
+        label = f"`{name}`" + (" (défaut)" if name == DEFAULT_CODE_SOURCE else "")
+        lines.append(f"| {label} | {role} | {counts[name]} |")
+    for name in ("remote", "mutagen", "sync"):
+        lines.extend(["", f"## `{name}`", "", "| Host/workload | Lifecycle | Runtime |", "| --- | --- | --- |"])
+        for host, workload in workloads:
+            if workload["code_source"] == name:
+                lines.append(f"| {host['name']}/{workload['name']} | {host['lifecycle']} | {workload['runtime']} |")
+    lines.extend(["", "## Matrice complète", "",
+                  "`unknown` signifie que les documents ne permettent pas encore de classer le workload : ce n'est pas un modèle à migrer automatiquement. Détails et sources : [revue documentaire](../docs/architecture/code-source-audit.md).",
+                  "", "| Host | Lifecycle | remote | mutagen | sync | local | deployed | unknown |", "| --- | --- | --- | --- | --- | --- | --- | --- |"])
+    for host in fleet["hosts"]:
+        cells = [", ".join(w["name"] for w in host["workloads"] if w["code_source"] == name) or "—" for name in CODE_SOURCE_ROLES]
+        lines.append(f"| [{host['name']}]({host['name']}/) | {host['lifecycle']} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def write_or_check(path: Path, content: str, check: bool) -> bool:
     if check:
         return path.is_file() and path.read_text() == content
@@ -188,6 +225,7 @@ def main() -> int:
             (root / "hosts/fleet.json", json_content),
             (root / "hosts/README.md", markdown_content),
             (root / "hosts/dependencies.md", render_dependency_review(fleet)),
+            (root / "hosts/code-sources.md", render_code_sources(fleet)),
         ]
         drift = [str(path.relative_to(root)) for path, content in targets if not write_or_check(path, content, args.check)]
         if drift:
