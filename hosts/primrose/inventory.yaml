@@ -74,6 +74,7 @@ spec:
         evidence: [services/cal-worker/README.md]
         services: []
       runtime: native-systemd
+      code_source: deployed
       ports: {}
       data_paths:
         - /var/lib/cal-worker

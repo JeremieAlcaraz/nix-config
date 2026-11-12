@@ -65,6 +65,7 @@
           "evidence": ["services/nix-cache/README.md"], "services": []
         },
         "runtime": "nixos-service",
+        "code_source": "deployed",
         "ports": {
           "http": 5000
         }

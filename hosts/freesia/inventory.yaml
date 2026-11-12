@@ -75,6 +75,7 @@ spec:
         evidence: [services/dashboard/README.md]
         services: []
       runtime: podman
+      code_source: deployed
       ports:
         web: 7575
       data_paths:

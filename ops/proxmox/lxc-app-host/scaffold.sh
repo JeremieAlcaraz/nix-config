@@ -11,6 +11,8 @@ Options:
                              Default: template
   --environment NAME         Default: production
   --runtime NAME             Default: process-compose
+  --code-source remote|mutagen|sync|local|deployed|unknown
+                             Default: remote (see docs/architecture/code-source-models.md)
   --os-template VOLUME       Default: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
   --onboot true|false        Default: true
   --protection true|false    Default: false
@@ -39,6 +41,7 @@ MODE="dry-run"
 SERVICE_MODE="template"
 ENVIRONMENT="production"
 WORKLOAD_RUNTIME="process-compose"
+CODE_SOURCE="remote"
 OS_TEMPLATE="local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
 ONBOOT="true"
 PROTECTION="false"
@@ -61,6 +64,7 @@ while [[ $# -gt 0 ]]; do
     --service) SERVICE_MODE="${2:?missing value for --service}"; shift 2 ;;
     --environment) ENVIRONMENT="${2:?missing value for --environment}"; shift 2 ;;
     --runtime) WORKLOAD_RUNTIME="${2:?missing value for --runtime}"; shift 2 ;;
+    --code-source) CODE_SOURCE="${2:?missing value for --code-source}"; shift 2 ;;
     --os-template) OS_TEMPLATE="${2:?missing value for --os-template}"; shift 2 ;;
     --onboot) ONBOOT="${2:?missing value for --onboot}"; shift 2 ;;
     --protection) PROTECTION="${2:?missing value for --protection}"; shift 2 ;;
@@ -103,6 +107,7 @@ case "$MODE" in dry-run|apply) ;; *) echo "Invalid mode: $MODE" >&2; exit 2 ;; e
 case "$SERVICE_MODE" in template|minimal|empty) ;; *) echo "Invalid service mode: $SERVICE_MODE" >&2; exit 2 ;; esac
 case "$ENVIRONMENT" in production|development|lab|sandbox|personal) ;; *) echo "Invalid environment: $ENVIRONMENT" >&2; exit 2 ;; esac
 case "$WORKLOAD_RUNTIME" in native-systemd|process-compose|podman|nerdctl|external|none) ;; *) echo "Invalid runtime: $WORKLOAD_RUNTIME" >&2; exit 2 ;; esac
+case "$CODE_SOURCE" in remote|mutagen|sync|local|deployed|unknown) ;; *) echo "Invalid code source: $CODE_SOURCE" >&2; exit 2 ;; esac
 case "$ONBOOT" in true|false) ;; *) echo "Invalid onboot value: $ONBOOT" >&2; exit 2 ;; esac
 case "$PROTECTION" in true|false) ;; *) echo "Invalid protection value: $PROTECTION" >&2; exit 2 ;; esac
 [[ "$OS_TEMPLATE" =~ ^[a-zA-Z0-9._-]+:vztmpl/[a-zA-Z0-9._-]+$ ]] || { echo "Invalid OS template volume: $OS_TEMPLATE" >&2; exit 2; }
@@ -125,6 +130,7 @@ $(printf '%s' "$MODE" | tr '[:lower:]' '[:upper:]'): scaffold first-class LXC ho
   parent:     $HYPERVISOR
   CTID:       $CTID
   service:    $SERVICE_MODE ($WORKLOAD_RUNTIME)
+  code:       $CODE_SOURCE
   environment:$ENVIRONMENT
   source:     $OS_TEMPLATE
   lifecycle:  onboot=$ONBOOT protection=$PROTECTION
@@ -157,6 +163,7 @@ render_host() {
   local source="$1" destination="$2"
   sed \
     -e "s/HOST_NAME/$HOST/g" \
+    -e "s/WORKLOAD_CODE_SOURCE/$CODE_SOURCE/g" \
     -e "s/WORKLOAD_NAME/$WORKLOAD/g" \
     -e "s/HYPERVISOR_NAME/$HYPERVISOR/g" \
     -e "s/ENVIRONMENT_NAME/$ENVIRONMENT/g" \

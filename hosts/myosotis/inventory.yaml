@@ -68,6 +68,7 @@
           "evidence": ["services/monitoring/README.md"], "services": []
         },
         "runtime": "nixos-service",
+        "code_source": "deployed",
         "ports": {
           "grafana": 3000,
           "victoriametrics": 8428,

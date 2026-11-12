@@ -149,7 +149,7 @@ class Schema(unittest.TestCase):
         schema = json.loads((ROOT / "schemas/host-inventory/v1.schema.json").read_text())
         workload_schema = {"$schema": schema["$schema"], "$defs": schema["$defs"],
                            "$ref": "#/$defs/workload"}
-        base = {"name": "api", "source": "services/api", "runtime": "none"}
+        base = {"name": "api", "source": "services/api", "runtime": "none", "code_source": "unknown"}
         cases = [("legacy", base, True)]
         for state in ("unreviewed", "partial", "reviewed"):
             cases.append((state, {**base, "dependencies": review(state)}, True))
@@ -272,7 +272,7 @@ class Migration(unittest.TestCase):
             path.parent.mkdir(parents=True)
             path.write_text(json.dumps({"kind": "physical", "metadata": {
                 "name": "fixture", "lifecycle": "active", "environment": "lab", "description": "fixture"},
-                "spec": {"workloads": [{"name": "app", "source": "services/app", "runtime": "none"}]}}))
+                "spec": {"workloads": [{"name": "app", "source": "services/app", "runtime": "none", "code_source": "unknown"}]}}))
             workload = generator.build_fleet(root)["hosts"][0]["workloads"][0]
             self.assertEqual(workload["dependencies"]["coverage"], "unreviewed")
             self.assertEqual(workload["dependencies"]["evidence"], [])

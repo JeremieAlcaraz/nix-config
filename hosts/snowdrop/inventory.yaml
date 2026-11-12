@@ -60,7 +60,8 @@
           "coverage": "partial", "notes": "Sandbox et configuration externes au dépôt ; dépendances des expérimentations non établies, convergence d'identité runtime suivie séparément.",
           "evidence": ["services/dotfiles-sandbox/README.md"], "services": []
         },
-        "runtime": "external"
+        "runtime": "external",
+        "code_source": "unknown"
       }
     ],
     "backup": {

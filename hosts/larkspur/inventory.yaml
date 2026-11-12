@@ -91,6 +91,7 @@
           "evidence": ["README.md", "runbook.md", "services/matrix-core/README.md"], "services": []
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "client": 8008,
           "http": 8080,
@@ -116,6 +117,7 @@
           ]
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "data_paths": [
           "/opt/matrix/matrix-core/data/message-index",
           "/opt/matrix/matrix-core/data/archivist-session.json"

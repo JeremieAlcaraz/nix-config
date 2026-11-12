@@ -31,7 +31,7 @@ def lxc_inventory(name: str = "fixture", ctid: int = 101) -> dict:
             "resources": {"cores": 2, "memory_mb": 2048, "swap_mb": 512, "disk_gb": 8},
             "os": {"family": "linux", "distribution": "debian", "configuration": {"mode": "scripts"}},
             "identity": {"hostname": name, "tailscale_name": name, "tailscale_dns": f"{name}.example.ts.net"},
-            "workloads": [{"name": "app", "source": "services/app", "runtime": "native-systemd"}],
+            "workloads": [{"name": "app", "source": "services/app", "runtime": "native-systemd", "code_source": "unknown"}],
             "lxc": {
                 "unprivileged": True,
                 "features": {"nesting": True},
@@ -187,12 +187,17 @@ def test_generator() -> None:
                     "identity": {"hostname": name},
                     "resources": {"architecture": "amd64"},
                     "os": {"family": "linux", "distribution": "debian", "configuration": {"mode": "external"}},
-                    "workloads": [] if kind == "template" else [{"name": "app", "source": "services/app", "runtime": "external"}],
+                    "workloads": [] if kind == "template" else [{"name": "app", "source": "services/app", "runtime": "external", "code_source": "unknown"}],
                 },
             }
             (host / "inventory.yaml").write_text(json.dumps(data))
         first = subprocess.run([str(GENERATOR), "--root", str(root)], capture_output=True, text=True)
         assert first.returncode == 0, first.stderr
+        matrix = (root / "hosts/code-sources.md").read_text()
+        lines = matrix.splitlines()
+        header_index = next(i for i, line in enumerate(lines) if line.startswith("| Host | Lifecycle | remote |"))
+        assert lines[header_index].count("|") == lines[header_index + 1].count("|") == 9
+        assert "[host-0](host-0/)" in matrix
         before = (root / "hosts/README.md").read_text(), (root / "hosts/fleet.json").read_text()
         check = subprocess.run([str(GENERATOR), "--root", str(root), "--check"], capture_output=True, text=True)
         assert check.returncode == 0, check.stderr

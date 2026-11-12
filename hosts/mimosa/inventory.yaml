@@ -66,6 +66,7 @@
           "services": [{"target": "hawthorn/public-gateway", "purpose": "Origine publique des médias éditoriaux J12Z", "evidence": ["repo://docs/daisy/garage-endpoint-policy.md"]}]
         },
         "runtime": "nixos-service",
+        "code_source": "deployed",
         "ports": {
           "core": 3000,
           "web": 4321,

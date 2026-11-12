@@ -383,6 +383,7 @@ workloads:
   - name: mimifit
     source: services/mimifit
     runtime: native-systemd
+    code_source: deployed
     ports:
       pocketbase: 8090
     data_paths:
@@ -404,6 +405,8 @@ nix-darwin-service
 external
 none
 ```
+
+`code_source` est obligatoire : `remote` (checkout Git canonique sur le host, défaut des workspaces de dev), `mutagen` (édition sur le poste de dev et miroir Mutagen), `sync` (copie depuis le poste par un autre outil), `local` (développement directement sur le host), `deployed` (pas de workspace identifié) ou `unknown` (à vérifier). Politique : [code-source-models.md](../architecture/code-source-models.md) ; matrice générée : `hosts/code-sources.md`.
 
 `data_paths` décrit les chemins persistants dans la machine. Il s'agit volontairement de chemins absolus runtime, contrairement aux chemins source du repo.
 

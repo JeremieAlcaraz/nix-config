@@ -76,6 +76,7 @@ spec:
             purpose: Modèles de l'assistant Pi MimiJob
             evidence: [services/mimijob/README.md]
       runtime: process-compose
+      code_source: mutagen
       ports:
         web: 5174
         pocketbase: 8092

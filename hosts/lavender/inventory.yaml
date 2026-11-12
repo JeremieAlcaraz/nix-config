@@ -82,6 +82,7 @@ spec:
             purpose: Serveur Actions pour le mode act_runner du builder
             evidence: [services/android-builder/runner.env.template]
       runtime: native-systemd
+      code_source: deployed
       ports: {}
       data_paths:
         - /var/lib/android-builder

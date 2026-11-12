@@ -77,6 +77,7 @@ spec:
             purpose: File Actions et récupération des jobs act_runner
             evidence: [services/gitea-large-runner/README.md]
       runtime: native-systemd
+      code_source: deployed
       ports: {}
       data_paths:
         - /root/runners/gitea-large-runner/data

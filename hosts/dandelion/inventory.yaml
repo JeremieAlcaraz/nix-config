@@ -88,6 +88,7 @@
           "evidence": ["services/gitea/README.md"], "services": []
         },
         "runtime": "nixos-service",
+        "code_source": "deployed",
         "ports": {
           "http": 3000,
           "ssh": 2222

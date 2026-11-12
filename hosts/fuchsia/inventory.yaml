@@ -96,6 +96,7 @@
           "services": [{"target": "larkspur/matrix-core", "purpose": "Disponibilité du core Matrix partagé", "evidence": ["runbook.md", "repo://hosts/larkspur/runbook.md"]}]
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "homeserver": 8008,
           "bridge": 29319

@@ -73,6 +73,7 @@ spec:
         evidence: [services/memos/README.md, repo://hosts/lotus/services/garage/README.md]
         services: []
       runtime: podman
+      code_source: deployed
       ports:
         web: 5230
       data_paths:

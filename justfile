@@ -132,11 +132,15 @@ fleet-certification-test:
 remaining-fleet-inventory-test:
 	./tests/inventory/test-remaining-fleet-normalization.sh
 
-lxc-host-scaffold host workload ctid hypervisor port mode='dry-run' service='template' environment='production' runtime='process-compose' cores='1' memory_mb='1024' swap_mb='512' disk_gb='16' onboot='true' protection='false' os_template='local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst':
-	./ops/proxmox/lxc-app-host/scaffold.sh --host {{host}} --workload {{workload}} --ctid {{ctid}} --hypervisor {{hypervisor}} --port {{port}} --mode {{mode}} --service {{service}} --environment {{environment}} --runtime {{runtime}} --cores {{cores}} --memory-mb {{memory_mb}} --swap-mb {{swap_mb}} --disk-gb {{disk_gb}} --onboot {{onboot}} --protection {{protection}} --os-template {{os_template}}
+lxc-host-scaffold host workload ctid hypervisor port mode='dry-run' service='template' environment='production' runtime='process-compose' cores='1' memory_mb='1024' swap_mb='512' disk_gb='16' onboot='true' protection='false' os_template='local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst' code_source='remote':
+	./ops/proxmox/lxc-app-host/scaffold.sh --host {{host}} --workload {{workload}} --ctid {{ctid}} --hypervisor {{hypervisor}} --port {{port}} --mode {{mode}} --service {{service}} --environment {{environment}} --runtime {{runtime}} --code-source {{code_source}} --cores {{cores}} --memory-mb {{memory_mb}} --swap-mb {{swap_mb}} --disk-gb {{disk_gb}} --onboot {{onboot}} --protection {{protection}} --os-template {{os_template}}
 
-lxc-host-new host workload port ctid='' hypervisor='daisy' environment='production' runtime='native-systemd' cores='1' memory_mb='1024' swap_mb='512' disk_gb='16' mode='live':
-	if [ "{{mode}}" = "live" ]; then ./ops/proxmox/lxc-app-host/plan-new-host.py --host {{host}} --workload {{workload}} --port {{port}} $([ -n "{{ctid}}" ] && printf '%s' '--ctid {{ctid}}') --hypervisor {{hypervisor}} --environment {{environment}} --runtime {{runtime}} --cores {{cores}} --memory-mb {{memory_mb}} --swap-mb {{swap_mb}} --disk-gb {{disk_gb}} --live; else echo 'mode must be live; use the planner directly with fixture files for offline tests' >&2; exit 2; fi
+lxc-host-new host workload port ctid='' hypervisor='daisy' environment='production' runtime='native-systemd' cores='1' memory_mb='1024' swap_mb='512' disk_gb='16' mode='live' code_source='remote':
+	if [ "{{mode}}" = "live" ]; then ./ops/proxmox/lxc-app-host/plan-new-host.py --host {{host}} --workload {{workload}} --port {{port}} $([ -n "{{ctid}}" ] && printf '%s' '--ctid {{ctid}}') --hypervisor {{hypervisor}} --environment {{environment}} --runtime {{runtime}} --code-source {{code_source}} --cores {{cores}} --memory-mb {{memory_mb}} --swap-mb {{swap_mb}} --disk-gb {{disk_gb}} --live; else echo 'mode must be live; use the planner directly with fixture files for offline tests' >&2; exit 2; fi
+
+# Planifier un host avec un modèle explicite ; aucune mutation runtime.
+lxc-host-new-model host workload port code_source:
+	./ops/proxmox/lxc-app-host/plan-new-host.py --host {{host}} --workload {{workload}} --port {{port}} --code-source {{code_source}} --live
 
 lxc-host-migrate-daisy-app host app mode='dry-run':
 	./ops/proxmox/lxc-app-host/migrate-daisy-app.sh --host {{host}} --app {{app}} --mode {{mode}}

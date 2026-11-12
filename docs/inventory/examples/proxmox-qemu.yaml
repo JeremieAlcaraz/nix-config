@@ -44,6 +44,7 @@ spec:
     - name: nix-cache
       source: configuration.nix
       runtime: nixos-service
+      code_source: unknown
       ports:
         http: 5000
 

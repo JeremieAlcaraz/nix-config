@@ -13,6 +13,7 @@ from typing import Any
 
 DEFAULT_TEMPLATE = "local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst"
 RUNTIMES = {"native-systemd", "process-compose", "podman", "nerdctl", "external", "none"}
+CODE_SOURCES = {"remote", "mutagen", "sync", "local", "deployed", "unknown"}
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 
 
@@ -144,6 +145,7 @@ def build_plan(args: argparse.Namespace, root: Path, proxmox: dict[str, Any], ta
         "--service", "minimal",
         "--environment", args.environment,
         "--runtime", args.runtime,
+        "--code-source", args.code_source,
         "--os-template", args.os_template,
         "--onboot", bool_text(onboot),
         "--protection", bool_text(protection),
@@ -161,6 +163,7 @@ def build_plan(args: argparse.Namespace, root: Path, proxmox: dict[str, Any], ta
         "host": args.host,
         "workload": args.workload,
         "runtime": args.runtime,
+        "code_source": args.code_source,
         "environment": args.environment,
         "placement": {
             "hypervisor": args.hypervisor,
@@ -217,7 +220,7 @@ def render(plan: dict[str, Any]) -> str:
     lines = [
         "Durable Daisy LXC host plan",
         f"  host:        {plan['host']}",
-        f"  workload:    {plan['workload']} ({plan['runtime']})",
+        f"  workload:    {plan['workload']} ({plan['runtime']}, code_source={plan['code_source']})",
         f"  target:      {plan['placement']['hypervisor']} / CT {plan['placement']['ctid']}",
         f"  source:      {plan['placement']['os_template']} ({plan['external_checks']['os_template']})",
         f"  resources:   {plan['resources']['cores']} cores, {plan['resources']['memory_mb']} MiB RAM, {plan['resources']['disk_gb']} GiB disk",
@@ -246,6 +249,7 @@ def main() -> int:
     parser.add_argument("--hypervisor", default="daisy")
     parser.add_argument("--environment", choices=("production", "development", "lab", "sandbox", "personal"), default="production")
     parser.add_argument("--runtime", choices=sorted(RUNTIMES), default="native-systemd")
+    parser.add_argument("--code-source", choices=sorted(CODE_SOURCES), default="remote")
     parser.add_argument("--cores", type=int, default=1)
     parser.add_argument("--memory-mb", type=int, default=1024)
     parser.add_argument("--swap-mb", type=int, default=512)

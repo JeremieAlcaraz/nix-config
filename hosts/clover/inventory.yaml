@@ -94,6 +94,7 @@
           "evidence": ["services/cliproxyapi/README.md"], "services": []
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "http": 9768
         },

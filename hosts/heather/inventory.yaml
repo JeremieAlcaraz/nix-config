@@ -76,6 +76,7 @@ spec:
             purpose: Modèles de l'assistant Pi MimiHome
             evidence: [services/mimihome/README.md]
       runtime: process-compose
+      code_source: mutagen
       ports:
         web: 5173
         pocketbase: 8090

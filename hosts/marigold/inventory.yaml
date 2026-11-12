@@ -48,6 +48,7 @@
         "source": "services/content-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/content-sync/README.md"], "notes": "Controller code-only vers Bluebell via SSH/Mutagen ; aucune API workload requise pour la réplication. Dépendances de transport hors périmètre applicatif ; anciens profils pausés exclus."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/log/content-sync",
           "~/.local/state/live-mirror/content-sync",
@@ -60,6 +61,7 @@
         "source": "services/mimirelation-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimirelation-sync/README.md"], "notes": "Contrôleur retiré après la bascule infra#856 : LaunchAgent désactivé, sessions Mutagen pausées et miroir conservé pour rollback ; aucune API MimiRelation consommée."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/log/live-mirror/mimirelation-sync",
           "~/.local/state/live-mirror/mimirelation-sync"
@@ -69,6 +71,7 @@
         "name": "git-mirrors",
         "source": "services/git-mirrors",
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "dependencies": {
           "coverage": "partial",
           "notes": "Découverte des miroirs Git sous ~/mirrors, fetch horaire sans Restic. Seule origine observée : Gitea pour MimiRelation ; les origines d’éventuels futurs miroirs sont à réexaminer. Les conservations historiques restent séparées. Ne couvre ni travail non poussé ni données applicatives.",
@@ -85,6 +88,7 @@
         "name": "tuios-open",
         "source": "services/tuios-open",
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "dependencies": {
           "coverage": "reviewed",
           "notes": "Relais local à la demande : aucun service consommé. Fournit l’ouverture de liens aux popups TUIOS des machines reliées par le RemoteForward de leur alias SSH (Jasmine : jasmine-tuios).",
@@ -100,6 +104,7 @@
         "name": "mimirelation-git-mirror",
         "source": "services/mimirelation-git-mirror",
         "runtime": "none",
+        "code_source": "deployed",
         "dependencies": {
           "coverage": "partial",
           "notes": "Ancien LaunchAgent retiré, remplacé par git-mirrors. Outillage manuel de conservation/restauration ; snapshots historiques Restic via Google Drive externe non modélisé. Aucune synchronisation autonome active.",
@@ -116,6 +121,7 @@
         "source": "services/mimihome-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimihome-sync/README.md"], "notes": "Controller code-only vers Heather via SSH/Mutagen ; aucune API workload nécessaire. Le runtime distant continue sur la dernière réplique sans controller."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/log/live-mirror/mimihome-sync",
           "~/.local/state/live-mirror/mimihome-sync"
@@ -126,6 +132,7 @@
         "source": "services/mimijob-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimijob-sync/README.md"], "notes": "Controller code-only vers Jonquil via SSH/Mutagen ; aucune API workload consommée. Le miroir ne démarre ni application ni migration."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/log/live-mirror/mimijob-sync",
           "~/.local/state/live-mirror/mimijob-sync"
@@ -136,6 +143,7 @@
         "source": "services/mimibook-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/mimibook-sync/README.md"], "notes": "Controller code-only vers Buttercup via SSH/Mutagen ; aucune API workload consommée. Ancien controller préservé mais pausé, runtime et données indépendants."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/libexec/mimibook-sync",
           "~/.local/log/mimibook-sync",
@@ -147,6 +155,7 @@
         "source": "services/oss-sync",
         "dependencies": {"coverage": "reviewed", "services": [], "evidence": ["services/oss-sync/README.md"], "notes": "Controller code-only vers Cosmos via SSH/Mutagen ; aucune API OSS nécessaire pour répliquer. Le bridge Aster appartient au workload distant, pas au controller."},
         "runtime": "native-launchd",
+        "code_source": "deployed",
         "data_paths": [
           "~/.local/log/live-mirror/oss-sync",
           "~/.local/state/live-mirror/oss-sync",

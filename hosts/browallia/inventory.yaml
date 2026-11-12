@@ -59,6 +59,7 @@ spec:
         evidence: [services/browser-platform/README.md]
         services: []
       runtime: native-systemd
+      code_source: deployed
       ports:
         broker: 7333
         gui: 8443
@@ -74,6 +75,7 @@ spec:
         evidence: [services/gogcli/README.md]
         services: []
       runtime: none
+      code_source: deployed
       data_paths:
         - /home/jeremie/c/gogcli/runtime/pro
 

@@ -96,6 +96,7 @@
           "services": [{"target": "larkspur/matrix-core", "purpose": "Homeserver Matrix du bridge Instagram", "evidence": ["runbook.md", "repo://hosts/larkspur/runbook.md"]}]
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "bridge": 29320
         },

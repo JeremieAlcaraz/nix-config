@@ -75,6 +75,7 @@ spec:
         evidence: [services/twenty/README.md]
         services: []
       runtime: podman
+      code_source: deployed
       ports:
         web: 3000
         postgres: 5432

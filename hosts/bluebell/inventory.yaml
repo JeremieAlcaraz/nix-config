@@ -78,6 +78,7 @@ spec:
         evidence: [services/content/README.md, repo://hosts/marigold/services/content-sync/README.md]
         services: []
       runtime: process-compose
+      code_source: mutagen
       ports:
         api: 3333
         ui: 5174

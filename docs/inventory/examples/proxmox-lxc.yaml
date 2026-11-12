@@ -73,6 +73,7 @@ spec:
     - name: mimifit
       source: services/mimifit
       runtime: native-systemd
+      code_source: unknown
       dependencies:
         coverage: unreviewed
         services: []

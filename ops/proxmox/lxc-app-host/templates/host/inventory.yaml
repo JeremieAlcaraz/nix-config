@@ -68,6 +68,7 @@ spec:
     - name: WORKLOAD_NAME
       source: services/WORKLOAD_NAME
       runtime: WORKLOAD_RUNTIME
+      code_source: WORKLOAD_CODE_SOURCE
       dependencies:
         coverage: unreviewed
         services: []

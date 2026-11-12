@@ -8,58 +8,58 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 
 ## Machines
 
-| Host | Kind | Lifecycle | Environment | Placement | OS | Workloads |
+| Host | Kind | Lifecycle | Environment | Placement | OS | Workloads (code_source) |
 | --- | --- | --- | --- | --- | --- | --- |
 | [acacia](acacia/) | proxmox-qemu | active | development | crocus/133 | ubuntu 24.04 | — |
-| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit, pi-telegram-channel, tailscale-service-host |
-| [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker, pi-dev-pilot |
-| [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content |
-| [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages |
-| [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content |
-| [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform, gogcli |
-| [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook |
-| [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind |
-| [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin |
-| [carnation](carnation/) | proxmox-lxc | active | production | crocus/119 | debian 13 | matrix-instagram |
-| [clover](clover/) | proxmox-lxc | active | production | crocus/115 | debian 13 | cliproxyapi |
-| [cosmos](cosmos/) | proxmox-lxc | active | personal | daisy/127 | debian 12 | oss |
+| [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit (deployed), pi-telegram-channel (deployed), tailscale-service-host (deployed) |
+| [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker (deployed), pi-dev-pilot (unknown) |
+| [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content (deployed) |
+| [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages (deployed) |
+| [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content (mutagen) |
+| [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform (deployed), gogcli (deployed) |
+| [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook (mutagen) |
+| [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind (deployed) |
+| [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin (deployed) |
+| [carnation](carnation/) | proxmox-lxc | active | production | crocus/119 | debian 13 | matrix-instagram (deployed) |
+| [clover](clover/) | proxmox-lxc | active | production | crocus/115 | debian 13 | cliproxyapi (deployed) |
+| [cosmos](cosmos/) | proxmox-lxc | active | personal | daisy/127 | debian 12 | oss (mutagen) |
 | [crocus](crocus/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
-| [dahlia](dahlia/) | proxmox-lxc | active | production | daisy/123 | debian 13 | imagia |
+| [dahlia](dahlia/) | proxmox-lxc | active | production | daisy/123 | debian 13 | imagia (deployed) |
 | [daisy](daisy/) | proxmox-node | active | production | proxmox | proxmox-ve 9 | — |
-| [dandelion](dandelion/) | proxmox-lxc | active | production | daisy/134 | nixos 24.11 | gitea |
+| [dandelion](dandelion/) | proxmox-lxc | active | production | daisy/134 | nixos 24.11 | gitea (deployed) |
 | [edelweiss](edelweiss/) | template | template | none | muscari/101 | nixos 24.11 | — |
 | [foxglove](foxglove/) | proxmox-lxc | retired | none | crocus/109 | debian 13 | — |
-| [freesia](freesia/) | proxmox-lxc | active | production | daisy/125 | debian 13 | dashboard |
-| [fuchsia](fuchsia/) | proxmox-lxc | active | production | crocus/117 | debian 13 | matrix-meta |
-| [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty |
-| [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway |
-| [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome |
-| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway, plannotator-inbox |
+| [freesia](freesia/) | proxmox-lxc | active | production | daisy/125 | debian 13 | dashboard (deployed) |
+| [fuchsia](fuchsia/) | proxmox-lxc | active | production | crocus/117 | debian 13 | matrix-meta (deployed) |
+| [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty (deployed) |
+| [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway (deployed) |
+| [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome (mutagen) |
+| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway (sync), plannotator-inbox (deployed) |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
-| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation, mimirelation-dev |
-| [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob |
-| [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core, message-index |
-| [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder |
-| [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents |
-| [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage |
-| [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache |
-| [marigold](marigold/) | physical | active | personal | external | macos | content-sync, git-mirrors, mimibook-sync, mimihome-sync, mimijob-sync, mimirelation-git-mirror, mimirelation-sync, oss-sync, tuios-open |
-| [mimosa](mimosa/) | proxmox-qemu | active | production | iris/103 | nixos 24.11 | j12zdotcom |
+| [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation (remote), mimirelation-dev (remote) |
+| [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob (mutagen) |
+| [larkspur](larkspur/) | proxmox-lxc | active | production | crocus/118 | debian 13 | matrix-core (deployed), message-index (deployed) |
+| [lavender](lavender/) | proxmox-lxc | active | production | daisy/135 | debian 12 | android-builder (deployed) |
+| [lily](lily/) | proxmox-lxc | active | production | daisy/129 | debian 12 | documents (deployed) |
+| [lotus](lotus/) | proxmox-lxc | active | production | daisy/120 | debian 12 | garage (deployed) |
+| [magnolia](magnolia/) | proxmox-qemu | active | production | muscari/100 | nixos 24.11 | nix-cache (deployed) |
+| [marigold](marigold/) | physical | active | personal | external | macos | content-sync (deployed), git-mirrors (deployed), mimibook-sync (deployed), mimihome-sync (deployed), mimijob-sync (deployed), mimirelation-git-mirror (deployed), mimirelation-sync (deployed), oss-sync (deployed), tuios-open (deployed) |
+| [mimosa](mimosa/) | proxmox-qemu | active | production | iris/103 | nixos 24.11 | j12zdotcom (deployed) |
 | [muscari](muscari/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
-| [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring |
-| [orchid](orchid/) | external-device | active | personal | external | android | android-automation |
-| [peony](peony/) | proxmox-lxc | active | production | daisy/124 | debian 12 | brand |
-| [petunia](petunia/) | proxmox-lxc | active | production | daisy/160 | debian 12 | mimimacro |
+| [myosotis](myosotis/) | proxmox-qemu | active | production | crocus/108 | nixos 24.11 | monitoring (deployed) |
+| [orchid](orchid/) | external-device | active | personal | external | android | android-automation (deployed) |
+| [peony](peony/) | proxmox-lxc | active | production | daisy/124 | debian 12 | brand (deployed) |
+| [petunia](petunia/) | proxmox-lxc | active | production | daisy/160 | debian 12 | mimimacro (deployed) |
 | [poppy](poppy/) | physical | retired | none | external | debian 13 | — |
-| [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker |
+| [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker (deployed) |
 | [seedling](seedling/) | template | template | none | crocus/106 | debian 13 | — |
-| [snowdrop](snowdrop/) | proxmox-qemu | active | sandbox | crocus/111 | ubuntu 24.04 | dotfiles-sandbox |
-| [tulip](tulip/) | proxmox-lxc | active | production | daisy/130 | debian 13 | gitea-large-runner |
+| [snowdrop](snowdrop/) | proxmox-qemu | active | sandbox | crocus/111 | ubuntu 24.04 | dotfiles-sandbox (unknown) |
+| [tulip](tulip/) | proxmox-lxc | active | production | daisy/130 | debian 13 | gitea-large-runner (deployed) |
 | [verbena](verbena/) | template | template | none | crocus/104 | nixos 24.11 | — |
-| [violet](violet/) | proxmox-lxc | active | production | daisy/121 | debian 12 | memos |
+| [violet](violet/) | proxmox-lxc | active | production | daisy/121 | debian 12 | memos (deployed) |
 | [whitelily](whitelily/) | proxmox-qemu | retired | none | muscari/102 | nixos 24.11 | — |
 | [wisteria](wisteria/) | proxmox-lxc | retired | none | daisy/154 | debian 12 | — |
-| [zinnia](zinnia/) | proxmox-lxc | active | production | daisy/122 | debian 12 | inspiration |
+| [zinnia](zinnia/) | proxmox-lxc | active | production | daisy/122 | debian 12 | inspiration (deployed) |
 
 ## Couverture des dépendances de services
 
@@ -131,3 +131,4 @@ just fleet-reconcile
 ```
 
 La réconciliation live est strictement read-only et écrit ses rapports hors du dépôt par défaut.
+Matrice des modèles de code : [code-sources.md](code-sources.md).

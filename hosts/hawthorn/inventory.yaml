@@ -75,6 +75,7 @@
           ]
         },
         "runtime": "nixos-service",
+        "code_source": "deployed",
         "ports": {
           "http": 80,
           "https": 443

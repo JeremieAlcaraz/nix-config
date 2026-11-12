@@ -76,6 +76,7 @@ spec:
         evidence: [services/garage/README.md]
         services: []
       runtime: podman
+      code_source: deployed
       ports:
         s3_api: 3900
         rpc: 3901

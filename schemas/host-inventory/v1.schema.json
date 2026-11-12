@@ -1066,12 +1066,24 @@
       "required": [
         "name",
         "source",
-        "runtime"
+        "runtime",
+        "code_source"
       ],
       "properties": {
         "name": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "code_source": {
+          "description": "Observed code relationship to this host: remote development workspace, Mutagen mirror, another synchronized copy, local development, deployed without an identified host workspace, or unknown. Synchronization does not by itself establish the development location.",
+          "enum": [
+            "remote",
+            "mutagen",
+            "sync",
+            "local",
+            "deployed",
+            "unknown"
+          ]
         },
         "source": {
           "$ref": "#/$defs/relativePath"

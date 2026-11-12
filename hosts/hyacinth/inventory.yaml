@@ -95,6 +95,7 @@
           "services": [{"target": "clover/cliproxyapi", "purpose": "Provider modèles Hermes", "evidence": ["README.md", "services/hermes-gateway/hermes-clover-provider.json"]}]
         },
         "runtime": "native-systemd",
+        "code_source": "sync",
         "data_paths": [
           "/root/c/agents/harness/hermes"
         ]
@@ -103,6 +104,7 @@
         "name": "plannotator-inbox",
         "source": "services/plannotator-inbox",
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "data_paths": ["/root/.plannotator"],
         "dependencies": {
           "coverage": "partial",

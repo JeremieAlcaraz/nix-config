@@ -76,6 +76,7 @@ spec:
             purpose: Stockage des assets Brand et liens signés S3
             evidence: [services/brand/README.md]
       runtime: native-systemd
+      code_source: deployed
       ports:
         web: 3006
         pocketbase: 8090

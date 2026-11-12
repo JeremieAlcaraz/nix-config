@@ -97,6 +97,7 @@
           "services": [{"target": "larkspur/matrix-core", "purpose": "Homeserver Matrix partagé", "evidence": ["README.md", "runbook.md"]}]
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "homeserver": 8008,
           "bridge": 29336,

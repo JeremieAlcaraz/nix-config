@@ -73,6 +73,7 @@ spec:
         evidence: [services/documents/README.md]
         services: []
       runtime: native-systemd
+      code_source: deployed
       ports:
         web: 3013
         app_local: 3006

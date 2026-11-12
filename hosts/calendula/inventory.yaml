@@ -91,6 +91,7 @@
           "evidence": ["services/mimiremind/README.md"], "services": []
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "http": 8787
         },

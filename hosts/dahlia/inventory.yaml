@@ -76,6 +76,7 @@ spec:
             purpose: Stockage S3 du bucket imagia
             evidence: [services/imagia/README.md]
       runtime: native-systemd
+      code_source: deployed
       ports:
         web: 3006
       data_paths:

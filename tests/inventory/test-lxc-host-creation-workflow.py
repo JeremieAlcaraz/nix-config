@@ -27,6 +27,7 @@ def args(**overrides: object) -> argparse.Namespace:
         "hypervisor": "daisy",
         "environment": "production",
         "runtime": "native-systemd",
+        "code_source": "remote",
         "cores": 2,
         "memory_mb": 2048,
         "swap_mb": 512,
@@ -83,6 +84,11 @@ def main() -> None:
         assert plan["lxc"]["protection"] is False
         assert plan["classification"] == "durable"
         assert plan["read_only"] is True
+        assert plan["code_source"] == "remote"
+        assert "--code-source remote" in plan["commands"]["scaffold_dry_run"]
+        deployed = planner.build_plan(args(code_source="deployed"), root, proxmox(), tailscale(), {})
+        assert deployed["code_source"] == "deployed"
+        assert "--code-source deployed" in deployed["commands"]["scaffold_dry_run"]
         assert "--hypervisor daisy" in plan["commands"]["scaffold_dry_run"]
         assert "--cores 2" in plan["commands"]["scaffold_dry_run"]
         assert "host-provision amaryllis apply" in plan["commands"]["runtime_after_commit_and_approval"]
@@ -128,6 +134,7 @@ def main() -> None:
         assert subprocess.run(["yq", "-e", '.spec.placement.hypervisor == "daisy"', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
         assert subprocess.run(["yq", "-e", '.spec.workloads[0].source == "services/example-api"', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
         assert subprocess.run(["yq", "-e", '.spec.workloads[0].runtime == "native-systemd"', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
+        assert subprocess.run(["yq", "-e", '.spec.workloads[0].code_source == "remote"', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
         assert subprocess.run(["yq", "-e", '.metadata.environment == "sandbox"', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
         assert subprocess.run(["yq", "-e", '.spec.lxc.onboot == false and .spec.lxc.protection == true', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0
         assert subprocess.run(["yq", "-e", '.spec.backup.required == true and .spec.backup.configured == false', str(inventory)], stdout=subprocess.DEVNULL).returncode == 0

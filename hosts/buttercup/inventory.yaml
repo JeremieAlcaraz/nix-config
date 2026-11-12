@@ -73,6 +73,7 @@ spec:
         evidence: [services/mimibook/README.md]
         services: []
       runtime: process-compose
+      code_source: mutagen
       ports:
         app: 8765
       data_paths:

@@ -76,6 +76,7 @@ spec:
             purpose: Stockage S3 du bucket inspiration
             evidence: [services/inspiration/README.md]
       runtime: native-systemd
+      code_source: deployed
       ports:
         web: 3005
       data_paths:

@@ -74,6 +74,7 @@ spec:
         evidence: [services/content/README.md]
         services: []
       runtime: none
+      code_source: deployed
       data_paths:
         - /opt/daisy-apps/content
 

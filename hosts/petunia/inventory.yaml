@@ -78,6 +78,7 @@ spec:
             purpose: Livraison et replay idempotent des imports MimiHome
             evidence: [services/mimimacro/README.md, repo://hosts/heather/services/mimihome/README.md]
       runtime: native-systemd
+      code_source: deployed
       ports:
         app: 7331
       data_paths:

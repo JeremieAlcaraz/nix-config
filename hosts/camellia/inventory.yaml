@@ -92,6 +92,7 @@
           "evidence": ["services/j12z-admin/README.md", "services/j12z-admin/Caddyfile"], "services": []
         },
         "runtime": "native-systemd",
+        "code_source": "deployed",
         "ports": {
           "http": 80,
           "https": 443

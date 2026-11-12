@@ -76,6 +76,7 @@ spec:
             purpose: Contrôle et collecte du worker OSS distant
             evidence: [services/oss/README.md]
       runtime: process-compose
+      code_source: mutagen
       ports:
         web: 3010
         ops: 8788

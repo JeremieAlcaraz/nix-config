@@ -46,6 +46,7 @@
           "evidence": ["services/android-automation/README.md"], "services": []
         },
         "runtime": "external",
+        "code_source": "deployed",
         "ports": {
           "ssh": 8022,
           "adb": 5555,
