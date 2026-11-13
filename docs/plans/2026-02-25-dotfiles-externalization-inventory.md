@@ -3,6 +3,8 @@
 Date: 2026-02-25
 Contexte: préparation migration des dotfiles hors repo Nix vers `~/code/dotfiles`.
 
+> Relevé historique de février 2026 : les chemins ci-dessous décrivent l’état à cette date et certains documents ont depuis été retirés.
+
 ## 1) Références runtime Home Manager / flake
 
 - `modules/home-manager/dev-mode.nix`

@@ -98,7 +98,7 @@ nix-config/.gitea        2
 nix-config/.github       1
 ```
 
-Fichiers du repo courant les plus touchés:
+Fichiers du repo courant les plus touchés lors de l’audit (relevé historique : certains chemins ont depuis été retirés) :
 
 ```text
 22 docs/DEPLOYMENT_WORKFLOWS.md

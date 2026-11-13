@@ -1,5 +1,7 @@
 # Bascule d'identité Dandelion VM → LXC
 
+> **Bascule réalisée en juillet 2026.** Ce document conserve le contrat, les résultats et les précautions de l’opération. Pour l’exploitation actuelle, consulter le [runbook Dandelion](../../hosts/dandelion/runbook.md) et le [guide de sauvegarde et restauration](../GITEA-BACKUP-RESTORE.md).
+
 Issue : [#620 — Define the identity-preserving Dandelion LXC cutover](http://host.tailnet.example:3000/jeremiealcaraz/infra/issues/620)
 
 Contrat machine-readable : [`hosts/dandelion/migration/cutover-contract.json`](../../hosts/dandelion/migration/cutover-contract.json)

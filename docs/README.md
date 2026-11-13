@@ -19,7 +19,7 @@ Les inventaires et runbooks des machines sont regroupés sous [`hosts/`](../host
 
 ## Guides Nix
 
-Le [guide de déploiement](DEPLOYMENT.md) présente le workflow cache-first, et le [guide du cache Magnolia](BINARY_CACHE_SETUP.md) ses sources de configuration et son diagnostic. Pour commencer, voir aussi [GETTING-STARTED.md](GETTING-STARTED.md). Le document [DEPLOYMENT-ARCHITECTURE.md](DEPLOYMENT-ARCHITECTURE.md), consacré au site jeremiealcaraz.com, reste à vérifier avant emploi.
+Le [guide de déploiement](DEPLOYMENT.md) présente le workflow cache-first, et le [guide du cache Magnolia](BINARY_CACHE_SETUP.md) ses sources de configuration et son diagnostic. Pour commencer, voir aussi [GETTING-STARTED.md](GETTING-STARTED.md). Le document [DEPLOYMENT-ARCHITECTURE.md](DEPLOYMENT-ARCHITECTURE.md) décrit un ancien déploiement du site jeremiealcaraz.com ; consulter le dépôt du site pour le workflow actuel.
 
 ## Audits, plans et preuves
 

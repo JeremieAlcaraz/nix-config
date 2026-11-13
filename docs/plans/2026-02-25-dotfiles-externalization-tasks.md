@@ -1,5 +1,7 @@
 # Plan de tâches — Externaliser `modules/dotfiles` vers `~/code/` avec Home Manager
 
+> **Plan historique de février 2026.** Le dépôt `dotfiles` est désormais séparé et la répartition actuelle des responsabilités est décrite dans [NIX-OR-DOT-SOC.md](../NIX-OR-DOT-SOC.md). Les tâches et commandes ci-dessous ne sont pas un suivi actuel.
+
 ## Objectif
 
 Sortir les fichiers de configuration de ce repo Nix en déplaçant `modules/dotfiles/` vers un dossier externe sous `~/code/`, tout en gardant Home Manager comme orchestrateur unique des liens, permissions et activations.

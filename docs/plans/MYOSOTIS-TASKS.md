@@ -1,5 +1,7 @@
 # Plan : Myosotis - Plateforme d'Observabilité
 
+> **Plan historique de mise en place.** La topologie et la checklist reflètent le projet initial. Pour la déclaration actuelle de la VM et de sa stack, consulter [hosts/myosotis/README.md](../../hosts/myosotis/README.md) et [configuration.nix](../../hosts/myosotis/configuration.nix).
+
 ## Objectif
 
 Centraliser logs et métriques de toute l'infrastructure (hawthorn, mimosa, dandelion, whitelily, rhizanthella, magnolia) sur une VM dédiée "myosotis". Accessible via HTTPS sur Tailscale avec Grafana comme interface unique.

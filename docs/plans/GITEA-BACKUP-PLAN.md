@@ -1,5 +1,7 @@
 # Plan : Backup/Restore automatisé pour Gitea
 
+> **Plan historique.** Ce projet décrit l’ancien pipeline, remplacé depuis la migration de Dandelion. Pour exploiter les sauvegardes et restaurations actuelles, consulter [GITEA-BACKUP-RESTORE.md](../GITEA-BACKUP-RESTORE.md).
+
 ## 📋 Analyse comparative n8n vs Gitea
 
 ### n8n (existant)

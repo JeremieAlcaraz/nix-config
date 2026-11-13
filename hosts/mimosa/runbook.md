@@ -17,7 +17,9 @@ nix flake check --no-build
 
 ## Deployment
 
-Build the Mimosa closure on Magnolia, then switch on Mimosa using `nixos-rebuild switch --flake .#mimosa` so the closure substitutes from Magnolia's cache. See `docs/MIMOSA_WEBSERVER_SETUP.md` for application details.
+Build the Mimosa closure on Magnolia, then switch on Mimosa using `nixos-rebuild switch --flake .#mimosa` so the closure substitutes from Magnolia's cache. The `j12zdotcom` repository README and `.gitea/workflows/deploy.yml` describe the site deployment; see [the J12Z service documentation](./services/j12zdotcom/README.md) for the declared service.
+
+For authentication behind the public gateway, verify the canonical HTTPS URL, proxy trust configuration, secure cookies and OAuth callbacks. Trust forwarded client addresses only from known proxies, and check that maintenance rules do not inadvertently block authentication routes.
 
 The first deployment of the editorial fast-release boundary also requires the dedicated Cloudflare Cache Purge token and zone ID in the Mimosa SOPS manifest. After that one normal NixOS switch, content-only activation and rollback do not rebuild NixOS or restart Astro, Core or SurrealDB.
 

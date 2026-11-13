@@ -1,5 +1,7 @@
 # Plan de tâches - Bootstrap poppy depuis magnolia (avec SOPS)
 
+> **Plan historique de février 2026.** Poppy est hors service ; les opérations et chemins ci-dessous décrivent son ancien bootstrap. Pour l’état et la reprise, consulter [hosts/poppy/README.md](../../hosts/poppy/README.md).
+
 ## Objectif
 
 Permettre un déploiement reproductible de la config `poppy` depuis `magnolia` via SSH, avec secrets gérés dans `hosts/poppy/secrets/poppy.yaml` (SOPS), sans exposition en clair dans les logs ni dans git.

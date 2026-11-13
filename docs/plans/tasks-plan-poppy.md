@@ -1,5 +1,7 @@
 # Plan de tâches - Poppy (PBS non-NixOS)
 
+> **Plan historique de février 2026.** Poppy est hors service et l’ancien stockage PBS a été retiré. Pour l’état et la reprise, consulter [hosts/poppy/README.md](../../hosts/poppy/README.md).
+
 ## Objectif
 
 Déclarer et documenter entièrement `poppy` (Proxmox Backup Server) dans `nix-config` pour la reproductibilité opérationnelle, sans prétendre que c'est un hôte NixOS.

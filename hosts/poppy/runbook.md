@@ -124,7 +124,7 @@ Le test `restic-smoke-restore-all.sh` est plus lourd: le lancer seulement en fen
 Verifier que les documents suivants restent coherents:
 
 ```bash
-rg -n "Mode rebuild-ready|Validation finale rebuild-ready|poppy-dry-run|poppy-apply|poppy-check" hosts/poppy/README.md hosts/poppy/runbook.md hosts/poppy/INDEX.md
+rg -n "Mode rebuild-ready|Validation finale rebuild-ready|poppy-dry-run|poppy-apply|poppy-check" hosts/poppy/README.md hosts/poppy/runbook.md
 ```
 
 Criteres OK:
@@ -404,7 +404,7 @@ tail -f /var/log/twenty-backup.log
 ### Status systemd
 ```bash
 systemctl status twenty.service
-systemctl status twenty-backup.timer
+systemctl status twenty-restic-backup.timer
 ```
 
 ### Restoration

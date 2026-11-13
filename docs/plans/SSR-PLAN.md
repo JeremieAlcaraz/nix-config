@@ -1,5 +1,7 @@
 # Plan de migration Astro SSR/Static (Mimosa)
 
+> **Plan historique : migration validée en janvier 2026.** Les chemins, versions et exemples de configuration ci-dessous décrivent cet état ; pour le déploiement actuel, consulter le README et les workflows du dépôt `j12zdotcom`, ainsi que [DEPLOYMENT.md](../DEPLOYMENT.md).
+
 Checklist des étapes réalisées et restantes pour passer du site statique à un mode SSR partiel (Astro 5+), sans casser l'infra.
 
 ## ✅ Fait (validé le 2026-01-21)

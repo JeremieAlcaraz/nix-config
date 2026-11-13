@@ -1,5 +1,7 @@
 # Plan de tâches — Migration Gateway Hawthorn
 
+> **Plan historique de migration.** La checklist et le rollback ci-dessous décrivent la situation de 2026 et ne sont pas une procédure actuelle. Pour l’exploitation et la reprise, consulter le [runbook Hawthorn](../../hosts/hawthorn/runbook.md) et son [README](../../hosts/hawthorn/README.md).
+
 Objectif: Déplacer Caddy + Cloudflare Tunnel de mimosa vers hawthorn pour centraliser le point d'entrée web, en commençant par la route `/` uniquement.
 
 Contraintes:

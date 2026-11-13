@@ -2,7 +2,7 @@
 
 Documentation pour les scripts de déploiement et maintenance de l'infrastructure.
 
-Voir le guide complet: [`../docs/MIMOSA_WEBSERVER_SETUP.md`](../docs/MIMOSA_WEBSERVER_SETUP.md)
+Voir le [guide de déploiement](../docs/DEPLOYMENT.md) et le [runbook Mimosa](../hosts/mimosa/runbook.md).
 
 ## Quick start
 
@@ -42,28 +42,4 @@ Les builds non destructifs d'autres hosts restent autorisés, donc `rebuild-all.
 
 ### Déployer le site j12zdotcom
 
-```bash
-# Déployer depuis n'importe où
-./scripts/deploy-j12zdotcom.sh
-
-# Ou depuis mimosa directement
-./scripts/deploy-j12zdotcom.sh --local
-
-# Aide
-./scripts/deploy-j12zdotcom.sh --help
-```
-
-## GitHub Actions
-
-Le workflow automatique est dans `.github/workflows/deploy-j12zdotcom.yml`.
-
-**Configuration requise** (GitHub Secrets):
-- `MIMOSA_SSH_KEY`: Clé SSH privée
-- `MIMOSA_HOST`: Host SSH (ex: `jeremie@192.0.2.20`)
-- `SSH_KNOWN_HOSTS`: Fingerprint SSH de mimosa
-
-**Déclenchement**:
-- Manuel: Actions → Deploy j12zdotcom → Run workflow
-- Auto: Configure webhook depuis j12zdotcom repo
-
-Voir [`../docs/MIMOSA_WEBSERVER_SETUP.md`](../docs/MIMOSA_WEBSERVER_SETUP.md) pour plus de détails.
+Le workflow actuel est dans `.gitea/workflows/deploy.yml` du dépôt `j12zdotcom`. Son README décrit la construction sur Magnolia et l'activation sur Mimosa.

@@ -93,9 +93,15 @@ coût/latence et validation Telegram. Appels payants et activation/restart éven
 restent à approuver séparément. #851 : parcours conversationnel français et preuve
 de durabilité avec #846. Aucun de ces tests live n'est déclaré réussi ici.
 
-## Références
+## Fondements de la recherche initiale
 
-- [Recherche initiale](STT-DICTIONARY-RESEARCH.md), observations du 6 octobre 2026.
+Le dictionnaire stocké peut dépasser le budget envoyé à chaque appel : Whisper-1 accepte un prompt de vocabulaire limité, et les tokens ne correspondent pas aux mots. Le hook Hermes `pre_transcription` reçoit notamment le fichier audio, le provider, le modèle, la langue et le prompt, mais pas de transcription ni d'historique de conversation. Il ne faut donc pas promettre une sélection selon le contenu du vocal sans couche supplémentaire et revue de confidentialité.
+
+Les aliases servent à rechercher des candidats ; les remplacements automatiques peuvent déformer une phrase légitime. Évaluer sur des vocaux autorisés les noms, omissions, faux remplacements, échos du lexique, latence et coût, en gardant le même audio, modèle, langue et prompt pour les comparaisons. Ne transmettre ni secrets ni historique complet pour construire le prompt. Les recommandations initiales étaient une étude, pas une preuve de déploiement ou de sauvegarde.
+
+Sources consultées le 6 octobre 2026 : [guide OpenAI speech-to-text](https://developers.openai.com/api/docs/guides/speech-to-text), [Raycast Dictation](https://manual.raycast.com/ai/dictation), [dictionnaire Wispr Flow](https://docs.wisprflow.ai/articles/4052411709-teach-flow-your-words-with-the-dictionary) et [OpenWhispr](https://github.com/OpenWhispr/openwhispr) (commit `f770e9211719a6e28d0578b480d8a23dea79d7ff`). Les limites propres à chaque produit ne sont pas des garanties pour Whisper ou Hermes.
+
+## Références
 - [Whisper upstream épinglé](https://github.com/openai/whisper/tree/86098128c0b4f24f0e2aa2994de830614b474227),
   `whisper/tokenizer.py` / `whisper/decoding.py` ; BPE MIT et attribution dans agents.
 - Issues : #846 (backup), #847 (STT validée), #848 (epic), #849/#850/#851.

@@ -1,6 +1,6 @@
 # Architecture de Déploiement - jeremiealcaraz.com
 
-> Documentation complète du système de déploiement automatisé avec GitHub Actions, NixOS et Tailscale
+> **Document historique, ne pas utiliser comme procédure d’exploitation.** Le workflow décrit ci-dessous utilise GitHub Actions ; le dépôt actuel `j12zdotcom` documente un déploiement Gitea construit sur Magnolia puis activé sur Mimosa. Pour le site, consulter le README et `.gitea/workflows/deploy.yml` de `j12zdotcom` ; pour le déploiement Nix général, voir [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ---
 

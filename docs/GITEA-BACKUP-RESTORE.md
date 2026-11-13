@@ -60,11 +60,11 @@ Après validation explicite de cet ID, le workflow gardé refuse d'agir si l'ens
 
 Cette commande ne crée pas de nouveau snapshot. Une relance manuelle de `gitea-restic-backup.service` reste une opération séparée nécessitant une approbation explicite.
 
-### Snapshot final pour la bascule LXC
+### Snapshot final de la bascule LXC (historique)
 
-Le cutover VM → LXC exige un snapshot supplémentaire créé **après le gel des écritures**, immédiatement avant la restauration finale. Voir `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
+Lors de la bascule VM → LXC réalisée en juillet 2026, un snapshot supplémentaire a été créé **après le gel des écritures**, immédiatement avant la restauration finale. Le résultat et l’identifiant du snapshot sont conservés dans le [plan de bascule](plans/GITEA-LXC-IDENTITY-CUTOVER.md).
 
-Le service quotidien actuel ne doit pas être utilisé tel quel pour cette étape : son trap redémarre Gitea, ce qui rouvrirait une fenêtre d'écritures après la copie finale. #624 devra fournir une unité ou un mode dédié avec ce contrat :
+Le service quotidien ne convenait pas à cette étape : son trap redémarre Gitea, ce qui aurait rouvert une fenêtre d'écritures après la copie finale. Le contrat prévu pour #624 était le suivant :
 
 - échec ou interruption → redémarrer Gitea sur la VM et annuler la bascule ;
 - succès → conserver Gitea arrêté et taguer le snapshot `gitea-cutover-final` ;
@@ -874,7 +874,7 @@ Utilise cette checklist pour une restauration sans stress :
 
 ## 🔗 Ressources
 
-- **Plan d'implémentation** : `docs/plans/GITEA-BACKUP-PLAN.md`
+- **Plan d'implémentation historique** : [GITEA-BACKUP-PLAN.md](plans/GITEA-BACKUP-PLAN.md), relatif à l’ancien pipeline.
 - **Code source backup** : `hosts/dandelion/services/gitea/gitea-backup.nix`
 - **Configuration Gitea** : `hosts/dandelion/configuration.nix`
 - **Secrets chiffrés** : `hosts/dandelion/secrets/dandelion.yaml` (éditer avec `sops`)
