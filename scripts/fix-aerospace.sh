@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Script pour appliquer la solution permanente au bug AeroSpace
-# Ce script automatise les étapes décrites dans docs/AEROSPACE-FIX.md
+# Diagnostic et contexte : ~/code/dotfiles/aerospace/README.md (l'ancien docs/AEROSPACE-FIX.md est dans l'historique Git d'infra)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -205,7 +205,7 @@ echo "  - stderr : tail -f ~/Library/Logs/AeroSpace/stderr.log"
 echo ""
 
 info "Documentation complète :"
-echo "  $REPO_ROOT/docs/AEROSPACE-FIX.md"
+echo "  $HOME/c/dotfiles/aerospace/README.md"
 echo ""
 
 success "Terminé ! 🎉"
