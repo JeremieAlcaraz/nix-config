@@ -874,7 +874,6 @@ Utilise cette checklist pour une restauration sans stress :
 
 ## 🔗 Ressources
 
-- **Plan d'implémentation historique** : [GITEA-BACKUP-PLAN.md](plans/GITEA-BACKUP-PLAN.md), relatif à l’ancien pipeline.
 - **Code source backup** : `hosts/dandelion/services/gitea/gitea-backup.nix`
 - **Configuration Gitea** : `hosts/dandelion/configuration.nix`
 - **Secrets chiffrés** : `hosts/dandelion/secrets/dandelion.yaml` (éditer avec `sops`)

@@ -11,7 +11,7 @@ Ce dépôt décrit les machines, leurs workloads et leurs procédures selon une 
 | Déployer une configuration NixOS existante | [Workflow cache-first](../README.md#déployer-les-systèmes-nix) et variante pour une cible dans [AGENTS.md](../AGENTS.md) |
 | Gérer les secrets | [Gestion des secrets](SECRETS.md) et règles du dépôt dans [AGENTS.md](../AGENTS.md#secrets-et-sécurité) |
 | Mettre à jour Gitea sur Dandelion | [Procédure de mise à jour](SOP-GITEA-UPGRADE.md) et [aide courte](../_docs/how-to-update-gitea-on-dandelion.md) |
-| Sauvegarder ou restaurer | [Inventaire des sauvegardes](backups/INVENTORY.md), [stratégie de restauration](backups/RESTORE-STRATEGY.md) et runbook du host |
+| Sauvegarder ou restaurer | [Inventaire des sauvegardes](backups/INVENTORY.md), [stratégie de restauration](backups/RESTORE-STRATEGY.md), [exploitation Restic Daisy](restic/RESTIC.md) et runbook du host |
 | Publier un service Tailscale | [Services Tailscale](TAILSCALE-SERVICES.md) et procédure déclarative dans [AGENTS.md](../AGENTS.md#services-tailscale--méthode-obligatoire) |
 | Utiliser la plateforme navigateur | [Architecture navigateur partagée](architecture/shared-browser-automation-platform.md) |
 

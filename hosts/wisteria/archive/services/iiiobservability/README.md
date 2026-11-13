@@ -28,5 +28,5 @@ See `secrets/wisteria.yaml.example` at the host root.
 
 ## References
 
-- EPIC factory : `~/code/infra/_factory/epic-piiii-observability-iii-pi-tracing/`
+- EPIC factory : `~/code/infra/_factory/epic-piiii-observability-iii-pi-tracing/` (local, non versionné ; seuls `ai-resume.txt` et `issues-mapping.json` restent, les specs et plans ont été retirés dans #887)
 - iii worker pi : https://github.com/iii-hq/workers/tree/main/pi
