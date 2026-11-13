@@ -1,4 +1,6 @@
 .claude/settings.local.json
+# État local des sessions et objectifs Pi
+.pi-glla/
 # macOS Finder metadata
 .DS_Store
 

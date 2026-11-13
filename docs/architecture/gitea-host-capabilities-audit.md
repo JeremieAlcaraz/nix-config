@@ -5,61 +5,61 @@
 Pour un agent partagé, les ✅ locaux restent absents : son moteur, son workspace et ses accès seront déclarés une seule fois sur le host qui l’exécute. Les services qu’il accompagne restent indiqués dans cette matrice.
 
 | Host / usage | Pi | Hermes | Agent partagé | TUIOS | Git | API Gitea | Telegram | Actions métier |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [acacia](../../hosts/acacia/) — VM de développement Ubuntu | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [anemone](../../hosts/anemone/) — MimiFit : sport, données et assistant | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [aster](../../hosts/aster/) — Agent de tâches et automatisation navigateur | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| --- | --- | --- | --- | --- | --- | --- | --: | --- |
+| [acacia](../../hosts/acacia/) — VM de développement Ubuntu | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| [anemone](../../hosts/anemone/) — MimiFit : sport, données et assistant | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [aster](../../hosts/aster/) — Agent de tâches et automatisation navigateur | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | [azalea](../../hosts/azalea/) — Ancien serveur Content retiré | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [bellflower](../../hosts/bellflower/) — Passerelle Matrix pour Google Messages | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [bluebell](../../hosts/bluebell/) — MimiContent et KiwiFS | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [browallia](../../hosts/browallia/) — Navigateur partagé et automatisation | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [buttercup](../../hosts/buttercup/) — MimiBook : livres et documents | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [calendula](../../hosts/calendula/) — MimiRemind : rappels | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| [bellflower](../../hosts/bellflower/) — Passerelle Matrix pour Google Messages | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [bluebell](../../hosts/bluebell/) — MimiContent et KiwiFS | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [browallia](../../hosts/browallia/) — Navigateur partagé et automatisation | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
+| [buttercup](../../hosts/buttercup/) — MimiBook : livres et documents | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [calendula](../../hosts/calendula/) — MimiRemind : rappels | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [camellia](../../hosts/camellia/) — Administration privée du site J12Z | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [carnation](../../hosts/carnation/) — Passerelle Matrix pour Instagram | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [carnation](../../hosts/carnation/) — Passerelle Matrix pour Instagram | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [clover](../../hosts/clover/) — Proxy des modèles IA | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [cosmos](../../hosts/cosmos/) — OSS Observatory : suivi de projets open source | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [crocus](../../hosts/crocus/) — Serveur Proxmox qui héberge des machines | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [cosmos](../../hosts/cosmos/) — OSS Observatory : suivi de projets open source | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [crocus](../../hosts/crocus/) — Serveur Proxmox qui héberge des machines | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [dahlia](../../hosts/dahlia/) — Imagia : bibliothèque de prompts et images | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [daisy](../../hosts/daisy/) — Serveur Proxmox principal des applications | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [dandelion](../../hosts/dandelion/) — Serveur Gitea et base de données | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [daisy](../../hosts/daisy/) — Serveur Proxmox principal des applications | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [dandelion](../../hosts/dandelion/) — Serveur Gitea et base de données | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [edelweiss](../../hosts/edelweiss/) — Modèle de machine virtuelle NixOS | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | [foxglove](../../hosts/foxglove/) — Ancien test SurrealDB retiré | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [freesia](../../hosts/freesia/) — Tableau de bord Homarr personnalisé | ? | ? | ❌ | ? | ? | ? | ? | ? |
-| [fuchsia](../../hosts/fuchsia/) — Passerelle Matrix pour Meta | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [freesia](../../hosts/freesia/) — Tableau de bord Homarr personnalisé | ? | ? | ❌ | ? | ? | ? | ❌ | ❌ |
+| [fuchsia](../../hosts/fuchsia/) — Passerelle Matrix pour Meta | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [gardenia](../../hosts/gardenia/) — CRM Twenty actuellement arrêté | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [hawthorn](../../hosts/hawthorn/) — Passerelle publique et tunnels | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [heather](../../hosts/heather/) — MimiHome : recherche de logement | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [hyacinth](../../hosts/hyacinth/) — Passerelle et agent Hermes | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [iris](../../hosts/iris/) — Serveur Proxmox hébergeant Mimosa | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [jasmine](../../hosts/jasmine/) — MimiRelation : application et workspace | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [jonquil](../../hosts/jonquil/) — MimiJob : offres et candidatures | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [larkspur](../../hosts/larkspur/) — Serveur et outils Matrix | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [lavender](../../hosts/lavender/) — Serveur de compilation Android | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [lily](../../hosts/lily/) — Documents Generator : génération de documents | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [lotus](../../hosts/lotus/) — Stockage Garage compatible S3 | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [magnolia](../../hosts/magnolia/) — Serveur de build et cache Nix | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [hawthorn](../../hosts/hawthorn/) — Passerelle publique et tunnels | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [heather](../../hosts/heather/) — MimiHome : recherche de logement | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [hyacinth](../../hosts/hyacinth/) — Passerelle et agent Hermes | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| [iris](../../hosts/iris/) — Serveur Proxmox hébergeant Mimosa | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [jasmine](../../hosts/jasmine/) — MimiRelation : application et workspace | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [jonquil](../../hosts/jonquil/) — MimiJob : offres et candidatures | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [larkspur](../../hosts/larkspur/) — Serveur et outils Matrix | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [lavender](../../hosts/lavender/) — Serveur de compilation Android | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [lily](../../hosts/lily/) — Documents Generator : génération de documents | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [lotus](../../hosts/lotus/) — Stockage Garage compatible S3 | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [magnolia](../../hosts/magnolia/) — Serveur de build et cache Nix | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [marigold](../../hosts/marigold/) — Mac principal et miroirs Git | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [mimosa](../../hosts/mimosa/) — Site J12Z et services web | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
-| [muscari](../../hosts/muscari/) — Serveur Proxmox hébergeant plusieurs machines | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [myosotis](../../hosts/myosotis/) — Surveillance et alertes de l’infrastructure | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
-| [orchid](../../hosts/orchid/) — Téléphone Android et Termux | ? | ? | ❌ | ? | ? | ? | ? | ? |
-| [peony](../../hosts/peony/) — Brand : identité de marque | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| [mimosa](../../hosts/mimosa/) — Site J12Z et services web | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [muscari](../../hosts/muscari/) — Serveur Proxmox hébergeant plusieurs machines | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [myosotis](../../hosts/myosotis/) — Surveillance et alertes de l’infrastructure | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
+| [orchid](../../hosts/orchid/) — Téléphone Android et Termux | ? | ? | ❌ | ? | ? | ? | ✅ si agent | ❌ |
+| [peony](../../hosts/peony/) — Brand : identité de marque | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [petunia](../../hosts/petunia/) — MimiMacro : automatisations | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | [poppy](../../hosts/poppy/) — Ancien serveur retiré | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [primrose](../../hosts/primrose/) — Automatisations Google Calendar | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| [primrose](../../hosts/primrose/) — Automatisations Google Calendar | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | [seedling](../../hosts/seedling/) — Modèle de conteneur Debian | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | [snowdrop](../../hosts/snowdrop/) — Sandbox pour expérimenter les dotfiles | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [tulip](../../hosts/tulip/) — Runner Gitea Actions | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ? | ? |
+| [tulip](../../hosts/tulip/) — Runner Gitea Actions | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé |
 | [verbena](../../hosts/verbena/) — Modèle de machine virtuelle NixOS | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [violet](../../hosts/violet/) — Memos : notes personnelles | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| [violet](../../hosts/violet/) — Memos : notes personnelles | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [whitelily](../../hosts/whitelily/) — Ancienne VM n8n retirée | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | [wisteria](../../hosts/wisteria/) — Ancien test observabilité retiré | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| [zinnia](../../hosts/zinnia/) — Inspiration : tableaux et idées visuelles | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ? | ? |
+| [zinnia](../../hosts/zinnia/) — Inspiration : tableaux et idées visuelles | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 Les colonnes TUIOS, Git et API Gitea traduisent ton choix de développement distant. Les dépôts et droits exacts restent à préciser. Le Git existant d’un runner ou d’un service peut être conservé même si aucun nouvel accès agent local n’est demandé.
 
-**Telegram** : tu le souhaites pour certaines applications seulement ; je n’ai donc sélectionné aucune application à ta place. **Actions métier** : tu as validé le principe (lecture, création, modification, suppression selon l’application), mais les outils et opérations exacts restent à définir. Les « ? » rendent ces précisions visibles.
+**Telegram et actions métier** : les deux colonnes reprennent maintenant ta sélection dans la seconde interview. « ✅ partagé » signifie que la capacité passe par l’agent Matrix ou infrastructure, sans installer un agent sur chaque host. Orchid : Telegram souhaité si son agent est retenu ; moteur encore à choisir. Calendar n’a été retenu ni pour Telegram ni pour les actions métier. Les opérations et outils exacts restent à définir, même avec un ✅.
 
 ## Tes remarques et la suite proposée
 
@@ -74,4 +74,4 @@ Les colonnes TUIOS, Git et API Gitea traduisent ton choix de développement dist
 
 Les [réponses conservées](../../ops/remote-workspace/host-preferences.json) servent de base de travail à #862. Ce fichier ne configure pas les machines et aucun installateur ne l’applique. La déclaration finale devra relier host, projet, moteur, canaux et permissions ; l’installateur préparera ensuite les outils, le workspace, les accès et la sauvegarde, avec vérifications. Le socle Pi dispose déjà de [son mécanisme d’installation](../../ops/pi/README.md), mais l’installation générique de toutes ces capacités reste à construire.
 
-La prochaine clarification peut se limiter aux applications que tu veux joindre par Telegram, puis aux actions métier attendues. Les choix déjà exprimés ne sont pas à refaire.
+Les choix Telegram et actions métier sont enregistrés. La suite consiste à définir les outils et droits concrets pour les agents retenus, notamment Matrix et infrastructure. Les choix déjà exprimés ne sont pas à refaire.
