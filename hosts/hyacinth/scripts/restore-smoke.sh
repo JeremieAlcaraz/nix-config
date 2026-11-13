@@ -46,8 +46,7 @@ trap cleanup EXIT
 
 restic restore latest \
   --host hyacinth \
-  --tag hyacinth \
-  --tag hermes-gateway \
+  --tag hyacinth,hermes-gateway \
   --target "$RESTORE_DIR"
 
 ROOT="$(find "$RESTORE_DIR" -type d -path '*/var/lib/hyacinth-backup/hermes-runtime' -print -quit)"
