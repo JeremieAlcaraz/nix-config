@@ -5,7 +5,6 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CONTRACT="$ROOT/hosts/dandelion/migration/cutover-contract.json"
 INVENTORY="$ROOT/hosts/dandelion/inventory.yaml"
 SERVICES="$ROOT/ops/tailscale/services.json"
-PLAN="$ROOT/docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md"
 
 jq -e '
   .api_version == "infra.jeremiealcaraz.com/gitea-cutover/v1"
@@ -67,22 +66,6 @@ jq -e '
   [.services[] | select(.name == "gitea" and .host == "dandelion" and .port == 3000)] | length == 1
 ' "$SERVICES" >/dev/null
 
-for required in \
-  'gitea-cutover-final' \
-  'aucune écriture ne reprend sur la VM après ce snapshot' \
-  'current daily service' \
-  'just ts-service-add gitea dandelion 3000' \
-  'Après réouverture des écritures' \
-  'dandelion-rollback-vm'; do
-  case "$required" in
-    'current daily service')
-      grep -Fq 'service quotidien actuel' "$PLAN"
-      ;;
-    *)
-      grep -Fq "$required" "$PLAN"
-      ;;
-  esac
-done
 
 # No active second canonical host may be introduced by this planning story.
 [[ ! -e "$ROOT/hosts/dandelion-stage/inventory.yaml" ]]

@@ -10,7 +10,7 @@ Operate the temporary NixOS LXC used for Gitea restore validation. This host is 
 - NixOS config: `hosts/dandelion-stage/configuration.nix`;
 - image output: `nixosConfigurations.dandelion-stage.config.system.build.tarball`;
 - target: Daisy CT134;
-- restore/cutover contract: `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
+- restore/cutover contract: `hosts/dandelion/migration/cutover-contract.json` (retired design document: `git show 5c6c55cc:docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`).
 
 ## Build without runtime mutation
 

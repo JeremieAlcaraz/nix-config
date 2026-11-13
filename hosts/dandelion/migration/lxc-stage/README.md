@@ -31,4 +31,4 @@ just host-check dandelion-stage
 
 Provision and apply default to dry-run. Runtime creation is blocked until #622 records three successful automatic Restic runs and the operator supplies exact confirmation plus secret files.
 
-See [`runbook.md`](./runbook.md) and [`docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`](../../../../docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md).
+See [`runbook.md`](./runbook.md) and [`../cutover-contract.json`](../cutover-contract.json). The retired design document remains in Git history: `git show 5c6c55cc:docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.

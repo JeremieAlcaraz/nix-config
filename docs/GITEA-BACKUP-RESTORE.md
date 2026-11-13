@@ -62,7 +62,7 @@ Cette commande ne crée pas de nouveau snapshot. Une relance manuelle de `gitea-
 
 ### Snapshot final de la bascule LXC (historique)
 
-Lors de la bascule VM → LXC réalisée en juillet 2026, un snapshot supplémentaire a été créé **après le gel des écritures**, immédiatement avant la restauration finale. Le résultat et l’identifiant du snapshot sont conservés dans le [plan de bascule](plans/GITEA-LXC-IDENTITY-CUTOVER.md).
+Lors de la bascule VM → LXC réalisée en juillet 2026, un snapshot supplémentaire a été créé **après le gel des écritures**, immédiatement avant la restauration finale. Le résultat et l’identifiant du snapshot sont conservés dans le contrat [`hosts/dandelion/migration/cutover-contract.json`](../hosts/dandelion/migration/cutover-contract.json) (`execution.final_snapshot_id`) ; le plan de bascule retiré reste consultable avec `git show 5c6c55cc:docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
 
 Le service quotidien ne convenait pas à cette étape : son trap redémarre Gitea, ce qui aurait rouvert une fenêtre d'écritures après la copie finale. Le contrat prévu pour #624 était le suivant :
 

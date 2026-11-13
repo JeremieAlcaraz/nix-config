@@ -65,7 +65,7 @@ After explicit approval under #626, the former `/var/lib/containers` tree, two o
 
 ## Identity-preserving LXC cutover
 
-The canonical cutover design is [`docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`](../../docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md), backed by `migration/cutover-contract.json`.
+The canonical cutover contract is `migration/cutover-contract.json`. The original design document was retired after the cutover; read it from Git history with `git show 5c6c55cc:docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`.
 
 The cutover completed on 2026-07-23 from final snapshot `136b4b0ba2d41fe46e40f517abd0d6dbb1b0423b3ce1106a3ca6d5fbcf6655a6` after writes were frozen. The canonical Tailscale state and SSH host keys were transferred only after the source services were stopped.
 

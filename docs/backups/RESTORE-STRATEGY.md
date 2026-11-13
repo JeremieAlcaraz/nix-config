@@ -96,7 +96,7 @@ La commande peut solliciter Google Drive et rencontrer temporairement un rate-li
 
 ### Gitea
 
-Guide complet : `docs/GITEA-BACKUP-RESTORE.md`. Pour la migration VM → LXC, appliquer en plus le contrat de fraîcheur et d'identité de `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md` : snapshot final après gel des écritures, restauration explicite du même ID, puis transfert d'identité.
+Guide complet : `docs/GITEA-BACKUP-RESTORE.md`. Pour la migration VM → LXC, appliquer en plus le contrat de fraîcheur et d'identité de `hosts/dandelion/migration/cutover-contract.json` (document de conception retiré, consultable avec `git show 5c6c55cc:docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md`) : snapshot final après gel des écritures, restauration explicite du même ID, puis transfert d'identité.
 
 Ancienne commande interactive pour les archives historiques de la VM de rollback ; ne pas l’utiliser pour restaurer le pipeline Restic canonique du LXC :
 
