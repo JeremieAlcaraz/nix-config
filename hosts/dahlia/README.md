@@ -6,7 +6,7 @@
 
 - Hypervisor: `daisy`
 - CTID: `123`
-- Runtime: Debian 12 LXC
+- Declared runtime: Debian 13 LXC (see `inventory.yaml`; verify the installed OS before reconstruction)
 - Workload declaration: `services/imagia/`
 - Tailscale service: `svc:imagia` → `dahlia:3006`
 - Runtime data: `/opt/daisy-apps/imagia/.local`
