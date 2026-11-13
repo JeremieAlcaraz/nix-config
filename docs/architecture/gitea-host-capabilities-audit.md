@@ -5,7 +5,7 @@
 Pour un agent partagé, les ✅ locaux restent absents : son moteur, son workspace et ses accès seront déclarés une seule fois sur le host qui l’exécute. Les services qu’il accompagne restent indiqués dans cette matrice.
 
 | Host / usage | Pi | Hermes | Agent partagé | TUIOS | Git | API Gitea | Telegram | Actions métier |
-| --- | --- | --- | --- | --- | --- | --- | --: | --- |
+| --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [acacia](../../hosts/acacia/) — VM de développement Ubuntu | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
 | [anemone](../../hosts/anemone/) — MimiFit : sport, données et assistant | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [aster](../../hosts/aster/) — Agent de tâches et automatisation navigateur | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ |
