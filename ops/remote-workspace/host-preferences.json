@@ -1,0 +1,362 @@
+{
+  "status": "user-preferences-not-runtime-configuration",
+  "source": "Interview utilisateur complétée dans cette session",
+  "hosts": [
+    {
+      "host": "acacia",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "anemone",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "aster",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "azalea",
+      "choice": "none",
+      "note": "Proposition utilisateur : masquer les hosts retirés dans la vue courante ; ne pas supprimer leur historique.",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "bellflower",
+      "choice": "shared",
+      "note": "Développer la proposition Matrix partagée ; regroupement des conteneurs suggéré, pas décidé.",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "bluebell",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "browallia",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "buttercup",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "calendula",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "camellia",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "carnation",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "clover",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "cosmos",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "crocus",
+      "choice": "shared",
+      "note": "Développer le fonctionnement de l’agent partagé infra.",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "dahlia",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "daisy",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "dandelion",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "edelweiss",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "foxglove",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "freesia",
+      "choice": "undecided",
+      "note": "Décision reportée explicitement.",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "fuchsia",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "gardenia",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "hawthorn",
+      "choice": "shared",
+      "note": "Expliquer la proposition pour la gateway.",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "heather",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "hyacinth",
+      "choice": "hermes-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "iris",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "jasmine",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "jonquil",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "larkspur",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "lavender",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "lily",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "lotus",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "magnolia",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "marigold",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "mimosa",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "muscari",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "myosotis",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "orchid",
+      "choice": "undecided",
+      "note": "Intérêt pour un agent exécuté sur le téléphone pour le piloter ; moteur et accès non choisis.",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "peony",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "petunia",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "poppy",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "primrose",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "seedling",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "snowdrop",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "tulip",
+      "choice": "shared",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "verbena",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "violet",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    },
+    {
+      "host": "whitelily",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "wisteria",
+      "choice": "none",
+      "note": "",
+      "telegram": "not-requested",
+      "business_actions": "not-requested"
+    },
+    {
+      "host": "zinnia",
+      "choice": "pi-tuios",
+      "note": "",
+      "telegram": "undecided",
+      "business_actions": "per-application-to-define"
+    }
+  ],
+  "policy": {
+    "telegram": "Certaines applications seulement : sélection à définir",
+    "business_actions": "Oui selon les besoins de chaque application ; opérations et droits à définir",
+    "shared_engine": "Non choisi",
+    "activation": "Aucune installation autorisée par ce fichier"
+  }
+}
