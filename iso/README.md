@@ -152,9 +152,6 @@ Si tu es sur macOS et que le build échoue :
 ssh magnolia
 cd /etc/nixos/iso
 ./build-iso.sh
-
-# Option 2: Utiliser remote builder (avancé)
-# Voir docs/BUILD-OPTIMIZATION.md
 ```
 
 ### Build très lent
@@ -191,7 +188,7 @@ Voir [docs/BUILD-ISO.md](../docs/BUILD-ISO.md) pour le guide concis.
 ## 🆘 Besoin d'aide ?
 
 - Guide : `docs/BUILD-ISO.md`
-- Optimisation builds : `docs/BUILD-OPTIMIZATION.md`
+- Cache binaire Magnolia : [`docs/BINARY_CACHE_SETUP.md`](../docs/BINARY_CACHE_SETUP.md)
 - Config ISO : `iso/custom-installer.nix`
 
 ---
