@@ -4,6 +4,8 @@ ISO personnalisée NixOS optimisée pour Proxmox avec console série (ttyS0) et 
 
 ## 🚀 Quick Start
 
+Exécuter les commandes de build sur Magnolia, depuis le dossier `iso/` du dépôt. La politique du dépôt interdit les évaluations et builds Nix sur Marigold sans approbation explicite de la commande exacte.
+
 ```bash
 # Builder l'ISO (synchronisée avec le flake principal)
 ./build-iso.sh
@@ -90,6 +92,14 @@ ls -lh result/iso/*.iso
 
 ### Via SCP (recommandé)
 
+Depuis Magnolia, copier l’image construite vers le Mac :
+
+```bash
+scp /etc/nixos/iso/nixos-installer-ttyS0-YYYY-MM-DD.iso marigold:~/Downloads/
+```
+
+Puis, si nécessaire, la transférer vers Proxmox :
+
 ```bash
 # Copier vers Downloads
 cp nixos-installer-ttyS0-YYYY-MM-DD.iso ~/Downloads/
@@ -119,6 +129,8 @@ sudo ./scripts/install-nixos.sh
 ```
 
 ## ⏱️ Performances
+
+Les mesures ci-dessous sont historiques et ne constituent pas une autorisation de build sur Marigold.
 
 ### Temps de build (première fois)
 
@@ -181,13 +193,8 @@ df -h
 - ✅ Après une mise à jour majeure (24.11 → 25.05)
 - ❌ Pas besoin à chaque petit changement
 
-## 📚 Documentation
-
-Voir [docs/BUILD-ISO.md](../docs/BUILD-ISO.md) pour le guide concis.
-
 ## 🆘 Besoin d'aide ?
 
-- Guide : `docs/BUILD-ISO.md`
 - Cache binaire Magnolia : [`docs/BINARY_CACHE_SETUP.md`](../docs/BINARY_CACHE_SETUP.md)
 - Config ISO : `iso/custom-installer.nix`
 

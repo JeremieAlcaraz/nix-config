@@ -6,6 +6,7 @@ Dandelion is the canonical NixOS LXC 134 on Daisy and runs native Gitea/PostgreS
 
 ```bash
 just host-check dandelion
+# Depuis Magnolia uniquement :
 nix flake check --no-build
 ```
 
@@ -71,7 +72,7 @@ The cutover completed on 2026-07-23 from final snapshot `136b4b0ba2d41fe46e40f51
 Key operator rules:
 
 - VM 105 (`dandelion-rollback-vm`) was retired and deleted from Muscari on 2026-07-26 (issue #640) after the rollback window closed under #625 and the retirement gates were re-verified and explicitly approved;
-- `svc:gitea`, the node DNS and Gitea 1.26 terminate on LXC 134 exclusively;
+- at cutover, `svc:gitea`, the node DNS and Gitea 1.26 terminated on LXC 134 exclusively; check the installed version separately;
 - rollback to a VM is no longer possible; recovery must go through a fresh Restic restore (see `docs/backups/RESTORE-STRATEGY.md`) into a newly provisioned host.
 
 Validate the repository-only contract with:

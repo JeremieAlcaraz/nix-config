@@ -1,5 +1,15 @@
 # Backup/Restore Matrix — poppy
 
+> Poppy est retirée (`lifecycle: retired`). Cette matrice décrit l’ancien runtime ; elle ne décrit aucun timer actif et ses commandes ne doivent pas être relancées sur la production actuelle.
+
+## Preuves historiques de restauration (avril 2026)
+
+Issues de l’épopée #94 (mode Restic unique), dont le dossier de planification a été retiré :
+
+- 2026-04-16, Twenty : backup forcé, canari dans `twenty_twenty-server-data`, restauration du snapshot `826afecd`, recopie des volumes et redémarrage ; canari supprimé et `twenty.service` actif.
+- 2026-04-16, Vikunja : backup forcé, canari dans `/root/apps/vikunja/data`, restauration temporaire du snapshot `f30e5be4`, recopie complète et redémarrage ; canari supprimé et `vikunja.service` actif. Vikunja a ensuite été décommissionnée.
+- Le snapshot `ee7783b7` a validé l’exécution manuelle de `twenty-restic-backup.service` après la migration vers les repos canoniques sans suffixe `-bak`.
+
 ## Référence rapide
 
 | App | Service backup | Fréquence backup | Repo Drive (restic) | Prune | Commande restore recommandée |

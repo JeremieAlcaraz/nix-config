@@ -1,6 +1,6 @@
 # Runbook — Fuchsia
 
-Fuchsia is Crocus LXC 117 and owns the production Matrix Meta bridge under `services/matrix-meta/`.
+Fuchsia is Crocus LXC 117 and owns the production Matrix Meta bridge under `services/matrix-meta/`. The bridge depends on the Larkspur Matrix core through `matrix-meta-audit-proxy`; the local `matrix-tuwunel` (`poc.local`) is a residual proof of concept not used by the bridge (see [README](README.md)).
 
 ## Read-only check
 

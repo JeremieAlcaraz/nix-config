@@ -91,7 +91,7 @@ Daisy est la cible par défaut. La déclaration Git complète, ses validations e
 
 ## Convention Acacia
 
-`acacia` est une VM Debian dev sur Proxmox. Elle n’est pas une configuration NixOS, mais elle est bien un hôte infra: ses définitions vivent donc dans `hosts/acacia/`.
+L’inventaire décrit `acacia` comme une VM de développement Ubuntu 24.04 sur Proxmox ; elle était arrêtée lors de l’audit, donc son OS courant n’a pas été vérifié par SSH. Le dossier Packer décrit séparément un projet de template Debian. Les deux déclarations vivent sous `hosts/acacia/` ; leur convergence reste à vérifier avant une reconstruction.
 
 ```text
 hosts/acacia/

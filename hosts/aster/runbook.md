@@ -1,6 +1,6 @@
 # Runbook — aster
 
-`aster` is CT `112`, currently named `ai-lxc`, used as a long-lived Tailscale worker with ephemeral per-task workspaces.
+`aster` is CT `112`, formerly named `ai-lxc`, used as a long-lived Tailscale worker with ephemeral per-task workspaces.
 
 ## Démarrage Proxmox
 

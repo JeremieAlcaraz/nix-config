@@ -91,7 +91,7 @@
         "name": "matrix-meta",
         "source": "services/matrix-meta",
         "dependencies": {
-          "coverage": "partial", "notes": "Runbooks Fuchsia/Larkspur confirment le core partagé ; le README conserve un Tuwunel local. Convergence documentaire et providers Meta externes à compléter.",
+          "coverage": "partial", "notes": "Observé le 2026-11-13 : le bridge appelle larkspur:8008 via matrix-meta-audit-proxy ; le Tuwunel local poc.local n'est pas utilisé. Providers Meta externes à compléter.",
           "evidence": ["runbook.md", "README.md"],
           "services": [{"target": "larkspur/matrix-core", "purpose": "Disponibilité du core Matrix partagé", "evidence": ["runbook.md", "repo://hosts/larkspur/runbook.md"]}]
         },

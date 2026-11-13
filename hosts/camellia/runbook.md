@@ -4,7 +4,7 @@
 
 Recréer ou réaligner le host admin sans étapes manuelles cachées.
 
-`camellia` est le modèle LXC production déjà aligné avec la convention fleurs : host first-class sous `hosts/camellia/`, parent Proxmox déclaré comme `platform.proxmox_node: crocus`, provider `pve-ct-provider`, et anciens noms conservés dans `legacy_names`.
+`camellia` est un host LXC de production sous `hosts/camellia/`, avec `spec.placement.hypervisor: crocus` dans l’inventaire, le provider `pve-ct-provider` et ses anciens noms conservés dans `legacy_names`.
 
 ## Appliquer l'état déclaré
 

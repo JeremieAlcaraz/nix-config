@@ -31,7 +31,7 @@ just host-check azalea
 
 6. Run `just host-apply azalea apply`; existing CT-local secret files and mutable data are preserved unless replacement is explicitly requested.
 7. Restore the protected state following `services/content/backup/README.md`.
-8. Run `just host-check azalea` and verify the declared Tailscale service.
+8. Run `just host-check azalea` and verify that the canonical Tailscale service remains on Bluebell. Do not publish or transfer it to Azalea without a separate approved cutover.
 
 
 ## Repository-only rollback

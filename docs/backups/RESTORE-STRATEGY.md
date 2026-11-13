@@ -1,6 +1,8 @@
 # Stratégie finale backup, alerting et restore
 
-Dernière mise à jour : 2026-07-26.
+Dernière mise à jour de fond : 2026-07-26.
+
+> **Attention : document partiellement historique.** Les lignes et commandes Poppy décrivent l’ancien hébergement, et la commande d’archive Gitea ci-dessous concerne l’ancien pipeline. Pour une intervention, vérifier l’inventaire et le runbook du host actuel, puis utiliser la procédure canonique de chaque service. Les résultats datés ne prouvent pas l’état actuel des sauvegardes.
 
 Validation runtime la plus récente : [`RESTORE-VALIDATION-2026-07-19.md`](./RESTORE-VALIDATION-2026-07-19.md). Elle couvre l'intégrité des composants ; les validations applicatives de bout en bout restent suivies dans #473 et #576–#580. Les anciennes lignes Poppy ci-dessous restent historiques et seront consolidées dans #474.
 
@@ -96,7 +98,7 @@ La commande peut solliciter Google Drive et rencontrer temporairement un rate-li
 
 Guide complet : `docs/GITEA-BACKUP-RESTORE.md`. Pour la migration VM → LXC, appliquer en plus le contrat de fraîcheur et d'identité de `docs/plans/GITEA-LXC-IDENTITY-CUTOVER.md` : snapshot final après gel des écritures, restauration explicite du même ID, puis transfert d'identité.
 
-Commande interactive recommandée sur `dandelion` :
+Ancienne commande interactive pour les archives historiques de la VM de rollback ; ne pas l’utiliser pour restaurer le pipeline Restic canonique du LXC :
 
 ```bash
 cd /tmp

@@ -2,6 +2,8 @@
 
 `daisy` est le node Proxmox VE applicatif principal, destiné aux CT LXC légers pour les nouveaux services et pour la reconstruction des workloads ex-`poppy`.
 
+> Les sections de restauration issues de l’ancienne migration contiennent des états et commandes historiques. Pour toute intervention, identifier le host actuel dans les inventaires et utiliser son runbook. En particulier, Azalea est retirée et Content appartient à Bluebell ; ne pas appliquer les anciennes commandes Azalea à la production.
+
 ## Vérification rapide
 
 Depuis le repo `infra` :
@@ -208,24 +210,9 @@ just daisy-service-add <service> <ct-host> <port> apply
 - Ne pas installer d'app directement sur l'hôte PVE.
 - Garder les limites basses par défaut : 1 vCPU, 512MB-1GB RAM pour petits services, disque ajusté au besoin.
 
-## Services restaurés
+## Services et hôtes
 
-| App | CTID | CT hostname | Tailscale node | Tailnet service | Status |
-| --- | ---: | --- | --- | --- | --- |
-| Garage / S3 | 120 | `lotus` | `lotus` | `https://host.tailnet.example/` | running |
-| Memos | 121 | `violet` | `violet` | `https://host.tailnet.example/` | running |
-| Inspiration | 122 | `zinnia` | `zinnia` | `https://host.tailnet.example/` | running |
-| Imagia | 123 | `dahlia` | `dahlia` | `https://host.tailnet.example/` | running |
-| Brand | 124 | `peony` | `peony` | `https://host.tailnet.example/` | running |
-| Dashboard | 125 | `freesia` | `freesia` | `https://host.tailnet.example/` | running |
-| Twenty | 126 | `gardenia` | `gardenia` | `https://host.tailnet.example/` | intentionally stopped |
-| OSS Observatory | 127 | `cosmos` | `cosmos` | `https://host.tailnet.example/` | running |
-| Content | 128 | `azalea` | `azalea` | `https://host.tailnet.example/` | running |
-| Documents | 129 | `lily` | `lily` | `https://host.tailnet.example/` | running |
-| Gitea large runner | 130 | `tulip` | `tulip` | n/a | running |
-| Calendar worker | 131 | `primrose` | `primrose` | none | running |
-
-Les CTs utilisent des noms de fleurs (`lotus`, `violet`, `zinnia`, `dahlia`, `peony`, `freesia`, `gardenia`, `cosmos`, `azalea`, `lily`) ; les noms applicatifs restent portés par les services Tailscale (`svc:s3`, `svc:memos`, `svc:inspiration`, `svc:imagia`, `svc:brand`, `svc:dashboard`, `svc:twenty`, `svc:oss`, `svc:content`, `svc:documents`).
+Consulter `just daisy-guest-index` pour les associations dérivées des inventaires, puis le README et le runbook du host concerné. Cette vue décrit l’état déclaré ; elle ne remplace pas une vérification en lecture seule du service. Les sections suivantes conservent des éléments de la migration historique depuis Poppy.
 
 ## Garage
 
@@ -440,9 +427,11 @@ curl -s https://host.tailnet.example/aster/status | jq '.ok, .status'
 
 Résultat attendu : `http=200 verify=0`, `ops=200 verify=0`, et `/aster/status` retourne `ok: true`.
 
-## Content
+## Content — historique Azalea
 
-Content est restauré depuis `poppy` dans un CT dédié.
+Azalea est retirée ; Content est désormais déclaré sur [Bluebell](../bluebell/README.md). Les commandes et versions ci-dessous décrivent l’ancien runtime et ne constituent pas une procédure d’exploitation actuelle.
+
+Content avait été restauré depuis `poppy` dans un CT dédié.
 
 - CTID : `128`
 - CT hostname : `azalea`
@@ -575,7 +564,9 @@ Ne jamais réactiver n8n pendant que le writer Go est actif. La base SQLite est 
 
 ## Backups restic des CT applicatifs
 
-Les apps restaurées depuis `poppy` ont des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
+> Le tableau et les exemples ci-dessous décrivent la migration historique. Les hôtes, timers et chemins ont pu changer : vérifier l’inventaire généré et le runbook de chaque workload. Azalea est retirée ; sa ligne ne décrit pas un timer actif.
+
+Les apps restaurées depuis `poppy` avaient des timers restic dédiés dans leurs CTs. Les snapshots sont écrits dans les repos `rclone:gdrive_capsule:<app>` existants, avec le hostname fleur du CT pour distinguer les nouveaux backups Daisy des anciens snapshots `poppy`.
 
 | App | CT | Timer | Schedule UTC | Source | Repo | Snapshot host |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -623,7 +614,6 @@ just daisy-app-restic-status brand peony
 just daisy-app-restic-status dashboard freesia
 just daisy-app-restic-status twenty gardenia
 just daisy-app-restic-status oss cosmos
-just daisy-app-restic-status content azalea
 just daisy-app-restic-status documents lily
 ```
 
@@ -672,7 +662,7 @@ Le choix retenu est un client OAuth dédié commun aux CT Daisy actifs : le quot
 
 Le runtime est épinglé sur l'archive officielle rclone `v1.74.4`, vérifiée par SHA-256, puis installée dans `/usr/local/bin/rclone`. Le rollout sauvegarde tout binaire préexistant à cet emplacement ; lorsqu'il n'y en avait pas, le rollback supprime la version épinglée et réactive naturellement le paquet Debian conservé dans `/usr/bin/rclone`.
 
-Flux de rollout :
+Flux de rollout historique : le canary Azalea est retiré. Ne pas réutiliser ces commandes sans revoir le helper, la cible actuelle et les autorisations ; utiliser les contrats de backup des hosts concernés.
 
 ```bash
 # Audit sans afficher les tokens

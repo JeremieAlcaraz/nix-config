@@ -15,11 +15,11 @@ Foxglove is a retired SurrealDB proof of concept. Historical Crocus CTID `109` i
 
 ```bash
 ssh crocus 'test ! -e /etc/pve/lxc/109.conf'
-ssh crocus 'pvesm list local-zfs --content rootdir | grep -qvE "(subvol|basevol)-109-disk"'
-tailscale status --json | jq '... verify no foxglove identity ...'
+ssh crocus 'pvesm list local-zfs --content rootdir'
+tailscale status
 ```
 
-These checks are read-only. An absent object is success for this retired host.
+Inspect the complete storage listing for `subvol-109-disk` and `basevol-109-disk`, and the Tailscale status for the historical identity. Confirm that each command succeeded before interpreting absence as a successful check. These checks are read-only.
 
 ## Historical context
 

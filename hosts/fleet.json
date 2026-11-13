@@ -1160,7 +1160,7 @@
               "runbook.md",
               "README.md"
             ],
-            "notes": "Runbooks Fuchsia/Larkspur confirment le core partag\u00e9 ; le README conserve un Tuwunel local. Convergence documentaire et providers Meta externes \u00e0 compl\u00e9ter.",
+            "notes": "Observ\u00e9 le 2026-11-13 : le bridge appelle larkspur:8008 via matrix-meta-audit-proxy ; le Tuwunel local poc.local n'est pas utilis\u00e9. Providers Meta externes \u00e0 compl\u00e9ter.",
             "services": [
               {
                 "evidence": [

@@ -60,6 +60,14 @@ cd ~/code/dotfiles
 just brew-install-packages
 ```
 
+Les applications macOS se déclarent aussi dans le Brewfile, avec `cask "<app>"`.
+
+### Ajouter un package Nix
+
+Utiliser cette voie seulement pour un package voulu déclaratif côté Nix : l’ajouter à `home.packages` dans `nix/home/marigold.nix` (`unstable.<pkg>` si une version récente est nécessaire). Une dépendance requise uniquement par un outil se déclare près de son module, par exemple `programs.yazi.yaziPlugins.runtimeDeps`.
+
+Chercher le nom sur <https://search.nixos.org/packages> ou depuis Magnolia ; ne pas lancer d’évaluation Nix sur Marigold sans approbation explicite. Appliquer ensuite avec `darwin-rebuild switch --flake .#marigold`, puis vérifier `command -v <binaire>`.
+
 ### Modifier une config applicative
 
 Éditer le fichier dans `dotfiles`.

@@ -1,6 +1,6 @@
 # Runbook — Acacia
 
-Acacia is the Ubuntu development VM declared by Packer on Crocus. VMID, storage and access policy are authoritative in `inventory.yaml`; Packer sources remain under `packer/` and host provisioning helpers under `provision/` during the documented compatibility window.
+The inventory declares Acacia as an Ubuntu development VM on Crocus. The separate Packer project describes a Debian template, so its ability to reproduce this VM is unverified. VMID, storage and access policy are declared in `inventory.yaml`; Packer sources are under `packer/` and host provisioning helpers under `scripts/provision/`.
 
 ## Read-only checks
 
@@ -13,8 +13,8 @@ just packer-acacia-validate
 
 ## Build or recreation
 
-Review `packer/README.md` and `provision/README.md`. Template builds, VM creation, boot and deletion are runtime mutations and require a separate explicit approval. Never commit `*.pkrvars.hcl` credentials.
+Review `packer/README.md` and `scripts/provision/README.md`, and resolve the Ubuntu/Debian discrepancy before selecting a reconstruction method. Template builds, VM creation, boot and deletion are runtime mutations and require a separate explicit approval. Never commit `*.pkrvars.hcl` credentials.
 
 ## Recovery
 
-Rebuild from the declared Packer template, recreate the VM with the stable inventory identity, then validate SSH access and the development toolchain. No application data restore is declared.
+The reconstruction path is not certified: first identify and validate a source that reproduces the intended Ubuntu VM, then plan recreation with the stable inventory identity and validate SSH and the development toolchain. No application data restore is declared.

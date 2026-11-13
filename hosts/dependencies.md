@@ -33,7 +33,7 @@ Les notes identifient les inconnues, intégrations externes et workloads manquan
 | edelweiss/— | aucun workload déclaré | — | template ; aucune conclusion sur les services non modélisés du host. |
 | foxglove/— | aucun workload déclaré | — | retired ; aucune conclusion sur les services non modélisés du host. |
 | freesia/dashboard | partial | — | Redis/SQLite inclus dans Homarr ; intégrations du board authentifié runtime-only, non lues et non inventées comme dépendances. Preuves : services/dashboard/README.md |
-| fuchsia/matrix-meta | partial | larkspur/matrix-core | Runbooks Fuchsia/Larkspur confirment le core partagé ; le README conserve un Tuwunel local. Convergence documentaire et providers Meta externes à compléter. Preuves : runbook.md, README.md |
+| fuchsia/matrix-meta | partial | larkspur/matrix-core | Observé le 2026-11-13 : le bridge appelle larkspur:8008 via matrix-meta-audit-proxy ; le Tuwunel local poc.local n'est pas utilisé. Providers Meta externes à compléter. Preuves : runbook.md, README.md |
 | gardenia/twenty | partial | — | CT intentionnellement arrêté ; PostgreSQL/Redis internes au workload Twenty. Intégrations de l'application conservée à revoir avant reprise, sans démarrer le CT. Preuves : services/twenty/README.md |
 | hawthorn/public-gateway | partial | lotus/garage, mimosa/j12zdotcom | Upstreams Caddy vérifiés ; Cloudflare Tunnel/DNS externes non modélisés, autres routes à revoir lors de chaque ajout. Preuves : README.md, services/public-gateway/gateway.nix |
 | heather/mimihome | partial | clover/cliproxyapi | Modèles Clover confirmés ; integrations de collecte et backup Google Drive hors modèle. Mutagen n'est pas requis pour servir la dernière réplique. Preuves : services/mimihome/README.md |

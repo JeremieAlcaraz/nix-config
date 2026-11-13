@@ -4,7 +4,7 @@ Dernier audit initial : 2026-05-23.
 
 > **Audit live avant déménagement du 2026-10-20 :** voir [`AUDIT-DEMENAGEMENT-2026-10-20.md`](./AUDIT-DEMENAGEMENT-2026-10-20.md). Il confirme 25 dépôts actifs récents et structurellement sains, mais signale l'absence de PBS/images machine, le backup manquant de Browallia, le prune Marigold en échec et une couverture monitoring incomplète. Les tableaux historiques ci-dessous ne constituent pas une certification de l'état actuel.
 
-Ce document est la source de vérité humaine pour les backups connus dans le repo `infra`. Il sert à préparer les changements de rétention, les alertes, et le rapport hebdomadaire.
+Ce document rassemble l’historique et les déclarations de backups connus dans `infra`. Il sert à préparer les changements de rétention, les alertes et le rapport hebdomadaire, mais ses tableaux ne certifient pas l’état courant : consulter les inventaires et runbooks des hosts actuels et vérifier les sauvegardes avant toute intervention.
 
 Voir aussi : [`RESTORE-STRATEGY.md`](./RESTORE-STRATEGY.md) pour la stratégie finale et les commandes de restore/smoke test.
 
@@ -97,7 +97,7 @@ Sources déclaratives historiques :
 - `hosts/poppy/justfile`
 - `hosts/poppy/runbook.md`
 
-Configuration actuelle :
+Configuration historique avant migration :
 
 | Repo | Service | Timer | Destination | Source déclarée |
 |---|---|---|---|---|

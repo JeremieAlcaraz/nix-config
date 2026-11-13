@@ -23,7 +23,7 @@ sudo da
 
 ## Une seule cible
 
-Depuis Magnolia, synchroniser les checkouts sur la révision approuvée, construire `.#nixosConfigurations.<host>.config.system.build.toplevel` sur Magnolia, puis lancer sur la cible `sudo nixos-rebuild switch --flake .#<host>` depuis son checkout synchronisé. La variante de référence figure dans [AGENTS.md](../AGENTS.md#common-commands). Elle utilise `git reset --hard` : vérifier d’abord les modifications locales et la révision sur les deux machines. Ne pas substituer un switch local sur Magnolia à celui de la cible.
+Depuis Magnolia, synchroniser les checkouts sur la révision approuvée, construire `.#nixosConfigurations.<host>.config.system.build.toplevel` sur Magnolia, puis lancer sur la cible `sudo nixos-rebuild switch --flake .#<host>` depuis son checkout synchronisé. La variante de référence figure dans [AGENTS.md](../AGENTS.md#commandes-courantes). Elle utilise `git reset --hard` : vérifier d’abord les modifications locales et la révision sur les deux machines. Ne pas substituer un switch local sur Magnolia à celui de la cible.
 
 Vérifier ensuite l’état des services concernés et les contrôles du runbook de la machine. Un build réussi ou une machine ignorée par `da` ne prouve pas que le service cible a été déployé correctement.
 

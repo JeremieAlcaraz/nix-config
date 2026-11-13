@@ -1,10 +1,10 @@
 # aster
 
-`aster` is the target flower name for CT `112`, currently named `ai-lxc` on `crocus`.
+`aster` is CT `112` on `crocus`. The inventory declares `aster` as its hostname; a read-only SSH check during the 2026-11-13 documentation audit also returned `aster`. `ai-lxc` is its historical name.
 
 ## Why it exists
 
-`aster` is a long-lived Tailscale worker for AI agents, browser/headless automation, and the future remote pi runner.
+`aster` is a long-lived Tailscale worker for AI agents, browser/headless automation, and remote Pi tasks. The separate `pi-dev-pilot` workload is described in its [contract](services/pi-dev-pilot/README.md).
 
 Long-lived means the CT itself stays provisioned, reachable and pre-warmed over Tailscale. It is not recreated for every job. Task state, however, must be ephemeral: each long pi task should run in its own workspace, return artifacts to `marigold`, then clean up.
 
@@ -19,9 +19,9 @@ aster
   -> cleans the workspace
 ```
 
-## Current state
+## Historical state
 
-Observed on 2026-05-25:
+Observed on 2026-05-25; the names and versions below are not a current-state check:
 
 - CTID: `112`
 - Current hostname: `ai-lxc`
