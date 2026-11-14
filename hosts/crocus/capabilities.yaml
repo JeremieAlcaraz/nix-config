@@ -1,0 +1,7 @@
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: shared
+requested: []
+undecided: []
+note: Développer le fonctionnement de l’agent partagé infra.
+shared_group: infra
