@@ -58,7 +58,7 @@ Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune op
 | Template Debian Proxmox d’un hôte | `hosts/<host>/packer/` | `hosts/acacia/packer/` |
 | Script spécifique à un hôte | `hosts/<host>/scripts/` | `hosts/poppy/scripts/` |
 | Outil partagé multi-hôtes | `scripts/` ou `ops/<domain>/` | `scripts/tailscale/` |
-| Règle déclarative transverse / policy | `policies/` | `policies/README.md` |
+| Règle déclarative transverse / policy | `ops/<domain>/` ou fichier de l’outil | `ops/tailscale/services.json`, `.sops.yaml` |
 | Documentation transverse | `docs/` | `docs/guides/secrets-sops.md` |
 | Planification/issue factory | `_factory/<epic>/` | `_factory/epic-acacia-debian-proxmox-packer-template/` |
 

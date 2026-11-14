@@ -64,11 +64,11 @@ nix/
 
 Les configurations propres aux machines restent sous `hosts/<host>/configuration.nix`. Seuls les composants réutilisables et les assemblages de outputs vivent sous `nix/`.
 
-### `ops/`, `scripts/` et `policies/`
+### `ops/` et `scripts/`
 
 - `ops/` : helpers réutilisables associés à un domaine d’infrastructure ;
 - `scripts/` : orchestration, génération et validation transverses ;
-- `policies/` : règles déclaratives partagées.
+- règles déclaratives partagées : dans le domaine qui les applique, par exemple `ops/tailscale/` pour les ACL et services Tailscale, `.sops.yaml` pour les secrets.
 
 Un outil spécifique à une machine doit vivre sous `hosts/<host>/scripts/`.
 
