@@ -139,6 +139,7 @@ Local files only. No remote command will run.
 EOF
   printf '  create:     %s\n' \
     "hosts/$HOST/inventory.yaml" \
+    "hosts/$HOST/capabilities.yaml" \
     "hosts/$HOST/README.md" \
     "hosts/$HOST/runbook.md" \
     "hosts/$HOST/scripts/provision.sh" \
@@ -189,6 +190,7 @@ render_service() {
 }
 
 render_host "$HOST_TEMPLATE/inventory.yaml" "$HOST_DIR/inventory.yaml"
+render_host "$HOST_TEMPLATE/capabilities.yaml" "$HOST_DIR/capabilities.yaml"
 render_host "$HOST_TEMPLATE/README.md" "$HOST_DIR/README.md"
 render_host "$HOST_TEMPLATE/runbook.md" "$HOST_DIR/runbook.md"
 render_host "$HOST_TEMPLATE/scripts/provision.sh" "$HOST_DIR/scripts/provision.sh"

@@ -1,0 +1,29 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: mimiremind-agent
+engine: pi
+channels:
+  tuios: requested
+  telegram: requested
+business_actions: requested
+workspace:
+  service: calendula/mimiremind
+  root: /srv/mimiremind-dev
+  checkout: /srv/mimiremind-dev/mimiremind
+  origin: gitea@host.tailnet.example:jeremiealcaraz/mimiremind.git
+  ssh_key: null
+  known_hosts: null
+  api_config: null
+  api_credential: op://Personal/gitea-workspace
+  backup_contract: null
+  state: pending
+connections:
+  - kind: service
+    target: calendula/mimiremind
+    purpose: Actions applicatives demandées ; opérations et intégration à préciser.
+    integration: null
+    state: pending
+    credential_ref: null
+    permissions: []
+    evidence:
+      - hosts/calendula/services/mimiremind/README.md

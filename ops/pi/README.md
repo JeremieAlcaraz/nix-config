@@ -8,13 +8,18 @@ Un seul mécanisme installe, sur une machine Linux, le Pi officiel épinglé, un
 | `runtime/package{,-lock}.json` | Pi exact et lockfile v3 (https + intégrité), installé par `npm ci --ignore-scripts` |
 | `manage.py` | Côté Marigold : plan, construction, bundle, envoi SSH |
 | `remote.py` | Côté cible (root) : apply, check, rollback |
-| `test-targets.json` | Conteneurs temporaires de test ; un host durable déclare `hosts/<host>/pi.json` |
+| `test-targets.json` | Conteneurs temporaires de test ; les hosts durables viennent de `capabilities.yaml` |
 
-Déclaration d'une cible (`hosts/<host>/pi.json`) :
+Pour un host durable, sélectionner `pi` et `remote-access` dans `requested`, puis déclarer le compte dans `hosts/<host>/capabilities.yaml` :
 
-```json
-{"<host>": {"ssh": ["ssh", "root@<host>"], "accounts": [{"user": "agent", "agent_dir": "~/.pi/agent"}]}}
+```yaml
+pi_account:
+  user: root
+  agent_dir: ~/.pi/agent
+  # transport: tailscale  # facultatif ; ssh par défaut
 ```
+
+Le [contrat capacités/agents](../remote-workspace/README.md) fournit le schéma complet et la matrice générée. L'adaptateur cible les hosts actifs Debian/Ubuntu ; Mimosa/NixOS nécessite un adaptateur Magnolia séparé. Aster conserve `tailscale ssh root@aster`. Les anciens `hosts/<host>/pi.json` restent lisibles en repli, mais un doublon avec les capacités est refusé. Aucun nouveau `pi.json` n'est nécessaire.
 
 ## Commandes
 

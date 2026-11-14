@@ -1,0 +1,16 @@
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: local
+requested:
+  - remote-access
+  - workspace
+  - git
+  - gitea-api
+  - workspace-backup
+  - pi
+  - tuios
+undecided: []
+note: ""
+pi_account:
+  user: root
+  agent_dir: ~/.pi/agent

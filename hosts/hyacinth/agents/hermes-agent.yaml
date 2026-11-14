@@ -1,0 +1,20 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: hermes-agent
+engine: hermes
+channels:
+  tuios: requested
+  telegram: requested
+business_actions: not-requested
+workspace:
+  service: hyacinth/hermes-gateway
+  root: /root/c
+  checkout: /root/c/hermes-agent-source
+  origin: null
+  ssh_key: null
+  known_hosts: null
+  api_config: null
+  api_credential: op://Personal/gitea-workspace
+  backup_contract: hosts/hyacinth/services/hermes-gateway/backup/README.md
+  state: adopt-existing
+connections: []

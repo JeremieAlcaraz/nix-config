@@ -1,0 +1,7 @@
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: shared
+requested: []
+undecided: []
+note: Expliquer la proposition pour la gateway.
+shared_group: infra

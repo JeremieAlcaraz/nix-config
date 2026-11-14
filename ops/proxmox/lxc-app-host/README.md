@@ -45,6 +45,7 @@ The target layout is:
 ```text
 hosts/anemone/
 ├── inventory.yaml
+├── capabilities.yaml   # choix incomplet ; aucune installation implicite
 ├── README.md
 ├── runbook.md
 ├── scripts/
@@ -56,6 +57,8 @@ hosts/anemone/
 └── services/
     └── mimifit/
 ```
+
+Le scaffold ne crée aucun dossier `agents/`. Choisir les capacités locales ou un accompagnement partagé dans `capabilities.yaml`, puis utiliser le [contrat capacités/agents](../../remote-workspace/README.md). Un workload `code_source: remote` ne sélectionne pas implicitement un moteur d'agent.
 
 For migration of an existing Daisy app, use service mode `empty` so the move can populate `services/<app>`:
 

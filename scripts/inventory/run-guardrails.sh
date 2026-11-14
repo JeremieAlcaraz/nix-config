@@ -208,6 +208,10 @@ step quick global python3 ./tests/inventory/test-jasmine-gitea-access.py
 step quick global node --test ./tests/inventory/test-gitea-one-password.mjs
 step quick global python3 ./tests/inventory/test-git-mirrors.py
 step quick global python3 ./tests/inventory/test-dev-checkout-layout.py
+step quick global python3 ./ops/remote-workspace/fleet.py validate
+step quick global python3 ./ops/remote-workspace/fleet.py matrix-check
+step quick global python3 ./tests/inventory/test-host-capabilities.py
+step quick global python3 ./tests/inventory/test-remote-workspace-plan.py
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh
 step quick global ./tests/inventory/test-mimijob-live.sh

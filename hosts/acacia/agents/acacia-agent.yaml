@@ -1,0 +1,20 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: acacia-agent
+engine: pi
+channels:
+  tuios: requested
+  telegram: not-requested
+business_actions: not-requested
+workspace:
+  service: null
+  root: null
+  checkout: null
+  origin: null
+  ssh_key: null
+  known_hosts: null
+  api_config: null
+  api_credential: op://Personal/gitea-workspace
+  backup_contract: null
+  state: pending
+connections: []

@@ -1,0 +1,32 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: mimirelation-agent
+engine: pi
+executables:
+  pi: /opt/infra/mimirelation-dev/node_modules/.bin/pi
+  tuios: /root/.local/bin/tuios
+channels:
+  tuios: requested
+  telegram: requested
+business_actions: requested
+workspace:
+  service: jasmine/mimirelation
+  root: /srv/mimirelation-dev
+  checkout: /srv/mimirelation-dev/mimirelation
+  origin: gitea@host.tailnet.example:jeremiealcaraz/mimirelation.git
+  ssh_key: /var/lib/mimirelation-gitea/mimirelation-ed25519
+  known_hosts: /root/.ssh/known_hosts
+  api_config: /var/lib/mimirelation-gitea/tea.json
+  api_credential: op://Personal/gitea-workspace
+  backup_contract: hosts/jasmine/services/mimirelation-dev/harmonize/README.md
+  state: adopt-existing
+connections:
+  - kind: service
+    target: jasmine/mimirelation
+    purpose: Actions applicatives demandées ; opérations et intégration à préciser.
+    integration: null
+    state: pending
+    credential_ref: null
+    permissions: []
+    evidence:
+      - hosts/jasmine/services/mimirelation/README.md

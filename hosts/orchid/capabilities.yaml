@@ -1,0 +1,15 @@
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: undecided
+requested: []
+undecided:
+  - remote-access
+  - workspace
+  - git
+  - gitea-api
+  - workspace-backup
+  - pi
+  - hermes
+  - tuios
+note: Intérêt pour un agent exécuté sur le téléphone pour le piloter ; moteur et accès non choisis.
+pending_telegram: conditional

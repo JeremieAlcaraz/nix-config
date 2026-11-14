@@ -1,0 +1,29 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: mimihome-agent
+engine: pi
+channels:
+  tuios: requested
+  telegram: requested
+business_actions: requested
+workspace:
+  service: heather/mimihome
+  root: null
+  checkout: null
+  origin: null
+  ssh_key: null
+  known_hosts: null
+  api_config: null
+  api_credential: op://Personal/gitea-workspace
+  backup_contract: null
+  state: pending
+connections:
+  - kind: service
+    target: heather/mimihome
+    purpose: Actions applicatives demandées ; opérations et intégration à préciser.
+    integration: null
+    state: pending
+    credential_ref: null
+    permissions: []
+    evidence:
+      - hosts/heather/services/mimihome/README.md

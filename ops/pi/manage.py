@@ -8,8 +8,8 @@
   check <cible>        lecture seule : drift de la release, du lanceur et des comptes
   rollback <cible>     rebascule sur la release précédente conservée
 
-Cibles : hosts/<host>/pi.json pour un host durable, test-targets.json pour un
-conteneur temporaire. Aucune opération ne redémarre un agent ni ne supprime une
+Cibles : hosts/<host>/capabilities.yaml (pi_account) pour un host durable,
+ancien pi.json en repli si aucune déclaration, test-targets.json pour un conteneur temporaire. Aucune opération ne redémarre un agent ni ne supprime une
 release ; une opération incertaine n'est jamais rejouée automatiquement.
 """
 import argparse
@@ -46,6 +46,15 @@ def targets() -> dict:
                 if name in found:
                     sys.exit(f'cible {name} déclarée deux fois')
                 found[name] = dict(target, source=str(path.relative_to(REPO)))
+    # Import différé : l'adaptateur n'installe rien, il projette les déclarations.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('workspace_fleet', REPO / 'ops/remote-workspace/fleet.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name, target in module.pi_targets(REPO).items():
+        if name in found:
+            sys.exit(f'cible {name} déclarée deux fois (capabilities.yaml / pi.json)')
+        found[name] = target
     return found
 
 

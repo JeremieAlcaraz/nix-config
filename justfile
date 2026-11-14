@@ -1273,6 +1273,13 @@ pi phase='plan' target='' *args='':
 pi-test:
 	python3 ./tests/inventory/test-pi-install.py
 
+# Capacités locales et agents facultatifs ; plan/validation hors ligne par défaut.
+capabilities phase='plan' host='' *args='':
+	python3 ./ops/remote-workspace/fleet.py {{phase}} {{host}} {{args}}
+
+capabilities-test:
+	python3 ./tests/inventory/test-host-capabilities.py
+
 # Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
 tuios-open phase='plan':
 	python3 ./hosts/marigold/services/tuios-open/manage.py {{phase}}

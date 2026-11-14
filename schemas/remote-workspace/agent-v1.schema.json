@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infra.jeremiealcaraz.com/schemas/remote-workspace/agent-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": "infra.jeremiealcaraz.com/agent/v1"
+    },
+    "kind": {
+      "const": "Agent"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "engine": {
+      "enum": [
+        "pi",
+        "hermes"
+      ]
+    },
+    "executables": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pi": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"},
+        "hermes": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"},
+        "tuios": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"}
+      }
+    },
+    "channels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tuios": {
+          "const": "requested"
+        },
+        "telegram": {
+          "enum": [
+            "requested",
+            "not-requested"
+          ]
+        }
+      },
+      "required": [
+        "tuios",
+        "telegram"
+      ]
+    },
+    "business_actions": {
+      "enum": [
+        "requested",
+        "not-requested"
+      ]
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "service": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+        },
+        "root": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!.*(?:/\\.\\.?/|//|[\\r\\n\\x00])).+[^/]$"
+        },
+        "checkout": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!.*(?:/\\.\\.?/|//|[\\r\\n\\x00])).+[^/]$"
+        },
+        "origin": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^gitea@[a-z0-9.-]+:[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+\\.git$"
+        },
+        "ssh_key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!.*(?:/\\.\\.?/|//|[\\r\\n\\x00])).+[^/]$"
+        },
+        "known_hosts": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!.*(?:/\\.\\.?/|//|[\\r\\n\\x00])).+[^/]$"
+        },
+        "api_config": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^/(?!.*(?:/\\.\\.?/|//|[\\r\\n\\x00])).+[^/]$"
+        },
+        "api_credential": {
+          "enum": [
+            "op://Personal/gitea-workspace",
+            null
+          ]
+        },
+        "backup_contract": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^hosts/[a-z][a-z0-9-]*/.+$"
+        },
+        "state": {
+          "enum": [
+            "adopt-existing",
+            "pending"
+          ]
+        }
+      },
+      "required": [
+        "service",
+        "root",
+        "checkout",
+        "origin",
+        "ssh_key",
+        "known_hosts",
+        "api_config",
+        "api_credential",
+        "backup_contract",
+        "state"
+      ]
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "host",
+              "service"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(/[a-z][a-z0-9-]*)?$"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 1500
+          },
+          "integration": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "pending"
+            ]
+          },
+          "credential_ref": {
+            "type": "null"
+          },
+          "permissions": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "kind",
+          "target",
+          "purpose",
+          "integration",
+          "state",
+          "credential_ref",
+          "permissions",
+          "evidence"
+        ]
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "api_version",
+    "kind",
+    "name",
+    "engine",
+    "channels",
+    "business_actions",
+    "workspace",
+    "connections"
+  ]
+}

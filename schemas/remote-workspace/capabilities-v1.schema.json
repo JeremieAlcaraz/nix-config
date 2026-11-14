@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infra.jeremiealcaraz.com/schemas/remote-workspace/capabilities-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "api_version": {
+      "const": "infra.jeremiealcaraz.com/capabilities/v1"
+    },
+    "kind": {
+      "const": "HostCapabilities"
+    },
+    "assistance": {
+      "enum": [
+        "local",
+        "shared",
+        "none",
+        "undecided"
+      ]
+    },
+    "requested": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "remote-access",
+          "workspace",
+          "git",
+          "gitea-api",
+          "workspace-backup",
+          "pi",
+          "hermes",
+          "tuios"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "undecided": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "remote-access",
+          "workspace",
+          "git",
+          "gitea-api",
+          "workspace-backup",
+          "pi",
+          "hermes",
+          "tuios"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 1500
+    },
+    "shared_group": {
+      "enum": [
+        "matrix",
+        "infra"
+      ]
+    },
+    "pending_telegram": {
+      "enum": [
+        "conditional",
+        "not-requested"
+      ]
+    },
+    "pi_account": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "agent_dir": {
+          "const": "~/.pi/agent"
+        },
+        "transport": {
+          "enum": ["ssh", "tailscale"]
+        }
+      },
+      "required": [
+        "user",
+        "agent_dir"
+      ]
+    }
+  },
+  "required": [
+    "api_version",
+    "kind",
+    "assistance",
+    "requested",
+    "undecided",
+    "note"
+  ]
+}

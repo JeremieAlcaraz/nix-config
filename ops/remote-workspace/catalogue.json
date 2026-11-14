@@ -1,0 +1,68 @@
+{
+  "api_version": "infra.jeremiealcaraz.com/capability-catalogue/v1",
+  "capabilities": {
+    "remote-access": {
+      "description": "Accès SSH non interactif au host",
+      "requires": [],
+      "adapter": null,
+      "limitation": "SSH observable ; identité et configuration réseau à préparer par le flux hôte existant."
+    },
+    "workspace": {
+      "description": "Checkout Git éditable et sessions durables",
+      "requires": [
+        "remote-access",
+        "git"
+      ],
+      "adapter": null,
+      "limitation": "Convergence du code à préparer par projet ; ne pas convertir les miroirs Mutagen automatiquement."
+    },
+    "git": {
+      "description": "Accès Git autonome sans agent du Mac",
+      "requires": [
+        "remote-access"
+      ],
+      "adapter": null,
+      "limitation": "Dépôt, identité SSH dédiée et known_hosts à vérifier ; aucune création de clé implicite."
+    },
+    "gitea-api": {
+      "description": "API Gitea depuis le host",
+      "requires": [
+        "remote-access"
+      ],
+      "adapter": null,
+      "limitation": "Token commun Personal/gitea-workspace ; distribution générique hors pilote Jasmine à implémenter."
+    },
+    "workspace-backup": {
+      "description": "Sauvegarde et restauration du workspace",
+      "requires": [
+        "workspace"
+      ],
+      "adapter": null,
+      "limitation": "Contrat Restic du workspace à préciser ; le backup applicatif ne certifie pas les sessions."
+    },
+    "pi": {
+      "description": "Runtime Pi et socle épinglés",
+      "requires": [
+        "remote-access"
+      ],
+      "adapter": "pi",
+      "limitation": "Installateur Pi disponible sur Debian/Ubuntu avec compte déclaré ; NixOS exige un adaptateur Magnolia."
+    },
+    "hermes": {
+      "description": "Runtime Hermes",
+      "requires": [
+        "remote-access"
+      ],
+      "adapter": null,
+      "limitation": "Préparation #885 ; activation gateway séparée, aucun appel automatique à apply.sh."
+    },
+    "tuios": {
+      "description": "Sessions terminal persistantes",
+      "requires": [
+        "remote-access"
+      ],
+      "adapter": null,
+      "limitation": "Installation/version du daemon à intégrer ; tuios-tools seul ne fournit pas TUIOS."
+    }
+  }
+}
