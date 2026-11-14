@@ -71,4 +71,4 @@ Avant une première création ou migration :
 
 `reuse` conserve le state directory historique lorsque sa configuration est déjà compatible. `replace` conserve le nom de session et le label, mais crée un state directory distinct afin de garder l’ancienne session pausée comme rollback lorsque les exclusions ont changé.
 
-Voir `docs/live-mirrors/MIGRATION.md` pour le contrat de compatibilité.
+Voir `docs/guides/live-mirror-migration.md` pour le contrat de compatibilité.

@@ -2,7 +2,7 @@
 
 Documentation pour les scripts de déploiement et maintenance de l'infrastructure.
 
-Voir le [guide de déploiement](../docs/DEPLOYMENT.md) et le [runbook Mimosa](../hosts/mimosa/runbook.md).
+Voir le [guide de déploiement](../docs/guides/nix-deployment.md) et le [runbook Mimosa](../hosts/mimosa/runbook.md).
 
 ## Quick start
 
