@@ -62,6 +62,22 @@ Les lifecycle `retired` et `missing` peuvent omettre le runbook lorsqu'aucune op
 | Documentation transverse | `docs/` | `docs/guides/secrets-sops.md` |
 | Planification/issue factory | `_factory/<epic>/` | `_factory/epic-acacia-debian-proxmox-packer-template/` |
 
+## Supervision des processus d’un workload
+
+Le dépôt est multi-runtime : choisir le superviseur selon les besoins réels du workload, sans imposer Process Compose à chaque hôte ni créer de fichier vide pour satisfaire une convention.
+
+- Pour un service natif constitué d’un seul processus, une unité systemd est généralement suffisante. Les configurations NixOS peuvent déclarer cette unité en Nix.
+- Pour une application composée de plusieurs processus liés, Process Compose est un choix adapté lorsque leur démarrage, leurs contrôles ou leur supervision commune apportent une valeur. Une unité systemd peut alors superviser Process Compose et assurer son démarrage sur la machine.
+- Éviter de regrouper des workloads indépendants dans une instance commune par seul souci d’uniformité : choisir leur frontière de supervision et de redémarrage en fonction de leur cycle de vie, de leurs droits et de leurs besoins d’exploitation.
+
+Lorsqu’infra est propriétaire du profil, le placer sous `hosts/<host>/services/<workload>/`, par exemple `process-compose.yml`. Si le profil autoritatif est maintenu dans le dépôt applicatif, le conserver à cet endroit et documenter dans le README du workload son emplacement, son mode de livraison et son utilisation effective. Ne pas maintenir une seconde copie éditable concurrente ; tout rendu ou copie déployée doit avoir une source clairement identifiée.
+
+Le README ou runbook du workload précise le superviseur effectif, les principales commandes de statut et de diagnostic, et les frontières utiles entre processus, données et secrets. L’inventaire reste la référence pour l’identité, le placement et les workloads ; ses dépendances applicatives ne constituent pas automatiquement un ordre de démarrage. Les secrets ne figurent pas en clair dans les profils versionnés.
+
+`ops/` accueille les outils et mécanismes réutilisables entre hôtes ; les profils propres à un workload restent dans leur emplacement propriétaire. `justfile` expose les opérations utiles sans devenir une seconde déclaration du runtime. L’ajout de Process Compose ne remplace pas les procédures existantes de déploiement, de sauvegarde ou de restauration.
+
+Cette convention guide les nouveaux choix et les évolutions ciblées : elle ne demande pas de migrer les runtimes existants ni de déplacer leurs profils sans vérification de leurs consommateurs et de leur procédure de déploiement.
+
 ## Création d'un LXC durable
 
 Utiliser le skill projet `.pi/skills/infra-create-lxc-host/SKILL.md`, découvert par Pi lancé à la racine d’`infra`, et le planner read-only :
