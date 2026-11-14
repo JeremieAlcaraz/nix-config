@@ -5,7 +5,7 @@ First-class inventory owner for Garage/S3, CT120 on Daisy. Garage remains an exp
 - Inventory: `inventory.yaml`
 - Workload: `services/garage/`
 - Runbook: `runbook.md`
-- Endpoint policy: `docs/daisy/garage-endpoint-policy.md`
+- Endpoint policy: `docs/reference/garage-endpoint-policy.md`
 
 Default management is non-mutating:
 

@@ -20,7 +20,7 @@ The CT uses the flower hostname `gardenia`; the application name remains only th
 
 ## Runtime decision
 
-Twenty remains containerized for now. It is a stateful multi-service CRM stack with Postgres, Redis, server/worker behavior, persistent volumes, and transaction-safe backup requirements. Migrating it away from Podman is intentionally not part of broad Daisy cleanup; it needs a separate migration issue with database dump/restore, server local-storage handling, rollback, and extended validation. See `docs/daisy/containerized-runtime-exceptions.md`.
+Twenty remains containerized for now. It is a stateful multi-service CRM stack with Postgres, Redis, server/worker behavior, persistent volumes, and transaction-safe backup requirements. Migrating it away from Podman is intentionally not part of broad Daisy cleanup; it needs a separate migration issue with database dump/restore, server local-storage handling, rollback, and extended validation. See `docs/reference/containerized-runtime-exceptions.md`.
 
 ## Images
 

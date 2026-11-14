@@ -59,7 +59,7 @@ def main() -> None:
         "nix/modules/monitoring/node-exporter.nix",
         "nix/home/marigold.nix",
         "hosts/myosotis/monitoring-targets.nix",
-        "docs/REPOSITORY-ARCHITECTURE.md",
+        "docs/concepts/repository-architecture.md",
     ):
         require((ROOT / required).is_file(), f"missing architecture file: {required}")
 

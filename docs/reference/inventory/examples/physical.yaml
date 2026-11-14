@@ -1,0 +1,71 @@
+api_version: infra.jeremiealcaraz.com/v1
+kind: physical
+
+metadata:
+  name: marigold
+  lifecycle: active
+  environment: personal
+  description: Primary macOS development workstation
+  owner: jeremiealcaraz
+
+spec:
+  resources:
+    architecture: arm64
+    cores: 8
+    memory_mb: 16384
+    disk_gb: 512
+    storage: apfs
+
+  os:
+    family: darwin
+    distribution: macos
+    configuration:
+      mode: nix-darwin-flake
+      source: configuration.nix
+      flake_attribute: darwinConfigurations.marigold
+
+  identity:
+    hostname: marigold
+    tailscale_name: marigold
+    tailscale_dns: host.tailnet.example
+
+  access:
+    ssh: tailscale-only
+
+  backup:
+    required: true
+    configured: true
+    strategy: restic
+    source: backups/marigold-essentials
+    restore_runbook: repo://docs/reference/marigold-essentials-backup.md
+
+  secrets:
+    required: true
+    provider: sops
+    manifest: repo://hosts/marigold/secrets/marigold.yaml
+
+  management:
+    controller: marigold
+    apply:
+      entrypoint: configuration.nix
+      command: just marigold-apply
+      provider: darwin-rebuild
+      supports_dry_run: false
+      idempotent: true
+      requires_confirmation: true
+    check:
+      entrypoint: scripts/check.sh
+      command: just marigold-check
+      provider: shell-scripts
+      read_only: true
+    reconstruction:
+      runbook: README.md
+      restore_required: true
+      restore_documentation: repo://docs/reference/marigold-essentials-backup.md
+      sequence:
+        - apply
+        - restore
+        - check
+    destruction:
+      policy: explicit-user-approval
+      automated: false

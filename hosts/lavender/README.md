@@ -45,4 +45,4 @@ Pi's `android_remote_build` tool calls `hosts/lavender/scripts/build.sh` with a 
 
 Provisioning, apply, Notion synchronization and any future release-signing setup remain separate approval boundaries.
 
-Live provisioning and MimiFit cold/warm build evidence are recorded in [`docs/inventory/LAVENDER-BUILDER-VALIDATION-2026-07-29.md`](../../docs/inventory/LAVENDER-BUILDER-VALIDATION-2026-07-29.md).
+Live provisioning and MimiFit cold/warm build evidence are recorded in [`docs/history/certifications/2026-07-29-lavender-builder.md`](../../docs/history/certifications/2026-07-29-lavender-builder.md).

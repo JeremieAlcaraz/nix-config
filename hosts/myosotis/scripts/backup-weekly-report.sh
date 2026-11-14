@@ -491,7 +491,7 @@ esac
 
   echo 'Notes'
   echo '- Poppy est hors du runtime backup actif ; les métriques de référence sont Daisy, Crocus, Dandelion et Mimosa.'
-  echo "- Runbook : docs/RUNBOOK-ALERTES.md"
+  echo "- Runbook : hosts/myosotis/alerts-runbook.md"
   echo "- Grafana : ${GRAFANA_PUBLIC_URL}"
 } >"${TEXT_REPORT_FILE}"
 
@@ -688,7 +688,7 @@ EOF
       <h2>Notes</h2>
       <div class="note">
         <p>$(html_escape "Poppy est hors du runtime backup actif ; les métriques de référence sont Daisy, Crocus, Dandelion et Mimosa.")</p>
-        <p>Runbook : <code>docs/RUNBOOK-ALERTES.md</code><br>Grafana : <a href="$(html_escape "${GRAFANA_PUBLIC_URL}")">$(html_escape "${GRAFANA_PUBLIC_URL}")</a></p>
+        <p>Runbook : <code>hosts/myosotis/alerts-runbook.md</code><br>Grafana : <a href="$(html_escape "${GRAFANA_PUBLIC_URL}")">$(html_escape "${GRAFANA_PUBLIC_URL}")</a></p>
       </div>
     </div>
   </div>

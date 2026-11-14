@@ -2,7 +2,7 @@ Hote macOS gere par nix-darwin, Homebrew et preferences systeme. Sert de poste p
 
 ## Backup marigold essentials
 
-Le backup local Restic/launchd de marigold est documenté dans [`../../docs/backups/MARIGOLD-ESSENTIALS.md`](../../docs/backups/MARIGOLD-ESSENTIALS.md).
+Le backup local Restic/launchd de marigold est documenté dans [`../../docs/reference/marigold-essentials-backup.md`](../../docs/reference/marigold-essentials-backup.md).
 
 Implémentation : `hosts/marigold/backups/marigold-essentials/`.
 

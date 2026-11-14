@@ -40,7 +40,7 @@ The preflight refuses a running guest or a non-template. The apply renames and n
 
 ## Disposable clone smoke test
 
-A full-clone smoke test was explicitly approved and completed on disposable VMID 9101; the clone booted NixOS 24.11, answered through QEMU Guest Agent, shut down gracefully, and was fully deleted. See [`docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md`](../../docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md).
+A full-clone smoke test was explicitly approved and completed on disposable VMID 9101; the clone booted NixOS 24.11, answered through QEMU Guest Agent, shut down gracefully, and was fully deleted. See [`docs/history/certifications/2026-07-21-nixos-template-smoke.md`](../../docs/history/certifications/2026-07-21-nixos-template-smoke.md).
 
 After #611, the source image boots a neutral `nixos-template` profile with Tailscale disabled. Persistent Tailscale state, machine ID and SSH host keys are absent from the source. The template NIC carries `link_down=1`, so every clone starts offline.
 

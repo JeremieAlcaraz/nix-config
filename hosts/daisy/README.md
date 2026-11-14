@@ -64,7 +64,7 @@ Installation cible retenue : ZFS single-disk.
 
 ## Golden path apps
 
-- Documentation : `docs/daisy/app-ct-golden-path.md`
+- Documentation : `docs/guides/daisy-app-ct.md`
 - Compatibilité et templates historiques : `hosts/daisy/apps/`
 - Scaffold canonique : `ops/proxmox/lxc-app-host/`
 - Template de compatibilité : `hosts/daisy/apps/_template/`
@@ -99,8 +99,8 @@ Les commandes de mutation sont en dry-run par défaut. Les inventaires des guest
 - Artefact backup dérivé et testé : `hosts/daisy/generated/backup-inventory.tsv`
 - Inventaires des CT promus : `hosts/<flower>/inventory.yaml` avec workloads sous `hosts/<flower>/services/`
 - Runbook : `hosts/daisy/runbook.md`
-- Exceptions runtime containerisées : `docs/daisy/containerized-runtime-exceptions.md`
-- Golden path apps : `docs/daisy/app-ct-golden-path.md`
+- Exceptions runtime containerisées : `docs/reference/containerized-runtime-exceptions.md`
+- Golden path apps : `docs/guides/daisy-app-ct.md`
 - Check read-only : `hosts/daisy/scripts/check.sh`
 
 ## Garde-fous

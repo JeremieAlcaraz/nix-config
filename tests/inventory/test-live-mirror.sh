@@ -13,7 +13,7 @@ for file in \
   "$ENGINE/common-ignores.txt" "$ENGINE/openssh/ssh" "$ENGINE/openssh/scp" \
   "$ENGINE/com.jeremiealcaraz.live-mirror.plist.template" \
   "$ENGINE/profiles/example.json" "$ENGINE/profiles/example.marker" \
-  "$ENGINE/README.md" "$ROOT/docs/live-mirrors/MIGRATION.md"; do
+  "$ENGINE/README.md" "$ROOT/docs/guides/live-mirror-migration.md"; do
   [[ -f "$file" ]] || fail "missing contract file: $file"
 done
 

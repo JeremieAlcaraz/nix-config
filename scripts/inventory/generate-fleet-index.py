@@ -184,7 +184,7 @@ def render_code_sources(fleet: dict[str, Any]) -> str:
     workloads = [(host, workload) for host in fleet["hosts"] for workload in host["workloads"]]
     counts = {name: sum(w["code_source"] == name for _, w in workloads) for name in CODE_SOURCE_ROLES}
     lines = [HEADER, "# Modèles de code (`code_source`)", "",
-             "Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/architecture/code-source-models.md](../docs/architecture/code-source-models.md).",
+             "Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/reference/code-source-models.md](../docs/reference/code-source-models.md).",
              "", "| Modèle | Rôle | Workloads |", "| --- | --- | --- |"]
     for name, role in CODE_SOURCE_ROLES.items():
         label = f"`{name}`" + (" (défaut)" if name == DEFAULT_CODE_SOURCE else "")
@@ -195,7 +195,7 @@ def render_code_sources(fleet: dict[str, Any]) -> str:
             if workload["code_source"] == name:
                 lines.append(f"| {host['name']}/{workload['name']} | {host['lifecycle']} | {workload['runtime']} |")
     lines.extend(["", "## Matrice complète", "",
-                  "`unknown` signifie que les documents ne permettent pas encore de classer le workload : ce n'est pas un modèle à migrer automatiquement. Détails et sources : [revue documentaire](../docs/architecture/code-source-audit.md).",
+                  "`unknown` signifie que les documents ne permettent pas encore de classer le workload : ce n'est pas un modèle à migrer automatiquement. Détails et sources : [revue documentaire](../docs/history/audits/2026-11-12-code-source-models.md).",
                   "", "| Host | Lifecycle | remote | mutagen | sync | local | deployed | unknown |", "| --- | --- | --- | --- | --- | --- | --- | --- |"])
     for host in fleet["hosts"]:
         cells = [", ".join(w["name"] for w in host["workloads"] if w["code_source"] == name) or "—" for name in CODE_SOURCE_ROLES]

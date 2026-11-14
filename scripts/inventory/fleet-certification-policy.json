@@ -3,7 +3,7 @@
   "serial_only": true,
   "test_name_suffix": "-cert",
   "state_directory": "infra/fleet-certification",
-  "matrix_path": "docs/inventory/fleet-reconstruction-matrix.json",
+  "matrix_path": "docs/reference/inventory/fleet-reconstruction-matrix.json",
   "blocked_restore_hosts": {},
   "result_overrides": {
     "foxglove": {
@@ -15,115 +15,115 @@
     "edelweiss": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"
+        "docs/history/certifications/2026-07-24-edelweiss.md"
       ]
     },
     "verbena": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/VERBENA-CERTIFICATION-2026-07-24.md"
+        "docs/history/certifications/2026-07-24-verbena.md"
       ]
     },
     "seedling": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/SEEDLING-CERTIFICATION-2026-07-25.md"
+        "docs/history/certifications/2026-07-25-seedling.md"
       ]
     },
     "anemone": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/ANEMONE-CERTIFICATION-2026-07-25.md"
+        "docs/history/certifications/2026-07-25-anemone.md"
       ]
     },
     "aster": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"
+        "docs/history/certifications/2026-07-25-aster.md"
       ]
     },
     "azalea": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"
+        "docs/history/certifications/2026-07-26-azalea.md"
       ]
     },
     "bellflower": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"
+        "docs/history/certifications/2026-07-26-bellflower.md"
       ]
     },
     "calendula": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/CALENDULA-CERTIFICATION-2026-07-26.md"
+        "docs/history/certifications/2026-07-26-calendula.md"
       ]
     },
     "camellia": {
       "result": "PASS-NO-RESTORE",
       "evidence": [
-        "docs/inventory/CAMELLIA-CERTIFICATION-2026-07-26.md"
+        "docs/history/certifications/2026-07-26-camellia.md"
       ]
     },
     "carnation": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/CARNATION-CERTIFICATION-2026-07-27.md"
+        "docs/history/certifications/2026-07-27-carnation.md"
       ]
     },
     "clover": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/CLOVER-CERTIFICATION-2026-07-27.md"
+        "docs/history/certifications/2026-07-27-clover.md"
       ]
     },
     "cosmos": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/COSMOS-CERTIFICATION-2026-07-27.md"
+        "docs/history/certifications/2026-07-27-cosmos.md"
       ]
     },
     "dahlia": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/DAHLIA-CERTIFICATION-2026-07-27.md"
+        "docs/history/certifications/2026-07-27-dahlia.md"
       ]
     },
     "dandelion": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/DANDELION-CERTIFICATION-2026-07-28.md"
+        "docs/history/certifications/2026-07-28-dandelion.md"
       ]
     },
     "freesia": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/FREESIA-CERTIFICATION-2026-07-28.md"
+        "docs/history/certifications/2026-07-28-freesia.md"
       ]
     },
     "fuchsia": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/FUCHSIA-CERTIFICATION-2026-08-01.md"
+        "docs/history/certifications/2026-08-01-fuchsia.md"
       ]
     },
     "gardenia": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/GARDENIA-CERTIFICATION-2026-08-01.md"
+        "docs/history/certifications/2026-08-01-gardenia.md"
       ]
     },
     "hyacinth": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/HYACINTH-CERTIFICATION-2026-08-02.md"
+        "docs/history/certifications/2026-08-02-hyacinth.md"
       ]
     },
     "larkspur": {
       "result": "PASS",
       "evidence": [
-        "docs/inventory/LARKSPUR-CERTIFICATION-2026-08-02.md"
+        "docs/history/certifications/2026-08-02-larkspur.md"
       ]
     }
   },

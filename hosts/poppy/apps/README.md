@@ -62,10 +62,10 @@ poppy (PBS Debian)
 
 Les apps Poppy qui sont gérées via Gitea Container Registry doivent suivre la recette standard:
 
-- recette opératoire agent: `docs/poppy/golden-recipe-gitea-registry-app.md`;
-- template de migration multi-apps: `docs/poppy/app-image-migration-template.md`;
-- stratégie tag + digest: `docs/poppy/registry-strategy.md`;
-- auto-déploiement sur `release.conf`: `docs/poppy/auto-deploy-release-conf.md`.
+- recette opératoire agent: `hosts/poppy/docs/golden-recipe-gitea-registry-app.md`;
+- template de migration multi-apps: `hosts/poppy/docs/app-image-migration-template.md`;
+- stratégie tag + digest: `hosts/poppy/docs/registry-strategy.md`;
+- auto-déploiement sur `release.conf`: `hosts/poppy/docs/auto-deploy-release-conf.md`.
 
 Contrat attendu:
 - image pinée en `<registry>/<owner>/<app>:<tag>@sha256:<digest>`;

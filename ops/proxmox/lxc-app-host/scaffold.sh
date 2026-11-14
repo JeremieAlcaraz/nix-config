@@ -12,7 +12,7 @@ Options:
   --environment NAME         Default: production
   --runtime NAME             Default: process-compose
   --code-source remote|mutagen|sync|local|deployed|unknown
-                             Default: remote (see docs/architecture/code-source-models.md)
+                             Default: remote (see docs/reference/code-source-models.md)
   --os-template VOLUME       Default: local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst
   --onboot true|false        Default: true
   --protection true|false    Default: false
@@ -222,7 +222,7 @@ Required before cutover:
 2. Declare backup and restore.
 3. Add the Notion Machines page ID.
 4. Ensure the parent/template inventories are v1 or use the migration compatibility plan.
-5. Examiner les dépendances du workload selon docs/inventory/HOST-INVENTORY-V1.md ; le scaffold reste unreviewed, jamais une absence confirmée.
+5. Examiner les dépendances du workload selon docs/reference/inventory/host-inventory-v1.md ; le scaffold reste unreviewed, jamais une absence confirmée.
 6. Run: just inventory-validate --strict
 7. Run: just fleet-index-generate && just fleet-index-check
 EOF

@@ -1,6 +1,6 @@
 # Pi global et socle partagé (infra#867)
 
-Un seul mécanisme installe, sur une machine Linux, le Pi officiel épinglé, un Node épinglé et le socle `base` d'`agents` construit à une révision fixe, puis ajoute ce socle aux `packages` des comptes déclarés. Contrat du socle : [`docs/architecture/pi-base-contract.md`](../../docs/architecture/pi-base-contract.md).
+Un seul mécanisme installe, sur une machine Linux, le Pi officiel épinglé, un Node épinglé et le socle `base` d'`agents` construit à une révision fixe, puis ajoute ce socle aux `packages` des comptes déclarés. Contrat du socle : [`docs/reference/pi-base-contract.md`](../../docs/reference/pi-base-contract.md).
 
 | Fichier | Rôle |
 |---|---|

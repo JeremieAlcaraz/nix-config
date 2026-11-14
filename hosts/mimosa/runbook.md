@@ -198,7 +198,7 @@ ssh mimosa 'sudo j12zdotcom-surrealdb-restic-restore-smoke'
 
 Le smoke test restaure le dernier snapshot dans un répertoire temporaire, démarre une instance SurrealDB en mémoire sur `127.0.0.1:8099`, importe l'export et vérifie les tables. Il ne modifie jamais la base de production.
 
-Rétention : 7 snapshots quotidiens, 4 hebdomadaires et 6 mensuels. Voir [`../../docs/backups/RESTORE-STRATEGY.md`](../../docs/backups/RESTORE-STRATEGY.md) pour la procédure de reprise.
+Rétention : 7 snapshots quotidiens, 4 hebdomadaires et 6 mensuels. Voir [`../../docs/reference/restore-strategy.md`](../../docs/reference/restore-strategy.md) pour la procédure de reprise.
 
 ## Recovery
 

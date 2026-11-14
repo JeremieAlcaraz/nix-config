@@ -31,7 +31,7 @@ Issues de l’épopée #94 (mode Restic unique), dont le dossier de planificatio
 - `dashboard` est le runtime canonique Homarr/Dashboard (`/root/apps/dashboard`, `dashboard.service`). Son timer backup arrête brièvement le service pour capturer un `/root/apps/dashboard/appdata` cohérent (SQLite, Redis persistence, uploads/imports).
 - `oss` est le runtime canonique OSS Observatory (`/root/apps/oss`, `oss.service`). Son timer backup arrête brièvement le service pour capturer un état PocketBase/SQLite cohérent.
 - `restic-snapshots-metrics.timer` expose quotidiennement `restic_snapshots_count{repo="..."}` via Node Exporter textfile après le prune de `03:30`.
-- Point d'entrée stratégie globale : `docs/backups/RESTORE-STRATEGY.md`.
+- Point d'entrée stratégie globale : `docs/reference/restore-strategy.md`.
 
 ## Validation non destructive
 

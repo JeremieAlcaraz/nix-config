@@ -100,28 +100,28 @@ def main() -> None:
     assert by_host["foxglove"]["lifecycle"] == "retired"
     assert by_host["foxglove"]["evidence"] == ["hosts/foxglove/RETIREMENT.md"]
     assert by_host["edelweiss"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["edelweiss"]["evidence"] == ["docs/inventory/EDELWEISS-CERTIFICATION-2026-07-24.md"]
+    assert by_host["edelweiss"]["evidence"] == ["docs/history/certifications/2026-07-24-edelweiss.md"]
     assert by_host["verbena"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["verbena"]["evidence"] == ["docs/inventory/VERBENA-CERTIFICATION-2026-07-24.md"]
+    assert by_host["verbena"]["evidence"] == ["docs/history/certifications/2026-07-24-verbena.md"]
     assert by_host["seedling"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["seedling"]["evidence"] == ["docs/inventory/SEEDLING-CERTIFICATION-2026-07-25.md"]
+    assert by_host["seedling"]["evidence"] == ["docs/history/certifications/2026-07-25-seedling.md"]
     assert by_host["anemone"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["anemone"]["evidence"] == ["docs/inventory/ANEMONE-CERTIFICATION-2026-07-25.md"]
+    assert by_host["anemone"]["evidence"] == ["docs/history/certifications/2026-07-25-anemone.md"]
     assert by_host["aster"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["aster"]["evidence"] == ["docs/inventory/ASTER-CERTIFICATION-2026-07-25.md"]
+    assert by_host["aster"]["evidence"] == ["docs/history/certifications/2026-07-25-aster.md"]
     assert by_host["azalea"]["result"] == "PASS"
     assert by_host["azalea"]["lifecycle"] == "retired"
-    assert by_host["azalea"]["evidence"] == ["docs/inventory/AZALEA-CERTIFICATION-2026-07-26.md"]
+    assert by_host["azalea"]["evidence"] == ["docs/history/certifications/2026-07-26-azalea.md"]
     assert by_host["bellflower"]["result"] == "PASS"
-    assert by_host["bellflower"]["evidence"] == ["docs/inventory/BELLFLOWER-CERTIFICATION-2026-07-26.md"]
+    assert by_host["bellflower"]["evidence"] == ["docs/history/certifications/2026-07-26-bellflower.md"]
     assert by_host["calendula"]["result"] == "PASS"
     assert by_host["camellia"]["result"] == "PASS-NO-RESTORE"
-    assert by_host["camellia"]["evidence"] == ["docs/inventory/CAMELLIA-CERTIFICATION-2026-07-26.md"]
+    assert by_host["camellia"]["evidence"] == ["docs/history/certifications/2026-07-26-camellia.md"]
     assert by_host["carnation"]["result"] == "PASS"
-    assert by_host["carnation"]["evidence"] == ["docs/inventory/CARNATION-CERTIFICATION-2026-07-27.md"]
+    assert by_host["carnation"]["evidence"] == ["docs/history/certifications/2026-07-27-carnation.md"]
     assert by_host["clover"]["result"] == "PASS"
-    assert by_host["clover"]["evidence"] == ["docs/inventory/CLOVER-CERTIFICATION-2026-07-27.md"]
-    assert by_host["calendula"]["evidence"] == ["docs/inventory/CALENDULA-CERTIFICATION-2026-07-26.md"]
+    assert by_host["clover"]["evidence"] == ["docs/history/certifications/2026-07-27-clover.md"]
+    assert by_host["calendula"]["evidence"] == ["docs/history/certifications/2026-07-26-calendula.md"]
     assert by_host["marigold"]["mode"] == "read-only"
     assert by_host["lavender"]["mode"] == "lxc-reconstruction"
     assert by_host["lavender"]["result"] == "PENDING"

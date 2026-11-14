@@ -38,7 +38,7 @@ The CT uses the flower hostname `peony`; the application name remains only the T
 - Authenticated Garage S3 API: `https://host.tailnet.example`
 - Credentialless tailnet website reads: `https://host.tailnet.example/<object-key>`
 
-Brand currently has no canonical Internet-public object origin. The application proxies object reads through `/api/storage/*` and creates signed links against the authenticated tailnet S3 API. Endpoint roles are defined in `docs/daisy/garage-endpoint-policy.md`.
+Brand currently has no canonical Internet-public object origin. The application proxies object reads through `/api/storage/*` and creates signed links against the authenticated tailnet S3 API. Endpoint roles are defined in `docs/reference/garage-endpoint-policy.md`.
 
 Secrets live only on the CT in `/opt/daisy-apps/brand/.env` and are not committed.
 

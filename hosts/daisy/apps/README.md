@@ -10,7 +10,7 @@ The canonical scaffold and shared helpers live under `ops/proxmox/lxc-app-host/`
 - Do not run app workloads directly on the `daisy` PVE host.
 - Prefer `process-compose` inside the CT when possible.
 - Use Podman or nerdctl only when already declared or technically required.
-- Keep accepted containerized exceptions documented in `docs/daisy/containerized-runtime-exceptions.md`.
+- Keep accepted containerized exceptions documented in `docs/reference/containerized-runtime-exceptions.md`.
 - Publish Tailscale services only through the repo golden path.
 
 ## Fail-closed ownership

@@ -2,17 +2,17 @@
   "allowed_files": [
     "_factory/**",
     "tests/**",
-    "docs/inventory/FLEET-AUDIT-*.md",
-    "docs/inventory/HOST-SKELETON-CONVERGENCE-*.md",
-    "docs/inventory/CI-GUARDRAILS.md",
-    "docs/inventory/HOST-INVENTORY-V1.md",
-    "docs/REPO-CONVENTIONS.md",
+    "docs/history/audits/*-fleet-audit.md",
+    "docs/history/rollouts/*-host-skeleton-convergence.md",
+    "docs/reference/inventory/ci-guardrails.md",
+    "docs/reference/inventory/host-inventory-v1.md",
+    "docs/reference/conventions.md",
     "ops/proxmox/lxc-app-host/migrate-daisy-app.sh",
     "hosts/daisy/apps/README.md",
     "hosts/daisy/scripts/app-new.sh",
     "hosts/daisy/README.md",
     "hosts/daisy/runbook.md",
-    "docs/daisy/app-ct-golden-path.md",
+    "docs/guides/daisy-app-ct.md",
     "scripts/inventory/obsolete-paths.json"
   ],
   "allowed_directory_names": [

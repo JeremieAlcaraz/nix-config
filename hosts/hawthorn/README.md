@@ -25,7 +25,7 @@ assets.jeremiealcaraz.com
 
 Garage sélectionne le bucket website depuis le hostname. Hawthorn conserve donc le header `Host` de l'endpoint Garage interne tout en diffusant les médias sur un domaine public dédié.
 
-La séparation entre API S3, endpoints website tailnet et origines publiques est définie dans `docs/daisy/garage-endpoint-policy.md`.
+La séparation entre API S3, endpoints website tailnet et origines publiques est définie dans `docs/reference/garage-endpoint-policy.md`.
 
 ## Tunnel dédié et reproductibilité
 

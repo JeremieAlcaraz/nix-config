@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCHEMA="$ROOT_DIR/schemas/host-inventory/v1.schema.json"
-EXAMPLES_DIR="$ROOT_DIR/docs/inventory/examples"
+EXAMPLES_DIR="$ROOT_DIR/docs/reference/inventory/examples"
 
 for command in uvx yq jq; do
   command -v "$command" >/dev/null 2>&1 || {

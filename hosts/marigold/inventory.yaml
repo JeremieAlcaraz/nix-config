@@ -168,7 +168,7 @@
       "configured": true,
       "strategy": "restic",
       "source": "backups/marigold-essentials",
-      "restore_runbook": "repo://docs/backups/MARIGOLD-ESSENTIALS.md"
+      "restore_runbook": "repo://docs/reference/marigold-essentials-backup.md"
     },
     "secrets": {
       "required": true,
@@ -190,7 +190,7 @@
           "restore",
           "check"
         ],
-        "restore_documentation": "repo://docs/backups/MARIGOLD-ESSENTIALS.md"
+        "restore_documentation": "repo://docs/reference/marigold-essentials-backup.md"
       },
       "destruction": {
         "policy": "explicit-user-approval",

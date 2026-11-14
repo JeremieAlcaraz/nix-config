@@ -42,6 +42,6 @@ La suppression de la VM, du tunnel et des credentials d'exécution ne doit pas s
 
 Les anciennes commandes de timers et services Whitelily ont été retirées parce que la machine n'est plus déployable. Les preuves détaillées antérieures restent dans :
 
-- `docs/backups/RESTORE-VALIDATION-2026-07-19.md` ;
-- `docs/backups/INVENTORY.md` ;
+- `docs/history/rollouts/2026-07-19-restore-validation.md` ;
+- `docs/reference/backups-inventory.md` ;
 - l'historique Git de `hosts/whitelily/`.

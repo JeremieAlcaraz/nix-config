@@ -2,7 +2,7 @@
 
 Garage is the S3-compatible object store restored from former `poppy` and hosted in a dedicated lightweight LXC CT on `daisy`.
 
-The canonical role of every S3, tailnet website, and public asset hostname is defined in `docs/daisy/garage-endpoint-policy.md`. Update that policy before introducing another Garage endpoint or alias.
+The canonical role of every S3, tailnet website, and public asset hostname is defined in `docs/reference/garage-endpoint-policy.md`. Update that policy before introducing another Garage endpoint or alias.
 
 ## Runtime
 
@@ -12,7 +12,7 @@ The canonical role of every S3, tailnet website, and public asset hostname is de
 - LAN IP observed: `192.0.2.10`
 - Tailscale IP observed: `192.0.2.20`
 - Tailscale DNS observed: `host.tailnet.example`
-- Runtime: rootful Podman inside the CT; accepted containerized exception documented in `docs/daisy/containerized-runtime-exceptions.md`
+- Runtime: rootful Podman inside the CT; accepted containerized exception documented in `docs/reference/containerized-runtime-exceptions.md`
 - Image: `docker.io/dxflrs/garage:v2.2.0`
 - Persistent path: `/opt/daisy-apps/garage/data`
 - Config path: `/opt/daisy-apps/garage/garage-prod.toml`

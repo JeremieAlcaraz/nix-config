@@ -2208,13 +2208,13 @@
             "coverage": "partial",
             "evidence": [
               "services/j12zdotcom/README.md",
-              "repo://docs/daisy/garage-endpoint-policy.md"
+              "repo://docs/reference/garage-endpoint-policy.md"
             ],
             "notes": "Core/SurrealDB internes ; m\u00e9dias publics consomm\u00e9s via Hawthorn/Garage. Cloudflare purge/DNS et int\u00e9grations applicatives externes \u00e0 compl\u00e9ter. Le cycle avec la gateway est documentaire, pas un ordre de boot.",
             "services": [
               {
                 "evidence": [
-                  "repo://docs/daisy/garage-endpoint-policy.md"
+                  "repo://docs/reference/garage-endpoint-policy.md"
                 ],
                 "purpose": "Origine publique des m\u00e9dias \u00e9ditoriaux J12Z",
                 "target": "hawthorn/public-gateway"

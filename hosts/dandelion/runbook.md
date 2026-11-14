@@ -73,7 +73,7 @@ Key operator rules:
 
 - VM 105 (`dandelion-rollback-vm`) was retired and deleted from Muscari on 2026-07-26 (issue #640) after the rollback window closed under #625 and the retirement gates were re-verified and explicitly approved;
 - at cutover, `svc:gitea`, the node DNS and Gitea 1.26 terminated on LXC 134 exclusively; check the installed version separately;
-- rollback to a VM is no longer possible; recovery must go through a fresh Restic restore (see `docs/backups/RESTORE-STRATEGY.md`) into a newly provisioned host.
+- rollback to a VM is no longer possible; recovery must go through a fresh Restic restore (see `docs/reference/restore-strategy.md`) into a newly provisioned host.
 
 Validate the repository-only contract with:
 
@@ -144,4 +144,4 @@ Build only on Magnolia:
 ssh magnolia 'cd /etc/nixos && nix build .#nixosConfigurations.dandelion-stage.config.system.build.tarball'
 ```
 
-Recreate the VM/CT only with explicit approval, deploy the staging NixOS image, restore Gitea using `docs/GITEA-BACKUP-RESTORE.md` and `docs/backups/RESTORE-STRATEGY.md`, then verify repositories, users, runners and HTTP access before any separately approved identity cutover.
+Recreate the VM/CT only with explicit approval, deploy the staging NixOS image, restore Gitea using `docs/guides/gitea-backup-restore.md` and `docs/reference/restore-strategy.md`, then verify repositories, users, runners and HTTP access before any separately approved identity cutover.

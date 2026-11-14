@@ -20,7 +20,7 @@ Ce dossier reste la source historique pour documenter la reprise vers `daisy` et
 
 ## État de reprise
 
-- Inventaire de reprise : `docs/poppy/recovery-to-daisy-inventory.md`.
+- Inventaire de reprise : `hosts/poppy/docs/recovery-to-daisy-inventory.md`.
 - Cible applicative : `daisy`, avec CT LXC dédiés et légers.
 - Aucun PBS de remplacement n'est prévu ; `muscari` reste un node Proxmox VE.
 - Le storage cluster `pbs-poppy`, son job all-VM et les services Tailscale actifs vers Poppy ont été retirés.

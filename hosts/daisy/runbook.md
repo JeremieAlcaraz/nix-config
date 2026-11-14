@@ -127,7 +127,7 @@ L'UI Proxmox directe peut afficher un avertissement de certificat autosigné. Ne
 
 ## Golden path app CT
 
-Voir `docs/daisy/app-ct-golden-path.md`.
+Voir `docs/guides/daisy-app-ct.md`.
 
 Afficher l'index canonique dérivé des inventaires enfants :
 
@@ -220,7 +220,7 @@ Garage est le premier service restauré depuis `poppy`. Sa déclaration canoniqu
 
 - CTID : `120`
 - CT hostname : `lotus`
-- Runtime : Podman dans le CT, exception stockage fondationnelle documentée dans `docs/daisy/containerized-runtime-exceptions.md`
+- Runtime : Podman dans le CT, exception stockage fondationnelle documentée dans `docs/reference/containerized-runtime-exceptions.md`
 - Data : `/opt/daisy-apps/garage/data`
 - Restic repo : `rclone:gdrive_capsule:garage`
 
@@ -238,7 +238,7 @@ just daisy-garage-check
 
 État validé : `garage.service` actif, bucket list OK, snapshot restic `e8af85ac` restauré.
 
-Tailscale : `svc:s3` est basculé vers le CT `lotus`; `svc:garage` est retiré car redondant. Les endpoints website tailnet `svc:brand-assets` et `svc:j12z-assets` restent sur le port Garage `3902` pour la sélection native des buckets par hostname. Voir `docs/daisy/garage-endpoint-policy.md` pour distinguer API S3, lecture tailnet et origine Internet.
+Tailscale : `svc:s3` est basculé vers le CT `lotus`; `svc:garage` est retiré car redondant. Les endpoints website tailnet `svc:brand-assets` et `svc:j12z-assets` restent sur le port Garage `3902` pour la sélection native des buckets par hostname. Voir `docs/reference/garage-endpoint-policy.md` pour distinguer API S3, lecture tailnet et origine Internet.
 
 Validation externe attendue :
 
@@ -644,7 +644,7 @@ just daisy-restic-fleet-rollout audit
 just daisy-restic-fleet-rollout apply violet memos ROLL-OUT-RESTIC-violet-memos
 ```
 
-L'audit global est en lecture seule et sériel. L'apply exige une seule cible dérivée de l'inventory et refuse les jobs/processus/locks actifs. Il n'existe pas de mode `all apply`; les workloads paused/custom sont exclus. Preuves : `docs/restic/DAISY-ROLLOUT-2026-07-31.md`.
+L'audit global est en lecture seule et sériel. L'apply exige une seule cible dérivée de l'inventory et refuse les jobs/processus/locks actifs. Il n'existe pas de mode `all apply`; les workloads paused/custom sont exclus. Preuves : `docs/history/rollouts/2026-07-31-daisy-restic.md`.
 
 Installer ou réinstaller directement un timer depuis le repo reste possible pour un diagnostic ciblé :
 

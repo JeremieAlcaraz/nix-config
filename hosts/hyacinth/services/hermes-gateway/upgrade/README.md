@@ -127,7 +127,7 @@ tests situés ensuite ne sont pas exécutés. Aucun autre essai ni activation la
 
 Après accord explicite pour l'accès via l'application, récupération ciblée de la
 note **`sops-age-key`**, coffre **`Personal`**, compte **`my.1password.eu`**,
-champ **`notesPlain`**, référence déjà documentée dans `docs/SECRETS.md`.
+champ **`notesPlain`**, référence déjà documentée dans `docs/guides/secrets-sops.md`.
 Aucun nouvel item ou « dossier » n'a été créé.
 
 La clé récupérée correspond au recipient configuré ; un HOME vierge refuse

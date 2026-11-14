@@ -62,8 +62,8 @@
         "source": "services/j12zdotcom",
         "dependencies": {
           "coverage": "partial", "notes": "Core/SurrealDB internes ; médias publics consommés via Hawthorn/Garage. Cloudflare purge/DNS et intégrations applicatives externes à compléter. Le cycle avec la gateway est documentaire, pas un ordre de boot.",
-          "evidence": ["services/j12zdotcom/README.md", "repo://docs/daisy/garage-endpoint-policy.md"],
-          "services": [{"target": "hawthorn/public-gateway", "purpose": "Origine publique des médias éditoriaux J12Z", "evidence": ["repo://docs/daisy/garage-endpoint-policy.md"]}]
+          "evidence": ["services/j12zdotcom/README.md", "repo://docs/reference/garage-endpoint-policy.md"],
+          "services": [{"target": "hawthorn/public-gateway", "purpose": "Origine publique des médias éditoriaux J12Z", "evidence": ["repo://docs/reference/garage-endpoint-policy.md"]}]
         },
         "runtime": "nixos-service",
         "code_source": "deployed",
@@ -85,7 +85,7 @@
       "configured": true,
       "strategy": "restic",
       "configuration": "services/j12zdotcom/surrealdb-backup.nix",
-      "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
+      "restore_runbook": "repo://docs/reference/restore-strategy.md"
     },
     "secrets": {
       "required": true,
@@ -107,7 +107,7 @@
           "restore",
           "check"
         ],
-        "restore_documentation": "repo://docs/backups/RESTORE-STRATEGY.md"
+        "restore_documentation": "repo://docs/reference/restore-strategy.md"
       },
       "destruction": {
         "policy": "explicit-user-approval",

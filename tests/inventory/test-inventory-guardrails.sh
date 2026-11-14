@@ -11,9 +11,9 @@ python3 "$OBSOLETE" --root "$ROOT" >/dev/null
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fixture="$tmp/obsolete"
-mkdir -p "$fixture/scripts/inventory" "$fixture/docs/inventory" "$fixture/active"
+mkdir -p "$fixture/scripts/inventory" "$fixture/docs/history/audits" "$fixture/active"
 cp "$ROOT/scripts/inventory/obsolete-paths.json" "$fixture/scripts/inventory/obsolete-paths.json"
-printf 'historical hosts/daisy/apps/mimifit evidence\n' > "$fixture/docs/inventory/FLEET-AUDIT-2026-07-20.md"
+printf 'historical hosts/daisy/apps/mimifit evidence\n' > "$fixture/docs/history/audits/2026-07-20-fleet-audit.md"
 python3 "$OBSOLETE" --root "$fixture" >/dev/null || fail "historical allow-list was rejected"
 
 printf 'source=hosts/daisy/apps/mimifit/inventory.yaml\n' > "$fixture/active/config.txt"

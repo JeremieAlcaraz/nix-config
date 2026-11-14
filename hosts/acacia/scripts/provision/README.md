@@ -72,7 +72,7 @@ Pré-requis côté Acacia:
 - les services `j12z-dev-runtime`, Caddy et cloudflared restent gérés par les scripts/provisions Acacia;
 - les secrets/env runtime restent locaux à Acacia et ne sont pas synchronisés par Mutagen.
 
-La commande ergonomique `j12z-sync` vit dans `dotfiles`. Les pré-requis host sont résumés dans [`docs/J12Z_ACACIA_MUTAGEN.md`](../../../../docs/J12Z_ACACIA_MUTAGEN.md).
+La commande ergonomique `j12z-sync` vit dans `dotfiles`. Les pré-requis host sont résumés dans [`hosts/acacia/j12z-mutagen.md`](../../j12z-mutagen.md).
 
 ## Pourquoi `qemu-guest-agent` est explicite
 

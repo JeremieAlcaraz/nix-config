@@ -12,7 +12,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = REPO_ROOT / "scripts/inventory/validate-host-inventory.py"
 SCHEMA = REPO_ROOT / "schemas/host-inventory/v1.schema.json"
-EXAMPLES = REPO_ROOT / "docs/inventory/examples"
+EXAMPLES = REPO_ROOT / "docs/reference/inventory/examples"
 
 
 def write(path: Path, content: str = "fixture\n") -> None:
@@ -89,7 +89,7 @@ def prepare_valid_fleet(root: Path) -> None:
 
     for relative_path in [
         "scripts/rebuild-all.sh",
-        "docs/backups/MARIGOLD-ESSENTIALS.md",
+        "docs/reference/marigold-essentials-backup.md",
     ]:
         write(root / relative_path)
 

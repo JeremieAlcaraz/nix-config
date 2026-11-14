@@ -13,7 +13,7 @@ JASMINE_INSTALL="$ROOT/hosts/jasmine/services/mimirelation/install-mimiremind-cr
 JASMINE_CHECK="$ROOT/hosts/jasmine/services/mimirelation/check-runtime.sh"
 JASMINE_E2E="$ROOT/hosts/jasmine/services/mimirelation/mimiremind-e2e.sh"
 LIVE_CHECK="$ROOT/scripts/mimiremind/check-consumers-live.sh"
-DOC="$ROOT/docs/MIMIREMIND-CONSUMERS.md"
+DOC="$ROOT/docs/reference/mimiremind-consumers.md"
 
 fail() { echo "MimiRemind consumer test failed: $*" >&2; exit 1; }
 

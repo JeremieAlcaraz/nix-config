@@ -104,7 +104,7 @@
       "configured": true,
       "strategy": "restic",
       "configuration": "services/gitea/gitea-restic-backup.nix",
-      "restore_runbook": "repo://docs/backups/RESTORE-STRATEGY.md"
+      "restore_runbook": "repo://docs/reference/restore-strategy.md"
     },
     "secrets": {
       "required": true,
@@ -128,7 +128,7 @@
           "apply",
           "check"
         ],
-        "restore_documentation": "repo://docs/backups/RESTORE-STRATEGY.md"
+        "restore_documentation": "repo://docs/reference/restore-strategy.md"
       },
       "destruction": {
         "policy": "explicit-user-approval",

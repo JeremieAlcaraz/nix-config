@@ -10,7 +10,7 @@ SHARED="$ROOT/ops/mutagen/live-mirror"
 MARKER="$ROOT/hosts/bluebell/services/content/.CONTENT_MUTAGEN_MIRROR"
 fail() { echo "content-sync test failed: $*" >&2; exit 1; }
 
-for file in "$PROFILE" "$PLACEHOLDER_PROFILE" "$LEGACY_PROFILE" "$SERVICE/migrate.sh" "$SERVICE/README.md" "$SERVICE/RECONCILIATION-800.md" "$MARKER" "$ROOT/docs/J12Z_BLUEBELL_MUTAGEN.md"; do
+for file in "$PROFILE" "$PLACEHOLDER_PROFILE" "$LEGACY_PROFILE" "$SERVICE/migrate.sh" "$SERVICE/README.md" "$SERVICE/RECONCILIATION-800.md" "$MARKER" "$ROOT/hosts/bluebell/services/content/j12z-mutagen.md"; do
   [[ -f "$file" ]] || fail "missing contract file: $file"
 done
 for duplicate in \

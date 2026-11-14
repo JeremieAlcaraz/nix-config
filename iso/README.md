@@ -195,7 +195,7 @@ df -h
 
 ## 🆘 Besoin d'aide ?
 
-- Cache binaire Magnolia : [`docs/BINARY_CACHE_SETUP.md`](../docs/BINARY_CACHE_SETUP.md)
+- Cache binaire Magnolia : [`docs/guides/nix-binary-cache.md`](../docs/guides/nix-binary-cache.md)
 - Config ISO : `iso/custom-installer.nix`
 
 ---

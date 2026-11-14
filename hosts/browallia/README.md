@@ -31,7 +31,7 @@ Browallia doit héberger :
 - le backup Restic du profil et du keyring ;
 - le profil gogcli professionnel pour les agents du compte `jeremie` ([installation et restauration](./services/gogcli/README.md)).
 
-Architecture canonique : [`../../docs/architecture/shared-browser-automation-platform.md`](../../docs/architecture/shared-browser-automation-platform.md).
+Architecture canonique : [`../../docs/concepts/browser-automation-platform.md`](../../docs/concepts/browser-automation-platform.md).
 
 ## État actuel
 

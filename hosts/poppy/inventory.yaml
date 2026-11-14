@@ -40,7 +40,7 @@
       "required": true,
       "configured": true,
       "strategy": "external",
-      "source": "repo://docs/poppy/recovery-to-daisy-inventory.md",
+      "source": "repo://hosts/poppy/docs/recovery-to-daisy-inventory.md",
       "restore_runbook": "runbook.md"
     },
     "secrets": {

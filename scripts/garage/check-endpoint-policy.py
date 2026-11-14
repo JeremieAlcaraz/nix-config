@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-POLICY = ROOT / "docs/daisy/garage-endpoint-policy.md"
+POLICY = ROOT / "docs/reference/garage-endpoint-policy.md"
 SERVICES = ROOT / "ops/tailscale/services.json"
 GATEWAY = ROOT / "hosts/hawthorn/services/public-gateway/gateway.nix"
 BRAND_ENV = ROOT / "hosts/peony/services/brand/.env.template"
@@ -127,7 +127,7 @@ def validate_brand_contract() -> None:
 
 
 def validate_doc_links() -> None:
-    policy_ref = "docs/daisy/garage-endpoint-policy.md"
+    policy_ref = "docs/reference/garage-endpoint-policy.md"
     for path in LINKED_DOCS:
         if policy_ref not in read(path):
             fail(f"{path.relative_to(ROOT)} must link to {policy_ref}")

@@ -11,6 +11,6 @@ This directory preserves the historical J12Z Content mirror contract inside the 
 
 `live-mirror.json` records the exact former profile and exclusions. It may be validated offline, but must not be started, resumed, reset or terminated through normal repository recipes.
 
-Exceptional recovery follows `../RECONCILIATION-800.md` and `docs/live-mirrors/MIGRATION.md`. It requires a separate approval and must never activate two writers against the same Bluebell Beta.
+Exceptional recovery follows `../RECONCILIATION-800.md` and `docs/guides/live-mirror-migration.md`. It requires a separate approval and must never activate two writers against the same Bluebell Beta.
 
 Permanent deletion is deferred until #763 completes and a reviewed retention decision confirms that this evidence is no longer needed.

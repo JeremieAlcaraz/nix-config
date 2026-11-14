@@ -37,6 +37,6 @@ The pair checker compares the semantic profile while intentionally ignoring node
 
 Disposable clone tests are intentionally separate because they create and delete Proxmox objects. They require explicit reviewed approval and must be full clones on the source node; Proxmox does not permit `qm clone --target` from non-shared source storage.
 
-The approved 2026-07-21 smoke tests passed on both nodes and were cleaned up completely. After #611, both source images were rebuilt to a neutral NixOS profile, identity material was cleared, and a second pair of full-clone tests proved that clones boot offline as `nixos-template` without Tailscale state. Evidence is recorded in [`docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md`](../../../docs/inventory/NIXOS-TEMPLATE-SMOKE-2026-07-21.md).
+The approved 2026-07-21 smoke tests passed on both nodes and were cleaned up completely. After #611, both source images were rebuilt to a neutral NixOS profile, identity material was cleared, and a second pair of full-clone tests proved that clones boot offline as `nixos-template` without Tailscale state. Evidence is recorded in [`docs/history/certifications/2026-07-21-nixos-template-smoke.md`](../../../docs/history/certifications/2026-07-21-nixos-template-smoke.md).
 
 A clone intentionally starts with its virtual NIC disconnected. Provision the final hostname/configuration, regenerate machine identity and SSH keys, then explicitly remove `link_down=1`. Enabling networking before identity provisioning is a contract violation.
