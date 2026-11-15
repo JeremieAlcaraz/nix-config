@@ -245,10 +245,10 @@ class Manage(unittest.TestCase):
         release = manage.load_release(REPO / 'ops/pi/release.json')
         data = manage.bundle(release, {'accounts': [{'user': 'pi-test'}]}, full=False)
         with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-            self.assertEqual(sorted(tar.getnames()), ['manifest.json', 'remote.py'])
+            self.assertEqual(sorted(tar.getnames()), ['convergence_core.py', 'manifest.json', 'remote.py'])
             manifest = json.load(tar.extractfile('manifest.json'))
         self.assertEqual(manifest['release_id'], release['release_id'])
-        self.assertEqual(manifest['accounts'], [{'user': 'pi-test'}])
+        self.assertEqual(manifest['accounts'], [{'user': 'pi-test', 'agent_dir': '~/.pi/agent'}])
 
     def test_targets_are_declared_once_with_accounts(self):
         for name, target in manage.targets().items():
