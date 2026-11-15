@@ -36,8 +36,10 @@ Freesia et Orchid restent en attente de choix. Pour Orchid, l'agent exécuté su
 
 ## Mise en service
 
+La [spécification de convergence idempotente (#888)](host-capabilities-convergence.md) fixe le futur parcours déclaration → observation → plan des écarts → application → vérification. Ses [lots d'implémentation proposés](host-capabilities-convergence.md#10-lots-dimplémentation-proposés) séparent moteur/Pi, accès/workspace, sessions/backup, instances/canaux et pilote métier Calendula. Ces lots ne sont pas encore des issues créées ni une autorisation d'installation. Jasmine sert de parcours d'adoption sans réinstallation.
+
 Les déclarations, la validation, la matrice et l'adaptateur Pi sont implémentés. L'installation complète des workspaces, accès Git/API, backups, TUIOS, Telegram et outils métier exige encore leurs adaptateurs ou configurations propres. Le plan refuse ces étapes avant mutation au lieu de les présenter comme exécutables.
 
 Les intégrations à écrire sont documentées dans le [contrat opératoire](../../ops/remote-workspace/README.md#ce-qui-reste-à-intégrer-avant-une-installation-complète). L'activation d'un agent, d'un bot ou d'un runtime demeure une opération distincte, préparée avec son impact concret. Aucun second poller pour un même bot ; le token API commun `Personal/gitea-workspace` reste séparé des identités SSH Git.
 
-Coordination : #862 pour le contrat réutilisable, #863 pour le socle Pi, #882 pour Telegram Jasmine, #885 pour Hermes et #886 pour Aster. Le regroupement éventuel des conteneurs Matrix est indépendant.
+Coordination : #888 pour le cadrage de la convergence, #862 pour le contrat réutilisable, #863 pour le socle Pi, #878 pour les mises à jour ciblées, #882 pour Telegram Jasmine, #885 pour Hermes et #886 pour Aster. Le regroupement éventuel des conteneurs Matrix est indépendant.

@@ -38,7 +38,7 @@ just capabilities check jasmine
 just capabilities-test
 ```
 
-`validate`, `plan`, `matrix` et `matrix-check` sont hors ligne. Sans host, `just capabilities` donne le plan de toute la flotte ; les opérations distantes exigent toujours un host unique. `matrix` écrit uniquement la documentation générée. Les checks d'inventaire incluent validation, fraîcheur de la matrice et tests de ce contrat.
+`validate`, `plan`, `matrix` et `matrix-check` sont hors ligne. Le `plan` actuel expose la déclaration et la disponibilité des modules ; il ne compare pas encore cette cible avec l'état réel. Le futur plan observé est spécifié dans #888. Sans host, `just capabilities` donne le plan de toute la flotte ; les opérations distantes exigent toujours un host unique. `matrix` écrit uniquement la documentation générée. Les checks d'inventaire incluent validation, fraîcheur de la matrice et tests de ce contrat.
 
 `check` ouvre une connexion SSH root non interactive à un seul host actif. Il observe PATH, les exécutables explicitement déclarés et l'existence des chemins déclarés, sans lire de credential, appeler une API ou modifier un service. Les résultats sont bornés : `reachable`, `present`, `metadata-present`, `not-on-path`, `unverified`. Une observation inconnue ou un binaire absent donne le code 1 ; un transport impossible donne 2. La sortie porte toujours `certified: false` : présence d'un fichier, provider fonctionnel, droits Git/API et restauration sont des preuves différentes. Aucune preuve historique n'est transformée en installation actuellement certifiée.
 
@@ -57,6 +57,10 @@ L'empreinte inclut le plan, les inventaires, les déclarations, les schémas, le
 Un `apply` global contenant une capacité sans adaptateur **refuse avant toute mutation**. Le plan présente les limitations par capacité. Aucun apply distant n'a été exécuté lors de la migration des déclarations. `just pi` conserve ses commandes existantes, notamment check/rollback ; ses anciennes cibles `pi.json` restent lisibles en repli pour d'autres utilisateurs, avec refus des doublons.
 
 ## Ce qui reste à intégrer avant une installation complète
+
+La [spécification de convergence idempotente (#888)](../../docs/reference/host-capabilities-convergence.md) définit le comportement à implémenter : observer l'état réel, planifier les différences, appliquer uniquement les changements nécessaires et vérifier le résultat. Elle décrit l'adoption de l'existant, les preuves d'un second passage sans changement et les lots d'implémentation proposés. Elle ne rend pas les étapes ci-dessous exécutables et n'ajoute pas de champ aux schémas actuels.
+
+Un « adaptateur » du catalogue est simplement un **module d'installation et de vérification partagé**. Le YAML demande une capacité ; le programme choisit le module compatible. L'utilisateur n'a pas à écrire un script par host ni à sélectionner un adaptateur.
 
 Les demandes sont enregistrées ; elles ne sont pas présentées comme des intégrations fonctionnelles :
 
