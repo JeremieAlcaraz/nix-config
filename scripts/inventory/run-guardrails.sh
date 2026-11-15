@@ -211,6 +211,8 @@ step quick global python3 ./tests/inventory/test-dev-checkout-layout.py
 step quick global python3 ./ops/remote-workspace/fleet.py validate
 step quick global python3 ./ops/remote-workspace/fleet.py matrix-check
 step quick global python3 ./tests/inventory/test-host-capabilities.py
+step quick global python3 ./tests/inventory/test-pi-install.py
+step quick global python3 ./tests/inventory/test-observed-convergence.py
 step quick global python3 ./tests/inventory/test-remote-workspace-plan.py
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh

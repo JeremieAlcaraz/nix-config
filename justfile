@@ -1272,6 +1272,7 @@ pi phase='plan' target='' *args='':
 
 pi-test:
 	python3 ./tests/inventory/test-pi-install.py
+	python3 ./tests/inventory/test-observed-convergence.py
 
 # Capacités locales et agents facultatifs ; plan/validation hors ligne par défaut.
 capabilities phase='plan' host='' *args='':
@@ -1279,6 +1280,7 @@ capabilities phase='plan' host='' *args='':
 
 capabilities-test:
 	python3 ./tests/inventory/test-host-capabilities.py
+	python3 ./tests/inventory/test-observed-convergence.py
 
 # Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
 tuios-open phase='plan':

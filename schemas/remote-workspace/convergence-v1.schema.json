@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infra.jeremiealcaraz.com/schemas/remote-workspace/convergence-v1.schema.json",
+  "title": "Observed convergence protocol v1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api_version": {
+          "const": "infra.jeremiealcaraz.com/convergence/v1"
+        },
+        "host": {
+          "type": "string"
+        },
+        "active_processes": {
+          "const": "unverified"
+        },
+        "activation": {
+          "const": "no-process-restart"
+        },
+        "kind": {
+          "const": "Plan"
+        },
+        "capability": {
+          "const": "pi"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "desired": {
+          "$ref": "#/$defs/manifest"
+        },
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          }
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "journal_head": {
+          "$ref": "#/$defs/journalHead"
+        },
+        "requires_reconciliation": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "api_version",
+        "host",
+        "active_processes",
+        "activation",
+        "kind",
+        "capability",
+        "source_sha256",
+        "desired",
+        "resources",
+        "operations",
+        "blocked",
+        "journal_head",
+        "requires_reconciliation",
+        "sha256"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api_version": {
+          "const": "infra.jeremiealcaraz.com/convergence/v1"
+        },
+        "host": {
+          "type": "string"
+        },
+        "active_processes": {
+          "const": "unverified"
+        },
+        "activation": {
+          "const": "no-process-restart"
+        },
+        "kind": {
+          "const": "Result"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "state": {
+          "enum": [
+            "changed",
+            "unchanged",
+            "blocked",
+            "failed",
+            "partial",
+            "unknown"
+          ]
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "api_version",
+        "host",
+        "active_processes",
+        "activation",
+        "kind",
+        "plan_sha256",
+        "state",
+        "changed",
+        "completed",
+        "code"
+      ]
+    }
+  ],
+  "$defs": {
+    "stat": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ino": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uid": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gid": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mtime_ns": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "ino",
+            "mode",
+            "uid",
+            "gid",
+            "size",
+            "mtime_ns"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "release_id": {
+          "type": "string"
+        },
+        "tree_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "receipt": {
+          "$ref": "#/$defs/stat"
+        },
+        "health": {
+          "enum": [
+            "verified",
+            "not-run"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]+$"
+        },
+        "current": {
+          "$ref": "#/$defs/stat"
+        },
+        "previous": {
+          "$ref": "#/$defs/stat"
+        },
+        "current_release": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "previous_release": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "file": {
+          "$ref": "#/$defs/stat"
+        },
+        "directory": {
+          "$ref": "#/$defs/stat"
+        },
+        "settings": {
+          "$ref": "#/$defs/stat"
+        },
+        "base_configured": {
+          "type": "boolean"
+        },
+        "os": {
+          "enum": [
+            "debian",
+            "ubuntu",
+            "unsupported"
+          ]
+        },
+        "architecture": {
+          "enum": [
+            "x64",
+            "arm64",
+            "unsupported"
+          ]
+        },
+        "python": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      },
+      "required": []
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "conform",
+            "absent",
+            "version-different",
+            "configuration-different",
+            "conflict",
+            "unknown"
+          ]
+        },
+        "observed": {
+          "$ref": "#/$defs/observation"
+        },
+        "action": {
+          "enum": [
+            "install",
+            "configure",
+            "adopt"
+          ]
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "observed",
+        "action",
+        "requires",
+        "effects"
+      ]
+    },
+    "manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "release_id": {
+          "type": "string"
+        },
+        "pi": {
+          "type": "string"
+        },
+        "node": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x64": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "arm64": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": []
+            }
+          },
+          "required": [
+            "version",
+            "sha256"
+          ]
+        },
+        "base_build_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "expected_skills": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "agents_rev": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "accounts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "user": {
+                "type": "string"
+              },
+              "agent_dir": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "user",
+              "agent_dir"
+            ]
+          }
+        },
+        "cli_path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "release_id",
+        "pi",
+        "node",
+        "base_build_sha256",
+        "expected_skills",
+        "agents_rev",
+        "accounts",
+        "cli_path"
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "action": {
+          "enum": [
+            "install",
+            "configure",
+            "adopt"
+          ]
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "action",
+        "effects"
+      ]
+    },
+    "journalHead": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            },
+            "event": {
+              "enum": [
+                "started",
+                "confirmed",
+                "finished",
+                "reconciled"
+              ]
+            },
+            "resource": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "plan_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "id",
+            "run",
+            "event",
+            "resource",
+            "plan_sha256"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

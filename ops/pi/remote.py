@@ -22,6 +22,7 @@ import os
 import platform
 import pwd
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -39,7 +40,8 @@ ROOT = Path('/')
 
 def paths(root: Path = ROOT) -> dict:
     home = root / 'opt/infra/pi'
-    return {'home': home, 'releases': home / 'releases', 'current': home / 'current',
+    return {'root': root, 'state': root / 'var/lib/infra/host-capabilities',
+            'home': home, 'releases': home / 'releases', 'current': home / 'current',
             'previous': home / 'previous', 'wrapper': root / 'usr/local/bin/pi',
             'entry': str(home / 'current' / 'base')}
 
@@ -111,13 +113,19 @@ def tree_digest(root: Path) -> str:
                 h.update(f'L {rel} {os.readlink(path)}\n'.encode())
             elif path.is_dir():
                 h.update(f'D {rel} {st.st_mode & 0o7777:o}\n'.encode())
-            else:
+            elif stat.S_ISREG(st.st_mode):
                 h.update(f'F {rel} {st.st_mode & 0o7777:o} {sha256(path)}\n'.encode())
+            else:
+                raise Refused('type de fichier spécial dans une release')
     return h.hexdigest()
 
 
 def run(args, **kw):
-    result = subprocess.run(args, capture_output=True, text=True, **kw)
+    kw.setdefault('timeout', 180)
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, **kw)
+    except subprocess.TimeoutExpired:
+        raise TimeoutError('commande Pi expirée ; observer avant de reprendre') from None
     if result.returncode:
         raise Refused(f'{Path(args[0]).name} a échoué ({(result.stderr or result.stdout).strip()[-300:]})')
     return result.stdout.strip()
@@ -125,13 +133,41 @@ def run(args, **kw):
 
 @contextmanager
 def locked(p: dict):
-    p['home'].mkdir(parents=True, exist_ok=True)
-    with (p['home'] / '.lock').open('w') as handle:
-        try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise Refused('une autre opération Pi est en cours')
+    # Ordre unique, partagé par apply/rollback et le protocole observé : host puis Pi.
+    from contextlib import ExitStack
+    with ExitStack() as stack:
+        for directory in (p['state'], p['home']):
+            if directory.is_symlink():
+                raise Refused('répertoire de gestion symbolique')
+            directory.mkdir(parents=True, exist_ok=True)
+            fd = os.open(directory / '.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+            handle = stack.enter_context(os.fdopen(fd, 'a'))
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise Refused('une autre opération sur ce host est en cours')
         yield
+
+
+def sha_manifest(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+
+def operation_journal(p):
+    # Même journal pour les anciens points d'entrée ; le bundle de contrôle le fournit.
+    import importlib.util
+    module = sys.modules.get('infra_convergence')
+    if module is None:
+        local = Path(__file__).with_name('convergence_core.py')
+        source = local if local.exists() else Path(__file__).resolve().parents[1] / 'remote-workspace/convergence.py'
+        spec = importlib.util.spec_from_file_location('pi_journal', source)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    journal = module.Journal(p['state'])
+    head = journal.head()
+    if head and head['event'] not in ('finished', 'reconciled'):
+        raise Refused('opération précédente non confirmée ; préparer un nouveau plan observé')
+    return journal
 
 
 def cli(release: Path) -> Path:
@@ -219,11 +255,14 @@ def smoke(p: dict, release: Path, manifest: dict, user: str | None = None) -> li
             for path in [Path(tmp), agent, cwd, agent / 'settings.json', Path(tmp) / 'smoke.mjs']:
                 os.chown(path, account.pw_uid, account.pw_gid)
             prefix = ['runuser', '-u', user, '--']
-        env = ['env', f'HOME={tmp}', 'PATH=/usr/bin:/bin', f'PI_CODING_AGENT_DIR={agent}']
+        env = ['env', '-i', f'HOME={tmp}', 'PATH=/usr/bin:/bin', f'PI_CODING_AGENT_DIR={agent}']
         out = run(prefix + env + [str(release / 'node/bin/node'), str(Path(tmp) / 'smoke.mjs'), str(entry), str(agent), str(cwd)])
         version = run(prefix + env + [str(release / 'node/bin/node'), str(cli(release)), '--version'])
+        node_version = run(prefix + env + [str(release / 'node/bin/node'), '--version'])
     loaded = json.loads(out.splitlines()[-1])
     problems = []
+    if node_version != 'v' + manifest['node']['version']:
+        problems.append('version Node différente du pin')
     if version != manifest['pi']:
         problems.append(f'pi --version {version!r}')
     missing = sorted(set(manifest['expected_skills']) - set(loaded['skills']))
@@ -324,6 +363,9 @@ def ensure_wrapper(p: dict, release: Path) -> list[str]:
     text = wrapper_text(p, release)
     w = p['wrapper']
     if w.exists() and w.read_text() == text:
+        if w.stat().st_mode & 0o7777 != 0o755:
+            w.chmod(0o755)
+            return [f'mode du lanceur {w} corrigé']
         return []
     w.parent.mkdir(parents=True, exist_ok=True)
     write_atomic(w, text, 0o755)
@@ -332,7 +374,11 @@ def ensure_wrapper(p: dict, release: Path) -> list[str]:
 
 def apply(bundle: Path, manifest: dict, p: dict) -> int:
     with locked(p):
+        journal = operation_journal(p)
         guard_wrapper(p)
+        import uuid
+        run_id = uuid.uuid4().hex
+        journal.record(run_id, 'started', sha_manifest(manifest), 'pi')
         release = p['releases'] / manifest['release_id']
         changes = []
         if release.exists():
@@ -343,23 +389,31 @@ def apply(bundle: Path, manifest: dict, p: dict) -> int:
         changes += switch(p, manifest['release_id'])
         changes += ensure_wrapper(p, release)
         for account in manifest['accounts']:
-            changes += configure_account(p, account)
+            changes += configure_account(p, account, p['root'])
+        verified = check(manifest, p)
+        if verified == 0:
+            journal.record(run_id, 'finished', sha_manifest(manifest))
     for line in changes or ['aucun changement']:
         print(line)
-    return check(manifest, p)
+    return verified
 
 
 def rollback(manifest: dict, p: dict) -> int:
     with locked(p):
+        journal = operation_journal(p)
         guard_wrapper(p)
         if not p['previous'].is_symlink() or not p['current'].is_symlink():
             raise Refused('rollback impossible : current et previous doivent exister')
         previous, current = os.readlink(p['previous']), os.readlink(p['current'])
         verify_release(p['home'] / previous)
+        import uuid
+        run_id = uuid.uuid4().hex
+        journal.record(run_id, 'started', sha_manifest(manifest), 'pi')
         set_link(p['current'], previous)
         set_link(p['previous'], current)
         ensure_wrapper(p, p['home'] / previous)
         print(f'current → {Path(previous).name} (previous → {Path(current).name})')
+        journal.record(run_id, 'finished', sha_manifest(manifest))
     if Path(previous).name != manifest['release_id']:
         print('current diffère désormais du pin de release.json : corriger le pin ou réappliquer')
     return 0
@@ -399,7 +453,7 @@ def check(manifest: dict, p: dict) -> int:
     w = p['wrapper']
     item('lanceur', w.is_file() and w.read_text() == wrapper_text(p, release), str(w))
     for account in manifest['accounts']:
-        user, agent = account_paths(account)
+        user, agent = account_paths(account, p['root'])
         settings = agent / 'settings.json'
         try:
             data = json.loads(settings.read_text())

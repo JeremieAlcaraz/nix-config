@@ -38,7 +38,7 @@ just capabilities check jasmine
 just capabilities-test
 ```
 
-`validate`, `plan`, `matrix` et `matrix-check` sont hors ligne. Le `plan` actuel expose la déclaration et la disponibilité des modules ; il ne compare pas encore cette cible avec l'état réel. Le futur plan observé est spécifié dans #888. Sans host, `just capabilities` donne le plan de toute la flotte ; les opérations distantes exigent toujours un host unique. `matrix` écrit uniquement la documentation générée. Les checks d'inventaire incluent validation, fraîcheur de la matrice et tests de ce contrat.
+`validate`, `plan` sans option, `matrix` et `matrix-check` restent hors ligne. Le plan par défaut expose la déclaration et la disponibilité des modules. Le mode explicite `plan <host> --observed --capability pi` compare désormais la cible réelle aux pins (#896). Sans host, `just capabilities` donne le plan hors ligne de la flotte ; les opérations distantes exigent toujours un host unique. `matrix` écrit uniquement la documentation générée. Les checks d'inventaire incluent validation, fraîcheur de la matrice et tests de ce contrat.
 
 `check` ouvre une connexion SSH root non interactive à un seul host actif. Il observe PATH, les exécutables explicitement déclarés et l'existence des chemins déclarés, sans lire de credential, appeler une API ou modifier un service. Les résultats sont bornés : `reachable`, `present`, `metadata-present`, `not-on-path`, `unverified`. Une observation inconnue ou un binaire absent donne le code 1 ; un transport impossible donne 2. La sortie porte toujours `certified: false` : présence d'un fichier, provider fonctionnel, droits Git/API et restauration sont des preuves différentes. Aucune preuve historique n'est transformée en installation actuellement certifiée.
 
@@ -56,9 +56,31 @@ L'empreinte inclut le plan, les inventaires, les déclarations, les schémas, le
 
 Un `apply` global contenant une capacité sans adaptateur **refuse avant toute mutation**. Le plan présente les limitations par capacité. Aucun apply distant n'a été exécuté lors de la migration des déclarations. `just pi` conserve ses commandes existantes, notamment check/rollback ; ses anciennes cibles `pi.json` restent lisibles en repli pour d'autres utilisateurs, avec refus des doublons.
 
+## Convergence observée — Pi (#896)
+
+```sh
+just capabilities validate
+just capabilities plan calendula --observed --capability pi > /tmp/calendula-pi-plan.json
+# Examiner resources, operations, blocked et sha256 dans ce fichier.
+# Après autorisation de cette opération runtime et revue de l'empreinte :
+just capabilities apply calendula --capability pi --plan-file /tmp/calendula-pi-plan.json --plan-sha256 <sha256>
+# Vérification/reprise en lecture seule :
+just capabilities plan calendula --observed --capability pi
+```
+
+Le protocole `infra.jeremiealcaraz.com/convergence/v1` est fermé par [`convergence-v1.schema.json`](../../schemas/remote-workspace/convergence-v1.schema.json). Chaque ressource expose son état, ses prérequis, ses preuves publiques et les effets proposés. Les états sont `conform`, `absent`, `version-different`, `configuration-different`, `conflict` et `unknown`. Un compte introuvable, un transport impossible ou une permission refusée ne prouvent pas une absence. Un conflit ou un état inconnu interdit toute application du plan. Les prérequis réels (Debian/Ubuntu, architecture Node épinglée et Python ≥ 3.9), la release, `current`/`previous`, le lanceur et chaque configuration de compte sont des ressources distinctes ; `active_processes: unverified` empêche de confondre les tests de chargement isolés avec un agent actif.
+
+L'empreinte du plan observé lie les preuves à cette cible, son transport, ses déclarations, les modules et les pins/lockfiles. Les autres hosts et les fichiers de documentation n'y entrent pas. Le contrôleur relit les sources avant envoi du bundle ; la cible relit l'état sous verrou avant l'application. Le verrou host (`/var/lib/infra/host-capabilities/.lock`) précède celui de Pi (`/opt/infra/pi/.lock`) et reste détenu pendant la préparation éventuelle du bundle. Les anciens points d'entrée Pi partagent cet ordre. Une cible conforme n'appelle ni `build()` ni `bundle()`, ne reçoit aucun artefact et ne réécrit ni configuration ni journal. Seul le code de contrôle est transmis ; les sondes SDK utilisent des répertoires temporaires et un environnement vide de credentials hérités.
+
+Le journal `/var/lib/infra/host-capabilities/events.jsonl` conserve au plus 128 événements techniques, en mode `0600`, sans settings ni exceptions brutes. `started` précède l'effet, `confirmed` suit sa vérification et `finished` marque la vérification finale. Un résultat `partial` ou `unknown`, une coupure ou une étape non confirmée impose de relire un **nouveau plan observé**. Si l'état est vérifiable, ce nouveau plan porte `requires_reconciliation: true` ; sa revue et son application explicite constituent la reprise. L'ancienne commande sans plan est bloquée jusque-là. Un staging partiel ou une release altérée reste en conflit et exige une investigation ; aucun effacement, replay ou rollback de données automatique. `changed` compte uniquement les opérations confirmées : il ne borne pas les effets possibles d'une opération `unknown`.
+
+L'adoption sans réinstallation est limitée aux releases gérées dont reçu, arbre, pins, lanceur et chargement concordent. Un lanceur étranger, une installation de workspace à un autre chemin (notamment Jasmine), une propriété incompatible ou un reçu incohérent ne sont pas convertis implicitement. L'ancienne empreinte du plan hors ligne reste acceptée pour le dispatch existant ; elle protège les sources globales mais ne remplace pas le plan observé pour approuver les différences réelles.
+
+Les tests `test-observed-convergence.py` font fonctionner contrôleur et cible dans deux processus locaux, avec de vrais fichiers, verrous et journaux. Ils couvrent installation initiale puis `changed: 0`, absence de build/bundle/transfert d'artefact, préservation des octets/modes/mtimes, modification isolée, adoption, dérive, collision, interruption et perte de réponse. Node/npm/SDK et le transport SSH sont substitués dans ces fixtures. Aucune certification distante, installation sur host actif ou activation ne découle de ces tests.
+
 ## Ce qui reste à intégrer avant une installation complète
 
-La [spécification de convergence idempotente (#888)](../../docs/reference/host-capabilities-convergence.md) définit le comportement à implémenter : observer l'état réel, planifier les différences, appliquer uniquement les changements nécessaires et vérifier le résultat. Elle décrit l'adoption de l'existant, les preuves d'un second passage sans changement et les lots d'implémentation proposés. Elle ne rend pas les étapes ci-dessous exécutables et n'ajoute pas de champ aux schémas actuels.
+La [spécification de convergence idempotente (#888)](../../docs/reference/host-capabilities-convergence.md) définit le comportement commun : observer l'état réel, planifier les différences, appliquer uniquement les changements nécessaires et vérifier le résultat. Le pilote Pi est implémenté ; les autres capacités restent à raccorder. Elle décrit l'adoption de l'existant, les preuves d'un second passage sans changement et les lots d'implémentation proposés. Elle ne rend pas les étapes ci-dessous exécutables et n'ajoute pas de champ aux schémas actuels.
 
 Un « adaptateur » du catalogue est simplement un **module d'installation et de vérification partagé**. Le YAML demande une capacité ; le programme choisit le module compatible. L'utilisateur n'a pas à écrire un script par host ni à sélectionner un adaptateur.
 

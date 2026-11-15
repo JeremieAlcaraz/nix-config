@@ -179,7 +179,9 @@ def pi_targets(root=ROOT):
         require(account.get('transport', 'ssh') in ('ssh', 'tailscale'), f'{host}: transport Pi invalide')
         require(inventory['metadata']['lifecycle'] == 'active', f'{host}: cible Pi non active')
         require(account['agent_dir'] == '~/.pi/agent', f'{host}: seul le profil global standard est géré par cet adaptateur')
-        ssh = ['tailscale', 'ssh', 'root@' + host] if account.get('transport') == 'tailscale' else ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'root@' + host]
+        ssh = (['tailscale', 'ssh', 'root@' + host] if account.get('transport') == 'tailscale' else
+               ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'StrictHostKeyChecking=yes',
+                '-o', 'ForwardAgent=no', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=2', 'root@' + host])
         result[host] = {'ssh': ssh, 'accounts': [{k: account[k] for k in ('user', 'agent_dir')}],
                         'source': str(path.relative_to(root))}
     return result
@@ -291,13 +293,26 @@ def observe(host, hosts, agents):
         raise Invalid(f'{host}: observation indisponible ; aucune mutation') from exc
 
 
+def pi_controller():
+    import importlib.util
+    path = ROOT / 'ops/pi/manage.py'
+    spec = importlib.util.spec_from_file_location('capabilities_pi_controller', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('phase', choices=['validate', 'plan', 'matrix', 'matrix-check', 'check', 'apply'])
     parser.add_argument('host', nargs='?')
     parser.add_argument('--capability', choices=CAPABILITIES)
     parser.add_argument('--plan-sha256')
+    parser.add_argument('--observed', action='store_true', help='plan fondé sur la cible, lecture seule')
+    parser.add_argument('--plan-file', type=Path, help='plan observé à appliquer avec son empreinte')
     args = parser.parse_args()
+    if args.observed and args.phase != 'plan' or args.plan_file and args.phase != 'apply':
+        parser.error('--observed réservé au plan ; --plan-file réservé à apply')
     try:
         hosts, agents, catalogue, groups = fleet()
         if args.phase == 'validate':
@@ -312,12 +327,26 @@ def main():
                 out.write_text(text)
             print('OK : matrice ' + ('vérifiée' if args.phase == 'matrix-check' else 'générée'))
             return 0
-        if args.phase == 'plan' and args.host is None:
+        if args.phase == 'plan' and args.host is None and not args.observed:
             print(json.dumps({'hosts': [make_plan(h, hosts, agents, catalogue) for h in hosts],
                               'runtime_effects': []}, ensure_ascii=False, indent=2))
             return 0
         require(args.host in hosts, 'host explicite connu requis')
         plan = make_plan(args.host, hosts, agents, catalogue)
+        if args.observed or args.plan_file:
+            require(args.capability == 'pi', 'plan observé : sélectionner explicitement --capability pi')
+            selected = [a for a in plan['capabilities'] if a['capability'] == 'pi']
+            require(selected and selected[0]['state'] == 'supported', 'module Pi indisponible ; aucune observation ni mutation')
+            require(hosts[args.host]['inventory']['metadata']['lifecycle'] == 'active', 'host non actif')
+            controller = pi_controller()
+            release = controller.load_release(ROOT / 'ops/pi/release.json')
+            expected = json.loads(args.plan_file.read_text()) if args.plan_file else None
+            if expected:
+                require(args.plan_sha256 == expected.get('sha256'), 'empreinte du plan observé requise')
+            value = controller.converge(args.host, pi_targets(ROOT)[args.host], release,
+                                       'apply' if args.plan_file else 'plan', expected)
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+            return (2 if value['blocked'] else 0) if args.observed else (0 if value['state'] in ('changed', 'unchanged') else 2)
         plan['sha256'] = digest(ROOT, args.host, plan)
         if args.phase == 'plan':
             print(json.dumps(plan, ensure_ascii=False, indent=2))
@@ -338,7 +367,7 @@ def main():
     except (KeyError, TypeError):
         print('Contrat malformé : vérifier déclarations et catalogue ; aucune mutation.', file=sys.stderr)
         return 2
-    except (Invalid, OSError, subprocess.SubprocessError) as exc:
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
 

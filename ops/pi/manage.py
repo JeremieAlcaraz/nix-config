@@ -17,7 +17,9 @@ import hashlib
 import io
 import json
 import os
+import select
 import shlex
+import time
 import subprocess
 import sys
 import tarfile
@@ -95,10 +97,20 @@ def build(release: dict, verify: bool = True) -> Path:
     return cache
 
 
-def bundle(release: dict, target: dict, full: bool) -> bytes:
+def manifest_for(release: dict, target: dict) -> dict:
     manifest = {k: release[k] for k in ['release_id', 'pi', 'node', 'base_build_sha256', 'expected_skills']}
-    manifest.update(agents_rev=release['agents']['rev'], accounts=target['accounts'])
-    files = {'remote.py': (HERE / 'remote.py').read_bytes()}
+    lock = json.loads((HERE / 'runtime/package-lock.json').read_text())
+    package = 'node_modules/@earendil-works/pi-coding-agent'
+    manifest.update(agents_rev=release['agents']['rev'],
+                    accounts=[dict(a, agent_dir=a.get('agent_dir', '~/.pi/agent')) for a in target['accounts']],
+                    cli_path='runtime/' + package + '/' + lock['packages'][package]['bin']['pi'])
+    return manifest
+
+
+def bundle(release: dict, target: dict, full: bool) -> bytes:
+    manifest = manifest_for(release, target)
+    files = {'remote.py': (HERE / 'remote.py').read_bytes(),
+             'convergence_core.py': (REPO / 'ops/remote-workspace/convergence.py').read_bytes()}
     if full:
         cache = build(release)
         # Le constructeur déduit sa racine de son chemin : garder sa place dans agents.
@@ -128,13 +140,135 @@ def remote(name: str, target: dict, phase: str, data: bytes) -> int:
     return subprocess.run([*target['ssh'], script], input=data).returncode
 
 
+class ConvergenceError(ValueError):
+    pass
+
+
+def protocol():
+    import importlib.util
+    path = REPO / 'ops/remote-workspace/convergence.py'
+    spec = importlib.util.spec_from_file_location('controller_protocol', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def source_fingerprint(name, target, release):
+    """Sources pertinentes à cette cible ; jamais le reste de la flotte ni les docs."""
+    files = [HERE / n for n in ('manage.py', 'remote.py', 'convergence.py', 'release.json',
+                                'runtime/package.json', 'runtime/package-lock.json')]
+    files += [REPO / 'ops/remote-workspace' / n for n in ('fleet.py', 'convergence.py', 'catalogue.json')]
+    files += sorted((REPO / 'schemas/remote-workspace').glob('*.json'))
+    files += [REPO / 'hosts' / name / n for n in ('inventory.yaml', 'capabilities.yaml', 'pi.json')]
+    files += sorted((REPO / 'hosts' / name / 'agents').glob('*.yaml'))
+    return protocol().digest({'target': name, 'transport': target, 'manifest': manifest_for(release, target),
+                              'sources': {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                          for p in files if p.is_file()}})
+
+
+def control_program():
+    """Code de contrôle fixe ; aucun artefact Pi/Node/socle dans cette sonde."""
+    sources = [('infra_convergence', REPO / 'ops/remote-workspace/convergence.py'),
+               ('infra_pi_remote', HERE / 'remote.py'), ('infra_pi_convergence', HERE / 'convergence.py')]
+    program = 'import sys, types\n'
+    for name, path in sources:
+        program += (f'm = types.ModuleType({name!r}); m.__file__ = {str(path.name)!r}\n'
+                    f'sys.modules[{name!r}] = m\nexec(compile({path.read_text()!r}, m.__file__, "exec"), m.__dict__)\n')
+    return program + 'raise SystemExit(sys.modules["infra_pi_convergence"].main())\n'
+
+
+def converge(name, target, release, phase, expected=None):
+    core = protocol()
+    source = source_fingerprint(name, target, release)
+    if expected is not None:
+        core.valid_plan(expected)
+        core.require(expected['host'] == name and expected['source_sha256'] == source, 'stale-plan-sources-or-target')
+    request = {'host': name, 'phase': phase, 'manifest': manifest_for(release, target),
+               'source_sha256': source, 'expected_sha256': expected['sha256'] if expected else None}
+    command = 'python3 -I -c ' + shlex.quote(control_program())
+    proc = subprocess.Popen([*target['ssh'], command], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL)
+    buffer = bytearray()
+    last_plan = None
+
+    def send(data):
+        # Écriture bornée aussi : une connexion perdue ne bloque pas le contrôleur indéfiniment.
+        os.set_blocking(proc.stdin.fileno(), False)
+        end = time.monotonic() + 600
+        offset = 0
+        while offset < len(data):
+            if not select.select([], [proc.stdin], [], max(0, end - time.monotonic()))[1]:
+                raise ConvergenceError('transport-timeout')
+            offset += os.write(proc.stdin.fileno(), data[offset:offset + 65536])
+
+    def receive():
+        end = time.monotonic() + 600
+        while b'\n' not in buffer:
+            if not select.select([proc.stdout], [], [], max(0, end - time.monotonic()))[0]:
+                raise ConvergenceError('transport-timeout')
+            data = os.read(proc.stdout.fileno(), 65536)
+            if not data:
+                raise ConvergenceError('transport-incomplete')
+            buffer.extend(data)
+            if len(buffer) > 2097152:
+                raise ConvergenceError('response-too-large')
+        line, _, rest = buffer.partition(b'\n')
+        buffer[:] = rest
+        value = json.loads(line)
+        if value.get('event') == 'error':
+            raise ConvergenceError('remote-refused-read-observed-plan')
+        return value
+
+    try:
+        send(json.dumps(request).encode() + b'\n')
+        first = receive()
+        core.require(first['event'] == ('plan' if phase == 'plan' else 'ready'), 'invalid-protocol-event')
+        last_plan = core.valid_plan(first['plan'])
+        core.require(last_plan['host'] == name and last_plan['desired'] == request['manifest']
+                     and last_plan['source_sha256'] == source, 'unexpected-remote-plan')
+        if phase == 'plan':
+            return last_plan
+        core.require(not expected or expected['sha256'] == last_plan['sha256'], 'stale-observed-plan')
+        data = bundle(release, target, True) if first['needs_bundle'] else b''
+        core.require(source_fingerprint(name, target, release) == source, 'sources-changed-before-write')
+        send(json.dumps({'action': 'continue', 'bytes': len(data)}).encode() + b'\n' + data)
+        response = receive()
+        core.require(response['event'] == 'result', 'invalid-result-event')
+        value = response['result']
+        core.require(value['api_version'] == core.API and value['kind'] == 'Result'
+                     and value['host'] == name and value['plan_sha256'] == last_plan['sha256'], 'invalid-result')
+        return value
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        if phase == 'apply' and last_plan:
+            return core.result(last_plan, 'unknown', code='transport-or-control-failed-read-observed-plan')
+        raise ConvergenceError('Convergence refusée : lire un nouveau plan observé ; aucune relance automatique.') from None
+    finally:
+        proc.stdin.close()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait(timeout=5)
+        proc.stdout.close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('phase', choices=['plan', 'build', 'pin', 'apply', 'check', 'rollback'])
     parser.add_argument('target', nargs='?')
     parser.add_argument('--release', type=Path, default=HERE / 'release.json', help='autre fichier de pins (test de mise à jour)')
+    parser.add_argument('--observed', action='store_true', help='plan Pi observé sur une cible explicite')
+    parser.add_argument('--plan-file', type=Path, help='plan observé approuvé à relire avant apply')
     args = parser.parse_args()
+    if args.observed and args.phase != 'plan' or args.plan_file and args.phase != 'apply':
+        parser.error('--observed réservé au plan ; --plan-file réservé à apply')
     release = load_release(args.release)
+    if args.phase == 'plan' and args.observed:
+        if not args.target or args.target not in targets():
+            parser.error('cible Pi explicite connue requise pour le plan observé')
+        value = converge(args.target, targets()[args.target], release, 'plan')
+        print(json.dumps(value, ensure_ascii=False, indent=2))
+        return 2 if value['blocked'] else 0
     if args.phase == 'plan':
         print(f'release {release["release_id"]}')
         print(f'  Pi {release["pi"]}, Node {release["node"]["version"]}, agents {release["agents"]["rev"]}')
@@ -152,8 +286,16 @@ def main() -> int:
     known = targets()
     if args.target not in known:
         sys.exit(f'cible inconnue : {args.target} (connues : {", ".join(known)})')
-    return remote(args.target, known[args.target], args.phase, bundle(release, known[args.target], args.phase == 'apply'))
+    if args.phase == 'apply':
+        expected = json.loads(args.plan_file.read_text()) if args.plan_file else None
+        value = converge(args.target, known[args.target], release, 'apply', expected)
+        print(json.dumps(value, ensure_ascii=False, indent=2))
+        return 0 if value['state'] in ('changed', 'unchanged') else 2
+    return remote(args.target, known[args.target], args.phase, bundle(release, known[args.target], False))
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, subprocess.SubprocessError):
+        sys.exit('Convergence refusée ; consulter un nouveau plan observé avant toute reprise.')
