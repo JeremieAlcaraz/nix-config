@@ -87,9 +87,12 @@ class Journal:
         if not self.path.exists():
             return []
         require(self.path.stat().st_size <= 262144, 'journal-too-large')
-        events = [json.loads(line) for line in self.path.read_text().splitlines()]
+        try:
+            events = [json.loads(line) for line in self.path.read_text().splitlines()]
+        except (UnicodeError, json.JSONDecodeError):
+            raise Refused('invalid-journal') from None
         require(len(events) <= 128, 'invalid-journal')
-        require(all(set(e) == {'id', 'run', 'event', 'resource', 'plan_sha256'} for e in events), 'invalid-journal')
+        require(all(isinstance(e, dict) and set(e) == {'id', 'run', 'event', 'resource', 'plan_sha256'} for e in events), 'invalid-journal')
         for e in events:
             require(all(isinstance(e[k], str) and re.fullmatch(r'[a-f0-9]{32}', e[k]) for k in ('id', 'run')), 'invalid-journal-id')
             require(e['event'] in ('started', 'confirmed', 'finished', 'reconciled'), 'invalid-journal-event')

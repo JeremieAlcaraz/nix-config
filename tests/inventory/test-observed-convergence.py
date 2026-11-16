@@ -13,6 +13,7 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import shlex
 import socket
 import subprocess
 import sys
@@ -317,6 +318,38 @@ class Convergence(Fixture):
         self.assertEqual(len(journal.read()), 128)
         self.assertEqual(journal.path.stat().st_mode & 0o777, 0o600)
 
+    def test_live_profile_rewrite_does_not_stale_the_plan(self):
+        self.initial()
+        before = self.plan()
+        _, agent = pi.account_paths(self.target['accounts'][0], self.root)
+        settings = agent / 'settings.json'
+        data = json.loads(settings.read_text())
+        data['lastChangelogVersion'] = 'fixture'
+        # Réécriture atomique comme Pi : inode, taille et mtime changent, pas la propriété.
+        (agent / 'settings.tmp').write_text(json.dumps(data))
+        os.chmod(agent / 'settings.tmp', settings.stat().st_mode & 0o7777)
+        os.replace(agent / 'settings.tmp', settings)
+        (agent / 'sessions').mkdir()
+        self.assertEqual(before['sha256'], self.plan()['sha256'])
+        data['packages'] = []
+        settings.write_text(json.dumps(data))
+        self.assertNotEqual(before['sha256'], self.plan()['sha256'])
+
+    def test_corrupt_journal_is_a_named_refusal(self):
+        self.p['state'].mkdir(parents=True)
+        (self.p['state'] / 'events.jsonl').write_text('{not json\n')
+        with self.assertRaises(core.Refused) as failure:
+            self.plan()
+        self.assertEqual(str(failure.exception), 'invalid-journal')
+
+    def test_schema_generator_matches_committed_schema(self):
+        subprocess.run([sys.executable, str(ROOT / 'scripts/inventory/generate-convergence-schema.py'), '--check'],
+                       check=True, capture_output=True)
+
+    def test_control_program_keeps_argument_margin(self):
+        # Transmis en un seul argument SSH ; Linux limite un argument à 128 KiB.
+        self.assertLess(len(manage.control_program().encode()), 96 * 1024)
+
     def test_source_digest_ignores_other_hosts_and_docs_but_pins_own_declaration(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(manage, 'REPO', Path(tmp)), patch.object(manage, 'HERE', Path(tmp) / 'ops/pi'), patch.object(manage, 'manifest_for', return_value=self.manifest):
             root = Path(tmp)
@@ -363,7 +396,13 @@ class Wire(Fixture):
         fixture += '\np.stage=lambda p,b,m:installed(p,m)\n'
         program = self.program.replace(end, fixture + end)
         before = self.call('plan', program=program)
-        with patch.object(manage, 'build', return_value=cache) as build:
+        original = manage.bundle
+
+        def outside_target_locks(*args):
+            with pi.locked(self.p):  # échouerait si la cible détenait déjà ses verrous
+                pass
+            return original(*args)
+        with patch.object(manage, 'build', return_value=cache) as build, patch.object(manage, 'bundle', side_effect=outside_target_locks):
             result = self.call('apply', before, program)
             self.assertEqual(result['changed'], 4)
             self.assertEqual(build.call_count, 1)
@@ -407,6 +446,54 @@ class Wire(Fixture):
         self.assertEqual(self.call('apply', fresh)['changed'], 0)
         self.assertEqual(core.Journal(self.p['state']).head()['event'], 'reconciled')
         self.assertEqual(snapshot(self.root), before)
+
+    def test_frozen_controller_cannot_hold_target_locks(self):
+        self.initial()
+        before = snapshot(self.root)
+        end = 'raise SystemExit(sys.modules["infra_pi_convergence"].main())\n'
+        program = self.program.replace(end, 'm.CONTROLLER_TIMEOUT=1\n' + end)
+        request = {'host': self.host, 'phase': 'apply', 'manifest': self.manifest,
+                   'source_sha256': 'a' * 64, 'expected_sha256': None}
+        proc = subprocess.Popen([*self.target['ssh'], 'python3 -I -c ' + shlex.quote(program)],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            proc.stdin.write(json.dumps(request).encode() + b'\n')
+            proc.stdin.flush()
+            self.assertEqual(json.loads(proc.stdout.readline())['event'], 'ready')
+            # Le contrôleur se fige : stdin reste ouvert, aucune réponse.
+            self.assertEqual(proc.wait(timeout=15), 2)
+            error = json.loads(proc.stdout.readline())
+        finally:
+            proc.stdin.close()
+            proc.stdout.close()
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+        self.assertEqual((error['event'], error['reason']), ('error', 'controller-timeout'))
+        with pi.locked(self.p):
+            pass
+        self.assertEqual(snapshot(self.root), before)
+        self.assertEqual(core.Journal(self.p['state']).head()['event'], 'finished')
+
+    def test_live_profile_rewrite_between_plan_and_apply_is_not_stale(self):
+        self.initial()
+        value = self.call('plan')
+        _, agent = pi.account_paths(self.target['accounts'][0], self.root)
+        data = json.loads((agent / 'settings.json').read_text())
+        data['theme'] = 'fixture'
+        (agent / 'settings.json').write_text(json.dumps(data))
+        (agent / 'sessions').mkdir()
+        with patch.object(manage, 'bundle', side_effect=AssertionError('no artifact')):
+            result = self.call('apply', value)
+        self.assertEqual((result['state'], result['changed']), ('unchanged', 0))
+        self.assertEqual(json.loads((agent / 'settings.json').read_text())['theme'], 'fixture')
+
+    def test_remote_refusal_code_is_reported_without_raw_text(self):
+        self.p['state'].mkdir(parents=True)
+        (self.p['state'] / 'events.jsonl').write_text('{"secret": "never shown"\n')
+        with self.assertRaises(manage.ConvergenceError) as failure:
+            self.call('plan')
+        self.assertEqual(str(failure.exception), 'remote-refused-invalid-journal')
 
     def test_target_identity_mismatch_refuses_before_lock_or_build(self):
         with patch.object(manage, 'control_program', return_value=self.program), patch.object(manage, 'bundle', side_effect=AssertionError('no bundle')):

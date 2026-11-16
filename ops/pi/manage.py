@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import select
 import shlex
 import time
@@ -185,6 +186,11 @@ def converge(name, target, release, phase, expected=None):
         core.require(expected['host'] == name and expected['source_sha256'] == source, 'stale-plan-sources-or-target')
     request = {'host': name, 'phase': phase, 'manifest': manifest_for(release, target),
                'source_sha256': source, 'expected_sha256': expected['sha256'] if expected else None}
+    # Avec un plan approuvé, le besoin d'artefact est connu : le construire avant de
+    # verrouiller la cible. Sans plan, la cible borne l'attente (CONTROLLER_TIMEOUT).
+    prepared = None
+    if phase == 'apply' and expected and any(o['action'] == 'install' for o in expected['operations']):
+        prepared = bundle(release, target, True)
     command = 'python3 -I -c ' + shlex.quote(control_program())
     proc = subprocess.Popen([*target['ssh'], command], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL)
@@ -216,7 +222,9 @@ def converge(name, target, release, phase, expected=None):
         buffer[:] = rest
         value = json.loads(line)
         if value.get('event') == 'error':
-            raise ConvergenceError('remote-refused-read-observed-plan')
+            reason = value.get('reason')
+            valid = isinstance(reason, str) and re.fullmatch(r'[a-z][a-z0-9-]{1,63}', reason)
+            raise ConvergenceError('remote-refused-' + reason if valid else 'remote-refused-read-observed-plan')
         return value
 
     try:
@@ -229,7 +237,7 @@ def converge(name, target, release, phase, expected=None):
         if phase == 'plan':
             return last_plan
         core.require(not expected or expected['sha256'] == last_plan['sha256'], 'stale-observed-plan')
-        data = bundle(release, target, True) if first['needs_bundle'] else b''
+        data = (prepared or bundle(release, target, True)) if first['needs_bundle'] else b''
         core.require(source_fingerprint(name, target, release) == source, 'sources-changed-before-write')
         send(json.dumps({'action': 'continue', 'bytes': len(data)}).encode() + b'\n' + data)
         response = receive()
@@ -238,10 +246,13 @@ def converge(name, target, release, phase, expected=None):
         core.require(value['api_version'] == core.API and value['kind'] == 'Result'
                      and value['host'] == name and value['plan_sha256'] == last_plan['sha256'], 'invalid-result')
         return value
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+        # Codes littéraux uniquement ; jamais le texte d'une exception système ou distante.
+        code = str(exc) if isinstance(exc, (ConvergenceError, core.Refused)) else 'transport-or-control-failed'
         if phase == 'apply' and last_plan:
-            return core.result(last_plan, 'unknown', code='transport-or-control-failed-read-observed-plan')
-        raise ConvergenceError('Convergence refusée : lire un nouveau plan observé ; aucune relance automatique.') from None
+            suffix = '' if code.endswith('-read-observed-plan') else '-read-observed-plan'
+            return core.result(last_plan, 'unknown', code=code + suffix)
+        raise ConvergenceError(code) from None
     finally:
         proc.stdin.close()
         try:
@@ -297,5 +308,7 @@ def main() -> int:
 if __name__ == '__main__':
     try:
         sys.exit(main())
+    except ConvergenceError as exc:
+        sys.exit(f'Convergence refusée ({exc}) ; consulter un nouveau plan observé avant toute reprise.')
     except (ValueError, OSError, subprocess.SubprocessError):
         sys.exit('Convergence refusée ; consulter un nouveau plan observé avant toute reprise.')

@@ -42,7 +42,7 @@ just pi-test                     # tests hors ligne
 - `current` et `previous` sont des liens. La bascule remplace `current` de façon atomique et ne supprime aucune release.
 - `/usr/local/bin/pi` est un lanceur marqué `infra-managed` qui appelle le Node de `current`. Node n'est pas ajouté au PATH.
 - `~<compte>/.pi/agent/settings.json` reçoit uniquement `/opt/infra/pi/current/base` dans `packages` ; les autres clés sont conservées. Les fichiers de sessions, `auth.json` et les modèles ne sont pas ouverts. Un dossier absent est créé en `0700`.
-- `/var/lib/infra/host-capabilities/.lock`, puis `/opt/infra/pi/.lock` : ordre unique des verrous pour la session d'application, y compris pendant la préparation du bundle côté contrôleur. `events.jsonl` dans le premier répertoire est le journal technique borné.
+- `/var/lib/infra/host-capabilities/.lock`, puis `/opt/infra/pi/.lock` : ordre unique des verrous pour la session d'application. Avec `--plan-file`, le bundle est construit avant la session ; sinon la cible borne à 900 s l'attente du contrôleur. `events.jsonl` dans le premier répertoire est le journal technique borné.
 - `receipt.json` contient l'empreinte de l'arbre. `check` signale toute modification (contenu, mode, lien) et `apply` refuse alors de continuer.
 
 Les situations suivantes provoquent un refus sans réparation automatique :
@@ -57,6 +57,8 @@ Aucun agent n'est redémarré. `current` détermine la release des prochains lan
 
 ## Mise à jour
 
+Parcours pas à pas et portée du YAML : [installer ou mettre à jour Pi sur un host](../../docs/guides/pi-update.md). La déclaration rend une cible éligible ; elle ne déclenche aucune installation dans la flotte.
+
 1. Publier la révision `agents`, puis modifier `agents.rev` (et/ou `pi` + `runtime/`, ou `node`) dans `release.json`.
 2. Lancer `just pi pin` et recopier l'empreinte `build.json` affichée dans `base_build_sha256`.
 3. Lancer `just pi plan`, `just pi-test`, puis commit. Les pins de version restent communs ; aucune version supplémentaire par host n'est créée.
@@ -65,7 +67,7 @@ Aucun agent n'est redémarré. `current` détermine la release des prochains lan
 
 La propagation automatique aux consommateurs concernés reste du ressort de #878. Cette commande cible une seule machine ; changer les pins n'installe rien dans la flotte. Le parcours complet, les résultats partiels et la reprise sont documentés dans [la convergence observée](../remote-workspace/README.md#convergence-observée--pi-896). En cas de coupure ou d'étape non confirmée, aucun retry : relire un nouveau plan observé, examiner le journal puis approuver ce nouveau plan. Un staging partiel ou une release altérée est refusé.
 
-Le chemin historique `just pi apply <cible>` reste disponible avec observation sous verrou mais sans approbation préalable d'un instantané distant. Il refuse toute opération précédente non confirmée. Pour une revue bornée par les preuves réelles, utiliser `--plan-file` ou `just capabilities ... --observed --capability pi`.
+Le chemin historique `just pi apply <cible>` reste disponible avec observation sous verrou mais sans approbation préalable d'un instantané distant. Il refuse toute opération précédente non confirmée. Pour une revue bornée par les preuves réelles, utiliser `--plan-file` ou `just capabilities ... --observed --capability pi`. Seul ce dernier exige aussi `--plan-sha256` : c'est le chemin de revue recommandé. Codes de refus et reprise d'un staging partiel ou d'un journal illisible : [refus et reprise](../remote-workspace/README.md#refus-et-reprise).
 
 ## Retour arrière
 

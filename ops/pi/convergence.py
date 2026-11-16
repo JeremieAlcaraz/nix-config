@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import signal
 import socket
 import sys
 import tarfile
@@ -21,12 +22,23 @@ import infra_convergence as protocol
 import infra_pi_remote as pi
 
 MAX_BUNDLE = 128 * 1024 * 1024
+# Durée maximale pendant laquelle la cible attend le contrôleur en détenant les verrous.
+CONTROLLER_TIMEOUT = 900
 
 
 def stamp(path):
     try:
         st = path.lstat()
         return {k: getattr(st, 'st_' + k) for k in ('ino', 'mode', 'uid', 'gid', 'size', 'mtime_ns')}
+    except FileNotFoundError:
+        return None
+
+
+def ownership(path):
+    """Preuve stable d'un profil vivant : Pi réécrit settings.json et son dossier."""
+    try:
+        st = path.lstat()
+        return {'uid': st.st_uid, 'gid': st.st_gid, 'mode': st.st_mode}
     except FileNotFoundError:
         return None
 
@@ -137,7 +149,7 @@ def inspect(host, manifest, p, health=True):
             protocol.require(isinstance(data, dict) and isinstance(data.get('packages', []), list), 'invalid-settings')
             configured = p['entry'] in data.get('packages', [])
             state = 'conform' if configured else ('configuration-different' if exists(settings) else 'absent')
-            proof = {'directory': stamp(agent), 'settings': stamp(settings), 'base_configured': configured}
+            proof = {'directory': ownership(agent), 'settings': ownership(settings), 'base_configured': configured}
             if configured and health and items[0]['state'] == 'conform':
                 protocol.require(not pi.smoke(p, release, manifest, account['user']), 'account-health-failed')
         except KeyError:
@@ -198,6 +210,20 @@ def emit(value):
     print(json.dumps(value, sort_keys=True), flush=True)
 
 
+@contextlib.contextmanager
+def deadline(seconds):
+    """Un contrôleur gelé ne garde pas les verrous : TimeoutError avant toute écriture."""
+    def expired(*_):
+        raise TimeoutError('controller-timeout')
+    previous = signal.signal(signal.SIGALRM, expired)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 def serve():
     """Une session SSH : observation, verrou, éventuel bundle, relecture puis application."""
     request = json.loads(sys.stdin.buffer.readline(1048576))
@@ -215,15 +241,16 @@ def serve():
         protocol.require(expected or not plan['requires_reconciliation'], 'reconciliation-required')
         needs_bundle = any(o['action'] == 'install' for o in plan['operations'])
         emit({'event': 'ready', 'plan': plan, 'needs_bundle': needs_bundle})
-        message = json.loads(sys.stdin.buffer.readline(4096))
-        protocol.require(message.get('action') == 'continue', 'controller-cancelled')
-        size = message.get('bytes', 0)
-        protocol.require(isinstance(size, int) and 0 <= size <= MAX_BUNDLE and bool(size) == needs_bundle, 'invalid-bundle-size')
+        with deadline(CONTROLLER_TIMEOUT):
+            message = json.loads(sys.stdin.buffer.readline(4096) or b'{}')
+            protocol.require(message.get('action') == 'continue', 'controller-cancelled')
+            size = message.get('bytes', 0)
+            protocol.require(isinstance(size, int) and 0 <= size <= MAX_BUNDLE and bool(size) == needs_bundle, 'invalid-bundle-size')
+            data = sys.stdin.buffer.read(size) if size else b''
         with tempfile.TemporaryDirectory(prefix='infra-pi-converge-') as tmp:
             bundle = Path(tmp)
             stage_manifest = manifest
             if size:
-                data = sys.stdin.buffer.read(size)
                 protocol.require(len(data) == size, 'incomplete-bundle')
                 with tarfile.open(fileobj=io.BytesIO(data)) as archive:
                     pi.safe_extract(archive, bundle)
@@ -239,8 +266,13 @@ def main():
         protocol.require(os.geteuid() == 0, 'root-required')
         protocol.require(pi.platform.system() == 'Linux' and sys.version_info >= (3, 9), 'linux-python39-required')
         serve()
-    except (protocol.Refused, pi.Refused, OSError, ValueError, KeyError, tarfile.TarError):
+    except (protocol.Refused, pi.Refused, OSError, ValueError, KeyError, tarfile.TarError) as exc:
         # Jamais d'exception brute : elle peut contenir des settings ou la sortie d'un outil.
-        emit({'event': 'error', 'code': 'convergence-refused-read-status-before-retry'})
+        # Seuls les codes littéraux du protocole et le délai contrôleur sont transmis.
+        error = {'event': 'error', 'code': 'convergence-refused-read-status-before-retry'}
+        reason = str(exc) if isinstance(exc, (protocol.Refused, TimeoutError)) else ''
+        if re.fullmatch(r'[a-z][a-z0-9-]{1,63}', reason):
+            error['reason'] = reason
+        emit(error)
         return 2
     return 0

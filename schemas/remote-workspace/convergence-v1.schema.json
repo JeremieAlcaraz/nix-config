@@ -189,6 +189,36 @@
         }
       ]
     },
+    "ownership": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "uid": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "gid": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mode": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "uid",
+            "gid",
+            "mode"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "observation": {
       "type": "object",
       "additionalProperties": false,
@@ -231,10 +261,10 @@
           "$ref": "#/$defs/stat"
         },
         "directory": {
-          "$ref": "#/$defs/stat"
+          "$ref": "#/$defs/ownership"
         },
         "settings": {
-          "$ref": "#/$defs/stat"
+          "$ref": "#/$defs/ownership"
         },
         "base_configured": {
           "type": "boolean"
