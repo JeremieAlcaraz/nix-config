@@ -1,0 +1,21 @@
+{
+  "contract_version": 1,
+  "host": "fixture-host",
+  "project": "beta",
+  "workspace": {"root": "/srv/beta-dev", "checkout": "/srv/beta-dev/beta", "adoption": "new"},
+  "agent": {
+    "engine": "hermes", "role": "development-cli",
+    "executable": "/root/c/hermes-agent/venv/bin/hermes", "profile": "/srv/beta-dev/hermes-home",
+    "resources": "/root/c/agents/harness/hermes/skills", "service": null
+  },
+  "access": {
+    "ssh_key": "/var/lib/fixture-beta/id_ed25519",
+    "known_hosts": "/etc/ssh/ssh_known_hosts",
+    "api_config": "/var/lib/fixture-beta/tea.json",
+    "requested_operations": ["git:read", "git:write", "issues:read"]
+  },
+  "backup": {
+    "workspace_contract": "hosts/fixture-host/services/beta/backup/README.md",
+    "runtime_contract": "hosts/fixture-host/services/beta/hermes-backup/README.md"
+  }
+}

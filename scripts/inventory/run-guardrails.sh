@@ -214,6 +214,7 @@ step quick global python3 ./tests/inventory/test-host-capabilities.py
 step quick global python3 ./tests/inventory/test-pi-install.py
 step quick global python3 ./tests/inventory/test-observed-convergence.py
 step quick global python3 ./tests/inventory/test-remote-workspace-plan.py
+step quick global python3 ./tests/inventory/test-remote-workspace-agent-contract.py
 step quick global ./tests/inventory/test-mimihome-sync.sh
 step quick global ./tests/inventory/test-mimihome-live.sh
 step quick global ./tests/inventory/test-mimijob-live.sh

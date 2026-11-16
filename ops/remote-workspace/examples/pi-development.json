@@ -1,0 +1,21 @@
+{
+  "contract_version": 1,
+  "host": "fixture-host",
+  "project": "alpha",
+  "workspace": {"root": "/srv/alpha-dev", "checkout": "/srv/alpha-dev/alpha", "adoption": "new"},
+  "agent": {
+    "engine": "pi", "role": "development-cli",
+    "executable": "/usr/local/bin/pi", "profile": "/srv/alpha-dev/profile",
+    "resources": "/opt/infra/pi/current/base", "service": null
+  },
+  "access": {
+    "ssh_key": "/var/lib/fixture-alpha/id_ed25519",
+    "known_hosts": "/etc/ssh/ssh_known_hosts",
+    "api_config": "/var/lib/fixture-alpha/tea.json",
+    "requested_operations": ["git:read", "git:write", "issues:read"]
+  },
+  "backup": {
+    "workspace_contract": "hosts/fixture-host/services/alpha/backup/README.md",
+    "runtime_contract": null
+  }
+}

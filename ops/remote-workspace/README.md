@@ -112,6 +112,19 @@ Les demandes sont enregistrées ; elles ne sont pas présentées comme des inté
 
 Le placement/moteur Matrix et infra attend la décision utilisateur. Freesia et Orchid conservent leurs choix incomplets ; l'agent sur téléphone reste à étudier. Le regroupement des conteneurs Matrix ne fait pas partie de cette mise en place.
 
+## Contrat optionnel Pi / Hermes — #880
+
+Le [contrat de sélection](../../docs/reference/remote-workspace-agent-contract.md) définit aucun agent, CLI de développement Pi/Hermes et référence au gateway Hermes existant. Il distingue profil privé et historique de service partagé, permissions demandées et vérifiées, sauvegarde workspace et backup natif Hermes. Son inventaire sourcé inclut une observation de métadonnées Hyacinth ; aucun service n'est changé.
+
+Deux [exemples JSON fictifs](examples/) sont validés par `agent-contract.py`, hors ligne :
+
+```sh
+python3 ops/remote-workspace/agent-contract.py ops/remote-workspace/examples/pi-development.json ops/remote-workspace/examples/hermes-development.json
+python3 tests/inventory/test-remote-workspace-agent-contract.py
+```
+
+Ce format d'étude n'est pas une nouvelle déclaration de flotte : les YAML `Agent/v1` restent inchangés et le moteur de convergence ne consomme pas ces exemples. La projection retourne toujours `effects: []` et `certified: false`, sans lecture des profils déclarés ni démarrage d'un CLI. #862 intégrera le contrat aux modules communs ; #863 vérifiera le chargement réel du socle Pi, #882 les instances/canaux, #885 la livraison Hermes. Le backup natif Hermes et le backup workspace ont des périmètres distincts.
+
 ## Ancien prototype de workspace
 
 `plan.py` conserve le contrat JSON expérimental précédent : chemins Git/API séparés, SSH sans agent et sources/exclusions de sauvegarde. Il demeure hors ligne et n'accepte pas directement les nouveaux YAML d'agents. Aucun apply générique n'en découle.

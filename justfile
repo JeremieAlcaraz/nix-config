@@ -1281,6 +1281,7 @@ capabilities phase='plan' host='' *args='':
 capabilities-test:
 	python3 ./tests/inventory/test-host-capabilities.py
 	python3 ./tests/inventory/test-observed-convergence.py
+	python3 ./tests/inventory/test-remote-workspace-agent-contract.py
 
 # Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
 tuios-open phase='plan':
