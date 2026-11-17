@@ -35,7 +35,7 @@
     "resources": {
       "architecture": "amd64",
       "cores": 2,
-      "memory_mb": 2048,
+      "memory_mb": 4096,
       "swap_mb": 2048,
       "disk_gb": 100,
       "storage": "local-zfs"

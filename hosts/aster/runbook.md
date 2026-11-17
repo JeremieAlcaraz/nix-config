@@ -2,6 +2,24 @@
 
 `aster` is CT `112`, formerly named `ai-lxc`, used as a long-lived Tailscale worker with ephemeral per-task workspaces.
 
+## Ressources pour les transcriptions locales
+
+Depuis le 17 novembre 2026, Aster dispose de 2 cœurs et 4096 Mio de RAM
+(`spec.resources` dans `inventory.yaml`). Le plafond précédent de 2048 Mio
+provoquait un arrêt OOM au chargement de Faster Whisper Large V3 Turbo.
+Les 2048 Mio de swap déclarés ne fournissent aucune marge lorsque Crocus
+ne possède pas de swap actif.
+
+L'ajustement dédié de la RAM, après vérification de la capacité de Crocus et
+accord de l'utilisateur, est `ssh crocus 'pct set 112 --memory 4096'`.
+Vérifier la prise en compte sans redémarrage :
+`ssh crocus 'cat /sys/fs/cgroup/lxc/112/memory.max'` doit retourner
+`4294967296`. Ne pas relancer l'ensemble du bootstrap Pi pour cette opération.
+Un retour à 2048 Mio nécessite d'abord l'arrêt du traitement lourd et une
+consommation mémoire inférieure à ce plafond ; jamais de réduction automatique
+pendant le calcul. Les résultats de transcription restent dans les dossiers de
+jobs privés, hors Git et Notion.
+
 ## Démarrage Proxmox
 
 `spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :

@@ -174,7 +174,7 @@
         "architecture": "amd64",
         "cores": 2,
         "disk_gb": 100,
-        "memory_mb": 2048,
+        "memory_mb": 4096,
         "storage": "local-zfs",
         "swap_mb": 2048
       },
