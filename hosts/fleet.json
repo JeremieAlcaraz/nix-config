@@ -724,7 +724,7 @@
     },
     {
       "ctid": 115,
-      "description": "CLIProxyAPI Codex proxy exposed through Tailscale Serve",
+      "description": "CLIProxyAPI Codex and Claude proxy exposed through Tailscale Serve",
       "environment": "production",
       "hostname": "clover",
       "hypervisor": "crocus",

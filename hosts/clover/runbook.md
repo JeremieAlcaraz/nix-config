@@ -128,6 +128,43 @@ ssh crocus 'pct exec 115 -- tail -n 100 /var/lib/cliproxyapi/auth/logs/main.log'
 ssh crocus 'pct exec 115 -- systemctl restart cliproxyapi-codex.service'
 ```
 
+## Connect a provider account (OAuth)
+
+Provider logins are runtime secrets: they live only in `/var/lib/cliproxyapi/auth/`
+and in the encrypted Restic snapshots, never in Git. They cannot be declared; they are
+reproduced either by restoring a verified snapshot or by repeating this procedure.
+The service hot-reloads the auth directory, so no restart is needed.
+
+Observed accounts (2026-11-16): one Codex account, one Claude account. A second
+`codex-*` file exists but is empty (0 bytes) and therefore unusable.
+
+1. Back up config and auth (root-only, logs excluded):
+
+   ```bash
+   ssh root@clover 'umask 077; B=/root/clover-pre-login-$(date +%Y%m%dT%H%M%S); mkdir -p $B; cp -a /etc/cliproxyapi/config.yaml $B/; tar -C /var/lib/cliproxyapi --exclude=auth/logs -cf $B/auth.tar auth; (cd $B && sha256sum config.yaml auth.tar > SHA256SUMS)'
+   ```
+
+2. Start the bounded login on Clover (`-claude-login`, `-codex-device-login`, …),
+   callback port `54545` for Claude:
+
+   ```bash
+   ssh root@clover 'cd /var/lib/cliproxyapi; umask 077; nohup timeout 900 /usr/local/bin/cliproxyapi -config /etc/cliproxyapi/config.yaml -claude-login -no-browser >/root/login.out 2>&1 </dev/null &'
+   ```
+
+3. Open the tunnel from Marigold, then give the owner the authorize URL from
+   `/root/login.out`; only the owner completes the browser login:
+
+   ```bash
+   ssh -f -N -o ExitOnForwardFailure=yes -L 127.0.0.1:54545:127.0.0.1:54545 root@clover
+   ```
+
+4. Verify on Clover with the existing client key (never printed): `/v1/models` lists
+   the new provider models and one minimal `/v1/chat/completions` request per
+   provider returns HTTP 200.
+5. Clean up: stop the login process by PID (not `pkill -f`, which matches the SSH
+   command itself), close the tunnel, delete `/root/login.out`. Remove the backup
+   directory once the next nightly snapshot includes the new account.
+
 ## Reconstructing after CT loss
 
 1. Recreate CT with `just clover-provision`.

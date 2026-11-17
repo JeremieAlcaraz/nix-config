@@ -5,12 +5,13 @@
     "name": "clover",
     "lifecycle": "active",
     "environment": "production",
-    "description": "CLIProxyAPI Codex proxy exposed through Tailscale Serve",
+    "description": "CLIProxyAPI Codex and Claude proxy exposed through Tailscale Serve",
     "owner": "jeremiealcaraz",
     "legacy_names": [
       "cliproxy-codex"
     ],
     "tags": [
+      "claude",
       "clover",
       "codex",
       "crocus",

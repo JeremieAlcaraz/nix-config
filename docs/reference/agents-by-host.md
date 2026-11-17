@@ -18,7 +18,7 @@ Source : `hosts/*/capabilities.yaml` et `hosts/*/agents/*.yaml`. Les inventaires
 | [calendula](../../hosts/calendula/) — MimiRemind personal reminder service with SQLite state and compatibility runtime paths | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [camellia](../../hosts/camellia/) — Private static administration frontend and API proxy | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
 | [carnation](../../hosts/carnation/) — Matrix Instagram bridge | ❌ | ❌ | ✅ matrix | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé | — |
-| [clover](../../hosts/clover/) — CLIProxyAPI Codex proxy exposed through Tailscale Serve | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| [clover](../../hosts/clover/) — CLIProxyAPI Codex and Claude proxy exposed through Tailscale Serve | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
 | [cosmos](../../hosts/cosmos/) — Canonical personal-live OSS Observatory UI and operations bridge | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [crocus](../../hosts/crocus/) — Proxmox node hosting QEMU VMs and service LXC containers | ❌ | ❌ | ✅ infra | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé | — |
 | [dahlia](../../hosts/dahlia/) — Prompt and image library service | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |

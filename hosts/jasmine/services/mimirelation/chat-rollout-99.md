@@ -1,6 +1,6 @@
 # Jasmine — activation chat #99 indépendante
 
-Autorisation de Jérémie : activation complète du chat, test modèle fictif et rollback prévu, sans contacts/rappels de test. Autorisation ciblée supplémentaire 1Password Desktop obtenue par formulaire pour `op://Personal/clover-openai-api-key/credential`, compte EU. Ce consentement ne réactive jamais #97/#98/Node.
+Autorisation de Jérémie : activation complète du chat, test modèle fictif et rollback prévu, sans contacts/rappels de test. Autorisation ciblée supplémentaire 1Password Desktop obtenue par formulaire pour `op://Personal/clover-openai-api-key/credential` (item renommé `clover-api-key` le 2026-11-16), compte EU. Ce consentement ne réactive jamais #97/#98/Node.
 
 ## Pins avant exécution
 
