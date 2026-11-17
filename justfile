@@ -1446,6 +1446,10 @@ hyacinth-agents-git-access:
 hyacinth-hermes-config-checkout:
 	./hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
 
+# Timer saving Hermes skill edits to hermes-config main and fast-forwarding from Gitea (#902)
+hyacinth-hermes-config-sync:
+	./hosts/hyacinth/services/hermes-config/install.sh
+
 hyacinth-workspaces-git-access:
 	./hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 

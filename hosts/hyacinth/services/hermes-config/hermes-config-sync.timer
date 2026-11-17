@@ -1,0 +1,10 @@
+[Unit]
+Description=Sync hermes-config with Gitea every 15 minutes (infra#902)
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
