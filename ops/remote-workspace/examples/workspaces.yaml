@@ -1,0 +1,57 @@
+# Fixture fictive : à copier uniquement dans un dépôt de test isolé.
+# Les tests créent hosts/ws862-lab/inventory.yaml et les contrats référencés.
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: local
+requested: [remote-access, workspace, git, gitea-api, workspace-backup, tuios, pi]
+undecided: []
+note: Deux projets fictifs ; alpha sans agent, beta avec Pi facultatif.
+pi_account:
+  user: root
+  agent_dir: ~/.pi/agent
+workspaces:
+  - project: alpha
+    service: ws862-lab/dev
+    root: /srv/alpha-dev
+    checkout: /srv/alpha-dev/alpha
+    adoption: new
+    origin: gitea@127.0.0.1:lab-admin/alpha.git
+    variants: [review]
+    git_identity:
+      name: fixture (ws862-lab)
+      email: owner@example.invalid
+    agent: null
+    access:
+      ssh_key: /var/lib/workspace-credentials/alpha-key
+      known_hosts: /var/lib/workspace-credentials/known_hosts
+      api_config: /var/lib/workspace-credentials/alpha-api.json
+      api_origin: http://127.0.0.1:3000
+      ssh_port: 2222
+      requested_operations: [git:read, git:write, issues:read, issues:write]
+    backup:
+      workspace_contract: hosts/ws862-lab/services/dev/backup.json
+      runtime_contract: null
+      repository: /var/lib/workspace-restic/alpha
+      password_file: /var/lib/workspace-credentials/alpha-restic
+      state: /var/lib/workspace-backups/alpha
+  - project: beta
+    service: ws862-lab/dev
+    root: /srv/beta-dev
+    checkout: /srv/beta-dev/beta
+    adoption: new
+    origin: gitea@127.0.0.1:lab-admin/beta.git
+    variants: []
+    agent: beta-agent
+    access:
+      ssh_key: /var/lib/workspace-credentials/beta-key
+      known_hosts: /var/lib/workspace-credentials/known_hosts
+      api_config: /var/lib/workspace-credentials/beta-api.json
+      api_origin: http://127.0.0.1:3000
+      ssh_port: 2222
+      requested_operations: [git:read, issues:read]
+    backup:
+      workspace_contract: hosts/ws862-lab/services/dev/backup.json
+      runtime_contract: null
+      repository: /var/lib/workspace-restic/beta
+      password_file: /var/lib/workspace-credentials/beta-restic
+      state: /var/lib/workspace-backups/beta

@@ -40,6 +40,9 @@ def render():
                     'current': ref('stat'), 'previous': ref('stat'), 'current_release': sha, 'previous_release': sha,
                     'file': ref('stat'), 'directory': ref('ownership'), 'settings': ref('ownership'),
                     'base_configured': {'type': 'boolean'},
+                    'present': {'type': 'boolean'}, 'origin_matches': {'type': 'boolean'},
+                    'configured': {'type': 'boolean'}, 'reason': s, 'sha256': nullable(sha),
+                    'head': s, 'uid': integer, 'gid': integer, 'mode': integer,
                     'os': {'enum': ['debian', 'ubuntu', 'unsupported']},
                     'architecture': {'enum': ['x64', 'arm64', 'unsupported']},
                     'python': {'type': 'string', 'pattern': r'^[0-9]+\.[0-9]+\.[0-9]+$'}}, [])
@@ -55,12 +58,29 @@ def render():
                     'agents_rev': {'type': 'string', 'pattern': '^[a-f0-9]{40}$'},
                     'accounts': {'type': 'array', 'minItems': 1, 'items': obj({'user': s, 'agent_dir': s})},
                     'cli_path': s})
+    # Extension compatible v1 : manifeste workspace, sans rendre le manifeste Pi permissif.
+    paths = {'type': 'array', 'items': s}
+    runtime = nullable(obj({'engine': {'enum': ['pi', 'hermes']}, 'role': {'enum': ['development-cli', 'existing-service']},
+                           'executable': s, 'cwd': s, 'profile': s, 'environment': obj({'PI_CODING_AGENT_DIR': s, 'HERMES_HOME': s}, []),
+                           'sessions': paths, 'session_scope': s, 'resources': obj({'base': s, 'project': s, 'trust': s, 'skills': s, 'project_context': s}, []),
+                           'service': nullable(obj({'host': s, 'unit': s})), 'launch_verified': {'const': False}}))
+    workspace_manifest = obj({'contract_version': {'const': 1}, 'host': s, 'project': s,
+                              'workspace': obj({'root': s, 'checkout': s, 'adoption': {'enum': ['new', 'existing']}}),
+                              'runtime': runtime, 'access': obj({'ssh_key': s, 'known_hosts': s, 'api_config': s,
+                                  'requested_operations': paths, 'use_mac_ssh_agent': {'const': False}, 'permissions_verified': {'const': False},
+                                  'ssh_port': {'type': 'integer', 'minimum': 1, 'maximum': 65535}, 'api_origin': s}),
+                              'backup': obj({'workspace_contract': s, 'runtime_contract': nullable(s), 'restore_verified': {'const': False},
+                                             'workspace_sources': paths, 'repository': s, 'password_file': s, 'state': s}),
+                              'activation': {'const': 'separate-approval'}, 'effects': {'type': 'array', 'maxItems': 0},
+                              'certified': {'const': False}, 'service': s, 'origin': s, 'variants': paths, 'terminal_executable': s})
     common = {'api_version': {'const': 'infra.jeremiealcaraz.com/convergence/v1'}, 'host': s,
               'active_processes': {'const': 'unverified'}, 'activation': {'const': 'no-process-restart'}}
-    plan = obj({**common, 'kind': {'const': 'Plan'}, 'capability': {'const': 'pi'}, 'source_sha256': sha,
-                'desired': ref('manifest'), 'resources': {'type': 'array', 'items': ref('resource')},
+    plan = obj({**common, 'kind': {'const': 'Plan'}, 'capability': {'enum': ['pi', 'workspace']}, 'source_sha256': sha,
+                'desired': {'oneOf': [ref('manifest'), ref('workspaceManifest')]}, 'resources': {'type': 'array', 'items': ref('resource')},
                 'operations': {'type': 'array', 'items': ref('operation')}, 'blocked': {'type': 'boolean'},
                 'journal_head': ref('journalHead'), 'requires_reconciliation': {'type': 'boolean'}, 'sha256': sha})
+    plan['allOf'] = [{'if': {'properties': {'capability': {'const': cap}}}, 'then': {'properties': {'desired': ref(definition)}}}
+                     for cap, definition in [('pi', 'manifest'), ('workspace', 'workspaceManifest')]]
     result = obj({**common, 'kind': {'const': 'Result'}, 'plan_sha256': sha,
                   'state': {'enum': ['changed', 'unchanged', 'blocked', 'failed', 'partial', 'unknown']},
                   'changed': integer, 'completed': {'type': 'array', 'items': s}, 'code': nullable(s)})
@@ -68,7 +88,7 @@ def render():
               '$id': 'https://infra.jeremiealcaraz.com/schemas/remote-workspace/convergence-v1.schema.json',
               'title': 'Observed convergence protocol v1', 'oneOf': [plan, result],
               '$defs': {'stat': stat, 'ownership': ownership, 'observation': observed, 'resource': resource,
-                        'manifest': manifest, 'operation': operation, 'journalHead': head}}
+                        'manifest': manifest, 'workspaceManifest': workspace_manifest, 'operation': operation, 'journalHead': head}}
     return json.dumps(schema, ensure_ascii=False, indent=2) + '\n'
 
 

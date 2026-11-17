@@ -1282,6 +1282,11 @@ capabilities-test:
 	python3 ./tests/inventory/test-host-capabilities.py
 	python3 ./tests/inventory/test-observed-convergence.py
 	python3 ./tests/inventory/test-remote-workspace-agent-contract.py
+	python3 ./tests/inventory/test-remote-workspace-runtime.py
+
+# Un projet explicite ; plan par défaut, activation/backup/attache séparés.
+workspace phase='plan' host='' project='' *args='':
+	python3 ./ops/remote-workspace/workspace.py {{quote(phase)}} {{quote(host)}} {{quote(project)}} {{args}}
 
 # Relais du Mac qui ouvre les liens des sessions TUIOS distantes.
 tuios-open phase='plan':

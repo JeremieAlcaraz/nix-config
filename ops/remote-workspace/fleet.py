@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 API = 'infra.jeremiealcaraz.com/'
-CAPABILITIES = ('remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'pi', 'hermes', 'tuios')
+CAPABILITIES = ('remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'pi', 'hermes', 'tuios', 'gogcli', 'beeper-cli', 'beeper-server')
 BASE = {'remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'tuios'}
 NAME = re.compile(r'[a-z][a-z0-9-]{0,62}\Z')
 
@@ -113,8 +113,16 @@ def fleet(root=ROOT, schemas=True):
                 require(cap in requested and '..' not in Path(executable).parts,
                         f'{host}: chemin exécutable incompatible')
             require(a['engine'] in requested, f'{host}: moteur agent non demandé')
-            for conn in a['connections']:
+            for conn in a['connections'] + a.get('tool_connections', []):
                 validate_connection(conn, hosts, root, host)
+            for conn in a.get('tool_connections', []):
+                require(conn['kind'] == 'service' and conn['target'] in (f'{host}/gogcli', f'{host}/beeper-server'), f'{host}: connexion outil non prise en charge')
+                require(conn['target'].split('/')[1] in requested and c.get('agent_tools') == {'profile': 'hermes-pro'}, f'{host}: outil sans capacité déclarée')
+            if 'workspace_ref' in a:
+                require(a['workspace_ref'] in {w['project'] for w in c.get('workspaces', [])}, f'{host}: workspace référencé absent')
+                if a['business_actions'] == 'not-requested':
+                    require(not a['connections'], f'{host}: connexions métier sans demande')
+                continue
             service = a['workspace']['service']
             if service:
                 validate_target(service, hosts)
@@ -135,6 +143,19 @@ def fleet(root=ROOT, schemas=True):
                     require(not ref or not Path(ref).is_relative_to(w['root']), f'{host}: credential dans workspace')
             if w['api_credential']:
                 require(w['api_credential'] == 'op://Personal/gitea-workspace', f'{host}: item API non partagé')
+        if c.get('workspaces'):
+            for workspace_config in c['workspaces']:
+                for contract in (workspace_config['backup']['workspace_contract'], workspace_config['backup']['runtime_contract']):
+                    if contract:
+                        p = Path(contract)
+                        require(not p.is_absolute() and '..' not in p.parts and (root / p).is_file(), f'{host}: contrat backup absent')
+            require('workspace' in requested, f'{host}: workspace sans capacité demandée')
+            sys.path.insert(0, str(Path(__file__).parent))
+            import workspace
+            try:
+                workspace.declarations(host, hosts, agents)
+            except ValueError:
+                raise Invalid(f'{host}: contrat workspace invalide ; vérifier références et séparation des chemins') from None
     return hosts, agents, catalogue, groups
 
 
@@ -195,15 +216,16 @@ def make_plan(host, hosts, agents, catalogue):
     for cap in (c or {}).get('requested', []):
         config = catalogue['capabilities'][cap]
         adapter = config['adapter']
-        available = adapter == 'pi' and 'pi_account' in c and entry['inventory']['spec']['os']['distribution'] in ('debian', 'ubuntu')
+        available = bool(adapter == 'pi' and 'pi_account' in c or adapter == 'workspace' and c.get('workspaces') or adapter == 'agent-tools' and host == 'hyacinth' and c.get('agent_tools') == {'profile': 'hermes-pro'} and entry['inventory']['spec']['resources']['architecture'] == 'amd64') and entry['inventory']['spec']['os']['distribution'] in ('debian', 'ubuntu')
         actions.append({'capability': cap, 'state': 'supported' if available else 'blocked',
                         'adapter': adapter if available else None,
-                        'reason': 'Installateur Pi épinglé ; vérification des frontières existantes sur la cible.' if available else config['limitation'],
+                        'reason': ('Installateur Pi épinglé ; vérification des frontières existantes sur la cible.' if adapter == 'pi' else 'Outils Hermes épinglés ; plan observé et authentification séparée.' if adapter == 'agent-tools' else 'Workspace déclaré ; sélectionner un projet et un plan observé.') if available else config['limitation'],
                         'requires': config['requires'],
                         'apply_effects': ['Installer la release Pi/Node/socle sous /opt/infra/pi',
                                           'Basculer current, conserver previous et mettre à jour /usr/local/bin/pi',
                                           'Ajouter le socle aux settings du compte ' + c['pi_account']['user'],
-                                          'Aucun redémarrage ni accès aux données applicatives'] if available else []})
+                                          'Aucun redémarrage ni accès aux données applicatives'] if available and adapter == 'pi' else
+                                         (['Créer/adopter le checkout, les sessions et les lanceurs déclarés ; aucun lancement d’agent'] if available else [])})
     local = [a['declaration'] for a in agents.values() if a['host'] == host]
     return {'host': host, 'assistance': c['assistance'] if c else 'undeclared',
             'capabilities': actions, 'agents': local,
@@ -277,7 +299,8 @@ def observe(host, hosts, agents):
     require(c and c['requested'], f'{host}: aucune capacité locale à observer')
     require(hosts[host]['inventory']['metadata']['lifecycle'] == 'active', f'{host}: host non actif')
     local = [a['declaration'] for a in agents.values() if a['host'] == host]
-    request = {'capabilities': c['requested'], 'workspaces': [a['workspace'] for a in local],
+    request = {'capabilities': c['requested'], 'workspaces': [a['workspace'] for a in local if 'workspace' in a] +
+                              [w for w in (c or {}).get('workspaces', [])],
                'executables': {cap: [a['executables'][cap] for a in local if cap in a.get('executables', {})]
                                for cap in ('pi', 'hermes', 'tuios')}}
     # Script fixe envoyé à Python : ni commande déclarative ni lecture de secrets.
@@ -307,6 +330,7 @@ def main():
     parser.add_argument('phase', choices=['validate', 'plan', 'matrix', 'matrix-check', 'check', 'apply'])
     parser.add_argument('host', nargs='?')
     parser.add_argument('--capability', choices=CAPABILITIES)
+    parser.add_argument('--project', help='workspace local explicitement déclaré ; aucune cible implicite')
     parser.add_argument('--plan-sha256')
     parser.add_argument('--observed', action='store_true', help='plan fondé sur la cible, lecture seule')
     parser.add_argument('--plan-file', type=Path, help='plan observé à appliquer avec son empreinte')
@@ -333,6 +357,27 @@ def main():
             return 0
         require(args.host in hosts, 'host explicite connu requis')
         plan = make_plan(args.host, hosts, agents, catalogue)
+        if (args.observed or args.plan_file) and args.capability == 'workspace':
+            require(args.project and args.project in {w['project'] for w in (hosts[args.host]['capabilities'] or {}).get('workspaces', [])}, 'projet workspace explicite requis')
+            sys.path.insert(0, str(Path(__file__).parent))
+            import workspace
+            expected = json.loads(args.plan_file.read_text()) if args.plan_file else None
+            if expected:
+                require(args.plan_sha256 == expected.get('sha256'), 'empreinte du plan observé requise')
+            value = workspace.controller(ROOT, args.host, args.project, 'apply' if expected else 'plan', expected)
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+            return (2 if value['blocked'] else 0) if args.observed else (0 if value['state'] in ('changed', 'unchanged') else 2)
+        if (args.observed or args.plan_file) and args.capability in ('gogcli', 'beeper-cli', 'beeper-server'):
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('agent_tools_controller', ROOT / 'ops/agent-tools/manage.py')
+            controller = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(controller)
+            expected = json.loads(args.plan_file.read_text()) if args.plan_file else None
+            if expected:
+                require(args.plan_sha256 == expected.get('sha256'), 'empreinte du plan observé requise')
+            value = controller.controller(ROOT, args.host, args.capability, 'apply' if expected else 'plan', expected)
+            print(json.dumps(value, ensure_ascii=False, indent=2))
+            return 2 if value.get('blocked') or value.get('state') in ('partial', 'refused') else 0
         if args.observed or args.plan_file:
             require(args.capability == 'pi', 'plan observé : sélectionner explicitement --capability pi')
             selected = [a for a in plan['capabilities'] if a['capability'] == 'pi']

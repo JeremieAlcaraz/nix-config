@@ -13,8 +13,8 @@
         "remote-access",
         "git"
       ],
-      "adapter": null,
-      "limitation": "Convergence du code à préparer par projet ; ne pas convertir les miroirs Mutagen automatiquement."
+      "adapter": "workspace",
+      "limitation": "Nécessite des workspaces locaux explicites, des credentials préparés et un plan observé par projet ; aucune adoption des déclarations historiques."
     },
     "git": {
       "description": "Accès Git autonome sans agent du Mac",
@@ -22,7 +22,7 @@
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Dépôt, identité SSH dédiée et known_hosts à vérifier ; aucune création de clé implicite."
+      "limitation": "Vérification générique workspace access-check ; clé dédiée et known_hosts préparés, aucune création ni rotation implicite."
     },
     "gitea-api": {
       "description": "API Gitea depuis le host",
@@ -30,7 +30,7 @@
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Token commun Personal/gitea-workspace ; distribution générique hors pilote Jasmine à implémenter."
+      "limitation": "Vérification bornée depuis le host ; permissions d’écriture non certifiées sans recette isolée. Distribution des credentials séparée."
     },
     "workspace-backup": {
       "description": "Sauvegarde et restauration du workspace",
@@ -38,7 +38,7 @@
         "workspace"
       ],
       "adapter": null,
-      "limitation": "Contrat Restic du workspace à préciser ; le backup applicatif ne certifie pas les sessions."
+      "limitation": "Commandes workspace backup/restore-check avec dépôt Restic local déjà initialisé ; planification et backup applicatif séparés."
     },
     "pi": {
       "description": "Runtime Pi et socle épinglés",
@@ -47,6 +47,24 @@
       ],
       "adapter": "pi",
       "limitation": "Installateur Pi disponible sur Debian/Ubuntu avec compte déclaré ; NixOS exige un adaptateur Magnolia."
+    },
+    "gogcli": {
+      "description": "Google Workspace professionnel partagé pour Hermes",
+      "requires": ["remote-access"],
+      "adapter": "agent-tools",
+      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; import 1Password et vérification Google séparés, aucun élargissement OAuth."
+    },
+    "beeper-cli": {
+      "description": "Client Beeper épinglé pour Hermes",
+      "requires": ["remote-access"],
+      "adapter": "agent-tools",
+      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; connexion et vérification appareil séparées."
+    },
+    "beeper-server": {
+      "description": "Beeper Server stable local et durable sur Hyacinth",
+      "requires": ["beeper-cli"],
+      "adapter": "agent-tools",
+      "limitation": "Installation par le CLI officiel avec feed et archive épinglés ; activation systemd, connexion, sauvegarde et restauration à vérifier séparément."
     },
     "hermes": {
       "description": "Runtime Hermes",
@@ -62,7 +80,7 @@
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Installation/version du daemon à intégrer ; tuios-tools seul ne fournit pas TUIOS."
+      "limitation": "Session générique TUIOS 0.12.1 via workspace terminal-start/attach ; installation du binaire et activation explicites."
     }
   }
 }

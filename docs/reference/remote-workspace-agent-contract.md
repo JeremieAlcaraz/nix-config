@@ -1,17 +1,20 @@
 # Workspace distant : contrat optionnel Pi / Hermes
 
 Issue : [infra#880](https://host.tailnet.example/jeremiealcaraz/infra/issues/880).
-Ce contrat définit la sélection d'un moteur et les responsabilités de sa future
-intégration au workspace générique #862. Les exemples sont vérifiables hors ligne ;
-ils ne sont pas consommés par `capabilities apply` et n'activent aucun agent.
+Ce contrat définit la sélection d'un moteur et les responsabilités de son
+[intégration au workspace générique #862](remote-workspace-runtime.md). Les exemples
+JSON restent vérifiables hors ligne et ne sont pas consommés directement par
+`capabilities apply`. Le backend projette les YAML `workspaces`/`workspace_ref`
+à travers ce contrat ; la projection seule n'active aucun agent.
 
 ## Choix et responsabilités
 
 Un workspace est d'abord un checkout éditable, des accès autonomes et une sauvegarde.
 Il peut exister sans agent. Pour un nouveau projet, la convention reste
 `/srv/<projet>-dev/<projet>`. Un chemin historique se déclare `adoption: existing` :
-cela n'autorise ni déplacement ni réinstallation. Les variantes `<projet>.<variante>`
-restent à intégrer dans #862 avec leurs propres sessions et contexte.
+cela n'autorise ni déplacement ni réinstallation. Le backend #862 prépare les
+variantes `<projet>.<variante>` avec leurs propres checkout, sessions et contexte,
+puis exige une activation TUIOS explicite.
 
 | Propriétaire | Responsabilité |
 |---|---|

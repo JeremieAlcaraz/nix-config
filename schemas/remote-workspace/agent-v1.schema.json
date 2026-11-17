@@ -24,9 +24,20 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "pi": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"},
-        "hermes": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"},
-        "tuios": {"type": "string", "pattern": "^/[A-Za-z0-9_./-]+$"}
+        "pi": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "hermes": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "tuios": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "gogcli": {"const": "/usr/local/bin/gog-pro"},
+        "beeper-cli": {"const": "/usr/local/bin/beeper"}
       }
     },
     "channels": {
@@ -198,6 +209,60 @@
         ]
       },
       "uniqueItems": true
+    },
+    "tool_connections": {
+      "description": "Connexions d’outils en attente, distinctes des permissions métier ; ne certifie ni auth ni droits.",
+      "$ref": "#/properties/connections"
+    },
+    "workspace_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "description": "Projet d\u00e9clar\u00e9 dans capabilities.yaml du m\u00eame host ; alternative au workspace historique incorpor\u00e9."
+    },
+    "development": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "development-cli",
+            "existing-service"
+          ]
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "resources": {
+          "type": "string",
+          "pattern": "^/[A-Za-z0-9_./-]+$"
+        },
+        "service": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "host": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$"
+                },
+                "unit": {
+                  "const": "hermes-gateway.service"
+                }
+              },
+              "required": [
+                "host",
+                "unit"
+              ]
+            }
+          ]
+        }
+      },
+      "required": []
     }
   },
   "required": [
@@ -207,7 +272,31 @@
     "engine",
     "channels",
     "business_actions",
-    "workspace",
     "connections"
+  ],
+  "dependentRequired": {
+    "development": ["workspace_ref"]
+  },
+  "oneOf": [
+    {
+      "required": [
+        "workspace"
+      ],
+      "not": {
+        "required": [
+          "workspace_ref"
+        ]
+      }
+    },
+    {
+      "required": [
+        "workspace_ref"
+      ],
+      "not": {
+        "required": [
+          "workspace"
+        ]
+      }
+    }
   ]
 }

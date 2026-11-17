@@ -30,7 +30,7 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
 
-def plan(host, desired, resources, source_sha256, journal_head=None):
+def plan(host, desired, resources, source_sha256, journal_head=None, capability='pi'):
     """Trie le graphe des ressources ; les preuves ne contiennent aucune valeur de settings."""
     by_id = {r['id']: r for r in resources}
     require(len(by_id) == len(resources), 'duplicate-resource')
@@ -56,7 +56,7 @@ def plan(host, desired, resources, source_sha256, journal_head=None):
     operations = [{'id': r['id'], 'action': r['action'], 'effects': r['effects']}
                   for r in ordered if r['state'] not in ('conform', 'conflict', 'unknown')]
     require(all(o['action'] in ('install', 'configure', 'adopt') for o in operations), 'invalid-operation')
-    value = {'api_version': API, 'kind': 'Plan', 'host': host, 'capability': 'pi',
+    value = {'api_version': API, 'kind': 'Plan', 'host': host, 'capability': capability,
              'source_sha256': source_sha256, 'desired': desired, 'resources': ordered,
              'operations': operations, 'blocked': blocked, 'activation': 'no-process-restart',
              'active_processes': 'unverified', 'journal_head': journal_head,

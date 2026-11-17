@@ -36,6 +36,9 @@ hosts/*/secrets/local/
 !hosts/*/capabilities.yaml
 !hosts/*/agents/*.yaml
 !ops/proxmox/lxc-app-host/templates/host/capabilities.yaml
+# Exemples fictifs #862, sans valeurs de credentials.
+!ops/remote-workspace/examples/workspaces.yaml
+!ops/remote-workspace/examples/beta-agent.yaml
 # Contrat public de version/checksum Mutagen requis par le runtime et la CI.
 !ops/mutagen/live-mirror/runtime-versions.env
 !hosts/bluebell/services/content/runtime-versions.env

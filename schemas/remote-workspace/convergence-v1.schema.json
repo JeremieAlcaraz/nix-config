@@ -23,14 +23,24 @@
           "const": "Plan"
         },
         "capability": {
-          "const": "pi"
+          "enum": [
+            "pi",
+            "workspace"
+          ]
         },
         "source_sha256": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         },
         "desired": {
-          "$ref": "#/$defs/manifest"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/manifest"
+            },
+            {
+              "$ref": "#/$defs/workspaceManifest"
+            }
+          ]
         },
         "resources": {
           "type": "array",
@@ -73,6 +83,40 @@
         "journal_head",
         "requires_reconciliation",
         "sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "pi"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "desired": {
+                "$ref": "#/$defs/manifest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "capability": {
+                "const": "workspace"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "desired": {
+                "$ref": "#/$defs/workspaceManifest"
+              }
+            }
+          }
+        }
       ]
     },
     {
@@ -269,6 +313,44 @@
         "base_configured": {
           "type": "boolean"
         },
+        "present": {
+          "type": "boolean"
+        },
+        "origin_matches": {
+          "type": "boolean"
+        },
+        "configured": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "head": {
+          "type": "string"
+        },
+        "uid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mode": {
+          "type": "integer",
+          "minimum": 0
+        },
         "os": {
           "enum": [
             "debian",
@@ -425,6 +507,293 @@
         "agents_rev",
         "accounts",
         "cli_path"
+      ]
+    },
+    "workspaceManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "host": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        },
+        "workspace": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "root": {
+              "type": "string"
+            },
+            "checkout": {
+              "type": "string"
+            },
+            "adoption": {
+              "enum": [
+                "new",
+                "existing"
+              ]
+            }
+          },
+          "required": [
+            "root",
+            "checkout",
+            "adoption"
+          ]
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "engine": {
+                  "enum": [
+                    "pi",
+                    "hermes"
+                  ]
+                },
+                "role": {
+                  "enum": [
+                    "development-cli",
+                    "existing-service"
+                  ]
+                },
+                "executable": {
+                  "type": "string"
+                },
+                "cwd": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "string"
+                },
+                "environment": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "PI_CODING_AGENT_DIR": {
+                      "type": "string"
+                    },
+                    "HERMES_HOME": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "sessions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "session_scope": {
+                  "type": "string"
+                },
+                "resources": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "base": {
+                      "type": "string"
+                    },
+                    "project": {
+                      "type": "string"
+                    },
+                    "trust": {
+                      "type": "string"
+                    },
+                    "skills": {
+                      "type": "string"
+                    },
+                    "project_context": {
+                      "type": "string"
+                    }
+                  },
+                  "required": []
+                },
+                "service": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "host": {
+                          "type": "string"
+                        },
+                        "unit": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "host",
+                        "unit"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "launch_verified": {
+                  "const": false
+                }
+              },
+              "required": [
+                "engine",
+                "role",
+                "executable",
+                "cwd",
+                "profile",
+                "environment",
+                "sessions",
+                "session_scope",
+                "resources",
+                "service",
+                "launch_verified"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "access": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ssh_key": {
+              "type": "string"
+            },
+            "known_hosts": {
+              "type": "string"
+            },
+            "api_config": {
+              "type": "string"
+            },
+            "requested_operations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "use_mac_ssh_agent": {
+              "const": false
+            },
+            "permissions_verified": {
+              "const": false
+            },
+            "ssh_port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "api_origin": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ssh_key",
+            "known_hosts",
+            "api_config",
+            "requested_operations",
+            "use_mac_ssh_agent",
+            "permissions_verified",
+            "ssh_port",
+            "api_origin"
+          ]
+        },
+        "backup": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "workspace_contract": {
+              "type": "string"
+            },
+            "runtime_contract": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "restore_verified": {
+              "const": false
+            },
+            "workspace_sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "repository": {
+              "type": "string"
+            },
+            "password_file": {
+              "type": "string"
+            },
+            "state": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "workspace_contract",
+            "runtime_contract",
+            "restore_verified",
+            "workspace_sources",
+            "repository",
+            "password_file",
+            "state"
+          ]
+        },
+        "activation": {
+          "const": "separate-approval"
+        },
+        "effects": {
+          "type": "array",
+          "maxItems": 0
+        },
+        "certified": {
+          "const": false
+        },
+        "service": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string"
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "terminal_executable": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "contract_version",
+        "host",
+        "project",
+        "workspace",
+        "runtime",
+        "access",
+        "backup",
+        "activation",
+        "effects",
+        "certified",
+        "service",
+        "origin",
+        "variants",
+        "terminal_executable"
       ]
     },
     "operation": {

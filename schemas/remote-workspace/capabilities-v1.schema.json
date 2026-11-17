@@ -29,7 +29,10 @@
           "workspace-backup",
           "pi",
           "hermes",
-          "tuios"
+          "tuios",
+          "gogcli",
+          "beeper-cli",
+          "beeper-server"
         ]
       },
       "uniqueItems": true
@@ -45,7 +48,10 @@
           "workspace-backup",
           "pi",
           "hermes",
-          "tuios"
+          "tuios",
+          "gogcli",
+          "beeper-cli",
+          "beeper-server"
         ]
       },
       "uniqueItems": true
@@ -78,13 +84,189 @@
           "const": "~/.pi/agent"
         },
         "transport": {
-          "enum": ["ssh", "tailscale"]
+          "enum": [
+            "ssh",
+            "tailscale"
+          ]
         }
       },
       "required": [
         "user",
         "agent_dir"
       ]
+    },
+    "agent_tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"profile": {"const": "hermes-pro"}},
+      "required": ["profile"]
+    },
+    "workspaces": {
+      "description": "Workspaces locaux indépendants des agents ; référence optionnelle vers agents/<nom>.yaml. Absence = aucune adoption implicite.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "project": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "service": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+          },
+          "root": {
+            "type": "string",
+            "pattern": "^/[A-Za-z0-9_./-]+$"
+          },
+          "checkout": {
+            "type": "string",
+            "pattern": "^/[A-Za-z0-9_./-]+$"
+          },
+          "adoption": {
+            "enum": [
+              "new",
+              "existing"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "pattern": "^gitea@[a-z0-9.-]+:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\\.git$"
+          },
+          "git_identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[^\\u0000-\\u001f\\u007f<>]{1,100}$"
+              },
+              "email": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}$"
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ]
+          },
+          "variants": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,62}$"
+            }
+          },
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z][a-z0-9-]{0,62}$"
+          },
+          "access": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ssh_key": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              },
+              "known_hosts": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              },
+              "api_config": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              },
+              "api_origin": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "requested_operations": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "git:read",
+                    "git:write",
+                    "issues:read",
+                    "issues:write"
+                  ]
+                }
+              },
+              "ssh_port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              }
+            },
+            "required": [
+              "ssh_key",
+              "known_hosts",
+              "api_config",
+              "api_origin",
+              "requested_operations"
+            ]
+          },
+          "backup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "workspace_contract": {
+                "type": "string",
+                "pattern": "^hosts/[a-z][a-z0-9-]*/[A-Za-z0-9_./-]+$"
+              },
+              "runtime_contract": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^hosts/[a-z][a-z0-9-]*/[A-Za-z0-9_./-]+$"
+              },
+              "repository": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              },
+              "password_file": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              },
+              "state": {
+                "type": "string",
+                "pattern": "^/[A-Za-z0-9_./-]+$"
+              }
+            },
+            "required": [
+              "workspace_contract",
+              "runtime_contract",
+              "repository",
+              "password_file",
+              "state"
+            ]
+          },
+          "tuios_executable": {
+            "type": "string",
+            "pattern": "^/[A-Za-z0-9_./-]+$"
+          }
+        },
+        "required": [
+          "project",
+          "service",
+          "root",
+          "checkout",
+          "adoption",
+          "origin",
+          "variants",
+          "agent",
+          "access",
+          "backup"
+        ]
+      }
     }
   },
   "required": [

@@ -5,8 +5,8 @@ Les déclarations sont maintenant dans `hosts/<host>/`, séparées en petits fic
 ## Organisation
 
 - `inventory.yaml` reste propriétaire de l'identité, de l'OS, des workloads et de leurs dépendances.
-- `capabilities.yaml` décrit les capacités locales demandées et les choix encore incomplets. `assistance` vaut `local`, `shared`, `none` ou `undecided`.
-- `agents/<nom>.yaml` existe uniquement sur le host d'exécution : moteur, canaux, workspace et connexions. Son nom doit être unique dans la flotte. Aucun répertoire vide n'est requis.
+- `capabilities.yaml` décrit les capacités locales demandées, les workspaces indépendants des agents et les choix encore incomplets. `assistance` vaut `local`, `shared`, `none` ou `undecided`.
+- `agents/<nom>.yaml` existe uniquement sur le host d'exécution : moteur, canaux, connexions et référence `workspace_ref` locale, ou ancien workspace incorporé. Son nom doit être unique dans la flotte. Aucun répertoire vide n'est requis.
 - `catalogue.json` définit les prérequis, l'adaptateur disponible et ses limites. Aucune commande shell arbitraire n'est acceptée dans une déclaration.
 - `shared-groups.json` conserve les demandes Telegram/métier des groupes Matrix et infra en attente de placement. Après décision, `agent` référencera une vraie déclaration locale. La liste des hosts ciblés vient de leurs `shared_group`, sans seconde liste à éditer.
 
@@ -44,7 +44,7 @@ just capabilities-test
 
 ## Installation actuellement reliée
 
-Le catalogue expose **l'adaptateur Pi sur Debian/Ubuntu**. `pi_account` sélectionne son compte global ; les 16 hosts compatibles utilisent initialement `root` et `~/.pi/agent`. Cela prépare le runtime global, pas l'identité système d'un assistant applicatif. Les profils applicatifs existants et leurs credentials restent distincts. Aster conserve son transport Tailscale et son compte exacts. `ops/pi/manage.py` lit directement ces déclarations : l'ancien `hosts/aster/pi.json` a été migré, sans double saisie.
+Le catalogue expose **les adaptateurs Pi et workspace sur Debian/Ubuntu**. Le workspace exige une déclaration locale nouvelle, un projet explicite et un plan observé ; sa [procédure complète](../../docs/reference/remote-workspace-runtime.md) sépare convergence, vérification Git/API, backup et lancement TUIOS. `pi_account` sélectionne son compte global ; les 16 hosts compatibles utilisent initialement `root` et `~/.pi/agent`. Cela prépare le runtime global, pas l'identité système d'un assistant applicatif. Les profils applicatifs existants et leurs credentials restent distincts. Aster conserve son transport Tailscale et son compte exacts. `ops/pi/manage.py` lit directement ces déclarations : l'ancien `hosts/aster/pi.json` a été migré, sans double saisie.
 
 ```sh
 just capabilities plan calendula
@@ -95,16 +95,16 @@ Les tests `test-observed-convergence.py` font fonctionner contrôleur et cible d
 
 ## Ce qui reste à intégrer avant une installation complète
 
-La [spécification de convergence idempotente (#888)](../../docs/reference/host-capabilities-convergence.md) définit le comportement commun : observer l'état réel, planifier les différences, appliquer uniquement les changements nécessaires et vérifier le résultat. Le pilote Pi est implémenté ; les autres capacités restent à raccorder. Elle décrit l'adoption de l'existant, les preuves d'un second passage sans changement et les lots d'implémentation proposés. Elle ne rend pas les étapes ci-dessous exécutables et n'ajoute pas de champ aux schémas actuels.
+La [spécification de convergence idempotente (#888)](../../docs/reference/host-capabilities-convergence.md) définit le comportement commun : observer l'état réel, planifier les différences, appliquer uniquement les changements nécessaires et vérifier le résultat. Pi et le workspace commun sont implémentés ; les extensions et migrations de pilotes restent distinctes. La spécification décrit l'adoption de l'existant, les preuves d'un second passage sans changement et les lots d'implémentation. L'extension compatible `workspaces`/`workspace_ref` reste en v1.
 
 Un « adaptateur » du catalogue est simplement un **module d'installation et de vérification partagé**. Le YAML demande une capacité ; le programme choisit le module compatible. L'utilisateur n'a pas à écrire un script par host ni à sélectionner un adaptateur.
 
-Les demandes sont enregistrées ; elles ne sont pas présentées comme des intégrations fonctionnelles :
+La portée des modules et les opérations encore séparées sont explicites :
 
-- Workspaces et Git : dépôts et chemins vérifiés, accès autonomes et migration des sources par projet. Ne jamais convertir automatiquement un miroir Mutagen ou écraser un checkout. Jasmine et la source Hyacinth sont déclarés pour adoption, sans déplacement.
-- API Gitea : même token commun, clés SSH Git distinctes. Le contrôleur credential de Jasmine demeure un pilote fixe ; sa généralisation est encore nécessaire. Les références `op://` n'affichent ni ne lisent les valeurs. Un droit YAML ne réduit pas les droits serveur du token commun.
-- Backup : préciser les contrats manquants et certifier une restauration isolée. Le backup des données applicatives ne prouve pas la sauvegarde du workspace. Aucun prune/restore/timer implicite.
-- TUIOS : intégrer le daemon épinglé et le lancement des sessions. `tuios-tools` ne remplace pas le daemon. Ne pas redémarrer Jasmine pour adopter une déclaration.
+- Workspaces et Git : le backend commun prépare ou adopte un checkout après plan, puis vérifie l'accès autonome. La migration des sources historiques reste par projet ; aucun miroir Mutagen n'est converti automatiquement. Jasmine et la source Hyacinth restent sans déplacement.
+- API Gitea : vérification depuis le host avec configuration privée préparée, sans mutation de preuve sur un dépôt réel. La distribution du token commun et les clés SSH distinctes restent un workflow de credentials séparé. Un droit YAML ne réduit pas les droits serveur du token commun.
+- Backup : snapshots Restic et restore-check dans un répertoire neuf, avec manifest, octets/modes/liens et Git fsck. Compléter les contrats manquants et conserver le backup applicatif/natif séparé. Aucun prune/restore vivant/timer implicite.
+- TUIOS : lancement et attache communs sur binaire déjà préparé, ID réutilisé et sessions persistantes ; installation du daemon séparée. `tuios-tools` ne remplace pas le daemon. Ne pas redémarrer Jasmine pour adopter une déclaration.
 - Hermes : préserver la source, les patches et le gateway ; #885 conserve son activation séparée.
 - NixOS : l'installation Pi de Mimosa reste bloquée, en attente d'un adaptateur Magnolia conforme à la procédure cache-first. Aucun Nix sur Marigold.
 - Telegram : rattacher ou réutiliser les bots existants, choisir le mode du pilote #882, puis vérifier un seul poller par credential. Un canal demandé ne démarre pas de daemon.
@@ -123,7 +123,7 @@ python3 ops/remote-workspace/agent-contract.py ops/remote-workspace/examples/pi-
 python3 tests/inventory/test-remote-workspace-agent-contract.py
 ```
 
-Ce format d'étude n'est pas une nouvelle déclaration de flotte : les YAML `Agent/v1` restent inchangés et le moteur de convergence ne consomme pas ces exemples. La projection retourne toujours `effects: []` et `certified: false`, sans lecture des profils déclarés ni démarrage d'un CLI. #862 intégrera le contrat aux modules communs ; #863 vérifiera le chargement réel du socle Pi, #882 les instances/canaux, #885 la livraison Hermes. Le backup natif Hermes et le backup workspace ont des périmètres distincts.
+Ce format d'étude n'est pas une seconde déclaration de flotte : les exemples JSON ne sont pas consommés directement. Le backend #862 projette les YAML `workspaces`/`workspace_ref` au travers de ce contrat avant convergence. Les anciens YAML `Agent/v1` restent compatibles. La projection seule retourne toujours `effects: []` et `certified: false`, sans lecture des profils déclarés ni démarrage d'un CLI ; les effets exigent les phases explicites du [module workspace](../../docs/reference/remote-workspace-runtime.md). #863 vérifiera le chargement réel du socle Pi, #882 les instances/canaux, #885 la livraison Hermes. Le backup natif Hermes et le backup workspace ont des périmètres distincts.
 
 ## Ancien prototype de workspace
 
