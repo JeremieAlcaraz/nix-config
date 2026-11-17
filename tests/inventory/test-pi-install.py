@@ -217,6 +217,19 @@ class Base(unittest.TestCase):
         with self.assertRaises(remote.Refused):
             remote.verify_base(self.base)
 
+    def test_prepared_dependencies_only_under_declared_roots(self):
+        data = json.loads((self.base / 'build.json').read_text())
+        (self.base / 'build.json').write_text(json.dumps(dict(data, dependencyRoots=['skills/a'])))
+        (self.base / 'skills/a/node_modules/yaml').mkdir(parents=True)
+        (self.base / 'skills/a/node_modules/yaml/index.js').write_text('x')
+        with self.assertRaises(remote.Refused):
+            remote.verify_base(self.base)
+        remote.verify_base(self.base, prepared=True)
+        (self.base / 'node_modules').mkdir()
+        (self.base / 'node_modules/stray.js').write_text('x')
+        with self.assertRaises(remote.Refused):
+            remote.verify_base(self.base, prepared=True)
+
 
 class Manage(unittest.TestCase):
     def test_release_id_follows_every_pin(self):
