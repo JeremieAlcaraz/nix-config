@@ -14,7 +14,7 @@ PY
 REMOTE="pct exec 113 -- /root/c/hermes-agent/venv/bin/python -c \"import base64; exec(compile(base64.b64decode('$CODE'), '<infra-stt-openai>', 'exec'))\""
 if [[ "$MODE" == apply ]]; then
   [[ -n "${TMUX:-}" ]] || { echo 'Apply requires the dedicated authenticated 1Password tmux session' >&2; exit 2; }
-  op read --account my.1password.eu 'op://Personal/Hyacinth OpenAI STT/credential' |
+  op read --account my.1password.eu 'op://Personal/openai-all-api-key/credential' |
     ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "$REMOTE --apply"
 else
   ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "$REMOTE"

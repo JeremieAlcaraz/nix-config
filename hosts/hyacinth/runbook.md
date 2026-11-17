@@ -295,7 +295,7 @@ Configuration active : provider `openai`, modèle `whisper-1`, langues global/pr
 « Notion. Créer une tâche dans la base de données Tasks de Notion. ».
 Cela ne modifie ni Clover ni le modèle de conversation. Pas de fallback automatique.
 
-Source de vérité de la clé : `op://Personal/Hyacinth OpenAI STT/credential`,
+Source de vérité de la clé : `op://Personal/openai-all-api-key/credential`,
 compte `my.1password.eu`. Copie runtime : `VOICE_TOOLS_OPENAI_KEY` dans le
 `.env` live, mode `0600`, couverte par le backup runtime existant. Ne jamais
 mettre la clé dans Git, argv, logs ou le chat ; aucune dépendance au presse-papiers
