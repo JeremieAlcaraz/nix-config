@@ -11,3 +11,12 @@ Le harness Hermes vit dans le dépôt privé `jeremiealcaraz/hermes-config`, ave
 - Les skills installés ou livrés par Hermes restent ignorés par Git (liste blanche du `.gitignore`).
 - L'outil historique `skill_patch_review` (branches `hermes/skill-patches/*`) est inerte : ses préfixes visent l'ancien chemin `harness/hermes-runtime/skills/`. À retirer de la fork `hermes-agent` lors de la prochaine mise à jour.
 - Tests : `bash tests/inventory/test-hermes-config-sync.sh` (nécessite `flock`, donc à lancer sur Linux).
+
+## Secrets du `.env` (infra#902)
+
+- Source de vérité : 1Password. `hosts/hyacinth/services/hermes-gateway/hermes-env-secrets.json` relie chaque variable à sa référence `op://` (aucune valeur dans Git).
+- `just hyacinth-env-secrets` (aperçu) puis `just hyacinth-env-secrets apply`, depuis la session tmux 1Password authentifiée sur Marigold.
+  - Les valeurs passent uniquement par la mémoire et l'entrée standard SSH ; seules des empreintes tronquées sont affichées.
+  - Seules les clés déclarées sont modifiées ; copie de sauvegarde `0600` avant écriture ; jamais de redémarrage automatique.
+- Le `.env` sur Hyacinth reste la copie d'exécution et est sauvegardé chiffré par Restic.
+- Reste à migrer : `NOTION_*` est encore aussi alimenté depuis SOPS par `hyacinth-notion-secrets` (même valeur vérifiée) ; à retirer au profit de 1Password.
