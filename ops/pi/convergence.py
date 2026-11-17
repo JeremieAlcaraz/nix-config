@@ -90,7 +90,7 @@ def inspect(host, manifest, p, health=True):
             protocol.require(receipt['node'] == manifest['node']['version'], 'node-pin-mismatch')
             protocol.require(pi.sha256(release / 'base/build.json') == manifest['base_build_sha256'], 'base-pin-mismatch')
             protocol.require(pi.cli(release).relative_to(release).as_posix() == manifest['cli_path'], 'cli-pin-mismatch')
-            pi.verify_base(release / 'base')
+            pi.verify_base(release / 'base', prepared=True)
             protocol.require(not health or not pi.smoke(p, release, manifest), 'release-health-failed')
             state, proof = 'conform', {'release_id': receipt['release_id'], 'tree_sha256': receipt['tree_sha256'],
                                        'receipt': stamp(release / 'receipt.json'), 'health': 'verified' if health else 'not-run'}

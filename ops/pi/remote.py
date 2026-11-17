@@ -87,10 +87,17 @@ def safe_extract(tar: tarfile.TarFile, dest: Path) -> None:
     tar.extractall(dest, members=members)
 
 
-def verify_base(base: Path) -> None:
-    """Chaque fichier du socle correspond à build.json, sans fichier en plus ni en moins."""
-    expected = json.loads((base / 'build.json').read_text())['files']
+def verify_base(base: Path, prepared: bool = False) -> None:
+    """Chaque fichier du socle correspond à build.json, sans fichier en plus ni en moins.
+
+    prepared : release déjà installée ; les node_modules créés par --prepare-dependencies
+    sous les dependencyRoots déclarés sont tolérés (couverts par tree_sha256 du reçu)."""
+    build = json.loads((base / 'build.json').read_text())
+    expected = build['files']
     found = {(Path(d) / f).relative_to(base).as_posix() for d, _, fs in os.walk(base) for f in fs} - {'build.json'}
+    if prepared:
+        prefixes = tuple(str(root).rstrip('/') + '/node_modules/' for root in build.get('dependencyRoots', []))
+        found = {rel for rel in found if not (prefixes and rel.startswith(prefixes))}
     if found != set(expected):
         raise Refused(f'socle : fichiers en trop {sorted(found - set(expected))[:3]}, manquants {sorted(set(expected) - found)[:3]}')
     for rel, digest in expected.items():
