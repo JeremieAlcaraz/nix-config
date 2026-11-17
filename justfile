@@ -1442,6 +1442,10 @@ hyacinth-plannotator-wrapper-install:
 hyacinth-agents-git-access:
 	./hosts/hyacinth/scripts/configure-agents-git-access.sh
 
+# Hermes harness checkout (jeremiealcaraz/hermes-config) on Hyacinth, cloned from Gitea (#902)
+hyacinth-hermes-config-checkout:
+	./hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
+
 hyacinth-workspaces-git-access:
 	./hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 
