@@ -9,5 +9,10 @@ requested:
   - workspace-backup
   - hermes
   - tuios
+  - gogcli
+  - beeper-cli
+  - beeper-server
+agent_tools:
+  profile: hermes-pro
 undecided: []
 note: ""

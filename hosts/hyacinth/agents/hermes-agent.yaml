@@ -2,6 +2,10 @@ api_version: infra.jeremiealcaraz.com/agent/v1
 kind: Agent
 name: hermes-agent
 engine: hermes
+executables:
+  hermes: /root/.local/bin/hermes
+  gogcli: /usr/local/bin/gog-pro
+  beeper-cli: /usr/local/bin/beeper
 channels:
   tuios: requested
   telegram: requested
@@ -18,3 +22,22 @@ workspace:
   backup_contract: hosts/hyacinth/services/hermes-gateway/backup/README.md
   state: adopt-existing
 connections: []
+tool_connections:
+  - kind: service
+    target: hyacinth/gogcli
+    purpose: Google Workspace professionnel avec le compte et les credentials partagés existants.
+    integration: null
+    state: pending
+    credential_ref: null
+    permissions: []
+    evidence:
+      - hosts/hyacinth/services/gogcli/README.md
+  - kind: service
+    target: hyacinth/beeper-server
+    purpose: API Beeper locale authentifiée, indépendante de Marigold ; aucune permission métier déduite de la présence du client.
+    integration: null
+    state: pending
+    credential_ref: null
+    permissions: []
+    evidence:
+      - hosts/hyacinth/services/beeper-server/README.md

@@ -225,7 +225,8 @@ def make_plan(host, hosts, agents, catalogue):
                                           'Basculer current, conserver previous et mettre à jour /usr/local/bin/pi',
                                           'Ajouter le socle aux settings du compte ' + c['pi_account']['user'],
                                           'Aucun redémarrage ni accès aux données applicatives'] if available and adapter == 'pi' else
-                                         (['Créer/adopter le checkout, les sessions et les lanceurs déclarés ; aucun lancement d’agent'] if available else [])})
+                                         (['Installer Beeper Server avec le CLI officiel et préparer son unité système inactive ; connexion et backup séparés' if cap == 'beeper-server' else 'Installer le binaire épinglé et le wrapper du profil Hermes ; authentification séparée'] if available and adapter == 'agent-tools' else
+                                          ['Créer/adopter le checkout, les sessions et les lanceurs déclarés ; aucun lancement d’agent'] if available else [])})
     local = [a['declaration'] for a in agents.values() if a['host'] == host]
     return {'host': host, 'assistance': c['assistance'] if c else 'undeclared',
             'capabilities': actions, 'agents': local,

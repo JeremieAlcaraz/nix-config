@@ -1395,6 +1395,42 @@
       "vmid": null,
       "workloads": [
         {
+          "code_source": "deployed",
+          "data_paths": [
+            "/var/lib/hermes-integrations/beeper"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/beeper-server/README.md"
+            ],
+            "notes": "Beeper cloud est externe \u00e0 l\u2019inventaire ; serveur et client locaux, aucune d\u00e9pendance Marigold.",
+            "services": []
+          },
+          "name": "beeper-server",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/beeper-server"
+        },
+        {
+          "code_source": "deployed",
+          "data_paths": [
+            "/var/lib/hermes-integrations/google-pro"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/gogcli/README.md"
+            ],
+            "notes": "Client local Google ; Google et 1Password sont externes \u00e0 l\u2019inventaire. Credentials pro partag\u00e9s existants.",
+            "services": []
+          },
+          "name": "gogcli",
+          "ports": {},
+          "runtime": "none",
+          "source": "services/gogcli"
+        },
+        {
           "code_source": "sync",
           "data_paths": [
             "/root/c/agents/harness/hermes"
@@ -1414,6 +1450,20 @@
                 ],
                 "purpose": "Provider mod\u00e8les Hermes",
                 "target": "clover/cliproxyapi"
+              },
+              {
+                "evidence": [
+                  "services/gogcli/README.md"
+                ],
+                "purpose": "Client Google Workspace professionnel partag\u00e9 (#899)",
+                "target": "hyacinth/gogcli"
+              },
+              {
+                "evidence": [
+                  "services/beeper-server/README.md"
+                ],
+                "purpose": "API Beeper locale via beeper-cli (#899)",
+                "target": "hyacinth/beeper-server"
               }
             ]
           },
@@ -2886,5 +2936,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 53
+  "workload_count": 55
 }

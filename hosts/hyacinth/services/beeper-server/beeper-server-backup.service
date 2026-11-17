@@ -1,0 +1,10 @@
+[Unit]
+Description=Sauvegarde chiffrée de Beeper Server sur Hyacinth
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 /usr/local/libexec/hyacinth-beeper-backup backup
+TimeoutStartSec=20min

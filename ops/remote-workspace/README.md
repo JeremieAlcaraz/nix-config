@@ -24,8 +24,26 @@ Les schémas fermés sont sous [`schemas/remote-workspace`](../../schemas/remote
 | `pi` | Runtime Pi et socle épinglés |
 | `hermes` | Runtime Hermes, selon la préparation propre à Hyacinth |
 | `tuios` | Sessions terminal qui survivent à une déconnexion |
+| `gogcli` | Google pro partagé pour Hermes sur Hyacinth |
+| `beeper-cli` | Client Beeper Linux épinglé pour Hermes |
+| `beeper-server` | Serveur Beeper stable local sur Hyacinth, requis après le client |
 
 Une capacité absente de `requested` n'autorise aucune désinstallation. `undecided` est explicite ; un nouveau host sans `capabilities.yaml` est affiché inconnu et ne reçoit aucune cible d'installation. Les choix existants : 17 Pi, 1 Hermes, 15 hosts accompagnés par un agent partagé, 15 sans nouvel agent, 2 incomplets.
+
+## Outils Hermes sur Hyacinth — #899
+
+Le profil fermé `agent_tools: {profile: hermes-pro}` sélectionne l’adaptateur
+[`ops/agent-tools`](../agent-tools/README.md). Les plans observés et leur
+application passent par `just capabilities ... --capability gogcli|beeper-cli|beeper-server`.
+Les pins et la préparation des binaires restent explicites. L’installation ne
+certifie ni l’authentification ni une permission d’écriture chez le fournisseur.
+
+`agents/*.yaml` peut déclarer des `tool_connections` **en attente**, avec
+`integration: null`, `credential_ref: null` et `permissions: []`, vers les
+workloads locaux `gogcli` et `beeper-server`. Ces références ne changent pas
+`business_actions` et ne déverrouillent pas le catalogue des intégrations métier.
+Les exécutables Google et Beeper sont des chemins fixes du profil. Le module
+refuse les autres hôtes et les capacités non demandées.
 
 ## Commandes
 

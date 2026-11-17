@@ -1,0 +1,11 @@
+[Unit]
+Description=Sauvegarde quotidienne de Beeper Server sur Hyacinth
+
+[Timer]
+OnCalendar=*-*-* 03:35:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=beeper-server-backup.service
+
+[Install]
+WantedBy=timers.target

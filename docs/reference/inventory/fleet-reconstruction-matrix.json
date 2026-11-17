@@ -587,6 +587,8 @@
       "storage": "local-zfs",
       "workloads": [
         "hermes-gateway",
+        "gogcli",
+        "beeper-server",
         "plannotator-inbox"
       ]
     },

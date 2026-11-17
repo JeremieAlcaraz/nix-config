@@ -1,0 +1,21 @@
+{
+  "gogcli": {
+    "source_commit": "32de059716de3be12a6ce4fa711643fc42fcf6ed",
+    "source_repository": "local-gogcli-harness",
+    "binary_sha256": "f9591cf9b40fa41bc731872d52d0d4c6bf201c8daaf9e0b6c9e94583835fb48c"
+  },
+  "beeper-cli": {
+    "version": "0.6.4",
+    "url": "https://github.com/beeper/cli/releases/download/v0.6.4/beeper-cli-0.6.4-linux-x64.tar.gz",
+    "sha256": "7ad669ff7d8fd2032e8c324edc279ecb18282f628e11a06beab17b7a74bade8a",
+    "binary_sha256": "eca7069a5e3af48d0ebb320aa97f92e5aebd988c12953c6e8f0b393fdb983459"
+  },
+  "beeper-server": {
+    "version": "4.3.308",
+    "channel": "stable",
+    "environment": "production",
+    "feed_url": "https://api.beeper.com/desktop/update-feed.json?bundleID=com.automattic.beeper.server&platform=linux&channel=stable&arch=x64",
+    "url": "https://beeper-desktop.download.beeper.com/builds/beeper-server-4.3.308-linux-x64.tar.gz",
+    "sha512": "GGw7I7sPvhjQNGLLt3U+lRDg+9jk+eODYIzO6q65TcTbiMMefVT/V0CImuqODCRC0m8fRU9EgmFzPo2YAF4YRg=="
+  }
+}

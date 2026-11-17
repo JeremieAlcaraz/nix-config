@@ -92,13 +92,43 @@
         "dependencies": {
           "coverage": "partial", "notes": "Provider Clover documenté ; canaux, STT, cron et outils dynamiques Hermes à compléter, sans inférer leurs dépendances depuis les secrets.",
           "evidence": ["README.md", "services/hermes-gateway/README.md"],
-          "services": [{"target": "clover/cliproxyapi", "purpose": "Provider modèles Hermes", "evidence": ["README.md", "services/hermes-gateway/hermes-clover-provider.json"]}]
+          "services": [
+            {"target": "clover/cliproxyapi", "purpose": "Provider modèles Hermes", "evidence": ["README.md", "services/hermes-gateway/hermes-clover-provider.json"]},
+            {"target": "hyacinth/gogcli", "purpose": "Client Google Workspace professionnel partagé (#899)", "evidence": ["services/gogcli/README.md"]},
+            {"target": "hyacinth/beeper-server", "purpose": "API Beeper locale via beeper-cli (#899)", "evidence": ["services/beeper-server/README.md"]}
+          ]
         },
         "runtime": "native-systemd",
         "code_source": "sync",
         "data_paths": [
           "/root/c/agents/harness/hermes"
         ]
+      },
+      {
+        "name": "gogcli",
+        "source": "services/gogcli",
+        "runtime": "none",
+        "code_source": "deployed",
+        "data_paths": ["/var/lib/hermes-integrations/google-pro"],
+        "dependencies": {
+          "coverage": "reviewed",
+          "notes": "Client local Google ; Google et 1Password sont externes à l’inventaire. Credentials pro partagés existants.",
+          "evidence": ["services/gogcli/README.md"],
+          "services": []
+        }
+      },
+      {
+        "name": "beeper-server",
+        "source": "services/beeper-server",
+        "runtime": "native-systemd",
+        "code_source": "deployed",
+        "data_paths": ["/var/lib/hermes-integrations/beeper"],
+        "dependencies": {
+          "coverage": "reviewed",
+          "notes": "Beeper cloud est externe à l’inventaire ; serveur et client locaux, aucune dépendance Marigold.",
+          "evidence": ["services/beeper-server/README.md"],
+          "services": []
+        }
       },
       {
         "name": "plannotator-inbox",

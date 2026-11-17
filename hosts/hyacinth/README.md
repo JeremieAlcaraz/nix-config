@@ -6,6 +6,8 @@
 
 It runs Hermes Agent in gateway mode for remote messaging access, and a separately supervised [Plannotator Inbox](services/plannotator-inbox/README.md).
 
+Google Workspace pro et Beeper sont préparés pour Hermes via le [profil gogcli](services/gogcli/README.md) et un [Beeper Server local](services/beeper-server/README.md). Voir les [preuves et connexions en attente de #899](integrations-899.md).
+
 ## Naming note
 
 `iris` is intentionally not used because it is already the name of a Proxmox node / host in the infra.

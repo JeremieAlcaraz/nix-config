@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **50**
-- Workloads : **53**
+- Workloads : **55**
 
 ## Machines
 
@@ -34,7 +34,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [gardenia](gardenia/) | proxmox-lxc | active | production | daisy/126 | debian 13 | twenty (deployed) |
 | [hawthorn](hawthorn/) | proxmox-qemu | active | production | crocus/107 | nixos 24.11 | public-gateway (deployed) |
 | [heather](heather/) | proxmox-lxc | active | personal | daisy/158 | debian 12 | mimihome (mutagen) |
-| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | hermes-gateway (sync), plannotator-inbox (deployed) |
+| [hyacinth](hyacinth/) | proxmox-lxc | active | lab | crocus/113 | debian 13 | beeper-server (deployed), gogcli (deployed), hermes-gateway (sync), plannotator-inbox (deployed) |
 | [iris](iris/) | proxmox-node | active | production | proxmox | proxmox-ve 9.1 | — |
 | [jasmine](jasmine/) | proxmox-lxc | active | personal | daisy/157 | debian 12 | mimirelation (remote), mimirelation-dev (remote) |
 | [jonquil](jonquil/) | proxmox-lxc | active | personal | daisy/159 | debian 12 | mimijob (mutagen) |
@@ -91,7 +91,9 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | gardenia/twenty | partial | — |
 | hawthorn/public-gateway | partial | lotus/garage, mimosa/j12zdotcom |
 | heather/mimihome | partial | clover/cliproxyapi |
-| hyacinth/hermes-gateway | partial | clover/cliproxyapi |
+| hyacinth/beeper-server | reviewed | — |
+| hyacinth/gogcli | reviewed | — |
+| hyacinth/hermes-gateway | partial | clover/cliproxyapi, hyacinth/gogcli, hyacinth/beeper-server |
 | hyacinth/plannotator-inbox | partial | — |
 | jasmine/mimirelation | partial | calendula/mimiremind |
 | jasmine/mimirelation-dev | partial | jasmine/mimirelation, clover/cliproxyapi, dandelion/gitea, marigold/tuios-open |
