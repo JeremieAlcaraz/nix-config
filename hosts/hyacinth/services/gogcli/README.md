@@ -57,7 +57,7 @@ contient aucun secret et l’import est une opération distincte. Refuser le
 remplacement de credentials différents ; ne jamais réautoriser ni faire tourner
 les credentials partagés implicitement.
 
-Le skill Hermes dédié est `hyacinth-google-beeper`, versionné dans
+Le skill Hermes dédié est `google-pro` (Beeper a le sien, `beeper`), versionné dans
 `agents/harness/hermes/skills/` et découvert par le runtime Hyacinth.
 
 La récupération repose sur ces trois objets 1Password. Leur import dans le

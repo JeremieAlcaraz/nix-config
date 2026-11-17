@@ -16,7 +16,7 @@ Suivi : https://host.tailnet.example/jeremiealcaraz/infra/issues/899
 | Profils privés | Dossiers Google et Beeper en `0700` | Vérifié |
 | Sauvegarde Beeper | Snapshot chiffré, restauration isolée de 26 fichiers, deux bases SQLite intègres | Vérifié après connexion et validation appareil |
 | Planification | `beeper-server-backup.timer` actif | Quotidien 03:35 + jitter |
-| Skill Hermes | `hyacinth-google-beeper`, découvert par `tools.skills_tool.skills_list()` | Installé |
+| Skills Hermes | `google-pro` et `beeper` (séparés le 2026-11-17), découverts par `tools.skills_tool.skills_list()` | Installé |
 
 La restauration isolée n’a lancé ni serveur restauré ni connexion à Beeper cloud.
 La preuve finale couvre les sessions connectées et les clés reçues après
@@ -90,5 +90,5 @@ automatiquement ; la transition en revue n’a pas été exécutée. Les brouill
 locaux de reprise et de revue sont conservés pour une réconciliation autorisée.
 
 Le code d’infrastructure est dans ce dépôt ; le skill est dans le dépôt `agents`,
-sous `harness/hermes/skills/hyacinth-google-beeper/`. Les workspaces existants
+sous `harness/hermes/skills/google-pro/` et `harness/hermes/skills/beeper/`. Les workspaces existants
 et leurs changements indépendants ont été conservés.
