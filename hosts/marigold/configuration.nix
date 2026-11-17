@@ -16,6 +16,11 @@
     /bin/chmod 0444 /etc/pam.d/sudo_local
   '';
 
+  # Homebrew (dotfiles/Brewfile) for login shells such as `just` recipes (`bash -lc`).
+  # Order 1300 places it after nix-darwin's system paths (1200): macOS tools such
+  # as /usr/bin/python3 keep precedence; Homebrew-only tools (yq, rg, uvx) resolve.
+  environment.systemPath = lib.mkOrder 1300 [ "/opt/homebrew/bin" "/opt/homebrew/sbin" ];
+
   fonts.packages = [ pkgs.fira-code pkgs.jetbrains-mono ]; # Install monospace fonts.
 
   # === macOS global defaults (NSGlobalDomain) ===
