@@ -10,7 +10,7 @@ Suivi : https://host.tailnet.example/jeremiealcaraz/infra/issues/899
 | beeper-cli | Archive officielle 0.6.4, SHA256 vérifié | Installé |
 | Beeper Server | Stable 4.3.308, installé par le CLI, archive contrôlée par SHA512 | Actif, compte connecté, appareil vérifié et état `ready` |
 | API locale | HTTP 200 sur `/v1/info`, socket exclusivement `127.0.0.1:23373` | Vérifié |
-| Environnement Hermes | UID 0, `gog-pro` et `beeper` dans le PATH réel | Vérifié |
+| Environnement Hermes | UID 0, `gog`, `gog-pro` et `beeper` dans le PATH réel | Vérifié |
 | Gateway | Actif, PID `13908` conservé pendant le déploiement | Aucun redémarrage effectué |
 | Deuxième application | `unchanged`, `changed: 0` sur chacun des trois plans observés | Vérifié |
 | Profils privés | Dossiers Google et Beeper en `0700` | Vérifié |
@@ -26,7 +26,7 @@ gateway Hermes reste actif avec le PID `13908`.
 
 ## Validation du code
 
-`just capabilities-test` passe : 147 tests couvrant les nouveaux outils et les
+`just capabilities-test` passe : 154 tests couvrant les nouveaux outils et les
 régressions capacités/workspaces/convergence. Le validateur structurel du skill
 et `git diff --check` passent. L’inventaire strict et les vues générées sont
 valides après ajout des workloads. La suite complète `inventory-guardrails`
@@ -40,6 +40,23 @@ interruption non rejouée, deuxième application, préservation du profil,
 identité Google fictive et récupération des données SQLite présentes dans le WAL.
 Ils ont aussi été exécutés avec le Python 3.9 utilisé par `just` sur Marigold.
 Aucun LXC de recette supplémentaire n’a été créé.
+
+## Correction de découverte Google dans Hermes
+
+Le premier montage exposait seulement `gog-pro`. Hermes cherchait `gog` et le
+jeton de son ancien script Google Workspace, puis concluait à tort à une absence
+d’accès Google malgré le profil pro valide. La convergence gère maintenant
+`/usr/local/bin/gog` comme lien vers le même wrapper pro. La création du seul
+alias a été appliquée avec un plan observé ; une nouvelle application retourne
+`unchanged`. Le binaire et les credentials n’ont pas été réinstallés.
+
+Avec les variables d’environnement et le répertoire de travail du gateway
+PID `13908`, `command -v gog` et `command -v gog-pro` réussissent,
+`gog auth list --check --json` confirme le compte pro exact et `valid: true`,
+et une lecture Drive bornée réussit. Le skill livré via le lien runtime
+précise ce diagnostic et les différences avec l’ancien connecteur, `gcloud`
+et `gws`. Aucun redémarrage du gateway. Quatre nouveaux tests vérifient
+l’alias standard, sa création isolée et les refus de collisions.
 
 ## Authentification validée
 

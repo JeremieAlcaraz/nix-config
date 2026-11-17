@@ -19,6 +19,11 @@ sur chaque observation. Les profils privés ne sont ni lus ni remplacés par
 la convergence. Un deuxième passage conforme transmet seulement le code
 de contrôle, sans artefact ni réinstallation.
 
+Pour gogcli, `/usr/local/bin/gog` pointe vers le wrapper `/usr/local/bin/gog-pro`,
+qui fixe le profil professionnel. Le lien est une ressource observée distincte :
+si seul cet alias manque, l’application le crée sans réinstaller le binaire ou
+les credentials. Un autre fichier ou une autre cible sous ce nom est refusé.
+
 États : absent → installation ; conforme → aucune modification ; version
 différente ou contenu inattendu → refus. Aucun upgrade ou adoption implicite.
 Le journal technique `started`/`finished` ne contient aucun secret. Une coupure

@@ -7,7 +7,9 @@ une consigne de lecture seule ne réduit pas les scopes du refresh token.
 
 Déclarations : `hosts/hyacinth/capabilities.yaml`, `agents/hermes-agent.yaml` ;
 installation : `ops/agent-tools/manage.py` et `release.json`.
-L’exécutable public est `/usr/local/bin/gog-pro` ; le binaire épinglé vit dans
+Le wrapper pro est `/usr/local/bin/gog-pro`, également accessible sous le nom
+standard `/usr/local/bin/gog` via un lien géré par la convergence. Les deux
+noms utilisent le même profil professionnel. Le binaire épinglé vit dans
 `/opt/infra/agent-tools/gogcli/bin/gog`. Le wrapper nettoie les variables `GOG_*`
 ambiantes et impose le compte, le client, le backend `file` et le service
 `gogcli-pro`. Il refuse un mot de passe absent ou sans permissions `0600`.
@@ -26,7 +28,10 @@ Le checkout gogcli doit être propre et au commit indiqué ; Go 1.26.5 compile
 pour Linux amd64. Le SHA256 du binaire doit correspondre au pin. Une installation
 existante sans reçu n’est jamais adoptée implicitement ; version différente,
 modification des fichiers ou interruption imposent un examen. La deuxième
-application d’un plan fraîchement observé conforme ne réinstalle rien.
+application d’un plan fraîchement observé conforme ne réinstalle rien. Si seul
+le lien `gog` manque, le plan crée ce lien sans transmettre ou réinstaller le
+binaire et sans toucher aux credentials. Un nom `gog` déjà occupé par un autre
+fichier ou un autre lien bloque l’application.
 
 ## Authentification et récupération
 
@@ -55,14 +60,22 @@ les credentials partagés implicitement.
 Le skill Hermes dédié est `hyacinth-google-beeper`, versionné dans
 `agents/harness/hermes/skills/` et découvert par le runtime Hyacinth.
 
-La récupération repose sur ces trois objets 1Password. Une preuve de restauration
-et une vérification de refresh Google restent nécessaires avant de déclarer
-la connexion opérationnelle. Les tests distants ne publient que succès/échec,
-jamais les tokens ou le contenu Google.
+La récupération repose sur ces trois objets 1Password. Leur import dans le
+profil initialement vide a réussi ; `auth list --check` confirme le compte pro
+exact avec `valid: true`. Une lecture Drive bornée a aussi réussi via `gog`,
+avec le même environnement et le même répertoire de travail que le gateway.
+Les tests distants ne publient que succès/échec, jamais les tokens ou le contenu
+Google.
 
 ## Utilisation Hermes
 
-Utiliser uniquement `gog-pro` pour ce profil sur Hyacinth. Préférer `--readonly`,
+Utiliser `gog-pro` ou son alias `gog` pour ce profil sur Hyacinth. Une recherche
+limitée à `google`, `gcloud` et `gws`, ou un test de l’ancien script Google
+Workspace intégré à Hermes, ne diagnostique pas ce profil : les produits,
+formats de jeton et emplacements sont distincts. Le diagnostic de ce montage
+est `gog auth list --check --json`, en vérifiant le compte pro et `valid: true`.
+
+Préférer `--readonly`,
 `--json` et `--gmail-no-send` lors des lectures. `business_actions: not-requested`
 reste indépendant de la disponibilité de l’exécutable. Aucun envoi ou écriture
 Google n’est une recette implicite de cette intégration.
