@@ -15,7 +15,6 @@ let
   pnpmStore = "${config.xdg.dataHome}/pnpm/store";
   repoRoot = dotfiles.repoRoot;
   repoKarabinerDir = dotfilesPath "karabiner/.config/karabiner";
-  piRuntimeDir = "${config.home.homeDirectory}/c/agents/runtime/pi";
   yaziPlugins = import ./yazi-plugins.nix;
 in
 
@@ -917,24 +916,6 @@ in
     move_broken_link "${config.xdg.configHome}/hammerspoon"
     move_broken_link "${config.xdg.configHome}/karabiner"
     move_broken_link "${config.home.homeDirectory}/.hammerspoon"
-  '';
-
-  home.activation.linkPiRuntimeDir = config.lib.dag.entryAfter ["writeBoundary"] ''
-    PI_LINK="${config.home.homeDirectory}/.pi"
-    PI_RUNTIME_DIR="${piRuntimeDir}"
-
-    mkdir -p -m 700 "$PI_RUNTIME_DIR"
-    if [ -e "$PI_LINK" ] && [ ! -L "$PI_LINK" ]; then
-      stamp="$(date +%Y%m%d-%H%M%S)"
-      backup_path="$PI_LINK.backup-$stamp"
-      mv "$PI_LINK" "$backup_path"
-      echo "Pi: dossier/fichier existant sauvegarde -> $backup_path"
-    elif [ -L "$PI_LINK" ]; then
-      rm "$PI_LINK"
-    fi
-
-    ln -s "$PI_RUNTIME_DIR" "$PI_LINK"
-    echo "Pi: symlink direct cree -> $PI_LINK -> $PI_RUNTIME_DIR"
   '';
 
   # === DOTBOT ZSH LINKS ===
