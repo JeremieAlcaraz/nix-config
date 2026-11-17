@@ -1420,13 +1420,13 @@ hyacinth-provision:
 hyacinth-ntn mode='dry-run' confirmation='':
     bash hosts/hyacinth/scripts/ntn-setup.sh {{mode}} {{confirmation}}
 
-# Convergence ciblée des credentials Notion ; apply exige « hyacinth », sans restart.
 # Hermes .env secrets from 1Password (#902); run inside the op-work tmux session; never restarts
 hyacinth-env-secrets mode='dry-run':
 	python3 hosts/hyacinth/scripts/hermes-env-secrets.py {{mode}}
 
-hyacinth-notion-secrets mode='dry-run' confirmation='':
-    bash hosts/hyacinth/scripts/notion-secrets.sh {{mode}} {{confirmation}}
+# Vérification lecture seule : clé Notion présente et chargée par le gateway (valeur : hyacinth-env-secrets).
+hyacinth-notion-check:
+    bash hosts/hyacinth/scripts/notion-secrets.sh check
 
 hyacinth-sync:
 	./hosts/hyacinth/scripts/sync-runtime.sh

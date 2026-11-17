@@ -26,62 +26,35 @@ Le verrou Git vide/ancien empêchant le commit a été archivé, sans suppressio
 uniquement après accord explicite et recontrôle d'âge/absence de détenteur.
 Les commits restent locaux : pas de push global embarquant le travail concurrent.
 
-## Source et import
+## Source unique : 1Password (infra#902, 17 novembre 2026)
 
 Skill live `productivity/notion` 2.0.0, fallback REST/curl ; aucune installation de
 `ntn` ou mise à jour de skills nécessaire pour injecter le credential.
 
-Source SOPS canonique : `secrets/hermes-gateway.yaml`, champ `notion.api_token`.
-Un seul consommateur déclaré ici : Hyacinth. La clé existante de production est
-réutilisée sans rotation/révocation ; si d'autres hosts la déclarent ultérieurement,
-centraliser la valeur sous `secrets/common.yaml` avant de la dupliquer.
+La seule source de la clé est l'item 1Password `notion-prod-interne-api-token`
+(coffre `Personal`, champ `credential`). `hosts/hyacinth/services/hermes-gateway/hermes-env-secrets.json`
+la relie aux deux alias `NOTION_API_KEY` et `NOTION_API_TOKEN` ; `just hyacinth-env-secrets`
+(aperçu puis `apply`) met le `.env` à jour depuis la session tmux 1Password, sans restart.
 
-Import opérateur one-shot : `hosts/hyacinth/scripts/import-notion-secret.py`,
-**uniquement dans la session tmux dédiée 1Password** `op-notion-844`, après accord
-sur l'accès ciblé. Compte `my.1password.eu`, coffre `Personal`, item
-`notion-prod-interne-api-token` (ID stable déclaré dans le script), champ exact
-`credential` de type concealed, confirmé par métadonnées. Aucune valeur affichée.
-Le script refuse un remplacement par une autre clé sans décision de rotation.
-1Password n'est pas une dépendance au démarrage : les déploiements utilisent SOPS.
-
-## Commandes ciblées
+L'ancienne copie SOPS (`notion.api_token`), l'import `import-notion-secret.py` et
+l'apply SOPS de `notion-secrets.sh` ont été retirés : même valeur vérifiée par empreinte
+avant retrait. Les commits antérieurs à cette date gardent l'historique #844.
 
 ```sh
-just hyacinth-notion-secrets dry-run
-just hyacinth-notion-secrets check
-just hyacinth-notion-secrets apply hyacinth
+just hyacinth-notion-check
 ```
 
-- `dry-run` : aucune connexion, décryption, écriture ou restart.
-- `check` : lecture seule ; ne retourne que présence des clés, PID et égalité
-  file/process, jamais une valeur ou un hash du secret.
-- `apply hyacinth` : staging privé SOPS nettoyé à la sortie, worker non secret dans
-  `/root/.local/state/hermes-notion-844/operator`, transfert du token via stdin,
-  convergence atomique 0600 de deux alias de la même clé : `NOTION_API_KEY` et
-  `NOTION_API_TOKEN`. Aucune interpolation shell entre ces clés.
+Lecture seule : présence des clés dans le fichier et dans le processus du gateway,
+alias égaux et `file_process_match`. Jamais une valeur ou un hash du secret.
 
-Le worker préserve les autres lignes `.env` et refuse les valeurs quotées ambiguës
-ou multilignes au lieu de risquer une altération. Erreurs de parsing/secret
-supprimées des sorties. Ni build, ni changement de source/auth/config/skills,
-ni restart. Ne pas passer le token en argument, variable shell ou commentaire.
-
-## Protection contre la sync et retour arrière
-
-L'apply et l'extraction de runtime par `sync-runtime.sh` prennent le même verrou
-`/run/lock/hermes-runtime-sync.lock`. Le marqueur runtime `.notion-managed` fait
-**refuser toute sync générale** ; `--source-only` demeure possible. Ce blocage
-conservateur protège aussi contre une configuration macOS périmée. Une convergence
-runtime complète future doit être traitée explicitement, pas contourner le marqueur.
-
-La dernière `.env` précédant un changement est conservée dans
-`.env.notion-previous`, mode 0600, pour un rollback opérateur. Elle peut contenir
-les autres secrets : ne jamais l'afficher/exporter. Ne pas supprimer le marqueur
-pour forcer une sync. Restic protège le runtime ; SOPS est la source de restauration
-de la clé. La rotation doit coordonner les autres consommateurs de production.
+Le marqueur runtime `.notion-managed` et `.env.notion-previous` (0600, peut contenir
+d'autres secrets : ne jamais l'afficher) restent sur Hyacinth ; `sync-runtime.sh`
+continue de refuser une sync générale tant que le marqueur existe. La rotation doit
+coordonner les autres consommateurs de cette clé partagée.
 
 ## Activation et preuve réelle
 
-`apply` ne change pas l'environnement du gateway déjà lancé. `check` différencie
+`just hyacinth-env-secrets apply` ne change pas l'environnement du gateway déjà lancé. `check` différencie
 clés présentes dans le fichier et clés réellement actives dans le processus.
 Un restart n'est autorisé qu'après **accord séparé**, fenêtre d'interruption
 Telegram et absence d'agent actif. Utiliser le protocole planned-stop validé pendant
@@ -104,6 +77,4 @@ python3 tests/inventory/test-hyacinth-sync-runtime.py
 shellcheck hosts/hyacinth/scripts/notion-secrets.sh hosts/hyacinth/scripts/sync-runtime.sh
 ```
 
-Faux tokens uniquement : preservation des autres clés, doublons/export, refus
-multiligne/symlink/token invalide, idempotence, atomicité, nettoyage et mode 0600,
-dry-run sans SSH/SOPS et import refusé hors tmux. Pas de suite générale ni Nix local.
+Source unique 1Password déclarée, aucun apply ni SOPS dans la vérification Notion.
