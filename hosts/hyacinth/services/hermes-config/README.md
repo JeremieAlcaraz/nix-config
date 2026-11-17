@@ -20,3 +20,4 @@ Le harness Hermes vit dans le dépôt privé `jeremiealcaraz/hermes-config`, ave
   - Seules les clés déclarées sont modifiées ; copie de sauvegarde `0600` avant écriture ; jamais de redémarrage automatique.
 - Le `.env` sur Hyacinth reste la copie d'exécution et est sauvegardé chiffré par Restic.
 - Notion : 1Password est la seule source (copie SOPS retirée). Vérification lecture seule : `just hyacinth-notion-check`.
+- Mot de passe Restic de la sauvegarde Hermes : 1Password `hermes-runtime-restic-password` est la seule source ; le fichier SOPS `hermes-gateway/secrets/` est supprimé.

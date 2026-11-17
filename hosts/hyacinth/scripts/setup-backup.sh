@@ -12,7 +12,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 BACKUP_DIR="$ROOT/hosts/hyacinth/services/hermes-gateway/backup"
 RUNTIME_FILE="$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh"
 COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
-WORKLOAD_SECRETS="${HYACINTH_BACKUP_SECRETS_FILE:-$ROOT/hosts/hyacinth/services/hermes-gateway/secrets/hermes-gateway.yaml}"
+# Single source of truth for the repository password (infra#902); read in the authenticated 1Password tmux session.
+RESTIC_PASSWORD_REF="op://Personal/hermes-runtime-restic-password/password"
 HOST="hyacinth"
 RCLONE_SOURCE=""
 PASSWORD_SOURCE=""
@@ -68,18 +69,18 @@ fi
 TIMER_WAS_ACTIVE="$(tailscale ssh "root@$HOST" 'if systemctl is-active --quiet hermes-runtime-restic-backup.timer; then echo 1; else echo 0; fi')"
 [[ "$TIMER_WAS_ACTIVE" == 0 || "$TIMER_WAS_ACTIVE" == 1 ]] || { echo "invalid timer pre-state" >&2; exit 1; }
 command -v sops >/dev/null || { echo "sops is required" >&2; exit 1; }
+command -v op >/dev/null || { echo "op is required" >&2; exit 1; }
+[[ -n "${TMUX:-}" ]] || { echo "apply requires the authenticated 1Password tmux session" >&2; exit 2; }
 command -v yq >/dev/null || { echo "yq is required" >&2; exit 1; }
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 1; }
 [[ -s "$COMMON_SECRETS" ]] || { echo "missing encrypted common secrets" >&2; exit 1; }
-[[ -s "$WORKLOAD_SECRETS" ]] || { echo "missing encrypted Hyacinth backup secrets" >&2; exit 1; }
 
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "$TMP_DIR"; }
 trap cleanup EXIT
 chmod 0700 "$TMP_DIR"
 sops -d "$COMMON_SECRETS" >"$TMP_DIR/common.yaml"
-sops -d "$WORKLOAD_SECRETS" >"$TMP_DIR/hermes-gateway.yaml"
-chmod 0600 "$TMP_DIR/common.yaml" "$TMP_DIR/hermes-gateway.yaml"
+chmod 0600 "$TMP_DIR/common.yaml"
 
 CLIENT_ID="$(yq -er '.rclone.gdrive_crocus.client_id' "$TMP_DIR/common.yaml")"
 CLIENT_SECRET="$(yq -er '.rclone.gdrive_crocus.client_secret' "$TMP_DIR/common.yaml")"
@@ -87,7 +88,7 @@ TOKEN_JSON="$(yq -er '.rclone.gdrive_crocus.token_json' "$TMP_DIR/common.yaml")"
 ROOT_FOLDER_ID="$(yq -er '.rclone.gdrive_crocus.root_folder_id' "$TMP_DIR/common.yaml")"
 PACER_MIN_SLEEP="$(yq -er '.rclone.gdrive_crocus.pacer_min_sleep // "200ms"' "$TMP_DIR/common.yaml")"
 PACER_BURST="$(yq -er '.rclone.gdrive_crocus.pacer_burst // 1' "$TMP_DIR/common.yaml")"
-RESTIC_PASSWORD="$(yq -er '.backup.restic_password' "$TMP_DIR/hermes-gateway.yaml")"
+RESTIC_PASSWORD="$(op read --account my.1password.eu "$RESTIC_PASSWORD_REF")"
 jq -e 'type == "object" and (.refresh_token | type == "string" and length > 0)' <<<"$TOKEN_JSON" >/dev/null
 [[ -n "$RESTIC_PASSWORD" ]] || { echo "empty Restic password" >&2; exit 1; }
 
