@@ -31,7 +31,18 @@ The Hermes source/runtime split is mirrored from `marigold`:
 ~/code/agents/harness/hermes   # runtime/config/secrets
 ```
 
-The Clover/Codex provider integration is declared in:
+Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gateway/hermes-models.json` and applied **directly to the Hyacinth runtime `config.yaml`** by `just hyacinth-models` (dry-run, then `just hyacinth-models apply <fingerprint>`; then a gateway restart):
+
+| Role | Provider (`providers.*`) | Model |
+|---|---|---|
+| Main agent | `clover` (Codex, `codex_responses`) | `gpt-6-luna` |
+| Fallback 1 | `clover-claude` (Claude, `openai_chat`) | `claude-haiku-5-5` |
+| Fallback 2 | `clover` | `gpt-5.6-luna` |
+| Auxiliary tasks (vision, compression, …) | `clover-claude`, `fallback_chain` → `clover` | `claude-haiku-5-5` |
+
+Claude is a separate provider key on purpose: Hermes tracks credential cooldowns per provider, so a Codex quota exhaustion must not mark the Claude route unavailable. Both reuse `CLOVER_API_KEY`. The tool only touches `model`, `fallback_providers`, the declared `providers.*` entries and `auxiliary.<declared task>.{provider,model,base_url,fallback_chain}`; it refuses drift and keeps a private backup. Tests: `just hyacinth-models-test`.
+
+The legacy Clover/Codex provider integration (patches the Marigold copy, superseded for Hyacinth by the above) is declared in:
 
 ```txt
 hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json

@@ -1445,6 +1445,13 @@ hyacinth-agents-git-access:
 hyacinth-workspaces-git-access:
 	./hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 
+# Routage des modèles Hermes (Codex + Claude via Clover) : dry-run, puis apply <empreinte>. Aucun restart.
+hyacinth-models mode='dry-run' fingerprint='':
+	bash hosts/hyacinth/scripts/configure-models.sh {{mode}} {{fingerprint}}
+
+hyacinth-models-test:
+	uv run -q --no-project --with ruamel.yaml python3 tests/inventory/test-hyacinth-models.py
+
 # #850 : uniquement inspection readonly, jamais installation/activation implicite.
 hyacinth-stt-vocabulary-check:
 	bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh check
