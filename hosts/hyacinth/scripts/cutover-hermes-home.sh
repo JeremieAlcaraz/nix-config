@@ -30,7 +30,7 @@ if [[ "$MODE" == preflight || "$MODE" == apply ]]; then
      "$SVC/hermes-config/hermes-config-sync.sh" \
      "$SVC/hermes-config/hermes-config-sync.service" \
      "$SVC/hermes-config/hermes-config-sync.timer" "$tmp/"
-  COPYFILE_DISABLE=1 tar --no-mac-metadata -C "$tmp" -czf - . | ssh "$PROXMOX_NODE" \
+  COPYFILE_DISABLE=1 tar --no-mac-metadata --no-xattrs -C "$tmp" -czf - . | ssh "$PROXMOX_NODE" \
     "pct exec ${CTID} -- sh -c 'umask 077; rm -rf $STAGE; mkdir -p $STAGE; tar -xzf - -C $STAGE'"
 fi
 
