@@ -1428,12 +1428,6 @@ hyacinth-env-secrets mode='dry-run':
 hyacinth-notion-check:
     bash hosts/hyacinth/scripts/notion-secrets.sh check
 
-hyacinth-sync:
-	./hosts/hyacinth/scripts/sync-runtime.sh
-
-hyacinth-sync-dry-run:
-	./hosts/hyacinth/scripts/sync-runtime.sh --dry-run
-
 hyacinth-apply:
 	./hosts/hyacinth/scripts/apply.sh
 
@@ -1442,9 +1436,6 @@ hyacinth-plannotator-install:
 
 hyacinth-plannotator-wrapper-install:
 	./hosts/hyacinth/scripts/install-plannotator-wrapper.sh
-
-hyacinth-agents-git-access:
-	./hosts/hyacinth/scripts/configure-agents-git-access.sh
 
 # Hermes harness checkout (jeremiealcaraz/hermes-config) on Hyacinth, cloned from Gitea (#902)
 hyacinth-hermes-config-checkout:

@@ -5,9 +5,9 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Modèle | Rôle | Workloads |
 | --- | --- | --- |
-| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 2 |
+| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 4 |
 | `mutagen` | Édition sur le poste de dev (Marigold), miroir one-way Mutagen vers le host. | 5 |
-| `sync` | Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync. | 1 |
+| `sync` | Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync. | 0 |
 | `local` | Code édité directement sur le host sans workspace distant structuré. | 0 |
 | `deployed` | Service installé sans workspace de développement associé identifié. | 45 |
 | `unknown` | Origine ou mode de développement à vérifier. | 2 |
@@ -16,6 +16,8 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Host/workload | Lifecycle | Runtime |
 | --- | --- | --- |
+| hyacinth/hermes-config | active | native-systemd |
+| hyacinth/hermes-gateway | active | native-systemd |
 | jasmine/mimirelation | active | process-compose |
 | jasmine/mimirelation-dev | active | external |
 
@@ -33,7 +35,6 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Host/workload | Lifecycle | Runtime |
 | --- | --- | --- |
-| hyacinth/hermes-gateway | active | native-systemd |
 
 ## Matrice complète
 
@@ -65,7 +66,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | [gardenia](gardenia/) | active | — | — | — | — | twenty | — |
 | [hawthorn](hawthorn/) | active | — | — | — | — | public-gateway | — |
 | [heather](heather/) | active | — | mimihome | — | — | — | — |
-| [hyacinth](hyacinth/) | active | — | — | hermes-gateway | — | beeper-server, gogcli, plannotator-inbox | — |
+| [hyacinth](hyacinth/) | active | hermes-config, hermes-gateway | — | — | — | beeper-server, gogcli, plannotator-inbox | — |
 | [iris](iris/) | active | — | — | — | — | — | — |
 | [jasmine](jasmine/) | active | mimirelation, mimirelation-dev | — | — | — | — | — |
 | [jonquil](jonquil/) | active | — | mimijob | — | — | — | — |

@@ -142,15 +142,15 @@ Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il
 - Ports écoutés :
   - SSH : `0.0.0.0:22`, `[::]:22`
   - tailscaled : UDP `41641` et sockets locaux Tailscale.
-- Process métier : `/root/c/agents/harness/hermes/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace`.
-- Chemin source/runtime : `/root/c/agents/harness/hermes`.
+- Process métier : `/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace`.
+- Chemins : release `/root/c/hermes-agent`, état `/root/.local/state/hermes-runtime`, configuration versionnée `/root/c/hermes-config` (#902).
 - Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
 - Source déclarative : `hosts/hyacinth/`.
 - Service systemd métier cible : `hermes-gateway.service`.
 
 Pourquoi il existe : faire tourner Hermes Agent en mode gateway pour usage distant via messagerie.
 
-Note : #203 déclare le service systemd `hermes-gateway.service` et les scripts `provision` / `sync-runtime` / `apply` / `check` pour rendre le runner reconstructible depuis `marigold` sans renommage Proxmox/Tailscale.
+Note : #203 déclare le service systemd `hermes-gateway.service` et les scripts `provision` / `apply` / `check` pour rendre le runner reconstructible (état restauré par Restic, configuration depuis `hermes-config`, #902) sans renommage Proxmox/Tailscale.
 
 ### CT 114 — `camellia`
 

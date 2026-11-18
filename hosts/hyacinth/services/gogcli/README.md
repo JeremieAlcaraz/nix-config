@@ -58,7 +58,7 @@ remplacement de credentials différents ; ne jamais réautoriser ni faire tourne
 les credentials partagés implicitement.
 
 Le skill Hermes dédié est `google-pro` (Beeper a le sien, `beeper`), versionné dans
-`agents/harness/hermes/skills/` et découvert par le runtime Hyacinth.
+le dépôt `hermes-config` (`skills/`) et découvert par le runtime Hyacinth.
 
 La récupération repose sur ces trois objets 1Password. Leur import dans le
 profil initialement vide a réussi ; `auth list --check` confirme le compte pro

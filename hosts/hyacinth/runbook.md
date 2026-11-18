@@ -32,39 +32,21 @@ just hyacinth-apply
 The apply flow:
 
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
-2. applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` to the local Hermes runtime config and `.env`, retrieving the runtime-only Clover API key from CT `115`;
-3. migrates mutable runtime state into `/root/.local/state/hermes-runtime` if needed;
-4. syncs runtime auth/config/secrets from `~/code/agents/harness/hermes` to `/root/.local/state/hermes-runtime` on the CT, excluding Git-managed skills and CT-owned state;
-5. syncs source `~/code/hermes-agent` to `/root/c/hermes-agent` on the CT;
-6. ensures `/root/c/agents` is a real Git checkout of `jeremiealcaraz/agents` for versioned skills;
-7. configures repo-scoped SSH deploy-key access from `hyacinth` to Gitea for that checkout;
+2. refuses to continue if `HERMES_HOME` (`config.yaml`, `.env`, `auth.json`) is missing: restore it from Restic first ([backup procedure](services/hermes-gateway/backup/README.md)); nothing is copied from `marigold`;
+3. clones or fetches `/root/c/hermes-config` from Gitea with its repo-scoped write deploy key (`just hyacinth-hermes-config-checkout`);
+4. links `/root/.local/state/hermes-runtime/skills` to `/root/c/hermes-config/skills` and `/root/.local/bin/hermes` to its launcher;
+5. injects `.env` secrets from 1Password (`hermes-env-secrets.py apply`; run inside the authenticated `op-work` tmux session);
+6. sets the loopback API server settings (the key itself comes from 1Password);
+7. refuses to continue if model routing drifted from `hermes-models.json` (`just hyacinth-models`);
 8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.local/state/hermes-runtime/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
-10. links `/root/.local/state/hermes-runtime/skills` to `/root/c/agents/harness/hermes/skills`;
-11. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
-12. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
-13. ensures the Python venv exists and can import Hermes;
-14. stops any unmanaged `hermes_cli.main gateway run` process;
-15. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
+10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+11. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
+12. ensures the Python venv exists and can import Hermes (the Hermes release itself is deployed by the [controlled upgrade](services/hermes-gateway/upgrade/README.md));
+13. stops any unmanaged `hermes_cli.main gateway run` process;
+14. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
 
-## Sync runtime and source
-
-```bash
-just hyacinth-sync-dry-run
-just hyacinth-sync
-```
-
-The sync copies runtime auth/config/secrets from `marigold` to `/root/.local/state/hermes-runtime`, and separately copies the Hermes source checkout from `~/code/hermes-agent` to `/root/c/hermes-agent`. Generated local state such as logs, backups, venvs, node modules and macOS metadata is excluded.
-
-Secrets are copied to the CT runtime path but never committed to this repo. Skills are excluded from runtime sync; versioned skills are managed through the `/root/c/agents` Git checkout.
-
-Configure or refresh Gitea SSH access for the agents checkout without changing runtime state:
-
-```bash
-just hyacinth-agents-git-access
-```
-
-This creates `/root/.ssh/hyacinth-hermes-agents-ed25519` on the CT if absent, adds the public key as a write deploy key on `jeremiealcaraz/agents`, pins the Gitea host key in `/root/.ssh/known_hosts`, and verifies `git fetch --dry-run origin`.
+Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)).
 
 Configure or refresh account-level Gitea SSH access for user project workspaces:
 
@@ -91,11 +73,10 @@ The workspace key is broad user-repo access by design. Revoke it from Gitea user
 
 | Path | Current role | Git status on CT | Notes |
 | --- | --- | --- | --- |
-| `/root/c/agents` | Git checkout of `jeremiealcaraz/agents` | Git-managed | Holds versioned Hermes skills and allows CT-side skill edits to appear in `git diff`. |
-| `/root/c/agents/harness/hermes/skills` | Versioned skills tree | Git-managed | Contains curated/versioned skills, including `plannotator-telegram` and `software-development/test-driven-development`. |
+| `/root/c/hermes-config` | Git checkout of `jeremiealcaraz/hermes-config` | Git-managed | Versioned skills, `stt-vocabulary` plugin, vocabulary compiler, launcher. Only working copy. |
 | `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
-| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/agents/harness/hermes/skills`. |
-| `/root/c/hermes-agent` | Synced Hermes source used as service working directory | Not a Git checkout | Synced from marigold with `.git/`, `venv/`, and `node_modules/` excluded. |
+| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/hermes-config/skills`. |
+| `/root/c/hermes-agent` | Pinned Hermes release used as service working directory | Not a Git checkout | Symlink to a release deployed by the controlled upgrade. |
 | `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; Plannotator allows this root instead of all `/root/c`. |
 | `/root/.local/state/hermes-runtime/plannotator-inputs` | Plannotator input staging root | Runtime state | Temporary/generated markdown inputs for Telegram or agent-prepared annotation sessions. |
 
@@ -108,15 +89,12 @@ ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --
 EnvironmentFile=-/root/.local/state/hermes-runtime/.env
 ```
 
-Sync overwrite protection:
+Skills and state protection:
 
-- `hosts/hyacinth/services/hermes-gateway/hermes-runtime.exclude` protects all CT-owned SQLite databases/sidecars, `cron/`, pairing/platform metadata, Plannotator/review state, memories, sessions and locks from marigold sync. `config.yaml` and auth/secrets are still copied by a normal full sync; `--source-only` skips that entire runtime copy.
-- `skills/` is excluded from runtime sync so CT-side skill edits are no longer overwritten by `just hyacinth-sync`.
 - Maintenance conversationnelle STT (#851) : [scope, livraison ciblée, consentement et limites de recovery](services/hermes-gateway/STT-VOCABULARY-MAINTENANCE.md). Le skill utilise #849 sans activer le plugin ; pas de sync globale pour le livrer.
-- `sync-runtime.sh` still removes `.git/` from the Hermes source deploy, so `/root/c/hermes-agent` is runtime source only; skill commits belong in `/root/c/agents`.
-- `ensure-agents-checkout.sh` refuses to replace `/root/c/agents` when that checkout is dirty. If `hyacinth-apply` fails with a dirty checkout, inspect and resolve the skill diff first (`git diff`, then commit/push/stash intentionally) before re-running apply.
-- `ensure-agents-checkout.sh` also refuses to replace a clean checkout that is not on `main` or whose `HEAD` has local commits/diverged from `origin/main`. A plain behind-`origin/main` checkout is replaceable. This protects live Hermes skill review branches that are already pushed but not yet merged. To intentionally discard/replace such a branch, set `HYACINTH_REPLACE_AGENTS_BRANCH=1` for that apply.
-- Gitea access uses a repo-scoped deploy key stored only on `hyacinth`; credential material is not committed to Git. The key is suitable for pushing review branches, but direct-to-main policy belongs to the Hermes review-first workflow.
+- `configure-hermes-config-checkout.sh` never overwrites an existing checkout or deletes keys; it refuses an unexpected `origin`.
+- `hermes-config-sync.timer` only commits `skills/`, fast-forwards, and never rebases, merges, resets or force-pushes; it stops on divergence or other local changes.
+- The `hermes-config` deploy key is stored only on `hyacinth`; credential material is never committed.
 
 ## Plannotator CLI
 
@@ -207,7 +185,7 @@ If a local target is outside those roots, the wrapper refuses before starting Pl
 {"url":"https://host.tailnet.example/","decision":"error","error":"target is outside allowed Plannotator annotation roots"}
 ```
 
-This protects Hermes runtime secrets, SSH keys, `/etc`, `/root/c/hermes-agent`, and `/root/c/agents` from accidental annotation exposure. Symlinks are resolved before the allowlist check, so a link inside `/root/c/workspaces` that points outside the allowed roots is refused.
+This protects Hermes runtime secrets, SSH keys, `/etc`, `/root/c/hermes-agent`, and `/root/c/hermes-config` from accidental annotation exposure. Symlinks are resolved before the allowlist check, so a link inside `/root/c/workspaces` that points outside the allowed roots is refused.
 
 Override only for deliberate operator debugging:
 
@@ -366,7 +344,7 @@ Backed up runtime state, each SQLite database copied through the SQLite online b
 Not backed up by this Restic job:
 
 - Hermes source code under `/root/c/hermes-agent`;
-- versioned skill files under `/root/c/agents/harness/hermes/skills/`;
+- versioned skill files under `/root/c/hermes-config/skills/` (Git);
 - logs, caches, lock/PID files and SQLite WAL/SHM sidecar files.
 
 This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
@@ -406,4 +384,4 @@ ssh crocus 'pct exec 113 -- systemctl restart hermes-gateway.service'
 
 - Do not rename to `iris`; that name is reserved by an existing Proxmox node / host.
 - Do not perform Tailscale reset/re-auth in this task.
-- Keep real Hermes secrets out of Git; use `sync-runtime.sh` from `marigold` to refresh them on the CT.
+- Keep real Hermes secrets out of Git; 1Password is their single source, injected with `just hyacinth-env-secrets`.

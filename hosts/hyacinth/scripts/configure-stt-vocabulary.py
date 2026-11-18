@@ -74,7 +74,7 @@ def native_contract(source):
 
 
 def build_bundle(agents, destination):
-    root = agents / "harness/hermes"
+    root = agents  # hermes-config checkout root (infra#902)
     files = {}
     for relative in PLUGIN_FILES:
         files["plugin/"+relative] = root / "plugins" / NAME / relative
@@ -573,7 +573,7 @@ def main():
     parser.add_argument("action", choices=["bundle", "check", "status", "probe", "pause-propose", "pause-apply", "initialize", "install", "enable", "rollback"])
     parser.add_argument("--runtime", type=Path, default=Path('/root/.local/state/hermes-runtime'))
     parser.add_argument("--source", type=Path, default=Path('/root/c/hermes-agent'))
-    parser.add_argument("--agents", type=Path)
+    parser.add_argument("--hermes-config", "--agents", dest="agents", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--bundle-sha")
     parser.add_argument("--release-id")

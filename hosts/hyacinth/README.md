@@ -24,11 +24,14 @@ Google Workspace pro et Beeper sont préparés pour Hermes via le [profil gogcli
 - Lifecycle: `lab`
 - Runtime service: `hermes-gateway.service`
 
-The Hermes source/runtime split is mirrored from `marigold`:
+Hyacinth is the only Hermes runtime (infra#902); nothing is mirrored from `marigold` anymore:
 
 ```txt
-~/code/hermes-agent                    # source checkout
-~/code/agents/harness/hermes   # runtime/config/secrets
+/root/c/hermes-agent                         # pinned Hermes release (services/hermes-gateway/upgrade/)
+/root/c/hermes-config                        # Git checkout of jeremiealcaraz/hermes-config (skills, plugin, vocabulary, launcher)
+/root/.local/state/hermes-runtime            # HERMES_HOME: mutable state, config.yaml, .env, auth.json (Restic)
+/root/.local/state/hermes-runtime/skills -> /root/c/hermes-config/skills
+/root/.local/bin/hermes -> /root/c/hermes-config/scripts/hermes-wrapper
 ```
 
 Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gateway/hermes-models.json` and applied **directly to the Hyacinth runtime `config.yaml`** by `just hyacinth-models` (dry-run, then `just hyacinth-models apply <fingerprint>`; then a gateway restart):
@@ -42,25 +45,7 @@ Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gatewa
 
 Claude is a separate provider key on purpose: Hermes tracks credential cooldowns per provider, so a Codex quota exhaustion must not mark the Claude route unavailable. Both reuse `CLOVER_API_KEY`. The tool only touches `model`, `fallback_providers`, the declared `providers.*` entries and `auxiliary.<declared task>.{provider,model,base_url,fallback_chain}`; it refuses drift and keeps a private backup. Tests: `just hyacinth-models-test`.
 
-The legacy Clover/Codex provider integration (patches the Marigold copy, superseded for Hyacinth by the above) is declared in:
-
-```txt
-hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json
-```
-
-`hosts/hyacinth/scripts/configure-clover-provider.sh` reads that declaration, retrieves the runtime-only CLIProxyAPI key from `clover` (`/etc/cliproxyapi/config.yaml`), writes `CLOVER_API_KEY` into the local Hermes `.env`, and patches the local Hermes `config.yaml` to use the `clover` custom provider. Secrets remain outside Git.
-
-`hosts/hyacinth/scripts/sync-runtime.sh` and `hosts/hyacinth/scripts/ensure-agents-checkout.sh` install the split layout on the CT under:
-
-```txt
-/root/c/hermes-agent                         # synced Hermes source, no .git on CT
-/root/c/agents                               # real Git checkout of jeremiealcaraz/agents
-/root/c/agents/harness/hermes/skills # versioned, Git-managed skills
-/root/.local/state/hermes-runtime            # mutable Hermes runtime state
-/root/.local/state/hermes-runtime/skills -> /root/c/agents/harness/hermes/skills
-```
-
-The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`. Runtime auth/config/secrets are copied from the local Hermes runtime into `HERMES_HOME`, but those values are never committed to this repo. Skills are intentionally excluded from runtime sync because they are now managed by the `agents` Git checkout on `hyacinth`. Gitea access for that checkout uses a repo-scoped deploy key stored only on the CT.
+`.env` secrets have a single source in 1Password and are injected by `just hyacinth-env-secrets` (mapping `services/hermes-gateway/hermes-env-secrets.json`); the loopback API server settings come from `scripts/configure-hermes-api-server.sh`. Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)). The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`.
 
 User-owned project checkouts that Hermes should work on belong under:
 
@@ -72,7 +57,7 @@ This keeps `/root/c` readable as the code area while preserving clear boundaries
 
 ```txt
 /root/c/hermes-agent   # deployed Hermes source; infra-owned, not a user workspace
-/root/c/agents         # versioned skills/agents checkout; infra-owned, not a user workspace by default
+/root/c/hermes-config  # versioned Hermes skills/config; infra-owned, not a user workspace
 /root/c/workspaces     # user Gitea project checkouts; intended for frequent Hermes/Plannotator work
 ```
 
@@ -90,7 +75,7 @@ Workspace Git access uses a separate hyacinth-owned account SSH key:
 /root/.ssh/hyacinth-hermes-workspaces-ed25519
 ```
 
-The public key is registered as a Gitea account SSH key for broad user-repo access. It is intentionally distinct from the repo-scoped `/root/c/agents` deploy key. Use the SSH host alias below for workspace clones so Git selects the workspace key instead of the agents deploy key:
+The public key is registered as a Gitea account SSH key for broad user-repo access. It is intentionally distinct from the repo-scoped `hermes-config` deploy key. Use the SSH host alias below for workspace clones so Git selects the workspace key:
 
 ```txt
 host.tailnet.example
@@ -108,19 +93,14 @@ git clone gitea@host.tailnet.example:jeremiealcaraz/my-repo.git
 ```bash
 cd ~/code/infra
 
-# Create CT113 if absent via pve-ct-provider, sync runtime, install systemd unit, start service if absent
+# Create CT113 if absent, check restored state, clone hermes-config, link skills/launcher,
+# inject .env secrets from 1Password (run inside the op-work tmux session), install systemd unit
 just hyacinth-apply
 
 # Apply and intentionally restart the gateway after reviewing interruption impact
 HYACINTH_RESTART=1 just hyacinth-apply
 
-# Sync Hermes runtime/auth/config and source from marigold
-just hyacinth-sync
-
-# Preview runtime/source sync
-just hyacinth-sync-dry-run
-
-# Check CT, Tailscale, service, process and Plannotator CLI
+# Check CT, Tailscale, hermes-config, service, process and Plannotator CLI
 just hyacinth-check
 
 # Rebuild and install the Plannotator CLI only
@@ -129,8 +109,9 @@ just hyacinth-plannotator-install
 # Install/update the Hermes-facing Plannotator wrapper only
 just hyacinth-plannotator-wrapper-install
 
-# Configure/refresh Gitea SSH access for /root/c/agents on hyacinth
-just hyacinth-agents-git-access
+# Clone/refresh hermes-config and its deploy key; install the skill publishing timer
+just hyacinth-hermes-config-checkout
+just hyacinth-hermes-config-sync
 
 # Configure/refresh account-level Gitea SSH access for /root/c/workspaces
 just hyacinth-workspaces-git-access
@@ -198,9 +179,9 @@ HERMES_HOME=/root/.local/state/hermes-runtime
 ```
 
 so gateway auth/config comes from the mutable Hermes runtime state directory, not `/root/.hermes`.
-Hermes gateway/cron Codex traffic should use Clover by default. `just hyacinth-apply` applies `hosts/hyacinth/services/hermes-gateway/hermes-clover-provider.json` before syncing runtime state, so `model.provider` and Codex-oriented auxiliary providers are routed through the `clover` custom provider (`https://host.tailnet.example/v1`) with `CLOVER_API_KEY` from runtime state. Re-enable MiniMax later by restoring the MiniMax credentials and setting selected auxiliary providers back to `auto` or `minimax` when desired.
+Hermes model traffic goes through Clover (`https://host.tailnet.example/v1`) as declared in `hermes-models.json`; `just hyacinth-apply` refuses to continue if the live routing drifted from it.
 
-Runtime state (all SQLite databases/sidecars, `memories/`, `sessions/`, `cron/`, pairing/platform metadata and review state) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is excluded from marigold syncs. Versioned skills live in the `/root/c/agents` checkout instead.
+Runtime state (all SQLite databases/sidecars, `memories/`, `sessions/`, `cron/`, pairing/platform metadata and review state) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is never copied from marigold. Versioned skills live in the `/root/c/hermes-config` checkout instead.
 
 Live runtime backups are created from the CT, not from marigold's local Hermes checkout. The default Restic repository is:
 
@@ -224,10 +205,10 @@ Backed up by the native `hermes-runtime-restic-backup.service` inside the CT (se
 Intentionally **not** backed up as runtime state:
 
 - `/root/c/hermes-agent` source checkout;
-- `/root/c/agents/harness/hermes/skills/` versioned skill files;
+- `/root/c/hermes-config/skills/` versioned skill files (Git);
 - logs, transient backups, caches, virtualenvs, node modules, `.skills_prompt_snapshot.json`, and Restic password material.
 
-This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change should be preserved with `git diff`/commit/push in the `agents` checkout, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
+This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change is published to `hermes-config` by `hermes-config-sync.timer`, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.
 
 The backup includes runtime secrets such as `.env` and `auth.json`; restore may still require re-authentication if provider refresh tokens have expired or been revoked.
 

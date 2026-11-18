@@ -127,7 +127,7 @@ Données privées hors Git, sous `runtime/vocabulary/` :
 - `pending/<ID>.json` : candidats complets, 0600 ; dossier 0700 ;
 - `dictionary.yaml.before-<ID>` : checkpoints locaux, 0600.
 
-Skill réel sous le checkout `/root/c/agents/harness/hermes/skills/`, lien
+Skill réel sous le checkout `/root/c/hermes-config/skills/`, lien
 runtime vers lui ; ne pas sauvegarder seulement le symlink. #846 doit couvrir le
 contenu live (y compris ignoré/modifié), pending et checkpoints utiles, puis prouver
 restore isolé sans lancer Hermes et sans écraser des données plus récentes. Cette
@@ -139,7 +139,7 @@ tant que cette preuve manque. Checkpoint local != sauvegarde distante vérifiée
 
 ```bash
 # Venv de test contenant les dépendances verrouillées #849, pas le venv gateway.
-<test-python> ../agents/harness/hermes/skills/productivity/stt-vocabulary-maintenance/scripts/test-maintenance.py
+<test-python> <clone hermes-config>/skills/productivity/stt-vocabulary-maintenance/scripts/test-maintenance.py
 python3 tests/inventory/test-hyacinth-stt-vocabulary-skill.py
 bash -n hosts/hyacinth/scripts/install-stt-vocabulary-skill.sh
 git diff --check

@@ -1,68 +1,50 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
+# Loopback Hermes API server (internal Plannotator callbacks) on the Hyacinth runtime .env.
+# Writes only the non-secret settings; API_SERVER_KEY comes from 1Password via
+# `just hyacinth-env-secrets` and is only checked for presence here (infra#902).
 set -euo pipefail
 
-SOURCE_DIR="${HYACINTH_SOURCE_DIR:-~/code/agents/harness/hermes}"
-ENV_PATH="${HERMES_ENV_PATH:-${SOURCE_DIR}/.env}"
+CTID="${HYACINTH_CTID:-113}"
+PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
+ENV_PATH="${HYACINTH_ENV_PATH:-/root/.local/state/hermes-runtime/.env}"
 HOST="${HYACINTH_API_SERVER_HOST:-127.0.0.1}"
 PORT="${HYACINTH_API_SERVER_PORT:-8642}"
 
 log() { printf '[hyacinth-api-server] %s\n' "$*"; }
 fail() { printf '[hyacinth-api-server] ERROR: %s\n' "$*" >&2; exit 1; }
 
-[[ -f "$ENV_PATH" ]] || fail "missing Hermes .env: $ENV_PATH"
-command -v ruby >/dev/null || fail "ruby is required to patch .env safely"
+[[ "$HOST" =~ ^[0-9.]+$ && "$PORT" =~ ^[0-9]+$ ]] || fail "invalid host/port"
 
-resolve_key() {
-  if [[ -n "${API_SERVER_KEY:-}" ]]; then
-    printf '%s' "$API_SERVER_KEY"
-    return 0
-  fi
-  local existing=""
-  existing="$(grep -E '^API_SERVER_KEY=' "$ENV_PATH" 2>/dev/null | head -n1 | cut -d= -f2- || true)"
-  if [[ ${#existing} -ge 32 && "$existing" != "changeme"* && "$existing" != "placeholder"* ]]; then
-    printf '%s' "$existing"
-    return 0
-  fi
-  if command -v openssl >/dev/null 2>&1; then
-    openssl rand -hex 32
-    return 0
-  fi
-  python3 - <<'PY'
-import secrets
-print(secrets.token_hex(32))
+log "ensuring loopback API server settings in ${ENV_PATH}"
+ssh "$PROXMOX_NODE" "pct exec ${CTID} -- python3 -I - '$ENV_PATH' '$HOST' '$PORT'" <<'PY'
+import os, sys
+path, host, port = sys.argv[1:4]
+if not os.path.isfile(path):
+    sys.exit("missing runtime .env; restore HERMES_HOME from Restic first")
+want = {"API_SERVER_ENABLED": "true", "API_SERVER_HOST": host, "API_SERVER_PORT": port}
+lines = open(path).read().splitlines()
+out, seen, changed = [], set(), []
+for line in lines:
+    key = line.split("=", 1)[0]
+    if key in want:
+        seen.add(key)
+        if line != "%s=%s" % (key, want[key]):
+            changed.append(key)
+        out.append("%s=%s" % (key, want[key]))
+    else:
+        out.append(line)
+for key in want:
+    if key not in seen:
+        changed.append(key); out.append("%s=%s" % (key, want[key]))
+key_ok = any(l.startswith("API_SERVER_KEY=") and len(l.split("=", 1)[1]) >= 32 for l in out)
+if changed:
+    tmp = path + ".tmp-api-server"
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+        f.write("\n".join(out) + "\n")
+    os.replace(tmp, path)
+print("changed: %s" % (", ".join(sorted(changed)) or "none"))
+if not key_ok:
+    sys.exit("API_SERVER_KEY missing; run `just hyacinth-env-secrets apply` (1Password)")
 PY
-}
-
-api_key="$(resolve_key | tr -d '\r\n')"
-[[ ${#api_key} -ge 32 ]] || fail "API_SERVER_KEY generation failed"
-
-log "enabling loopback Hermes API server for internal Plannotator callbacks"
-ruby - "$ENV_PATH" "$api_key" "$HOST" "$PORT" <<'RUBY'
-path, key, host, port = ARGV
-updates = {
-  "API_SERVER_ENABLED" => "true",
-  "API_SERVER_HOST" => host,
-  "API_SERVER_PORT" => port,
-  "API_SERVER_KEY" => key,
-}
-lines = File.exist?(path) ? File.read(path).split("\n", -1) : []
-lines.pop if lines.last == ""
-seen = {}
-out = []
-lines.each do |line|
-  if line =~ /\A([A-Za-z_][A-Za-z0-9_]*)=/ && updates.key?($1)
-    name = $1
-    out << "#{name}=#{updates[name]}"
-    seen[name] = true
-  else
-    out << line
-  end
-end
-updates.each do |name, value|
-  out << "#{name}=#{value}" unless seen[name]
-end
-File.write(path, out.join("\n") + "\n")
-File.chmod(0600, path) rescue nil
-RUBY
-
 log "OK"

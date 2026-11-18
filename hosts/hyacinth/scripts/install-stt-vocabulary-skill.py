@@ -17,7 +17,7 @@ import sys
 import tempfile
 
 NAME='stt-vocabulary-maintenance'
-PREFIX='harness/hermes/skills/productivity/'+NAME
+PREFIX='skills/productivity/'+NAME
 FILES=('SKILL.md','scripts/vocabulary-maintenance.py','references/workflow.md')
 LIMIT=256*1024
 
@@ -88,7 +88,7 @@ def check(runtime,agents,raw):
     payload,files=unpack(raw)
     if runtime.is_symlink() or not runtime.is_dir():raise SafetyError('runtime_must_be_regular_directory')
     runtime=runtime.resolve();agents=agents.resolve()
-    skills=runtime/'skills';expected=agents/'harness/hermes/skills'
+    skills=runtime/'skills';expected=agents/'skills'
     if not skills.is_symlink() or skills.resolve(strict=True)!=expected:raise SafetyError('real_agents_skill_checkout_required')
     category=expected/'productivity'
     if category.is_symlink() or not category.is_dir():raise SafetyError('category_must_exist_without_symlink')
@@ -208,7 +208,7 @@ print(json.dumps({'discovered':True,'main_viewed':True,'reference_viewed':True})
 def main():
     root=argparse.ArgumentParser(description=__doc__);root.add_argument('action',choices=['bundle','check','install','probe'])
     root.add_argument('--runtime',type=Path,default=Path('/root/.local/state/hermes-runtime'))
-    root.add_argument('--agents',type=Path,default=Path('/root/c/agents'))
+    root.add_argument('--hermes-config','--agents',dest='agents',type=Path,default=Path('/root/c/hermes-config'))
     root.add_argument('--source',type=Path,default=Path('/root/c/hermes-agent'))
     root.add_argument('--destination',type=Path);root.add_argument('--context');root.add_argument('--confirm')
     args=root.parse_args()

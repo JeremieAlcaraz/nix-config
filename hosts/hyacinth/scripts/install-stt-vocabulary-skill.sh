@@ -6,7 +6,7 @@ ACTION=${1:?Usage: bundle <output> | check/probe <bundle> | install <bundle> <co
 case "$ACTION" in
  bundle)
   [[ $# == 2 ]] || exit 2
-  exec python3 "$HERE/install-stt-vocabulary-skill.py" bundle --agents "${STT_SKILL_AGENTS_SOURCE:-$HOME/c/agents}" --destination "$2"
+  exec python3 "$HERE/install-stt-vocabulary-skill.py" bundle --agents "${STT_SKILL_AGENTS_SOURCE:-$HOME/c/hermes-config}" --destination "$2"
   ;;
  check|probe) [[ $# == 2 ]] || exit 2; ARGS=("$ACTION") ;;
  install) [[ $# == 4 ]] || exit 2; ARGS=(install --context "$3" --confirm "$4") ;;

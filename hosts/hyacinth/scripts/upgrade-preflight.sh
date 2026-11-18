@@ -56,7 +56,7 @@ find /var/tmp -maxdepth 1 -type d \( -name 'hermes-upgrade-rehearsal.*' -o -name
 systemctl list-units --all 'hermes-upgrade-rehearsal-*' --no-legend --no-pager
 
 printf '\n== live skills checkout ==\n'
-git -C /root/c/agents status --short --branch
+git -C /root/c/hermes-config status --short --branch
 printf '\n== backup snapshot metadata ==\n'
 ENV_FILE=/etc/hyacinth/hermes-runtime-restic-backup.env
 [[ -r "$ENV_FILE" ]] || { echo 'Missing backup environment'; exit 1; }

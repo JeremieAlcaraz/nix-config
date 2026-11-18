@@ -1431,9 +1431,36 @@
           "source": "services/gogcli"
         },
         {
-          "code_source": "sync",
+          "code_source": "remote",
           "data_paths": [
-            "/root/c/agents/harness/hermes"
+            "/root/c/hermes-config"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/hermes-config/README.md"
+            ],
+            "notes": "Timer qui publie les skills Hermes sur main du d\u00e9p\u00f4t hermes-config (#902), cl\u00e9 de d\u00e9ploiement propre au d\u00e9p\u00f4t.",
+            "services": [
+              {
+                "evidence": [
+                  "services/hermes-config/README.md"
+                ],
+                "purpose": "D\u00e9p\u00f4t hermes-config (fetch et push fast-forward des skills)",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
+          "name": "hermes-config",
+          "ports": {},
+          "runtime": "native-systemd",
+          "source": "services/hermes-config"
+        },
+        {
+          "code_source": "remote",
+          "data_paths": [
+            "/root/.local/state/hermes-runtime",
+            "/root/c/hermes-config"
           ],
           "dependencies": {
             "coverage": "partial",
@@ -1446,7 +1473,7 @@
               {
                 "evidence": [
                   "README.md",
-                  "services/hermes-gateway/hermes-clover-provider.json"
+                  "services/hermes-gateway/hermes-models.json"
                 ],
                 "purpose": "Provider mod\u00e8les Hermes",
                 "target": "clover/cliproxyapi"
@@ -2936,5 +2963,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 55
+  "workload_count": 56
 }

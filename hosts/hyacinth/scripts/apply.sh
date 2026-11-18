@@ -9,6 +9,7 @@ UNIT_SRC="hosts/hyacinth/services/hermes-gateway/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
+CONFIG_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/c/hermes-config}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
@@ -24,23 +25,31 @@ pct_sh() {
 log "ensuring CT exists"
 hosts/hyacinth/scripts/provision.sh
 
-log "configuring Hermes Clover provider from declared runtime integration"
-hosts/hyacinth/scripts/configure-clover-provider.sh
+# infra#902: Hyacinth owns HERMES_HOME (restored from Restic, never copied from
+# Marigold), hermes-config is cloned from Gitea, secrets come from 1Password.
+log "checking runtime state exists (restore HERMES_HOME from Restic first otherwise)"
+pct_sh "test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/.env' && test -f '$HERMES_DIR/auth.json'" \
+  || { log "ERROR: missing runtime state; see services/hermes-gateway/backup/README.md"; exit 1; }
+
+log "ensuring hermes-config checkout"
+hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
+
+log "linking skills and hermes launcher to hermes-config"
+pct_sh "set -e
+  [ ! -e '$HERMES_DIR/skills' ] || [ -L '$HERMES_DIR/skills' ] || { echo '$HERMES_DIR/skills is a real directory; refusing' >&2; exit 1; }
+  ln -sfn '$CONFIG_DIR/skills' '$HERMES_DIR/skills'
+  mkdir -p /root/.local/bin
+  ln -sfn '$CONFIG_DIR/scripts/hermes-wrapper' /root/.local/bin/hermes
+"
+
+log "injecting .env secrets from 1Password (needs the op-work tmux session)"
+python3 hosts/hyacinth/scripts/hermes-env-secrets.py apply
 
 log "configuring Hermes API server for internal callbacks"
 hosts/hyacinth/scripts/configure-hermes-api-server.sh
 
-log "migrating mutable runtime to the state directory if needed"
-hosts/hyacinth/scripts/migrate-runtime-layout.sh
-
-log "syncing Hermes runtime and source from marigold"
-hosts/hyacinth/scripts/sync-runtime.sh
-
-log "ensuring agents Git checkout for versioned skills"
-hosts/hyacinth/scripts/ensure-agents-checkout.sh
-
-log "configuring agents Git access from hyacinth"
-hosts/hyacinth/scripts/configure-agents-git-access.sh
+log "checking model routing matches the declaration"
+bash hosts/hyacinth/scripts/configure-models.sh dry-run | python3 -c 'import json,sys; r=json.load(sys.stdin); c=r["changes"]; c and sys.exit("model routing drift: run just hyacinth-models, then apply %s" % r["fingerprint"]); print("model routing up to date")'
 
 log "ensuring Plannotator annotation roots"
 pct_sh "set -e

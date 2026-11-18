@@ -175,7 +175,7 @@ changement Tailscale ou remplacement de CT.
 | Date snapshot | `2026-10-04T03:13:16.179926185Z` |
 | Repository Restic | `rclone:gdrive_crocus:hyacinth-hermes-runtime` |
 | Runtime live | `/root/.local/state/hermes-runtime` |
-| Skills live | `/root/c/agents/harness/hermes/skills` |
+| Skills live | `/root/c/hermes-config/skills` (depuis #902) |
 
 Le candidat est un commit de merge à deux parents (upstream stable et ancien
 fork), préparé dans une copie **détachée** :
@@ -266,7 +266,6 @@ bash hosts/hyacinth/scripts/stage-upgrade-databases.sh --snapshot \
   078448ae5e3a83b479aaa6ad86ba1ff573538b363b8f19c94669cad2be44f0ba
 
 # Contrôles offline enregistrés dans les guardrails Hyacinth
-python3 tests/inventory/test-hyacinth-sync-runtime.py
 python3 tests/inventory/test-hyacinth-upgrade-rehearsal.py
 ```
 

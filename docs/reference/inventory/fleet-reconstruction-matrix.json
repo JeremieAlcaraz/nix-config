@@ -589,6 +589,7 @@
         "hermes-gateway",
         "gogcli",
         "beeper-server",
+        "hermes-config",
         "plannotator-inbox"
       ]
     },

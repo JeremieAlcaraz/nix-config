@@ -6,7 +6,7 @@ PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
-AGENTS_DIR="${HYACINTH_AGENTS_DIR:-/root/c/agents}"
+CONFIG_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/c/hermes-config}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 GITEA_WORKSPACE_HOST_ALIAS="${HYACINTH_GITEA_WORKSPACE_HOST_ALIAS:host.tailnet.example}"
@@ -28,13 +28,15 @@ pct_sh "tailscale status --self >/dev/null"
 log "checking Hermes runtime files and source checkout"
 pct_sh "test -d '$HERMES_DIR' && test -d '$AGENT_DIR' && test -x '$VENV_DIR/bin/python' && test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/auth.json' && test -f '$AGENT_DIR/pyproject.toml'"
 
-log "checking agents Git checkout and skills link"
+log "checking hermes-config checkout, skills link and launcher"
 pct_sh "set -e
-  test -d '$AGENTS_DIR/.git'
+  test -d '$CONFIG_DIR/.git'
   test -L '$HERMES_DIR/skills'
-  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$AGENTS_DIR/harness/hermes/skills' ]
-  test -f '$AGENTS_DIR/harness/hermes/skills/plannotator-telegram/SKILL.md'
-  test -f '$AGENTS_DIR/harness/hermes/skills/software-development/test-driven-development/SKILL.md'
+  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$CONFIG_DIR/skills' ]
+  [ \"\$(readlink /root/.local/bin/hermes)\" = '$CONFIG_DIR/scripts/hermes-wrapper' ]
+  test -f '$CONFIG_DIR/skills/plannotator-telegram/SKILL.md'
+  test -f '$CONFIG_DIR/skills/software-development/test-driven-development/SKILL.md'
+  systemctl is-active --quiet hermes-config-sync.timer
 "
 
 log "checking Plannotator annotation roots"
@@ -52,12 +54,11 @@ pct_sh "set -e
   ssh -o BatchMode=yes -T 'gitea@$GITEA_WORKSPACE_HOST_ALIAS' 2>&1 | grep -q 'successfully authenticated'
 "
 
-log "checking agents Git remote access"
+log "checking hermes-config Git remote access"
 pct_sh "set -e
   test -f /root/.ssh/config
   ssh-keygen -F host.tailnet.example -f /root/.ssh/known_hosts >/dev/null
-  cd '$AGENTS_DIR'
-  git fetch --dry-run origin >/dev/null
+  git -C '$CONFIG_DIR' fetch --dry-run origin >/dev/null
 "
 
 log "checking Hermes Clover provider secret and endpoint"

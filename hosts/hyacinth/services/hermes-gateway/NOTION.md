@@ -48,8 +48,7 @@ Lecture seule : présence des clés dans le fichier et dans le processus du gate
 alias égaux et `file_process_match`. Jamais une valeur ou un hash du secret.
 
 Le marqueur runtime `.notion-managed` et `.env.notion-previous` (0600, peut contenir
-d'autres secrets : ne jamais l'afficher) restent sur Hyacinth ; `sync-runtime.sh`
-continue de refuser une sync générale tant que le marqueur existe. La rotation doit
+d'autres secrets : ne jamais l'afficher) restent sur Hyacinth ; il n'y a plus de sync depuis Marigold (#902). La rotation doit
 coordonner les autres consommateurs de cette clé partagée.
 
 ## Activation et preuve réelle
@@ -73,8 +72,7 @@ API ; injection de secret et changement de version sont distincts.
 
 ```sh
 python3 tests/inventory/test-hyacinth-notion.py
-python3 tests/inventory/test-hyacinth-sync-runtime.py
-shellcheck hosts/hyacinth/scripts/notion-secrets.sh hosts/hyacinth/scripts/sync-runtime.sh
+shellcheck hosts/hyacinth/scripts/notion-secrets.sh
 ```
 
 Source unique 1Password déclarée, aucun apply ni SOPS dans la vérification Notion.
