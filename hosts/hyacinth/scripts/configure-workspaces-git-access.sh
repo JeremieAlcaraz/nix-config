@@ -30,7 +30,8 @@ get_gitea_token() {
   python3 - "$cfg" <<'PY'
 import re, sys
 text = open(sys.argv[1], encoding='utf-8').read()
-match = re.search(r"token:\s*'([^']+)'", text)
+# Quoted or bare value; anchored so refresh_token never matches.
+match = re.search(r"^\s*token:\s*'?([^'\s]+)'?\s*$", text, re.M)
 if not match:
     raise SystemExit('token not found in tea config')
 print(match.group(1).strip(), end='')

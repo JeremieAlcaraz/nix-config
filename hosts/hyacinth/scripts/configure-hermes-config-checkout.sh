@@ -30,10 +30,25 @@ command -v python3 >/dev/null || fail "python3 is required on marigold"
 [[ -f "$TEA_CONFIG" ]] || fail "tea config not found: $TEA_CONFIG"
 ssh "$PROXMOX_NODE" "pct status '${CTID}' | grep -q 'status: running'" || fail "CT ${CTID} is not running"
 
-log "ensuring SSH key and known_hosts on hyacinth"
+# A fresh CT has no Gitea host key yet: it scans the server and keeps only the keys whose
+# fingerprint matches one already trusted by this (operator) machine.
+TRUSTED_FPS="$(ssh-keygen -lF "$GITEA_SSH_HOST" 2>/dev/null | awk '!/^#/ {print $3}' | sort -u | tr '\n' ' ')"
+[[ "$TRUSTED_FPS" == SHA256:* ]] || fail "no trusted Gitea host key fingerprint on this machine"
+
+log "ensuring SSH key and known_hosts on CT ${CTID}"
 PUBKEY="$(pct_sh "set -euo pipefail
   umask 077; mkdir -p /root/.ssh; chmod 700 /root/.ssh; touch /root/.ssh/known_hosts
-  ssh-keygen -F '$GITEA_SSH_HOST' -f /root/.ssh/known_hosts >/dev/null 2>&1 || { echo 'gitea host key missing from known_hosts' >&2; exit 1; }
+  if ! ssh-keygen -F '$GITEA_SSH_HOST' -f /root/.ssh/known_hosts >/dev/null 2>&1; then
+    scan=\$(mktemp); ssh-keyscan -T 10 '$GITEA_SSH_HOST' 2>/dev/null > \"\$scan\" || true
+    added=0
+    while IFS= read -r line; do
+      case \"\$line\" in '#'*|'') continue ;; esac
+      fp=\$(printf '%s\\n' \"\$line\" | ssh-keygen -lf - 2>/dev/null | awk '{print \$2}')
+      case ' $TRUSTED_FPS' in *\" \$fp \"*) printf '%s\\n' \"\$line\" >> /root/.ssh/known_hosts; added=1 ;; esac
+    done < \"\$scan\"
+    rm -f \"\$scan\"
+    [ \"\$added\" = 1 ] || { echo 'gitea host key does not match the trusted fingerprint' >&2; exit 1; }
+  fi
   [ -f '$REMOTE_KEY_PATH' ] || ssh-keygen -q -t ed25519 -N '' -C '$DEPLOY_KEY_TITLE' -f '$REMOTE_KEY_PATH'
   chmod 600 '$REMOTE_KEY_PATH'; chmod 644 '$REMOTE_KEY_PATH.pub'
   cat '$REMOTE_KEY_PATH.pub'")"

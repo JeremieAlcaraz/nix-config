@@ -6,11 +6,14 @@ through process memory and SSH stdin; never argv, stdout, logs or local files.
 Only declared keys are touched; other lines keep their order and content.
 Never restarts the gateway; reports whether a restart is needed.
 """
-import base64, json, subprocess, sys
+import os, shlex, base64, json, subprocess, sys
 from pathlib import Path
 
 DECLARATION = Path(__file__).resolve().parents[1] / "services/hermes-gateway/hermes-env-secrets.json"
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "root@hyacinth"]
+# Same path as the other Hyacinth helpers: Proxmox node, then pct exec into the CT.
+CTID = os.environ.get("HYACINTH_CTID", "113")
+NODE = os.environ.get("HYACINTH_PROXMOX_NODE", "crocus")
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", NODE]
 
 REMOTE = r'''
 import hashlib, json, os, sys, tempfile, time
@@ -67,7 +70,9 @@ def main():
     payload = json.dumps({"env_path": decl["env_path"], "values": values, "apply": mode == "apply"})
     code = base64.b64encode(REMOTE.encode()).decode()
     remote_cmd = "python3 -c \"import base64; exec(base64.b64decode('%s'))\"" % code
-    r = subprocess.run(SSH + [remote_cmd], input=payload, text=True)
+    if not CTID.isdigit():
+        sys.exit("invalid HYACINTH_CTID")
+    r = subprocess.run(SSH + ["pct exec %s -- sh -c %s" % (CTID, shlex.quote(remote_cmd))], input=payload, text=True)
     sys.exit(r.returncode)
 
 if __name__ == "__main__":

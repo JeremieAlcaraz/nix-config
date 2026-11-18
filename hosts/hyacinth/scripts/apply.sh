@@ -12,7 +12,6 @@ AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
-INSTALL_EXTRAS="${HYACINTH_INSTALL_EXTRAS:-all}"
 
 log() { printf '[hyacinth-apply] %s\n' "$*"; }
 
@@ -33,6 +32,13 @@ pct_sh "test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/.env' && test 
 
 log "attaching hermes-config (Git) to HERMES_HOME"
 HYACINTH_HERMES_CONFIG_DIR="$HERMES_DIR" hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
+
+log "configuring workspace Gitea access from hyacinth"
+hosts/hyacinth/scripts/configure-workspaces-git-access.sh
+
+# Frozen pinned release (uv.lock); a present release is never reinstalled or modified.
+log "ensuring the pinned Hermes release is installed"
+hosts/hyacinth/scripts/install-hermes-release.sh
 
 log "linking the hermes command to the release venv (default HERMES_HOME, no wrapper)"
 pct_sh "set -e
@@ -60,9 +66,6 @@ pct_sh "set -e
   chmod 0755 '$WORKSPACES_DIR' '$PLANNOTATOR_INPUTS_DIR'
 "
 
-log "configuring workspace Gitea access from hyacinth"
-hosts/hyacinth/scripts/configure-workspaces-git-access.sh
-
 if [ "${HYACINTH_INSTALL_PLANNOTATOR:-1}" = "1" ]; then
   log "installing Plannotator CLI"
   hosts/hyacinth/scripts/install-plannotator.sh
@@ -78,40 +81,23 @@ ssh "$PROXMOX_NODE" "pct exec ${CTID} -- mkdir -p /etc/systemd/system"
 tar -C "$(dirname "$UNIT_SRC")" -czf - "$(basename "$UNIT_SRC")" | ssh "$PROXMOX_NODE" \
   "pct exec ${CTID} -- sh -lc 'set -e; tmp=\$(mktemp -d); tar -xzf - -C \"\$tmp\" 2>/dev/null; cp \"\$tmp/${SERVICE_NAME}\" \"${UNIT_DEST}\"; chmod 0644 \"${UNIT_DEST}\"; rm -rf \"\$tmp\"'"
 
-log "ensuring Python virtualenv exists and Hermes package/dependencies are current"
-pct_sh "set -e
-  cd '$AGENT_DIR'
-  if [ ! -x '$VENV_DIR/bin/python' ]; then
-    if ! python3 - <<'PY' >/dev/null 2>&1
-import ensurepip
-PY
-    then
-      py_pkg=\$(python3 - <<'PY'
-import sys
-print(f'python{sys.version_info.major}.{sys.version_info.minor}-venv')
-PY
-)
-      apt-get update
-      DEBIAN_FRONTEND=noninteractive apt-get install -y \"\$py_pkg\" python3-venv
-    fi
-    python3 -m venv '$VENV_DIR'
-    '$VENV_DIR/bin/python' -m pip install --upgrade pip setuptools wheel
-  fi
-  export VIRTUAL_ENV='$VENV_DIR'
-  export PATH='/root/.local/bin:$VENV_DIR/bin:'\"\$PATH\"
-  if command -v uv >/dev/null 2>&1; then
-    uv pip install -e '.[${INSTALL_EXTRAS}]'
-  else
-    '$VENV_DIR/bin/python' -m pip install -e '.[${INSTALL_EXTRAS}]'
-  fi
-  '$VENV_DIR/bin/python' -c 'import hermes_cli.main; print(\"hermes import ok\")'
-"
+log "checking the Hermes release imports"
+pct_sh "'$VENV_DIR/bin/python' -I -c 'import hermes_cli.main; print(\"hermes import ok\")'"
 
 log "stopping unmanaged Hermes gateway processes if present"
 pct_sh "system_pid=\$(systemctl show -p MainPID --value hermes-gateway.service 2>/dev/null || true); ps axww -o pid=,command= | grep '[h]ermes_cli.main gateway run --replace' | awk '{print \$1}' | while read -r pid; do [ -n \"\$pid\" ] || continue; [ \"\$pid\" = \"\$system_pid\" ] || kill \"\$pid\"; done || true"
 
-log "enabling ${SERVICE_NAME}"
-if [ "${HYACINTH_RESTART:-0}" = "1" ]; then
+if [ "${HYACINTH_START:-1}" = "0" ]; then
+  # Recreation rehearsal / prepared spare: never a second gateway polling the same bot.
+  log "HYACINTH_START=0 set; ${SERVICE_NAME} installed but neither enabled nor started"
+  pct_sh "set -e
+    systemctl daemon-reload
+    if systemctl is-enabled --quiet ${SERVICE_NAME} || systemctl is-active --quiet ${SERVICE_NAME}; then
+      echo '${SERVICE_NAME} is enabled or active; refusing with HYACINTH_START=0' >&2; exit 1
+    fi
+  "
+elif [ "${HYACINTH_RESTART:-0}" = "1" ]; then
+  log "enabling ${SERVICE_NAME}"
   log "HYACINTH_RESTART=1 set; restarting ${SERVICE_NAME}"
   pct_sh "set -e
     systemctl daemon-reload
@@ -121,6 +107,7 @@ if [ "${HYACINTH_RESTART:-0}" = "1" ]; then
     systemctl is-active --quiet ${SERVICE_NAME}
   "
 else
+  log "enabling ${SERVICE_NAME}"
   pct_sh "set -e
     systemctl daemon-reload
     systemctl enable ${SERVICE_NAME}
