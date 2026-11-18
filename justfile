@@ -1459,6 +1459,12 @@ hyacinth-models mode='dry-run' fingerprint='':
 hyacinth-models-test:
 	uv run -q --no-project --with ruamel.yaml python3 tests/inventory/test-hyacinth-models.py
 
+hyacinth-hermes-settings mode='dry-run' fingerprint='':
+	bash hosts/hyacinth/scripts/configure-settings.sh {{mode}} {{fingerprint}}
+
+hyacinth-hermes-settings-test:
+	uv run -q --no-project --with ruamel.yaml python3 tests/inventory/test-hyacinth-settings.py
+
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh
 

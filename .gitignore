@@ -36,6 +36,8 @@ hosts/*/secrets/local/
 !hosts/*/capabilities.yaml
 !hosts/*/agents/*.yaml
 !ops/proxmox/lxc-app-host/templates/host/capabilities.yaml
+# Réglages Hermes non secrets de Hyacinth (#901) ; l'outil refuse les clés au nom de secret.
+!hosts/hyacinth/services/hermes-gateway/hermes-settings.yaml
 # Exemples fictifs #862, sans valeurs de credentials.
 !ops/remote-workspace/examples/workspaces.yaml
 !ops/remote-workspace/examples/beta-agent.yaml

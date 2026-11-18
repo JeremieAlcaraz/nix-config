@@ -37,7 +37,7 @@ The apply flow:
 4. links `/root/.local/bin/hermes` directly to `/root/c/hermes-agent/venv/bin/hermes` (no wrapper; default `HERMES_HOME`, #903);
 5. injects `.env` secrets from 1Password (`hermes-env-secrets.py apply`; run inside the authenticated `op-work` tmux session);
 6. sets the loopback API server settings (the key itself comes from 1Password);
-7. refuses to continue if model routing drifted from `hermes-models.json` (`just hyacinth-models`);
+7. refuses to continue if model routing drifted from `hermes-models.json` (`just hyacinth-models`) or other settings from `hermes-settings.yaml` (`just hyacinth-hermes-settings`);
 8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.hermes/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
 10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;

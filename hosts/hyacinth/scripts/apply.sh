@@ -50,6 +50,9 @@ hosts/hyacinth/scripts/configure-hermes-api-server.sh
 log "checking model routing matches the declaration"
 bash hosts/hyacinth/scripts/configure-models.sh dry-run | python3 -c 'import json,sys; r=json.load(sys.stdin); c=r["changes"]; c and sys.exit("model routing drift: run just hyacinth-models, then apply %s" % r["fingerprint"]); print("model routing up to date")'
 
+log "checking Hermes settings match the declaration"
+bash hosts/hyacinth/scripts/configure-settings.sh dry-run | python3 -c 'import json,sys; r=json.load(sys.stdin); c=r["changes"]; c and sys.exit("settings drift (%s): run just hyacinth-hermes-settings, then apply %s" % (", ".join(x["key"] for x in c), r["fingerprint"])); print("settings up to date")'
+
 log "ensuring Plannotator annotation roots"
 pct_sh "set -e
   mkdir -p '$WORKSPACES_DIR' '$PLANNOTATOR_INPUTS_DIR'

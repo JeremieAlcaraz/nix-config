@@ -45,6 +45,24 @@ Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gatewa
 
 Claude is a separate provider key on purpose: Hermes tracks credential cooldowns per provider, so a Codex quota exhaustion must not mark the Claude route unavailable. Both reuse `CLOVER_API_KEY`. The tool only touches `model`, `fallback_providers`, the declared `providers.*` entries and `auxiliary.<declared task>.{provider,model,base_url,fallback_chain}`; it refuses drift and keeps a private backup. Tests: `just hyacinth-models-test`.
 
+All other non-default Hermes settings (behaviour, personality, voice, approvals, toolsets per platform, retention, Matrix off, …) are declared in `hosts/hyacinth/services/hermes-gateway/hermes-settings.yaml` (infra#901) and applied the same way by `just hyacinth-hermes-settings` (dry-run, then `just hyacinth-hermes-settings apply <fingerprint>`; then a gateway restart). Only the declared leaves are managed; anything not declared keeps the Hermes default of the pinned release. The tool refuses keys unknown to Hermes's own `hermes config set` checker unless listed in `outside_hermes_schema` (keys the code reads but the checker does not know), secret-like key names and model keys. `apply.sh` refuses to continue if either declaration drifted. Tests: `just hyacinth-hermes-settings-test`.
+
+Where each piece of Hermes state comes from:
+
+| What | Declared in | Applied by | Lands in |
+|---|---|---|---|
+| Models, providers, fallbacks, auxiliary routes | `services/hermes-gateway/hermes-models.json` | `just hyacinth-models` | `~/.hermes/config.yaml` |
+| Other settings (behaviour, voice, approvals, toolsets, Matrix off, …) | `services/hermes-gateway/hermes-settings.yaml` | `just hyacinth-hermes-settings` | `~/.hermes/config.yaml` |
+| Loopback API server | `scripts/configure-hermes-api-server.sh` | `apply.sh` | `~/.hermes/.env` |
+| API keys and tokens | 1Password (`services/hermes-gateway/hermes-env-secrets.json`) | `just hyacinth-env-secrets` | `~/.hermes/.env` |
+| Personality text, curated skills | Gitea `hermes-config` | Git checkout + `hermes-config-sync.timer` | `~/.hermes/SOUL.md`, `~/.hermes/skills/` |
+| Memory, sessions, auth, databases, cron jobs | runtime only | Restic restore | `~/.hermes/` |
+| Hermes release | `services/hermes-gateway/upgrade/` | upgrade procedure | `/root/c/hermes-agent` |
+
+Keys present in `config.yaml` but deliberately not declared are leftovers that Hermes 0.21.5 no longer reads (for example `session_reset`, top-level `EMAIL_HOME_ADDRESS` — the address comes from `.env` —, `smart_model_routing`, `model_catalog.ttl_hours`, `memory.flush_min_turns`, `delegation.default_toolsets`, the old `agent.personalities` list). They are harmless and are not recreated on a fresh install.
+
+**Matrix** is off (`platforms.matrix.enabled: false`). To turn it back on: move `MATRIX_ACCESS_TOKEN` (today only in `~/.hermes/.env`, backed up by Restic) into 1Password and add it to `hermes-env-secrets.json` with the non-secret `MATRIX_HOMESERVER`, `MATRIX_ALLOWED_USERS`, `MATRIX_HOME_ROOM`/`MATRIX_HOME_CHANNEL`; set `enabled: true` in `hermes-settings.yaml`; run `just hyacinth-env-secrets`, `just hyacinth-hermes-settings` then `apply <fingerprint>`, and restart `hermes-gateway`.
+
 `.env` secrets have a single source in 1Password and are injected by `just hyacinth-env-secrets` (mapping `services/hermes-gateway/hermes-env-secrets.json`); the loopback API server settings come from `scripts/configure-hermes-api-server.sh`. Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)). The systemd unit sets `HERMES_HOME=/root/.hermes` and `WorkingDirectory=/root/c/hermes-agent`.
 
 User-owned project checkouts that Hermes should work on belong under:

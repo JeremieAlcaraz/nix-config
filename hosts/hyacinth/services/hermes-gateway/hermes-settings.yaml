@@ -1,0 +1,123 @@
+# Réglages Hermes de Hyacinth qui diffèrent des valeurs par défaut de Hermes.
+#
+# Tout ce qui n'est pas écrit ici garde la valeur par défaut de la version installée.
+# Les modèles et fournisseurs sont déclarés à part, dans hermes-models.json.
+# Aucun secret ici : les clés vivent dans 1Password et arrivent dans ~/.hermes/.env.
+#
+# Aperçu : just hyacinth-hermes-settings
+# Application : just hyacinth-hermes-settings apply <empreinte affichée par l'aperçu>
+schema: hyacinth-hermes-settings/v1
+config_path: /root/.hermes/config.yaml
+
+settings:
+  # Comportement de l'agent
+  agent:
+    max_turns: 90
+    reasoning_effort: medium
+    clarify_timeout: 600          # attente d'une réponse à une question (s)
+    gateway_notify_interval: 600  # message « toujours en cours » (s)
+    restart_drain_timeout: 60     # attente des tâches avant un redémarrage (s)
+
+  # Affichage et personnalité
+  display:
+    personality: kawaii
+    streaming: true
+    show_reasoning: false
+    tool_progress: all
+    background_process_notifications: all
+
+  # Voix : transcription OpenAI en français (#847), voix de synthèse française
+  stt:
+    provider: openai
+    language: fr
+    prompt: Notion. Créer une tâche dans la base de données de Notion.
+    openai:
+      language: fr
+      base_url: https://api.openai.com/v1
+    local:  # repli local conservé, inactif
+      language: fr
+      initial_prompt: Notion
+  tts:
+    edge:
+      voice: fr-FR-VivienneMultilingualNeural
+
+  # Sécurité : validation manuelle, rien depuis les tâches planifiées
+  approvals:
+    mode: manual
+    timeout: 60
+  command_allowlist:
+    - delete in root path
+    - script execution via -e/-c flag
+    - script execution via heredoc
+
+  # Outils proposés par plateforme
+  platform_toolsets:
+    telegram: [browser, clarify, code_execution, cronjob, delegation, file, image_gen, memory, session_search, skills, terminal, todo, tts, vision, web]
+    cli: [browser, clarify, code_execution, cronjob, delegation, file, image_gen, memory, moa, rl, session_search, skills, terminal, todo, tts, vision, web]
+  platforms:
+    matrix:
+      enabled: false  # réactivation : voir README, section Matrix
+
+  # Contexte, mémoire et conservation
+  compression:
+    threshold: 0.85
+    hygiene_hard_message_limit: 400
+  checkpoints:
+    enabled: true
+    max_snapshots: 50
+    auto_prune: false
+  sessions:
+    auto_prune: false
+  curator:
+    stale_after_days: 30
+    archive_after_days: 90
+    backup:
+      keep: 5
+  skills:
+    creation_nudge_interval: 15
+
+  # Sous-agents et exécution de code
+  delegation:
+    max_iterations: 50
+    child_timeout_seconds: 600
+    max_concurrent_children: 3
+  code_execution:
+    timeout: 300
+    max_tool_calls: 50
+  terminal:
+    lifetime_seconds: 300
+
+  # Tâches annexes : délais (le modèle utilisé vient de hermes-models.json)
+  auxiliary:
+    web_extract:
+      timeout: 360
+    session_search:
+      timeout: 30
+      max_concurrency: 3
+
+  # Divers
+  web:
+    backend: tavily
+  browser:
+    cloud_provider: local
+  x_search:
+    model: grok-4.20-reasoning
+  updates:
+    pre_update_backup: false  # la sauvegarde Restic couvre ~/.hermes
+
+# Clés lues par le code de Hermes mais inconnues de son vérificateur (`hermes config set`).
+# Toute autre clé inconnue est refusée, pour attraper les fautes de frappe.
+outside_hermes_schema:
+  - agent.reasoning_effort
+  - display.tool_progress
+  - stt.provider
+  - stt.prompt
+  - stt.openai.base_url
+  - skills.creation_nudge_interval
+  - code_execution.timeout
+  - code_execution.max_tool_calls
+  - terminal.lifetime_seconds
+  - browser.cloud_provider
+  - auxiliary.web_extract.timeout
+  - auxiliary.session_search.timeout
+  - auxiliary.session_search.max_concurrency
