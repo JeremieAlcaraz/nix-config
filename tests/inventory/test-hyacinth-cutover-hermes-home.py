@@ -92,6 +92,7 @@ class CutoverTest(unittest.TestCase):
         write(seed / "SOUL.md", "soul\n")
         write(seed / "scripts/hermes-wrapper", "#!/bin/sh\n")
         write(seed / "skills/mine/SKILL.md")
+        write(seed / "skills/.versioned-skills", "mine\nproductivity/stt-vocabulary-maintenance\n")
         write(seed / "skills/productivity/stt-vocabulary-maintenance/SKILL.md")
         sh("git", "add", "-Af", ".", cwd=seed)
         sh("git", "commit", "-qm", "old", cwd=seed)
@@ -169,6 +170,7 @@ class CutoverTest(unittest.TestCase):
         self.assertEqual(os.readlink(self.root / "root/.local/bin/hermes"), "/root/c/hermes-agent/venv/bin/hermes")
         self.assertIn("/root/.hermes", self.installed["etc/systemd/system/hermes-gateway.service"].read_text())
         self.assertEqual(out["result"]["skills_count"], 2)
+        self.assertEqual((self.new / "skills/.versioned-skills").read_text(), "mine\n")
 
         code, out = self.cutover("apply", "--confirm", "903")
         self.assertEqual(code, 1, "apply must never replay")
@@ -180,6 +182,7 @@ class CutoverTest(unittest.TestCase):
         self.assertEqual(sh("git", "-C", str(self.checkout), "rev-parse", "HEAD"), self.old_head)
         self.assertEqual(sh("git", "-C", str(self.checkout), "status", "--porcelain"), "")
         self.assertTrue((self.checkout / "skills/productivity/stt-vocabulary-maintenance/SKILL.md").exists())
+        self.assertEqual((self.checkout / "skills/.versioned-skills").read_text(), "mine\nproductivity/stt-vocabulary-maintenance\n")
         self.assertEqual((self.old / "README.md").read_text(), "copied readme\n")
         self.assertTrue((self.old / "plugins/stt-vocabulary").is_symlink())
         self.assertEqual((self.new / "auth.json").read_text(), "stale\n")
@@ -206,6 +209,15 @@ class CutoverTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("sync_timer_active", out["error"])
         self.assertIn("active_agents", out["error"])
+
+    def test_refuses_local_edit_not_from_gitea(self):
+        write(self.checkout / "skills/mine/SKILL.md", "edited\n")
+        sh("git", "-C", str(self.checkout), "commit", "-qam", "local")
+        sh("git", "-C", str(self.checkout), "push", "-q", "origin", "HEAD:refs/heads/side")
+        write(self.checkout / "skills/mine/SKILL.md", "edited again\n")
+        code, out = self.cutover("apply", "--confirm", "903")
+        self.assertEqual(code, 1)
+        self.assertIn("checkout_clean", out["error"])
 
     def test_needs_confirmation(self):
         result = subprocess.run([sys.executable, str(SCRIPT), "apply"], env=self.env, capture_output=True, text=True)

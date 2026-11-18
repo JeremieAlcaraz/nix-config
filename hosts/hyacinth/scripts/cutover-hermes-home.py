@@ -217,7 +217,13 @@ def apply() -> dict:
     restored = git("ls-files", "--deleted", repo=OLD).splitlines()
     if restored:
         git("checkout", "-q", "--", *restored, repo=OLD)
-    step(journal, "git", restored=restored)
+    # The checkout was clean at old_head: files changed upstream since then are a
+    # plain fast-forward. Anything else that differs still refuses below.
+    upstream = set(git("diff", "--name-only", journal["data"]["old_head"], "origin/main", repo=OLD).splitlines())
+    updated = [rel for rel in git("diff", "--name-only", repo=OLD).splitlines() if rel in upstream]
+    if updated:
+        git("checkout", "-q", "--", *updated, repo=OLD)
+    step(journal, "git", restored=restored, updated=updated)
     status = git("status", "--porcelain", repo=OLD)
     if status:
         raise RuntimeError("HERMES_HOME differs from hermes-config main after attach:\n" + status)
@@ -312,6 +318,8 @@ def rollback() -> dict:
         git("reset", "-q", data["old_head"], repo=OLD)
         for rel in data.get("restored", []):
             (OLD / rel).unlink(missing_ok=True)
+        if data.get("updated"):
+            git("checkout", "-q", "--", *data["updated"], repo=OLD)
     if "skills" in done:
         if data.get("stt_skill_moved"):
             move(archive / "runtime-leftovers" / STT_SKILL, OLD / STT_SKILL)
