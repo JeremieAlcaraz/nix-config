@@ -5,7 +5,7 @@ set +x
 umask 077
 export COPYFILE_DISABLE=1
 if [[ "$#" == 1 && "$1" == --policy ]]; then
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python -c 'import json,yaml; from pathlib import Path; config=yaml.safe_load(Path(\"/root/.local/state/hermes-runtime/config.yaml\").read_text()) or {}; s=config.get(\"sessions\") or {}; keys=(\"auto_prune\",\"retention_days\",\"auto_archive\",\"vacuum_after_prune\",\"min_interval_hours\"); print(json.dumps({\"live_explicit_session_policy\":{key:s.get(key,\"not_explicit\") for key in keys}}))'"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python -c 'import json,yaml; from pathlib import Path; config=yaml.safe_load(Path(\"/root/.hermes/config.yaml\").read_text()) or {}; s=config.get(\"sessions\") or {}; keys=(\"auto_prune\",\"retention_days\",\"auto_archive\",\"vacuum_after_prune\",\"min_interval_hours\"); print(json.dumps({\"live_explicit_session_policy\":{key:s.get(key,\"not_explicit\") for key in keys}}))'"
   exit
 fi
 KEEP=0

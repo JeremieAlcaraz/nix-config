@@ -68,7 +68,7 @@ Ask -> get link immediately -> annotate later -> Hermes resumes automatically in
 Store pending session records under Hermes mutable runtime state:
 
 ```text
-/root/.local/state/hermes-runtime/plannotator-sessions/<session-id>.json
+/root/.hermes/plannotator-sessions/<session-id>.json
 ```
 
 A session record should contain:
@@ -266,7 +266,7 @@ Allowed by default:
 
 ```text
 /root/c/workspaces
-/root/.local/state/hermes-runtime/plannotator-inputs
+/root/.hermes/plannotator-inputs
 ```
 
 Rules:

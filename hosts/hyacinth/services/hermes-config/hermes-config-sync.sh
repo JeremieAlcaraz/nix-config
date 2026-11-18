@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Keep /root/c/hermes-config in step with Gitea main (infra#902).
+# Keep HERMES_HOME (/root/.hermes), the hermes-config checkout, in step with Gitea main (infra#902, #903).
 # 1. Commit Hermes' own skill edits (tracked/allowlisted paths under skills/ only) and push to main.
 # 2. Fast-forward to changes pushed elsewhere.
 # Never rebases, merges, resets or force-pushes: a diverged or dirty checkout fails loudly instead.
 set -euo pipefail
 
-REPO="${HERMES_CONFIG_DIR:-/root/c/hermes-config}"
+REPO="${HERMES_CONFIG_DIR:-/root/.hermes}"
 LOCK="${HERMES_CONFIG_SYNC_LOCK:-/run/hermes-config-sync.lock}"
 BRANCH=main
 

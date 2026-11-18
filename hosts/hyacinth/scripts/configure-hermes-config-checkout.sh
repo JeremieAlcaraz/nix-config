@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Ensure the Hermes harness checkout (jeremiealcaraz/hermes-config) on Hyacinth.
-# Dedicated write deploy key + SSH alias, clone from Gitea (never from Marigold).
-# Idempotent; never deletes keys, never overwrites an existing checkout. infra#902.
+# Ensure HERMES_HOME (/root/.hermes) on Hyacinth is the jeremiealcaraz/hermes-config
+# checkout (infra#902, #903). Git only tracks an allowlist (SOUL.md, curated skills);
+# state, config.yaml and secrets stay ignored. Dedicated write deploy key + SSH alias,
+# fetched from Gitea (never from Marigold). Idempotent; never deletes keys and never
+# overwrites an existing file: an existing HERMES_HOME (restored from Restic) is
+# attached in place and only missing tracked files are checked out.
 set -euo pipefail
 
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-CHECKOUT_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/c/hermes-config}"
+CHECKOUT_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/.hermes}"
 GITEA_ORIGIN="${HYACINTH_GITEA_ORIGIN:-https://host.tailnet.example}"
 GITEA_OWNER="${HYACINTH_GITEA_OWNER:-jeremiealcaraz}"
 GITEA_REPO="${HYACINTH_HERMES_CONFIG_REPO:-hermes-config}"
@@ -85,13 +88,23 @@ Host $SSH_ALIAS
 # END hyacinth hermes-config git access
 EOF
   fi
-  if [ -e '$CHECKOUT_DIR' ]; then
-    test -d '$CHECKOUT_DIR/.git' || { echo '$CHECKOUT_DIR exists and is not a git checkout' >&2; exit 1; }
+  if [ -d '$CHECKOUT_DIR/.git' ]; then
     [ \"\$(git -C '$CHECKOUT_DIR' remote get-url origin)\" = '$REMOTE_URL' ] || { echo 'unexpected origin; refusing' >&2; exit 1; }
     git -C '$CHECKOUT_DIR' fetch -q origin
+  elif [ -e '$CHECKOUT_DIR' ]; then
+    # Attach an existing HERMES_HOME in place: index from origin/main, worktree untouched.
+    git -C '$CHECKOUT_DIR' init -q -b main
+    git -C '$CHECKOUT_DIR' remote add origin '$REMOTE_URL'
+    git -C '$CHECKOUT_DIR' fetch -q origin main
+    git -C '$CHECKOUT_DIR' reset -q origin/main
+    git -C '$CHECKOUT_DIR' branch -q -u origin/main
+    git -C '$CHECKOUT_DIR' ls-files --deleted -z | xargs -0 -r git -C '$CHECKOUT_DIR' checkout -q --
+    echo 'attached existing HERMES_HOME; files differing from Gitea (left untouched):'
+    git -C '$CHECKOUT_DIR' status --short
   else
     mkdir -p \"\$(dirname '$CHECKOUT_DIR')\"
     git clone -q '$REMOTE_URL' '$CHECKOUT_DIR'
+    chmod 0700 '$CHECKOUT_DIR'
   fi
   git -C '$CHECKOUT_DIR' config user.name '$GIT_NAME'
   git -C '$CHECKOUT_DIR' config user.email '$GIT_EMAIL'

@@ -27,7 +27,7 @@ import tomllib
 import importlib.metadata
 import yaml
 source = Path('/root/c/hermes-agent')
-home = Path('/root/.local/state/hermes-runtime')
+home = Path('/root/.hermes')
 project = tomllib.loads((source / 'pyproject.toml').read_text())['project']
 config = yaml.safe_load((home / 'config.yaml').read_text()) or {}
 approvals = config.get('approvals') or {}
@@ -55,8 +55,8 @@ printf '\n== rehearsal cleanup (must be empty) ==\n'
 find /var/tmp -maxdepth 1 -type d \( -name 'hermes-upgrade-rehearsal.*' -o -name 'hyacinth-upgrade-export.*' \) -print
 systemctl list-units --all 'hermes-upgrade-rehearsal-*' --no-legend --no-pager
 
-printf '\n== live skills checkout ==\n'
-git -C /root/c/hermes-config status --short --branch
+printf '\n== live hermes-config checkout (HERMES_HOME) ==\n'
+git -C /root/.hermes status --short --branch
 printf '\n== backup snapshot metadata ==\n'
 ENV_FILE=/etc/hyacinth/hermes-runtime-restic-backup.env
 [[ -r "$ENV_FILE" ]] || { echo 'Missing backup environment'; exit 1; }

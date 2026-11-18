@@ -10,7 +10,7 @@ ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- python3 - $1" 
 import hashlib,json,subprocess,sys,urllib.error,urllib.request
 from pathlib import Path
 sid=sys.argv[1]
-root=Path('/root/.local/state/hermes-runtime/plannotator-sessions')
+root=Path('/root/.hermes/plannotator-sessions')
 p=root/(sid+'.json')
 report={'session_found':p.exists(),'declared_binary_exists':Path('/usr/local/bin/plannotator').is_file()}
 if p.exists():

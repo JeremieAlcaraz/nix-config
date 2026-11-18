@@ -38,7 +38,7 @@ Le choix de moteur n'installe pas les deux runtimes et son retrait ne désinstal
 | Pi Jasmine | [Launcher réel](../../hosts/jasmine/services/mimirelation-dev/launch.sh) : cwd explicite, `PI_CODING_AGENT_DIR`, `--session-dir`, contexte par variante ; [profil](../../hosts/jasmine/services/mimirelation-dev/settings.json) : pas de package base, extensions désactivées par le launcher. C'est une limite actuelle, pas une intégration du socle déjà certifiée. |
 | Accès Jasmine | [Déclaration existante](../../hosts/jasmine/agents/mimirelation-agent.yaml) : clé Git du host, known_hosts et configuration API séparés, référence du credential commun. Le relais SSH Mac facultatif du launcher ne remplace pas la clé autonome. |
 | Hermes source/état | [Unité versionnée](../../hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service) : Python du venv, `HERMES_HOME`, `WorkingDirectory`. [Cutover #842](../../hosts/hyacinth/services/hermes-gateway/upgrade/README.md) : release `83eef741bd07d5d39d5d5ecb4b9bba022c9544fb`, état mutable conservé. |
-| Hermes skills/projets | [Runbook](../../hosts/hyacinth/runbook.md) : skills sous `/root/c/hermes-config/skills` (dépôt `hermes-config`, #902), projets sous `/root/c/workspaces`, clés distinctes pour skills et projets. La [déclaration d'agent](../../hosts/hyacinth/agents/hermes-agent.yaml) décrit le runner ; son checkout source n'est pas à convertir en projet applicatif. |
+| Hermes skills/projets | [Runbook](../../hosts/hyacinth/runbook.md) : skills sous `/root/.hermes/skills` (`/root/.hermes` est le dépôt `hermes-config`, #903), projets sous `/root/c/workspaces`, clés distinctes pour skills et projets. La [déclaration d'agent](../../hosts/hyacinth/agents/hermes-agent.yaml) décrit le runner ; son checkout source n'est pas à convertir en projet applicatif. |
 | Accès Hermes | [Script historique](../../hosts/hyacinth/scripts/configure-workspaces-git-access.sh) : clé workspace du host, accès de compte large. Son bootstrap/rotation/auth historique n'est pas à recopier comme mécanisme générique ; réutiliser les primitives revues d'accès dans #862/#879. |
 
 **Observation distante du 16 novembre 2026, vers 10:00 UTC**, via `root@hyacinth`,
@@ -47,9 +47,9 @@ Python stdlib et `systemctl show` limité à ActiveState/SubState/FragmentPath :
 - `hermes-gateway.service` : `active/running` ; cela ne prouve pas le provider ou les canaux.
 - `/root/c/hermes-agent` est un lien vers
   `/root/c/hermes-agent.releases/83eef741bd07d5d39d5d5ecb4b9bba022c9544fb`.
-- `/root/.local/state/hermes-runtime` existe, propriétaire UID 0, mode `0700` ;
+- `/root/.hermes` existe, propriétaire UID 0, mode `0700` ;
   son lien `skills` résout vers `/root/c/agents/harness/hermes/skills` (remplacé le
-  17 novembre 2026 par `/root/c/hermes-config/skills`, #902).
+  17 novembre 2026 par `/root/c/hermes-config/skills`, #902, puis devenu un vrai dossier suivi par Git dans `/root/.hermes`, #903).
 - `/root/c/hermes-agent-source` et `/root/c/workspaces` existent, UID 0, mode `0755`.
 
 Seules ces métadonnées ont été lues : aucun contenu config/auth/session, aucun

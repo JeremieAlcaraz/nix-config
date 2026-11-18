@@ -33,12 +33,12 @@ The apply flow:
 
 1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
 2. refuses to continue if `HERMES_HOME` (`config.yaml`, `.env`, `auth.json`) is missing: restore it from Restic first ([backup procedure](services/hermes-gateway/backup/README.md)); nothing is copied from `marigold`;
-3. clones or fetches `/root/c/hermes-config` from Gitea with its repo-scoped write deploy key (`just hyacinth-hermes-config-checkout`);
-4. links `/root/.local/state/hermes-runtime/skills` to `/root/c/hermes-config/skills` and `/root/.local/bin/hermes` to its launcher;
+3. attaches `/root/.hermes` to the `hermes-config` Git repo from Gitea with its repo-scoped write deploy key (`just hyacinth-hermes-config-checkout`), checking out only missing tracked files and never overwriting restored state;
+4. links `/root/.local/bin/hermes` directly to `/root/c/hermes-agent/venv/bin/hermes` (no wrapper; default `HERMES_HOME`, #903);
 5. injects `.env` secrets from 1Password (`hermes-env-secrets.py apply`; run inside the authenticated `op-work` tmux session);
 6. sets the loopback API server settings (the key itself comes from 1Password);
 7. refuses to continue if model routing drifted from `hermes-models.json` (`just hyacinth-models`);
-8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.local/state/hermes-runtime/plannotator-inputs`);
+8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.hermes/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
 10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
 11. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
@@ -73,25 +73,23 @@ The workspace key is broad user-repo access by design. Revoke it from Gitea user
 
 | Path | Current role | Git status on CT | Notes |
 | --- | --- | --- | --- |
-| `/root/c/hermes-config` | Git checkout of `jeremiealcaraz/hermes-config` | Git-managed | Versioned skills, `stt-vocabulary` plugin, vocabulary compiler, launcher. Only working copy. |
-| `/root/.local/state/hermes-runtime` | Effective Hermes runtime (`HERMES_HOME`) | Not a Git checkout | Contains config/secrets, runtime DB/state, sessions, memories, logs/caches. |
-| `/root/.local/state/hermes-runtime/skills` | Effective skill load path | Symlink to Git checkout | Points to `/root/c/hermes-config/skills`. |
+| `/root/.hermes` | Hermes runtime (`HERMES_HOME`, Hermes default) and only working copy of `jeremiealcaraz/hermes-config` (#903) | Git checkout, allowlist `.gitignore` | Git tracks `SOUL.md`, `README.md` and curated skills only; config/secrets, databases, sessions, memories, logs and caches are ignored and backed up by Restic. |
+| `/root/.hermes/skills` | Effective skill load path | Real directory | Curated skills tracked by Git; skills installed or bundled by Hermes stay ignored. |
 | `/root/c/hermes-agent` | Pinned Hermes release used as service working directory | Not a Git checkout | Symlink to a release deployed by the controlled upgrade. |
 | `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; Plannotator allows this root instead of all `/root/c`. |
-| `/root/.local/state/hermes-runtime/plannotator-inputs` | Plannotator input staging root | Runtime state | Temporary/generated markdown inputs for Telegram or agent-prepared annotation sessions. |
+| `/root/.hermes/plannotator-inputs` | Plannotator input staging root | Runtime state | Temporary/generated markdown inputs for Telegram or agent-prepared annotation sessions. |
 
 Effective service settings:
 
 ```txt
 WorkingDirectory=/root/c/hermes-agent
-HERMES_HOME=/root/.local/state/hermes-runtime
+HERMES_HOME=/root/.hermes
 ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
-EnvironmentFile=-/root/.local/state/hermes-runtime/.env
+EnvironmentFile=-/root/.hermes/.env
 ```
 
 Skills and state protection:
 
-- Maintenance conversationnelle STT (#851) : [scope, livraison ciblée, consentement et limites de recovery](services/hermes-gateway/STT-VOCABULARY-MAINTENANCE.md). Le skill utilise #849 sans activer le plugin ; pas de sync globale pour le livrer.
 - `configure-hermes-config-checkout.sh` never overwrites an existing checkout or deletes keys; it refuses an unexpected `origin`.
 - `hermes-config-sync.timer` only commits `skills/`, fast-forwards, and never rebases, merges, resets or force-pushes; it stops on divergence or other local changes.
 - The `hermes-config` deploy key is stored only on `hyacinth`; credential material is never committed.
@@ -176,7 +174,7 @@ The wrapper accepts HTTP(S) URLs directly. Local files and folders must resolve 
 
 ```txt
 /root/c/workspaces
-/root/.local/state/hermes-runtime/plannotator-inputs
+/root/.hermes/plannotator-inputs
 ```
 
 If a local target is outside those roots, the wrapper refuses before starting Plannotator and emits JSON on stdout:
@@ -185,7 +183,7 @@ If a local target is outside those roots, the wrapper refuses before starting Pl
 {"url":"https://host.tailnet.example/","decision":"error","error":"target is outside allowed Plannotator annotation roots"}
 ```
 
-This protects Hermes runtime secrets, SSH keys, `/etc`, `/root/c/hermes-agent`, and `/root/c/hermes-config` from accidental annotation exposure. Symlinks are resolved before the allowlist check, so a link inside `/root/c/workspaces` that points outside the allowed roots is refused.
+This protects Hermes runtime secrets, SSH keys, `/etc`, and `/root/c/hermes-agent` from accidental annotation exposure. Symlinks are resolved before the allowlist check, so a link inside `/root/c/workspaces` that points outside the allowed roots is refused.
 
 Override only for deliberate operator debugging:
 
@@ -219,7 +217,7 @@ Expected:
 
 - CT `113` is running;
 - Tailscale self identity responds;
-- `/root/.local/state/hermes-runtime/{config.yaml,auth.json,.env}` exist on the CT;
+- `/root/.hermes/{config.yaml,auth.json,.env}` exist on the CT;
 - `/root/c/hermes-agent/pyproject.toml` and `/root/c/hermes-agent/venv/bin/python` exist on the CT;
 - `CLOVER_API_KEY` is present in the CT `.env` and can call `https://host.tailnet.example/v1/models`;
 - `hermes-gateway.service` is enabled and active;
@@ -300,24 +298,6 @@ La clé peut rester dans 1Password ; retrait de sa copie runtime séparé et exp
 Validation : transcription API via les outils Hermes sans gateway de test,
 puis nouveau vocal Telegram réel. Ne pas confondre ces deux niveaux de preuve.
 
-## Vocabulaire STT par profil — #849/#850
-
-Composant offline #849 versionné dans agents ; plugin #850 et contrôles de
-installation/activation/rollback décrits dans
-[`STT-VOCABULARY-DEPLOYMENT.md`](services/hermes-gateway/STT-VOCABULARY-DEPLOYMENT.md).
-
-```bash
-just hyacinth-stt-vocabulary-check
-```
-
-Ce check est readonly : baseline OpenAI whisper-1/fr, empreintes du core 0.21.5,
-état déclaré du plugin et présence du maître. Aucun import gateway, lecture auth,
-appel STT, restart, mise à jour du checkout agents ou activation implicite.
-L'installation du bundle, l'init du maître, l'enable et les tests vocaux payants
-restent des actions approuvées séparément. Un restart éventuel nécessite accord et
-vérification des tâches Telegram actives. Ne pas considérer #850 complète avant
-validation vocale/Telegram réelle ; recovery durable du dictionnaire reste #846.
-
 ## Back up live runtime state
 
 See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
@@ -344,7 +324,7 @@ Backed up runtime state, each SQLite database copied through the SQLite online b
 Not backed up by this Restic job:
 
 - Hermes source code under `/root/c/hermes-agent`;
-- versioned skill files under `/root/c/hermes-config/skills/` (Git);
+- versioned skill files under `/root/.hermes/skills/` (Git, hermes-config);
 - logs, caches, lock/PID files and SQLite WAL/SHM sidecar files.
 
 This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.

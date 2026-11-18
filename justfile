@@ -1437,7 +1437,11 @@ hyacinth-plannotator-install:
 hyacinth-plannotator-wrapper-install:
 	./hosts/hyacinth/scripts/install-plannotator-wrapper.sh
 
-# Hermes harness checkout (jeremiealcaraz/hermes-config) on Hyacinth, cloned from Gitea (#902)
+# Move HERMES_HOME to /root/.hermes, the hermes-config checkout (#903): preflight, or prepare|apply|rollback|finalize 903
+hyacinth-hermes-home-cutover mode="preflight" confirm="":
+	./hosts/hyacinth/scripts/cutover-hermes-home.sh {{mode}} {{confirm}}
+
+# Attach HERMES_HOME (/root/.hermes) to jeremiealcaraz/hermes-config from Gitea (#902, #903)
 hyacinth-hermes-config-checkout:
 	./hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
 
@@ -1454,10 +1458,6 @@ hyacinth-models mode='dry-run' fingerprint='':
 
 hyacinth-models-test:
 	uv run -q --no-project --with ruamel.yaml python3 tests/inventory/test-hyacinth-models.py
-
-# #850 : uniquement inspection readonly, jamais installation/activation implicite.
-hyacinth-stt-vocabulary-check:
-	bash hosts/hyacinth/scripts/configure-stt-vocabulary.sh check
 
 hyacinth-check:
 	./hosts/hyacinth/scripts/check.sh

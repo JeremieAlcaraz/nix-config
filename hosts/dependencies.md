@@ -39,7 +39,7 @@ Les notes identifient les inconnues, intégrations externes et workloads manquan
 | heather/mimihome | partial | clover/cliproxyapi | Modèles Clover confirmés ; integrations de collecte et backup Google Drive hors modèle. Mutagen n'est pas requis pour servir la dernière réplique. Preuves : services/mimihome/README.md |
 | hyacinth/beeper-server | reviewed | — | Beeper cloud est externe à l’inventaire ; serveur et client locaux, aucune dépendance Marigold. Preuves : services/beeper-server/README.md |
 | hyacinth/gogcli | reviewed | — | Client local Google ; Google et 1Password sont externes à l’inventaire. Credentials pro partagés existants. Preuves : services/gogcli/README.md |
-| hyacinth/hermes-config | reviewed | dandelion/gitea | Timer qui publie les skills Hermes sur main du dépôt hermes-config (#902), clé de déploiement propre au dépôt. Preuves : services/hermes-config/README.md |
+| hyacinth/hermes-config | reviewed | dandelion/gitea | Timer qui publie les skills Hermes de /root/.hermes sur main du dépôt hermes-config (#902, #903), clé de déploiement propre au dépôt. Preuves : services/hermes-config/README.md |
 | hyacinth/hermes-gateway | partial | clover/cliproxyapi, hyacinth/gogcli, hyacinth/beeper-server | Provider Clover documenté ; canaux, STT, cron et outils dynamiques Hermes à compléter, sans inférer leurs dépendances depuis les secrets. Preuves : README.md, services/hermes-gateway/README.md |
 | hyacinth/plannotator-inbox | partial | — | Interface et liaisons de machines sur Tailscale ; sauvegarde chiffrée Restic partagée avec Hermes. Preuves : services/plannotator-inbox/README.md |
 | iris/— | aucun workload déclaré | — | active ; aucune conclusion sur les services non modélisés du host. |

@@ -17,7 +17,7 @@ import time
 ROOT = Path('/opt/ntn')
 BASE = 'https://ntn.dev'
 TARGET = 'x86_64-unknown-linux-musl'
-ENV_FILE = Path('/root/.local/state/hermes-runtime/.env')
+ENV_FILE = Path('/root/.hermes/.env')
 PHASE = 'preflight'
 SEMVER = re.compile(r'^v?(\d+)\.(\d+)\.(\d+)$')
 

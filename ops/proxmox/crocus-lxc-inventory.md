@@ -143,7 +143,7 @@ Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il
   - SSH : `0.0.0.0:22`, `[::]:22`
   - tailscaled : UDP `41641` et sockets locaux Tailscale.
 - Process métier : `/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace`.
-- Chemins : release `/root/c/hermes-agent`, état `/root/.local/state/hermes-runtime`, configuration versionnée `/root/c/hermes-config` (#902).
+- Chemins : release `/root/c/hermes-agent`, état `/root/.hermes`, qui est aussi le dépôt `hermes-config` (SOUL.md et skills, #903).
 - Provider : `pve-ct-provider` (`~/code/pve-ct-provider`).
 - Source déclarative : `hosts/hyacinth/`.
 - Service systemd métier cible : `hermes-gateway.service`.

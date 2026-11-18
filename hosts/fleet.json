@@ -1433,14 +1433,14 @@
         {
           "code_source": "remote",
           "data_paths": [
-            "/root/c/hermes-config"
+            "/root/.hermes"
           ],
           "dependencies": {
             "coverage": "reviewed",
             "evidence": [
               "services/hermes-config/README.md"
             ],
-            "notes": "Timer qui publie les skills Hermes sur main du d\u00e9p\u00f4t hermes-config (#902), cl\u00e9 de d\u00e9ploiement propre au d\u00e9p\u00f4t.",
+            "notes": "Timer qui publie les skills Hermes de /root/.hermes sur main du d\u00e9p\u00f4t hermes-config (#902, #903), cl\u00e9 de d\u00e9ploiement propre au d\u00e9p\u00f4t.",
             "services": [
               {
                 "evidence": [
@@ -1459,8 +1459,7 @@
         {
           "code_source": "remote",
           "data_paths": [
-            "/root/.local/state/hermes-runtime",
-            "/root/c/hermes-config"
+            "/root/.hermes"
           ],
           "dependencies": {
             "coverage": "partial",

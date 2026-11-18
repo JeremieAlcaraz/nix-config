@@ -122,7 +122,7 @@ def apply(home, key):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--home", type=Path, default=Path("/root/.local/state/hermes-runtime"))
+    parser.add_argument("--home", type=Path, default=Path("/root/.hermes"))
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     if not args.apply:

@@ -10,7 +10,7 @@ Hyacinth sends an encrypted staging tree to:
 rclone:gdrive_crocus:hyacinth-hermes-runtime
 ```
 
-Protected state, from the live `HERMES_HOME` (`/root/.local/state/hermes-runtime`):
+Protected state, from the live `HERMES_HOME` (`/root/.hermes`):
 
 - `state.db`, `kanban.db`, `verification_evidence.db`, `response_store.db` — SQLite databases, each copied through the SQLite online backup API for a consistent point-in-time copy;
 - `config.yaml`, `SOUL.md`, `.env`, `auth.json`, `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `skill-review-branches.json`, `plannotator-confirmations.json`;
@@ -94,6 +94,6 @@ Production restore remains a separate maintenance operation:
 3. validate SQLite integrity and file hashes;
 4. stop `hermes-gateway.service`;
 5. preserve current runtime state for rollback;
-6. restore files with the recorded UID/GID/mode metadata into `/root/.local/state/hermes-runtime`;
+6. restore files with the recorded UID/GID/mode metadata into `/root/.hermes`;
 7. restart `hermes-gateway.service`;
 8. verify gateway health and channel connectivity without generating test traffic where avoidable.

@@ -4,10 +4,10 @@ set -euo pipefail
 URL="${HERMES_PLANNOTATOR_URL:-https://host.tailnet.example/}"
 PORT="${HERMES_PLANNOTATOR_PORT:-19432}"
 LOCK_FILE="${HERMES_PLANNOTATOR_LOCK:-/run/lock/hermes-plannotator.lock}"
-DEFAULT_ALLOWED_ROOTS="/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs"
+DEFAULT_ALLOWED_ROOTS="/root/c/workspaces:/root/.hermes/plannotator-inputs"
 ALLOWED_ROOTS="${HERMES_PLANNOTATOR_ALLOWED_ROOTS:-$DEFAULT_ALLOWED_ROOTS}"
 PLANNOTATOR_BIN="${HERMES_PLANNOTATOR_BIN:-/usr/local/bin/plannotator}"
-HERMES_HOME="${HERMES_HOME:-/root/.local/state/hermes-runtime}"
+HERMES_HOME="${HERMES_HOME:-/root/.hermes}"
 HERMES_API_URL="${HERMES_PLANNOTATOR_CALLBACK_URL:-http://127.0.0.1:8642/api/plannotator/callback}"
 CALLBACK_PYTHON="${HERMES_PLANNOTATOR_PYTHON:-/root/c/hermes-agent/venv/bin/python}"
 
@@ -40,7 +40,7 @@ Environment:
   HERMES_PLANNOTATOR_PORT  Local Plannotator port (default: 19432)
   HERMES_PLANNOTATOR_LOCK          Lock file (default: /run/lock/hermes-plannotator.lock)
   HERMES_PLANNOTATOR_ALLOWED_ROOTS Colon-separated local roots allowed for annotation
-                                   (default: /root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs)
+                                   (default: /root/c/workspaces:/root/.hermes/plannotator-inputs)
   HERMES_PLANNOTATOR_BIN           Plannotator command (default: /usr/local/bin/plannotator)
   HERMES_PLANNOTATOR_PYTHON             Hermes Python runtime for callback registration
   HERMES_PLANNOTATOR_CALLBACK_CHAT_ID    Explicit Telegram destination; otherwise current Telegram session, then TELEGRAM_HOME_CHANNEL

@@ -1,7 +1,7 @@
 {
   "schema": "hyacinth-hermes-models/v1",
   "description": "Routage des modèles Hermes via Clover (CLIProxyAPI) : Codex principal, Claude Haiku en premier secours et pour les tâches annexes.",
-  "config_path": "/root/.local/state/hermes-runtime/config.yaml",
+  "config_path": "/root/.hermes/config.yaml",
   "providers": {
     "clover": {
       "name": "Clover Codex via CLIProxyAPI",

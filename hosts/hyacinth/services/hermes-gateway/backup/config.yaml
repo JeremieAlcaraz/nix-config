@@ -10,7 +10,7 @@ retention:
 consistency:
   pause_containers: []
 sources:
-  hermes_home: /root/.local/state/hermes-runtime
+  hermes_home: /root/.hermes
   sqlite_databases:
     - state.db
     - kanban.db

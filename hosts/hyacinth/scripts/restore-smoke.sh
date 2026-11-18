@@ -15,7 +15,7 @@ Hyacinth isolated restore-smoke plan
   target:     a new temporary directory inside Hyacinth
   checks:     manifest hashes, SQLite integrity for all four databases, sessions/auth/config/env presence
   cleanup:    remove the temporary restore directory on exit
-  production: the live gateway and /root/.local/state/hermes-runtime remain untouched;
+  production: the live gateway and /root/.hermes remain untouched;
               the restored copy is never loaded by a running Hermes process
 EOF
 

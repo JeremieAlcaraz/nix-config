@@ -1,5 +1,5 @@
 [Unit]
-Description=Save Hermes skill edits to Gitea and fast-forward hermes-config (infra#902)
+Description=Save Hermes skill edits to Gitea and fast-forward hermes-config (infra#902, #903)
 After=network-online.target
 Wants=network-online.target
 

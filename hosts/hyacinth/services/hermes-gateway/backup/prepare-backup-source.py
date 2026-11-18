@@ -54,7 +54,7 @@ PLAIN_DIRECTORIES = (
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--hermes-home", default="/root/.local/state/hermes-runtime")
+    parser.add_argument("--hermes-home", default="/root/.hermes")
     parser.add_argument("--destination", default="/var/lib/hyacinth-backup/hermes-runtime")
     return parser.parse_args()
 

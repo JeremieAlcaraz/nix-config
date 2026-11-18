@@ -4,9 +4,8 @@ set -euo pipefail
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
-HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.hermes}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
-CONFIG_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/c/hermes-config}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 GITEA_WORKSPACE_HOST_ALIAS="${HYACINTH_GITEA_WORKSPACE_HOST_ALIAS:host.tailnet.example}"
@@ -28,14 +27,17 @@ pct_sh "tailscale status --self >/dev/null"
 log "checking Hermes runtime files and source checkout"
 pct_sh "test -d '$HERMES_DIR' && test -d '$AGENT_DIR' && test -x '$VENV_DIR/bin/python' && test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/auth.json' && test -f '$AGENT_DIR/pyproject.toml'"
 
-log "checking hermes-config checkout, skills link and launcher"
+log "checking HERMES_HOME is the hermes-config checkout and the hermes command"
 pct_sh "set -e
-  test -d '$CONFIG_DIR/.git'
-  test -L '$HERMES_DIR/skills'
-  [ \"\$(readlink -f '$HERMES_DIR/skills')\" = '$CONFIG_DIR/skills' ]
-  [ \"\$(readlink /root/.local/bin/hermes)\" = '$CONFIG_DIR/scripts/hermes-wrapper' ]
-  test -f '$CONFIG_DIR/skills/plannotator-telegram/SKILL.md'
-  test -f '$CONFIG_DIR/skills/software-development/test-driven-development/SKILL.md'
+  test -d '$HERMES_DIR/.git'
+  test -d '$HERMES_DIR/skills' && test ! -L '$HERMES_DIR/skills'
+  [ \"\$(readlink /root/.local/bin/hermes)\" = '$VENV_DIR/bin/hermes' ]
+  [ \"\$(git -C '$HERMES_DIR' branch --show-current)\" = main ]
+  outside=\"\$(git -C '$HERMES_DIR' status --porcelain | grep -v ' skills/' || true)\"
+  [ -z \"\$outside\" ] || { echo \"hermes-config has changes outside skills/:\"; echo \"\$outside\"; exit 1; } >&2
+  for p in config.yaml .env auth.json state.db memories sessions; do git -C '$HERMES_DIR' check-ignore -q \"\$p\"; done
+  test -f '$HERMES_DIR/skills/plannotator-telegram/SKILL.md'
+  test -f '$HERMES_DIR/skills/software-development/test-driven-development/SKILL.md'
   systemctl is-active --quiet hermes-config-sync.timer
 "
 
@@ -58,7 +60,7 @@ log "checking hermes-config Git remote access"
 pct_sh "set -e
   test -f /root/.ssh/config
   ssh-keygen -F host.tailnet.example -f /root/.ssh/known_hosts >/dev/null
-  git -C '$CONFIG_DIR' fetch --dry-run origin >/dev/null
+  git -C '$HERMES_DIR' fetch --dry-run origin >/dev/null
 "
 
 log "checking Hermes Clover provider secret and endpoint"
@@ -102,7 +104,7 @@ pct_sh "set -e
   hermes-plannotator-annotate --help | grep -q 'Async mode (--async)'
   hermes-plannotator-annotate --help | grep -q 'Plannotator posts feedback to Hermes'
   hermes-plannotator-annotate --help | grep -q '/run/lock/hermes-plannotator.lock'
-  hermes-plannotator-annotate --help | grep -q '/root/c/workspaces:/root/.local/state/hermes-runtime/plannotator-inputs'
+  hermes-plannotator-annotate --help | grep -q '/root/c/workspaces:/root/.hermes/plannotator-inputs'
 "
 
 log "checking recent service logs are readable"

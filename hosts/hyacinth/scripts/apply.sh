@@ -7,9 +7,8 @@ PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="hermes-gateway.service"
 UNIT_SRC="hosts/hyacinth/services/hermes-gateway/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
-HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.local/state/hermes-runtime}"
+HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.hermes}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
-CONFIG_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/c/hermes-config}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
 PLANNOTATOR_INPUTS_DIR="${HYACINTH_PLANNOTATOR_INPUTS_DIR:-${HERMES_DIR}/plannotator-inputs}"
 VENV_DIR="${HYACINTH_VENV_DIR:-${AGENT_DIR}/venv}"
@@ -25,21 +24,21 @@ pct_sh() {
 log "ensuring CT exists"
 hosts/hyacinth/scripts/provision.sh
 
-# infra#902: Hyacinth owns HERMES_HOME (restored from Restic, never copied from
-# Marigold), hermes-config is cloned from Gitea, secrets come from 1Password.
+# infra#902/#903: Hyacinth owns HERMES_HOME (/root/.hermes, restored from Restic,
+# never copied from Marigold); it is also the hermes-config checkout (Gitea);
+# secrets come from 1Password.
 log "checking runtime state exists (restore HERMES_HOME from Restic first otherwise)"
 pct_sh "test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/.env' && test -f '$HERMES_DIR/auth.json'" \
   || { log "ERROR: missing runtime state; see services/hermes-gateway/backup/README.md"; exit 1; }
 
-log "ensuring hermes-config checkout"
-hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
+log "attaching hermes-config (Git) to HERMES_HOME"
+HYACINTH_HERMES_CONFIG_DIR="$HERMES_DIR" hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
 
-log "linking skills and hermes launcher to hermes-config"
+log "linking the hermes command to the release venv (default HERMES_HOME, no wrapper)"
 pct_sh "set -e
-  [ ! -e '$HERMES_DIR/skills' ] || [ -L '$HERMES_DIR/skills' ] || { echo '$HERMES_DIR/skills is a real directory; refusing' >&2; exit 1; }
-  ln -sfn '$CONFIG_DIR/skills' '$HERMES_DIR/skills'
+  [ ! -L '$HERMES_DIR/skills' ] || { echo '$HERMES_DIR/skills is still a symlink (pre-#903 layout); run cutover-hermes-home.sh' >&2; exit 1; }
   mkdir -p /root/.local/bin
-  ln -sfn '$CONFIG_DIR/scripts/hermes-wrapper' /root/.local/bin/hermes
+  ln -sfn '$VENV_DIR/bin/hermes' /root/.local/bin/hermes
 "
 
 log "injecting .env secrets from 1Password (needs the op-work tmux session)"

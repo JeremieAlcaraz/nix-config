@@ -7,7 +7,7 @@ set -euo pipefail
 
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-ENV_PATH="${HYACINTH_ENV_PATH:-/root/.local/state/hermes-runtime/.env}"
+ENV_PATH="${HYACINTH_ENV_PATH:-/root/.hermes/.env}"
 HOST="${HYACINTH_API_SERVER_HOST:-127.0.0.1}"
 PORT="${HYACINTH_API_SERVER_PORT:-8642}"
 

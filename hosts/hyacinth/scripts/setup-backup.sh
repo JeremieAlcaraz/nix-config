@@ -21,7 +21,7 @@ PASSWORD_SOURCE=""
 cat <<'EOF'
 Hyacinth backup convergence plan
   target:       root@hyacinth (Crocus CT113)
-  live source:  native Hermes runtime under /root/.local/state/hermes-runtime
+  live source:  native Hermes runtime under /root/.hermes
   consistency:  SQLite online-backup copies only; the gateway is never paused/stopped
   staging:      /var/lib/hyacinth-backup/hermes-runtime
   repository:   rclone:gdrive_crocus:hyacinth-hermes-runtime
@@ -44,13 +44,13 @@ fi
 # shellcheck disable=SC2016 # The script is intentionally evaluated on Hyacinth.
 remote_check='set -euo pipefail
 systemctl is-active --quiet hermes-gateway.service
-test -f /root/.local/state/hermes-runtime/state.db
-test -f /root/.local/state/hermes-runtime/kanban.db
-test -f /root/.local/state/hermes-runtime/verification_evidence.db
-test -f /root/.local/state/hermes-runtime/response_store.db
-test -f /root/.local/state/hermes-runtime/.env
-test -f /root/.local/state/hermes-runtime/auth.json
-test -f /root/.local/state/hermes-runtime/config.yaml
+test -f /root/.hermes/state.db
+test -f /root/.hermes/kanban.db
+test -f /root/.hermes/verification_evidence.db
+test -f /root/.hermes/response_store.db
+test -f /root/.hermes/.env
+test -f /root/.hermes/auth.json
+test -f /root/.hermes/config.yaml
 if [ -f /etc/systemd/system/hermes-runtime-restic-backup.timer ]; then
   systemctl is-enabled --quiet hermes-runtime-restic-backup.timer
   systemctl show hermes-runtime-restic-backup.timer -p ActiveState -p UnitFileState --no-pager

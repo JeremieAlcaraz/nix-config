@@ -101,8 +101,7 @@
         "runtime": "native-systemd",
         "code_source": "remote",
         "data_paths": [
-          "/root/.local/state/hermes-runtime",
-          "/root/c/hermes-config"
+          "/root/.hermes"
         ]
       },
       {
@@ -136,10 +135,10 @@
         "source": "services/hermes-config",
         "runtime": "native-systemd",
         "code_source": "remote",
-        "data_paths": ["/root/c/hermes-config"],
+        "data_paths": ["/root/.hermes"],
         "dependencies": {
           "coverage": "reviewed",
-          "notes": "Timer qui publie les skills Hermes sur main du dépôt hermes-config (#902), clé de déploiement propre au dépôt.",
+          "notes": "Timer qui publie les skills Hermes de /root/.hermes sur main du dépôt hermes-config (#902, #903), clé de déploiement propre au dépôt.",
           "evidence": ["services/hermes-config/README.md"],
           "services": [{"target": "dandelion/gitea", "purpose": "Dépôt hermes-config (fetch et push fast-forward des skills)", "evidence": ["services/hermes-config/README.md"]}]
         }

@@ -1,5 +1,5 @@
 [Unit]
-Description=Sync hermes-config with Gitea every 15 minutes (infra#902)
+Description=Sync hermes-config with Gitea every 15 minutes (infra#902, #903)
 
 [Timer]
 OnBootSec=5min

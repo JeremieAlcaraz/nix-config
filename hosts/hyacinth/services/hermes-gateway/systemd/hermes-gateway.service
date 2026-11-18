@@ -8,10 +8,10 @@ Type=simple
 User=root
 WorkingDirectory=/root/c/hermes-agent
 Environment=HOME=/root
-Environment=HERMES_HOME=/root/.local/state/hermes-runtime
+Environment=HERMES_HOME=/root/.hermes
 Environment=VIRTUAL_ENV=/root/c/hermes-agent/venv
 Environment=PATH=/root/c/hermes-agent/venv/bin:/root/c/hermes-agent/node_modules/.bin:/root/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-EnvironmentFile=-/root/.local/state/hermes-runtime/.env
+EnvironmentFile=-/root/.hermes/.env
 ExecStart=/root/c/hermes-agent/venv/bin/python -m hermes_cli.main gateway run --replace
 Restart=always
 RestartSec=10

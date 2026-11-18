@@ -28,10 +28,10 @@ Hyacinth is the only Hermes runtime (infra#902); nothing is mirrored from `marig
 
 ```txt
 /root/c/hermes-agent                         # pinned Hermes release (services/hermes-gateway/upgrade/)
-/root/c/hermes-config                        # Git checkout of jeremiealcaraz/hermes-config (skills, plugin, vocabulary, launcher)
-/root/.local/state/hermes-runtime            # HERMES_HOME: mutable state, config.yaml, .env, auth.json (Restic)
-/root/.local/state/hermes-runtime/skills -> /root/c/hermes-config/skills
-/root/.local/bin/hermes -> /root/c/hermes-config/scripts/hermes-wrapper
+/root/.hermes            # HERMES_HOME (Hermes default) = Git checkout of jeremiealcaraz/hermes-config (#903)
+                         #   Git tracks only SOUL.md, README.md and curated skills (allowlist .gitignore);
+                         #   config.yaml, .env, auth.json, memories, sessions, databases: Restic only
+/root/.local/bin/hermes -> /root/c/hermes-agent/venv/bin/hermes   # no wrapper, default HERMES_HOME
 ```
 
 Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gateway/hermes-models.json` and applied **directly to the Hyacinth runtime `config.yaml`** by `just hyacinth-models` (dry-run, then `just hyacinth-models apply <fingerprint>`; then a gateway restart):
@@ -45,7 +45,7 @@ Model routing (2026-11-17) is declared in `hosts/hyacinth/services/hermes-gatewa
 
 Claude is a separate provider key on purpose: Hermes tracks credential cooldowns per provider, so a Codex quota exhaustion must not mark the Claude route unavailable. Both reuse `CLOVER_API_KEY`. The tool only touches `model`, `fallback_providers`, the declared `providers.*` entries and `auxiliary.<declared task>.{provider,model,base_url,fallback_chain}`; it refuses drift and keeps a private backup. Tests: `just hyacinth-models-test`.
 
-`.env` secrets have a single source in 1Password and are injected by `just hyacinth-env-secrets` (mapping `services/hermes-gateway/hermes-env-secrets.json`); the loopback API server settings come from `scripts/configure-hermes-api-server.sh`. Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)). The systemd unit sets `HERMES_HOME=/root/.local/state/hermes-runtime` and `WorkingDirectory=/root/c/hermes-agent`.
+`.env` secrets have a single source in 1Password and are injected by `just hyacinth-env-secrets` (mapping `services/hermes-gateway/hermes-env-secrets.json`); the loopback API server settings come from `scripts/configure-hermes-api-server.sh`. Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)). The systemd unit sets `HERMES_HOME=/root/.hermes` and `WorkingDirectory=/root/c/hermes-agent`.
 
 User-owned project checkouts that Hermes should work on belong under:
 
@@ -57,14 +57,13 @@ This keeps `/root/c` readable as the code area while preserving clear boundaries
 
 ```txt
 /root/c/hermes-agent   # deployed Hermes source; infra-owned, not a user workspace
-/root/c/hermes-config  # versioned Hermes skills/config; infra-owned, not a user workspace
 /root/c/workspaces     # user Gitea project checkouts; intended for frequent Hermes/Plannotator work
 ```
 
 Plannotator annotation roots allow this workspace root, not all of `/root/c`, so project files are convenient to annotate without exposing Hermes runtime secrets or infra checkouts. The wrapper also allows a runtime input staging directory for Telegram inline text or generated markdown:
 
 ```txt
-/root/.local/state/hermes-runtime/plannotator-inputs
+/root/.hermes/plannotator-inputs
 ```
 
 Local annotation targets are resolved through `realpath` before validation, so symlinks inside an allowed root cannot escape to `/etc`, `/root/.ssh`, Hermes runtime secrets, or infra checkouts. HTTP(S) URL targets are still allowed directly. Operators can override the local allowlist with `HERMES_PLANNOTATOR_ALLOWED_ROOTS=/path/one:/path/two` when intentionally debugging.
@@ -175,13 +174,13 @@ This makes the one-session-at-a-time contract explicit until the async callback 
 The systemd unit pins:
 
 ```txt
-HERMES_HOME=/root/.local/state/hermes-runtime
+HERMES_HOME=/root/.hermes
 ```
 
-so gateway auth/config comes from the mutable Hermes runtime state directory, not `/root/.hermes`.
+so the gateway and the manual `hermes` command share the same `/root/.hermes` (Hermes default, #903).
 Hermes model traffic goes through Clover (`https://host.tailnet.example/v1`) as declared in `hermes-models.json`; `just hyacinth-apply` refuses to continue if the live routing drifted from it.
 
-Runtime state (all SQLite databases/sidecars, `memories/`, `sessions/`, `cron/`, pairing/platform metadata and review state) is owned by `hyacinth` under `/root/.local/state/hermes-runtime` and is never copied from marigold. Versioned skills live in the `/root/c/hermes-config` checkout instead.
+Runtime state (all SQLite databases/sidecars, `memories/`, `sessions/`, `cron/`, pairing/platform metadata and review state) is owned by `hyacinth` under `/root/.hermes` and is never copied from marigold. Versioned skills and `SOUL.md` are tracked by the hermes-config Git checkout that is `/root/.hermes` itself; everything else there is ignored by Git.
 
 Live runtime backups are created from the CT, not from marigold's local Hermes checkout. The default Restic repository is:
 
@@ -205,7 +204,7 @@ Backed up by the native `hermes-runtime-restic-backup.service` inside the CT (se
 Intentionally **not** backed up as runtime state:
 
 - `/root/c/hermes-agent` source checkout;
-- `/root/c/hermes-config/skills/` versioned skill files (Git);
+- versioned skill files under `/root/.hermes/skills/` (Git, hermes-config);
 - logs, transient backups, caches, virtualenvs, node modules, `.skills_prompt_snapshot.json`, and Restic password material.
 
 This boundary is important for the Git-native skill workflow: if Hermes creates or patches a skill, that change is published to `hermes-config` by `hermes-config-sync.timer`, not by relying on the Restic runtime snapshot. Conversely, restoring a Restic snapshot should recover conversation/auth/runtime state without overwriting Git-managed skills.

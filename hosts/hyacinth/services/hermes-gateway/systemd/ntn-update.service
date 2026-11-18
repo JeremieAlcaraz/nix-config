@@ -2,7 +2,7 @@
 Description=Validate and atomically promote the latest stable Notion CLI
 Wants=network-online.target
 After=network-online.target
-ConditionPathExists=/root/.local/state/hermes-runtime/.env
+ConditionPathExists=/root/.hermes/.env
 
 [Service]
 Type=oneshot

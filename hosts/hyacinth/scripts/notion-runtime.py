@@ -15,7 +15,7 @@ KEYS = ('NOTION_API_KEY', 'NOTION_API_TOKEN')
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('check',))
-    parser.add_argument('--home', type=Path, default=Path('/root/.local/state/hermes-runtime'))
+    parser.add_argument('--home', type=Path, default=Path('/root/.hermes'))
     args = parser.parse_args()
     try:
         from dotenv import dotenv_values

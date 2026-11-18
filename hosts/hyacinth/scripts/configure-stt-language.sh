@@ -16,5 +16,5 @@ case "${2:-}" in
 esac
 [[ $# -le 2 ]] || exit 2
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- /root/c/hermes-agent/venv/bin/python - --config /root/.local/state/hermes-runtime/config.yaml$ARGS" \
+  "pct exec 113 -- /root/c/hermes-agent/venv/bin/python - --config /root/.hermes/config.yaml$ARGS" \
   < "$HERE/configure-stt-language.py"
