@@ -18,6 +18,21 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 CAPS = ('gogcli', 'beeper-cli', 'beeper-server')
 CACHE = Path.home() / '.cache/infra/agent-tools'
+# Recreation rehearsal (#901): HYACINTH_CTID other than 113 targets that CT through
+# `pct exec` on the Proxmox node; the target must then be named hyacinth-rehearsal.
+PRODUCTION_CTID = '113'
+REHEARSAL_NODE = 'hyacinth-rehearsal'
+
+
+def transport(host):
+    ctid = os.environ.get('HYACINTH_CTID', PRODUCTION_CTID)
+    require(ctid.isdigit(), 'invalid-ctid')
+    if ctid == PRODUCTION_CTID:
+        return ['ssh', '-C', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'StrictHostKeyChecking=yes',
+                '-o', 'ForwardAgent=no', 'root@' + host], host
+    node = os.environ.get('HYACINTH_PROXMOX_NODE', 'crocus')
+    require(node.replace('-', '').isalnum(), 'invalid-node')
+    return ['ssh', '-C', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', node, 'pct', 'exec', ctid, '--'], REHEARSAL_NODE
 
 
 def require(ok, code):
@@ -93,8 +108,11 @@ def controller(root, host, cap, phase='plan', expected=None):
     declarations(root, host, cap)
     pins = json.loads((HERE / 'release.json').read_text())
     code = (HERE / 'target.py').read_text()
+    prefix, target_node = transport(host)
     request = {'host': host, 'capability': cap, 'pins': pins, 'phase': phase,
                'source_sha256': source_digest(root, host)}
+    if target_node != host:
+        request['target_node'] = target_node
     if phase == 'apply':
         require(expected and expected['host'] == host and expected['capability'] == cap and not expected['blocked'], 'approved-plan-required')
         request['expected'] = expected
@@ -102,8 +120,8 @@ def controller(root, host, cap, phase='plan', expected=None):
             binary = CACHE / pins[cap]['binary_sha256']
             require(binary.is_file() and sha(binary) == pins[cap]['binary_sha256'], 'prepare-binary-first')
             request['payload'] = {'sha256': pins[cap]['binary_sha256'], 'base64': base64.b64encode(binary.read_bytes()).decode()}
-    command = ['ssh', '-C', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', '-o', 'StrictHostKeyChecking=yes',
-               '-o', 'ForwardAgent=no', 'root@' + host, 'python3 -c ' + shlex.quote(code)]
+    # Through pct exec, the remote shell on the node parses the quoted code once.
+    command = [*prefix, 'python3 -c ' + shlex.quote(code)] if prefix[-1] != '--' else [*prefix, 'python3', '-c', shlex.quote(code)]
     result = subprocess.run(command, input=json.dumps(request), text=True, capture_output=True, timeout=420)
     try:
         value = json.loads(result.stdout)

@@ -265,7 +265,7 @@ def install_server(request):
 
 
 def apply(request):
-    require(os.geteuid() == 0 and platform.node() == request['host'], 'wrong-target')
+    require(os.geteuid() == 0 and platform.node() == request.get('target_node', request['host']), 'wrong-target')
     # Le dossier et le verrou sont les seuls effets permis avant la relecture du plan.
     require(not STORE.is_symlink(), 'store-symlink')
     STORE.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -304,6 +304,8 @@ def main():
     try:
         request = json.load(sys.stdin)
         require(request['host'] == 'hyacinth', 'unsupported-host')
+        # Only the #901 recreation rehearsal CT may stand in for hyacinth.
+        require(request.get('target_node', 'hyacinth') in ('hyacinth', 'hyacinth-rehearsal'), 'unsupported-target-node')
         result = apply(request) if request['phase'] == 'apply' else observe(request)
         print(json.dumps(result))
         return 2 if result.get('blocked') or result.get('state') == 'partial' else 0

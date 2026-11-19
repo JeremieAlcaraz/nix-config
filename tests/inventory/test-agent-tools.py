@@ -164,6 +164,25 @@ class AgentTools(unittest.TestCase):
         self.assertEqual(set(receipt), {'pin', 'tree', 'wrapper'})
         self.assertFalse((T.STATE / 'beeper/.beeper').exists())
 
+    def test_rehearsal_target_must_match_its_own_name(self):
+        # #901: the rehearsal CT is accepted only when explicitly named as target_node.
+        self.req['target_node'] = 'hyacinth-rehearsal'
+        self.req['expected'] = T.observe(self.req)
+        with patch.object(T.os, 'geteuid', return_value=0):
+            with self.assertRaisesRegex(T.Refused, 'wrong-target'):
+                T.apply(copy.deepcopy(self.req))
+            self.assertFalse(T.STORE.exists())
+            with patch.object(T.platform, 'node', return_value='hyacinth-rehearsal'):
+                # Past the target guard; the non-root test owner then stops it safely.
+                self.assertEqual(T.apply(copy.deepcopy(self.req))['state'], 'partial')
+
+    def test_unknown_target_node_refused(self):
+        self.req.update(phase='plan', target_node='somewhere-else')
+        with patch('sys.stdin') as stdin, patch('builtins.print') as out:
+            stdin.read.return_value = json.dumps(self.req)
+            self.assertEqual(T.main(), 2)
+        self.assertIn('unsupported-target-node', out.call_args[0][0])
+
     def test_wrapper_clears_ambient_google_account(self):
         wrapper = T.wrapper('gogcli')
         self.assertIn('not k.startswith("GOG_")', wrapper)

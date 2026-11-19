@@ -11,6 +11,8 @@ import tempfile
 
 PROFILE = Path('/var/lib/hermes-integrations/google-pro')
 WRAPPER = '/usr/local/bin/gog-pro'
+# hyacinth-rehearsal: recreation rehearsal CT (infra#901), same shared pro identity.
+TARGET_NODES = ('hyacinth', 'hyacinth-rehearsal')
 
 
 def require(ok, code):
@@ -36,7 +38,7 @@ def create(path, content):
 
 def main():
     try:
-        require(os.geteuid() == 0 and os.uname().nodename == 'hyacinth', 'wrong-target')
+        require(os.geteuid() == 0 and os.uname().nodename in TARGET_NODES, 'wrong-target')
         require(PROFILE.is_dir() and not PROFILE.is_symlink() and stat.S_IMODE(PROFILE.stat().st_mode) == 0o700, 'unsafe-profile')
         payload = json.load(sys.stdin)
         recovery, client, password = payload['recovery'], payload['client'], payload['password']
