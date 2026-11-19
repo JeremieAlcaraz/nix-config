@@ -60,7 +60,12 @@ assert_value seedling '.spec.os.release' 13
 for host in aster calendula hyacinth camellia clover bellflower fuchsia larkspur carnation; do
   assert_value "$host" '.kind' proxmox-lxc
   assert_value "$host" '.spec.placement.hypervisor' crocus
-  assert_value "$host" '.spec.placement.template.host' seedling
+  if [[ "$host" == hyacinth ]]; then
+    # infra#901: CT136 is a fresh Debian CT, not a seedling linked clone.
+    assert_value "$host" '.spec.placement.clone' none
+  else
+    assert_value "$host" '.spec.placement.template.host' seedling
+  fi
   assert_value "$host" '.spec.lxc.unprivileged' true
   assert_value "$host" '.spec.lxc.features.nesting' true
   assert_value "$host" '.spec.lxc.devices.tun' true
