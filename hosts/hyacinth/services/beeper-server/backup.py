@@ -96,6 +96,47 @@ def stage(source, destination):
     return check(destination)
 
 
+# Restored in place at cutover (infra#901). installations.json stays local: it describes the
+# pinned binaries installed on this host, not the account state.
+RESTORED = ('config.json', 'targets', 'profiles')
+
+
+def restore(staging, home):
+    """Install a verified snapshot over a fresh, never-started, logged-out server state."""
+    check(staging)
+    manifest = json.loads((staging / 'manifest.json').read_text())
+    profile = home / 'profiles/server/server'
+    require(home.is_dir() and not home.is_symlink() and (home / 'bin/beeper-server').exists())
+    require(not profile.exists() or (profile.is_dir() and not profile.is_symlink() and not any(profile.iterdir())))
+    target = home / 'targets/server.json'
+    require(target.is_file() and 'auth' not in json.loads(target.read_text()))
+    restored = 0
+    for record in manifest['files']:
+        rel = Path(record['path'])
+        if rel.parts[0] not in RESTORED:
+            continue
+        destination = home / rel
+        for ancestor in [destination, *destination.parents]:
+            require(not ancestor.is_symlink())
+            if ancestor == home:
+                break
+        destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        fd, temporary = tempfile.mkstemp(dir=destination.parent, prefix='.restore-')
+        try:
+            with os.fdopen(fd, 'wb') as stream, (staging / rel).open('rb') as source:
+                shutil.copyfileobj(source, stream)
+            os.chown(temporary, record['uid'], record['gid'])
+            os.chmod(temporary, record['mode'])
+            os.replace(temporary, destination)
+        except BaseException:
+            Path(temporary).unlink(missing_ok=True)
+            raise
+        require(sha(destination) == record['sha256'])
+        restored += 1
+    require(restored and 'auth' in json.loads(target.read_text()))
+    return {'restored': restored}
+
+
 def command(args, env=None, parse=False):
     result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=600)
     require(result.returncode == 0)
@@ -104,7 +145,8 @@ def command(args, env=None, parse=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('phase', choices=('backup', 'restore-check'))
+    parser.add_argument('phase', choices=('backup', 'restore-check', 'restore'))
+    parser.add_argument('--snapshot', help='restore: exact snapshot id taken after the old server stopped')
     args = parser.parse_args()
     try:
         require(os.geteuid() == 0 and os.uname().nodename == 'hyacinth')
@@ -143,6 +185,17 @@ def main():
                     shutil.rmtree(temporary)
                 command(['restic', 'backup', str(STAGE), '--host', 'hyacinth', '--tag', 'hyacinth', '--tag', 'beeper-server', '--tag', 'crocus'], env)
                 print(json.dumps({'state': 'backed-up', **proof}))
+        elif args.phase == 'restore':
+            # Cutover only: the old host's server is stopped and this one never ran with an account.
+            require(args.snapshot is not None and args.snapshot.isalnum() and 8 <= len(args.snapshot) <= 64)
+            for verb in ('is-active', 'is-enabled'):
+                require(subprocess.run(['systemctl', verb, '--quiet', 'beeper-server.service']).returncode != 0)
+            snapshots = command(['restic', 'snapshots', '--host', 'hyacinth', '--tag', 'hyacinth,beeper-server', '--path', str(STAGE), args.snapshot, '--json'], env, True)
+            require(len(snapshots) == 1)
+            with tempfile.TemporaryDirectory(prefix='beeper-restore-', dir=PRIVATE) as temporary:
+                command(['restic', 'restore', snapshots[0]['id'], '--target', temporary], env)
+                proof = restore(Path(temporary) / str(STAGE).lstrip('/'), SOURCE)
+                print(json.dumps({'state': 'restored', 'snapshot': snapshots[0]['short_id'], **proof}))
         else:
             snapshots = command(['restic', 'snapshots', '--host', 'hyacinth', '--tag', 'hyacinth,beeper-server', '--path', str(STAGE), '--latest', '1', '--json'], env, True)
             require(len(snapshots) == 1)

@@ -80,6 +80,51 @@ class Backup(unittest.TestCase):
             with closing(sqlite3.connect(dest / 'profiles/test.db')) as restored:
                 self.assertEqual(restored.execute('select count(*) from fixture').fetchone()[0], 2)
 
+    def fresh_home(self):
+        home = self.root / 'home'
+        (home / 'bin').mkdir(parents=True)
+        (home / 'bin/beeper-server').write_text('fictional')
+        (home / 'targets').mkdir()
+        (home / 'targets/server.json').write_text('{"type": "server"}')
+        (home / 'installations.json').write_text('{"local": true}')
+        (home / 'profiles/server/server').mkdir(parents=True)
+        return home
+
+    def staged_with_auth(self):
+        (self.source / 'targets/server.json').write_text('{"type": "server", "auth": {"accessToken": "fictional"}}')
+        (self.source / 'profiles/server/server').mkdir(parents=True)
+        self.database.rename(self.source / 'profiles/server/server/account.db')
+        dest = self.root / 'stage'
+        B.stage(self.source, dest)
+        return dest
+
+    def test_restore_into_fresh_home(self):
+        dest, home = self.staged_with_auth(), self.fresh_home()
+        uid, gid = os.getuid(), os.getgid()
+        m = json.loads((dest / 'manifest.json').read_text())
+        for record in m['files']:
+            record['uid'], record['gid'] = uid, gid
+        (dest / 'manifest.json').write_text(json.dumps(m))
+        self.assertEqual(B.restore(dest, home)['restored'], 3)
+        self.assertIn('auth', json.loads((home / 'targets/server.json').read_text()))
+        self.assertEqual((home / 'installations.json').read_text(), '{"local": true}')
+        with closing(sqlite3.connect(home / 'profiles/server/server/account.db')) as restored:
+            self.assertEqual(restored.execute('select count(*) from fixture').fetchone()[0], 1)
+        self.assertFalse(list(home.rglob('.restore-*')))
+
+    def test_restore_refuses_existing_profile(self):
+        dest, home = self.staged_with_auth(), self.fresh_home()
+        (home / 'profiles/server/server/account.db').write_text('live')
+        with self.assertRaises(ValueError):
+            B.restore(dest, home)
+        self.assertEqual((home / 'profiles/server/server/account.db').read_text(), 'live')
+
+    def test_restore_refuses_logged_in_target(self):
+        dest, home = self.staged_with_auth(), self.fresh_home()
+        (home / 'targets/server.json').write_text('{"auth": {}}')
+        with self.assertRaises(ValueError):
+            B.restore(dest, home)
+
     def test_manifest_escape_refused(self):
         dest = self.root / 'stage'
         B.stage(self.source, dest)
