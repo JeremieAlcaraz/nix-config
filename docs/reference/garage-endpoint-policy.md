@@ -10,7 +10,7 @@ Cette policy est la source de vérité pour choisir une URL Garage. Elle sépare
 | Lire directement un objet J12Z depuis le tailnet sans credential S3 | `https://host.tailnet.example/<object-key>` |
 | Publier un média J12Z sur Internet | `https://assets.jeremiealcaraz.com/<object-key>` |
 | Lire directement un objet Brand depuis le tailnet sans credential S3 | `https://host.tailnet.example/<object-key>` |
-| Publier un média Brand sur Internet | Aucun endpoint canonique actuellement ; créer une origine publique appartenant au produit seulement lorsqu'un consommateur Internet est vérifié |
+| Publier un média Brand sur Internet | `https://brand.jeremiealcaraz.com/images/<id>.<format>` pour les copies publiées explicitement depuis MimiBrand |
 
 L'appartenance au tailnet constitue l'authentification réseau des endpoints `*host.tailnet.example`. Les endpoints website ne demandent ensuite aucune clé S3 pour lire les objets autorisés.
 
@@ -22,6 +22,7 @@ L'appartenance au tailnet constitue l'authentification réseau des endpoints `*h
 | `https://host.tailnet.example` | Tailnet | Garage website, port `3902` | Tailscale uniquement pour les lectures | URL de lecture interne du bucket `j12z-assets` et sélecteur `Host` utilisé derrière l'origine publique | Prévisualisation, diagnostic interne et proxy Hawthorn | Exports publics, HTML public ou opérations S3 |
 | `https://assets.jeremiealcaraz.com` | Internet public | Garage website via Cloudflare Tunnel et Hawthorn | Aucune pour `GET`/`HEAD` | Origine publique canonique des médias éditoriaux J12Z | `j12zcontent`, `j12zdotcom` et consommateurs publics J12Z | Upload, administration Garage, assets Brand ou stockage générique multi-produit |
 | `https://host.tailnet.example` | Tailnet | Garage website, port `3902` | Tailscale uniquement pour les lectures | URL de lecture interne canonique du bucket `brand` | Humains et outillage Brand dans le tailnet | HTML Internet public, opérations S3 ou médias J12Z |
+| `https://brand.jeremiealcaraz.com` | Internet public | Garage website via Cloudflare Tunnel et Hawthorn | Aucune pour `GET`/`HEAD` | Copies raster publiées explicitement, bucket `mimibrand-public` | Destinataires des liens publics MimiBrand | Application, originaux privés, écriture ou administration |
 
 ## Pourquoi deux endpoints J12Z ?
 
@@ -121,7 +122,7 @@ Smoke :
 - Méthodes attendues : `GET` et `HEAD`.
 - Cache : comportement Garage website.
 - Usage actuel : lecture et diagnostic internes. L'application Brand sert les images via ses routes `/api/storage/*` et crée ses liens signés via l'API S3 tailnet.
-- Origine Internet : aucune n'est requise tant qu'aucun consommateur public vérifié ne charge directement les objets Brand.
+- Origine Internet séparée : seules les copies du bucket `mimibrand-public` sont servies par `brand.jeremiealcaraz.com`, avec `Cache-Control: no-store`. Voir le [runbook MimiBrand](../../hosts/hawthorn/services/public-gateway/mimibrand.md).
 - Retrait : seulement après audit des références et remplacement de tous les consommateurs internes.
 
 Smoke :

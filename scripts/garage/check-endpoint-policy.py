@@ -30,6 +30,7 @@ EXPECTED_ENDPOINTS = {
     "https://host.tailnet.example",
     "https://host.tailnet.example",
     "https://assets.jeremiealcaraz.com",
+    "https://brand.jeremiealcaraz.com",
 }
 
 
@@ -86,7 +87,7 @@ def validate_policy() -> None:
         "Website J12Z dans le tailnet",
         "Origine publique J12Z",
         "Website Brand dans le tailnet",
-        "Aucun endpoint canonique actuellement",
+        "https://brand.jeremiealcaraz.com/images/<id>.<format>",
         "Ne pas créer",
         "host.tailnet.example/<bucket>/<object-key>",
     )
