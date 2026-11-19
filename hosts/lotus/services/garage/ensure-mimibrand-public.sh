@@ -22,7 +22,7 @@ if ! awk -v b="$bucket" 'NR>1 && $3==b {found=1} END{exit !found}' <<<"$buckets"
   garage bucket create "$bucket" >/dev/null
 fi
 info=$(garage bucket info "$bucket")
-if ! awk -v b="$bucket" '/^Global alias(es)?:/ {aliases++; if ($NF==b && NF==3) matchName++} /^ +[^ ]/ {extra++} END {exit !(aliases==1 && matchName==1 && !extra)}' <<<"$info"; then
+if ! awk -v b="$bucket" '/^Global alias:/ {aliases++; if ($NF==b && NF==3) matchName++} /^Global aliases:/ {extra++} END {exit !(aliases==1 && matchName==1 && !extra)}' <<<"$info"; then
   echo 'Unexpected bucket aliases; refusing to change the bucket.' >&2
   exit 1
 fi
