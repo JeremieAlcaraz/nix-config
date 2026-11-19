@@ -173,6 +173,31 @@ in
       '';
     };
 
+    # MimiBrand: an isolated loopback origin. Only explicitly published copies
+    # from the dedicated website bucket can be returned by this listener.
+    virtualHosts."http://brand.jeremiealcaraz.com:8086" = {
+      extraConfig = ''
+        bind 127.0.0.1
+        header {
+          Cache-Control "no-store"
+          X-Content-Type-Options "nosniff"
+          Content-Security-Policy "default-src 'none'; sandbox"
+          -Server
+        }
+        @image {
+          method GET HEAD
+          path_regexp brandImage ^/images/[a-f0-9]{64}\.(png|jpg|webp)$
+        }
+        handle @image {
+          reverse_proxy http://lotus:3902 {
+            header_up Host host.tailnet.example
+            header_down Cache-Control "no-store"
+          }
+        }
+        respond "Not Found" 404
+      '';
+    };
+
     # VirtualHost de test (preview hawthorn)
     virtualHosts."http://hawthorn-preview.jeremiealcaraz.com" = {
       extraConfig = ''
