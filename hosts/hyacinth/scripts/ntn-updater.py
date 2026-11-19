@@ -199,7 +199,7 @@ def main():
     if args.mode == 'dry-run':
         print('Hyacinth: latest stable official release, SHA-256, isolated probe, atomic promotion, daily timer. No network/secret/mutation.')
         return 0
-    if os.geteuid()!=0 or platform.node() not in ('hyacinth','hermes-runner') or platform.machine()!='x86_64':
+    if os.geteuid()!=0 or platform.node() not in ('hyacinth','hermes-runner','hyacinth-rehearsal') or platform.machine()!='x86_64':
         print('Refused: updater is restricted to Hyacinth Linux x86_64 root');return 1
     if args.mode == 'check':
         try:

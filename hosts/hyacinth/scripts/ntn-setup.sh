@@ -7,6 +7,8 @@ WORKLOAD="$ROOT/hosts/hyacinth/services/hermes-gateway"
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo 'invalid HYACINTH_CTID' >&2; exit 2; }
+# #901: any CT other than 113 is the recreation rehearsal and must be named as such.
+TARGET_NAME=hyacinth; [[ "$CTID" == 113 ]] || TARGET_NAME=hyacinth-rehearsal
 # shellcheck disable=SC2029 # Only constant mode-specific commands reach this function.
 remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c $(printf '%q' "set -euo pipefail; $1")"; }
 case "$MODE" in
@@ -15,7 +17,7 @@ case "$MODE" in
   update) remote 'systemctl start ntn-update.service; /root/c/hermes-agent/venv/bin/python /usr/local/lib/hyacinth/ntn-updater.py check'; exit 0 ;;
   pause) remote 'systemctl disable --now ntn-update.timer'; exit 0 ;;
   rollback) remote 'systemctl disable --now ntn-update.timer; /root/c/hermes-agent/venv/bin/python /usr/local/lib/hyacinth/ntn-updater.py rollback'; exit 0 ;;
-  apply) [[ "${2:-}" == hyacinth ]] || { echo 'apply requires exact target: apply hyacinth' >&2; exit 2; } ;;
+  apply) [[ "${2:-}" == "$TARGET_NAME" ]] || { echo "apply requires exact target: apply $TARGET_NAME" >&2; exit 2; } ;;
   *) echo 'usage: ntn-setup.sh [dry-run|check|apply hyacinth|update|pause|rollback]' >&2; exit 2 ;;
 esac
 PRIVATE="$(mktemp -d)"; trap 'rm -rf "$PRIVATE"' EXIT
@@ -25,6 +27,7 @@ cp "$WORKLOAD/bin/ntn-managed" "$WORKLOAD/systemd/ntn-update.service" "$WORKLOAD
 # tar contains only reviewed non-secret source files. Stage before publishing launcher.
 # shellcheck disable=SC2016 # These variables belong to the remote shell.
 STAGE='set -euo pipefail
+[ "$(hostname)" = '"$TARGET_NAME"' ] || { echo "Refusing: CT is not '"$TARGET_NAME"'" >&2; exit 1; }
 umask 077
 staging=$(mktemp -d)
 trap '\''rm -rf "$staging"'\'' EXIT
