@@ -9,6 +9,7 @@ RestartSec=5
 TimeoutStartSec=120
 WorkingDirectory=/opt/daisy-apps/brand/app
 EnvironmentFile=/opt/daisy-apps/brand/.env
+Environment=BRAND_ENABLE_PUBLIC_SHARING=true
 ExecStartPre=/opt/daisy-apps/_shared/wait-tailscale-dns.sh host.tailnet.example
 ExecStart=/usr/bin/node /opt/daisy-apps/brand/app/server/prod.mjs
 
