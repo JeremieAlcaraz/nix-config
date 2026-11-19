@@ -183,6 +183,61 @@ class AgentTools(unittest.TestCase):
             self.assertEqual(T.main(), 2)
         self.assertIn('unsupported-target-node', out.call_args[0][0])
 
+    def test_pinned_server_archive_installed_without_feed(self):
+        # #901: the server comes from the pinned archive (SHA512), never "latest" from the feed.
+        import io, tarfile
+        self.req['capability'] = 'beeper-cli'
+        self.assertEqual(self.apply()['state'], 'changed')
+        server = b'\x7fELF' + b'fictional-server'
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode='w:gz') as tar:
+            info = tarfile.TarInfo('beeper-server-9.9.9-linux-x64/beeper-server')
+            info.size, info.mode = len(server), 0o755
+            tar.addfile(info, io.BytesIO(server))
+        data = buf.getvalue()
+        pin = {'version': '9.9.9', 'channel': 'stable', 'environment': 'production', 'feed_url': 'https://feed.invalid',
+               'url': 'https://archive.invalid/s.tar.gz', 'sha512': base64.b64encode(hashlib.sha512(data).digest()).decode()}
+        req = copy.deepcopy(self.req)
+        req['capability'] = 'beeper-server'
+        req['pins']['beeper-server'] = pin
+        del req['payload']
+        home = T.STATE / 'beeper/.beeper'
+
+        def fake_run(args, **kwargs):
+            if 'targets' in args:
+                (home / 'targets').mkdir(parents=True, exist_ok=True)
+                (home / 'targets/server.json').write_text(json.dumps({'type': 'server', 'baseURL': 'http://127.0.0.1:23373', 'dataDir': str(home / 'profiles/server/server')}))
+            return b''
+        opened = []
+
+        def fake_open(request, timeout=None):
+            opened.append(request.full_url)
+            self.assertTrue(request.get_header('User-agent'))
+            return io.BytesIO(data)
+        with patch.object(T, 'run', side_effect=fake_run), patch.object(T.urllib.request, 'urlopen', side_effect=fake_open):
+            result = self.apply(req)
+            self.assertEqual(result['state'], 'changed', result)
+            self.assertEqual(opened, [pin['url']])
+            link = home / 'bin/beeper-server'
+            self.assertEqual(link.read_bytes(), server)
+            self.assertEqual(json.loads((home / 'installations.json').read_text())['server']['version'], '9.9.9')
+            self.assertEqual(self.apply(req)['state'], 'unchanged')
+            self.assertEqual(opened, [pin['url']])
+
+    def test_pinned_server_archive_integrity_refused(self):
+        import io
+        self.req['capability'] = 'beeper-cli'
+        self.apply()
+        req = copy.deepcopy(self.req)
+        req['capability'] = 'beeper-server'
+        req['pins']['beeper-server'] = {'version': '9.9.9', 'channel': 'stable', 'environment': 'production',
+                                        'feed_url': 'x', 'url': 'https://archive.invalid', 'sha512': 'bad'}
+        with patch.object(T.urllib.request, 'urlopen', return_value=io.BytesIO(b'tampered')):
+            result = self.apply(req)
+        self.assertEqual(result, {**result, 'state': 'partial', 'code': 'server-archive-integrity'})
+        self.assertFalse((T.STATE / 'beeper/.beeper/apps').exists())
+        self.assertEqual([p.name for p in (T.STATE / 'beeper').iterdir() if p.name.startswith('.server-install')], [])
+
     def test_wrapper_clears_ambient_google_account(self):
         wrapper = T.wrapper('gogcli')
         self.assertIn('not k.startswith("GOG_")', wrapper)

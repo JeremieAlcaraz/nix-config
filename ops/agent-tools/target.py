@@ -14,7 +14,9 @@ import shutil
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
+import time
 import urllib.request
 
 CAPS = ('gogcli', 'beeper-cli', 'beeper-server')
@@ -243,22 +245,58 @@ def install_binary(request):
 
 
 def install_server(request):
+    # #901 : `beeper install server` installe toujours la dernière version du feed, sans
+    # option de version. On installe donc l'archive épinglée elle-même (URL + SHA512),
+    # avec la disposition du CLI (apps/server/<canal>-<version>, bin/, installations.json),
+    # puis le CLI officiel déclare la cible. Le feed peut avancer sans casser une reconstruction.
     pin = request['pins']['beeper-server']
-    # L'installateur upstream doit encore servir exactement le feed approuvé.
-    with urllib.request.urlopen(pin['feed_url'], timeout=30) as stream:
-        feed = json.load(stream)
-    require(all(feed.get(k) == pin[k] for k in ('version', 'url', 'sha512')), 'server-feed-changed')
     private_directory(STATE)
     private_directory(STATE / 'beeper')
-    env = {'HOME': str(STATE / 'beeper'), 'BEEPER_CLI_CONFIG_DIR': str(STATE / 'beeper/.beeper'), 'PATH': '/usr/bin:/bin', 'TMPDIR': str(STATE / 'beeper')}
-    cli = str(STORE / 'beeper-cli/bin/beeper')
-    run([cli, 'install', 'server', '--channel', 'stable', '--server-env', 'production', '--yes', '--json'], env=env, timeout=360)
     home = STATE / 'beeper/.beeper'
-    archives = list((home / 'apps/server').rglob('beeper-server-*.tar.gz'))
-    require(len(archives) == 1, 'server-archive-unexpected')
-    actual = base64.b64encode(file_hash(archives[0], 'sha512').digest()).decode()
-    require(actual == pin['sha512'], 'server-archive-integrity')
-    run([cli, 'targets', 'add', 'server', 'server', '--port', '23373', '--server-env', 'production', '--default', '--json'], env=env)
+    for p in (home, home / 'apps', home / 'bin'):
+        require(not p.is_symlink(), 'directory-symlink')
+    require(not (home / 'apps').exists() and not (home / 'bin/beeper-server').exists()
+            and not (home / 'installations.json').exists(), 'server-leftovers')
+    staging = Path(tempfile.mkdtemp(prefix='.server-install.', dir=STATE / 'beeper'))
+    try:
+        archive = staging / 'server.tar.gz'
+        # The Beeper CDN answers 403 to Python's default User-Agent.
+        fetch = urllib.request.Request(pin['url'], headers={'User-Agent': 'infra-agent-tools/1'})
+        with urllib.request.urlopen(fetch, timeout=60) as stream, archive.open('wb') as out:
+            shutil.copyfileobj(stream, out, 1024 * 1024)
+        actual = base64.b64encode(file_hash(archive, 'sha512').digest()).decode()
+        require(actual == pin['sha512'], 'server-archive-integrity')
+        member = f"beeper-server-{pin['version']}-linux-x64/beeper-server"
+        with tarfile.open(archive) as handle:
+            entry = handle.getmember(member)
+            require(entry.isfile(), 'server-binary-not-regular')
+            version_dir = staging / f"{pin['channel']}-{pin['version']}"
+            version_dir.mkdir(mode=0o755)
+            binary = version_dir / 'beeper-server'
+            with handle.extractfile(entry) as src, binary.open('wb') as out:
+                shutil.copyfileobj(src, out, 1024 * 1024)
+        require(binary.read_bytes()[:4] == b'\x7fELF', 'not-linux-executable')
+        os.chmod(binary, 0o755)
+        archive.unlink()
+        (home / 'apps/server').mkdir(parents=True, mode=0o755)
+        os.chmod(home / 'apps', 0o755)
+        final = home / 'apps/server' / version_dir.name
+        os.replace(version_dir, final)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    (home / 'bin').mkdir(mode=0o755, exist_ok=True)
+    os.symlink(str(final / 'beeper-server'), home / 'bin/beeper-server')
+    now = time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime())
+    write_new(home / 'installations.json', json.dumps({'server': {
+        'kind': 'server', 'channel': pin['channel'], 'serverEnv': pin['environment'],
+        'bundleID': 'com.automattic.beeper.server', 'version': pin['version'],
+        'path': str(home / 'bin/beeper-server'), 'feedURL': pin['feed_url'], 'downloadURL': pin['url'],
+        'installedAt': now, 'updatedAt': now}}).encode())
+    cli = str(STORE / 'beeper-cli/bin/beeper')
+    # The CLI unpacks itself through TMPDIR; a throw-away dir leaves no archive behind.
+    with tempfile.TemporaryDirectory(prefix='.cli-tmp.', dir=STATE / 'beeper') as cli_tmp:
+        env = {'HOME': str(STATE / 'beeper'), 'BEEPER_CLI_CONFIG_DIR': str(home), 'PATH': '/usr/bin:/bin', 'TMPDIR': cli_tmp}
+        run([cli, 'targets', 'add', 'server', 'server', '--port', '23373', '--server-env', 'production', '--default', '--json'], env=env)
     write_new(UNIT, unit().encode(), 0o644)
     run(['systemctl', 'daemon-reload'])
     write_new(STORE / 'beeper-server.json', json.dumps({'pin': pin, 'tree': tree(home / 'apps')}).encode())

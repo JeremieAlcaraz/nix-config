@@ -31,9 +31,9 @@ ou un résultat `partial` impose une observation et un examen ; aucun replay
 ou rollback automatique. Le compte rendu `changed: 0` d’un résultat partiel
 ne signifie pas absence d’effets.
 
-L’installation du serveur utilise le CLI officiel stable, refuse un feed
-différent des pins et vérifie le SHA512 de l’archive téléchargée avant toute
-activation. Elle prépare une unité système, initialement inactive. La connexion
+L’installation du serveur télécharge l’archive épinglée (et non la dernière
+version du feed), vérifie son SHA512 avant extraction, puis déclare la cible
+avec le CLI officiel. Elle prépare une unité système, initialement inactive. La connexion
 au compte et la vérification du nouvel appareil sont des étapes distinctes.
 
 Contrats opérationnels :

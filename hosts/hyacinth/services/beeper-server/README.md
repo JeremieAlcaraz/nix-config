@@ -5,11 +5,16 @@ son API sur `127.0.0.1:23373`. Marigold n’est pas un fournisseur de cette
 intégration. Les messages et les sessions ne sont jamais une preuve publique.
 
 Versions et SHA : `ops/agent-tools/release.json`. Le contrôleur installe le client
-Linux officiel, puis utilise **`beeper install server`**, canal `stable`, environnement
-`production`. Le feed doit correspondre à la version, l’URL et le SHA512 épinglés ;
-l’archive réellement téléchargée est ensuite vérifiée. Un feed modifié ou une
-installation interrompue bloque la suite : aucun passage implicite à nightly,
-upgrade, suppression ou replay automatique.
+Linux officiel, puis installe **l’archive serveur épinglée** (URL de la version,
+SHA512 vérifié avant extraction) dans la disposition du CLI
+(`.beeper/apps/server/<canal>-<version>/beeper-server`, lien `.beeper/bin/beeper-server`,
+`installations.json`), puis déclare la cible avec `beeper targets add server`.
+`beeper install server` n’est plus utilisé (infra#901) : il prend toujours la dernière
+version du feed et n’a pas d’option de version, ce qui rendait une reconstruction
+impossible dès que Beeper publiait une nouvelle version. Monter de version = changer
+le pin dans `release.json` (version, URL, SHA512 lus dans le feed) et le tester.
+Une archive différente, des restes d’une installation ou une installation
+interrompue bloquent la suite : aucun upgrade, suppression ou replay automatique.
 
 ```sh
 python3 ops/agent-tools/manage.py prepare beeper-cli
