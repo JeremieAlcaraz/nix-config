@@ -7,6 +7,7 @@ PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="hermes-gateway.service"
 UNIT_SRC="hosts/hyacinth/services/hermes-gateway/systemd/${SERVICE_NAME}"
 UNIT_DEST="/etc/systemd/system/${SERVICE_NAME}"
+APT_PACKAGES="git curl ca-certificates ffmpeg ripgrep build-essential pkg-config restic rclone"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.hermes}"
 AGENT_DIR="${HYACINTH_AGENT_DIR:-/root/c/hermes-agent}"
 WORKSPACES_DIR="${HYACINTH_WORKSPACES_DIR:-/root/c/workspaces}"
@@ -30,6 +31,16 @@ log "checking runtime state exists (restore HERMES_HOME from Restic first otherw
 pct_sh "test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/.env' && test -f '$HERMES_DIR/auth.json'" \
   || { log "ERROR: missing runtime state; see services/hermes-gateway/backup/README.md"; exit 1; }
 
+# Debian packages Hermes tools rely on (voice: ffmpeg; search: ripgrep; native builds),
+# plus restic/rclone for the runtime backup. Previously installed by hand on CT113.
+log "ensuring declared Debian packages"
+pct_sh "set -e
+  export DEBIAN_FRONTEND=noninteractive
+  need=''
+  for p in ${APT_PACKAGES}; do dpkg -s \$p >/dev/null 2>&1 || need=\"\$need \$p\"; done
+  if [ -n \"\$need\" ]; then apt-get update -q; apt-get install -y -q --no-install-recommends \$need; else echo 'packages already installed'; fi
+"
+
 log "attaching hermes-config (Git) to HERMES_HOME"
 HYACINTH_HERMES_CONFIG_DIR="$HERMES_DIR" hosts/hyacinth/scripts/configure-hermes-config-checkout.sh
 
@@ -39,6 +50,9 @@ hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 # Frozen pinned release (uv.lock); a present release is never reinstalled or modified.
 log "ensuring the pinned Hermes release is installed"
 hosts/hyacinth/scripts/install-hermes-release.sh
+
+log "ensuring the pinned Node runtime and browser tools"
+hosts/hyacinth/scripts/install-hermes-node.sh
 
 log "linking the hermes command to the release venv (default HERMES_HOME, no wrapper)"
 pct_sh "set -e

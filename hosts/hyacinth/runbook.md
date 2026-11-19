@@ -40,7 +40,7 @@ The apply flow:
 7. refuses to continue if model routing drifted from `hermes-models.json` (`just hyacinth-models`) or other settings from `hermes-settings.yaml` (`just hyacinth-hermes-settings`);
 8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.hermes/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
-10. builds and installs the Plannotator CLI from `~/code/plannotator` to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+10. downloads the pinned Plannotator Gitea release, verifies its SHA-256 and installs it to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
 11. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
 12. ensures the Python venv exists and can import Hermes (the Hermes release itself is deployed by the [controlled upgrade](services/hermes-gateway/upgrade/README.md));
 13. stops any unmanaged `hermes_cli.main gateway run` process;

@@ -4,10 +4,13 @@ set -euo pipefail
 MODE="${1:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 WORKLOAD="$ROOT/hosts/hyacinth/services/hermes-gateway"
+CTID="${HYACINTH_CTID:-113}"
+PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
+[[ "$CTID" =~ ^[0-9]+$ ]] || { echo 'invalid HYACINTH_CTID' >&2; exit 2; }
 # shellcheck disable=SC2029 # Only constant mode-specific commands reach this function.
-remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- bash -c $(printf '%q' "set -euo pipefail; $1")"; }
+remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c $(printf '%q' "set -euo pipefail; $1")"; }
 case "$MODE" in
-  dry-run) echo 'Hyacinth CT113: official stable ntn, verified isolated candidate, atomic promotion, daily timer; no download/SSH/secret/mutation.'; exit 0 ;;
+  dry-run) echo "Hyacinth CT${CTID}: official stable ntn, verified isolated candidate, atomic promotion, daily timer; no download/SSH/secret/mutation."; exit 0 ;;
   check) remote '/root/c/hermes-agent/venv/bin/python /usr/local/lib/hyacinth/ntn-updater.py check; systemctl is-enabled ntn-update.timer; systemctl is-active ntn-update.timer'; exit 0 ;;
   update) remote 'systemctl start ntn-update.service; /root/c/hermes-agent/venv/bin/python /usr/local/lib/hyacinth/ntn-updater.py check'; exit 0 ;;
   pause) remote 'systemctl disable --now ntn-update.timer'; exit 0 ;;
@@ -44,4 +47,4 @@ systemctl is-active --quiet ntn-update.timer
 '
 # shellcheck disable=SC2029 # Reviewed constant script is quoted for the remote shell.
 COPYFILE_DISABLE=1 tar --format ustar -C "$PRIVATE" -cf - ntn-updater.py ntn-managed ntn-update.service ntn-update.timer | \
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- bash -c $(printf '%q' "$STAGE")"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c $(printf '%q' "$STAGE")"

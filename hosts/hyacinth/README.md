@@ -150,11 +150,7 @@ just hyacinth-restore-smoke apply
 /usr/local/share/plannotator/build-info
 ```
 
-Default source checkout on `marigold`:
-
-```txt
-~/code/plannotator
-```
+The Linux binary comes from the private Gitea release pinned in `services/plannotator/release.json`. The installer downloads it using the operator's Tea configuration and checks its SHA-256 before installation. The Plannotator factory records the upstream source and personal adaptations in the release manifest.
 
 Reinstall just this binary with:
 
@@ -163,7 +159,7 @@ cd ~/code/infra
 just hyacinth-plannotator-install
 ```
 
-`just hyacinth-apply` also installs it by default. Set `HYACINTH_INSTALL_PLANNOTATOR=0` to skip this during an apply, or `HYACINTH_PLANNOTATOR_SKIP_UI_BUILD=1` to reuse existing Plannotator UI build artifacts during the binary build.
+`just hyacinth-apply` also installs it by default. Set `HYACINTH_INSTALL_PLANNOTATOR=0` to skip this during an apply.
 
 Hermes should call the wrapper, not the raw CLI:
 
