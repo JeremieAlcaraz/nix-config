@@ -78,6 +78,14 @@ else
   echo "installed $RELEASE"
 fi
 
+# Hermes resolves uv on PATH for on-demand dependencies (tools/lazy_deps.py): expose the
+# pinned uv as /root/.local/bin/uv unless a regular file (CT113's older uv) is already there.
+UV="/root/.local/share/infra-uv/$UV_VERSION/uv"
+mkdir -p /root/.local/bin
+if [ -x "$UV" ] && { [ ! -e /root/.local/bin/uv ] || [ -L /root/.local/bin/uv ]; }; then
+  ln -sfn "$UV" /root/.local/bin/uv
+fi
+
 if [ -L "$LINK" ]; then
   [ "$(readlink "$LINK")" = "$RELEASE" ] || { echo "$LINK points to another release; switch only through the upgrade procedure" >&2; exit 1; }
 elif [ -e "$LINK" ]; then

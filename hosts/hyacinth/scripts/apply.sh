@@ -54,6 +54,9 @@ hosts/hyacinth/scripts/install-hermes-release.sh
 log "ensuring the pinned Node runtime and browser tools"
 hosts/hyacinth/scripts/install-hermes-node.sh
 
+log "ensuring the pinned tirith security scanner"
+hosts/hyacinth/scripts/install-tirith.sh
+
 log "linking the hermes command to the release venv (default HERMES_HOME, no wrapper)"
 pct_sh "set -e
   [ ! -L '$HERMES_DIR/skills' ] || { echo '$HERMES_DIR/skills is still a symlink (pre-#903 layout); run cutover-hermes-home.sh' >&2; exit 1; }
