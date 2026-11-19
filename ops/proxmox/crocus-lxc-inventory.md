@@ -129,7 +129,14 @@ Pourquoi il existe : environnement généraliste pour expérimentation AI/dev, a
 
 Note : son statut doit rester explicitement `sandbox` ou devenir disposable ; il ne faut pas le traiter comme production sans owner/runtime clair.
 
-### CT 113 — `hyacinth`
+### CT 136 — `hyacinth`
+
+- Production Hyacinth depuis la bascule du 2026-11-19 (infra#901), reconstruite depuis Git, 1Password et Restic.
+- Ressources : 2 cores, 2048 MiB RAM, 2048 MiB swap, rootfs 20 GiB (`local-zfs:subvol-136-disk-0`, archive Debian 13.6).
+- IP LAN : DHCP (`192.0.2.10` à la bascule). IP Tailscale : `192.0.2.20`.
+- Services Tailscale : `svc:hermes` (9119), `svc:plannotator` (19432), Plannotator Inbox `:43671`/`:8443`.
+
+### CT 113 — `hyacinth` (retiré, renommé `hyacinth-retired`, arrêté, `onboot 0`)
 
 - État : `running`.
 - Lifecycle cible : `production` ou `lab`, à confirmer.
@@ -220,13 +227,14 @@ Pourquoi il existe : fournir un proxy CLIProxyAPI utilisable par Codex via le ta
 | 109 | `foxglove` | DHCP, arrêté | n/a | n/a | SurrealDB `:8000` si relancé |
 | 110 | `calendula` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | HTTP `:8787` |
 | 112 | `aster` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | pi worker / tâches détachées |
-| 113 | `hyacinth` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | Hermes gateway process, pas de port public observé |
+| 113 | `hyacinth-retired` | arrêté | `192.0.2.20` | `host.tailnet.example` | ancienne production Hyacinth, arrêtée le 2026-11-19 (infra#901) |
 | 114 | `camellia` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://admin.jeremiealcaraz.com` |
 | 115 | `clover` | `192.0.2.10` | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
 | 116 | `bellflower` | DHCP | `192.0.2.20` | `host.tailnet.example` | Google Messages bridge / Matrix ports |
 | 117 | `fuchsia` | DHCP | `192.0.2.20` | `host.tailnet.example` | Meta bridge / Matrix ports |
 | 118 | `larkspur` | DHCP | `192.0.2.20` | `host.tailnet.example` | `https://host.tailnet.example` |
 | 119 | `carnation` | DHCP | `192.0.2.20` | `host.tailnet.example` | Instagram bridge / Matrix port |
+| 136 | `hyacinth` | DHCP | `192.0.2.20` | `host.tailnet.example` | `svc:hermes`, `svc:plannotator`, Inbox `:43671` |
 
 ## Recommandations pour les issues suivantes
 

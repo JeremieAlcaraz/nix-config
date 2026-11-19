@@ -12,7 +12,7 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 UNIT="$ROOT/hosts/hyacinth/services/hermes-gateway/systemd/hermes-desktop-backend.service"

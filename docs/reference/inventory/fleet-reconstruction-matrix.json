@@ -576,7 +576,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "mode": "lxc-reconstruction",
-      "production_object_id": 113,
+      "production_object_id": 136,
       "result": "PASS",
       "secrets": {
         "manifest": "secrets/hyacinth.yaml.example",

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SERVICE_NAME="${HYACINTH_SERVICE_NAME:-hermes-gateway.service}"
 HERMES_DIR="${HYACINTH_DEST_DIR:-/root/.hermes}"

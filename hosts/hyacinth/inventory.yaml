@@ -24,13 +24,9 @@
       "cluster": "homelab",
       "hypervisor": "crocus",
       "platform": "proxmox",
-      "ctid": 113,
-      "template": {
-        "host": "seedling",
-        "ctid": 106,
-        "source_node": "crocus"
-      },
-      "clone": "linked",
+      "ctid": 136,
+      "os_template": "local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst",
+      "clone": "none",
       "storage": "local-zfs"
     },
     "resources": {
@@ -38,7 +34,7 @@
       "cores": 2,
       "memory_mb": 2048,
       "swap_mb": 2048,
-      "disk_gb": 100,
+      "disk_gb": 20,
       "storage": "local-zfs"
     },
     "lxc": {

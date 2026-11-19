@@ -15,7 +15,7 @@ ARCHIVE="$DEST/export.tgz"
 cleanup() { rm -f "$ARCHIVE"; }
 trap cleanup EXIT
 # The only interpolated remote value is an exact 64-hex snapshot ID.
-ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- bash -s -- '$SNAPSHOT'" > "$ARCHIVE" <<'REMOTE'
+ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- bash -s -- '$SNAPSHOT'" > "$ARCHIVE" <<'REMOTE'
 set -euo pipefail
 umask 077
 # shellcheck disable=SC1091

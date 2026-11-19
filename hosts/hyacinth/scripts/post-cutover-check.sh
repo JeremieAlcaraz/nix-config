@@ -3,7 +3,7 @@
 set -euo pipefail
 umask 077
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  'pct exec 113 -- /root/c/hermes-agent/venv/bin/python -' <<'PY'
+  'pct exec 136 -- /root/c/hermes-agent/venv/bin/python -' <<'PY'
 from contextlib import closing
 import json
 from pathlib import Path

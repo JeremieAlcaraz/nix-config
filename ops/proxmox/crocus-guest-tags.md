@@ -28,7 +28,8 @@ Les tags sont des valeurs Proxmox séparées par des points-virgules. Le set eff
 | 110 | `calendula` | `crocus;ct;production;calendula;reminderd` |
 | 111 | `snowdrop` | `crocus;vm;sandbox;snowdrop;ubuntu` |
 | 112 | `aster` | `crocus;ct;sandbox;aster;ai` |
-| 113 | `hyacinth` | `crocus;ct;lab;hyacinth;hermes;runner` |
+| 136 | `hyacinth` | `crocus;ct;hermes;hyacinth;lab;runner` |
+| 113 | `hyacinth-retired` | arrêté, `onboot 0` — ancienne production, suppression après validation (infra#901) |
 | 114 | `camellia` | `crocus;ct;production;camellia;admin` |
 | 115 | `clover` | `crocus;ct;production;clover;codex;proxy` |
 | 116 | `bellflower` | `crocus;ct;production;bellflower;bridge;gmessages;matrix` |

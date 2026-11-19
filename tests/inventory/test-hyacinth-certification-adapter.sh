@@ -39,7 +39,7 @@ cat >"$SOURCE_CONFIG" <<'JSON'
 JSON
 PRODUCTION_CONFIG="$TMP/production-config.json"
 cat >"$PRODUCTION_CONFIG" <<'JSON'
-{"hostname":"hyacinth","unprivileged":1,"features":"nesting=1","rootfs":"local-zfs:basevol-106-disk-0/subvol-113-disk-0,size=100G","tags":"crocus;ct;hermes;hyacinth;lab;runner","cores":2,"memory":2048,"swap":2048}
+{"hostname":"hyacinth","unprivileged":1,"features":"nesting=1","rootfs":"local-zfs:basevol-106-disk-0/subvol-136-disk-0,size=100G","tags":"crocus;ct;hermes;hyacinth;lab;runner","cores":2,"memory":2048,"swap":2048}
 JSON
 
 
@@ -77,7 +77,7 @@ def guest_path(p):
 
 
 if "pvesh get /cluster/resources" in command:
-    values = [{"id": "lxc/113", "vmid": 113, "name": "hyacinth", "status": "running", "node": "crocus", "type": "lxc"}]
+    values = [{"id": "lxc/136", "vmid": 136, "name": "hyacinth", "status": "running", "node": "crocus", "type": "lxc"}]
     if exists():
         values.append({"id": "lxc/9113", "vmid": 9113, "name": "hyacinth-cert", "status": status(), "node": "crocus", "type": "lxc"})
     print(json.dumps(values))
@@ -85,21 +85,21 @@ elif "storage/local-zfs/content" in command:
     print(json.dumps([{"volid": "local-zfs:basevol-106-disk-0/subvol-9113-disk-0"}] if exists() else []))
 elif "lxc/106/config" in command:
     print(json.dumps(source))
-elif "lxc/113/config" in command:
+elif "lxc/136/config" in command:
     print(json.dumps(production))
 elif re.search(r"pct status '?106'?", command):
     print("status: stopped")
-elif re.search(r"pct status '?113'?", command):
+elif re.search(r"pct status '?136'?", command):
     print("status: running")
 elif re.search(r"pct status '?9113'?", command):
     if not exists():
         raise SystemExit(2)
     print("status: " + status())
-elif "pct exec '113'" in command and "hermes-gateway.service" in command:
+elif "pct exec '136'" in command and "hermes-gateway.service" in command:
     print("MainPID=1234\\nActiveState=active\\nSubState=running\\n1")
-elif "pct exec '113' -- cat /root/.config/rclone/rclone.conf" in command:
+elif "pct exec '136' -- cat /root/.config/rclone/rclone.conf" in command:
     print("[gdrive_crocus]\\ntype = drive\\n")
-elif "pct exec '113' -- cat /root/.config/restic/hyacinth-hermes-runtime-password" in command:
+elif "pct exec '136' -- cat /root/.config/restic/hyacinth-hermes-runtime-password" in command:
     print("fixture-restic-password")
 elif "pct clone" in command:
     if exists():
@@ -275,7 +275,7 @@ run_case success env >"$TMP/success.log"
 [[ ! -e "$TMP/success-state/infra/fleet-certification/active-ledger.json" ]]
 history="$(find "$TMP/success-state/infra/fleet-certification/history" -name '*-hyacinth.json' -print -quit)"
 jq -e '.status == "CLEAN" and .phases.restore == "PASS" and .phases.synthetic_runtime == "PASS" and .phases.health == "PASS" and .phases.production_immutable == "PASS" and .phases.source_install == "PASS"' "$history" >/dev/null
-if grep -E "pct (destroy|stop|shutdown|set) '113'" "$TMP/success-commands.log"; then
+if grep -E "pct (destroy|stop|shutdown|set) '136'" "$TMP/success-commands.log"; then
   echo "production Hyacinth CT was mutated during certification" >&2
   exit 1
 fi

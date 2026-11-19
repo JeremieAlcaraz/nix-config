@@ -6,15 +6,15 @@ export COPYFILE_DISABLE=1
 SHA=83eef741bd07d5d39d5d5ecb4b9bba022c9544fb
 SOURCE="${HYACINTH_REHEARSAL_SOURCE:-$HOME/.local/state/infra/hermes-upgrade-842/source}"
 if [[ "$#" == 1 && "$1" == --test-swap ]]; then
-  DIR="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 -- mktemp -d /var/tmp/hermes-upgrade-swap.XXXXXX')"
+  DIR="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 136 -- mktemp -d /var/tmp/hermes-upgrade-swap.XXXXXX')"
   [[ "$DIR" =~ ^/var/tmp/hermes-upgrade-swap\.[[:alnum:]]{6}$ ]] || exit 1
-  trap 'ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- rm -rf -- '\''$DIR'\''"' EXIT
-  tar --no-xattrs -C hosts/hyacinth/scripts -cf - exchange-upgrade-paths.py | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- tar -xf - -C '$DIR'"
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-swap-842-$$ -p MemoryMax=128M -p CPUQuota=50% -p RuntimeMaxSec=45 /root/c/hermes-agent/venv/bin/python '$DIR/exchange-upgrade-paths.py' --self-test"
+  trap 'ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- rm -rf -- '\''$DIR'\''"' EXIT
+  tar --no-xattrs -C hosts/hyacinth/scripts -cf - exchange-upgrade-paths.py | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- tar -xf - -C '$DIR'"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-swap-842-$$ -p MemoryMax=128M -p CPUQuota=50% -p RuntimeMaxSec=45 /root/c/hermes-agent/venv/bin/python '$DIR/exchange-upgrade-paths.py' --self-test"
   exit
 fi
 if [[ "$#" == 1 && "$1" == --inspect ]]; then
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- sh -c 'systemctl show hermes-gateway.service -p MainPID -p ActiveState; systemctl list-units --all \"hermes-upgrade-prepare-842-*\" --no-pager; test ! -f /root/c/hermes-agent.releases/$SHA/.infra-prepared.json || python3 -m json.tool /root/c/hermes-agent.releases/$SHA/.infra-prepared.json'"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- sh -c 'systemctl show hermes-gateway.service -p MainPID -p ActiveState; systemctl list-units --all \"hermes-upgrade-prepare-842-*\" --no-pager; test ! -f /root/c/hermes-agent.releases/$SHA/.infra-prepared.json || python3 -m json.tool /root/c/hermes-agent.releases/$SHA/.infra-prepared.json'"
   exit
 fi
 [[ "$#" == 1 && "$1" == --prepare ]] || { echo 'Usage: prepare-upgrade.sh --prepare|--inspect|--test-swap (no activation)' >&2; exit 2; }
@@ -60,15 +60,15 @@ printf '{"candidate_sha":"%s","archive_sha256":"%s","release":"%s","package_vers
   "$SHA" "$DIGEST" "$RELEASE" > "$RELEASE/.infra-prepared.json"
 echo "Prepared $RELEASE; production source/runtime/service unchanged."
 REMOTE
-echo 'Creating private staging directory on CT113.'
-REMOTE_DIR="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 -- mktemp -d /var/tmp/hermes-upgrade-prepare.XXXXXX')"
+echo 'Creating private staging directory on CT136.'
+REMOTE_DIR="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 136 -- mktemp -d /var/tmp/hermes-upgrade-prepare.XXXXXX')"
 [[ "$REMOTE_DIR" =~ ^/var/tmp/hermes-upgrade-prepare\.[[:alnum:]]{6}$ ]] || exit 1
 cleanup() {
   rm -rf "$STAGE"
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- rm -rf -- '$REMOTE_DIR'" || echo 'WARNING: staging cleanup failed' >&2
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- rm -rf -- '$REMOTE_DIR'" || echo 'WARNING: staging cleanup failed' >&2
 }
 trap cleanup EXIT
 echo 'Transferring the verified source archive and preparation helper.'
-tar --no-xattrs -C "$STAGE" -cf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- tar -xf - -C '$REMOTE_DIR'"
+tar --no-xattrs -C "$STAGE" -cf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- tar -xf - -C '$REMOTE_DIR'"
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-prepare-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=180 bash '$REMOTE_DIR/prepare.sh' '$SHA' '$DIGEST' '$REMOTE_DIR/source.tar'"
+  "pct exec 136 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-prepare-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=180 bash '$REMOTE_DIR/prepare.sh' '$SHA' '$DIGEST' '$REMOTE_DIR/source.tar'"

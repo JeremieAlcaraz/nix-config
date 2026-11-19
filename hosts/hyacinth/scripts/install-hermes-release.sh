@@ -8,7 +8,7 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 SHA=83eef741bd07d5d39d5d5ecb4b9bba022c9544fb
 VERSION=0.21.5

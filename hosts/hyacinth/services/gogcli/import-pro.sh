@@ -3,10 +3,10 @@
 # Hyacinth CT (README.md "Authentification et récupération"), from the three 1Password
 # objects, through stdin only. Run inside the authenticated op-work tmux session.
 # Then checks `gog auth list --check` (read-only) and prints only success/failure.
-# HYACINTH_CTID (default 113) / HYACINTH_PROXMOX_NODE (default crocus).
+# HYACINTH_CTID (default 136) / HYACINTH_PROXMOX_NODE (default crocus).
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 here="$(cd "$(dirname "$0")" && pwd)"
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo "invalid HYACINTH_CTID" >&2; exit 2; }

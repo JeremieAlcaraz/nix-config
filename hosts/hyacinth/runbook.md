@@ -12,12 +12,12 @@ place : ce n'est **pas** une commande sûre de basculement de version.
 
 `spec.lxc.onboot: true` déclare le démarrage automatique. Vérification :
 `just guest-onboot hyacinth check`. Convergence autorisée :
-`just guest-onboot hyacinth apply hyacinth:113` (aucun redémarrage).
+`just guest-onboot hyacinth apply hyacinth:136` (aucun redémarrage).
 
 ## Inspect
 
 ```bash
-ssh crocus 'pct exec 113 -- pgrep -af "hermes_cli.main gateway"; pct exec 113 -- tailscale status --self'
+ssh crocus 'pct exec 136 -- pgrep -af "hermes_cli.main gateway"; pct exec 136 -- tailscale status --self'
 just hyacinth-check
 ```
 
@@ -31,7 +31,7 @@ just hyacinth-apply
 
 The apply flow:
 
-1. ensures CT `113` exists, provisioning via `pve-ct-provider` only if absent;
+1. ensures CT `136` exists, provisioning via `pve-ct-provider` only if absent;
 2. refuses to continue if `HERMES_HOME` (`config.yaml`, `.env`, `auth.json`) is missing: restore it from Restic first ([backup procedure](services/hermes-gateway/backup/README.md)); nothing is copied from `marigold`;
 3. attaches `/root/.hermes` to the `hermes-config` Git repo from Gitea with its repo-scoped write deploy key (`just hyacinth-hermes-config-checkout`), checking out only missing tracked files and never overwriting restored state;
 4. links `/root/.local/bin/hermes` directly to `/root/c/hermes-agent/venv/bin/hermes` (no wrapper; default `HERMES_HOME`, #903);
@@ -50,15 +50,28 @@ The apply flow:
 
 ### Recreating Hyacinth on a fresh CT (infra#901)
 
-Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than 113 must be named `hyacinth-rehearsal` and is never started, nor gets backup timers, before cutover):
+Production is CT 136 since the cutover of 2026-11-19; CT 113 (`hyacinth-retired`, stopped, `onboot 0`) is the previous production, kept until deletion is approved.
 
-1. `hosts/hyacinth/scripts/restore-runtime.sh` — `HERMES_HOME` and `/root/.plannotator` from Restic (Beeper Server state only at cutover, with CT113's server stopped);
+Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than the production CTID must be named `hyacinth-rehearsal` and is never started, nor gets backup timers, before cutover):
+
+1. `hosts/hyacinth/scripts/restore-runtime.sh` — `HERMES_HOME` and `/root/.plannotator` from Restic (Beeper Server state only at cutover, with the old server stopped);
 2. `hosts/hyacinth/scripts/apply.sh` with `HYACINTH_START=0` and rehearsal-specific Gitea key titles/paths;
 3. agent tools: `just capabilities plan/apply` for `gogcli`, `beeper-cli`, `beeper-server` (`HYACINTH_CTID` set: the plan carries `target_node: hyacinth-rehearsal`), then `HYACINTH_CTID=<id> hosts/hyacinth/services/gogcli/import-pro.sh` in the `op-work` session (shared pro identity, no new consent);
 4. `HYACINTH_CTID=<id> hosts/hyacinth/scripts/ntn-setup.sh`;
-5. `hosts/hyacinth/scripts/compare-hosts.sh 113 <id>` — read-only structural diff (no values); remaining differences must each be explained (history, leftovers, live state, cutover-only items).
+5. `hosts/hyacinth/scripts/compare-hosts.sh <production> <id>` — read-only structural diff (no values); remaining differences must each be explained (history, leftovers, live state, cutover-only items).
 
-Cutover-only: backup timers and units (`hyacinth-backup-setup`, Beeper backup, Plannotator Inbox timer), Tailscale Serve (`just ts-service-add hermes …`), Beeper login/state, starting the gateway.
+#### Cutover (done once, 2026-11-19, CT 113 → CT 136)
+
+Never two hosts running Hermes, Beeper or Plannotator at once: services are **disabled**, not just stopped.
+
+1. Check no Hermes cron job is due (`cron/jobs.json`).
+2. Old host: `systemctl disable --now` the backup, config-sync and ntn timers, then `hermes-gateway`, `hermes-desktop-backend`, `plannotator-inbox`, `beeper-server`; run `hermes-config-sync` once (skills pushed), then the three backup services by hand. Note the three snapshot ids; `hyacinth-beeper-backup restore-check` must pass.
+3. New CT (gateway still stopped, `hermes-config-sync.timer` stopped): `HYACINTH_RESTORE_REPLACE=1 HYACINTH_RESTORE_SNAPSHOT=<runtime> HYACINTH_RESTORE_PLANNOTATOR_SNAPSHOT=<plannotator> restore-runtime.sh apply <id>` in `op-work`. Rehearsal copies go aside to `/root/.local/state/hermes-pre-cutover-<UTC>`; the Git checkout, `node/` and `bin/` stay.
+4. Identity: `just ts-service-drain hermes root@hyacinth apply` and the same for `plannotator`; old host `tailscale set --hostname=hyacinth-retired`, `pct set <old> --onboot 0 --hostname hyacinth-retired`, `pct shutdown`. New CT: `pct set <id> --hostname hyacinth --onboot 1 --tags …`, `/etc/hostname`, `/etc/hosts`, `tailscale set --hostname=hyacinth`. Replace the `hyacinth` line in Marigold's `known_hosts` with the new ED25519 host key read through `pct exec`.
+5. Beeper: `python3 hosts/hyacinth/services/beeper-server/setup-backup.py` plan/apply, then `ssh root@hyacinth python3 /usr/local/libexec/hyacinth-beeper-backup restore --snapshot <beeper>` (refuses a started or logged-in server), then `systemctl enable --now beeper-server` and `beeper accounts list`.
+6. `systemctl enable --now hermes-gateway hermes-desktop-backend plannotator-inbox`; `just ts-service-add hermes root@hyacinth 9119` and `plannotator … 19432` (the plannotator backend only listens during a review session: `ts-serve-on-host.sh` needs a temporary placeholder listener on 19432); `plannotator inbox link --list` must show the peers online.
+7. `setup-backup.sh apply hyacinth` (op-work), `plannotator-inbox/apply.sh`, then enable and start all timers (`hermes-runtime-restic-backup`, `beeper-server-backup`, `plannotator-inbox-backup`, `hermes-config-sync`, `ntn-update`) and run each backup once.
+8. Copy uncommitted user workspaces (`/root/c/workspaces`) from the stopped old rootfs (`/rpool/data/subvol-<old>-disk-0`).
 
 Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)).
 
@@ -124,7 +137,7 @@ Install or update only the Hermes-facing wrapper:
 just hyacinth-plannotator-wrapper-install
 ```
 
-The installer cross-compiles the Plannotator hook server with Bun for Linux x64, copies it into CT113, and writes build metadata to:
+The installer cross-compiles the Plannotator hook server with Bun for Linux x64, copies it into CT136, and writes build metadata to:
 
 ```txt
 /usr/local/share/plannotator/build-info
@@ -133,15 +146,15 @@ The installer cross-compiles the Plannotator hook server with Bun for Linux x64,
 Smoke-test the installed CLI and wrapper:
 
 ```bash
-ssh crocus 'pct exec 113 -- plannotator --help'
-ssh crocus 'pct exec 113 -- plannotator annotate --help'
-ssh crocus 'pct exec 113 -- hermes-plannotator-annotate --help'
+ssh crocus 'pct exec 136 -- plannotator --help'
+ssh crocus 'pct exec 136 -- plannotator annotate --help'
+ssh crocus 'pct exec 136 -- hermes-plannotator-annotate --help'
 ```
 
 For a non-interactive startup smoke test, use a short timeout because Plannotator waits for browser feedback:
 
 ```bash
-ssh crocus 'pct exec 113 -- sh -lc '\''
+ssh crocus 'pct exec 136 -- sh -lc '\''
   echo "# Plannotator smoke" > /tmp/plannotator-smoke.md
   PLANNOTATOR_REMOTE=1 PLANNOTATOR_PORT=19432 PLANNOTATOR_SKIP_BROWSER_OPEN=1 \
     timeout 5s plannotator annotate --json --gate /tmp/plannotator-smoke.md || true
@@ -171,7 +184,7 @@ The wrapper keeps stdout reserved for a single JSON object (immediate `pending` 
 The Tailscale Service needs both its proxy configuration and a host advertisement. Inspect the service configuration with `tailscale serve status --json` (plain `status` can say `No serve config` while a named Service exists). If the existing `svc:plannotator` configuration points to `http://127.0.0.1:19432` but Hyacinth is no longer advertising it, restore the advertisement:
 
 ```bash
-ssh crocus 'pct exec 113 -- tailscale serve advertise svc:plannotator'
+ssh crocus 'pct exec 136 -- tailscale serve advertise svc:plannotator'
 ```
 
 Verify the full HTTPS URL from another tailnet device, including the JavaScript assets. A timeout before TCP connects points to routing or service advertisement; HTTP 403 with `X-Plannotator-Error: host_not_allowed` points to the session's proxy hostname configuration. Changes to `PLANNOTATOR_PUBLIC_URL` require a fresh Plannotator process.
@@ -229,7 +242,7 @@ just hyacinth-check
 
 Expected:
 
-- CT `113` is running;
+- CT `136` is running;
 - Tailscale self identity responds;
 - `/root/.hermes/{config.yaml,auth.json,.env}` exist on the CT;
 - `/root/c/hermes-agent/pyproject.toml` and `/root/c/hermes-agent/venv/bin/python` exist on the CT;
@@ -257,7 +270,7 @@ Valider par un vrai vocal Telegram.
 
 ## Back up live runtime state
 
-See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT113**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
+See [`services/hermes-gateway/backup/README.md`](services/hermes-gateway/backup/README.md) for the full contract. Backup runs **natively on CT136**, on the same host as the live gateway, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...).
 
 ```bash
 just hyacinth-backup-setup-dry-run
@@ -302,19 +315,19 @@ Retired Marigold-pull mechanism (superseded under #673):
 ## Logs
 
 ```bash
-ssh crocus 'pct exec 113 -- journalctl -u hermes-gateway -n 100 --no-pager'
+ssh crocus 'pct exec 136 -- journalctl -u hermes-gateway -n 100 --no-pager'
 ```
 
 Follow logs:
 
 ```bash
-ssh crocus 'pct exec 113 -- journalctl -u hermes-gateway -f'
+ssh crocus 'pct exec 136 -- journalctl -u hermes-gateway -f'
 ```
 
 ## Restart
 
 ```bash
-ssh crocus 'pct exec 113 -- systemctl restart hermes-gateway.service'
+ssh crocus 'pct exec 136 -- systemctl restart hermes-gateway.service'
 ```
 
 ## Safety

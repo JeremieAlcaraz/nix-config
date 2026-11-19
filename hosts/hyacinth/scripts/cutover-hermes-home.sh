@@ -5,7 +5,7 @@
 # apply stages the updated units/scripts first; see cutover-hermes-home.py for the steps.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 MODE="${1:-preflight}"
 CONFIRM="${2:-}"

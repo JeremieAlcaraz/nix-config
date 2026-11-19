@@ -36,7 +36,7 @@ CROCUS_PREFIX="/tmp/hyacinth-cert-$PLAN_HASH"
   echo "hyacinth adapter refused unexpected plan identity" >&2
   exit 1
 }
-[[ "$TEMP_NAME" == hyacinth-cert && "$STORAGE" == local-zfs && "$PRODUCTION_NODE" == crocus && "$PRODUCTION_CTID" == 113 ]] || {
+[[ "$TEMP_NAME" == hyacinth-cert && "$STORAGE" == local-zfs && "$PRODUCTION_NODE" == crocus && "$PRODUCTION_CTID" == 136 ]] || {
   echo "hyacinth adapter refused unexpected temporary/production target" >&2
   exit 1
 }

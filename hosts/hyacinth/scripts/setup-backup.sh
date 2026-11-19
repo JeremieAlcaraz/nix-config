@@ -20,7 +20,7 @@ PASSWORD_SOURCE=""
 
 cat <<'EOF'
 Hyacinth backup convergence plan
-  target:       root@hyacinth (Crocus CT113)
+  target:       root@hyacinth (Crocus CT136)
   live source:  native Hermes runtime under /root/.hermes
   consistency:  SQLite online-backup copies only; the gateway is never paused/stopped
   staging:      /var/lib/hyacinth-backup/hermes-runtime

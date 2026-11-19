@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Plannotator Inbox on Hyacinth: config allow-list, unit, backup script and timer.
-# Default target: CT113 named hyacinth (Proxmox node crocus, via pct exec).
+# Default target: CT136 named hyacinth (Proxmox node crocus, via pct exec).
 # HYACINTH_CTID=<other> targets the recreation rehearsal CT (infra#901), which must be
 # named hyacinth-rehearsal; there the backup timer is never enabled (it would write
 # Restic snapshots as host "hyacinth") and HYACINTH_START=0 leaves the inbox stopped.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo 'invalid HYACINTH_CTID' >&2; exit 2; }
 [[ -z "${1:-}" || "$1" == root@hyacinth ]] || { echo 'Refusing unexpected host' >&2; exit 1; }
-name=hyacinth; [[ "$CTID" == 113 ]] || name=hyacinth-rehearsal
+name=hyacinth; [[ "$CTID" == 136 ]] || name=hyacinth-rehearsal
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 ct() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c $(printf '%q' "$1")"; }
 # /dev/stdin is not readable by install(1) through pct exec (unprivileged CT): stage via cat.

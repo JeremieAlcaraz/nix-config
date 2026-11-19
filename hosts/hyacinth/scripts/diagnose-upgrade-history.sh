@@ -5,7 +5,7 @@ set +x
 umask 077
 export COPYFILE_DISABLE=1
 if [[ "$#" == 1 && "$1" == --policy ]]; then
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python -c 'import json,yaml; from pathlib import Path; config=yaml.safe_load(Path(\"/root/.hermes/config.yaml\").read_text()) or {}; s=config.get(\"sessions\") or {}; keys=(\"auto_prune\",\"retention_days\",\"auto_archive\",\"vacuum_after_prune\",\"min_interval_hours\"); print(json.dumps({\"live_explicit_session_policy\":{key:s.get(key,\"not_explicit\") for key in keys}}))'"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- /root/c/hermes-agent/venv/bin/python -c 'import json,yaml; from pathlib import Path; config=yaml.safe_load(Path(\"/root/.hermes/config.yaml\").read_text()) or {}; s=config.get(\"sessions\") or {}; keys=(\"auto_prune\",\"retention_days\",\"auto_archive\",\"vacuum_after_prune\",\"min_interval_hours\"); print(json.dumps({\"live_explicit_session_policy\":{key:s.get(key,\"not_explicit\") for key in keys}}))'"
   exit
 fi
 KEEP=0
@@ -16,7 +16,7 @@ ROOT=''
 cleanup() {
   rm -rf "$STAGE"
   if [[ "$ROOT" =~ ^/var/tmp/hermes-upgrade-rehearsal\.[[:alnum:]]{6}$ ]]; then
-    ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- rm -rf -- '$ROOT'"
+    ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- rm -rf -- '$ROOT'"
   fi
 }
 trap cleanup EXIT
@@ -54,8 +54,8 @@ env -i PATH="$RELEASE/venv/bin:/usr/bin:/bin" HOME="$ROOT/observer-home" \
 [[ "$(systemctl show hermes-gateway.service -p MainPID -p ActiveState)" == "$BEFORE" ]] || exit 1
 echo 'Diagnostic completed; production service/PID unchanged.'
 JOB
-ROOT="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 -- mktemp -d /var/tmp/hermes-upgrade-rehearsal.XXXXXX')"
+ROOT="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 136 -- mktemp -d /var/tmp/hermes-upgrade-rehearsal.XXXXXX')"
 [[ "$ROOT" =~ ^/var/tmp/hermes-upgrade-rehearsal\.[[:alnum:]]{6}$ ]] || exit 1
-tar --no-xattrs -C "$STAGE" -cf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- tar -xf - -C '$ROOT'"
+tar --no-xattrs -C "$STAGE" -cf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- tar -xf - -C '$ROOT'"
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-history-diagnostic-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=180 -p TimeoutStopSec=20 bash '$ROOT/job.sh' '$ROOT' '$KEEP'"
+  "pct exec 136 -- systemd-run --wait --pipe --collect --unit=hermes-history-diagnostic-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=180 -p TimeoutStopSec=20 bash '$ROOT/job.sh' '$ROOT' '$KEEP'"

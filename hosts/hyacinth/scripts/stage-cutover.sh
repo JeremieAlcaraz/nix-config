@@ -10,13 +10,13 @@ MODE="${1:-}"
   exit 2
 }
 OPERATOR=/root/.local/state/hermes-upgrade-842/operator
-ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- mkdir -p -m 700 '$OPERATOR'"
+ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- mkdir -p -m 700 '$OPERATOR'"
 tar --no-xattrs -C hosts/hyacinth/scripts -cf - cutover-upgrade.py exchange-upgrade-paths.py | \
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- tar -xf - -C '$OPERATOR'"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- tar -xf - -C '$OPERATOR'"
 if [[ "$MODE" == --inspect ]]; then
-  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- /root/c/hermes-agent/venv/bin/python '$OPERATOR/cutover-upgrade.py' --inspect"
+  ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- /root/c/hermes-agent/venv/bin/python '$OPERATOR/cutover-upgrade.py' --inspect"
 else
   # Invoke only after separate reviewed production approval and Telegram interruption warning.
   ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-    "pct exec 113 -- /root/c/hermes-agent/venv/bin/python '$OPERATOR/cutover-upgrade.py' '$MODE' '$SHA' --expect-pid '$3'"
+    "pct exec 136 -- /root/c/hermes-agent/venv/bin/python '$OPERATOR/cutover-upgrade.py' '$MODE' '$SHA' --expect-pid '$3'"
 fi

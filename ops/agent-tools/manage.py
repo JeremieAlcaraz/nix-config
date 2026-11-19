@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 CAPS = ('gogcli', 'beeper-cli', 'beeper-server')
 CACHE = Path.home() / '.cache/infra/agent-tools'
-# Recreation rehearsal (#901): HYACINTH_CTID other than 113 targets that CT through
+# Recreation rehearsal (#901): HYACINTH_CTID other than 136 (production since the #901 cutover) targets that CT through
 # `pct exec` on the Proxmox node; the target must then be named hyacinth-rehearsal.
-PRODUCTION_CTID = '113'
+PRODUCTION_CTID = '136'
 REHEARSAL_NODE = 'hyacinth-rehearsal'
 
 

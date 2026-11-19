@@ -1366,7 +1366,7 @@
       ]
     },
     {
-      "ctid": 113,
+      "ctid": 136,
       "description": "Hermes Agent gateway runner",
       "environment": "lab",
       "hostname": "hyacinth",
@@ -1385,7 +1385,7 @@
       "resources": {
         "architecture": "amd64",
         "cores": 2,
-        "disk_gb": 100,
+        "disk_gb": 20,
         "memory_mb": 2048,
         "storage": "local-zfs",
         "swap_mb": 2048

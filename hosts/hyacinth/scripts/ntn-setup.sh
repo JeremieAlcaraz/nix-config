@@ -4,11 +4,11 @@ set -euo pipefail
 MODE="${1:-dry-run}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 WORKLOAD="$ROOT/hosts/hyacinth/services/hermes-gateway"
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo 'invalid HYACINTH_CTID' >&2; exit 2; }
-# #901: any CT other than 113 is the recreation rehearsal and must be named as such.
-TARGET_NAME=hyacinth; [[ "$CTID" == 113 ]] || TARGET_NAME=hyacinth-rehearsal
+# #901: any CT other than 136 (production since the cutover) is a recreation rehearsal and must be named as such.
+TARGET_NAME=hyacinth; [[ "$CTID" == 136 ]] || TARGET_NAME=hyacinth-rehearsal
 # shellcheck disable=SC2029 # Only constant mode-specific commands reach this function.
 remote() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c $(printf '%q' "set -euo pipefail; $1")"; }
 case "$MODE" in

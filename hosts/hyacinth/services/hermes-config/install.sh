@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the hermes-config sync timer on Hyacinth (idempotent). infra#902.
 set -euo pipefail
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 push() { ssh "$PROXMOX_NODE" "pct exec ${CTID} -- bash -c 'umask 022; cat > $2.tmp && chmod $3 $2.tmp && mv -f $2.tmp $2'" < "$HERE/$1"; }

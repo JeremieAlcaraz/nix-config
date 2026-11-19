@@ -9,4 +9,4 @@ case "${1:-check}" in
   *) echo 'usage: notion-secrets.sh [check]  (values: just hyacinth-env-secrets)' >&2; exit 2 ;;
 esac
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  'pct exec 113 -- /root/c/hermes-agent/venv/bin/python - check' <"$ROOT/hosts/hyacinth/scripts/notion-runtime.py"
+  'pct exec 136 -- /root/c/hermes-agent/venv/bin/python - check' <"$ROOT/hosts/hyacinth/scripts/notion-runtime.py"

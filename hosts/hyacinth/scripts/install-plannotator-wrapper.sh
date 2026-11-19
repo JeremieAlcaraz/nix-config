@@ -2,7 +2,7 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 WRAPPER_SRC="${HYACINTH_PLANNOTATOR_WRAPPER_SRC:-hosts/hyacinth/services/hermes-gateway/bin/hermes-plannotator-annotate}"
 WRAPPER_DEST="${HYACINTH_PLANNOTATOR_WRAPPER_DEST:-/usr/local/bin/hermes-plannotator-annotate}"

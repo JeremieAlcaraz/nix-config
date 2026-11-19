@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 CT_NAME="${HYACINTH_CT_NAME:-hyacinth}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 PROVIDER_DIR="${HYACINTH_PROVIDER_DIR:-$HOME/c/pve-ct-provider}"

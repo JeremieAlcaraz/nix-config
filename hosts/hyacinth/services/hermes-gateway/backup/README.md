@@ -28,7 +28,7 @@ Excluded state:
 
 This replaces the previous mechanism (`hosts/hyacinth/scripts/backup-state.sh`, retired under #673), which pulled runtime state over SSH from the CT and ran `restic backup` **from Marigold**, using credentials stored on Marigold. That mechanism silently stopped producing snapshots after 2026-05-28 once the companion macOS LaunchAgent was disabled, and the last real snapshot predated this migration by more than a month.
 
-Hyacinth now backs up **natively on CT113**, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...): the backup job runs on the same host as the live gateway it protects, with its own local Restic/rclone credentials.
+Hyacinth now backs up **natively on the production CT (CT136 since the infra#901 cutover)**, matching every other certified workload (Freesia, Fuchsia, Gardenia, Carnation, ...): the backup job runs on the same host as the live gateway it protects, with its own local Restic/rclone credentials.
 
 ## Consistency boundary
 

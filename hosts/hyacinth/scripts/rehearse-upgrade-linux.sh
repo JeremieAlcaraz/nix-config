@@ -20,7 +20,7 @@ cleanup() {
   rm -rf "$STAGE"
   if [[ "$REMOTE_ROOT" =~ ^/var/tmp/hermes-upgrade-rehearsal\.[[:alnum:]]{6}$ ]]; then
     ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-      "pct exec 113 -- rm -rf -- '$REMOTE_ROOT'" || echo 'WARNING: remote rehearsal cleanup failed' >&2
+      "pct exec 136 -- rm -rf -- '$REMOTE_ROOT'" || echo 'WARNING: remote rehearsal cleanup failed' >&2
   fi
 }
 trap cleanup EXIT
@@ -98,13 +98,13 @@ env -i PATH="$ROOT/source/.venv/bin:/usr/bin:/bin" HOME="$ROOT/isolated-home" \
   "$ROOT/source/.venv/bin/python" -c 'import hermes_cli.main; import importlib.metadata; print("gateway import OK; package=" + importlib.metadata.version("hermes-agent"))'
 systemctl show hermes-gateway.service -p ActiveState -p MainPID -p ActiveEnterTimestamp
 JOB
-REMOTE_ROOT="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 113 -- mktemp -d /var/tmp/hermes-upgrade-rehearsal.XXXXXX')"
+REMOTE_ROOT="$(ssh -o BatchMode=yes -o ConnectTimeout=10 crocus 'pct exec 136 -- mktemp -d /var/tmp/hermes-upgrade-rehearsal.XXXXXX')"
 [[ "$REMOTE_ROOT" =~ ^/var/tmp/hermes-upgrade-rehearsal\.[[:alnum:]]{6}$ ]] || { echo 'unexpected remote staging path' >&2; exit 1; }
 tar --no-xattrs -C "$STAGE" -czf - . | ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- tar -xzf - -C '$REMOTE_ROOT'"
+  "pct exec 136 -- tar -xzf - -C '$REMOTE_ROOT'"
 # CPU and memory limits prevent test parallelism from starving the production bot.
 LIMIT=600
 if [[ "$FOCUSED" -eq 1 ]]; then LIMIT=180; fi
 ssh -o BatchMode=yes -o ConnectTimeout=10 crocus \
-  "pct exec 113 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-rehearsal-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=$LIMIT env PYTHON_CPU_COUNT=2 bash '$REMOTE_ROOT/job.sh' '$REMOTE_ROOT' '$SNAPSHOT' '$SHA' '$FOCUSED'"
+  "pct exec 136 -- systemd-run --wait --pipe --collect --unit=hermes-upgrade-rehearsal-842-$$ -p MemoryMax=512M -p CPUQuota=50% -p RuntimeMaxSec=$LIMIT env PYTHON_CPU_COUNT=2 bash '$REMOTE_ROOT/job.sh' '$REMOTE_ROOT' '$SNAPSHOT' '$SHA' '$FOCUSED'"
 echo 'Linux rehearsal passed; temporary directory cleanup runs on exit. Production gateway untouched.'

@@ -1,6 +1,6 @@
 # hyacinth
 
-`hyacinth` is the flower name for CT `113` on `crocus`; its legacy name was `hermes-runner`.
+`hyacinth` is the flower name for CT `136` on `crocus` (CT `113` until the infra#901 cutover on 2026-11-19); its legacy name was `hermes-runner`.
 
 ## Why it exists
 
@@ -16,7 +16,7 @@ Google Workspace pro et Beeper sont préparés pour Hermes via le [profil gogcli
 
 `hyacinth` is a first-class LXC host under `hosts/hyacinth/`.
 
-- CTID: `113`
+- CTID: `136`
 - Current runtime hostname: `hyacinth`
 - Legacy runtime hostname: `hermes-runner`
 - Provider: `pve-ct-provider`
@@ -110,7 +110,7 @@ git clone gitea@host.tailnet.example:jeremiealcaraz/my-repo.git
 ```bash
 cd ~/code/infra
 
-# Create CT113 if absent, check restored state, clone hermes-config, link skills/launcher,
+# Create CT136 if absent, check restored state, clone hermes-config, link skills/launcher,
 # inject .env secrets from 1Password (run inside the op-work tmux session), install systemd unit
 just hyacinth-apply
 

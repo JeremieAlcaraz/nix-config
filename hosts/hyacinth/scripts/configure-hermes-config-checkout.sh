@@ -7,7 +7,7 @@
 # attached in place and only missing tracked files are checked out.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 CHECKOUT_DIR="${HYACINTH_HERMES_CONFIG_DIR:-/root/.hermes}"
 GITEA_ORIGIN="${HYACINTH_GITEA_ORIGIN:-https://host.tailnet.example}"

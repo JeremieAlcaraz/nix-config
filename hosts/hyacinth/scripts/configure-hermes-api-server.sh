@@ -5,7 +5,7 @@
 # `just hyacinth-env-secrets` and is only checked for presence here (infra#902).
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 ENV_PATH="${HYACINTH_ENV_PATH:-/root/.hermes/.env}"
 HOST="${HYACINTH_API_SERVER_HOST:-127.0.0.1}"

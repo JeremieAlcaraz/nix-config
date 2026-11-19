@@ -1,6 +1,6 @@
 # Beeper Server local pour Hermes — #899
 
-Le serveur s’exécute nativement sur Hyacinth (Crocus CT113). `beeper-cli` utilise
+Le serveur s’exécute nativement sur Hyacinth (Crocus CT136). `beeper-cli` utilise
 son API sur `127.0.0.1:23373`. Marigold n’est pas un fournisseur de cette
 intégration. Les messages et les sessions ne sont jamais une preuve publique.
 

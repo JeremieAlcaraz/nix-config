@@ -11,7 +11,7 @@ from pathlib import Path
 
 DECLARATION = Path(__file__).resolve().parents[1] / "services/hermes-gateway/hermes-env-secrets.json"
 # Same path as the other Hyacinth helpers: Proxmox node, then pct exec into the CT.
-CTID = os.environ.get("HYACINTH_CTID", "113")
+CTID = os.environ.get("HYACINTH_CTID", "136")
 NODE = os.environ.get("HYACINTH_PROXMOX_NODE", "crocus")
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", NODE]
 

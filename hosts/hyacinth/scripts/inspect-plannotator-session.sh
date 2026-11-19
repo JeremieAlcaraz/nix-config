@@ -6,7 +6,7 @@ if [[ "$#" != 1 || ! "$1" =~ ^pln_[A-Za-z0-9_-]+$ ]]; then
   exit 2
 fi
 # shellcheck disable=SC2029 # The session ID is restricted to a safe alphabet above.
-ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 113 -- python3 - $1" <<'PY'
+ssh -o BatchMode=yes -o ConnectTimeout=10 crocus "pct exec 136 -- python3 - $1" <<'PY'
 import hashlib,json,subprocess,sys,urllib.error,urllib.request
 from pathlib import Path
 sid=sys.argv[1]
