@@ -41,10 +41,24 @@ The apply flow:
 8. ensures Plannotator annotation roots exist (`/root/c/workspaces` and `/root/.hermes/plannotator-inputs`);
 9. configures account-level Gitea SSH access for `/root/c/workspaces` through a dedicated workspace key;
 10. downloads the pinned Plannotator Gitea release, verifies its SHA-256 and installs it to `/usr/local/bin/plannotator` unless `HYACINTH_INSTALL_PLANNOTATOR=0` is set;
+    it also installs the pinned Hermes release (exposing the pinned `uv` as `/root/.local/bin/uv`), the managed Node runtime and browser tools, and the pinned `tirith` scanner (`install-tirith.sh`);
+10b. installs Plannotator Inbox (`services/plannotator-inbox/apply.sh`) and the Hermes Desktop backend (`install-desktop-backend.sh`: `auth.env` from the 1Password login `hermes-webui`, web UI built from the installed release, unit);
 11. installs `hosts/hyacinth/services/hermes-gateway/systemd/hermes-gateway.service`;
 12. ensures the Python venv exists and can import Hermes (the Hermes release itself is deployed by the [controlled upgrade](services/hermes-gateway/upgrade/README.md));
 13. stops any unmanaged `hermes_cli.main gateway run` process;
 14. enables and restarts `hermes-gateway.service` when `HYACINTH_RESTART=1` is set.
+
+### Recreating Hyacinth on a fresh CT (infra#901)
+
+Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than 113 must be named `hyacinth-rehearsal` and is never started, nor gets backup timers, before cutover):
+
+1. `hosts/hyacinth/scripts/restore-runtime.sh` — `HERMES_HOME` and `/root/.plannotator` from Restic (Beeper Server state only at cutover, with CT113's server stopped);
+2. `hosts/hyacinth/scripts/apply.sh` with `HYACINTH_START=0` and rehearsal-specific Gitea key titles/paths;
+3. agent tools: `just capabilities plan/apply` for `gogcli`, `beeper-cli`, `beeper-server` (`HYACINTH_CTID` set: the plan carries `target_node: hyacinth-rehearsal`), then `HYACINTH_CTID=<id> hosts/hyacinth/services/gogcli/import-pro.sh` in the `op-work` session (shared pro identity, no new consent);
+4. `HYACINTH_CTID=<id> hosts/hyacinth/scripts/ntn-setup.sh`;
+5. `hosts/hyacinth/scripts/compare-hosts.sh 113 <id>` — read-only structural diff (no values); remaining differences must each be explained (history, leftovers, live state, cutover-only items).
+
+Cutover-only: backup timers and units (`hyacinth-backup-setup`, Beeper backup, Plannotator Inbox timer), Tailscale Serve (`just ts-service-add hermes …`), Beeper login/state, starting the gateway.
 
 Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)).
 
