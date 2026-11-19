@@ -47,6 +47,7 @@ settings:
     timeout: 60
   command_allowlist:
     - delete in root path
+    - execute_code
     - script execution via -e/-c flag
     - script execution via heredoc
 
