@@ -41,9 +41,11 @@ settings:
     edge:
       voice: fr-FR-VivienneMultilingualNeural
 
-  # Sécurité : validation manuelle, rien depuis les tâches planifiées
+  # Sécurité : pas de validation des commandes (choix de Jérémie, 2026-11-19).
+  # Seuls les blocages absolus de Hermes (hardline) restent actifs ;
+  # les tâches planifiées restent refusées (cron_mode: deny par défaut).
   approvals:
-    mode: manual
+    mode: "off"
     timeout: 60
   command_allowlist:
     - delete in root path
