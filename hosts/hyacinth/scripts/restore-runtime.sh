@@ -9,7 +9,7 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
-CTID="${HYACINTH_CTID:-113}"
+CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 HERMES_DIR=/root/.hermes
 SNAPSHOT="${HYACINTH_RESTORE_SNAPSHOT:-latest}"
@@ -17,18 +17,27 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
 RESTIC_PASSWORD_REF="op://Personal/hermes-runtime-restic-password/password"
 MODE="${1:-dry-run}"
+# Cutover (#901) onto a CT that already holds a rehearsal runtime: entries covered by the
+# backup are moved aside to /root/.local/state/hermes-pre-cutover-<UTC> (never deleted)
+# before the restore; the Git checkout, node/ and bin/ stay. Requires an exact snapshot.
+REPLACE="${HYACINTH_RESTORE_REPLACE:-0}"
 
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo "invalid HYACINTH_CTID" >&2; exit 2; }
 [[ "$SNAPSHOT" =~ ^(latest|[a-f0-9]{8,64})$ ]] || { echo "invalid HYACINTH_RESTORE_SNAPSHOT" >&2; exit 2; }
+[[ "$REPLACE" == 0 || ( "$REPLACE" == 1 && "$SNAPSHOT" != latest ) ]] || { echo "HYACINTH_RESTORE_REPLACE=1 requires an exact HYACINTH_RESTORE_SNAPSHOT" >&2; exit 2; }
+PLANNOTATOR_SNAPSHOT="${HYACINTH_RESTORE_PLANNOTATOR_SNAPSHOT:-latest}"
+[[ "$PLANNOTATOR_SNAPSHOT" =~ ^(latest|[a-f0-9]{8,64})$ ]] || { echo "invalid HYACINTH_RESTORE_PLANNOTATOR_SNAPSHOT" >&2; exit 2; }
 log() { printf '[hyacinth-restore] %s\n' "$*"; }
 ct() { ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct exec ${CTID} -- $*"; }
 
 log "plan: snapshot ${SNAPSHOT} (host hyacinth, tags hyacinth,hermes-gateway) -> CT ${CTID}:${HERMES_DIR}"
-log "checking CT ${CTID}: running, ${HERMES_DIR} empty or absent, gateway not active"
-ct bash -s -- "$HERMES_DIR" <<'REMOTE'
+log "checking CT ${CTID}: running, ${HERMES_DIR} empty or absent (or replace mode), gateway not active"
+ct bash -s -- "$HERMES_DIR" "$REPLACE" <<'REMOTE'
 set -euo pipefail
-[ ! -e "$1" ] || [ -z "$(ls -A "$1")" ] || { echo "$1 is not empty; refusing to restore over it" >&2; exit 1; }
-! systemctl is-active --quiet hermes-gateway.service || { echo "hermes-gateway is active; refusing" >&2; exit 1; }
+[ "$2" = 1 ] || [ ! -e "$1" ] || [ -z "$(ls -A "$1")" ] || { echo "$1 is not empty; refusing to restore over it" >&2; exit 1; }
+for unit in hermes-gateway hermes-desktop-backend plannotator-inbox; do
+  ! systemctl is-active --quiet "$unit.service" || { echo "$unit is active; refusing" >&2; exit 1; }
+done
 REMOTE
 
 case "$MODE" in
@@ -74,10 +83,11 @@ install -m 0600 \"\$tmp/restic-password\" /root/.config/restic/hyacinth-hermes-r
 rm -rf \"\$tmp\"'"
 
 log "restoring, verifying the manifest and installing files with their recorded owner/mode"
-ct bash -s -- "$HERMES_DIR" "$SNAPSHOT" <<'REMOTE'
+ASIDE="/root/.local/state/hermes-pre-cutover-$(date -u +%Y%m%dT%H%M%SZ)"
+ct bash -s -- "$HERMES_DIR" "$SNAPSHOT" "$REPLACE" "$ASIDE" <<'REMOTE'
 set -euo pipefail
 umask 077
-HERMES_DIR="$1" SNAPSHOT="$2"
+HERMES_DIR="$1" SNAPSHOT="$2" REPLACE="$3" ASIDE="$4"
 export RESTIC_REPOSITORY=rclone:gdrive_crocus:hyacinth-hermes-runtime
 export RESTIC_PASSWORD_FILE=/root/.config/restic/hyacinth-hermes-runtime-password
 export RCLONE_CONFIG=/root/.config/rclone/rclone.conf
@@ -90,10 +100,11 @@ ID="$(restic snapshots --no-lock --json --host hyacinth --tag hyacinth,hermes-ga
 restic restore "$ID" --no-lock --target "$WORK" >/dev/null
 STAGING="$(find "$WORK" -type d -path '*/var/lib/hyacinth-backup/hermes-runtime' -print -quit)"
 [ -n "$STAGING" ] || { echo "restored staging root missing" >&2; exit 1; }
-python3 -I - "$STAGING" "$HERMES_DIR" <<'PY'
+python3 -I - "$STAGING" "$HERMES_DIR" "$REPLACE" "$ASIDE" <<'PY'
 import hashlib, json, os, shutil, sqlite3, sys
 from pathlib import Path
 staging, home = Path(sys.argv[1]), Path(sys.argv[2])
+replace, aside = sys.argv[3] == "1", Path(sys.argv[4])
 manifest = json.loads((staging / "manifest.json").read_text())
 assert manifest["format"] == 1 and manifest["file_count"] == len(manifest["entries"])
 def digest(p):
@@ -117,7 +128,18 @@ for e in manifest["entries"]:
     assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok", e["path"]
     c.close()
 home.mkdir(mode=0o700, exist_ok=True)
-assert not any(home.iterdir()), "HERMES_HOME became non-empty"
+if replace:
+    # Every top-level name the backup covers, with SQLite sidecars: the rehearsal copies go
+    # aside whole, so no stale session/cron/memory file survives next to the restored ones.
+    tops = {Path(e["path"]).parts[0] for e in manifest["entries"]} - {"manifest.json"}
+    tops |= {t + s for t in tops if t.endswith(".db") for s in ("-wal", "-shm", "-journal")}
+    moved = [n for n in sorted(tops) if (home / n).exists() or (home / n).is_symlink()]
+    aside.mkdir(mode=0o700, parents=True)
+    for name in moved:
+        os.rename(home / name, aside / name)
+    print(f"moved aside {len(moved)} entries to {aside}")
+else:
+    assert not any(home.iterdir()), "HERMES_HOME became non-empty"
 for e in manifest["entries"]:
     dst = home / e["path"]
     dst.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -129,25 +151,27 @@ print(f"restored files={manifest['file_count']} bytes={manifest['total_bytes']} 
 PY
 REMOTE
 
-log "restoring the Plannotator inbox state (/root/.plannotator) when backed up and still absent"
-ct bash -s <<'REMOTE'
+log "restoring the Plannotator inbox state (/root/.plannotator) when backed up and still absent (or replace mode)"
+ct bash -s -- "$REPLACE" "$PLANNOTATOR_SNAPSHOT" "$ASIDE" <<'REMOTE'
 set -euo pipefail
 umask 077
+REPLACE="$1" PSNAP="$2" ASIDE="$3"
 export RESTIC_REPOSITORY=rclone:gdrive_crocus:hyacinth-hermes-runtime
 export RESTIC_PASSWORD_FILE=/root/.config/restic/hyacinth-hermes-runtime-password
 export RCLONE_CONFIG=/root/.config/rclone/rclone.conf
 DEST=/root/.plannotator
-if [ -e "$DEST" ] && [ -n "$(ls -A "$DEST")" ]; then echo "$DEST not empty; left untouched"; exit 0; fi
-ID="$(restic snapshots --no-lock --json --host hyacinth --tag hyacinth,plannotator-inbox --path "$DEST" latest \
+if [ "$REPLACE" != 1 ] && [ -e "$DEST" ] && [ -n "$(ls -A "$DEST")" ]; then echo "$DEST not empty; left untouched"; exit 0; fi
+ID="$(restic snapshots --no-lock --json --host hyacinth --tag hyacinth,plannotator-inbox --path "$DEST" "$PSNAP" \
   | python3 -I -c 'import json,sys; s=json.load(sys.stdin); print(s[-1]["id"] if s else "")')"
 if [ -z "$ID" ]; then echo "no plannotator-inbox snapshot; skipped"; exit 0; fi
 [[ "$ID" =~ ^[a-f0-9]{64}$ ]] || { echo "invalid plannotator snapshot id" >&2; exit 1; }
+if [ "$REPLACE" = 1 ] && [ -e "$DEST" ]; then mkdir -p -m 0700 "$ASIDE"; mv "$DEST" "$ASIDE/plannotator"; echo "moved $DEST aside"; fi
 rmdir "$DEST" 2>/dev/null || true
 # restic restores the absolute path with its recorded owner and modes.
 restic restore "$ID" --no-lock --target / --include "$DEST" >/dev/null
 echo "restored $(find "$DEST" -type f | wc -l) Plannotator files"
 REMOTE
 # Beeper Server state is deliberately NOT restored here: a second live copy of the same
-# device sessions must never talk to Beeper cloud while CT113 runs (beeper-server/README.md).
-# It is restored only at cutover, with CT113's beeper-server stopped.
+# device sessions must never talk to Beeper cloud while the old host runs (beeper-server/README.md).
+# It is restored only at cutover, with the old server stopped: hyacinth-beeper-backup restore.
 log "OK: runtime restored; Hermes not started, backup timer not installed"
