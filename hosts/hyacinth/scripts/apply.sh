@@ -93,6 +93,12 @@ fi
 log "installing Plannotator Hermes wrapper"
 hosts/hyacinth/scripts/install-plannotator-wrapper.sh
 
+log "installing Plannotator Inbox (unit, backup script; backup timer only on hyacinth)"
+bash hosts/hyacinth/services/plannotator-inbox/apply.sh
+
+log "installing the Hermes Desktop backend (auth.env from 1Password, web UI, unit)"
+hosts/hyacinth/scripts/install-desktop-backend.sh
+
 log "installing systemd unit"
 ssh "$PROXMOX_NODE" "pct exec ${CTID} -- mkdir -p /etc/systemd/system"
 tar -C "$(dirname "$UNIT_SRC")" -czf - "$(basename "$UNIT_SRC")" | ssh "$PROXMOX_NODE" \

@@ -150,7 +150,7 @@ just hyacinth-restore-smoke apply
 /usr/local/share/plannotator/build-info
 ```
 
-The Linux binary comes from the private Gitea release pinned in `services/plannotator/release.json`. The installer downloads it using the operator's Tea configuration and checks its SHA-256 before installation. The Plannotator factory records the upstream source and personal adaptations in the release manifest.
+The Linux binary comes from the private Gitea release pinned in `services/plannotator-inbox/release.json`. The installer downloads it using the operator's Tea configuration and checks its SHA-256 before installation. The Plannotator factory records the upstream source and personal adaptations in the release manifest.
 
 Reinstall just this binary with:
 

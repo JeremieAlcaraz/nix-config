@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Install the pinned Plannotator Linux binary on the Hyacinth CT (infra#901).
 # The binary is built by the plannotator release factory (ops/factory.py) and published
-# as an asset of a Gitea release; services/plannotator/release.json pins tag, asset and
+# as an asset of a Gitea release; services/plannotator-inbox/release.json pins tag, asset and
 # SHA-256. Downloaded with the operator tea token, verified, then pushed into the CT.
 # Idempotent: an installed binary with the pinned SHA-256 is left untouched. Same guards
 # as the factory deploy: Hermes wrapper lock, refusal during a Plannotator session and the
@@ -12,7 +12,7 @@ set -euo pipefail
 CTID="${HYACINTH_CTID:-113}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PIN="$ROOT/hosts/hyacinth/services/plannotator/release.json"
+PIN="$ROOT/hosts/hyacinth/services/plannotator-inbox/release.json"
 TEA_CONFIG="${TEA_CONFIG:-$HOME/.config/tea/config.yml}"
 
 log() { printf '[hyacinth-plannotator] %s\n' "$*"; }
