@@ -5,6 +5,7 @@
 
 let
   assetsTunnelId = "aa22a1a7-dc06-4177-a079-ada855e25c6b";
+  mimiBrandTunnelId = "7e7e9bdd-fd63-4f9b-94fb-656a540391ed";
 
   # Configuration commune pour tous les virtualHosts
   commonSecurityHeaders = ''
@@ -262,6 +263,31 @@ in
     owner = "root";
     group = "root";
     mode = "0400";
+  };
+
+  sops.secrets.cloudflare-mimibrand-tunnel-credentials = {
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
+
+  systemd.services.cloudflared-mimibrand = {
+    description = "Cloudflare Tunnel for brand.jeremiealcaraz.com";
+    after = [ "network-online.target" "caddy.service" ];
+    wants = [ "network-online.target" "caddy.service" ];
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "simple";
+      DynamicUser = true;
+      LoadCredential = "tunnel-credentials:${config.sops.secrets.cloudflare-mimibrand-tunnel-credentials.path}";
+      ExecStart = "${pkgs.cloudflared}/bin/cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20243 run --credentials-file %d/tunnel-credentials --url http://127.0.0.1:8086 --http-host-header brand.jeremiealcaraz.com ${mimiBrandTunnelId}";
+      Restart = "on-failure";
+      RestartSec = "5s";
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+    };
   };
 
   # Configuration Cloudflare Tunnel
