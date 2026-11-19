@@ -107,8 +107,14 @@ for e in manifest["entries"]:
     assert ".." not in Path(e["path"]).parts and not Path(e["path"]).is_absolute(), e["path"]
     assert p.is_file() and p.stat().st_size == e["size_bytes"] and digest(p) == e["sha256"], e["path"]
 for name in ("state.db", "kanban.db", "verification_evidence.db", "response_store.db"):
-    c = sqlite3.connect(f"file:{staging / name}?mode=ro&immutable=1", uri=True)
-    assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok", name
+    assert (staging / name).is_file(), name
+for e in manifest["entries"]:
+    p = staging / e["path"]
+    with p.open("rb") as f:
+        if f.read(16) != b"SQLite format 3\x00":
+            continue
+    c = sqlite3.connect(f"file:{p}?mode=ro&immutable=1", uri=True)
+    assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok", e["path"]
     c.close()
 home.mkdir(mode=0o700, exist_ok=True)
 assert not any(home.iterdir()), "HERMES_HOME became non-empty"
@@ -122,4 +128,26 @@ os.chmod(home, 0o700)
 print(f"restored files={manifest['file_count']} bytes={manifest['total_bytes']} into {home}")
 PY
 REMOTE
+
+log "restoring the Plannotator inbox state (/root/.plannotator) when backed up and still absent"
+ct bash -s <<'REMOTE'
+set -euo pipefail
+umask 077
+export RESTIC_REPOSITORY=rclone:gdrive_crocus:hyacinth-hermes-runtime
+export RESTIC_PASSWORD_FILE=/root/.config/restic/hyacinth-hermes-runtime-password
+export RCLONE_CONFIG=/root/.config/rclone/rclone.conf
+DEST=/root/.plannotator
+if [ -e "$DEST" ] && [ -n "$(ls -A "$DEST")" ]; then echo "$DEST not empty; left untouched"; exit 0; fi
+ID="$(restic snapshots --no-lock --json --host hyacinth --tag hyacinth,plannotator-inbox --path "$DEST" latest \
+  | python3 -I -c 'import json,sys; s=json.load(sys.stdin); print(s[-1]["id"] if s else "")')"
+if [ -z "$ID" ]; then echo "no plannotator-inbox snapshot; skipped"; exit 0; fi
+[[ "$ID" =~ ^[a-f0-9]{64}$ ]] || { echo "invalid plannotator snapshot id" >&2; exit 1; }
+rmdir "$DEST" 2>/dev/null || true
+# restic restores the absolute path with its recorded owner and modes.
+restic restore "$ID" --no-lock --target / --include "$DEST" >/dev/null
+echo "restored $(find "$DEST" -type f | wc -l) Plannotator files"
+REMOTE
+# Beeper Server state is deliberately NOT restored here: a second live copy of the same
+# device sessions must never talk to Beeper cloud while CT113 runs (beeper-server/README.md).
+# It is restored only at cutover, with CT113's beeper-server stopped.
 log "OK: runtime restored; Hermes not started, backup timer not installed"

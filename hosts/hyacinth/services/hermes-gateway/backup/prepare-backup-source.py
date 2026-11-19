@@ -30,6 +30,17 @@ SQLITE_DATABASES = (
     "response_store.db",
 )
 
+# Hermes 0.21.5 databases created on demand (workspaces/projects, hosted rooms, API run
+# idempotency): backed up when present, never required (infra#901). spawn-ledger.json is
+# deliberately absent: it only lists live (pid, create_time) pairs of this machine.
+OPTIONAL_SQLITE_DATABASES = (
+    "projects.db",
+    "shared-state.db",
+    "runs_idempotency.db",
+)
+
+SQLITE_HEADER = b"SQLite format 3\x00"
+
 PLAIN_FILES = (
     "config.yaml",
     "SOUL.md",
@@ -49,7 +60,17 @@ PLAIN_DIRECTORIES = (
     "platforms",
     "sessions",
     "plannotator-sessions",
+    # Cron job scripts (HERMES_HOME/scripts is the only place cron may run them from).
+    "scripts",
+    # Agent-created skills, curator ledger/usage and the bundled-skills manifest that
+    # remembers deleted or edited built-ins; bundled copies alone would be re-seeded.
+    "skills",
+    # File rollback checkpoints of agent edits.
+    "checkpoints",
 )
+# Not backed up (regenerated or historical): state/, runtime/, gateway/, kanban/ (locks),
+# desktop/, sandboxes/, pending_messages/, caches, *.lock/*.pid/*.sock, *.before-* copies,
+# state-snapshots/ and plannotator-recovery/ (one-off May/November recovery material).
 
 
 def parse_args() -> argparse.Namespace:
@@ -113,14 +134,26 @@ def copy_tree(source: Path, target: Path, entries: list[dict[str, object]], stag
         mode = path.lstat().st_mode
         if stat.S_ISLNK(mode) or not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
             raise RuntimeError(f"unsupported file type under {source}: {path}")
-    for path in sorted(source.rglob("*")):
+    files = sorted(source.rglob("*"))
+    databases = {path for path in files if path.is_file() and is_sqlite(path)}
+    for path in files:
         relative = path.relative_to(source)
         destination = target / relative
         if path.is_dir():
             destination.mkdir(parents=True, exist_ok=True)
             os.chmod(destination, 0o700)
+        elif path in databases:
+            # Live SQLite (e.g. cron/executions.db): consistent online copy, not raw bytes.
+            backup_sqlite(path, destination, entries, staging)
+        elif path.name.endswith(("-wal", "-shm", "-journal")) and path.with_name(path.name.rsplit("-", 1)[0]) in databases:
+            continue  # folded into the online copy of its database
         else:
             copy_file(path, destination, entries, staging)
+
+
+def is_sqlite(path: Path) -> bool:
+    with path.open("rb") as stream:
+        return stream.read(len(SQLITE_HEADER)) == SQLITE_HEADER
 
 
 def main() -> int:
@@ -147,6 +180,9 @@ def main() -> int:
     try:
         for name in SQLITE_DATABASES:
             backup_sqlite(hermes_home / name, temporary / name, entries, temporary)
+        for name in OPTIONAL_SQLITE_DATABASES:
+            if (hermes_home / name).is_file():
+                backup_sqlite(hermes_home / name, temporary / name, entries, temporary)
         for name in PLAIN_FILES:
             copy_file(hermes_home / name, temporary / name, entries, temporary)
         for name in PLAIN_DIRECTORIES:

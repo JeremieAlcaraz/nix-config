@@ -14,12 +14,14 @@ Protected state, from the live `HERMES_HOME` (`/root/.hermes`):
 
 - `state.db`, `kanban.db`, `verification_evidence.db`, `response_store.db` — SQLite databases, each copied through the SQLite online backup API for a consistent point-in-time copy;
 - `config.yaml`, `SOUL.md`, `.env`, `auth.json`, `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `skill-review-branches.json`, `plannotator-confirmations.json`;
-- `cron/`, `memories/`, `pairing/`, `platforms/`, `sessions/`, `plannotator-sessions/`.
+- `cron/`, `memories/`, `pairing/`, `platforms/`, `sessions/`, `plannotator-sessions/`, `scripts/` (cron job scripts);
+- `skills/` and `checkpoints/` (infra#901): `hermes-config` (Git) versions only the curated allowlist; agent-created skills, the curator ledger/usage and `.bundled_manifest` (which remembers deleted or edited built-ins) exist nowhere else. On restore, the `hermes-config` checkout only adds missing tracked files;
+- when present: `projects.db`, `shared-state.db`, `runs_idempotency.db`. SQLite files inside the directories above (e.g. `cron/executions.db`) also go through the online backup API.
 
 Excluded state:
 
 - `logs/`, `cache/`, `audio_cache/`, `image_cache/`, other regenerable caches;
-- `skills/` — versioned skill content lives in the `jeremiealcaraz/agents` Git checkout, not in this backup;
+- live/runtime files: `state/`, `runtime/`, `gateway/`, `kanban/` locks, `spawn-ledger.json` (live PIDs), `*.before-*` copies, one-off `state-snapshots/` and `plannotator-recovery/`;
 - lock/PID files and SQLite WAL/SHM sidecar files.
 
 ## Migration from the retired Marigold-pull mechanism
