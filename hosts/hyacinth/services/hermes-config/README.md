@@ -9,7 +9,12 @@ La personnalité (`SOUL.md`) et les skills de Hermes vivent dans le dépôt priv
   - Hermes modifie ses skills directement. La tâche enregistre les fichiers suivis sous `skills/` et les publie sur `main`, sans branche de revue ni PR.
   - Elle récupère ensuite les changements poussés ailleurs, en avance rapide uniquement.
   - Jamais de rebase, merge, reset ni push forcé : copie divergente, branche autre que `main` ou modifications hors `skills/` bloquant l'avance rapide → l'unité échoue (`systemctl status hermes-config-sync.service`) et rien n'est écrasé.
-- Les skills installés ou livrés par Hermes restent ignorés par Git (liste blanche du `.gitignore`) ; ils sont dans `/root/.hermes/skills` à côté des skills versionnés.
+- **Skills créés sur Hyacinth versionnés automatiquement (infra#904).** À chaque passage, `hermes-config-skills.py` repère les skills locaux : tout dossier `skills/**/SKILL.md` dont le `name` n'est ni dans `skills/.bundled_manifest` (fournis avec Hermes) ni dans `skills/.hub/lock.json` (installés depuis le hub).
+  - Il les ajoute au bloc généré `BEGIN local skills … END local skills` du `.gitignore` et au bloc `BEGIN skills locaux` de `skills/.versioned-skills`, puis la synchronisation les commite avec le skill dans le même commit.
+  - Les règles écrites à la main hors de ces blocs ne sont jamais modifiées et restent prioritaires (par exemple `github/github-repo-management` limité à son `SKILL.md`).
+  - Un skill local supprimé disparaît du dépôt au passage suivant ; l'historique Git le conserve.
+  - Garde-fous : chemin limité à `[A-Za-z0-9._-]`, skill de plus de 2 Mo signalé et ignoré, `.gitignore` modifié à la main sans commit → rien n'est ajouté et un avertissement est journalisé.
+- Les skills fournis par Hermes ou le hub restent ignorés par Git, même modifiés localement ; ils sont dans `/root/.hermes/skills` à côté des skills versionnés.
 - L'outil historique `skill_patch_review` (branches `hermes/skill-patches/*`) est inerte : ses préfixes visent l'ancien chemin `harness/hermes-runtime/skills/`. À retirer de la fork `hermes-agent` lors de la prochaine mise à jour.
 - Tests : `bash tests/inventory/test-hermes-config-sync.sh` (nécessite `flock`, donc à lancer sur Linux).
 

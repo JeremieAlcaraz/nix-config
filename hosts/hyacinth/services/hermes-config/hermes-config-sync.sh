@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # Keep HERMES_HOME (/root/.hermes), the hermes-config checkout, in step with Gitea main (infra#902, #903).
-# 1. Commit Hermes' own skill edits (tracked/allowlisted paths under skills/ only) and push to main.
-# 2. Fast-forward to changes pushed elsewhere.
+# 1. Allowlist skills created on Hyacinth (not shipped with Hermes nor from the hub) in the
+#    generated blocks of .gitignore and skills/.versioned-skills (infra#904).
+# 2. Commit Hermes' own skill edits (allowlisted paths under skills/, plus that .gitignore block) and push to main.
+# 3. Fast-forward to changes pushed elsewhere.
 # Never rebases, merges, resets or force-pushes: a diverged or dirty checkout fails loudly instead.
 set -euo pipefail
 
 REPO="${HERMES_CONFIG_DIR:-/root/.hermes}"
 LOCK="${HERMES_CONFIG_SYNC_LOCK:-/run/hermes-config-sync.lock}"
+SKILLS_HELPER="${HERMES_CONFIG_SKILLS_HELPER:-$(dirname "$(readlink -f "$0")")/hermes-config-skills.py}"
 BRANCH=main
 
 log() { printf '[hermes-config-sync] %s\n' "$*"; }
@@ -18,9 +21,16 @@ cd "$REPO"
 [[ "$(git branch --show-current)" == "$BRANCH" ]] || fail "checkout is not on $BRANCH; refusing"
 git diff --cached --quiet || fail "index already has staged changes; refusing"
 
+if git diff --quiet -- .gitignore; then
+  python3 "$SKILLS_HELPER" "$REPO" | while IFS= read -r line; do log "$line"; done
+  git add -- .gitignore
+else
+  log "WARNING: .gitignore has uncommitted hand edits; skipping local skill allowlisting"
+fi
+
 git add -A -- skills
 if ! git diff --cached --quiet; then
-  outside="$(git diff --cached --name-only | grep -v '^skills/' || true)"
+  outside="$(git diff --cached --name-only | grep -vE '^(skills/|\.gitignore$)' || true)"
   [[ -z "$outside" ]] || { git reset -q; fail "staged files outside skills/; refusing"; }
   files="$(git diff --cached --name-only | head -20)"
   git commit -q -m "skills: save Hermes skill changes" -m "$files"
