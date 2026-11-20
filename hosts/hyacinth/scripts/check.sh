@@ -24,6 +24,9 @@ ssh "$PROXMOX_NODE" "pct status ${CTID} | grep -q 'status: running'"
 log "checking Tailscale self identity"
 pct_sh "tailscale status --self >/dev/null"
 
+log "checking the declared Hermes release"
+HYACINTH_CTID="$CTID" HYACINTH_PROXMOX_NODE="$PROXMOX_NODE" "$(dirname "$0")/install-hermes-release.sh" --verify
+
 log "checking Hermes runtime files and source checkout"
 pct_sh "test -d '$HERMES_DIR' && test -d '$AGENT_DIR' && test -x '$VENV_DIR/bin/python' && test -f '$HERMES_DIR/config.yaml' && test -f '$HERMES_DIR/auth.json' && test -f '$AGENT_DIR/pyproject.toml'"
 

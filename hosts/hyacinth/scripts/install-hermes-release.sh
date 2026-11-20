@@ -1,97 +1,115 @@
 #!/usr/bin/env bash
-# Install the pinned Hermes release on the Hyacinth CT (fresh host or rebuild, infra#901):
-# base apt tools, checksum-verified uv, source cloned from Gitea at the pinned commit and a
-# frozen venv built at its final path (same recipe as prepare-upgrade.sh, #842).
-# Idempotent: a present release with the right version is left untouched. Never touches
-# HERMES_HOME, secrets or services, and never repoints an existing /root/c/hermes-agent.
-# Needs the workspace Gitea access (configure-workspaces-git-access.sh) for the clone.
-# shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
+# Build the declared release at its final prefix; never switch an existing live link.
+# --verify is read-only; --stage builds without linking, even when the active pin differs.
 set -euo pipefail
 
+MODE="${1:---install}"
+case "$MODE" in --install|--verify|--stage|--plan) ;; *) echo 'usage: install-hermes-release.sh [--install|--verify|--stage|--plan]' >&2; exit 2 ;; esac
+[[ $# -le 1 ]] || exit 2
 CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
-SHA=83eef741bd07d5d39d5d5ecb4b9bba022c9544fb
-VERSION=0.21.5
-UV_VERSION=0.12.23
-UV_SHA256=9167d72b3319674b6303c4cbe071854bba13ebdf3d76b1a7cbdc175471fb66d6
-SOURCE_URL="${HYACINTH_HERMES_AGENT_REMOTE:-gitea@host.tailnet.example:jeremiealcaraz/hermes-agent.git}"
+PIN="$(dirname "$0")/../services/hermes-gateway/release.json"
+[[ "$CTID" =~ ^[0-9]+$ ]] || { echo 'invalid HYACINTH_CTID' >&2; exit 2; }
+# Strict allowlists also make these values safe to pass through the SSH shell.
+values=$(python3 - "$PIN" <<'PY'
+import json, re, sys
+with open(sys.argv[1]) as f:
+    pin = json.load(f)
+fields = {
+    'commit': r'[0-9a-f]{40}', 'version': r'[0-9]+\.[0-9]+\.[0-9]+',
+    'source': r'gitea@gitea-workspaces\.tailnet-example\.ts\.net:jeremiealcaraz/hermes-agent\.git',
+    'uv_version': r'[0-9]+\.[0-9]+\.[0-9]+', 'uv_sha256': r'[0-9a-f]{64}',
+    'python_version': r'3\.[0-9]+\.[0-9]+', 'python_build': r'[0-9]{8}',
+    'python_sha256': r'[0-9a-f]{64}',
+}
+if not isinstance(pin, dict) or set(pin) != fields.keys() | {'extras'}:
+    sys.exit('invalid Hermes release fields')
+for key, pattern in fields.items():
+    if not isinstance(pin[key], str) or not re.fullmatch(pattern, pin[key]):
+        sys.exit(f'invalid Hermes release field: {key}')
+extras = pin['extras']
+if not isinstance(extras, list) or not all(isinstance(x, str) and re.fullmatch(r'[a-z][a-z0-9-]*', x) for x in extras) or len(set(extras)) != len(extras):
+    sys.exit('invalid Hermes release extras')
+print(*(pin[key] for key in fields), ','.join(extras))
+PY
+)
+read -r SHA VERSION SOURCE_URL UV_VERSION UV_SHA256 PY_VERSION PY_BUILD PY_SHA256 EXTRAS <<< "$values"
+printf '[hyacinth-hermes-release] %s: Hermes %s (%s), Python %s, CT %s\n' "$MODE" "$VERSION" "${SHA:0:12}" "$PY_VERSION" "$CTID"
+[[ "$MODE" != --plan ]] || exit 0
 
-[[ "$CTID" =~ ^[0-9]+$ ]] || { echo "invalid HYACINTH_CTID" >&2; exit 2; }
-printf '[hyacinth-hermes-release] installing %s (%s) on CT %s\n' "$VERSION" "${SHA:0:12}" "$CTID"
-
+# shellcheck disable=SC2029 # validated parameters intentionally expanded locally
 ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" \
-  "pct exec ${CTID} -- bash -s -- '$SHA' '$VERSION' '$UV_VERSION' '$UV_SHA256' '$SOURCE_URL'" <<'REMOTE'
+  "pct exec $CTID -- bash -s -- '$MODE' '$SHA' '$VERSION' '$SOURCE_URL' '$UV_VERSION' '$UV_SHA256' '$PY_VERSION' '$PY_BUILD' '$PY_SHA256' '$EXTRAS'" <<'REMOTE'
 set -euo pipefail
 umask 077
-SHA="$1" VERSION="$2" UV_VERSION="$3" UV_SHA256="$4" SOURCE_URL="$5"
+MODE="$1" SHA="$2" VERSION="$3" SOURCE_URL="$4" UV_VERSION="$5" UV_SHA256="$6"
+PY_VERSION="$7" PY_BUILD="$8" PY_SHA256="$9" EXTRAS="${10}"
 RELEASE="/root/c/hermes-agent.releases/$SHA"
 LINK=/root/c/hermes-agent
-BASE_PYTHON=/usr/bin/python3.13
+UV="/root/.local/share/infra-uv/$UV_VERSION/uv"
+fail() { printf '%s\n' "$*" >&2; exit 1; }
 
-installed_version() {
-  "$RELEASE/venv/bin/python" -I -c 'import importlib.metadata as m; print(m.version("hermes-agent"))' 2>/dev/null || true
+verify() {
+  [[ -d "$RELEASE" && ! -L "$RELEASE" ]] || return 1
+  (cd "$RELEASE"; env -i PATH=/usr/bin:/bin HOME=/nonexistent HERMES_HOME=/nonexistent/.hermes \
+    ./venv/bin/python -I -c 'import sys; from hermes_cli.version_info import get_version_info; v = get_version_info(); assert (v.base_version, v.commit) == tuple(sys.argv[1:3]); assert ".".join(map(str, sys.version_info[:3])) == sys.argv[3]' \
+    "$VERSION" "$SHA" "$PY_VERSION")
 }
 
-if [ "$(installed_version)" = "$VERSION" ]; then
-  echo "release already installed: $RELEASE"
+if [[ "$MODE" != --stage ]]; then
+  if [[ -L "$LINK" ]]; then
+    [[ "$(readlink "$LINK")" == "$RELEASE" ]] || fail "$LINK points to another release; stage first and use a controlled upgrade"
+  elif [[ -e "$LINK" || "$MODE" == --verify ]]; then
+    fail "$LINK is not the declared release link"
+  fi
+fi
+if verify; then
+  echo "verified installed release: $RELEASE"
+  [[ "$MODE" != --verify ]] || exit 0
+elif [[ "$MODE" == --verify || -e "$RELEASE" || -L "$RELEASE" ]]; then
+  fail "release identity or installation mismatch at $RELEASE; never overwritten"
 else
-  [ ! -e "$RELEASE" ] || { echo "incomplete release present at $RELEASE; inspect it, never overwritten" >&2; exit 1; }
-  [ -x "$BASE_PYTHON" ] || { echo "missing $BASE_PYTHON" >&2; exit 1; }
-  export DEBIAN_FRONTEND=noninteractive
-  need=""
-  for p in git curl ca-certificates; do dpkg -s "$p" >/dev/null 2>&1 || need="$need $p"; done
-  if [ -n "$need" ]; then
-    apt-get update -q
-    # shellcheck disable=SC2086 # Intentional word splitting of the package list.
-    apt-get install -y -q --no-install-recommends $need
-  fi
-  # Pinned uv in its own directory: an older uv already on the host is left alone.
-  UV="/root/.local/share/infra-uv/$UV_VERSION/uv"
-  if [ ! -x "$UV" ]; then
-    tmp="$(mktemp -d)"
-    curl -fsSL -o "$tmp/uv.tar.gz" \
-      "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz"
-    echo "$UV_SHA256  $tmp/uv.tar.gz" | sha256sum -c --quiet
-    tar -xzf "$tmp/uv.tar.gz" -C "$tmp"
-    install -d -m 0755 "$(dirname "$UV")"
-    install -m 0755 "$tmp/uv-x86_64-unknown-linux-gnu/uv" "$UV"
-    rm -rf "$tmp"
-  fi
-  [ "$("$UV" --version | awk '{print $2}')" = "$UV_VERSION" ] || { echo "unexpected uv version" >&2; exit 1; }
-
   PRIVATE="$(mktemp -d /var/tmp/hermes-release-install.XXXXXX)"
-  trap 'rm -rf "$PRIVATE"' EXIT
-  git clone -q --no-checkout "$SOURCE_URL" "$PRIVATE/source"
-  git -C "$PRIVATE/source" cat-file -e "$SHA^{commit}"
+  trap 'rm -rf -- "$PRIVATE"' EXIT
+  if [[ ! -x "$UV" ]]; then
+    curl -fsSL -o "$PRIVATE/uv.tar.gz" "https://github.com/astral-sh/uv/releases/download/$UV_VERSION/uv-x86_64-unknown-linux-gnu.tar.gz"
+    echo "$UV_SHA256  $PRIVATE/uv.tar.gz" | sha256sum -c --quiet
+    tar -xzf "$PRIVATE/uv.tar.gz" -C "$PRIVATE"
+    install -d -m 0755 "$(dirname "$UV")"
+    install -m 0755 "$PRIVATE/uv-x86_64-unknown-linux-gnu/uv" "$UV"
+  fi
+  [[ "$("$UV" --version | awk '{print $2}')" == "$UV_VERSION" ]] || fail 'unexpected uv version'
+
+  git clone -q --no-checkout --single-branch --branch main "$SOURCE_URL" "$PRIVATE/source"
+  git -C "$PRIVATE/source" merge-base --is-ancestor "$SHA^{commit}" HEAD
+  curl -fsSL -o "$PRIVATE/python.tar.gz" "https://github.com/astral-sh/python-build-standalone/releases/download/$PY_BUILD/cpython-$PY_VERSION+$PY_BUILD-x86_64-unknown-linux-gnu-install_only.tar.gz"
+  echo "$PY_SHA256  $PRIVATE/python.tar.gz" | sha256sum -c --quiet
   mkdir -p -m 0700 /root/c/hermes-agent.releases
-  mkdir -m 0700 "$RELEASE"
+  mkdir -m 0700 "$RELEASE" "$PRIVATE/home"
   git -C "$PRIVATE/source" archive "$SHA" | tar -xf - -C "$RELEASE"
-  # Built in place at its final prefix: the venv is never moved afterwards.
-  HOME="$PRIVATE/home" HERMES_HOME="$PRIVATE/home/.hermes" UV_PROJECT_ENVIRONMENT="$RELEASE/venv" \
-    "$UV" --cache-dir "$PRIVATE/uv-cache" sync --project "$RELEASE" --frozen --python "$BASE_PYTHON" \
-    --extra dev --extra messaging --extra anthropic --extra mcp
-  [ "$(installed_version)" = "$VERSION" ] || { echo "installed version mismatch" >&2; exit 1; }
-  (cd "$RELEASE"; env -i PATH="$RELEASE/venv/bin:/usr/bin:/bin" HOME="$PRIVATE/home" \
-    HERMES_HOME="$PRIVATE/home/.hermes" "$RELEASE/venv/bin/python" -c 'import hermes_cli.main; import gateway.run')
-  printf '{"candidate_sha":"%s","release":"%s","package_version":"%s","installed_by":"install-hermes-release.sh"}\n' \
-    "$SHA" "$RELEASE" "$VERSION" > "$RELEASE/.infra-prepared.json"
+  tar -xzf "$PRIVATE/python.tar.gz" -C "$RELEASE"
+  IFS=, read -r -a extras <<< "$EXTRAS"
+  extra_args=()
+  for extra in "${extras[@]}"; do extra_args+=(--extra "$extra"); done
+  (
+    cd "$RELEASE"
+    export HOME="$PRIVATE/home" HERMES_HOME="$PRIVATE/home/.hermes" UV_PROJECT_ENVIRONMENT="$RELEASE/venv"
+    "$UV" --cache-dir "$PRIVATE/uv-cache" sync --frozen --python "$RELEASE/python/bin/python${PY_VERSION%.*}" "${extra_args[@]}"
+    ./venv/bin/python scripts/write_install_stamp.py --output "$RELEASE/install-stamp.json" --commit "$SHA" --base-version "$VERSION" --source infra --update-mechanism external
+    ./venv/bin/python -I -c 'import hermes_cli.main; import gateway.run'
+  )
+  verify || fail 'installed release identity mismatch'
   echo "installed $RELEASE"
 fi
 
-# Hermes resolves uv on PATH for on-demand dependencies (tools/lazy_deps.py): expose the
-# pinned uv as /root/.local/bin/uv unless a regular file (CT113's older uv) is already there.
-UV="/root/.local/share/infra-uv/$UV_VERSION/uv"
+[[ "$MODE" != --stage ]] || exit 0
+[[ -x "$UV" && "$("$UV" --version | awk '{print $2}')" == "$UV_VERSION" ]] || fail 'pinned uv unavailable'
 mkdir -p /root/.local/bin
-if [ -x "$UV" ] && { [ ! -e /root/.local/bin/uv ] || [ -L /root/.local/bin/uv ]; }; then
+if [[ ! -e /root/.local/bin/uv || -L /root/.local/bin/uv ]]; then
   ln -sfn "$UV" /root/.local/bin/uv
 fi
-
-if [ -L "$LINK" ]; then
-  [ "$(readlink "$LINK")" = "$RELEASE" ] || { echo "$LINK points to another release; switch only through the upgrade procedure" >&2; exit 1; }
-elif [ -e "$LINK" ]; then
-  echo "$LINK exists and is not a release link; refusing" >&2; exit 1
-else
+if [[ ! -L "$LINK" && ! -e "$LINK" ]]; then
   ln -s "$RELEASE" "$LINK"
-  echo "linked $LINK -> $RELEASE"
 fi
+[[ -L "$LINK" && "$(readlink "$LINK")" == "$RELEASE" ]] || fail 'release link changed during install'
 REMOTE

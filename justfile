@@ -1431,6 +1431,10 @@ hyacinth-notion-check:
 hyacinth-apply:
 	./hosts/hyacinth/scripts/apply.sh
 
+# plan | verify (lecture seule) | stage (installation isolée, sans basculement)
+hyacinth-hermes-release mode='plan':
+	./hosts/hyacinth/scripts/install-hermes-release.sh --{{quote(mode)}}
+
 hyacinth-plannotator-install:
 	./hosts/hyacinth/scripts/install-plannotator.sh
 

@@ -57,7 +57,7 @@ Where each piece of Hermes state comes from:
 | API keys and tokens | 1Password (`services/hermes-gateway/hermes-env-secrets.json`) | `just hyacinth-env-secrets` | `~/.hermes/.env` |
 | Personality text, curated skills | Gitea `hermes-config` | Git checkout + `hermes-config-sync.timer` | `~/.hermes/SOUL.md`, `~/.hermes/skills/` |
 | Memory, sessions, auth, databases, cron jobs | runtime only | Restic restore | `~/.hermes/` |
-| Hermes release | `services/hermes-gateway/upgrade/` | upgrade procedure | `/root/c/hermes-agent` |
+| Hermes release | `services/hermes-gateway/release.json` | `just hyacinth-apply` / `just hyacinth-hermes-release` | `/root/c/hermes-agent` |
 
 Keys present in `config.yaml` but deliberately not declared are leftovers that Hermes 0.21.5 no longer reads (for example `session_reset`, top-level `EMAIL_HOME_ADDRESS` — the address comes from `.env` —, `smart_model_routing`, `model_catalog.ttl_hours`, `memory.flush_min_turns`, `delegation.default_toolsets`, the old `agent.personalities` list). They are harmless and are not recreated on a fresh install.
 
@@ -227,11 +227,27 @@ The backup includes runtime secrets such as `.env` and `auth.json`; restore may 
 
 ## Mise à niveau contrôlée de Hermes
 
-La préparation de la #842, le candidat exact et ses preuves sont documentés dans
-[`services/hermes-gateway/upgrade/README.md`](services/hermes-gateway/upgrade/README.md).
-**Ne pas utiliser un `hyacinth-apply` ou un sync en place pour ce saut de version.**
-Même sans restart, ils peuvent modifier le code/config d'un processus actif.
-Le basculement de production exige un feu vert séparé et une fenêtre annoncée.
+[`services/hermes-gateway/release.json`](services/hermes-gateway/release.json)
+épingle le commit du fork publié sur Gitea, la version affichée, Python, uv et
+les extras. `just hyacinth-apply` utilise ce fichier à la reconstruction ; il
+réutilise une release déjà installée et refuse de changer le lien actif.
+
+Pour préparer une prochaine version, publier le candidat dans le fork, puis
+modifier le manifeste (version et commit ; adapter les pins Python/uv ou les
+extras seulement si nécessaire) :
+
+```sh
+just hyacinth-hermes-release plan     # local, sans SSH
+just hyacinth-hermes-release stage    # installe le candidat sans modifier le lien actif
+just hyacinth-hermes-release verify   # vérifie le lien, le stamp et Python du CT
+```
+
+Le basculement reste une opération séparée : tester sur une copie restaurée,
+vérifier qu'aucune tâche n'est en cours, sauvegarder l'état avant migration,
+puis contrôler le redémarrage et conserver le retour arrière. Ne pas utiliser
+`HYACINTH_RESTART=1` ou un sync en place pour changer de version. Le dossier
+[`upgrade/`](services/hermes-gateway/upgrade/) conserve le dossier historique de
+la #842 ; son contrôleur est spécifique à l'ancien saut de version.
 
 ## Safety
 

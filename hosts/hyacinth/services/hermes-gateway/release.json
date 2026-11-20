@@ -1,0 +1,11 @@
+{
+  "version": "0.23.3",
+  "commit": "0596138b5ef7d51d0cd4c2bbb1d00e5b81e20aef",
+  "source": "gitea@host.tailnet.example:jeremiealcaraz/hermes-agent.git",
+  "uv_version": "0.12.23",
+  "uv_sha256": "9167d72b3319674b6303c4cbe071854bba13ebdf3d76b1a7cbdc175471fb66d6",
+  "python_version": "3.14.9",
+  "python_build": "20261021",
+  "python_sha256": "dfa4c5a40c47f338f41658017be550c72247c391e6bfb1fa4da03ebc8451abdf",
+  "extras": ["messaging", "anthropic", "mcp"]
+}

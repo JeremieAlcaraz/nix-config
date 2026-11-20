@@ -47,7 +47,7 @@ HYACINTH_HERMES_CONFIG_DIR="$HERMES_DIR" hosts/hyacinth/scripts/configure-hermes
 log "configuring workspace Gitea access from hyacinth"
 hosts/hyacinth/scripts/configure-workspaces-git-access.sh
 
-# Frozen pinned release (uv.lock); a present release is never reinstalled or modified.
+# services/hermes-gateway/release.json + uv.lock. An existing live link is never switched.
 log "ensuring the pinned Hermes release is installed"
 hosts/hyacinth/scripts/install-hermes-release.sh
 
