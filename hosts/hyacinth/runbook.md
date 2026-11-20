@@ -73,7 +73,7 @@ Never two hosts running Hermes, Beeper or Plannotator at once: services are **di
 7. `setup-backup.sh apply hyacinth` (op-work), `plannotator-inbox/apply.sh`, then enable and start all timers (`hermes-runtime-restic-backup`, `beeper-server-backup`, `plannotator-inbox-backup`, `hermes-config-sync`, `ntn-update`) and run each backup once.
 8. Copy uncommitted user workspaces (`/root/c/workspaces`) from the stopped old rootfs (`/rpool/data/subvol-<old>-disk-0`).
 
-Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)).
+Skill edits made by Hermes are published to `hermes-config` `main` by `hermes-config-sync.timer` ([services/hermes-config/README.md](services/hermes-config/README.md)); skills created on Hyacinth (not bundled, not from the hub) are allowlisted and versioned automatically (#904).
 
 Configure or refresh account-level Gitea SSH access for user project workspaces:
 
