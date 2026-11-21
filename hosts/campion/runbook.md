@@ -14,7 +14,7 @@
    épinglée et l'unité inactive, sans démarrer le service, sans enrôler l'issuer
    ni modifier Crocus. Contrôler l'état via `systemctl status campion-tsidp`.
 4. Suivre le [runbook du service](services/tsidp/README.md) pour la politique
-   tailnet, l'enrôlement de `crocus-idp` et la sauvegarde. Pour la connexion
+   tailnet, l'enrôlement de `crocus-idp` et la reconstruction. Pour la connexion
    et le retour arrière du realm : [runbook Crocus](../crocus/runbook.md).
 
 Le check hôte est en lecture seule. La création de la page Notion, la mise en

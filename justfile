@@ -664,22 +664,6 @@ mimihome-backup-check:
 mimihome-backup-test:
 	./tests/inventory/test-mimihome-backup.sh
 
-# #910 : sauvegarde chiffrée de tsidp sur Campion ; dry-run par défaut.
-campion-backup-setup mode='dry-run' confirmation='':
-	./hosts/campion/scripts/setup-backup.sh {{mode}} {{confirmation}}
-
-campion-backup-now confirmation='':
-	./hosts/campion/services/tsidp/backup/backup-now.sh {{ if confirmation == '' { 'dry-run' } else { 'apply' } }} {{confirmation}}
-
-campion-restore-smoke mode='dry-run' confirmation='':
-	./hosts/campion/services/tsidp/backup/restore-smoke.sh {{mode}} {{confirmation}}
-
-campion-backup-timer-activate confirmation='':
-	./hosts/campion/services/tsidp/backup/activate-timer.sh {{confirmation}}
-
-campion-backup-check:
-	./hosts/campion/services/tsidp/backup/check.sh
-
 mimihome-runtime-test:
 	./tests/inventory/test-mimihome-live.sh
 

@@ -29,11 +29,17 @@ Tailscale du CT, pas de Funnel, de STS ou de client OIDC dynamique.
 
 ## État et secours
 
-`/var/lib/tsidp` contient l'identité et la configuration OIDC. Sauvegarde
-Restic chiffrée **requise, pas encore configurée** : protéger la restauration
-et ne jamais restaurer l'identité sur un second nœud connecté au même tailnet.
-Conserver les secrets durables (client OIDC, récupération Restic) dans
-1Password. Ne pas journaliser les codes, jetons ni fichiers d'état.
+Pas de sauvegarde : `/var/lib/tsidp` (≈ 40 Ko, quasi statique) se reconstruit
+en ~10 min. Si Campion est perdu :
+
+1. réinstaller (`just host-apply campion apply`) et réenrôler `crocus-idp`
+   avec une nouvelle clé (procédure ci-dessus) ;
+2. recréer le client OIDC Proxmox dans l'UI admin depuis Marigold ;
+3. mettre à jour le realm Crocus avec le nouveau client ID/secret
+   (`pveum realm modify`) et ranger le secret dans 1Password.
+
+La clé de signature et le certificat se régénèrent seuls. Ne pas journaliser
+les codes, jetons ni fichiers d'état.
 En cas d'indisponibilité, `root@pam` reste utilisable. Voir la
 [recette Crocus et le retour arrière](../../../crocus/runbook.md).
 

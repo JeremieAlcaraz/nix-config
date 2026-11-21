@@ -82,13 +82,11 @@ spec:
   backup:
     required: true
     configured: false
-    strategy: restic
+    strategy: declarative-rebuild
 
   secrets:
-    required: true
-    provider: one-password
-    manifest: secrets/campion.yaml.example
-    documentation: secrets/README.md
+    required: false
+    provider: none
 
   management:
     controller: marigold
