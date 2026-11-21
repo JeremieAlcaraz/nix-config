@@ -1,0 +1,51 @@
+{
+  "account": "my.1password.eu",
+  "token_ref": "op://Personal/hermes-a2a-hyacinth-marigold/password",
+  "marigold": {
+    "gateway": {
+      "platforms": {
+        "a2a": {
+          "enabled": true,
+          "extra": {
+            "advertised_toolsets": [
+              "marigold_codex_smoke"
+            ]
+          }
+        }
+      }
+    },
+    "platform_toolsets": {
+      "a2a": [
+        "marigold_codex_smoke"
+      ]
+    },
+    "known_plugin_toolsets": {
+      "a2a": [
+        "a2a",
+        "connections",
+        "marigold_codex_smoke",
+        "phone-harness"
+      ]
+    }
+  },
+  "marigold_env": {
+    "A2A_HOST": "127.0.0.1",
+    "A2A_PORT": "9901",
+    "A2A_AGENT_NAME": "hermes-marigold",
+    "A2A_TRUSTED_PEERS": "hyacinth",
+    "A2A_ALLOW_ALL_USERS": "false",
+    "A2A_PUBLIC_URL": "http://192.0.2.20:9900"
+  },
+  "hyacinth": {
+    "a2a_agents": {
+      "marigold": {
+        "url": "http://192.0.2.20:9900",
+        "auth": {
+          "type": "bearer",
+          "token": "${HERMES_A2A_MARIGOLD_TOKEN}"
+        },
+        "timeout": 120
+      }
+    }
+  }
+}

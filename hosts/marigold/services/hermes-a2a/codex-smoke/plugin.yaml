@@ -1,0 +1,5 @@
+name: codex-smoke
+version: "1.0"
+description: Fixed synthetic Codex probe for Marigold A2A acceptance (infra#906).
+provides_tools:
+  - marigold_codex_smoke

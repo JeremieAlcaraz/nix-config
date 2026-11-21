@@ -1444,6 +1444,10 @@ hyacinth-env-secrets mode='dry-run':
 hyacinth-notion-check:
     bash hosts/hyacinth/scripts/notion-secrets.sh check
 
+# #906 : liaison A2A Hyacinth → Marigold ; dry-run par défaut, apply avec sauvegardes ; ne redémarre jamais (op-work).
+marigold-hermes-a2a mode='dry-run':
+	bash hosts/marigold/services/hermes-a2a/apply.sh {{mode}}
+
 hyacinth-apply:
 	./hosts/hyacinth/scripts/apply.sh
 
