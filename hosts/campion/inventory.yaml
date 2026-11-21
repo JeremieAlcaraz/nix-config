@@ -85,8 +85,10 @@ spec:
     strategy: restic
 
   secrets:
-    required: false
-    provider: none
+    required: true
+    provider: one-password
+    manifest: secrets/campion.yaml.example
+    documentation: secrets/README.md
 
   management:
     controller: marigold

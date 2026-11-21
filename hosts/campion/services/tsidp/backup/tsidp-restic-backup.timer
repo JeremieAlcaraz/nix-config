@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily encrypted Restic backup of the tsidp state
+
+[Timer]
+OnCalendar=*-*-* 03:40:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=tsidp-restic-backup.service
+
+[Install]
+WantedBy=timers.target

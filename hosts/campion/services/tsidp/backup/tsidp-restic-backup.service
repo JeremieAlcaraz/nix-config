@@ -1,0 +1,11 @@
+[Unit]
+Description=Encrypted Restic backup of the tsidp state
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=/etc/tsidp-backup/tsidp-restic-backup.env
+ExecStart=/usr/local/libexec/tsidp-restic-backup
+Nice=10
