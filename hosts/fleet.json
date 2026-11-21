@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 50,
+  "host_count": 51,
   "hosts": [
     {
       "ctid": null,
@@ -658,6 +658,57 @@
           },
           "runtime": "native-systemd",
           "source": "services/j12z-admin"
+        }
+      ]
+    },
+    {
+      "ctid": 162,
+      "description": "Dedicated LXC host for tsidp",
+      "environment": "production",
+      "hostname": "campion",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "campion",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 1,
+        "disk_gb": 16,
+        "memory_mb": 1024,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "campion",
+      "vmid": null,
+      "workloads": [
+        {
+          "code_source": "deployed",
+          "data_paths": [
+            "/var/lib/tsidp"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/tsidp/README.md"
+            ],
+            "notes": "Tailscale est un fournisseur externe. Proxmox sur Crocus est le client pr\u00e9vu, pas une d\u00e9pendance du service.",
+            "services": []
+          },
+          "name": "tsidp",
+          "ports": {
+            "tailnet_https": 443
+          },
+          "runtime": "native-systemd",
+          "source": "services/tsidp"
         }
       ]
     },
@@ -2962,5 +3013,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 56
+  "workload_count": 57
 }

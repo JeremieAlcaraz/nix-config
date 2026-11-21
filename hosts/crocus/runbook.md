@@ -95,6 +95,58 @@ Le 2026-05-09 :
 - `curl https://host.tailnet.example/` retourne HTTP 200 avec vérification TLS OK.
 - Certificat Let's Encrypt valide pour `CN=host.tailnet.example`.
 
+## Pilote de connexion Tailscale à Proxmox (#910)
+
+**En préparation, non activé.** Crocus utilise déjà Tailscale Serve sur 443 ;
+ne pas changer ce routage. L'objectif est une connexion en un clic quand la
+session Proxmox a expiré, sans mot de passe, et non une connexion sans clic.
+
+### Mise en place
+
+1. Héberger le [workload tsidp](../campion/services/tsidp/README.md) dans
+   `campion`, un LXC dédié sur Daisy, et non sur l'hyperviseur Crocus ou sur
+   le serveur de builds Magnolia. Valider l'enrôlement et la récupération
+   avant de configurer le realm. `tsidp` reste expérimental.
+2. Vérifier l'issuer HTTPS depuis Crocus et depuis l'appareil de l'utilisateur.
+   Pas de Funnel, pas de STS ni d'inscription dynamique des clients pour ce
+   pilote. Limiter l'administration de `tsidp` au propriétaire ; limiter la
+   connectivité au navigateur autorisé et aux nœuds Proxmox qui doivent joindre
+   l'issuer. Vérifier les règles existantes : un grant restrictif n'annule pas un
+   autre grant plus large. Ne pas modifier les droits de l'ensemble du tailnet
+   pour compenser.
+3. Enregistrer un seul client OIDC, avec le retour HTTPS exact utilisé par
+   l'interface de Crocus (sans le fragment de navigation ; vérifier la valeur
+   réelle). Conserver les secrets durables dans 1Password et la copie nécessaire
+   au runtime sous permissions strictes. Ne pas journaliser les codes, jetons,
+   secrets ni l'état de connexion.
+4. Depuis une session `root@pam` conservée pour le secours, ajouter un realm
+   OIDC distinct **au niveau du cluster** sans en faire le défaut. Confirmer le
+   claim stable et sa valeur pour l'identité attendue ; créer uniquement le
+   compte correspondant. Désactiver la création automatique et ne pas mapper de
+   groupes. Appliquer uniquement les ACL Proxmox convenues pour le pilote, sans
+   attribuer `Administrator` à `/` par défaut. Une URL de retour limitée à
+   Crocus ne limite pas à elle seule les permissions du compte dans le cluster.
+
+### Recette et retour arrière
+
+- Dans Chromium sur le tailnet, ouvrir l'URL de Crocus avec une session Proxmox
+  neuve. Depuis le sélecteur de realm, lancer la connexion Tailscale ; vérifier
+  l'identité et les droits effectifs, sans opération destructive.
+- Vérifier qu'une seconde identité Tailscale, non préautorisée dans Proxmox,
+  n'obtient ni session ni compte via ce realm. Si cette identité de test n'est
+  pas disponible, signaler que le test dynamique n'a pas été effectué.
+- Vérifier `root@pam` avec une session distincte, puis refaire ce contrôle avec
+  l'IdP du pilote arrêté de façon coordonnée. Ne modifier le choix par défaut
+  qu'après ces validations.
+- En cas d'échec, conserver l'accès PAM et revenir au choix de realm d'origine
+  s'il a changé. Retirer uniquement les ACL et le compte créés pour le pilote,
+  puis retirer son realm et son client OIDC. Si le service n'a pas d'autre
+  consommateur, arrêter `tsidp` et retirer les seuls grants ajoutés pour lui.
+  Ne pas restaurer en bloc la configuration du cluster ou du tailnet.
+
+Références : [Tailscale tsidp](https://tailscale.com/docs/features/tsidp),
+[guide Proxmox](https://github.com/tailscale/tsidp/blob/main/docs/proxmox/README.md).
+
 ## Monitoring backups des CT Crocus
 
 Le collecteur `crocus-backup-status-metrics` publie l'état des six backups workload (Calendula, Clover, Bellflower, Fuchsia, Larkspur, Carnation) dans le textfile Node Exporter du node, scrapé par VictoriaMetrics sur Myosotis.

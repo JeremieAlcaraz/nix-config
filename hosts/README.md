@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **50**
-- Workloads : **56**
+- Hosts : **51**
+- Workloads : **57**
 
 ## Machines
 
@@ -20,6 +20,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [buttercup](buttercup/) | proxmox-lxc | active | production | daisy/156 | debian 12 | mimibook (mutagen) |
 | [calendula](calendula/) | proxmox-lxc | active | production | crocus/110 | debian 13 | mimiremind (deployed) |
 | [camellia](camellia/) | proxmox-lxc | active | production | crocus/114 | debian 13 | j12z-admin (deployed) |
+| [campion](campion/) | proxmox-lxc | active | production | daisy/162 | debian 12 | tsidp (deployed) |
 | [carnation](carnation/) | proxmox-lxc | active | production | crocus/119 | debian 13 | matrix-instagram (deployed) |
 | [clover](clover/) | proxmox-lxc | active | production | crocus/115 | debian 13 | cliproxyapi (deployed) |
 | [cosmos](cosmos/) | proxmox-lxc | active | personal | daisy/127 | debian 12 | oss (mutagen) |
@@ -81,6 +82,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | buttercup/mimibook | partial | — |
 | calendula/mimiremind | partial | — |
 | camellia/j12z-admin | partial | — |
+| campion/tsidp | partial | — |
 | carnation/matrix-instagram | partial | larkspur/matrix-core |
 | clover/cliproxyapi | partial | — |
 | cosmos/oss | partial | aster/ai-worker |

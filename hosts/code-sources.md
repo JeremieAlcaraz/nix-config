@@ -9,7 +9,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | `mutagen` | Édition sur le poste de dev (Marigold), miroir one-way Mutagen vers le host. | 5 |
 | `sync` | Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync. | 0 |
 | `local` | Code édité directement sur le host sans workspace distant structuré. | 0 |
-| `deployed` | Service installé sans workspace de développement associé identifié. | 45 |
+| `deployed` | Service installé sans workspace de développement associé identifié. | 46 |
 | `unknown` | Origine ou mode de développement à vérifier. | 2 |
 
 ## `remote`
@@ -52,6 +52,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | [buttercup](buttercup/) | active | — | mimibook | — | — | — | — |
 | [calendula](calendula/) | active | — | — | — | — | mimiremind | — |
 | [camellia](camellia/) | active | — | — | — | — | j12z-admin | — |
+| [campion](campion/) | active | — | — | — | — | tsidp | — |
 | [carnation](carnation/) | active | — | — | — | — | matrix-instagram | — |
 | [clover](clover/) | active | — | — | — | — | cliproxyapi | — |
 | [cosmos](cosmos/) | active | — | oss | — | — | — | — |
