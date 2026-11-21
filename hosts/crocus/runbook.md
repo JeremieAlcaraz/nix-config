@@ -123,9 +123,16 @@ session Proxmox a expiré, sans mot de passe, et non une connexion sans clic.
    OIDC distinct **au niveau du cluster** sans en faire le défaut. Confirmer le
    claim stable et sa valeur pour l'identité attendue ; créer uniquement le
    compte correspondant. Désactiver la création automatique et ne pas mapper de
-   groupes. Appliquer uniquement les ACL Proxmox convenues pour le pilote, sans
-   attribuer `Administrator` à `/` par défaut. Une URL de retour limitée à
-   Crocus ne limite pas à elle seule les permissions du compte dans le cluster.
+   groupes. Décision du propriétaire (#910) : le compte
+   `you@example.com@tailscale` reçoit `Administrator` sur `/`
+   (équivalent pratique de `root@pam` dans l'interface), sur tout le cluster.
+   `root@pam` reste le compte de secours et n'est pas lié à l'OIDC : Proxmox
+   ne permet pas d'associer une identité OIDC à un compte PAM.
+
+   État appliqué : realm `tailscale` (`openid`, issuer
+   `https://host.tailnet.example`, claim `email`, scopes
+   `openid email profile`, `autocreate 0`, `default 0`), client tsidp
+   `proxmox-crocus`, secret dans 1Password `crocus-proxmox-tsidp-oidc-client`.
 
 ### Recette et retour arrière
 
