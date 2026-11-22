@@ -8,7 +8,9 @@
           "enabled": true,
           "extra": {
             "advertised_toolsets": [
-              "marigold_codex_smoke"
+              "marigold_codex_smoke",
+              "browser-use",
+              "terminal"
             ]
           }
         }
@@ -16,7 +18,9 @@
     },
     "platform_toolsets": {
       "a2a": [
-        "marigold_codex_smoke"
+        "marigold_codex_smoke",
+        "browser-use",
+        "terminal"
       ]
     },
     "known_plugin_toolsets": {
@@ -25,6 +29,55 @@
         "connections",
         "marigold_codex_smoke",
         "phone-harness"
+      ]
+    },
+    "approvals": {
+      "deny": [
+        "sudo",
+        "sudo *",
+        "su *",
+        "doas *",
+        "rm -rf *",
+        "rm -fr *",
+        "rm -r *",
+        "op",
+        "op *",
+        "security *",
+        "*1password*",
+        "*.env",
+        "*.env *",
+        "*/.env*",
+        "*.ssh*",
+        "*id_rsa*",
+        "*id_ed25519*",
+        "*keychain*",
+        "env",
+        "printenv*",
+        "declare -x*",
+        "export -p*",
+        "git push*",
+        "*| sh*",
+        "*|sh*",
+        "*| bash*",
+        "*|bash*",
+        "*| zsh*",
+        "launchctl *",
+        "osascript *",
+        "defaults write *",
+        "tailscale *",
+        "networksetup *",
+        "pfctl *",
+        "crontab *",
+        "ssh *",
+        "scp *",
+        "rsync *",
+        "curl * -d*",
+        "curl * --data*",
+        "curl * -T*",
+        "curl * -F*",
+        "hermes config*",
+        "hermes gateway*",
+        "*/.hermes/config.yaml*"
       ]
     }
   },
@@ -44,8 +97,15 @@
           "type": "bearer",
           "token": "${HERMES_A2A_MARIGOLD_TOKEN}"
         },
-        "timeout": 120
+        "timeout": 300
       }
+    }
+  },
+  "superseded": {
+    "hyacinth": {
+      "a2a_agents.marigold.timeout": [
+        120
+      ]
     }
   }
 }

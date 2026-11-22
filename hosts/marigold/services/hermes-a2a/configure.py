@@ -15,8 +15,12 @@ from ruamel.yaml import YAML
 HERE = Path(__file__).resolve().parent
 
 
-def merge(dst, desired, prefix=''):
-    """Add absent values, accept matching values, refuse unrelated existing overrides."""
+def merge(dst, desired, prefix='', superseded=None):
+    """Add absent values, accept matching values, refuse unrelated existing overrides.
+
+    `superseded` maps a dotted label to values this recipe previously managed; only those
+    exact values may be replaced (e.g. the #906 A2A timeout 120 -> 300 for #907)."""
+    superseded = superseded or {}
     changes = []
     for key, value in desired.items():
         label = prefix + key
@@ -24,7 +28,15 @@ def merge(dst, desired, prefix=''):
             dst[key] = value
             changes.append(label)
         elif isinstance(value, dict) and isinstance(dst[key], dict):
-            changes.extend(merge(dst[key], value, label + '.'))
+            changes.extend(merge(dst[key], value, label + '.', superseded))
+        elif dst[key] != value and dst[key] in superseded.get(label, []):
+            dst[key] = value
+            changes.append(label)
+        elif (isinstance(value, list) and isinstance(dst[key], list)
+              and dst[key] != value and set(dst[key]) <= set(value)):
+            # A managed list may only grow (e.g. #907 adds browser-use); never drop a host addition.
+            dst[key] = value
+            changes.append(label)
         elif dst[key] != value:
             raise ValueError(f'existing override: {label}')
     return changes
@@ -63,10 +75,10 @@ def render(role, text, settings):
                 raise ValueError(f'existing override: {name}')
         if 'codex-smoke' in (config.get('plugins') or {}).get('disabled', []):
             raise ValueError('codex-smoke explicitly disabled')
-        changes = merge(config, settings[role])
+        changes = merge(config, settings[role], superseded=settings.get('superseded', {}).get(role))
         changes += append_once(config, ('plugins', 'enabled'), 'codex-smoke')
     else:
-        changes = merge(config, settings[role])
+        changes = merge(config, settings[role], superseded=settings.get('superseded', {}).get(role))
         changes += append_once(config, ('platform_toolsets', 'telegram'), 'a2a', required=True)
     if not changes:
         return text, []
