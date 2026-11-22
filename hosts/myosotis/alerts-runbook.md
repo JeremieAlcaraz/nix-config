@@ -924,6 +924,37 @@ Labels de severite :
 - `warning` → Slack
 - `info` → Slack
 
+### Vérifier le rendu des alertes Telegram
+
+Le groupe de modèles `infra-telegram` est réservé au contact Grafana `telegram`.
+Le bot de ce contact est `@j12z_infra_ops_bot` : au 22 novembre 2026, la
+configuration active et l’API Telegram indiquent une conversation **privée**,
+sans topic. `infra-ops` ne désigne donc pas un fil pour ce contact. Le rapport
+hebdomadaire est indépendant et ne passe pas par ce modèle.
+
+Le modèle `infra.telegram.message` sépare les alertes en cours et résolues,
+indique leur nombre, puis détaille la gravité, le résumé, la machine et le
+lien Grafana selon les données disponibles. L’alerte disque générique utilise
+la valeur de l’expression `B`, arrondie à une décimale, si elle est disponible.
+Pour respecter la limite Telegram sans couper le HTML, le message détaille
+jusqu’à quatre alertes (dont au moins une résolue si le groupe est mixte), borne
+les textes longs et signale explicitement le surplus à consulter dans Grafana.
+
+1. Depuis la racine du dépôt, lancer `(cd tests/monitoring && GO111MODULE=off go test -v)`.
+2. Dans l’aperçu des modèles de Grafana, vérifier le résultat nommé
+   `infra.telegram.message` avec une Anemone active et un disque Magnolia
+   résolu (`B = 80.80862891269676`). Attendus : deux états distincts, `80,8 %`,
+   caractères spéciaux lisibles et lien de règle sans URL brute. Les autres
+   définitions du groupe sont des sous-modèles, pas des messages autonomes.
+3. Après un déploiement autorisé via Magnolia, tester **uniquement** le contact
+   `telegram` avec un résumé synthétique préfixé `[TEST #915]`, sans déclencher
+   de règle, puis vérifier la réception dans la conversation et le rendu sur
+   mobile (gras, caractères spéciaux, lien). Ne pas utiliser les contacts email
+   ou Slack pour ce test. Un aperçu seul ne prouve pas la livraison Telegram.
+4. En cas d’échec imputable au rendu, revenir à la configuration déclarative
+   précédente du contact Telegram (`default.message`) via Magnolia. Le groupe
+   de modèles inutilisé ne change pas le routage.
+
 ### Explorer les metriques manuellement
 
 1. Grafana > Explore

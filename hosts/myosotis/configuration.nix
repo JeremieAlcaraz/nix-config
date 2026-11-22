@@ -252,6 +252,16 @@ in
       options.path = grafanaDashboards;
     }];
 
+    # Modèle réservé au contact Telegram : ne pas remplacer le modèle Grafana global.
+    provision.alerting.templates.settings = {
+      apiVersion = 1;
+      templates = [{
+        orgId = 1;
+        name = "infra-telegram";
+        template = builtins.readFile ./services/monitoring/telegram-alerts.tmpl;
+      }];
+    };
+
     # Contact points pour les alertes
     provision.alerting.contactPoints.settings = {
       contactPoints = [
@@ -287,7 +297,9 @@ in
               # chat_id numérique en number YAML, donc on garde l'identifiant
               # non sensible directement en string dans le provisioning.
               chatid = "1424968037";
-              message = ''{{ template "default.message" . }}'';
+              parse_mode = "HTML";
+              disable_web_page_preview = true;
+              message = ''{{ template "infra.telegram.message" . }}'';
             };
           }];
         }
