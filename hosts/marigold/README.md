@@ -1,5 +1,9 @@
 Hote macOS gere par nix-darwin, Homebrew et preferences systeme. Sert de poste principal avec outils de dev, fonts, et automatisations locales.
 
+## Crocus Proxmox auto-login
+
+Extension Chromium locale qui lance la connexion Tailscale (realm `tailscale`) sur l'interface Proxmox de Crocus sans clic : [`browser/crocus-autologin/`](./browser/crocus-autologin/README.md) (infra#914). Chargée en mode développeur, désactivable avec `?manuel`.
+
 ## Backup marigold essentials
 
 Le backup local Restic/launchd de marigold est documenté dans [`../../docs/reference/marigold-essentials-backup.md`](../../docs/reference/marigold-essentials-backup.md).
