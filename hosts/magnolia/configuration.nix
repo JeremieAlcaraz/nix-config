@@ -1,4 +1,4 @@
-{ config, pkgs, nixpkgs-unstable, ... }:
+{ config, lib, pkgs, nixpkgs-unstable, ... }:
 
 {
   imports = [
@@ -14,6 +14,15 @@
   ];
 
   system.stateVersion = "25.05";
+
+  # Magnolia sert de cache à la flotte : dédupliquer le store sans supprimer
+  # les fermetures non enracinées ni les générations de retour arrière.
+  nix.gc.automatic = false;
+  nix.optimise = {
+    automatic = true;
+    dates = [ "Sun *-*-* 04:30:00" ];
+  };
+  systemd.timers.nix-optimise.timerConfig.Persistent = lib.mkForce false;
 
   # Réseau
   networking.hostName = "magnolia";  # Infrastructure Proxmox
