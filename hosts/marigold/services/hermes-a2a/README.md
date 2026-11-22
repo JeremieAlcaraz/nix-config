@@ -22,6 +22,13 @@ Recette : `just marigold-hermes-a2a` (aperçu), puis `just marigold-hermes-a2a a
 - La recette ne redémarre jamais les gateways : `hermes gateway restart --detach` sur Marigold (réutilise l’instance existante), `systemctl restart hermes-gateway` sur Hyacinth, après accord et avec `active_agents` à 0.
 - Retour arrière : `launchctl bootout gui/$(id -u)/com.jeremie.hermes-a2a-relay`, restaurer les sauvegardes `*.before-a2a-906-*`, retirer `~/.hermes/plugins/codex-smoke` et la clé de `hermes-env-secrets.json`, puis redémarrer les deux gateways.
 
+### Navigation via A2A (#907)
+
+- A2A entrant expose `marigold_codex_smoke`, `browser-use` (uniquement `browser_exec`) et `terminal`. Hermes ne publie `browser_exec` que si `terminal` est présent dans la session : c'est du Python arbitraire sur l'hôte (`model_tools._rewrite_browser_exec`). Restent exclus : `browser_vault`, `browser_cdp`, `browser_dialog`.
+- Comme `approvals.mode` est `off`, `settings.json` déclare `approvals.deny` : ces motifs bloquent toujours, avant le mode `off` (sudo, `rm -r`, `op`, `security`, `.env`, `.ssh`, `env`/`printenv`, `git push`, `| sh`, launchctl, osascript, tailscale, ssh/scp/rsync, envoi de données par curl, configuration de Hermes). C'est une liste de blocage, donc une protection partielle : un script peut toujours lire un fichier que les motifs ne nomment pas.
+- Les listes gérées ne peuvent que croître ; `superseded` autorise seulement le remplacement des anciennes valeurs connues (délai A2A de Hyacinth passé de 120 à 300 s pour les tâches de navigation).
+- Validé le 2026-11-22 : la demande Telegram → A2A (`task-0494f7d529c247e8`, 170 s) a ramené 5 résultats Amazon.fr et 3 offres LinkedIn (session connectée). Seul `browser_exec` a été utilisé (16 appels) ; aucun blocage ni aucune donnée d'identification dans les journaux.
+
 Activé le 2026-11-21 : 401 sans jeton ou avec un faux jeton, 200 avec le jeton de Hyacinth via le relais, Crocus coupé par le relais, 9901 injoignable hors loopback. La réapplication suivante n’a rien changé. Avant de passer en usage durable :
 
 - **Dans `infra`** : versionner le relais, son démarrage supervisé sur Marigold, la sonde Codex, les réglages A2A entrants de Marigold et le pair sortant de Hyacinth, ainsi que la règle réseau ciblée. La recette doit réutiliser le gateway Hermes existant, sans lancer une deuxième instance.
