@@ -932,9 +932,12 @@ configuration active et l’API Telegram indiquent une conversation **privée**,
 sans topic. `infra-ops` ne désigne donc pas un fil pour ce contact. Le rapport
 hebdomadaire est indépendant et ne passe pas par ce modèle.
 
-Le modèle `infra.telegram.message` sépare les alertes en cours et résolues,
-indique leur nombre, puis détaille la gravité, le résumé, la machine et le
-lien Grafana selon les données disponibles. L’alerte disque générique utilise
+Le modèle `infra.telegram.message` place la machine et l’état en tête. Il
+n’affiche la gravité que pour les alertes en cours et ne compte les alertes que
+pour les groupes. Chaque entrée propose « Voir la règle » quand le lien précis
+est disponible. « Ouvrir Grafana » n’apparaît qu’une fois, en secours si un
+lien manque ou si le message ne détaille pas tout le groupe.
+L’alerte disque générique utilise
 la valeur de l’expression `B`, arrondie à une décimale, si elle est disponible.
 Pour respecter la limite Telegram sans couper le HTML, le message détaille
 jusqu’à quatre alertes (dont au moins une résolue si le groupe est mixte), borne

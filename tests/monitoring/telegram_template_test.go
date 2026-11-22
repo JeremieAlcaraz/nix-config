@@ -18,6 +18,13 @@ type alert struct {
 	Resolved            bool
 }
 
+func (a alert) Status() string {
+	if a.Resolved {
+		return "resolved"
+	}
+	return "firing"
+}
+
 type alerts []alert
 
 func (as alerts) Firing() alerts   { return as.byState(false) }
@@ -62,7 +69,7 @@ func render(t *testing.T, as alerts) string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if e, ok := tok.(xml.StartElement); ok && e.Name.Local != "root" && e.Name.Local != "b" && e.Name.Local != "a" {
+		if e, ok := tok.(xml.StartElement); ok && e.Name.Local != "root" && e.Name.Local != "b" && e.Name.Local != "a" && e.Name.Local != "i" {
 			t.Fatalf("unsupported tag: %s", e.Name.Local)
 		}
 	}
@@ -91,18 +98,18 @@ func TestActiveAndResolvedGroup(t *testing.T) {
 		Values:      map[string]float64{"B": 80.80862891269676, "C": 1}, Resolved: true,
 	}
 	out := render(t, alerts{disk, anemone})
-	contains(t, out, "🔴 <b>EN COURS (1)</b>", "CRITIQUE", "Canal Telegram indisponible", "Machine : anemone · Hyperviseur : daisy", "Service : pi-telegram-channel.service", "Inactif depuis dix minutes.", "orgId=1&amp;test=1", "🟢 <b>RÉSOLUES (1)</b>", "Disque &gt; 80% sur magnolia", "Espace utilisé : 80,8 %", "Montage : /")
+	contains(t, out, "<b>En cours · 1</b>", "🔴 <b>anemone · Critique</b>\n<b>Canal Telegram indisponible</b>", "<i>Hyperviseur : daisy · Service : pi-telegram-channel.service</i>", "Inactif depuis dix minutes.", "orgId=1&amp;test=1", "<b>Résolues · 1</b>", "🟢 <b>magnolia · Résolue</b>", "Disque &gt; 80% sur magnolia", "<b>80,8 %</b> utilisés · seuil 80 %", "Montage : /")
 	for _, noise := range []string{"A=1", "80.80862891269676", "job", "<no value>"} {
 		if strings.Contains(out, noise) {
 			t.Errorf("unexpected noise %q", noise)
 		}
 	}
 	out = render(t, alerts{disk})
-	if !strings.HasPrefix(out, "🟢") {
+	if !strings.HasPrefix(out, "🟢 <b>magnolia · Résolue</b>\n<b>") || strings.Contains(out, "Critique") {
 		t.Errorf("resolution-only message should start with resolved state: %q", out)
 	}
 	disk.Values = map[string]float64{"B": 0}
-	contains(t, render(t, alerts{disk}), "Espace utilisé : 0,0 %")
+	contains(t, render(t, alerts{disk}), "<b>0,0 %</b> utilisés")
 	disk.Values = nil
 	contains(t, render(t, alerts{disk}), "Usage actuel : 80.80862891269676%")
 }
@@ -128,11 +135,31 @@ func TestLargeGroupKeepsBothStatesAndFitsTelegram(t *testing.T) {
 	b := a
 	b.Resolved = true
 	out := render(t, alerts{a, a, a, a, a, b})
-	contains(t, out, "EN COURS (5)", "RÉSOLUES (1)", "Autres alertes non détaillées", "…")
-	if count := strings.Count(out, "<b>CRITIQUE"); count != 4 {
+	contains(t, out, "En cours · 5", "Résolues · 1", "Autres alertes non détaillées", "Ouvrir Grafana", "…")
+	if count := strings.Count(out, "Voir la règle"); count != 4 {
 		t.Errorf("want 4 detailed alerts, got %d", count)
 	}
-	if !strings.Contains(strings.SplitN(out, "RÉSOLUES (1)", 2)[1], "<b>CRITIQUE") {
+	if !strings.Contains(strings.SplitN(out, "Résolues · 1", 2)[1], " · Résolue</b>") {
 		t.Error("mixed group omitted all resolved details")
+	}
+}
+
+func TestPreciseLinkAndFallback(t *testing.T) {
+	a := alert{GeneratorURL: "https://grafana.example/rule/1"}
+	b := alert{GeneratorURL: "https://grafana.example/rule/2", Resolved: true}
+	for _, as := range []alerts{{a}, {a, b}, {b}} {
+		out := render(t, as)
+		if strings.Count(out, "Voir la règle") != len(as) || strings.Contains(out, "Ouvrir Grafana") {
+			t.Errorf("unexpected link count for precise links: %q", out)
+		}
+	}
+	b.GeneratorURL = ""
+	out := render(t, alerts{a, b, b})
+	if strings.Count(out, "Voir la règle") != 1 || strings.Count(out, "Ouvrir Grafana") != 1 {
+		t.Errorf("expected one precise link and one shared fallback: %q", out)
+	}
+	out = render(t, alerts{b})
+	if strings.Count(out, "Ouvrir Grafana") != 1 || strings.Contains(out, "Voir la règle") {
+		t.Errorf("expected a single fallback link: %q", out)
 	}
 }

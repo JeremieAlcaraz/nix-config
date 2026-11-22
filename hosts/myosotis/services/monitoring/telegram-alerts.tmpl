@@ -1,51 +1,63 @@
 {{ define "infra.telegram.text" -}}
 {{- /* Bound escaped output without cutting HTML entities or UTF-8. */ -}}
 {{- $escaped := html . -}}
-{{- if le (len $escaped) 196 -}}{{ $escaped }}{{- else -}}{{ html (printf "%.31s" .) }}…{{- end -}}
-{{- end -}}
-
-{{ define "infra.telegram.link" -}}
-{{- if and (match "^https://[^[:space:]]+$" .) (le (len (html .)) 250) }}<a href="{{ html . }}">Voir dans Grafana</a>{{ end -}}
+{{- if le (len $escaped) 140 -}}{{ $escaped }}{{- else -}}{{ html (printf "%.22s" .) }}…{{- end -}}
 {{- end -}}
 
 {{ define "infra.telegram.alert" -}}
 {{- $name := or .Annotations.summary .Labels.alertname "Alerte sans résumé" -}}
 {{- $target := or .Labels.guest .Labels.host .Labels.instance -}}
 {{- $details := "" -}}
-{{- with $target }}{{ $details = printf "Machine : %s" . }}{{ end -}}
-{{- if and .Labels.guest .Labels.host (ne .Labels.guest .Labels.host) }}{{ $details = printf "%s · Hyperviseur : %s" $details .Labels.host }}{{ end -}}
-{{- with .Labels.service }}{{ $details = printf "%s\nService : %s" $details . }}{{ end -}}
-{{- with .Labels.mountpoint }}{{ $details = printf "%s\nMontage : %s" $details . }}{{ end -}}
+{{- if and .Labels.guest .Labels.host (ne .Labels.guest .Labels.host) }}{{ $details = printf "Hyperviseur : %s" .Labels.host }}{{ end -}}
+{{- with .Labels.service }}{{ if $details }}{{ $details = printf "%s · " $details }}{{ end }}{{ $details = printf "%sService : %s" $details . }}{{ end -}}
+{{- with .Labels.mountpoint }}{{ if $details }}{{ $details = printf "%s · " $details }}{{ end }}{{ $details = printf "%sMontage : %s" $details . }}{{ end -}}
 {{- $description := .Annotations.description -}}
+{{- $diskValue := "" -}}
 {{- if eq (index .Labels "alertname") "Disk usage > 80%" -}}
   {{- range $ref, $value := .Values -}}
-    {{- if eq $ref "B" }}{{ $description = printf "Espace utilisé : %s %%" (reReplaceAll "\\." "," (printf "%.1f" $value)) }}{{ end -}}
+    {{- if eq $ref "B" }}{{ $diskValue = reReplaceAll "\\." "," (printf "%.1f" $value) }}{{ end -}}
   {{- end -}}
 {{- end -}}
-{{- if eq (index .Labels "severity") "critical" }}<b>CRITIQUE · </b>{{ else if eq (index .Labels "severity") "warning" }}<b>AVERTISSEMENT · </b>{{ else if eq (index .Labels "severity") "info" }}<b>INFO · </b>{{ end -}}
-<b>{{ template "infra.telegram.text" $name }}</b>
-{{- if and $description (ne $description $name) }}{{ "\n" }}{{ template "infra.telegram.text" $description }}{{ end -}}
-{{- with $details }}{{ "\n" }}{{ template "infra.telegram.text" . }}{{ end -}}
-{{- if and (match "^https://[^[:space:]]+$" .GeneratorURL) (le (len (html .GeneratorURL)) 250) }}{{ "\n" }}{{ template "infra.telegram.link" .GeneratorURL }}{{ end -}}
+{{- if eq .Status "resolved" }}🟢{{ else }}🔴{{ end }} <b>
+{{- with $target }}{{ template "infra.telegram.text" . }} · {{ end -}}
+{{- if eq .Status "resolved" }}Résolue
+{{- else if eq (index .Labels "severity") "critical" }}Critique
+{{- else if eq (index .Labels "severity") "warning" }}Avertissement
+{{- else if eq (index .Labels "severity") "info" }}Info
+{{- else }}En cours{{ end -}}</b>{{ "\n" -}}<b>{{ template "infra.telegram.text" $name }}</b>
+{{- if $diskValue }}{{ "\n" }}<b>{{ $diskValue }} %</b> utilisés · seuil 80 %
+{{- else if and $description (ne $description $name) }}{{ "\n" }}{{ template "infra.telegram.text" $description }}{{ end -}}
+{{- with $details }}{{ "\n" }}<i>{{ template "infra.telegram.text" . }}</i>{{ end -}}
+{{- if and (match "^https://[^[:space:]]+$" .GeneratorURL) (le (len (html .GeneratorURL)) 250) }}{{ "\n" }}<a href="{{ html .GeneratorURL }}">Voir la règle</a>{{ end -}}
 {{- end -}}
 
 {{ define "infra.telegram.message" -}}
-{{- /* Four bounded entries stay below Telegram's 4096 limit even before HTML parsing. */ -}}
+{{- /* Four bounded entries stay below Telegram's limit even before HTML parsing. */ -}}
+{{- $total := len .Alerts -}}
 {{- $slots := "1234" -}}
+{{- $needIndex := gt $total 4 -}}
 {{- with .Alerts.Firing -}}
-🔴 <b>EN COURS ({{ len . }})</b>
+{{- if gt $total 1 }}<b>En cours · {{ len . }}</b>{{ "\n" }}{{ end -}}
 {{- range . -}}
-{{- if and $slots (not (and (eq $slots "4") $.Alerts.Resolved)) -}}{{ "\n\n" }}{{ template "infra.telegram.alert" . }}{{ $slots = slice $slots 1 }}{{- end -}}
+{{- if and $slots (not (and (eq $slots "4") $.Alerts.Resolved)) -}}
+{{- if ne $slots "1234" }}{{ "\n\n" }}{{ end -}}
+{{- if not (and (match "^https://[^[:space:]]+$" .GeneratorURL) (le (len (html .GeneratorURL)) 250)) }}{{ $needIndex = true }}{{ end -}}
+{{- template "infra.telegram.alert" . }}{{ $slots = slice $slots 1 -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- with .Alerts.Resolved -}}
 {{- if $.Alerts.Firing }}{{ "\n\n" }}{{ end -}}
-🟢 <b>RÉSOLUES ({{ len . }})</b>
-{{- range . -}}
-{{- if $slots -}}{{ "\n\n" }}{{ template "infra.telegram.alert" . }}{{ $slots = slice $slots 1 }}{{- end -}}
+{{- if gt $total 1 }}<b>Résolues · {{ len . }}</b>{{ "\n" }}{{ end -}}
+{{- range $i, $_ := . -}}
+{{- if $slots -}}
+{{- if $i }}{{ "\n\n" }}{{ end -}}
+{{- if not (and (match "^https://[^[:space:]]+$" .GeneratorURL) (le (len (html .GeneratorURL)) 250)) }}{{ $needIndex = true }}{{ end -}}
+{{- template "infra.telegram.alert" . }}{{ $slots = slice $slots 1 -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- if not .Alerts }}ℹ️ Aucune alerte dans cette notification.{{ end -}}
-{{- if gt (len .Alerts) 4 }}{{ "\n\n" }}Autres alertes non détaillées ici (limite Telegram).{{ end -}}
-{{- if and (match "^https://[^[:space:]]+$" .ExternalURL) (le (len (html .ExternalURL)) 250) }}{{ "\n\n" }}{{ template "infra.telegram.link" .ExternalURL }}{{ end -}}
+{{- if gt $total 4 }}{{ "\n\n" }}Autres alertes non détaillées ici (limite Telegram).{{ end -}}
+{{- if and $needIndex (match "^https://[^[:space:]]+$" .ExternalURL) (le (len (html .ExternalURL)) 250) }}{{ "\n\n" }}<a href="{{ html .ExternalURL }}">Ouvrir Grafana</a>{{ end -}}
 {{- end -}}
