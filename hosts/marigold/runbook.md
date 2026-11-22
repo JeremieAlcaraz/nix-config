@@ -123,6 +123,12 @@ just mimibook-sync-stop
 
 `stop` met en pause sans supprimer la session. Les commandes destructives reset/terminate ne sont pas exposées. Le miroir n’est pas un backup et ne modifie jamais Git.
 
+## Crocus Proxmox auto-login (Chromium)
+
+Runbook détaillé : [`browser/crocus-autologin/runbook.md`](./browser/crocus-autologin/runbook.md).
+Extension locale qui clique « Login » avec le realm `tailscale` sur Crocus ;
+secours `https://host.tailnet.example/?manuel` puis `root@pam`.
+
 ## Recovery
 
 Restore access to the repository and SOPS age material, install Nix and nix-darwin, then apply `.#marigold`. Keep machine-specific secrets out of Git.

@@ -6,7 +6,7 @@ choisit le realm `tailscale` et lance la connexion OIDC. tsidp (`crocus-idp`)
 reconnaît l'identité Tailscale et Proxmox ouvre la session sans mot de passe.
 
 Issue : [infra#914](https://host.tailnet.example/jeremiealcaraz/infra/issues/914)
-(suite de #910).
+(suite de #910). Runbook d'exploitation : [runbook.md](./runbook.md).
 
 ## Périmètre et sécurité
 
