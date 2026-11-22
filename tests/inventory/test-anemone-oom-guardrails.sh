@@ -20,17 +20,24 @@ assert_contains() {
   grep -Fq -- "$expected" "$file" || { echo "missing '$expected' in $file" >&2; exit 1; }
 }
 
-# A persistent failure backs off and hits a finite start limit before it can
-# create a tight LoadCredential mount loop.
+# A persistent failure cannot cause a tight LoadCredential mount loop,
+# but spaced automatic retries must not exhaust the finite burst guard.
 for expected in \
-  'StartLimitIntervalSec=30min' \
+  'Restart=on-failure' \
+  'StartLimitIntervalSec=20min' \
   'StartLimitBurst=5' \
-  'RestartSec=30s' \
-  'RestartSteps=5' \
-  'RestartMaxDelaySec=5min' \
+  'RestartSec=5min' \
   'LoadCredential=telegram-token:/etc/pi-telegram-channel/telegram-token'; do
-  assert_contains "$UNIT" "$expected"
+  grep -Fxq -- "$expected" "$UNIT" || { echo "missing '$expected' in $UNIT" >&2; exit 1; }
 done
+if grep -Eq '^(RestartSteps|RestartMaxDelaySec)=' "$UNIT"; then
+  echo 'expected constant automatic restart spacing' >&2
+  exit 1
+fi
+interval="$(awk -F= '$1=="StartLimitIntervalSec" {sub(/min$/, "", $2); print $2}' "$UNIT")"
+burst="$(awk -F= '$1=="StartLimitBurst" {print $2}' "$UNIT")"
+wait="$(awk -F= '$1=="RestartSec" {sub(/min$/, "", $2); print $2}' "$UNIT")"
+(( wait * burst > interval )) || { echo 'automatic retries can exhaust the burst guard' >&2; exit 1; }
 assert_contains "$CHECK" 'pid1_rss_kib < 262144'
 assert_contains "$HOST_CHECK" 'services/pi-telegram-channel/check.sh'
 

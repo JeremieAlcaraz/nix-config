@@ -74,7 +74,7 @@ tailscale ssh root@anemone 'journalctl -u pi-telegram-channel.service --since "3
 just anemone-pi-telegram-check
 ```
 
-A healthy rebooted PID 1 was about 11 MiB. The production check fails at 256 MiB, leaving substantial margin before the CT limit. Myosotis also alerts at that threshold. Runtime `8acfbbe30f8a1c9fc7310b107939b255250014df` classifies transient network failures, applies address fallback and exposes `polling.consecutiveFailures`; the watchdog requires three consecutive failures before treating an idle polling loop as stale. Inspect that counter through the local health command without printing environment or credentials. Persistent failures still reach the bounded systemd start limit. Do not remove `LoadCredential=`, raise the CT memory limit as a substitute, or schedule automatic `daemon-reexec`.
+A healthy rebooted PID 1 was about 11 MiB. The production check fails at 256 MiB, leaving substantial margin before the CT limit. Myosotis also alerts at that threshold. Runtime `8acfbbe30f8a1c9fc7310b107939b255250014df` classifies transient network failures, applies address fallback and exposes `polling.consecutiveFailures`; the watchdog requires three consecutive failures before treating an idle polling loop as stale. Inspect that counter through the local health command without printing environment or credentials. Avec la politique de reprise #912, un échec déclenche une nouvelle tentative après cinq minutes. La limite systemd reste à cinq démarrages sur vingt minutes ; le sixième démarrage automatique ne peut pas arriver avant vingt-cinq minutes, donc une panne API seule ne doit plus bloquer le service. Des démarrages manuels rapprochés comptent aussi dans la limite : ne pas forcer de nouvelles tentatives en boucle. L’alerte Grafana reste prévue pour dix minutes d’indisponibilité. Conserver `LoadCredential=` et la surveillance de PID 1 ; ne pas augmenter la mémoire du CT comme contournement ni automatiser `daemon-reexec`.
 
 If the service reaches its start limit, diagnose Telegram and DNS first, then recover deliberately:
 
@@ -83,6 +83,8 @@ tailscale ssh root@anemone 'systemctl status pi-telegram-channel.service --no-pa
 tailscale ssh root@anemone 'systemctl reset-failed pi-telegram-channel.service && systemctl start pi-telegram-channel.service'
 just anemone-pi-telegram-check
 ```
+
+Pour revenir en arrière après un changement de cette unité, restaurer la copie contrôlée de l’unité précédente, exécuter `systemctl daemon-reload`, puis vérifier et, si nécessaire, redémarrer uniquement `pi-telegram-channel.service`. Ne pas redéployer les releases ou restaurer les données pour annuler un changement de cadence.
 
 The kernel correction belongs to Daisy and is documented in `hosts/daisy/runbook.md`. Rebooting Daisy always requires a separately approved maintenance window.
 

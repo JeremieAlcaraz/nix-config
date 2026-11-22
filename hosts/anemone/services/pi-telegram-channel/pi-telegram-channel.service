@@ -2,7 +2,9 @@
 Description=Pi Telegram Channel daemon with MimiFit isolated worker
 After=network-online.target mimifit-pocketbase.service
 Wants=network-online.target mimifit-pocketbase.service
-StartLimitIntervalSec=30min
+# Five automatic restart waits take at least 25min, outside this window.
+# Keep a finite limit for clustered starts (including manual ones).
+StartLimitIntervalSec=20min
 StartLimitBurst=5
 
 [Service]
@@ -17,9 +19,7 @@ ExecStartPre=/opt/pi-telegram-channel/current/preflight.sh
 ExecStart=/opt/pi-telegram-channel/current/bin/pi-telegram-daemon
 ExecStartPost=/bin/sh -c 'for i in $(seq 1 60); do /opt/pi-telegram-channel/current/bin/pi-telegram-healthcheck >/dev/null 2>&1 && exit 0; sleep 0.5; done; exit 1'
 Restart=on-failure
-RestartSec=30s
-RestartSteps=5
-RestartMaxDelaySec=5min
+RestartSec=5min
 TimeoutStartSec=40s
 TimeoutStopSec=6s
 StateDirectory=pi-telegram-channel
