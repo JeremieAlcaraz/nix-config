@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Crocus Proxmox auto-login",
+  "version": "1.0.0",
+  "description": "Lance automatiquement la connexion Tailscale (realm tailscale) sur l'écran de login Proxmox de Crocus. Désactivation : ?manuel.",
+  "content_scripts": [
+    {
+      "matches": ["https://host.tailnet.example/*"],
+      "js": ["autologin.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ]
+}
