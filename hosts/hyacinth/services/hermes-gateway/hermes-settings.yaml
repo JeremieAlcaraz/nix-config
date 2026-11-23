@@ -55,11 +55,16 @@ settings:
 
   # Outils proposés par plateforme
   platform_toolsets:
-    telegram: [browser, clarify, code_execution, cronjob, delegation, file, image_gen, memory, session_search, skills, terminal, todo, tts, vision, web]
-    cli: [browser, clarify, code_execution, cronjob, delegation, file, image_gen, memory, moa, rl, session_search, skills, terminal, todo, tts, vision, web]
+    telegram: [browser, clarify, code_execution, connections, cronjob, delegation, file, image_gen, memory, session_search, skills, terminal, todo, tts, vision, web]
+    cli: [browser, clarify, code_execution, connections, cronjob, delegation, file, image_gen, memory, moa, rl, session_search, skills, terminal, todo, tts, vision, web]
   platforms:
     matrix:
       enabled: false  # réactivation : voir README, section Matrix
+    email:
+      extra:
+        # Faire confiance au seul en-tête Authentication-Results écrit par Gmail (DKIM/SPF/DMARC) ;
+        # sans ce réglage, Hermes rejette tout expéditeur, même autorisé (constaté le 2026-11-23, #901).
+        authserv_id: mx.google.com
 
   # Contexte, mémoire et conservation
   compression:
