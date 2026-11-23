@@ -2,12 +2,19 @@
 # Read-only structural comparison of two Hyacinth CTs (infra#901): packages, binaries and
 # versions, units/timers, listeners, file layout under /root, /opt, /usr/local, /etc and
 # /var/lib, HERMES_HOME layout and .env KEY NAMES. Never prints secret values or file
-# contents. Usage: compare-hosts.sh [REFERENCE_CTID=113] [CANDIDATE_CTID=136]
+# contents. Usage: compare-hosts.sh <REFERENCE_CTID> <CANDIDATE_CTID> (no defaults: CT ids are
+# reused, e.g. 113 is no longer Hyacinth since 2026-11-22; both CTs must report hostname hyacinth*).
 # Exit 0 when identical, 1 when they differ (the diff is printed with a short legend).
 set -euo pipefail
-REF="${1:-113}" CAND="${2:-136}"
+[[ $# -eq 2 ]] || { echo "Usage: compare-hosts.sh <REFERENCE_CTID> <CANDIDATE_CTID>" >&2; exit 2; }
+REF="$1" CAND="$2"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 for c in "$REF" "$CAND"; do [[ "$c" =~ ^[0-9]+$ ]] || { echo "invalid CT id: $c" >&2; exit 2; }; done
+for c in "$REF" "$CAND"; do
+  # shellcheck disable=SC2029 # Validated CT id expanded before remote pct call.
+  name=$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$PROXMOX_NODE" "pct config $c" | awk '/^hostname:/ {print $2}')
+  [[ "$name" == hyacinth* ]] || { echo "CT $c is '${name:-unknown}', not a Hyacinth CT; refusing" >&2; exit 2; }
+done
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 inventory() {
   # shellcheck disable=SC2029 # Validated CT id expanded before remote pct execution.

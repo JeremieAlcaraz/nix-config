@@ -8,6 +8,9 @@ import shlex
 import subprocess
 
 HERE = Path(__file__).resolve().parent
+# known_previous below lists the two historical backup.py versions deployed before the
+# current one (2026-11-17, pre-#901). They are the only contents this setup may replace;
+# any other existing file is a conflict. Verified 2026-11-23 on CT 136: all files conform.
 TARGET = r'''
 import fcntl,hashlib,json,os,pathlib,subprocess,sys
 try:

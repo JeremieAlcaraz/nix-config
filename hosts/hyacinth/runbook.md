@@ -50,7 +50,7 @@ The apply flow:
 
 ### Recreating Hyacinth on a fresh CT (infra#901)
 
-Production is CT 136 since the cutover of 2026-11-19; CT 113 (`hyacinth-retired`, stopped, `onboot 0`) is the previous production, kept until deletion is approved.
+Production is CT 136 since the cutover of 2026-11-19. The previous CT 113 (`hyacinth-retired`) was deleted on 2026-11-22 after isolated restore checks for Hermes, Beeper and Plannotator. Its complete stopped-container backup is retained on Crocus as `local:backup/vzdump-lxc-113-2026_11_22-18_42_06.tar.zst` (archive integrity checked; this local backup is not an off-site copy).
 
 Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than the production CTID must be named `hyacinth-rehearsal` and is never started, nor gets backup timers, before cutover):
 
@@ -58,7 +58,8 @@ Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than the production CTID
 2. `hosts/hyacinth/scripts/apply.sh` with `HYACINTH_START=0` and rehearsal-specific Gitea key titles/paths;
 3. agent tools: `just capabilities plan/apply` for `gogcli`, `beeper-cli`, `beeper-server` (`HYACINTH_CTID` set: the plan carries `target_node: hyacinth-rehearsal`), then `HYACINTH_CTID=<id> hosts/hyacinth/services/gogcli/import-pro.sh` in the `op-work` session (shared pro identity, no new consent);
 4. `HYACINTH_CTID=<id> hosts/hyacinth/scripts/ntn-setup.sh`;
-5. `hosts/hyacinth/scripts/compare-hosts.sh <production> <id>` — read-only structural diff (no values); remaining differences must each be explained (history, leftovers, live state, cutover-only items).
+5. `hosts/hyacinth/scripts/compare-hosts.sh <production> <id>` — read-only structural diff (no values; both CT ids are mandatory and must be `hyacinth*` CTs, since CT ids are reused); remaining differences must each be explained (history, leftovers, live state, cutover-only items).
+6. after cutover, `hosts/hyacinth/scripts/post-cutover-check.sh` — read-only health JSON (gateway, platforms, release pin, SQLite integrity, Clover model listing).
 
 #### Cutover (done once, 2026-11-19, CT 113 → CT 136)
 
