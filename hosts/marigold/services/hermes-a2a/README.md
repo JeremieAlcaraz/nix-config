@@ -1,5 +1,7 @@
 # Recette Hermes A2A → Codex sur Marigold (#906)
 
+> **Retiré le 2026-11-23 (epic #905 fermée).** C'était un test d'apprentissage du protocole A2A : Marigold est un poste de dev, pas allumé en permanence. Moindre privilège : `just marigold-hermes-a2a-teardown apply` a retiré les clés de config et d'environnement gérées par cette recette (côté Hyacinth : `teardown.py hyacinth --apply`, lancé sur l'hôte). Le relais launchd et le plugin installé ont été supprimés. L'accès Tailscale Hyacinth → Marigold:9900 est passé dans `removedDirectGrants` (`ops/tailscale/services.json`) et retiré de l'ACL. Le jeton reste dans 1Password et la recette ci-dessous reste valable pour une réactivation : remettre l'accès dans `directGrants`, réajouter `HERMES_A2A_MARIGOLD_TOKEN` à `hermes-env-secrets.json`, recharger le LaunchAgent, puis lancer `just marigold-hermes-a2a apply` et redémarrer les deux gateways.
+
 Le plugin `codex-smoke/` ne transmet aucune demande libre à Codex. Il accepte uniquement un identifiant synthétique `t906-` suivi de douze chiffres hexadécimaux ; il lance un seul `codex exec` en lecture seule, sans configuration utilisateur, dans un répertoire temporaire. Il renvoie un reçu uniquement après succès et vérification du marqueur dans les événements Codex. La trace locale contient l'identifiant et le résultat, pas la sortie brute ou l'environnement. Ce test ne valide pas Computer Use (#908).
 
 ## Avant activation

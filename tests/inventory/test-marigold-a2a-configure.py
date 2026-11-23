@@ -12,6 +12,9 @@ SERVICE = ROOT / 'hosts/marigold/services/hermes-a2a'
 SPEC = importlib.util.spec_from_file_location('configure', SERVICE / 'configure.py')
 configure = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(configure)
+TSPEC = importlib.util.spec_from_file_location('teardown', SERVICE / 'teardown.py')
+teardown = importlib.util.module_from_spec(TSPEC)
+TSPEC.loader.exec_module(teardown)
 SETTINGS = json.loads((SERVICE / 'settings.json').read_text())
 
 
@@ -78,6 +81,27 @@ class ConfigureTest(unittest.TestCase):
         self.assertEqual(env['A2A_ALLOW_ALL_USERS'], 'false')
         self.assertNotIn('A2A_PEER_TOKENS', env)
         self.assertTrue(SETTINGS['token_ref'].startswith('op://'))
+
+
+class TeardownTest(unittest.TestCase):
+    def test_round_trip_restores_unrelated_config(self):
+        for role, source in (
+            ('hyacinth', 'platform_toolsets: {telegram: [browser, clarify], cli: [file]}\n'),
+            ('marigold', 'plugins: {enabled: [phone-harness]}\napprovals: {mode: "off"}\n'),
+        ):
+            applied, _ = configure.render(role, source, SETTINGS)
+            removed, changes = teardown.render(role, applied, SETTINGS)
+            self.assertTrue(changes)
+            self.assertEqual(YAML(typ='safe').load(removed), YAML(typ='safe').load(source))
+            self.assertEqual(teardown.render(role, removed, SETTINGS), (removed, []))
+
+    def test_refuses_foreign_deny_list(self):
+        with self.assertRaises(ValueError):
+            teardown.render('marigold', 'approvals: {deny: [rm *]}\n', SETTINGS)
+
+    def test_env_strip_only_declared_keys(self):
+        text, removed = teardown.strip_env('A=1\nA2A_PORT=9901\n# A2A_HOST=x\n', ['A2A_PORT', 'A2A_HOST'])
+        self.assertEqual((text, removed), ('A=1\n# A2A_HOST=x\n', ['A2A_PORT']))
 
 
 if __name__ == '__main__':

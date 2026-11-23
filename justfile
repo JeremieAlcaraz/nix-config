@@ -1432,6 +1432,10 @@ hyacinth-notion-check:
 marigold-hermes-a2a mode='dry-run':
 	bash hosts/marigold/services/hermes-a2a/apply.sh {{mode}}
 
+# Retire Hermes A2A (#905 closed): plan by default, `apply` removes only recipe-managed keys; never restarts.
+marigold-hermes-a2a-teardown mode='dry-run':
+	uv --no-config run --no-project --with 'ruamel.yaml==0.18.16' python hosts/marigold/services/hermes-a2a/teardown.py marigold {{ if mode == "apply" { "--apply" } else { "" } }}
+
 hyacinth-apply:
 	./hosts/hyacinth/scripts/apply.sh
 

@@ -187,7 +187,7 @@ def _legacy_acl_allows_all(acl: dict) -> bool:
     return False
 
 
-def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_grants: Optional[list[dict]] = None, removed_services: Optional[list[str]] = None) -> tuple[dict, list[str]]:
+def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_grants: Optional[list[dict]] = None, removed_services: Optional[list[str]] = None, removed_direct_grants: Optional[list[dict]] = None) -> tuple[dict, list[str]]:
     changes: list[str] = []
 
     auto = acl.setdefault("autoApprovers", {})
@@ -298,6 +298,18 @@ def sync_policy(acl: dict, services: list[dict], direct_grants: list[dict], ssh_
             grants.append({"src": access_sources, "dst": [svc], "ip": [serve_port]})
             changes.append(f"grants add {access_sources} -> {svc}:{serve_port}")
 
+    # Tombstones: drop only grants that exactly match a retired directGrants entry (src, dst, ip).
+    for retired in removed_direct_grants or []:
+        src, dst, ip = retired.get("src", []), retired.get("dst", []), retired.get("ip", [])
+        if not (isinstance(src, list) and isinstance(dst, list) and isinstance(ip, list) and src and dst and ip):
+            raise ValueError(f"removedDirectGrants entry {retired.get('name', '<unnamed>')} needs src, dst and ip")
+        if any(_grant_matches(d, src, dst, ip) for d in direct_grants):
+            raise ValueError(f"grant {retired.get('name', '<unnamed>')} is both declared and removed")
+        kept = [g for g in grants if not _grant_matches(g, src, dst, ip)]
+        if len(kept) != len(grants):
+            acl["grants"] = grants = kept
+            changes.append(f"grants remove {src} -> {dst}:{ip}")
+
     for direct in direct_grants:
         src = direct.get("src", [])
         dst = direct.get("dst", [])
@@ -362,6 +374,7 @@ def main():
     direct_grants = cfg.get("directGrants", [])
     ssh_grants = cfg.get("sshGrants", [])
     removed_services = cfg.get("removedServices", [])
+    removed_direct_grants = cfg.get("removedDirectGrants", [])
 
     service_names = {normalize_service_name(s.get("name", "")) for s in services if isinstance(s, dict)}
     removed_names = {normalize_service_name(str(s)) for s in removed_services if s}
@@ -374,6 +387,7 @@ def main():
         direct_grants = []
         ssh_grants = []
         removed_services = []
+        removed_direct_grants = []
         services = [s for s in services if s.get("name") == args.service]
         if not services:
             fail(f"service '{args.service}' not found in {SERVICES_FILE}")
@@ -383,7 +397,7 @@ def main():
     _, acl = get_acl(secrets["tailscale_tailnet"], token)
 
     try:
-        next_acl, changes = sync_policy(acl, services, direct_grants, ssh_grants, removed_services)
+        next_acl, changes = sync_policy(acl, services, direct_grants, ssh_grants, removed_services, removed_direct_grants)
     except ValueError as e:
         fail(str(e))
 

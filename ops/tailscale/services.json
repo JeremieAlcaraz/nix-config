@@ -7,12 +7,6 @@
   ],
   "directGrants": [
     {
-      "name": "hyacinth-to-marigold-hermes-a2a",
-      "src": ["192.0.2.20"],
-      "dst": ["192.0.2.20"],
-      "ip": ["tcp:9900"]
-    },
-    {
       "name": "mimifit-lab-api-remote",
       "src": [
         "autogroup:members"
@@ -22,6 +16,21 @@
       ],
       "ip": [
         "18088"
+      ]
+    }
+  ],
+  "removedDirectGrants": [
+    {
+      "name": "hyacinth-to-marigold-hermes-a2a",
+      "reason": "epic #905 closed: Marigold is not always on; least privilege",
+      "src": [
+        "192.0.2.20"
+      ],
+      "dst": [
+        "192.0.2.20"
+      ],
+      "ip": [
+        "tcp:9900"
       ]
     }
   ],
