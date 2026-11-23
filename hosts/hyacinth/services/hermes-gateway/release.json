@@ -1,6 +1,6 @@
 {
   "version": "0.23.3",
-  "commit": "0596138b5ef7d51d0cd4c2bbb1d00e5b81e20aef",
+  "commit": "4602589a7f811f28c3343307658e64cae905b10c",
   "source": "gitea@host.tailnet.example:jeremiealcaraz/hermes-agent.git",
   "uv_version": "0.12.23",
   "uv_sha256": "9167d72b3319674b6303c4cbe071854bba13ebdf3d76b1a7cbdc175471fb66d6",
