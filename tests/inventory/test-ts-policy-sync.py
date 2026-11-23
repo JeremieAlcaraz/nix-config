@@ -24,6 +24,18 @@ class ServiceAccessPolicyTests(unittest.TestCase):
     def sync(self, acl: dict, services: list[dict]):
         return policy.sync_policy(copy.deepcopy(acl), services, [], [], [])
 
+    def test_removed_direct_grant_drops_only_exact_match(self):
+        retired = {"name": "old", "src": ["192.0.2.20"], "dst": ["192.0.2.20"], "ip": ["tcp:9900"]}
+        other = {"src": ["192.0.2.20"], "dst": ["192.0.2.20"], "ip": ["tcp:22"]}
+        acl = {"grants": [{k: retired[k] for k in ("src", "dst", "ip")}, other]}
+        result, changes = policy.sync_policy(copy.deepcopy(acl), [], [], [], [], [retired])
+        self.assertEqual(result["grants"], [other])
+        self.assertEqual(len(changes), 1)
+        again, changes = policy.sync_policy(copy.deepcopy(result), [], [], [], [], [retired])
+        self.assertEqual(changes, [])
+        with self.assertRaises(ValueError):
+            policy.sync_policy(copy.deepcopy(acl), [], [retired], [], [], [retired])
+
     def test_legacy_service_keeps_historical_member_default(self):
         result, changes = self.sync({}, [{"name": "legacy", "autoApproveTag": "tag:newmachine"}])
 
