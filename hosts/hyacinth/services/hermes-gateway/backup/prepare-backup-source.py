@@ -67,7 +67,15 @@ PLAIN_DIRECTORIES = (
     "skills",
     # File rollback checkpoints of agent edits.
     "checkpoints",
+    # User plugins (opt-in through plugins.enabled) and gateway hooks, including plugins
+    # installed from Git with their .git and plugins/.install-metadata.json (infra#917).
+    "plugins",
+    "hooks",
 )
+# In plugins/ and hooks/ only: bytecode caches are skipped, and symbolic links (node_modules/.bin,
+# virtualenvs) are counted in the manifest instead of failing the whole nightly backup.
+LENIENT_DIRECTORIES = {"plugins", "hooks"}
+SKIPPED_NAMES = {"__pycache__"}
 # Not backed up (regenerated or historical): state/, runtime/, gateway/, kanban/ (locks),
 # desktop/, sandboxes/, pending_messages/, caches, *.lock/*.pid/*.sock, *.before-* copies,
 # state-snapshots/ and plannotator-recovery/ (one-off May/November recovery material).
@@ -127,14 +135,25 @@ def copy_file(source: Path, target: Path, entries: list[dict[str, object]], stag
     record_entry(target, entries, staging, source_stat)
 
 
-def copy_tree(source: Path, target: Path, entries: list[dict[str, object]], staging: Path) -> None:
+def copy_tree(source: Path, target: Path, entries: list[dict[str, object]], staging: Path,
+              lenient: bool = False) -> int:
+    """Copy a directory; returns the number of skipped symbolic links (lenient mode only)."""
     if not source.is_dir():
         raise RuntimeError(f"missing source directory: {source}")
+    files, skipped = [], 0
     for path in source.rglob("*"):
+        relative_parts = path.relative_to(source).parts
+        if lenient and SKIPPED_NAMES.intersection(relative_parts):
+            continue
         mode = path.lstat().st_mode
+        if lenient and stat.S_ISLNK(mode):
+            skipped += 1
+            continue
         if stat.S_ISLNK(mode) or not (stat.S_ISDIR(mode) or stat.S_ISREG(mode)):
             raise RuntimeError(f"unsupported file type under {source}: {path}")
-    files = sorted(source.rglob("*"))
+        files.append(path)
+    # rglob never descends through symbolic links to directories, so nothing below a link is seen.
+    files.sort()
     databases = {path for path in files if path.is_file() and is_sqlite(path)}
     for path in files:
         relative = path.relative_to(source)
@@ -149,6 +168,7 @@ def copy_tree(source: Path, target: Path, entries: list[dict[str, object]], stag
             continue  # folded into the online copy of its database
         else:
             copy_file(path, destination, entries, staging)
+    return skipped
 
 
 def is_sqlite(path: Path) -> bool:
@@ -175,6 +195,7 @@ def main() -> int:
     temporary = Path(tempfile.mkdtemp(prefix=".hermes-runtime.", dir=destination.parent))
     os.chmod(temporary, 0o700)
     entries: list[dict[str, object]] = []
+    skipped_symlinks = 0
     started = time.monotonic()
 
     try:
@@ -188,7 +209,8 @@ def main() -> int:
         for name in PLAIN_DIRECTORIES:
             source = hermes_home / name
             if source.is_dir():
-                copy_tree(source, temporary / name, entries, temporary)
+                skipped_symlinks += copy_tree(source, temporary / name, entries, temporary,
+                                              lenient=name in LENIENT_DIRECTORIES)
 
         manifest = {
             "format": 1,
@@ -196,6 +218,7 @@ def main() -> int:
             "duration_seconds": round(time.monotonic() - started, 3),
             "file_count": len(entries),
             "total_bytes": sum(int(entry["size_bytes"]) for entry in entries),
+            "skipped_symlinks": skipped_symlinks,
             "entries": entries,
         }
         if not entries:

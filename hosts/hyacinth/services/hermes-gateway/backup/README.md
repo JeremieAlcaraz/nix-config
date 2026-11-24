@@ -16,6 +16,7 @@ Protected state, from the live `HERMES_HOME` (`/root/.hermes`):
 - `config.yaml`, `SOUL.md`, `.env`, `auth.json`, `channel_directory.json`, `gateway_state.json`, `matrix_threads.json`, `skill-review-branches.json`, `plannotator-confirmations.json`;
 - `cron/`, `memories/`, `pairing/`, `platforms/`, `sessions/`, `plannotator-sessions/`, `scripts/` (cron job scripts);
 - `skills/` and `checkpoints/` (infra#901): `hermes-config` (Git) versions only the curated allowlist; agent-created skills, the curator ledger/usage and `.bundled_manifest` (which remembers deleted or edited built-ins) exist nowhere else. On restore, the `hermes-config` checkout only adds missing tracked files;
+- `plugins/` and `hooks/` (infra#917): user plugins (including those installed from Git with their `.git`, which `hermes-config` does not copy) and gateway hooks. `__pycache__` is skipped and symbolic links there (e.g. `node_modules/.bin`) are counted in `skipped_symlinks` instead of failing the backup; elsewhere a symbolic link still fails it. `restore-runtime.sh` restores them with every other manifest entry; `restore-smoke.sh` reports their file counts;
 - when present: `projects.db`, `shared-state.db`, `runs_idempotency.db`. SQLite files inside the directories above (e.g. `cron/executions.db`) also go through the online backup API.
 
 Excluded state:

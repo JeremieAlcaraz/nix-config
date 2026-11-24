@@ -102,9 +102,13 @@ assert sessions_dir.is_dir() and any(sessions_dir.iterdir())
 memories_dir = root / "memories"
 assert memories_dir.is_dir() and any(memories_dir.iterdir())
 
+# Plugins and hooks are optional (infra#917): report what the snapshot holds.
+extensions = {name: sum(1 for e in manifest["entries"] if e["path"].startswith(name + "/"))
+              for name in ("plugins", "hooks")}
 print(
     f"restore smoke OK: files={manifest['file_count']} bytes={manifest['total_bytes']} "
-    f"duration_seconds={manifest['duration_seconds']} sqlite_tables={sqlite_tables}"
+    f"duration_seconds={manifest['duration_seconds']} sqlite_tables={sqlite_tables} "
+    f"plugin_files={extensions['plugins']} hook_files={extensions['hooks']}"
 )
 PY
 REMOTE

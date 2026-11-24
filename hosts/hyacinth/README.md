@@ -55,7 +55,7 @@ Where each piece of Hermes state comes from:
 | Other settings (behaviour, voice, approvals, toolsets, Matrix off, …) | `services/hermes-gateway/hermes-settings.yaml` | `just hyacinth-hermes-settings` | `~/.hermes/config.yaml` |
 | Loopback API server | `scripts/configure-hermes-api-server.sh` | `apply.sh` | `~/.hermes/.env` |
 | API keys and tokens | 1Password (`services/hermes-gateway/hermes-env-secrets.json`) | `just hyacinth-env-secrets` | `~/.hermes/.env` |
-| Personality text, curated skills | Gitea `hermes-config` | Git checkout + `hermes-config-sync.timer` | `~/.hermes/SOUL.md`, `~/.hermes/skills/` |
+| Personality text, curated skills, `config.yaml`, plugins, hooks, cron scripts and job definitions (#917) | Gitea `hermes-config` | Git checkout + `hermes-config-sync.timer` | `~/.hermes/SOUL.md`, `skills/`, `config.yaml`, `plugins/`, `hooks/`, `scripts/`, `cron-definitions.json` |
 | Memory, sessions, auth, databases, cron jobs | runtime only | Restic restore | `~/.hermes/` |
 | Hermes release | `services/hermes-gateway/release.json` | `just hyacinth-apply` / `just hyacinth-hermes-release` | `/root/c/hermes-agent` |
 

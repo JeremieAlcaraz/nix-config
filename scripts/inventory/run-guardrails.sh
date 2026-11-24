@@ -301,6 +301,7 @@ step host mimosa ./tests/inventory/test-mimosa-surrealist-endpoint.sh
 step host mimosa ./tests/inventory/test-mimosa-surrealist-editor.sh
 step host mimosa ./tests/inventory/test-mimosa-surrealist-operations.sh
 step host hyacinth python3 ./tests/inventory/test-hyacinth-restore-validator.py
+step host hyacinth python3 ./tests/inventory/test-hyacinth-backup-source.py
 step host hyacinth python3 ./tests/inventory/test-hyacinth-upgrade-rehearsal.py
 step host hyacinth python3 ./tests/inventory/test-hyacinth-cutover-hermes-home.py
 step host hyacinth ./tests/inventory/test-hyacinth-certification-adapter.sh

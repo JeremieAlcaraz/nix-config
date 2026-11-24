@@ -8,7 +8,7 @@ Hermes = **3 dépôts Git + 1 sauvegarde Restic + 1Password**. Rien d'autre n'es
 |---|---|---|---|
 | `infra` (Git) | La recette : scripts, réglages déclarés (`hermes-settings.yaml`, `hermes-models.json`), version épinglée (`services/hermes-gateway/release.json`), cette procédure | Gitea `jeremiealcaraz/infra` (copie de travail : `~/code/infra` sur Marigold) | Jérémie / agents |
 | `hermes-agent` (Git) | Le code de Hermes (fork avec Plannotator) ; Hyacinth installe une version figée par commit, sans checkout | Gitea `jeremiealcaraz/hermes-agent` → `/root/c/hermes-agent.releases/<commit>` (copie de travail : `~/code/hermes-agent`, seul endroit où le code se modifie) | Jérémie / agents, à chaque publication |
-| `hermes-config` (Git) | `SOUL.md` et les skills versionnés (liste dans `skills/.versioned-skills`) | Gitea `jeremiealcaraz/hermes-config` = checkout dans `/root/.hermes` | Hermes ; poussé par `hermes-config-sync.timer` toutes les 15 min |
+| `hermes-config` (Git) | `SOUL.md`, les skills versionnés (liste dans `skills/.versioned-skills`), `config.yaml`, `plugins/`, `hooks/`, `scripts/` et `cron-definitions.json` (définitions des tâches, sans leur état ; #917) | Gitea `jeremiealcaraz/hermes-config` = checkout dans `/root/.hermes` | Hermes ; poussé par `hermes-config-sync.timer` toutes les 15 min |
 | Restic | L'état vécu : mémoire (`memories/`), sessions, tâches planifiées (`cron/`), bases SQLite, `config.yaml`, `.env`, `auth.json`, tous les skills ; plus Plannotator et Beeper | `rclone:gdrive_crocus:hyacinth-hermes-runtime` (Google Drive) | Timers quotidiens (Hermes 03:10, Beeper 03:35, Plannotator 04:00) |
 | 1Password | Secrets : mot de passe Restic, jetons Telegram/Clover/Notion/Gmail…, login Desktop | Coffre `Personal` (`hermes-env-secrets.json`, `backup/README.md`) | Jérémie |
 
@@ -127,7 +127,7 @@ The workspace key is broad user-repo access by design. Revoke it from Gitea user
 
 | Path | Current role | Git status on CT | Notes |
 | --- | --- | --- | --- |
-| `/root/.hermes` | Hermes runtime (`HERMES_HOME`, Hermes default) and only working copy of `jeremiealcaraz/hermes-config` (#903) | Git checkout, allowlist `.gitignore` | Git tracks `SOUL.md`, `README.md` and curated skills only; config/secrets, databases, sessions, memories, logs and caches are ignored and backed up by Restic. |
+| `/root/.hermes` | Hermes runtime (`HERMES_HOME`, Hermes default) and only working copy of `jeremiealcaraz/hermes-config` (#903) | Git checkout, allowlist `.gitignore` | Git tracks `SOUL.md`, `README.md`, curated skills, `config.yaml` (no secret values), `plugins/`, `hooks/`, `scripts/` and `cron-definitions.json` (#917); `.env`, `auth.json`, `cron/jobs.json`, databases, sessions, memories, logs and caches are ignored and backed up by Restic. |
 | `/root/.hermes/skills` | Effective skill load path | Real directory | Curated skills tracked by Git; skills installed or bundled by Hermes stay ignored. |
 | `/root/c/hermes-agent` | Pinned Hermes release used as service working directory | Not a Git checkout | Symlink to a release deployed by the controlled upgrade. |
 | `/root/c/workspaces` | User-owned project workspace root | Git repos cloned on demand | Intended location for books/docs/code projects Hermes works on; Plannotator allows this root instead of all `/root/c`. |
@@ -145,7 +145,7 @@ EnvironmentFile=-/root/.hermes/.env
 Skills and state protection:
 
 - `configure-hermes-config-checkout.sh` never overwrites an existing checkout or deletes keys; it refuses an unexpected `origin`.
-- `hermes-config-sync.timer` only commits `skills/`, fast-forwards, and never rebases, merges, resets or force-pushes; it stops on divergence or other local changes.
+- `hermes-config-sync.timer` only commits `skills/`, `plugins/`, `hooks/`, `scripts/`, `config.yaml` and `cron-definitions.json` after a secret guard (#917), fast-forwards, and never rebases, merges, resets or force-pushes; it stops on divergence or other local changes.
 - The `hermes-config` deploy key is stored only on `hyacinth`; credential material is never committed.
 
 ## Plannotator CLI

@@ -113,6 +113,12 @@ settings:
   updates:
     pre_update_backup: false  # la sauvegarde Restic couvre ~/.hermes
 
+  # Plugins utilisateur (~/.hermes/plugins, versionnés dans hermes-config, infra#917) :
+  # un plugin n'est chargé que s'il est listé ici, puis au redémarrage du gateway (/restart).
+  # Pour en activer un : l'ajouter ici, puis just hyacinth-hermes-settings (aperçu et apply).
+  plugins:
+    enabled: []
+
 # Clés lues par le code de Hermes mais inconnues de son vérificateur (`hermes config set`).
 # Toute autre clé inconnue est refusée, pour attraper les fautes de frappe.
 outside_hermes_schema:
