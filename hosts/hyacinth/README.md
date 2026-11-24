@@ -232,6 +232,15 @@ The backup includes runtime secrets such as `.env` and `auth.json`; restore may 
 les extras. `just hyacinth-apply` utilise ce fichier à la reconstruction ; il
 réutilise une release déjà installée et refuse de changer le lien actif.
 
+**Règle unique pour le code de Hermes :** toute modification du fork se fait dans
+la copie de travail `~/code/hermes-agent` sur Marigold (branche `main`), puis est
+poussée sur Gitea (`jeremiealcaraz/hermes-agent`), puis installée sur Hyacinth
+via ce manifeste. Jamais de clone temporaire (`/tmp/...`) ni de modification sur
+Hyacinth : la copie de Marigold reste ainsi identique à ce qui tourne, sans
+synchronisation automatique. Avant de commencer, vérifier qu'elle est propre et à
+jour (`git status`, `git pull --ff-only`). Le code ne change jamais côté Hyacinth ;
+ce que Hermes apprend (skills, mémoire) vit dans `hermes-config` et Restic.
+
 Pour préparer une prochaine version, publier le candidat dans le fork, puis
 modifier le manifeste (version et commit ; adapter les pins Python/uv ou les
 extras seulement si nécessaire) :
