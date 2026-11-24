@@ -52,6 +52,8 @@ The apply flow:
 
 Production is CT 136 since the cutover of 2026-11-19. The previous CT 113 (`hyacinth-retired`) was deleted on 2026-11-22 after isolated restore checks for Hermes, Beeper and Plannotator. Its complete stopped-container backup is retained on Crocus as `local:backup/vzdump-lxc-113-2026_11_22-18_42_06.tar.zst` (archive integrity checked; this local backup is not an off-site copy).
 
+Gitea SSH keys of production keep their rehearsal names: `hyacinth-rehearsal-workspaces` (user key, `/root/.ssh/hyacinth-rehearsal-workspaces-ed25519`) and `hyacinth-rehearsal-hermes-config` (write deploy key on `hermes-config`). Gitea cannot rename keys and rotating them only for the name was not worth it. The CT 113 keys (`hyacinth-hermes-workspaces`, `hyacinth-hermes-config`) were deleted on 2026-11-23 (infra#916). A future rebuild sets `HYACINTH_GITEA_WORKSPACES_KEY_TITLE`/`HYACINTH_HERMES_CONFIG_KEY_TITLE` and the key paths explicitly.
+
 Order on the new CT (`HYACINTH_CTID=<id>`; any CT other than the production CTID must be named `hyacinth-rehearsal` and is never started, nor gets backup timers, before cutover):
 
 1. `hosts/hyacinth/scripts/restore-runtime.sh` — `HERMES_HOME` and `/root/.plannotator` from Restic (Beeper Server state only at cutover, with the old server stopped);
