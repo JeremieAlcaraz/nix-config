@@ -1,5 +1,29 @@
 # Runbook — hyacinth
 
+## Vue d'ensemble — de quoi est fait Hermes
+
+Hermes = **3 dépôts Git + 1 sauvegarde Restic + 1Password**. Rien d'autre n'est nécessaire pour le reconstruire ; aucune pièce ne vient de Marigold.
+
+| Pièce | Contenu | Où | Qui l'écrit |
+|---|---|---|---|
+| `infra` (Git) | La recette : scripts, réglages déclarés (`hermes-settings.yaml`, `hermes-models.json`), version épinglée (`services/hermes-gateway/release.json`), cette procédure | Gitea `jeremiealcaraz/infra` (copie de travail : `~/code/infra` sur Marigold) | Jérémie / agents |
+| `hermes-agent` (Git) | Le code de Hermes (fork avec Plannotator) ; Hyacinth installe une version figée par commit, sans checkout | Gitea `jeremiealcaraz/hermes-agent` → `/root/c/hermes-agent.releases/<commit>` (copie de travail : `~/code/hermes-agent`) | Jérémie / agents, à chaque publication |
+| `hermes-config` (Git) | `SOUL.md` et les skills versionnés (liste dans `skills/.versioned-skills`) | Gitea `jeremiealcaraz/hermes-config` = checkout dans `/root/.hermes` | Hermes ; poussé par `hermes-config-sync.timer` toutes les 15 min |
+| Restic | L'état vécu : mémoire (`memories/`), sessions, tâches planifiées (`cron/`), bases SQLite, `config.yaml`, `.env`, `auth.json`, tous les skills ; plus Plannotator et Beeper | `rclone:gdrive_crocus:hyacinth-hermes-runtime` (Google Drive) | Timers quotidiens (Hermes 03:10, Beeper 03:35, Plannotator 04:00) |
+| 1Password | Secrets : mot de passe Restic, jetons Telegram/Clover/Notion/Gmail…, login Desktop | Coffre `Personal` (`hermes-env-secrets.json`, `backup/README.md`) | Jérémie |
+
+Perte maximale en cas de panne : l'état vécu depuis la dernière sauvegarde Restic (≤ 1 jour) ; les skills sont aussi sur Gitea à 15 min près.
+
+### Restaurer Hermes — ordre
+
+1. Créer un CT vide nommé `hyacinth-rehearsal` (jamais démarré en parallèle de la production pour les services).
+2. `restore-runtime.sh` : récupère `/root/.hermes` et Plannotator depuis Restic (mot de passe dans 1Password, session tmux `op-work`).
+3. `apply.sh` : installe la version de `hermes-agent` épinglée dans `infra`, rattache `/root/.hermes` à `hermes-config`, remet les secrets depuis 1Password, Desktop, Plannotator.
+4. Outils agent (gogcli, Beeper), `ntn-setup.sh`, puis `compare-hosts.sh`.
+5. Bascule (identité Tailscale, Beeper, timers), puis `post-cutover-check.sh`.
+
+Détail pas à pas : [Recreating Hyacinth on a fresh CT](#recreating-hyacinth-on-a-fresh-ct-infra901) et [Cutover](#cutover-done-once-2026-11-19-ct-113--ct-136). Contrat de sauvegarde : [backup/README.md](services/hermes-gateway/backup/README.md). Avant de toucher à la production, valider la sauvegarde sans risque : `just hyacinth-restore-smoke apply`. Procédure éprouvée le 2026-11-19 (infra#901, CT 113 → CT 136).
+
 ## Upgrade Hermes — arrêt avant production
 
 Pour la #842, suivre le [dossier de mise à niveau contrôlée](services/hermes-gateway/upgrade/README.md).
@@ -296,8 +320,7 @@ Backed up runtime state, each SQLite database copied through the SQLite online b
 
 Not backed up by this Restic job:
 
-- Hermes source code under `/root/c/hermes-agent`;
-- versioned skill files under `/root/.hermes/skills/` (Git, hermes-config);
+- Hermes source code under `/root/c/hermes-agent` (reinstalled from the pinned release);
 - logs, caches, lock/PID files and SQLite WAL/SHM sidecar files.
 
 This split is intentional. Runtime snapshots restore mutable Hermes state; Git restores versioned source/skills. The backup intentionally includes secrets. On restore, tokens in `auth.json` may be expired if the snapshot is old; run `hermes status` and re-authenticate providers as needed.
@@ -306,8 +329,8 @@ Restore guidance for Git-native skill work:
 
 1. Validate the latest mutable runtime snapshot with `just hyacinth-restore-smoke apply` before any real restore. This command restores into a temporary directory only; it does not recover the live runtime in place.
 2. For an actual recovery, follow the dedicated production restore procedure in `services/hermes-gateway/backup/README.md`.
-3. Restore/version skills separately from Git (`jeremiealcaraz/agents`), not from Restic.
-4. If Hermes patched a skill before a disaster and it was not committed/pushed, expect that skill patch to be absent from Restic; recover it from Git history/branches/PRs, not from the runtime snapshot.
+3. Skills are in both places since infra#901: Restic restores all of `skills/` (including agent-created skills and curator state); `hermes-config` on Gitea holds the versioned ones, at most 15 minutes old, and the checkout only adds missing tracked files.
+4. If a skill edit is newer than the last Restic snapshot, take it from `hermes-config` history on Gitea.
 
 Retired Marigold-pull mechanism (superseded under #673):
 
