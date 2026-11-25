@@ -45,6 +45,15 @@ def payload(profile_id):
         contract = contracts[profile_id]
         profile = {'host': contract[0], 'engine': 'existing-pi', 'model': contract[5], 'contract': contract}
         actual = b'{}'
+        if profile_id == 'anemone-telegram':
+            profile['peers'] = {'anemone-web': contracts['anemone-web']}
+        elif profile_id == 'jasmine-dev':
+            source = ROOT / 'hosts/jasmine/services/mimirelation-dev'
+            models, pilot = [(source / name).read_bytes() for name in ('models.json', 'pilot.json')]
+            if (json.loads(models)['providers']['clover']['apiKey'] != contract[9]
+                or json.loads(pilot)['credential_file'] != contract[6]):
+                raise ValueError('jasmine-dev-source-binding-drift')
+            actual = (b'[' + models + b',' + pilot + b']')
     else:
         profile = config['profiles'][profile_id]
         if profile['host'] != HOSTS[profile_id][0]:
@@ -161,7 +170,9 @@ def main():
             result = plan(a.profile)[0]
             if a.phase == 'check':
                 result = {'profile': a.profile, **result['observed']}
-                if result['provider']!='conform' or result['selection']!='conform' or result['credential']!='present-unverified':
+                if (result['provider'] != 'conform' or result['selection'] != 'conform'
+                    or result['credential'] != 'present-unverified'
+                    or any(result.get(field, 'declared') != 'declared' for field in ('binding', 'launcher_binding'))):
                     print(json.dumps(result)); return 2
         print(json.dumps(result, indent=2)); return 0
     except (OSError, ValueError, RuntimeError, CredentialError, subprocess.TimeoutExpired) as exc:

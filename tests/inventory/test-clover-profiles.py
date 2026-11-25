@@ -60,23 +60,36 @@ class Rendering(unittest.TestCase):
 
 
 class Existing(unittest.TestCase):
-    def run_case(self, ident, prior, *, model=None):
+    def run_case(self, ident, prior, *, model=None, legacy=False, peer_drift=False):
         req, _, _ = controller.payload(ident)
         req['action'] = 'observe'
-        host, _, _, provider, selection, clover_model, _, _, _, command, _ = req['profile']['contract']
+        host, _, root, provider, selection, clover_model, key_path, _, _, command, _ = req['profile']['contract']
         models = {'providers': {'clover': {'baseUrl': target.ENDPOINT, 'api': 'openai-responses',
                                          'apiKey': command, 'models': [{'id': clover_model}]},
                                 provider: {'models': [{'id': selection}]}}}
-        models['providers']['clover'].update(baseUrl=target.ENDPOINT, api='openai-responses', apiKey=command)
+        models['providers']['clover'].update(baseUrl=target.ENDPOINT, api='openai-responses',
+                                            apiKey=target.HEAD + target.JASMINE_OLD_KEY if legacy else command)
         settings = {'defaultProvider': provider, 'defaultModel': model or selection}
-        files = {'models.json': json.dumps(models).encode(), 'settings.json': json.dumps(settings).encode()}
+        meta = {'root': str(Path(root).parent), 'credential_file': target.JASMINE_OLD_KEY if legacy else key_path}
+        files = {'models.json': json.dumps(models).encode(), 'settings.json': json.dumps(settings).encode(),
+                 'pilot.json': json.dumps(meta).encode()}
+        peer = req['profile'].get('peers', {}).get('anemone-web')
+        peer_files = files.copy()
+        if peer:
+            alt = json.loads(files['models.json'])
+            alt['providers']['clover']['apiKey'] = peer[9] if not peer_drift else 'unexpected'
+            peer_files['models.json'] = json.dumps(alt).encode()
+        def read(fd, name, **kw):
+            return (peer_files if fd == 44 else files).get(name, prior)
+        unit_binding = f'LoadCredential=clover-api-key:{key_path}\n'.encode()
         with (patch.object(target.os, 'geteuid', return_value=0),
               patch.object(target.socket, 'gethostname', return_value=host),
-              patch.object(target, 'private_dir', side_effect=lambda *a, **kw: nullcontext(43)),
+              patch.object(target, 'private_dir', side_effect=lambda path, **kw: nullcontext(44 if peer and path == peer[2] else 43)),
               patch.object(target.pwd, 'getpwnam') as user,
               patch.object(target.grp, 'getgrnam') as group,
               patch.object(target.fcntl, 'flock'),
-              patch.object(target, 'read_file', side_effect=lambda fd, name, **kw: files.get(name, prior)),
+              patch.object(target, 'read_file', side_effect=read),
+              patch.object(target.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, unit_binding)),
               patch.object(target, 'publish', return_value=True) as publish):
             user.return_value.pw_uid = group.return_value.gr_gid = 0
             req['observed'] = target.existing(req, b'')
@@ -88,9 +101,16 @@ class Existing(unittest.TestCase):
         self.assertEqual(self.run_case('aster-worker', KEY)[1], 0)
         self.assertEqual(self.run_case('aster-worker', None)[1], 1)
 
-    def test_shared_key_absence_requires_separate_recovery(self):
+    def test_anemone_only_telegram_owner_can_reconstruct_and_verifies_web(self):
+        self.assertEqual(self.run_case('anemone-telegram', None)[1], 1)
         with self.assertRaisesRegex(ValueError, 'shared-clover-key-install-refused'):
-            self.run_case('jasmine-dev', None)
+            self.run_case('anemone-web', None)
+        with self.assertRaisesRegex(ValueError, 'existing-pi-provider-drift'):
+            self.run_case('anemone-telegram', None, peer_drift=True)
+
+    def test_jasmine_reconciles_key_and_only_legacy_dev_links(self):
+        self.assertEqual(self.run_case('jasmine-dev', None, legacy=True)[1], 3)
+        self.assertEqual(self.run_case('jasmine-dev', KEY)[1], 0)
 
     def test_drift_and_rotation_are_refused(self):
         with self.assertRaisesRegex(ValueError, 'existing-pi-selection-drift'):
