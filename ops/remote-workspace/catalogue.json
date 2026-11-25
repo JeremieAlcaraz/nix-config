@@ -2,12 +2,14 @@
   "api_version": "infra.jeremiealcaraz.com/capability-catalogue/v1",
   "capabilities": {
     "remote-access": {
+      "kind": "access",
       "description": "Accès SSH non interactif au host",
       "requires": [],
       "adapter": null,
       "limitation": "SSH observable ; identité et configuration réseau à préparer par le flux hôte existant."
     },
     "workspace": {
+      "kind": "workspace",
       "description": "Checkout Git éditable et sessions durables",
       "requires": [
         "remote-access",
@@ -17,6 +19,7 @@
       "limitation": "Nécessite des workspaces locaux explicites, des credentials préparés et un plan observé par projet ; aucune adoption des déclarations historiques."
     },
     "git": {
+      "kind": "access",
       "description": "Accès Git autonome sans agent du Mac",
       "requires": [
         "remote-access"
@@ -25,6 +28,7 @@
       "limitation": "Vérification générique workspace access-check ; clé dédiée et known_hosts préparés, aucune création ni rotation implicite."
     },
     "gitea-api": {
+      "kind": "access",
       "description": "API Gitea depuis le host",
       "requires": [
         "remote-access"
@@ -33,6 +37,7 @@
       "limitation": "Vérification bornée depuis le host ; permissions d’écriture non certifiées sans recette isolée. Distribution des credentials séparée."
     },
     "workspace-backup": {
+      "kind": "workspace",
       "description": "Sauvegarde et restauration du workspace",
       "requires": [
         "workspace"
@@ -41,40 +46,76 @@
       "limitation": "Commandes workspace backup/restore-check avec dépôt Restic local déjà initialisé ; planification et backup applicatif séparés."
     },
     "pi": {
+      "kind": "tool",
       "description": "Runtime Pi et socle épinglés",
       "requires": [
         "remote-access"
       ],
       "adapter": "pi",
-      "limitation": "Installateur Pi disponible sur Debian/Ubuntu avec compte déclaré ; NixOS exige un adaptateur Magnolia."
+      "limitation": "Installateur Pi disponible sur Debian/Ubuntu avec compte déclaré ; NixOS exige un adaptateur Magnolia.",
+      "version_pin": {
+        "file": "ops/pi/release.json",
+        "path": "pi"
+      },
+      "used_by": [
+        "anemone/pi-telegram-channel",
+        "aster/pi-dev-pilot"
+      ]
     },
     "gogcli": {
+      "kind": "tool",
       "description": "Google Workspace professionnel partagé pour Hermes",
-      "requires": ["remote-access"],
+      "requires": [
+        "remote-access"
+      ],
       "adapter": "agent-tools",
-      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; import 1Password et vérification Google séparés, aucun élargissement OAuth."
+      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; import 1Password et vérification Google séparés, aucun élargissement OAuth.",
+      "version_pin": {
+        "file": "ops/agent-tools/release.json",
+        "path": "gogcli.source_commit"
+      }
     },
     "beeper-cli": {
+      "kind": "tool",
       "description": "Client Beeper épinglé pour Hermes",
-      "requires": ["remote-access"],
+      "requires": [
+        "remote-access"
+      ],
       "adapter": "agent-tools",
-      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; connexion et vérification appareil séparées."
+      "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; connexion et vérification appareil séparées.",
+      "version_pin": {
+        "file": "ops/agent-tools/release.json",
+        "path": "beeper-cli.version"
+      }
     },
     "beeper-server": {
+      "kind": "service",
       "description": "Beeper Server stable local et durable sur Hyacinth",
-      "requires": ["beeper-cli"],
+      "requires": [
+        "beeper-cli"
+      ],
       "adapter": "agent-tools",
-      "limitation": "Installation par le CLI officiel avec feed et archive épinglés ; activation systemd, connexion, sauvegarde et restauration à vérifier séparément."
+      "limitation": "Installation par le CLI officiel avec feed et archive épinglés ; activation systemd, connexion, sauvegarde et restauration à vérifier séparément.",
+      "workload": "beeper-server",
+      "version_pin": {
+        "file": "ops/agent-tools/release.json",
+        "path": "beeper-server.version"
+      }
     },
     "hermes": {
+      "kind": "tool",
       "description": "Runtime Hermes",
       "requires": [
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Préparation #885 ; activation gateway séparée, aucun appel automatique à apply.sh."
+      "limitation": "Préparation #885 ; activation gateway séparée, aucun appel automatique à apply.sh.",
+      "used_by": [
+        "hyacinth/hermes-gateway"
+      ]
     },
     "tuios": {
+      "kind": "tool",
       "description": "Sessions terminal persistantes",
       "requires": [
         "remote-access"

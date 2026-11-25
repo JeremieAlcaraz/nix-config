@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 API = 'infra.jeremiealcaraz.com/'
 CAPABILITIES = ('remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'pi', 'hermes', 'tuios', 'gogcli', 'beeper-cli', 'beeper-server')
 BASE = {'remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'tuios'}
+# Nature d'une capacité (#921) : « capability » reste le contenant déclaré par host.
+KINDS = ('tool', 'service', 'access', 'workspace')
 NAME = re.compile(r'[a-z][a-z0-9-]{0,62}\Z')
 
 
@@ -77,6 +79,8 @@ def fleet(root=ROOT, schemas=True):
         agents[agent['name']] = {'host': host, 'declaration': agent}
     catalogue = load(root / 'ops/remote-workspace/catalogue.json')
     require(set(catalogue['capabilities']) == set(CAPABILITIES), 'catalogue: capacités incohérentes')
+    for cap, config in catalogue['capabilities'].items():
+        validate_kind(cap, config)
     groups = load(root / 'ops/remote-workspace/shared-groups.json')
     for group, config in groups.items():
         require(NAME.fullmatch(group), 'groupe partagé invalide')
@@ -156,7 +160,46 @@ def fleet(root=ROOT, schemas=True):
                 workspace.declarations(host, hosts, agents)
             except ValueError:
                 raise Invalid(f'{host}: contrat workspace invalide ; vérifier références et séparation des chemins') from None
+    validate_services(catalogue, hosts)
     return hosts, agents, catalogue, groups
+
+
+def validate_kind(cap, config):
+    """Nature explicite et champs cohérents ; références vérifiées par validate_references."""
+    kind = config.get('kind')
+    require(kind in KINDS, f'catalogue: {cap} sans kind valide ({"|".join(KINDS)})')
+    require(('workload' in config) == (kind == 'service'), f'catalogue: {cap} workload réservé et requis pour kind service')
+    require('version_pin' not in config or kind in ('tool', 'service'), f'catalogue: {cap} version_pin réservé aux tools et services')
+    require('used_by' not in config or kind == 'tool', f'catalogue: {cap} used_by réservé aux tools')
+
+
+def validate_services(catalogue, hosts):
+    # Une capacité service demandée par un host doit y correspondre à un workload déclaré.
+    for cap, config in catalogue['capabilities'].items():
+        if config['kind'] == 'service':
+            for host, entry in hosts.items():
+                if cap in ((entry['capabilities'] or {}).get('requested') or []):
+                    validate_target(f"{host}/{config['workload']}", hosts)
+
+
+def pinned_version(root, cap, pin):
+    p = Path(pin['file'])
+    require(not p.is_absolute() and '..' not in p.parts and (root / p).is_file(), f'catalogue: {cap} fichier de version absent')
+    value = load(root / p)
+    for key in pin['path'].split('.'):
+        require(isinstance(value, dict) and key in value, f'catalogue: {cap} version introuvable dans {pin["file"]}')
+        value = value[key]
+    require(isinstance(value, str) and value, f'catalogue: {cap} version vide')
+    return value
+
+
+def validate_references(root, catalogue, hosts):
+    """Références globales du catalogue : pins de version et services consommateurs (flotte complète)."""
+    for cap, config in catalogue['capabilities'].items():
+        if 'version_pin' in config:
+            pinned_version(root, cap, config['version_pin'])
+        for target in config.get('used_by', []):
+            validate_target(target, hosts)
 
 
 def validate_target(target, hosts):
@@ -341,6 +384,7 @@ def main():
     try:
         hosts, agents, catalogue, groups = fleet()
         if args.phase == 'validate':
+            validate_references(ROOT, catalogue, hosts)
             print(f'OK : {len(hosts)} hosts, {len(agents)} agents locaux, schémas et références valides')
             return 0
         if args.phase in ('matrix', 'matrix-check'):

@@ -7,8 +7,21 @@ Les déclarations sont maintenant dans `hosts/<host>/`, séparées en petits fic
 - `inventory.yaml` reste propriétaire de l'identité, de l'OS, des workloads et de leurs dépendances.
 - `capabilities.yaml` décrit les capacités locales demandées, les workspaces indépendants des agents et les choix encore incomplets. `assistance` vaut `local`, `shared`, `none` ou `undecided`.
 - `agents/<nom>.yaml` existe uniquement sur le host d'exécution : moteur, canaux, connexions et référence `workspace_ref` locale, ou ancien workspace incorporé. Son nom doit être unique dans la flotte. Aucun répertoire vide n'est requis.
-- `catalogue.json` définit les prérequis, l'adaptateur disponible et ses limites. Aucune commande shell arbitraire n'est acceptée dans une déclaration.
+- `catalogue.json` définit la nature (`kind`), les prérequis, l'adaptateur disponible et ses limites. Aucune commande shell arbitraire n'est acceptée dans une déclaration.
 - `shared-groups.json` conserve les demandes Telegram/métier des groupes Matrix et infra en attente de placement. Après décision, `agent` référencera une vraie déclaration locale. La liste des hosts ciblés vient de leurs `shared_group`, sans seconde liste à éditer.
+
+## Vocabulaire (#921)
+
+« Capability » reste le **contenant** : ce qu'un host demande dans `capabilities.yaml`. Chaque entrée du catalogue porte une nature explicite, `kind`, qui est le mot à employer pour en parler :
+
+| `kind` | Sens | Exemple |
+| --- | --- | --- |
+| `tool` | Installé et versionné, lancé par une personne, un agent ou un service | `pi` (version dans `ops/pi/release.json`) |
+| `service` | Tourne en continu, démarré et surveillé ; renvoie à un workload de l'inventaire | `beeper-server` → workload `hyacinth/beeper-server` |
+| `access` | Ce que la machine peut atteindre | `gitea-api` |
+| `workspace` | Équipement du workspace distant | `workspace-backup` |
+
+Champs associés : `workload` (requis pour `service`, vérifié sur chaque host qui le demande), `version_pin` (`file` + `path` vers la version cible épinglée, jamais une version observée) et `used_by` (services qui exécutent un tool, par exemple `hermes` → `hyacinth/hermes-gateway`). `just capabilities validate` refuse un `kind` absent ou inconnu, un workload inexistant et un pin introuvable. Renommer `capabilities.yaml` n'est pas prévu : seul le contenant garde ce nom.
 
 Les schémas fermés sont sous [`schemas/remote-workspace`](../../schemas/remote-workspace/). Un champ inconnu est refusé. Les documents YAML sont lus avec `yq`, déjà utilisé dans l'inventaire. La validation JSON Schema utilise `check-jsonschema`, ou sa copie disponible via `uvx --offline` ; aucun téléchargement implicite n'est nécessaire pendant les checks.
 

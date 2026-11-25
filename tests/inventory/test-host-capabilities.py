@@ -91,6 +91,56 @@ class Contract(unittest.TestCase):
         with self.assertRaisesRegex(f.Invalid, 'workload inexistant'):
             f.fleet(self.root)
 
+    def catalogue(self, change):
+        path = self.root / 'ops/remote-workspace/catalogue.json'
+        value = json.loads(path.read_text())
+        change(value['capabilities'])
+        path.write_text(json.dumps(value))
+
+    def test_kind_is_required(self):
+        self.catalogue(lambda c: c['git'].pop('kind'))
+        with self.assertRaisesRegex(f.Invalid, 'git sans kind valide'):
+            f.fleet(self.root)
+
+    def test_unknown_kind_is_refused(self):
+        self.catalogue(lambda c: c['pi'].update(kind='package'))
+        with self.assertRaisesRegex(f.Invalid, 'pi sans kind valide'):
+            f.fleet(self.root)
+
+    def test_service_kind_requires_workload_on_requesting_host(self):
+        self.catalogue(lambda c: (c['pi'].pop('used_by'), c['pi'].update(kind='service', workload='invented')))
+        with self.assertRaisesRegex(f.Invalid, 'workload inexistant: calendula/invented'):
+            f.fleet(self.root)
+        self.catalogue(lambda c: c['pi'].update(workload='mimiremind'))
+        f.fleet(self.root)
+
+    def test_workload_reserved_to_service(self):
+        self.catalogue(lambda c: c['git'].update(workload='mimiremind'))
+        with self.assertRaisesRegex(f.Invalid, 'workload réservé'):
+            f.fleet(self.root)
+
+    def test_version_pin_must_resolve(self):
+        _, _, catalogue, _ = f.fleet(self.root)
+        with self.assertRaisesRegex(f.Invalid, 'pi version introuvable'):
+            f.validate_references(self.root, catalogue, {})
+        catalogue['capabilities']['pi']['version_pin']['file'] = 'ops/pi/missing.json'
+        with self.assertRaisesRegex(f.Invalid, 'pi fichier de version absent'):
+            f.validate_references(self.root, catalogue, {})
+
+    def test_real_catalogue_kinds_versions_and_consumers(self):
+        hosts, _, catalogue, _ = f.fleet(ROOT)
+        f.validate_references(ROOT, catalogue, hosts)
+        kinds = {cap: c['kind'] for cap, c in catalogue['capabilities'].items()}
+        self.assertEqual(kinds, {'remote-access': 'access', 'git': 'access', 'gitea-api': 'access',
+                                 'workspace': 'workspace', 'workspace-backup': 'workspace',
+                                 'pi': 'tool', 'tuios': 'tool', 'gogcli': 'tool', 'beeper-cli': 'tool',
+                                 'hermes': 'tool', 'beeper-server': 'service'})
+        caps = catalogue['capabilities']
+        self.assertEqual(f.pinned_version(ROOT, 'pi', caps['pi']['version_pin']),
+                         json.loads((ROOT / 'ops/pi/release.json').read_text())['pi'])
+        self.assertEqual(caps['beeper-server']['workload'], 'beeper-server')
+        self.assertIn('hyacinth/hermes-gateway', caps['hermes']['used_by'])
+
     def test_agent_dir_optional_and_no_local_capability_for_shared_target(self):
         shutil.rmtree(self.host / 'agents')
         self.c.update(assistance='shared', requested=[], shared_group='matrix')
