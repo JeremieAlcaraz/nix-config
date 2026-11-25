@@ -3,7 +3,7 @@
     "clover": {
       "baseUrl": "https://host.tailnet.example/v1",
       "api": "openai-responses",
-      "apiKey": "!/usr/bin/head -c 8192 /etc/mimirelation/chat-99/clover-api-key",
+      "apiKey": "!/usr/bin/head -c 8192 /etc/mimirelation-dev/clover.key",
       "models": [{
         "id": "gpt-6-luna",
         "name": "GPT-6 Luna (Clover)",
