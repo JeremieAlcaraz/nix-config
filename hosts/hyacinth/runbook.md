@@ -10,7 +10,7 @@ Hermes = **3 dépôts Git + 1 sauvegarde Restic + 1Password**. Rien d'autre n'es
 | `hermes-agent` (Git) | Le code de Hermes (fork avec Plannotator) ; Hyacinth installe une version figée par commit, sans checkout | Gitea `jeremiealcaraz/hermes-agent` → `/root/c/hermes-agent.releases/<commit>` (copie de travail : `~/code/hermes-agent`, seul endroit où le code se modifie) | Jérémie / agents, à chaque publication |
 | `hermes-config` (Git) | `SOUL.md`, les skills versionnés (liste dans `skills/.versioned-skills`), `config.yaml`, `plugins/`, `hooks/`, `scripts/` et `cron-definitions.json` (définitions des tâches, sans leur état ; #917) | Gitea `jeremiealcaraz/hermes-config` = checkout dans `/root/.hermes` | Hermes ; poussé par `hermes-config-sync.timer` toutes les 15 min |
 | Restic | L'état vécu : mémoire (`memories/`), sessions, tâches planifiées (`cron/`), bases SQLite, `config.yaml`, `.env`, `auth.json`, tous les skills ; plus Plannotator et Beeper | `rclone:gdrive_crocus:hyacinth-hermes-runtime` (Google Drive) | Timers quotidiens (Hermes 03:10, Beeper 03:35, Plannotator 04:00) |
-| 1Password | Secrets : mot de passe Restic, jetons Telegram/Clover/Notion/Gmail…, login Desktop | Coffre `Personal` (`hermes-env-secrets.json`, `backup/README.md`) | Jérémie |
+| 1Password | Secrets : mot de passe Restic, jetons Telegram/Clover/Notion/Gmail…, login Desktop | Coffre `agents` pour Clover, `Personal` pour les autres (`hermes-env-secrets.json`, `backup/README.md`) | Jérémie |
 
 Perte maximale en cas de panne : l'état vécu depuis la dernière sauvegarde Restic (≤ 1 jour) ; les skills sont aussi sur Gitea à 15 min près.
 

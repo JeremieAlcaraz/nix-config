@@ -1279,12 +1279,18 @@ capabilities phase='plan' host='' *args='':
 	python3 ./ops/remote-workspace/fleet.py {{phase}} {{host}} {{args}}
 
 capabilities-test:
+	python3 ./tests/inventory/test-clover-credential.py
+	python3 ./tests/inventory/test-clover-profiles.py
 	python3 ./tests/inventory/test-host-capabilities.py
 	python3 ./tests/inventory/test-agent-tools.py
 	python3 ./tests/inventory/test-hyacinth-integrations.py
 	python3 ./tests/inventory/test-observed-convergence.py
 	python3 ./tests/inventory/test-remote-workspace-agent-contract.py
 	python3 ./tests/inventory/test-remote-workspace-runtime.py
+
+# Pilotes Clover explicites ; apply nécessite le plan observé et le Trousseau du contrôleur.
+clover-profile phase='plan' profile='' *args='':
+	python3 ./ops/remote-workspace/clover.py {{quote(phase)}} {{quote(profile)}} {{args}}
 
 # Un projet explicite ; plan par défaut, activation/backup/attache séparés.
 workspace phase='plan' host='' project='' *args='':

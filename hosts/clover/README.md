@@ -5,8 +5,8 @@
 ## Why it exists
 
 It runs CLIProxyAPI for Codex and Claude access and is exposed inside the tailnet through Tailscale Serve.
-All consumers share the single client key stored in 1Password as `op://Personal/clover-api-key/credential`
-(renamed from `clover-openai-api-key` on 2026-11-16). The service name keeps its historical `-codex` suffix.
+All consumers share the single client key stored in 1Password as `op://agents/clover-api-key/credential`
+(previously in `Personal`; renamed from `clover-openai-api-key` on 2026-11-16). The service name keeps its historical `-codex` suffix.
 
 ## Declarative model
 

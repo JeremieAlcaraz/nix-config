@@ -1,0 +1,19 @@
+{
+  "providers": {
+    "clover": {
+      "baseUrl": "https://host.tailnet.example/v1",
+      "api": "openai-responses",
+      "apiKey": "!/usr/bin/head -c 8192 /etc/infra/workspaces/cal-worker/clover.key",
+      "models": [
+        {
+          "id": "gpt-6.1-terra",
+          "name": "GPT-6.1 Terra (Clover)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 128000,
+          "maxTokens": 16384
+        }
+      ]
+    }
+  }
+}

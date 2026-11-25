@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "profiles": {
+    "primrose-pi": {
+      "host": "primrose",
+      "engine": "pi",
+      "owner": "root",
+      "profile_root": "/srv/cal-worker-dev/profile",
+      "credential_dir": "/etc/infra/workspaces/cal-worker",
+      "model": "gpt-6.1-terra",
+      "source": "hosts/primrose/services/cal-worker-dev/models.json"
+    },
+    "hyacinth-hermes": {
+      "host": "hyacinth",
+      "engine": "hermes",
+      "owner": "root",
+      "profile_root": "/root/.hermes",
+      "model": "gpt-6-luna",
+      "source": "hosts/hyacinth/services/hermes-gateway/hermes-models.json"
+    }
+  }
+}
