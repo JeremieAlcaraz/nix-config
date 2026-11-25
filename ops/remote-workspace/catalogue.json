@@ -55,7 +55,8 @@
       "limitation": "Installateur Pi disponible sur Debian/Ubuntu avec compte déclaré ; NixOS exige un adaptateur Magnolia.",
       "version_pin": {
         "file": "ops/pi/release.json",
-        "path": "pi"
+        "path": "pi",
+        "format": "version"
       },
       "used_by": [
         "anemone/pi-telegram-channel",
@@ -72,7 +73,8 @@
       "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; import 1Password et vérification Google séparés, aucun élargissement OAuth.",
       "version_pin": {
         "file": "ops/agent-tools/release.json",
-        "path": "gogcli.source_commit"
+        "path": "gogcli.source_commit",
+        "format": "commit"
       }
     },
     "beeper-cli": {
@@ -85,7 +87,8 @@
       "limitation": "Profil hermes-pro sur Hyacinth Debian amd64 ; connexion et vérification appareil séparées.",
       "version_pin": {
         "file": "ops/agent-tools/release.json",
-        "path": "beeper-cli.version"
+        "path": "beeper-cli.version",
+        "format": "version"
       }
     },
     "beeper-server": {
@@ -99,7 +102,8 @@
       "workload": "beeper-server",
       "version_pin": {
         "file": "ops/agent-tools/release.json",
-        "path": "beeper-server.version"
+        "path": "beeper-server.version",
+        "format": "version"
       }
     },
     "hermes": {
@@ -112,7 +116,12 @@
       "limitation": "Préparation #885 ; activation gateway séparée, aucun appel automatique à apply.sh.",
       "used_by": [
         "hyacinth/hermes-gateway"
-      ]
+      ],
+      "version_pin": {
+        "file": "hosts/hyacinth/services/hermes-gateway/release.json",
+        "path": "version",
+        "format": "version"
+      }
     },
     "tuios": {
       "kind": "tool",
@@ -121,7 +130,12 @@
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Session générique TUIOS 0.12.1 via workspace terminal-start/attach ; installation du binaire et activation explicites."
+      "limitation": "Session générique TUIOS 0.12.1 via workspace terminal-start/attach ; installation du binaire et activation explicites.",
+      "version_pin": {
+        "file": "ops/tuios/release.json",
+        "path": "tuios.version",
+        "format": "version"
+      }
     }
   }
 }

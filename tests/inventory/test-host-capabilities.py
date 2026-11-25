@@ -127,6 +127,41 @@ class Contract(unittest.TestCase):
         with self.assertRaisesRegex(f.Invalid, 'pi fichier de version absent'):
             f.validate_references(self.root, catalogue, {})
 
+    def test_tool_and_service_require_typed_version_pin(self):
+        cases = [('hermes version_pin requis', lambda c: c['hermes'].pop('version_pin')),
+                 ('git version_pin requis', lambda c: c['git'].update(version_pin=c['pi']['version_pin'])),
+                 ('pi version_pin attend file, path et format', lambda c: c['pi']['version_pin'].pop('format')),
+                 ('pi format de version inconnu', lambda c: c['pi']['version_pin'].update(format='semver'))]
+        original = (self.root / 'ops/remote-workspace/catalogue.json').read_text()
+        for message, change in cases:
+            with self.subTest(message):
+                (self.root / 'ops/remote-workspace/catalogue.json').write_text(original)
+                self.catalogue(change)
+                with self.assertRaisesRegex(f.Invalid, message):
+                    f.fleet(self.root)
+
+    def test_commit_format_requires_full_sha(self):
+        pin = {'file': 'ops/pi/release.json', 'path': 'pi', 'format': 'commit'}
+        with self.assertRaisesRegex(f.Invalid, 'pi commit attendu'):
+            f.pinned_version(ROOT, 'pi', pin)
+        sha = json.loads((ROOT / 'ops/agent-tools/release.json').read_text())['gogcli']['source_commit']
+        self.assertEqual(f.pinned_version(ROOT, 'gogcli', {'file': 'ops/agent-tools/release.json', 'path': 'gogcli.source_commit', 'format': 'commit'}), sha)
+
+    def test_real_catalogue_pins_every_tool_and_service(self):
+        _, _, catalogue, _ = f.fleet(ROOT)
+        caps = catalogue['capabilities']
+        versions = {cap: (c['version_pin']['format'], f.pinned_version(ROOT, cap, c['version_pin']))
+                    for cap, c in caps.items() if c['kind'] in ('tool', 'service')}
+        self.assertEqual(set(versions), {'pi', 'tuios', 'gogcli', 'beeper-cli', 'hermes', 'beeper-server'})
+        hermes = json.loads((ROOT / 'hosts/hyacinth/services/hermes-gateway/release.json').read_text())['version']
+        self.assertEqual(versions['hermes'], ('version', hermes))
+        self.assertEqual(versions['gogcli'][0], 'commit')
+        # terminal.py contrôle le binaire TUIOS avec ses propres constantes : elles doivent suivre le pin.
+        tuios = json.loads((ROOT / 'ops/tuios/release.json').read_text())['tuios']
+        self.assertEqual(versions['tuios'], ('version', tuios['version']))
+        terminal = (ROOT / 'ops/remote-workspace/terminal.py').read_text()
+        self.assertIn(f"'{tuios['version']}' in version and '{tuios['commit']}' in version", terminal)
+
     def test_real_catalogue_kinds_versions_and_consumers(self):
         hosts, _, catalogue, _ = f.fleet(ROOT)
         f.validate_references(ROOT, catalogue, hosts)

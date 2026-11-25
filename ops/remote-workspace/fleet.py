@@ -17,6 +17,7 @@ CAPABILITIES = ('remote-access', 'workspace', 'git', 'gitea-api', 'workspace-bac
 BASE = {'remote-access', 'workspace', 'git', 'gitea-api', 'workspace-backup', 'tuios'}
 # Nature d'une capacité (#921) : « capability » reste le contenant déclaré par host.
 KINDS = ('tool', 'service', 'access', 'workspace')
+PIN_FORMATS = ('version', 'commit')
 NAME = re.compile(r'[a-z][a-z0-9-]{0,62}\Z')
 
 
@@ -169,7 +170,11 @@ def validate_kind(cap, config):
     kind = config.get('kind')
     require(kind in KINDS, f'catalogue: {cap} sans kind valide ({"|".join(KINDS)})')
     require(('workload' in config) == (kind == 'service'), f'catalogue: {cap} workload réservé et requis pour kind service')
-    require('version_pin' not in config or kind in ('tool', 'service'), f'catalogue: {cap} version_pin réservé aux tools et services')
+    require(('version_pin' in config) == (kind in ('tool', 'service')), f'catalogue: {cap} version_pin requis pour les tools et services, et réservé à eux')
+    if 'version_pin' in config:
+        pin = config['version_pin']
+        require(isinstance(pin, dict) and set(pin) == {'file', 'path', 'format'}, f'catalogue: {cap} version_pin attend file, path et format')
+        require(pin['format'] in PIN_FORMATS, f'catalogue: {cap} format de version inconnu ({"|".join(PIN_FORMATS)})')
     require('used_by' not in config or kind == 'tool', f'catalogue: {cap} used_by réservé aux tools')
 
 
@@ -190,6 +195,8 @@ def pinned_version(root, cap, pin):
         require(isinstance(value, dict) and key in value, f'catalogue: {cap} version introuvable dans {pin["file"]}')
         value = value[key]
     require(isinstance(value, str) and value, f'catalogue: {cap} version vide')
+    if pin['format'] == 'commit':
+        require(re.fullmatch(r'[0-9a-f]{40}', value) is not None, f'catalogue: {cap} commit attendu (SHA de 40 caractères)')
     return value
 
 
