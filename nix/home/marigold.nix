@@ -754,8 +754,8 @@ in
     # IMPORTANT: les fichiers racine HOME (~/.zshenv et ~/.zprofile) restent gérés
     # par HM dans home.file pour garder un bootstrap shell sûr.
 
-    # Raycast Script Commands (centralisés dans infra)
-    "raycast/scripts".source = dotfilesSource "raycast/scripts";
+    # Raycast Script Commands
+    # Migré vers Dotbot pour lien direct repo -> ~/.config/raycast/scripts.
 
     # Starship prompt configuration
     # Migré vers Dotbot (dotfiles spike/dotbot-dx) pour lien direct repo -> ~/.config.
