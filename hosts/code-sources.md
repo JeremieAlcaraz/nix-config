@@ -5,7 +5,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Modèle | Rôle | Workloads |
 | --- | --- | --- |
-| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 4 |
+| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 5 |
 | `mutagen` | Édition sur le poste de dev (Marigold), miroir one-way Mutagen vers le host. | 5 |
 | `sync` | Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync. | 0 |
 | `local` | Code édité directement sur le host sans workspace distant structuré. | 0 |
@@ -20,6 +20,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | hyacinth/hermes-gateway | active | native-systemd |
 | jasmine/mimirelation | active | process-compose |
 | jasmine/mimirelation-dev | active | external |
+| primrose/cal-worker-dev | active | external |
 
 ## `mutagen`
 
@@ -84,7 +85,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | [peony](peony/) | active | — | — | — | — | brand | — |
 | [petunia](petunia/) | active | — | — | — | — | mimimacro | — |
 | [poppy](poppy/) | retired | — | — | — | — | — | — |
-| [primrose](primrose/) | active | — | — | — | — | cal-worker | — |
+| [primrose](primrose/) | active | cal-worker-dev | — | — | — | cal-worker | — |
 | [seedling](seedling/) | template | — | — | — | — | — | — |
 | [snowdrop](snowdrop/) | active | — | — | — | — | — | dotfiles-sandbox |
 | [tulip](tulip/) | active | — | — | — | — | gitea-large-runner | — |

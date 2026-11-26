@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "backend": "debian-apt",
+  "user": "root",
+  "state_root": "/srv/cal-worker-dev/dev-shell",
+  "repo": "/srv/cal-worker-dev/cal-worker",
+  "variants": [],
+  "pi": "/srv/cal-worker-dev/bin/cal-worker",
+  "starship": "/usr/local/bin/starship",
+  "extra_paths": [],
+  "preserve_services": ["cal-worker"]
+}

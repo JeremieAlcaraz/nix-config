@@ -670,7 +670,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "name": "campion",
-      "notion_page_id": null,
+      "notion_page_id": "42045368-aa31-81c5-9e99-dbcccc9eec11",
       "os": {
         "configuration_mode": "scripts",
         "distribution": "debian",
@@ -2678,6 +2678,42 @@
           "ports": {},
           "runtime": "native-systemd",
           "source": "services/cal-worker"
+        },
+        {
+          "code_source": "remote",
+          "data_paths": [
+            "/srv/cal-worker-dev",
+            "/var/lib/workspace-restic/cal-worker",
+            "/var/lib/workspace-backups/cal-worker"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/cal-worker-dev/README.md"
+            ],
+            "notes": "Workspace de d\u00e9veloppement",
+            "services": [
+              {
+                "evidence": [
+                  "services/cal-worker-dev/README.md"
+                ],
+                "purpose": "Checkout SSH et acc\u00e8s API de travail ind\u00e9pendants du service de production",
+                "target": "dandelion/gitea"
+              },
+              {
+                "evidence": [
+                  "services/cal-worker-dev/README.md",
+                  "services/cal-worker-dev/models.json"
+                ],
+                "purpose": "Fournisseur de mod\u00e8les du Pi interactif du workspace de d\u00e9veloppement",
+                "target": "clover/cliproxyapi"
+              }
+            ]
+          },
+          "name": "cal-worker-dev",
+          "ports": {},
+          "runtime": "external",
+          "source": "services/cal-worker-dev"
         }
       ]
     },
@@ -3013,5 +3049,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 57
+  "workload_count": 58
 }

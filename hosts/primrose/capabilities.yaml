@@ -14,3 +14,27 @@ note: ""
 pi_account:
   user: root
   agent_dir: ~/.pi/agent
+workspaces:
+  - project: cal-worker
+    service: primrose/cal-worker-dev
+    root: /srv/cal-worker-dev
+    checkout: /srv/cal-worker-dev/cal-worker
+    origin: gitea@host.tailnet.example:jeremiealcaraz/cal-worker.git
+    adoption: new
+    variants: []
+    git_identity:
+      name: Jérémie Alcaraz (primrose)
+      email: you@example.com
+    agent: calendar-agent
+    access:
+      ssh_key: /etc/infra/workspaces/cal-worker/git.key
+      known_hosts: /etc/infra/workspaces/cal-worker/known_hosts
+      api_config: /etc/infra/workspaces/cal-worker/gitea.json
+      api_origin: https://host.tailnet.example
+      requested_operations: [git:read, git:write, issues:read, issues:write]
+    backup:
+      workspace_contract: hosts/primrose/services/cal-worker-dev/workspace-backup.md
+      runtime_contract: null
+      repository: /var/lib/workspace-restic/cal-worker
+      password_file: /etc/infra/workspaces/cal-worker/restic.pass
+      state: /var/lib/workspace-backups/cal-worker

@@ -4,7 +4,7 @@
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
 - Hosts : **51**
-- Workloads : **57**
+- Workloads : **58**
 
 ## Machines
 
@@ -52,7 +52,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [peony](peony/) | proxmox-lxc | active | production | daisy/124 | debian 12 | brand (deployed) |
 | [petunia](petunia/) | proxmox-lxc | active | production | daisy/160 | debian 12 | mimimacro (deployed) |
 | [poppy](poppy/) | physical | retired | none | external | debian 13 | — |
-| [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker (deployed) |
+| [primrose](primrose/) | proxmox-lxc | active | production | daisy/131 | debian 12 | cal-worker (deployed), cal-worker-dev (remote) |
 | [seedling](seedling/) | template | template | none | crocus/106 | debian 13 | — |
 | [snowdrop](snowdrop/) | proxmox-qemu | active | sandbox | crocus/111 | ubuntu 24.04 | dotfiles-sandbox (unknown) |
 | [tulip](tulip/) | proxmox-lxc | active | production | daisy/130 | debian 13 | gitea-large-runner (deployed) |
@@ -122,6 +122,7 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | peony/brand | partial | lotus/garage |
 | petunia/mimimacro | partial | heather/mimihome |
 | primrose/cal-worker | partial | — |
+| primrose/cal-worker-dev | reviewed | dandelion/gitea, clover/cliproxyapi |
 | snowdrop/dotfiles-sandbox | partial | — |
 | tulip/gitea-large-runner | partial | dandelion/gitea |
 | violet/memos | partial | — |

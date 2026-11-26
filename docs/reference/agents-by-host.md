@@ -17,6 +17,7 @@ Source : `hosts/*/capabilities.yaml` et `hosts/*/agents/*.yaml`. Les inventaires
 | [buttercup](../../hosts/buttercup/) — Private Mimibook editorial workspace for PDF review and book-cover composition | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [calendula](../../hosts/calendula/) — MimiRemind personal reminder service with SQLite state and compatibility runtime paths | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [camellia](../../hosts/camellia/) — Private static administration frontend and API proxy | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| [campion](../../hosts/campion/) — Dedicated LXC host for tsidp | ? | ? | ❌ | ? | ? | ? | ? | ? | ? | ❌ | ❌ | — |
 | [carnation](../../hosts/carnation/) — Matrix Instagram bridge | ❌ | ❌ | ✅ matrix | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé | — |
 | [clover](../../hosts/clover/) — CLIProxyAPI Codex and Claude proxy exposed through Tailscale Serve | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
 | [cosmos](../../hosts/cosmos/) — Canonical personal-live OSS Observatory UI and operations bridge | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
@@ -66,6 +67,7 @@ Un agent partagé est déclaré une seule fois sur son host d’exécution. Aucu
 
 - **azalea** : Proposition utilisateur : masquer les hosts retirés dans la vue courante ; ne pas supprimer leur historique.
 - **bellflower** : Développer la proposition Matrix partagée ; regroupement des conteneurs suggéré, pas décidé.
+- **campion** : Choisir les capacités locales ou un accompagnement partagé ; aucune installation implicite.
 - **crocus** : Développer le fonctionnement de l’agent partagé infra.
 - **freesia** : Décision reportée explicitement.
 - **hawthorn** : Expliquer la proposition pour la gateway.

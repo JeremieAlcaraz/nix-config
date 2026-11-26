@@ -6,15 +6,8 @@ channels:
   tuios: requested
   telegram: not-requested
 business_actions: not-requested
-workspace:
-  service: primrose/cal-worker
-  root: null
-  checkout: null
-  origin: null
-  ssh_key: null
-  known_hosts: null
-  api_config: null
-  api_credential: op://Personal/gitea-workspace
-  backup_contract: null
-  state: pending
+workspace_ref: cal-worker
 connections: []
+executables:
+  pi: /usr/local/bin/pi
+  tuios: /usr/local/bin/tuios

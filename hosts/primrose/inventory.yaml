@@ -78,6 +78,25 @@ spec:
       ports: {}
       data_paths:
         - /var/lib/cal-worker
+    - name: cal-worker-dev
+      source: services/cal-worker-dev
+      runtime: external
+      code_source: remote
+      dependencies:
+        coverage: reviewed
+        notes: Workspace de développement #919 ; Clover est configuré uniquement pour le Pi interactif du workspace. Aucune intégration métier au service cal-worker.
+        evidence: [services/cal-worker-dev/README.md]
+        services:
+          - target: dandelion/gitea
+            purpose: Checkout SSH et accès API de travail indépendants du service de production
+            evidence: [services/cal-worker-dev/README.md]
+          - target: clover/cliproxyapi
+            purpose: Fournisseur de modèles du Pi interactif du workspace de développement
+            evidence: [services/cal-worker-dev/README.md, services/cal-worker-dev/models.json]
+      data_paths:
+        - /srv/cal-worker-dev
+        - /var/lib/workspace-restic/cal-worker
+        - /var/lib/workspace-backups/cal-worker
 
   backup:
     required: true
