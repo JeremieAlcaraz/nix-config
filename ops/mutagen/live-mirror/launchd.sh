@@ -80,6 +80,9 @@ Live-mirror LaunchAgent
 EOF
 if [[ "$MODE" == apply ]]; then
   live_mirror_assert_active_profile
+  if [[ "$(uname -s)" == Darwin ]]; then
+    python3 "$ROOT/../../../hosts/marigold/services/todoux/manage.py" guard-legacy --label "$LIVE_MIRROR_LAUNCH_AGENT_LABEL"
+  fi
 fi
 
 case "$MODE" in
