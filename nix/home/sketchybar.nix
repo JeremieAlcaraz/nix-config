@@ -7,7 +7,7 @@
   home.file."Library/Logs/SketchyBar/.keep".text = "";
 
   # Nom affiché dans Réglages > Ouverture et extensions.
-  home.file.".local/libexec/marigold-launch-agents/SketchyBar" = {
+  home.file.".local/libexec/marigold-launch-agents/sketchybar" = {
     text = ''
       #!/bin/bash
       exec /opt/homebrew/bin/sketchybar "$@"
@@ -20,7 +20,7 @@
     enable = true;
     config = {
       Label = "com.jeremie.sketchybar";
-      ProgramArguments = [ "${config.home.homeDirectory}/.local/libexec/marigold-launch-agents/SketchyBar" ];
+      ProgramArguments = [ "${config.home.homeDirectory}/.local/libexec/marigold-launch-agents/sketchybar" ];
       RunAtLoad = true;
       KeepAlive = {
         SuccessfulExit = false;
