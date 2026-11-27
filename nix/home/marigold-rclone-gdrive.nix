@@ -9,7 +9,7 @@ let
   configFile = "${homeDir}/.config/rclone/rclone.conf";
   repoConfigFile = "${homeDir}/c/dotfiles/rclone/rclone.conf";
   # Nom affiché dans Réglages > Ouverture et extensions (= nom de l'exécutable).
-  displayWrapper = ".local/libexec/marigold-launch-agents/Montage Google Drive";
+  displayWrapper = ".local/libexec/marigold-launch-agents/google-drive-mount";
 in
 {
   # Google Drive on Marigold via rclone nfsmount.
