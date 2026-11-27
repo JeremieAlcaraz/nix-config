@@ -8,6 +8,8 @@ let
   logDir = "${homeDir}/Library/Logs/rclone";
   configFile = "${homeDir}/.config/rclone/rclone.conf";
   repoConfigFile = "${homeDir}/c/dotfiles/rclone/rclone.conf";
+  # Nom affiché dans Réglages > Ouverture et extensions (= nom de l'exécutable).
+  displayWrapper = ".local/libexec/marigold-launch-agents/Montage Google Drive";
 in
 {
   # Google Drive on Marigold via rclone nfsmount.
@@ -80,12 +82,20 @@ in
     executable = true;
   };
 
+  home.file.${displayWrapper} = {
+    text = ''
+      #!/bin/bash
+      exec "${rcloneBin}" "$@"
+    '';
+    executable = true;
+  };
+
   launchd.agents.rclone-gdrive = {
     enable = true;
     config = {
       Label = "com.jeremie.rclone-gdrive";
       ProgramArguments = [
-        rcloneBin
+        "${homeDir}/${displayWrapper}"
         "nfsmount"
         remote
         mountPoint

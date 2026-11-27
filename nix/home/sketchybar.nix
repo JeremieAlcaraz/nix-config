@@ -6,12 +6,21 @@
   home.file.".sketchybar/.keep".text = "";
   home.file."Library/Logs/SketchyBar/.keep".text = "";
 
+  # Nom affiché dans Réglages > Ouverture et extensions.
+  home.file.".local/libexec/marigold-launch-agents/SketchyBar" = {
+    text = ''
+      #!/bin/bash
+      exec /opt/homebrew/bin/sketchybar "$@"
+    '';
+    executable = true;
+  };
+
   # Supervise sketchybar avec launchd pour éviter les arrêts silencieux.
   launchd.agents.sketchybar = {
     enable = true;
     config = {
       Label = "com.jeremie.sketchybar";
-      ProgramArguments = [ "/opt/homebrew/bin/sketchybar" ];
+      ProgramArguments = [ "${config.home.homeDirectory}/.local/libexec/marigold-launch-agents/SketchyBar" ];
       RunAtLoad = true;
       KeepAlive = {
         SuccessfulExit = false;
