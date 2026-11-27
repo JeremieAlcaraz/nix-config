@@ -112,6 +112,8 @@ def sync_all(root, timeout=60):
 
 
 def install(config):
+    subprocess.run([sys.executable, str(HERE.parent / 'todoux/manage.py'),
+                    'guard-legacy', '--label', LABEL], check=True)
     domain = 'gui/' + str(os.getuid())
     agents = Path.home() / 'Library/LaunchAgents'
     agents.mkdir(parents=True, exist_ok=True)

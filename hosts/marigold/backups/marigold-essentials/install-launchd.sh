@@ -60,6 +60,7 @@ cleanup_legacy_agent() {
 }
 
 cmd_install() {
+  python3 "$SCRIPT_DIR/../../services/todoux/manage.py" guard-legacy --label "$PLIST_LABEL"
   echo "→ Installing launchd agent..."
 
   # Nettoyer l'ancien agent avant d'installer le nouveau label, sinon deux jobs

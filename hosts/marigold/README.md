@@ -10,6 +10,8 @@ Le backup local Restic/launchd de marigold est documenté dans [`../../docs/refe
 
 Implémentation : `hosts/marigold/backups/marigold-essentials/`.
 
+Les tâches de fond regroupées dans Todoux et la préparation de l’app de sauvegarde indépendante sont documentées dans [`services/todoux/README.md`](services/todoux/README.md).
+
 ## MimiContent development mirror
 
 Le workload [`services/content-sync/`](./services/content-sync/) pilote depuis Marigold le miroir Mutagen unidirectionnel canonique vers Bluebell avec le moteur partagé `ops/mutagen/live-mirror/`. La source autoritative est `~/code/mimicontent`; Bluebell reste une réplique runtime reconstructible.

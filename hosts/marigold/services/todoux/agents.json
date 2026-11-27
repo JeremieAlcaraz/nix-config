@@ -1,0 +1,152 @@
+[
+  {
+    "id": 1,
+    "launchd": {
+      "Label": "com.jeremiealcaraz.mimibook-sync",
+      "ProgramArguments": [
+        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
+        "@INFRA@/hosts/marigold/services/mimibook-sync/live-mirror.json",
+        "ensure"
+      ],
+      "EnvironmentVariables": {
+        "HOME": "@HOME@",
+        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "RunAtLoad": true,
+      "StartInterval": 900,
+      "ThrottleInterval": 30,
+      "ProcessType": "Background",
+      "AbandonProcessGroup": true,
+      "StandardOutPath": "@HOME@/.local/log/mimibook-sync/launchd.log",
+      "StandardErrorPath": "@HOME@/.local/log/mimibook-sync/launchd-error.log"
+    }
+  },
+  {
+    "id": 2,
+    "launchd": {
+      "Label": "com.j12z.mimicontent-code-sync",
+      "ProgramArguments": [
+        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
+        "@INFRA@/hosts/marigold/services/content-sync/mimicontent-live-mirror.json",
+        "ensure"
+      ],
+      "EnvironmentVariables": {
+        "HOME": "@HOME@",
+        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "RunAtLoad": true,
+      "StartInterval": 900,
+      "ThrottleInterval": 30,
+      "ProcessType": "Background",
+      "AbandonProcessGroup": true,
+      "StandardOutPath": "@HOME@/.local/log/mimicontent-code-sync/launchd.log",
+      "StandardErrorPath": "@HOME@/.local/log/mimicontent-code-sync/launchd-error.log"
+    }
+  },
+  {
+    "id": 3,
+    "launchd": {
+      "Label": "com.jeremiealcaraz.live-mirror.mimihome-sync",
+      "ProgramArguments": [
+        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
+        "@INFRA@/hosts/marigold/services/mimihome-sync/live-mirror.json",
+        "ensure"
+      ],
+      "EnvironmentVariables": {
+        "HOME": "@HOME@",
+        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "RunAtLoad": true,
+      "StartInterval": 900,
+      "ThrottleInterval": 30,
+      "ProcessType": "Background",
+      "AbandonProcessGroup": true,
+      "StandardOutPath": "@HOME@/.local/log/live-mirror/mimihome-sync/launchd.log",
+      "StandardErrorPath": "@HOME@/.local/log/live-mirror/mimihome-sync/launchd-error.log"
+    }
+  },
+  {
+    "id": 4,
+    "launchd": {
+      "Label": "com.jeremiealcaraz.live-mirror.mimijob-sync",
+      "ProgramArguments": [
+        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
+        "@INFRA@/hosts/marigold/services/mimijob-sync/live-mirror.json",
+        "ensure"
+      ],
+      "EnvironmentVariables": {
+        "HOME": "@HOME@",
+        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "RunAtLoad": true,
+      "StartInterval": 900,
+      "ThrottleInterval": 30,
+      "ProcessType": "Background",
+      "AbandonProcessGroup": true,
+      "StandardOutPath": "@HOME@/.local/log/live-mirror/mimijob-sync/launchd.log",
+      "StandardErrorPath": "@HOME@/.local/log/live-mirror/mimijob-sync/launchd-error.log"
+    }
+  },
+  {
+    "id": 5,
+    "launchd": {
+      "Label": "com.jeremiealcaraz.oss-sync",
+      "ProgramArguments": [
+        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
+        "@INFRA@/hosts/marigold/services/oss-sync/live-mirror.json",
+        "ensure"
+      ],
+      "EnvironmentVariables": {
+        "HOME": "@HOME@",
+        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+      },
+      "RunAtLoad": true,
+      "StartInterval": 900,
+      "ThrottleInterval": 30,
+      "ProcessType": "Background",
+      "AbandonProcessGroup": true,
+      "StandardOutPath": "@HOME@/.local/log/live-mirror/oss-sync/launchd.log",
+      "StandardErrorPath": "@HOME@/.local/log/live-mirror/oss-sync/launchd-error.log"
+    }
+  },
+  {
+    "id": 6,
+    "launchd": {
+      "EnvironmentVariables": {
+        "PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+      },
+      "Label": "com.jeremiealcaraz.git-mirrors",
+      "ProgramArguments": [
+        "/usr/bin/python3",
+        "@INFRA@/hosts/marigold/services/git-mirrors/sync.py",
+        "sync"
+      ],
+      "RunAtLoad": false,
+      "StandardErrorPath": "@HOME@/.local/log/git-mirrors/error.log",
+      "StandardOutPath": "@HOME@/.local/log/git-mirrors/sync.log",
+      "StartInterval": 3600
+    }
+  },
+  {
+    "id": 7,
+    "launchd": {
+      "Label": "com.jeremiealcaraz.chatgpt-exporter.sync",
+      "ProgramArguments": [
+        "@HOME@/.local/bin/uv",
+        "run",
+        "--quiet",
+        "--project",
+        "@HOME@/c/chatgpt-exporter",
+        "chatgpt-exporter",
+        "nightly"
+      ],
+      "StartCalendarInterval": {
+        "Hour": 3,
+        "Minute": 30
+      },
+      "StandardOutPath": "@HOME@/Library/Logs/chatgpt-exporter-sync.log",
+      "StandardErrorPath": "@HOME@/Library/Logs/chatgpt-exporter-sync.log",
+      "LowPriorityIO": true
+    }
+  }
+]
