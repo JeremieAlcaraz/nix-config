@@ -40,7 +40,7 @@ def declarations(backup):
 
 
 def identity(backup):
-    return ('Todoux Sauvegarde', PREFIX + '.backup') if backup else ('Todoux', PREFIX)
+    return ('todoux-backup', PREFIX + '.backup') if backup else ('todoux', PREFIX)
 
 
 def bundled(backup, idx, data):
