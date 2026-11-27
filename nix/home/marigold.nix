@@ -1019,7 +1019,7 @@ in
 
   # === LAUNCHD AGENTS ===
   launchd.agents.emacs-daemon = {
-    enable = true;
+    enable = false;
     config = {
       Label = "com.jeremie.emacs-daemon";
       ProgramArguments = [ "${config.home.homeDirectory}/.local/bin/emacs-daemon-start" ];
@@ -1038,7 +1038,7 @@ in
   };
 
   launchd.agents.colima-autostop = {
-    enable = true;
+    enable = false;
     config = {
       ProgramArguments = [ "${config.home.homeDirectory}/.local/bin/colima-autostop" ];
       StartInterval = 60;  # Vérifie toutes les 60 secondes
