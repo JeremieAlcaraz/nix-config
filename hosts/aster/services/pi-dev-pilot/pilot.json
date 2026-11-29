@@ -2,8 +2,6 @@
   "host": "root@host.tailnet.example",
   "ctid": 112,
   "tuios_host": "aster",
-  "tuios_version": "0.11.1",
-  "tuios_linux_amd64_sha256": "384f153756a802b99bee5286c776093e949662c2b7a0f4f5e2bcb39eeb0ac2f7",
   "pi_version": "1.4.0",
   "pi_executable": "/usr/local/bin/pi",
   "root": "/srv/pi-worker/runs/mimirelation-tuios-pilot",
