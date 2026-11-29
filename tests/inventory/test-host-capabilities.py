@@ -3,6 +3,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -156,11 +157,35 @@ class Contract(unittest.TestCase):
         hermes = json.loads((ROOT / 'hosts/hyacinth/services/hermes-gateway/release.json').read_text())['version']
         self.assertEqual(versions['hermes'], ('version', hermes))
         self.assertEqual(versions['gogcli'][0], 'commit')
-        # terminal.py contrôle le binaire TUIOS avec ses propres constantes : elles doivent suivre le pin.
         tuios = json.loads((ROOT / 'ops/tuios/release.json').read_text())['tuios']
         self.assertEqual(versions['tuios'], ('version', tuios['version']))
-        terminal = (ROOT / 'ops/remote-workspace/terminal.py').read_text()
-        self.assertIn(f"'{tuios['version']}' in version and '{tuios['commit']}' in version", terminal)
+
+    def test_tuios_has_a_single_pin(self):
+        # ops/tuios/release.json est la seule source : aucun consommateur ne garde
+        # sa propre version, son commit ou son empreinte de binaire TUIOS.
+        release = json.loads((ROOT / 'ops/tuios/release.json').read_text())
+        tuios = release['tuios']
+        self.assertRegex(tuios['commit'], r'^[0-9a-f]{40}$')
+        linux = tuios['linux_x86_64']
+        self.assertIn('/v' + tuios['version'] + '/', linux['archive_url'])
+        self.assertTrue(all(re.fullmatch(r'[0-9a-f]{64}', linux[k]) for k in ('archive_sha256', 'binary_sha256')))
+        consumers = ['ops/remote-workspace/terminal.py', 'hosts/primrose/services/cal-worker-dev/install-tools.sh',
+                     'hosts/jasmine/services/mimirelation-dev/manage.py', 'hosts/jasmine/services/mimirelation-dev/check.py',
+                     'hosts/jasmine/services/mimirelation-dev/pilot.json',
+                     'hosts/aster/services/pi-dev-pilot/manage.py', 'hosts/aster/services/pi-dev-pilot/pilot.json']
+        for name in consumers:
+            text = (ROOT / name).read_text()
+            self.assertNotRegex(text, r'tuios_(version|binary_sha256|linux_amd64_sha256)\b', name)
+            self.assertNotRegex(text, r'tuios[^\n]*\b0\.1[0-9]\.[0-9]+\b|releases/download/v[0-9.]+/tuios_', name)
+        for name in ['hosts/jasmine/services/mimirelation-dev/manage.py', 'hosts/aster/services/pi-dev-pilot/manage.py']:
+            self.assertIn("ops/tuios/release.json", (ROOT / name).read_text(), name)
+        # Le contrôleur joint le pin au bundle distant de terminal.py.
+        sys.path.insert(0, str(ROOT / 'ops/remote-workspace'))
+        import terminal
+        self.assertEqual(terminal.TUIOS, tuios)
+        self.assertIn("local['tuios-release.json'] = HERE.parent / 'tuios/release.json'", (ROOT / 'ops/remote-workspace/workspace.py').read_text())
+        # Les hôtes du gestionnaire commun couvrent les consommateurs Linux.
+        self.assertEqual(set(release['hosts']), {'jasmine', 'primrose', 'aster'})
 
     def test_real_catalogue_kinds_versions_and_consumers(self):
         hosts, _, catalogue, _ = f.fleet(ROOT)

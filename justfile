@@ -1262,6 +1262,10 @@ mimirelation-workspace phase='dry-run' *args='':
 git-mirrors phase='plan':
 	python3 ./hosts/marigold/services/git-mirrors/sync.py {{phase}}
 
+# Binaire TUIOS officiel épinglé (ops/tuios/release.json) ; aucun redémarrage de daemon.
+tuios phase='plan' host='':
+	python3 ./ops/tuios/manage.py {{phase}} {{host}}
+
 # Popups et relais TUIOS épinglés (ops/tuios-tools/release.json).
 tuios-tools phase='plan' host='':
 	python3 ./ops/tuios-tools/manage.py {{phase}} {{host}}

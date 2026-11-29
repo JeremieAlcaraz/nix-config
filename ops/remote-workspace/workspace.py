@@ -502,7 +502,11 @@ def controller(root, host, project, phase, approved=None, *, snapshot=None, vari
     values = declarations(host, hosts, agents)
     found = [p for p in values if p['project'] == project]
     require(len(found) == 1, 'workspace-not-declared')
-    files = {n: (HERE / n).read_text() for n in ('workspace.py', 'convergence.py', 'agent-contract.py', 'access.py', 'backup.py', 'terminal.py')}
+    # Pin TUIOS unique, joint sous tuios-release.json, lu par terminal.py sur la cible
+    # et compté dans l'empreinte source.
+    local = {n: HERE / n for n in ('workspace.py', 'convergence.py', 'agent-contract.py', 'access.py', 'backup.py', 'terminal.py')}
+    local['tuios-release.json'] = HERE.parent / 'tuios/release.json'
+    files = {n: f.read_text() for n, f in local.items()}
     graph = {**files, 'fleet.py': (HERE / 'fleet.py').read_text()}
     for n in ('agent-v1.schema.json', 'capabilities-v1.schema.json', 'convergence-v1.schema.json'):
         graph[n] = (root / 'schemas/remote-workspace' / n).read_text()
@@ -529,7 +533,7 @@ print(json.dumps(value))
     argv = ['ssh', '-o', 'BatchMode=yes', '-o', 'ForwardAgent=no', '-o', 'ConnectTimeout=10',
             '-o', 'StrictHostKeyChecking=yes', 'root@' + host, 'python3', '-c', shlex.quote(bootstrap)]
     # Rerelecture juste avant transport : pas de graph de code ni de déclaration périmés.
-    require(all((HERE / n).read_text() == content for n, content in files.items()), 'source-drift-before-transport')
+    require(all(local[n].read_text() == content for n, content in files.items()), 'source-drift-before-transport')
     require((HERE / 'fleet.py').read_text() == graph['fleet.py'], 'controller-drift-before-transport')
     for n in ('agent-v1.schema.json', 'capabilities-v1.schema.json', 'convergence-v1.schema.json'):
         require((root / 'schemas/remote-workspace' / n).read_text() == graph[n], 'schema-drift-before-transport')

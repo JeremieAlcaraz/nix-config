@@ -12,6 +12,8 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 C = json.loads((HERE / 'pilot.json').read_text())
+# Pin TUIOS unique de l'infra (version, commit, empreinte du binaire Linux).
+TUIOS = json.loads((HERE.parents[3] / 'ops/tuios/release.json').read_text())['tuios']
 ROOT = '/srv/mimirelation-dev'
 HOST = 'root@host.tailnet.example'
 DECL = '/opt/infra/mimirelation-dev/declaration'
@@ -44,7 +46,7 @@ def python(code):
 
 def apply(source):
     raise SystemExit('Legacy bootstrap retired after infra#858: use harmonize/manage.py for the existing workspace; never reinstall an active runtime implicitly.')
-    assert C['tuios_version'] in run(['tuios', '--version'], capture_output=True, text=True).stdout
+    assert TUIOS['version'] in run(['tuios', '--version'], capture_output=True, text=True).stdout
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode='w') as tar:
         for name in FILES:
@@ -125,7 +127,7 @@ def connect():
 
 def check():
     names = ['launch.sh', 'context.md', 'pilot.json', 'starship.toml', 'shell.bash', 'tuios-link.sh', 'experiment/context.md']
-    payload = {'config': C, 'hashes': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names},
+    payload = {'config': C, 'pinned_tuios_sha256': TUIOS['linux_x86_64']['binary_sha256'], 'hashes': {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest() for name in names},
                'profiles': {name: json.loads((HERE / name).read_text()) for name in ['settings.json', 'models.json']},
                'skills': json.loads((HERE / 'skills.json').read_text())}
     print(python((HERE / 'check.py').read_text() + '\nverify(' + repr(payload) + ')\n'))

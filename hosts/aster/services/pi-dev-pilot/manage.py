@@ -12,6 +12,8 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / 'pilot.json').read_text())
+# Pin TUIOS unique de l'infra (version, commit, empreinte du binaire Linux).
+TUIOS = json.loads((HERE.parents[3] / 'ops/tuios/release.json').read_text())['tuios']
 ROOT = '/srv/pi-worker/runs/mimirelation-tuios-pilot'
 HOST = 'root@host.tailnet.example'
 assert CONFIG['root'] == ROOT and CONFIG['host'] == HOST and CONFIG['ctid'] == 112
@@ -36,14 +38,14 @@ def text(*args):
 
 def verify_tools():
     assert text(CONFIG['pi_executable'], '--version') == CONFIG['pi_version'], 'Pi version drift'
-    assert CONFIG['tuios_version'] in text('/root/.local/bin/tuios', '--version'), 'TUIOS version drift'
+    assert TUIOS['version'] in text('/root/.local/bin/tuios', '--version'), 'TUIOS version drift'
     digest = text('sha256sum', '/root/.local/bin/tuios').split()[0]
-    assert digest == CONFIG['tuios_linux_amd64_sha256'], 'TUIOS binary drift'
+    assert digest == TUIOS['linux_x86_64']['binary_sha256'], 'TUIOS binary drift'
 
 
 def apply(source):
     local_version = run(['tuios', '--version'], capture_output=True, text=True).stdout
-    assert CONFIG['tuios_version'] in local_version, 'Install declared local TUIOS version first'
+    assert TUIOS['version'] in local_version, 'Install declared local TUIOS version first'
     assert text(CONFIG['pi_executable'], '--version') == CONFIG['pi_version'], 'Use existing declared Aster Pi baseline'
     run(['tuios', 'hosts', 'add', CONFIG['tuios_host'], HOST, '--repos-root', ROOT])
     # Le synchroniseur officiel vérifie les checksums de la release et ne redémarre aucun daemon.

@@ -130,7 +130,7 @@
         "remote-access"
       ],
       "adapter": null,
-      "limitation": "Session générique TUIOS 0.12.1 via workspace terminal-start/attach ; installation du binaire et activation explicites.",
+      "limitation": "Session générique TUIOS (version de ops/tuios/release.json) via workspace terminal-start/attach ; installation du binaire et activation explicites.",
       "version_pin": {
         "file": "ops/tuios/release.json",
         "path": "tuios.version",

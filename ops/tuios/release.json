@@ -1,7 +1,17 @@
 {
   "tuios": {
-    "version": "0.12.1",
-    "commit": "850335c0c08bb8b802406fcc7f254355c89af04a",
-    "source": "https://github.com/Gaurav-Gosain/tuios"
+    "version": "0.13.3",
+    "commit": "135eb82908f14b9d28362602ba9887077e4ee767",
+    "source": "https://github.com/Gaurav-Gosain/tuios",
+    "linux_x86_64": {
+      "archive_url": "https://github.com/Gaurav-Gosain/tuios/releases/download/v0.13.3/tuios_0.13.3_Linux_x86_64.tar.gz",
+      "archive_sha256": "7bf679bf35c5585f4f4a21aa3f9e9a270c5143f19c6c0c15c851e4cb149e724c",
+      "binary_sha256": "c1d97aca7460f766b39c452f9c1017fc12b5962f342242c9c2b275a1d2bef543"
+    }
+  },
+  "hosts": {
+    "jasmine": {"ssh": "root@host.tailnet.example", "path": "/root/.local/bin/tuios"},
+    "primrose": {"ssh": "root@host.tailnet.example", "path": "/usr/local/bin/tuios"},
+    "aster": {"ssh": "root@host.tailnet.example", "path": "/root/.local/bin/tuios"}
   }
 }

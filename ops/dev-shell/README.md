@@ -72,4 +72,4 @@ ne remplace ni la version ni le reçu du pilote Pi.
 Références : [Fish 3.6](https://fishshell.com/docs/3.6/interactive.html),
 [Starship Fish](https://starship.rs/guide/#step-2-set-up-your-shell-to-use-starship),
 [eza installation](https://github.com/eza-community/eza/blob/v0.23.5/INSTALL.md),
-[TUIOS 0.11.1](https://github.com/Gaurav-Gosain/tuios/blob/v0.11.1/docs/CONFIGURATION.md).
+[TUIOS 0.13.3](https://github.com/Gaurav-Gosain/tuios/blob/v0.13.3/docs/CONFIGURATION.md).

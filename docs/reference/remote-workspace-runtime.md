@@ -74,7 +74,9 @@ explicite ; le backend ne le réécrit pas.
 
 Le runtime et le socle Pi, ou le CLI et les skills Hermes, doivent être préparés
 par leurs modules propres avant `terminal-start`. Un profil créé ne prouve pas
-leur chargement réel. Le binaire TUIOS préparé doit annoncer **0.12.1 / 850335c0**.
+leur chargement réel. Le binaire TUIOS préparé doit annoncer la version et le commit de
+[`ops/tuios/release.json`](../../ops/tuios/release.json), joint au bundle distant
+(`just tuios install <host>` l'installe depuis ce pin).
 Le chemin vient de `executables.tuios` pour un agent, sinon de
 `tuios_executable`, facultatif, ou `/usr/local/bin/tuios` par défaut.
 
@@ -237,7 +239,8 @@ Leur mutation est bornée au host jetable `ws862-lab`, avec `--apply` explicite.
 Elles ne provisionnent ni ne détruisent de conteneur.
 
 La recette utilise le provider temporaire existant, Debian 12.12, Git, Restic
-0.14, Gitea 28.4.0 lié exclusivement au loopback et TUIOS 0.12.1/850335c0.
+0.14, Gitea 28.4.0 lié exclusivement au loopback et TUIOS 0.12.1/850335c0 (pin de
+l'époque de la recette).
 Gitea possède sa base SQLite, ses deux dépôts fictifs, deux clés Git et des
 comptes/tokens API séparés. Son credential de bootstrap privé est sous
 `/root/ws862-tests/bootstrap-credential.json`. Il ne provient pas de la forge réelle.

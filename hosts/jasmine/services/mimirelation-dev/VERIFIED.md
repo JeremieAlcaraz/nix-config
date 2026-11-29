@@ -101,3 +101,14 @@ L’application complète reste disponible à `https://host.tailnet.example`, de
 - Tunnel fermé : le socket disparaît. `tuios-open` répond alors « relais du Mac injoignable » (exit 1), et `urls` copie le lien à la place. `file:///etc/passwd` est refusé.
 - Le client TUIOS du Mac n’a **pas** encore été basculé : le nouvel `addr` (`jasmine-tuios`) ne s’applique qu’après `tuios config apply`, lancé hors de TUIOS, ce qui rétablit le lien vers Jasmine.
 - Aster : non installé. Tailscale 1.96.4 refuse le `RemoteForward` de socket ; la mise à jour est à approuver.
+
+## Pin TUIOS unique et passage à 0.13.3 — 29 novembre 2026 (infra#924)
+
+- `ops/tuios/release.json` devient la seule source de la version TUIOS : version, commit `135eb829`, empreintes de l'archive et du binaire Linux. `pilot.json` de Jasmine et d'Aster, `install-tools.sh` de Primrose et `terminal.py` n'ont plus de pin propre ; `test-host-capabilities.py` refuse toute réintroduction.
+- `just tuios install <host>` : archive officielle téléchargée sur le Mac, archive puis binaire vérifiés contre le pin, envoi par `tailscale ssh`, fichier `.next` revérifié sur l'hôte, renommage atomique. Copie de retour arrière `/var/tmp/tuios-<empreinte>.rollback`. Aucun redémarrage de daemon. `hosts sync` n'est toujours pas utilisé.
+- Ordre : Aster (aucune session), Primrose, puis Jasmine. Chaque `tuios restart-server --dry-run` a été lu avant `--yes`.
+- Aster : 0.11.1 → 0.13.3, daemon redémarré sans session. `pi-dev-pilot check` vérifié après mise à jour de la copie distante de `pilot.json` (ancienne copie `/var/tmp/pi-dev-pilot.json.rollback`).
+- Primrose : 0.12.1 → 0.13.3. Pi de `cal-worker-agent` inactif (CPU inchangé), arrêté par le redémarrage ; session `cal-worker` revenue avec le même ID. `workspace terminal-start primrose cal-worker` : `reused`, même ID.
+- Jasmine : 0.12.1 → 0.13.3. Les deux Pi sans activité CPU, aucun client attaché. Sessions `mimirelation` et `mimirelation.pi-engine` revenues avec les mêmes ID et le même nombre de fenêtres ; Pi arrêtés (conversations sur disque). Copie distante de `pilot.json` remplacée (ancienne `/var/tmp/mimirelation-dev-pilot.json.rollback`) ; `manage.py check` vérifié.
+- Client Mac `tuios-patched` 0.13.3 : preuve Kitty rejouée contre le daemon 0.13.3, `verified`, 10 transitions, Escape annule, aucune vue dupliquée, contrôle négatif Homebrew 0.11.1 refusé, sessions du propriétaire préservées, nettoyage complet. Un premier essai interrompu par un délai de l'outil a été nettoyé à la main (Kitty, daemon isolé, deux sessions `*859-*`).
+- Retour arrière par hôte : remettre la copie `/var/tmp/tuios-<empreinte>.rollback` à la place du binaire, puis `tuios restart-server`.

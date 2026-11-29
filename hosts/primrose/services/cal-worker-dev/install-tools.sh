@@ -18,19 +18,15 @@ check_version() {
   local text
   text=$("$2" --version 2>&1)
   case "$1" in
-    tuios) [[ $text == *0.12.1* && $text == *850335c0* ]] ;;
     starship) [[ $text == *'starship 1.27.0'* ]] ;;
   esac
 }
 
-# Same pins as the Jasmine workspace. Refuse an existing foreign executable.
-for tool in tuios starship; do
+# Same pin as the Jasmine workspace. Refuse an existing foreign executable.
+# TUIOS is installed separately from the single infra pin: ops/tuios/manage.py install primrose.
+for tool in starship; do
   target=/usr/local/bin/$tool
   case "$tool" in
-    tuios)
-      fetch https://github.com/Gaurav-Gosain/tuios/releases/download/v0.12.1/tuios_0.12.1_Linux_x86_64.tar.gz "$work/tuios.tar.gz"
-      unpack_one "$work/tuios.tar.gz" tuios
-      sha_check 179428196b19998a5d43e493877c3b6c9f80991efc1c8352ee50ee9adcdbcc63 "$work/tuios" ;;
     starship)
       fetch https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz "$work/starship.tar.gz"
       sha_check 10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89 "$work/starship.tar.gz"

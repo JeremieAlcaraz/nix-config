@@ -6,7 +6,7 @@ une éventuelle migration du poste de travail. Jasmine continue d'exécuter l'ap
 
 ## Déclaration et reconstruction
 
-`pilot.json` épingle TUIOS 0.11.1 (binaire Linux amd64 et SHA256), Pi 1.4.0
+TUIOS suit le pin unique [`ops/tuios/release.json`](../../../../ops/tuios/release.json) (version, commit, empreinte du binaire Linux), installé par `just tuios install aster`. `pilot.json` épingle Pi 1.4.0
 installé par `ops/pi` sous `/usr/local/bin/pi`, le commit initial MimiRelation et les chemins runtime.
 `manage.py` est l'entrypoint reproductible ; le défaut est un dry-run offline.
 
@@ -20,7 +20,7 @@ just aster-dev-pilot start           # crée la session si absente ; jamais de r
 tuios attach --host aster mimirelation-pilot
 ```
 
-Prérequis : `tailscale`, `git`, Python 3 et TUIOS **0.11.1** sur Marigold ;
+Prérequis : `tailscale`, `git`, Python 3 et TUIOS à la version de `ops/tuios/release.json` sur Marigold ;
 bootstrap du workload `aster/ai-worker` et ses credentials déjà configurés.
 La reconstruction de ce pilote ne met pas à jour le vieux runtime Pi du worker.
 Sa modernisation constitue une opération distincte. La version installée peut

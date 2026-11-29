@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Accès Mac/SSH et session TUIOS 0.12.1, sans redémarrage de daemon.
+"""Accès Mac/SSH et session TUIOS épinglée (ops/tuios/release.json), sans redémarrage de daemon.
 
 L'installation de TUIOS et la première création de session restent explicites.
 Une session existante exige sa preuve locale d'appartenance ; aucune adoption par nom.
@@ -11,6 +11,11 @@ from pathlib import Path
 import subprocess
 from workspace import Target, require, run
 import convergence as cv
+
+# Pin unique : joint au bundle distant sous ce nom, lu depuis ops/tuios en local.
+_HERE = Path(__file__).resolve().parent
+_PIN = _HERE / 'tuios-release.json'
+TUIOS = json.loads((_PIN if _PIN.is_file() else _HERE.parent / 'tuios/release.json').read_text())['tuios']
 
 
 def access_plan(p, variant=''):
@@ -56,7 +61,7 @@ def ensure(p, source, variant=''):
             require(Path(rt['executable']).is_file(), 'agent-runtime-not-installed')
             resources = rt['resources']['base' if rt['engine'] == 'pi' else 'skills']
             require(Path(resources).is_dir(), 'agent-resources-not-installed')
-        require('0.12.1' in version and '850335c0c08bb8b802406fcc7f254355c89af04a' in version, 'unsupported-tuios-build')
+        require(TUIOS['version'] in version and TUIOS['commit'] in version, 'unsupported-tuios-build')
         rows, running = sessions(value['executable'])
         matching = [r for r in rows if r.get('name') == value['session']]
         receipt = target.check_chain(p['workspace']['root'] + '/.tuios' + ('.' + variant if variant else '') + '.json')
