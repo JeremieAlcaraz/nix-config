@@ -107,3 +107,9 @@ hosts/orchid/.work/
 # Marigold backup runtime env is intentionally versioned in this private infra repo.
 !hosts/marigold/backups/marigold-essentials/.env
 !hosts/marigold/backups/marigold-essentials/.env.password
+
+# Secrets : générés par `just env` depuis 1Password (seuls les templates sont versionnés)
+.env*
+!*.env.tpl
+!.env*.tpl
+!.env*.example

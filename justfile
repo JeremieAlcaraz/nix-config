@@ -1589,3 +1589,11 @@ poppy-restic-backup app:
 
 poppy-restic-restore app='memos':
 	ssh -t root@poppy "RESTIC_PASSWORD=\"\$(grep '^RESTIC_PASSWORD=' /root/.config/restic/env | tr -d \"\\047\" | cut -d= -f2)\" && export RESTIC_PASSWORD && bash /root/apps/restic/restic-restore.sh {{app}}"
+
+# Génère les fichiers de secrets depuis 1Password (jamais versionnés)
+env:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    gen() { op inject --account my.1password.eu --force -i "$1" -o "$2" >/dev/null && chmod 600 "$2" && echo "✅ $2"; }
+    gen hosts/marigold/backups/marigold-essentials/.env.tpl hosts/marigold/backups/marigold-essentials/.env
+    gen hosts/marigold/backups/marigold-essentials/.env.password.tpl hosts/marigold/backups/marigold-essentials/.env.password
