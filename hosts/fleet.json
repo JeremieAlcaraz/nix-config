@@ -318,7 +318,7 @@
       "kind": "proxmox-lxc",
       "lifecycle": "active",
       "name": "begonia",
-      "notion_page_id": null,
+      "notion_page_id": "42f45368-aa31-8101-9dea-c27b4d29c0ed",
       "os": {
         "configuration_mode": "scripts",
         "distribution": "debian",
