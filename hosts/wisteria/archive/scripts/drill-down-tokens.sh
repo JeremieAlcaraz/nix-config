@@ -15,7 +15,7 @@
 # Reproducible: dry-run by default, idempotent, no secrets to decrypt.
 set -euo pipefail
 MODE="${1:-dry-run}"
-MODEL="${III_DEMO_MODEL:-minimax/MiniMax-M3}"
+MODEL="${III_DEMO_MODEL:-openai-codex/gpt-5.6-sol}"
 case "$MODE" in dry-run|apply) ;; *) echo "Usage: drill-down-tokens.sh [dry-run|apply] [model=...]" >&2; exit 2 ;; esac
 
 CT_HOST="host.tailnet.example"

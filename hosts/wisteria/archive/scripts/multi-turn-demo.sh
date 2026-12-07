@@ -28,7 +28,7 @@
 # host), no secrets to decrypt.
 set -euo pipefail
 MODE="${1:-dry-run}"
-MODEL="${III_DEMO_MODEL:-minimax/MiniMax-M3}"
+MODEL="${III_DEMO_MODEL:-openai-codex/gpt-5.6-sol}"
 TURNS="${III_DEMO_TURNS:-3}"
 case "$MODE" in dry-run|apply) ;; *) echo "Usage: multi-turn-demo.sh [dry-run|apply] [model=...]" >&2; exit 2 ;; esac
 
