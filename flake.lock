@@ -150,9 +150,9 @@
       },
       "locked": {
         "lastModified": 1789230826,
-        "narHash": "sha256-uJVEONd8wk7WibgT7YoINzHwQcVTAuiIgB8QoNBY6HM=",
+        "narHash": "sha256-WepcdNAfjWOTium4eTEBM0vRay1cc4qkQ9t3Edg4gbI=",
         "ref": "refs/heads/main",
-        "rev": "7199d74e85f4e743fa00d8c6549207983ef6b9ce",
+        "rev": "5d5d7ffca8a35a9a3e2492108b980d35b07381f1",
         "revCount": 2493,
         "type": "git",
         "url": "http://dandelion:3000/jeremiealcaraz/j12zdotcom"
