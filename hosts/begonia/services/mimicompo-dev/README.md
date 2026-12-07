@@ -14,7 +14,7 @@ La session TUIOS `mimicompo` reste active après fermeture du client SSH.
 
 ## Reconstruction
 
-1. Préparer les credentials (infra#876) : clé Git et mot de passe Restic depuis le manifeste SOPS, configuration API depuis 1Password, known_hosts depuis une source de confiance.
+1. Préparer les accès (infra#876) : restaurer la clé Git depuis l’item 1Password dédié, vérifier les droits du bot avant de préparer la configuration API, puis préparer `known_hosts` depuis une source de confiance. Voir [le contrat de secrets](../../secrets/README.md). Le mot de passe Restic est préparé séparément avant la sauvegarde.
 2. Préparer le Pi global (`just pi`, socle commun, infra#863) et TUIOS (`just tuios install begonia`).
 3. `just capabilities validate`, puis examiner `just workspace plan begonia mimicompo` avant `apply` avec l'empreinte revue. Vérifier ensuite `just workspace access-check begonia mimicompo`.
 4. `just workspace terminal-plan begonia mimicompo`, puis `terminal-start`.

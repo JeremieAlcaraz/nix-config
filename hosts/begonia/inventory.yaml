@@ -101,9 +101,13 @@ spec:
 
   secrets:
     required: true
-    provider: runtime-env
-    manifest: secrets/mimicompo-dev.yaml.example
-    documentation: secrets/README.md
+    providers:
+      - provider: one-password
+        manifest: secrets/git-deploy.env.tpl
+        documentation: secrets/README.md
+      - provider: runtime-env
+        manifest: secrets/mimicompo-dev.yaml.example
+        documentation: secrets/README.md
 
   management:
     controller: marigold
