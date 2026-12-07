@@ -1,0 +1,40 @@
+api_version: infra.jeremiealcaraz.com/capabilities/v1
+kind: HostCapabilities
+assistance: local
+requested:
+  - remote-access
+  - workspace
+  - git
+  - gitea-api
+  - workspace-backup
+  - pi
+  - tuios
+undecided: []
+note: ""
+pi_account:
+  user: root
+  agent_dir: ~/.pi/agent
+workspaces:
+  - project: mimicompo
+    service: begonia/mimicompo-dev
+    root: /srv/mimicompo-dev
+    checkout: /srv/mimicompo-dev/mimicompo
+    origin: gitea@host.tailnet.example:jeremiealcaraz/mimicompo.git
+    adoption: new
+    variants: []
+    git_identity:
+      name: Jérémie Alcaraz (begonia)
+      email: you@example.com
+    agent: mimicompo-agent
+    access:
+      ssh_key: /etc/infra/workspaces/mimicompo/git.key
+      known_hosts: /etc/infra/workspaces/mimicompo/known_hosts
+      api_config: /etc/infra/workspaces/mimicompo/gitea.json
+      api_origin: https://host.tailnet.example
+      requested_operations: [git:read, git:write, issues:read, issues:write]
+    backup:
+      workspace_contract: hosts/begonia/services/mimicompo-dev/workspace-backup.md
+      runtime_contract: null
+      repository: /var/lib/workspace-restic/mimicompo
+      password_file: /etc/infra/workspaces/mimicompo/restic.pass
+      state: /var/lib/workspace-backups/mimicompo

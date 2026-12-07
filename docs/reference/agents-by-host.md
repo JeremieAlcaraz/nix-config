@@ -11,6 +11,7 @@ Source : `hosts/*/capabilities.yaml` et `hosts/*/agents/*.yaml`. Les inventaires
 | [anemone](../../hosts/anemone/) — Private native PocketBase and review-first assistant host for MimiFit | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [aster](../../hosts/aster/) — Long-lived AI agent and browser automation worker | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | À vérifier |
 | [azalea](../../hosts/azalea/) — Retired historical Content artifact host; Daisy CTID 128 is absent | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | — |
+| [begonia](../../hosts/begonia/) — Remote development workspace for MimiCompo (Pi, TUIOS, Vite and PocketBase) | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | À vérifier |
 | [bellflower](../../hosts/bellflower/) — Matrix Google Messages bridge | ❌ | ❌ | ✅ matrix | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ partagé | ✅ partagé | — |
 | [bluebell](../../hosts/bluebell/) — Canonical private J12Z Content and KiwiFS live host | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | À vérifier |
 | [browallia](../../hosts/browallia/) — Private shared browser automation VM for Pi, MimiMacro and E2E | ✅ | ❌ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | À vérifier |

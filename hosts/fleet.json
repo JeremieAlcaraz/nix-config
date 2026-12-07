@@ -1,6 +1,6 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-index/v1",
-  "host_count": 51,
+  "host_count": 52,
   "hosts": [
     {
       "ctid": null,
@@ -306,6 +306,85 @@
           "ports": {},
           "runtime": "none",
           "source": "services/content"
+        }
+      ]
+    },
+    {
+      "ctid": 163,
+      "description": "Remote development workspace for MimiCompo (Pi, TUIOS, Vite and PocketBase)",
+      "environment": "personal",
+      "hostname": "begonia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "name": "begonia",
+      "notion_page_id": null,
+      "os": {
+        "configuration_mode": "scripts",
+        "distribution": "debian",
+        "family": "linux",
+        "release": "12"
+      },
+      "platform": "proxmox",
+      "resources": {
+        "architecture": "amd64",
+        "cores": 2,
+        "disk_gb": 16,
+        "memory_mb": 2048,
+        "storage": "local-zfs",
+        "swap_mb": 512
+      },
+      "storage": "local-zfs",
+      "tailscale_name": "begonia",
+      "vmid": null,
+      "workloads": [
+        {
+          "code_source": "remote",
+          "data_paths": [
+            "/var/lib/mimicompo"
+          ],
+          "dependencies": {
+            "coverage": "reviewed",
+            "evidence": [
+              "services/mimicompo/README.md"
+            ],
+            "notes": "Vite et PocketBase locaux sous Process Compose, servis depuis le checkout du workspace ; aucune d\u00e9pendance \u00e0 un autre workload. Runtime livr\u00e9 par infra#873, publication Tailscale par infra#875.",
+            "services": []
+          },
+          "name": "mimicompo",
+          "ports": {
+            "app": 5173
+          },
+          "runtime": "process-compose",
+          "source": "services/mimicompo"
+        },
+        {
+          "code_source": "remote",
+          "data_paths": [
+            "/srv/mimicompo-dev",
+            "/var/lib/workspace-restic/mimicompo",
+            "/var/lib/workspace-backups/mimicompo"
+          ],
+          "dependencies": {
+            "coverage": "partial",
+            "evidence": [
+              "services/mimicompo-dev/README.md"
+            ],
+            "notes": "Workspace de d\u00e9veloppement sur le mod\u00e8le commun infra#862 ; Gitea confirm\u00e9, fournisseur de mod\u00e8les du Pi interactif \u00e0 choisir avec le socle Pi infra#863.",
+            "services": [
+              {
+                "evidence": [
+                  "services/mimicompo-dev/README.md"
+                ],
+                "purpose": "Checkout SSH et acc\u00e8s API de travail du workspace",
+                "target": "dandelion/gitea"
+              }
+            ]
+          },
+          "name": "mimicompo-dev",
+          "ports": {},
+          "runtime": "external",
+          "source": "services/mimicompo-dev"
         }
       ]
     },
@@ -3049,5 +3128,5 @@
     }
   ],
   "source": "hosts/*/inventory.yaml",
-  "workload_count": 58
+  "workload_count": 60
 }

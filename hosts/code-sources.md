@@ -5,7 +5,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Modèle | Rôle | Workloads |
 | --- | --- | --- |
-| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 5 |
+| `remote` (défaut) | Checkout canonique sur le host et workspace de développement distant ; modèle cible pour les nouveaux projets. | 7 |
 | `mutagen` | Édition sur le poste de dev (Marigold), miroir one-way Mutagen vers le host. | 5 |
 | `sync` | Code copié depuis le poste de dev vers le host par un autre mécanisme, par exemple rsync. | 0 |
 | `local` | Code édité directement sur le host sans workspace distant structuré. | 0 |
@@ -16,6 +16,8 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 
 | Host/workload | Lifecycle | Runtime |
 | --- | --- | --- |
+| begonia/mimicompo | active | process-compose |
+| begonia/mimicompo-dev | active | external |
 | hyacinth/hermes-config | active | native-systemd |
 | hyacinth/hermes-gateway | active | native-systemd |
 | jasmine/mimirelation | active | process-compose |
@@ -47,6 +49,7 @@ Vue générée depuis `spec.workloads[].code_source` ; politique dans [docs/refe
 | [anemone](anemone/) | active | — | — | — | — | mimifit, pi-telegram-channel, tailscale-service-host | — |
 | [aster](aster/) | active | — | — | — | — | ai-worker | pi-dev-pilot |
 | [azalea](azalea/) | retired | — | — | — | — | content | — |
+| [begonia](begonia/) | active | mimicompo, mimicompo-dev | — | — | — | — | — |
 | [bellflower](bellflower/) | active | — | — | — | — | matrix-gmessages | — |
 | [bluebell](bluebell/) | active | — | content | — | — | — | — |
 | [browallia](browallia/) | active | — | — | — | — | browser-platform, gogcli | — |

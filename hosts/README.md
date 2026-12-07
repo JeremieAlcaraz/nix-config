@@ -3,8 +3,8 @@
 
 Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce fichier ne doit pas être modifié manuellement.
 
-- Hosts : **51**
-- Workloads : **58**
+- Hosts : **52**
+- Workloads : **60**
 
 ## Machines
 
@@ -14,6 +14,7 @@ Vue générée depuis les inventaires v1. Git reste la source de vérité ; ce f
 | [anemone](anemone/) | proxmox-lxc | active | production | daisy/132 | debian 13 | mimifit (deployed), pi-telegram-channel (deployed), tailscale-service-host (deployed) |
 | [aster](aster/) | proxmox-lxc | active | sandbox | crocus/112 | debian 13 | ai-worker (deployed), pi-dev-pilot (unknown) |
 | [azalea](azalea/) | proxmox-lxc | retired | none | daisy/128 | debian 12 | content (deployed) |
+| [begonia](begonia/) | proxmox-lxc | active | personal | daisy/163 | debian 12 | mimicompo (remote), mimicompo-dev (remote) |
 | [bellflower](bellflower/) | proxmox-lxc | active | production | crocus/116 | debian 13 | matrix-gmessages (deployed) |
 | [bluebell](bluebell/) | proxmox-lxc | active | personal | daisy/155 | debian 12 | content (mutagen) |
 | [browallia](browallia/) | proxmox-qemu | active | production | daisy/161 | debian 12 | browser-platform (deployed), gogcli (deployed) |
@@ -75,6 +76,8 @@ Une liste vide non revue ne prouve pas l'absence de dépendances. Voir le [bilan
 | aster/ai-worker | partial | clover/cliproxyapi, calendula/mimiremind |
 | aster/pi-dev-pilot | partial | aster/ai-worker, clover/cliproxyapi, marigold/tuios-open |
 | azalea/content | partial | — |
+| begonia/mimicompo | reviewed | — |
+| begonia/mimicompo-dev | partial | dandelion/gitea |
 | bellflower/matrix-gmessages | partial | larkspur/matrix-core |
 | bluebell/content | partial | — |
 | browallia/browser-platform | partial | — |

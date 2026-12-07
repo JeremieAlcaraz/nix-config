@@ -1,0 +1,13 @@
+api_version: infra.jeremiealcaraz.com/agent/v1
+kind: Agent
+name: mimicompo-agent
+engine: pi
+channels:
+  tuios: requested
+  telegram: not-requested
+business_actions: not-requested
+workspace_ref: mimicompo
+connections: []
+executables:
+  pi: /usr/local/bin/pi
+  tuios: /usr/local/bin/tuios
