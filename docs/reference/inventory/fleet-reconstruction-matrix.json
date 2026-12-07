@@ -1,9 +1,9 @@
 {
   "api_version": "infra.jeremiealcaraz.com/fleet-certification/v1",
   "generated_from": "hosts/*/inventory.yaml",
-  "host_count": 50,
+  "host_count": 52,
   "mode_counts": {
-    "lxc-reconstruction": 29,
+    "lxc-reconstruction": 31,
     "negative-contract": 5,
     "qemu-reconstruction": 7,
     "read-only": 6,
@@ -11,7 +11,7 @@
   },
   "recommended_first_pilot": "bluebell",
   "result_counts": {
-    "BLOCKED": 1,
+    "BLOCKED": 3,
     "N/A": 4,
     "PASS": 13,
     "PASS-NO-RESTORE": 6,
@@ -37,8 +37,7 @@
       "production_object_id": 101,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/edelweiss/inventory.yaml",
@@ -64,8 +63,12 @@
       "production_object_id": 106,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": "secrets/seedling.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/seedling.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/seedling/inventory.yaml",
@@ -91,8 +94,7 @@
       "production_object_id": 104,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/verbena/inventory.yaml",
@@ -118,8 +120,12 @@
       "production_object_id": 132,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": "services/mimifit/secrets/mimifit.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "services/mimifit/secrets/mimifit.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/anemone/inventory.yaml",
@@ -149,8 +155,12 @@
       "production_object_id": 112,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": "secrets/aster.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/aster.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/aster/inventory.yaml",
@@ -158,6 +168,38 @@
       "workloads": [
         "ai-worker",
         "pi-dev-pilot"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": null
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "personal",
+      "evidence": [],
+      "host": "begonia",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 163,
+      "result": "BLOCKED",
+      "secrets": {
+        "providers": [
+          {
+            "manifest": "secrets/mimicompo-dev.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
+        "required": true
+      },
+      "source": "hosts/begonia/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "mimicompo",
+        "mimicompo-dev"
       ]
     },
     {
@@ -179,8 +221,12 @@
       "production_object_id": 116,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/bellflower.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/bellflower.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/bellflower/inventory.yaml",
@@ -206,8 +252,7 @@
       "production_object_id": 155,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/bluebell/inventory.yaml",
@@ -233,8 +278,12 @@
       "production_object_id": 156,
       "result": "PENDING",
       "secrets": {
-        "manifest": "secrets/buttercup.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "secrets/buttercup.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/buttercup/inventory.yaml",
@@ -262,8 +311,12 @@
       "production_object_id": 110,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/calendula.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/calendula.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/calendula/inventory.yaml",
@@ -291,14 +344,44 @@
       "production_object_id": 114,
       "result": "PASS-NO-RESTORE",
       "secrets": {
-        "manifest": "repo://hosts/camellia/secrets/camellia.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/camellia/secrets/camellia.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/camellia/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
         "j12z-admin"
+      ]
+    },
+    {
+      "backup": {
+        "configured": false,
+        "required": true,
+        "strategy": "declarative-rebuild"
+      },
+      "blocker": "backup-required-unconfigured",
+      "environment": "production",
+      "evidence": [],
+      "host": "campion",
+      "hypervisor": "daisy",
+      "kind": "proxmox-lxc",
+      "lifecycle": "active",
+      "mode": "lxc-reconstruction",
+      "production_object_id": 162,
+      "result": "BLOCKED",
+      "secrets": {
+        "providers": [],
+        "required": false
+      },
+      "source": "hosts/campion/inventory.yaml",
+      "storage": "local-zfs",
+      "workloads": [
+        "tsidp"
       ]
     },
     {
@@ -320,8 +403,12 @@
       "production_object_id": 119,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/carnation.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/carnation.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/carnation/inventory.yaml",
@@ -349,8 +436,12 @@
       "production_object_id": 115,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/clover.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/clover.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/clover/inventory.yaml",
@@ -378,8 +469,12 @@
       "production_object_id": 127,
       "result": "PASS",
       "secrets": {
-        "manifest": "services/oss/secrets/oss.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/oss/secrets/oss.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/cosmos/inventory.yaml",
@@ -407,8 +502,12 @@
       "production_object_id": 123,
       "result": "PASS",
       "secrets": {
-        "manifest": "services/imagia/secrets/imagia.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/imagia/secrets/imagia.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/dahlia/inventory.yaml",
@@ -436,8 +535,12 @@
       "production_object_id": 134,
       "result": "PASS",
       "secrets": {
-        "manifest": "repo://hosts/dandelion/secrets/dandelion.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/dandelion/secrets/dandelion.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/dandelion/inventory.yaml",
@@ -465,8 +568,12 @@
       "production_object_id": 125,
       "result": "PASS",
       "secrets": {
-        "manifest": "services/dashboard/secrets/dashboard.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/dashboard/secrets/dashboard.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/freesia/inventory.yaml",
@@ -494,8 +601,12 @@
       "production_object_id": 117,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/fuchsia.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/fuchsia.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/fuchsia/inventory.yaml",
@@ -523,8 +634,12 @@
       "production_object_id": 126,
       "result": "PASS",
       "secrets": {
-        "manifest": "services/twenty/secrets/twenty.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/twenty/secrets/twenty.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/gardenia/inventory.yaml",
@@ -550,8 +665,12 @@
       "production_object_id": 158,
       "result": "PENDING",
       "secrets": {
-        "manifest": "secrets/heather.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/heather.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/heather/inventory.yaml",
@@ -579,8 +698,12 @@
       "production_object_id": 136,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/hyacinth.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/hyacinth.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/hyacinth/inventory.yaml",
@@ -610,8 +733,12 @@
       "production_object_id": 157,
       "result": "PENDING",
       "secrets": {
-        "manifest": "secrets/jasmine.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "secrets/jasmine.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/jasmine/inventory.yaml",
@@ -638,8 +765,12 @@
       "production_object_id": 159,
       "result": "PENDING",
       "secrets": {
-        "manifest": "secrets/jonquil.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/jonquil.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/jonquil/inventory.yaml",
@@ -667,8 +798,12 @@
       "production_object_id": 118,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/larkspur.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/larkspur.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/larkspur/inventory.yaml",
@@ -695,8 +830,12 @@
       "production_object_id": 135,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/android-builder/secrets/android-builder.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/android-builder/secrets/android-builder.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/lavender/inventory.yaml",
@@ -722,8 +861,12 @@
       "production_object_id": 129,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/documents/secrets/documents.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/documents/secrets/documents.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/lily/inventory.yaml",
@@ -749,8 +892,12 @@
       "production_object_id": 120,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/garage/secrets/garage.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/garage/secrets/garage.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/lotus/inventory.yaml",
@@ -776,8 +923,12 @@
       "production_object_id": 124,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/brand/secrets/brand.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/brand/secrets/brand.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/peony/inventory.yaml",
@@ -803,8 +954,12 @@
       "production_object_id": 160,
       "result": "PENDING",
       "secrets": {
-        "manifest": "secrets/petunia.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "secrets/petunia.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/petunia/inventory.yaml",
@@ -830,14 +985,19 @@
       "production_object_id": 131,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/cal-worker/secrets/cal-worker.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/cal-worker/secrets/cal-worker.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/primrose/inventory.yaml",
       "storage": "local-zfs",
       "workloads": [
-        "cal-worker"
+        "cal-worker",
+        "cal-worker-dev"
       ]
     },
     {
@@ -857,8 +1017,12 @@
       "production_object_id": 130,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/gitea-large-runner/secrets/gitea-large-runner.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/gitea-large-runner/secrets/gitea-large-runner.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/tulip/inventory.yaml",
@@ -884,8 +1048,7 @@
       "production_object_id": 121,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/violet/inventory.yaml",
@@ -911,8 +1074,12 @@
       "production_object_id": 122,
       "result": "PENDING",
       "secrets": {
-        "manifest": "services/inspiration/secrets/inspiration.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "services/inspiration/secrets/inspiration.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/zinnia/inventory.yaml",
@@ -938,8 +1105,12 @@
       "production_object_id": 133,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/acacia/secrets/acacia.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/acacia/secrets/acacia.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/acacia/inventory.yaml",
@@ -963,8 +1134,12 @@
       "production_object_id": 161,
       "result": "BLOCKED",
       "secrets": {
-        "manifest": "secrets/browallia.yaml.example",
-        "provider": "runtime-env",
+        "providers": [
+          {
+            "manifest": "secrets/browallia.yaml.example",
+            "provider": "runtime-env"
+          }
+        ],
         "required": true
       },
       "source": "hosts/browallia/inventory.yaml",
@@ -991,8 +1166,12 @@
       "production_object_id": 107,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/hawthorn/secrets/hawthorn.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/hawthorn/secrets/hawthorn.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/hawthorn/inventory.yaml",
@@ -1018,8 +1197,12 @@
       "production_object_id": 100,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/magnolia/secrets/magnolia.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/magnolia/secrets/magnolia.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/magnolia/inventory.yaml",
@@ -1045,8 +1228,12 @@
       "production_object_id": 103,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/mimosa/secrets/mimosa.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/mimosa/secrets/mimosa.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/mimosa/inventory.yaml",
@@ -1072,8 +1259,12 @@
       "production_object_id": 108,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/myosotis/secrets/myosotis.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/myosotis/secrets/myosotis.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/myosotis/inventory.yaml",
@@ -1099,8 +1290,7 @@
       "production_object_id": 111,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/snowdrop/inventory.yaml",
@@ -1126,8 +1316,7 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/crocus/inventory.yaml",
@@ -1151,8 +1340,12 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/daisy/secrets/daisy.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/daisy/secrets/daisy.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/daisy/inventory.yaml",
@@ -1176,8 +1369,7 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/iris/inventory.yaml",
@@ -1201,8 +1393,16 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/marigold/secrets/marigold.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/marigold/secrets/marigold.yaml",
+            "provider": "sops"
+          },
+          {
+            "manifest": "repo://hosts/marigold/backups/marigold-essentials/.env.tpl",
+            "provider": "one-password"
+          }
+        ],
         "required": true
       },
       "source": "hosts/marigold/inventory.yaml",
@@ -1236,8 +1436,7 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/muscari/inventory.yaml",
@@ -1261,8 +1460,12 @@
       "production_object_id": null,
       "result": "PENDING",
       "secrets": {
-        "manifest": "repo://hosts/orchid/secrets/orchid.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/orchid/secrets/orchid.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/orchid/inventory.yaml",
@@ -1290,8 +1493,12 @@
       "production_object_id": 128,
       "result": "PASS",
       "secrets": {
-        "manifest": "secrets/azalea.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "secrets/azalea.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/azalea/inventory.yaml",
@@ -1319,8 +1526,7 @@
       "production_object_id": 109,
       "result": "N/A",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/foxglove/inventory.yaml",
@@ -1344,8 +1550,12 @@
       "production_object_id": null,
       "result": "N/A",
       "secrets": {
-        "manifest": "repo://hosts/poppy/secrets/poppy.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/poppy/secrets/poppy.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/poppy/inventory.yaml",
@@ -1369,8 +1579,12 @@
       "production_object_id": 102,
       "result": "N/A",
       "secrets": {
-        "manifest": "repo://hosts/whitelily/secrets/whitelily.yaml",
-        "provider": "sops",
+        "providers": [
+          {
+            "manifest": "repo://hosts/whitelily/secrets/whitelily.yaml",
+            "provider": "sops"
+          }
+        ],
         "required": true
       },
       "source": "hosts/whitelily/inventory.yaml",
@@ -1394,8 +1608,7 @@
       "production_object_id": 154,
       "result": "N/A",
       "secrets": {
-        "manifest": null,
-        "provider": "none",
+        "providers": [],
         "required": false
       },
       "source": "hosts/wisteria/inventory.yaml",

@@ -1188,11 +1188,88 @@
       ],
       "additionalProperties": false
     },
+    "secretSource": {
+      "type": "object",
+      "description": "One secret source of a host: where a set of its secrets comes from.",
+      "required": [
+        "provider",
+        "manifest"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "sops",
+            "one-password",
+            "runtime-env"
+          ]
+        },
+        "manifest": {
+          "$ref": "#/$defs/pathReference"
+        },
+        "documentation": {
+          "$ref": "#/$defs/pathReference",
+          "pattern": "\\.md$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "sops"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "manifest": {
+                "pattern": "\\.ya?ml$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "runtime-env"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "documentation"
+            ],
+            "properties": {
+              "manifest": {
+                "pattern": "\\.ya?ml\\.example$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "one-password"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "manifest": {
+                "pattern": "\\.env\\.tpl$"
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
     "secrets": {
       "type": "object",
       "required": [
-        "required",
-        "provider"
+        "required"
       ],
       "properties": {
         "required": {
@@ -1212,8 +1289,53 @@
         "documentation": {
           "$ref": "#/$defs/pathReference",
           "pattern": "\\.md$"
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/secretSource"
+          }
         }
       },
+      "oneOf": [
+        {
+          "description": "Single secret source (historical form).",
+          "required": [
+            "provider"
+          ],
+          "not": {
+            "required": [
+              "providers"
+            ]
+          }
+        },
+        {
+          "description": "Several secret sources: spec.secrets.providers lists each one.",
+          "required": [
+            "providers"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "provider"
+                ]
+              },
+              {
+                "required": [
+                  "manifest"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "required": {
+              "const": true
+            }
+          }
+        }
+      ],
       "allOf": [
         {
           "if": {
@@ -1223,7 +1345,8 @@
               }
             },
             "required": [
-              "required"
+              "required",
+              "provider"
             ]
           },
           "then": {
@@ -1322,10 +1445,7 @@
           "if": {
             "properties": {
               "provider": {
-                "enum": [
-                  "runtime-env",
-                  "one-password"
-                ]
+                "const": "runtime-env"
               }
             },
             "required": [
@@ -1346,6 +1466,31 @@
               },
               "documentation": {
                 "pattern": "\\.md$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "one-password"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "then": {
+            "required": [
+              "manifest"
+            ],
+            "properties": {
+              "required": {
+                "const": true
+              },
+              "manifest": {
+                "pattern": "\\.env\\.tpl$"
               }
             }
           }

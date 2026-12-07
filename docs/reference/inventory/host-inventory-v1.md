@@ -519,7 +519,7 @@ runtime-env
 none
 ```
 
-Le validateur impose la colocalisation : un manifest propre au host doit rester sous `hosts/<name>/secrets/`, et un manifest propre à un workload sous le `source` exact d'un workload déclaré, par exemple `hosts/<name>/services/<workload>/secrets/`. Un autre dossier `services/<nom>/secrets/` existant mais non déclaré est refusé. Seul un provider `sops` peut référencer `repo://secrets/common.yaml` hors du tree du propriétaire.
+Le validateur impose la colocalisation : un manifest propre au host doit rester sous `hosts/<name>/secrets/`, et un manifest propre à un workload sous le `source` exact d'un workload déclaré, par exemple `hosts/<name>/services/<workload>/secrets/`. Un autre dossier `services/<nom>/secrets/` existant mais non déclaré est refusé. Seul un provider `sops` peut référencer `repo://secrets/common.yaml` hors du tree du propriétaire. Un template `one-password` (`.env.tpl`) ne contient que des références `op://` : il peut vivre n'importe où sous `hosts/<name>/`, à côté du code qui le consomme.
 
 Contrats provider-specific :
 
@@ -536,9 +536,31 @@ secrets:
   provider: runtime-env
   manifest: services/dashboard/secrets/dashboard.yaml.example
   documentation: services/dashboard/secrets/README.md
+
+# 1Password via just env (op inject)
+secrets:
+  required: true
+  provider: one-password
+  manifest: services/dashboard/.env.tpl
 ```
 
-Un README ne satisfait jamais `manifest`. `runtime-env` et `one-password` utilisent un `.yaml.example` machine-readable plus une documentation `.md`; `none` interdit les deux champs. Le schéma bloque également les propriétés non déclarées et les commandes shell libres.
+Un README ne satisfait jamais `manifest`. `runtime-env` utilise un `.yaml.example` machine-readable plus une documentation `.md`. `one-password` désigne le template `.env.tpl` versionné que la recette `just env` rend avec `op inject` (norme secrets des repos) ; le validateur exige au moins une référence et uniquement des références `op://agents/…`, jamais `Personal`. La documentation y est facultative. `none` interdit `manifest` et `documentation`.
+
+### Plusieurs providers
+
+Quand les secrets d'un host viennent de plusieurs sources, la liste `providers` remplace `provider`/`manifest` (les deux formes sont exclusives ; la forme simple reste valide) :
+
+```yaml
+secrets:
+  required: true
+  providers:
+    - provider: sops
+      manifest: repo://hosts/marigold/secrets/marigold.yaml
+    - provider: one-password
+      manifest: repo://hosts/marigold/backups/marigold-essentials/.env.tpl
+```
+
+Chaque entrée suit les mêmes contrats que la forme simple, `none` y est interdit, et une même paire provider + manifest ne peut apparaître qu'une fois (deux templates `one-password` distincts restent possibles). `required` vaut alors `true`. Les outils lisent les deux formes avec `secret_sources()` (validateur) et `secret_providers()` (matrice de certification). Le schéma bloque également les propriétés non déclarées et les commandes shell libres.
 
 ## Références de chemins
 

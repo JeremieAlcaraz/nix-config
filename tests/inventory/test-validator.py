@@ -293,6 +293,64 @@ def main() -> int:
         write(runtime_not_mapping / "hosts/anemone/services/mimifit/secrets/mimifit.yaml.example", "- invalid\n")
         assert_result(run_validator(runtime_not_mapping), 1, "SECRET_MANIFEST_NOT_MACHINE_READABLE")
 
+        # Several secret providers (infra#935): marigold declares sops + one-password.
+        providers = scenario(valid, "secret-providers")
+        path = providers / "hosts/marigold/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "    provider: sops\n    manifest: repo://hosts/marigold/secrets/marigold.yaml\n",
+                "    providers:\n"
+                "      - provider: sops\n"
+                "        manifest: repo://hosts/marigold/secrets/marigold.yaml\n"
+                "      - provider: one-password\n"
+                "        manifest: backups/marigold-essentials/.env.tpl\n",
+            )
+        )
+        template = providers / "hosts/marigold/backups/marigold-essentials/.env.tpl"
+        write(template, "RESTIC_PASSWORD={{ op://agents/infra-marigold-restic-env/RESTIC_PASSWORD }}\nBACKUP_TAG=fixture\n")
+        assert_result(run_validator(providers), 0, "SUMMARY v1=6 legacy=0 ok=6 warn=0 fail=0")
+
+        personal_reference = scenario(providers, "secret-providers-personal")
+        write(
+            personal_reference / "hosts/marigold/backups/marigold-essentials/.env.tpl",
+            "RESTIC_PASSWORD={{ op://Personal/infra-marigold-restic-env/RESTIC_PASSWORD }}\n",
+        )
+        assert_result(run_validator(personal_reference), 1, "SECRET_TEMPLATE_REFERENCE")
+
+        no_reference = scenario(providers, "secret-providers-no-reference")
+        write(
+            no_reference / "hosts/marigold/backups/marigold-essentials/.env.tpl",
+            "# was op://agents/infra-marigold-restic-env/RESTIC_PASSWORD\nRESTIC_PASSWORD=plaintext\n",
+        )
+        assert_result(run_validator(no_reference), 1, "SECRET_TEMPLATE_REFERENCE")
+
+        duplicate = scenario(providers, "secret-providers-duplicate")
+        path = duplicate / "hosts/marigold/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "        manifest: backups/marigold-essentials/.env.tpl\n",
+                "        manifest: backups/marigold-essentials/.env.tpl\n"
+                "      - provider: one-password\n"
+                "        manifest: backups/marigold-essentials/.env.tpl\n",
+            )
+        )
+        assert_result(run_validator(duplicate), 1, "SECRET_PROVIDER_DUPLICATE")
+
+        foreign_template = scenario(providers, "secret-providers-foreign-template")
+        path = foreign_template / "hosts/marigold/inventory.yaml"
+        path.write_text(
+            path.read_text().replace(
+                "manifest: backups/marigold-essentials/.env.tpl",
+                "manifest: repo://hosts/anemone/.env.tpl",
+            )
+        )
+        write(foreign_template / "hosts/anemone/.env.tpl", "TOKEN={{ op://agents/anemone-env/TOKEN }}\n")
+        assert_result(run_validator(foreign_template), 1, "SECRET_MANIFEST_OWNERSHIP")
+
+        missing_template = scenario(providers, "secret-providers-missing-template")
+        (missing_template / "hosts/marigold/backups/marigold-essentials/.env.tpl").unlink()
+        assert_result(run_validator(missing_template), 1, "PATH_NOT_FOUND")
+
         management_placeholder = scenario(valid, "management-placeholder")
         write(
             management_placeholder / "hosts/anemone/scripts/provision.sh",
@@ -317,7 +375,7 @@ def main() -> int:
         assert_result(run_validator(nested), 0, "WARN NESTED_INVENTORY")
         assert_result(run_validator(nested, strict=True), 1, "FAIL NESTED_INVENTORY")
 
-    print("inventory validator tests: valid fleet and 26 invalid/compatibility scenarios passed")
+    print("inventory validator tests: valid fleet, 26 invalid/compatibility and 6 secret-provider scenarios passed")
     return 0
 
 

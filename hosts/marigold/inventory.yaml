@@ -172,8 +172,16 @@
     },
     "secrets": {
       "required": true,
-      "provider": "sops",
-      "manifest": "repo://hosts/marigold/secrets/marigold.yaml"
+      "providers": [
+        {
+          "provider": "sops",
+          "manifest": "repo://hosts/marigold/secrets/marigold.yaml"
+        },
+        {
+          "provider": "one-password",
+          "manifest": "repo://hosts/marigold/backups/marigold-essentials/.env.tpl"
+        }
+      ]
     },
     "management": {
       "controller": "marigold",

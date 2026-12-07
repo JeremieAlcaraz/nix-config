@@ -39,6 +39,14 @@ def certification_mode(data: dict[str, Any], policy: dict[str, Any]) -> str:
         raise ValueError(f"unsupported certification kind: {kind}") from error
 
 
+def secret_providers(secrets: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every declared secret source, historical single form or providers list."""
+    entries = secrets.get("providers")
+    if not isinstance(entries, list):
+        entries = [] if secrets.get("provider") in (None, "none") else [secrets]
+    return [{"provider": entry.get("provider"), "manifest": entry.get("manifest")} for entry in entries if isinstance(entry, dict)]
+
+
 def matrix_row(path: Path, data: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
     metadata = data.get("metadata") or {}
     spec = data.get("spec") or {}
@@ -75,8 +83,7 @@ def matrix_row(path: Path, data: dict[str, Any], policy: dict[str, Any]) -> dict
         },
         "secrets": {
             "required": bool(secrets.get("required")),
-            "provider": secrets.get("provider"),
-            "manifest": secrets.get("manifest"),
+            "providers": secret_providers(secrets),
         },
         "blocker": override.get("blocker", blocker),
         "result": result,

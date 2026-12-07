@@ -425,19 +425,22 @@ class Validator:
 
     def _validate_secret_manifest_ownership(self, inventory: Inventory) -> None:
         secrets = inventory.data.get("spec", {}).get("secrets", {})
-        provider = secrets.get("provider")
-        manifest = secrets.get("manifest")
-        documentation = secrets.get("documentation")
+        if not isinstance(secrets, dict):
+            return
 
         def repo_relative(reference: str) -> str:
             if reference.startswith("repo://"):
                 return reference[len("repo://") :]
             return f"hosts/{inventory.name}/{reference}"
 
-        def owned(reference: str, *, allow_common: bool) -> bool:
+        def owned(reference: str, *, provider: Any, label: str) -> bool:
             relative = repo_relative(reference)
-            if allow_common and relative == "secrets/common.yaml":
+            if label == "manifest" and provider == "sops" and relative == "secrets/common.yaml":
                 return True
+            # A one-password template holds only op:// references, never values:
+            # it may live next to the code that consumes it, anywhere in the host.
+            if label == "manifest" and provider == "one-password":
+                return relative.startswith(f"hosts/{inventory.name}/") and ".." not in relative
             host_secret = re.compile(
                 rf"^hosts/{re.escape(inventory.name)}/secrets/[^/]+$"
             )
@@ -452,21 +455,50 @@ class Validator:
                     return True
             return False
 
-        for label, reference in (("manifest", manifest), ("documentation", documentation)):
-            if not isinstance(reference, str):
-                continue
-            if not owned(reference, allow_common=(label == "manifest" and provider == "sops")):
+        sources = secret_sources(secrets)
+        seen: set[tuple[Any, Any]] = set()
+        for field, source in sources:
+            provider = source.get("provider")
+            key = (provider, source.get("manifest"))
+            if key in seen:
                 self.add(
                     "FAIL",
-                    "SECRET_MANIFEST_OWNERSHIP"
-                    if label == "manifest"
-                    else "SECRET_DOCUMENTATION_OWNERSHIP",
+                    "SECRET_PROVIDER_DUPLICATE",
                     inventory.path,
-                    f"spec.secrets.{label} must be colocated under the owning host or a "
-                    "declared workload source; only SOPS manifests may reference "
-                    "repo://secrets/common.yaml",
+                    f"{field} repeats provider {provider!r} with the same manifest",
+                )
+            seen.add(key)
+            for label in ("manifest", "documentation"):
+                reference = source.get(label)
+                if not isinstance(reference, str):
+                    continue
+                if not owned(reference, provider=provider, label=label):
+                    self.add(
+                        "FAIL",
+                        "SECRET_MANIFEST_OWNERSHIP"
+                        if label == "manifest"
+                        else "SECRET_DOCUMENTATION_OWNERSHIP",
+                        inventory.path,
+                        f"{field}.{label} must be colocated under the owning host or a "
+                        "declared workload source; only SOPS manifests may reference "
+                        "repo://secrets/common.yaml",
+                    )
+            self._validate_secret_manifest_content(inventory, field, provider, source.get("manifest"))
+
+        documentation = secrets.get("documentation")
+        if "providers" in secrets and isinstance(documentation, str):
+            if not owned(documentation, provider=None, label="documentation"):
+                self.add(
+                    "FAIL",
+                    "SECRET_DOCUMENTATION_OWNERSHIP",
+                    inventory.path,
+                    "spec.secrets.documentation must be colocated under the owning host "
+                    "or a declared workload source",
                 )
 
+    def _validate_secret_manifest_content(
+        self, inventory: Inventory, field: str, provider: Any, manifest: Any
+    ) -> None:
         if not isinstance(manifest, str):
             return
         resolved = resolve_reference(self.root, inventory.path.parent, manifest)
@@ -494,7 +526,32 @@ class Validator:
                         inventory.path,
                         f"SOPS manifest {manifest!r} has no top-level sops metadata",
                     )
-        elif provider in {"runtime-env", "one-password"}:
+        elif provider == "one-password":
+            if not manifest.endswith(".env.tpl"):
+                self.add(
+                    "FAIL",
+                    "SECRET_MANIFEST_PROVIDER_MISMATCH",
+                    inventory.path,
+                    f"one-password manifest {manifest!r} must be a .env.tpl rendered by just env",
+                )
+            elif resolved and resolved.is_file():
+                try:
+                    lines = resolved.read_text(encoding="utf-8").splitlines()
+                except UnicodeDecodeError:
+                    lines = []
+                active = [line for line in lines if not line.lstrip().startswith("#")]
+                references = re.findall(r"op://[^\s}\"']+", "\n".join(active))
+                if not references or any(
+                    not reference.startswith("op://agents/") for reference in references
+                ):
+                    self.add(
+                        "FAIL",
+                        "SECRET_TEMPLATE_REFERENCE",
+                        inventory.path,
+                        f"one-password template {manifest!r} must reference its secrets "
+                        "with op://agents/... only (agents vault, never Personal)",
+                    )
+        elif provider == "runtime-env":
             if not re.search(r"\.ya?ml\.example$", manifest):
                 self.add(
                     "FAIL",
@@ -619,6 +676,25 @@ def get_proxmox_identity(inventory: Inventory) -> tuple[str, int] | None:
     return None
 
 
+def secret_sources(secrets: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Return each declared secret source with its field path.
+
+    The historical form (spec.secrets.provider/manifest) yields one source; the
+    list form (spec.secrets.providers) yields one per entry; provider none yields
+    nothing.
+    """
+    providers = secrets.get("providers")
+    if isinstance(providers, list):
+        return [
+            (f"spec.secrets.providers[{index}]", entry)
+            for index, entry in enumerate(providers)
+            if isinstance(entry, dict)
+        ]
+    if secrets.get("provider") in (None, "none"):
+        return []
+    return [("spec.secrets", secrets)]
+
+
 def inventory_path_references(data: dict[str, Any]) -> Iterable[tuple[str, str]]:
     spec = data.get("spec", {})
     os_source = spec.get("os", {}).get("configuration", {}).get("source")
@@ -637,10 +713,15 @@ def inventory_path_references(data: dict[str, Any]) -> Iterable[tuple[str, str]]
             yield f"spec.backup.{key}", value
 
     secret_contract = spec.get("secrets", {})
-    for key in ("manifest", "documentation"):
-        value = secret_contract.get(key)
-        if value:
-            yield f"spec.secrets.{key}", value
+    if isinstance(secret_contract, dict):
+        documentation = secret_contract.get("documentation")
+        if documentation and "providers" in secret_contract:
+            yield "spec.secrets.documentation", documentation
+        for field, source in secret_sources(secret_contract):
+            for key in ("manifest", "documentation"):
+                value = source.get(key)
+                if value:
+                    yield f"{field}.{key}", value
 
     backup_configuration = spec.get("backup", {}).get("configuration")
     if backup_configuration:

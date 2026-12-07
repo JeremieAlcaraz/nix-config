@@ -97,6 +97,32 @@ expect_invalid sops-example-manifest "$tmp_dir/lxc.json" \
   '.spec.secrets.manifest = "services/mimifit/secrets/mimifit.yaml.example"'
 expect_invalid none-with-documentation "$tmp_dir/lxc.json" \
   '.spec.secrets = {"required": false, "provider": "none", "documentation": "README.md"}'
+# Several secret providers (infra#935): the list form is valid.
+jq '.spec.secrets = {"required": true, "providers": [{"provider": "sops", "manifest": "services/mimifit/secrets/mimifit.yaml"}, {"provider": "one-password", "manifest": "services/mimifit/.env.tpl"}]}' \
+  "$tmp_dir/lxc.json" > "$tmp_dir/lxc-providers.json"
+uvx check-jsonschema --schemafile "$SCHEMA" "$tmp_dir/lxc-providers.json"
+expect_invalid providers-missing-manifest "$tmp_dir/lxc-providers.json" \
+  'del(.spec.secrets.providers[1].manifest)'
+expect_invalid providers-one-password-not-template "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.providers[1].manifest = "services/mimifit/secrets/mimifit.yaml.example"'
+expect_invalid providers-sops-example "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.providers[0].manifest = "services/mimifit/secrets/mimifit.yaml.example"'
+expect_invalid providers-runtime-env-without-documentation "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.providers[1] = {"provider": "runtime-env", "manifest": "services/mimifit/secrets/mimifit.yaml.example"}'
+expect_invalid providers-none-entry "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.providers[1] = {"provider": "none", "manifest": "services/mimifit/.env.tpl"}'
+expect_invalid providers-empty "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.providers = []'
+expect_invalid providers-mixed-with-provider "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.provider = "sops"'
+expect_invalid providers-mixed-with-manifest "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.manifest = "services/mimifit/secrets/mimifit.yaml"'
+expect_invalid providers-not-required "$tmp_dir/lxc-providers.json" \
+  '.spec.secrets.required = false'
+expect_invalid secrets-without-provider "$tmp_dir/lxc.json" \
+  '.spec.secrets = {"required": true, "manifest": "services/mimifit/secrets/mimifit.yaml"}'
+expect_invalid one-password-yaml-example "$tmp_dir/lxc.json" \
+  '.spec.secrets = {"required": true, "provider": "one-password", "manifest": "services/mimifit/secrets/mimifit.yaml.example", "documentation": "README.md"}'
 expect_invalid null-notion-page-id "$tmp_dir/lxc.json" \
   '.spec.notion.page_id = "00000000-0000-0000-0000-000000000000"'
 
