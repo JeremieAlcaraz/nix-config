@@ -1,1 +1,1 @@
-{{ op://Personal/infra-marigold-restic-env/RESTIC_PASSWORD }}
+{{ op://agents/infra-marigold-restic-env/RESTIC_PASSWORD }}
