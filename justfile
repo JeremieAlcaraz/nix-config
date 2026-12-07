@@ -381,9 +381,6 @@ mimibook-node-upgrade mode='dry-run':
 mimibook-runtime-smoke:
 	./hosts/buttercup/scripts/smoke.sh
 
-mimibook-pi-auth mode='dry-run' confirmation='':
-	./hosts/buttercup/scripts/provision-mimibook-pi-auth.sh {{mode}} {{confirmation}}
-
 mimibook-clover mode='dry-run' confirmation='':
 	./hosts/buttercup/scripts/configure-mimibook-clover.sh {{mode}} {{confirmation}}
 
