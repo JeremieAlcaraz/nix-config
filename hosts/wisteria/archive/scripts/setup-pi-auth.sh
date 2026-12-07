@@ -19,7 +19,7 @@
 #   2. `ModelRegistry.create(authStorage)` is called with no models.json
 #      path at all — it always falls back to PI_CODING_AGENT_DIR/~/.pi/agent,
 #      which the microVM never has. Providers that pi-ai ships built in
-#      (confirmed: minimax) still resolve; providers that need a custom
+#      (confirmed: openai-codex) still resolve; providers that need a custom
 #      models.json entry cannot be added this way.
 #
 # `iii worker restart` re-seeds the engine-side config from the worker's OWN
@@ -39,7 +39,7 @@ CONFIG="/opt/daisy-apps/iiiobservability/config.yaml"
 if [[ "$MODE" == dry-run ]]; then
   cat <<EOF
 DRY RUN: would wire Pi provider credentials into the pi worker on ${CT_HOST}
-  - decrypt hosts/wisteria/secrets/wisteria.yaml (pi.minimax_api_key, pi.openai_codex_oauth_*)
+  - decrypt hosts/wisteria/secrets/wisteria.yaml (pi.openai_codex_oauth_*)
   - write ${BUNDLE_DIR}/{auth.json,config.yaml} (mode 0600) via tailscale ssh
   - iii worker restart pi (config.yaml seed only takes effect on boot)
 No SSH connection was opened and no secret was decrypted or transferred.
@@ -59,8 +59,6 @@ secrets = json.loads(sys.argv[1])
 pi = secrets['pi']
 
 auth = {}
-if pi.get('minimax_api_key'):
-    auth['minimax'] = {'type': 'api_key', 'key': pi['minimax_api_key']}
 if pi.get('openai_codex_oauth_access'):
     auth['openai-codex'] = {
         'type': 'oauth',
