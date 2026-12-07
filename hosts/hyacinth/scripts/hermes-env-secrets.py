@@ -55,6 +55,17 @@ else:
     print("NO CHANGE: .env already matches 1Password; no restart needed")
 '''
 
+def op_env():
+    """Service account `agents` from the Keychain when present, else the 1Password app (infra#954)."""
+    env = dict(os.environ)
+    if not env.get("OP_SERVICE_ACCOUNT_TOKEN"):
+        r = subprocess.run(["/usr/bin/security", "find-generic-password", "-s", "op-service-account", "-a", "agents", "-w"],
+                           capture_output=True, text=True)
+        if r.returncode == 0 and r.stdout.strip():
+            env["OP_SERVICE_ACCOUNT_TOKEN"] = r.stdout.strip()
+    return env
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "dry-run"
     if mode not in ("dry-run", "apply"):
@@ -62,7 +73,7 @@ def main():
     decl = json.loads(DECLARATION.read_text())
     values = {}
     for key, ref in decl["keys"].items():
-        r = subprocess.run(["op", "read", "--account", decl["account"], ref], capture_output=True, text=True)
+        r = subprocess.run(["op", "read", "--account", decl["account"], ref], capture_output=True, text=True, env=op_env())
         v = r.stdout.strip()
         if r.returncode != 0 or not v or "\n" in v:
             sys.exit("cannot read a single-line value for %s from 1Password; nothing sent" % key)

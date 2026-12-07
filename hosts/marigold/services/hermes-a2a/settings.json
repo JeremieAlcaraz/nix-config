@@ -1,6 +1,6 @@
 {
   "account": "my.1password.eu",
-  "token_ref": "op://Personal/hermes-a2a-hyacinth-marigold/password",
+  "token_ref": "op://agents/hermes-a2a-hyacinth-marigold/password",
   "marigold": {
     "gateway": {
       "platforms": {

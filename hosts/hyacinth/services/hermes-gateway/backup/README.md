@@ -46,7 +46,7 @@ Unlike Matrix bridge hosts, no container pause is required. Every tracked databa
 ## Secrets
 
 - shared OAuth remote: `rclone.gdrive_crocus` in encrypted `secrets/common.yaml`;
-- repository password: 1Password `op://Personal/hermes-runtime-restic-password/password`, single source (infra#902; rotated 2026-11-17, old key removed from the repository). `setup-backup.sh apply hyacinth` reads it with `op read` inside the authenticated 1Password tmux session;
+- repository password: 1Password `op://agents/hermes-runtime-restic-password/password`, single source (infra#902; rotated 2026-11-17, old key removed from the repository). `setup-backup.sh apply hyacinth` reads it with `op read` inside the authenticated 1Password tmux session;
 - runtime rclone config and Restic password are installed mode `0600`.
 
 This secret is distinct from `hosts/hyacinth/secrets/hyacinth.yaml.example`, which documents the Hermes runtime's own operational credentials (Clover API key, `.env`, `auth.json`), not the backup job's Restic repository password.

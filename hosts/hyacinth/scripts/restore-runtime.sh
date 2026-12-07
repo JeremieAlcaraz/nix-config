@@ -9,13 +9,24 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
+# 1Password : service account `agents` (Trousseau op-service-account / agents) si présent,
+# sinon l'app. Le token n'est passé qu'au processus op (infra#954).
+op() {
+  local token
+  if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]] && token="$(/usr/bin/security find-generic-password -s op-service-account -a agents -w 2>/dev/null)"; then
+    OP_SERVICE_ACCOUNT_TOKEN="$token" command op "$@"
+  else
+    command op "$@"
+  fi
+}
+
 CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 HERMES_DIR=/root/.hermes
 SNAPSHOT="${HYACINTH_RESTORE_SNAPSHOT:-latest}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
-RESTIC_PASSWORD_REF="op://Personal/hermes-runtime-restic-password/password"
+RESTIC_PASSWORD_REF="op://agents/hermes-runtime-restic-password/password"
 MODE="${1:-dry-run}"
 # Cutover (#901) onto a CT that already holds a rehearsal runtime: entries covered by the
 # backup are moved aside to /root/.local/state/hermes-pre-cutover-<UTC> (never deleted)

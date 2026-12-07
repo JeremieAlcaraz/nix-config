@@ -19,7 +19,7 @@ remote=/root/.cache/infra-gog-import-pro.py
 ct bash -c "'umask 077; mkdir -p /root/.cache; cat > $remote'" <"$here/import-pro.py"
 work="$(mktemp -d)"; trap 'rm -rf "$work"; ct rm -f "$remote" || true' EXIT
 chmod 700 "$work"
-op read "${A[@]}" op://Personal/browallia-gogcli-keyring-password/password >"$work/password"
+op read "${A[@]}" op://agents/browallia-gogcli-keyring-password/password >"$work/password"
 op document get "${A[@]}" --vault Personal browallia-gogcli-pro-recovery >"$work/recovery"
 op document get "${A[@]}" --vault Personal browallia-gogcli-pro-oauth-client >"$work/client"
 python3 -I - "$work" <<'PY' | ct python3 -I "$remote"

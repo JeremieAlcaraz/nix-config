@@ -120,7 +120,7 @@
         },
         "api_credential": {
           "enum": [
-            "op://Personal/gitea-workspace",
+            "op://agents/gitea-workspace",
             null
           ]
         },

@@ -12,11 +12,22 @@
 # shellcheck disable=SC2029 # Validated values are intentionally expanded before remote pct execution.
 set -euo pipefail
 
+# 1Password : service account `agents` (Trousseau op-service-account / agents) si présent,
+# sinon l'app. Le token n'est passé qu'au processus op (infra#954).
+op() {
+  local token
+  if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]] && token="$(/usr/bin/security find-generic-password -s op-service-account -a agents -w 2>/dev/null)"; then
+    OP_SERVICE_ACCOUNT_TOKEN="$token" command op "$@"
+  else
+    command op "$@"
+  fi
+}
+
 CTID="${HYACINTH_CTID:-136}"
 PROXMOX_NODE="${HYACINTH_PROXMOX_NODE:-crocus}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 UNIT="$ROOT/hosts/hyacinth/services/hermes-gateway/systemd/hermes-desktop-backend.service"
-OP_ITEM="op://Personal/hermes-webui"
+OP_ITEM="op://agents/hermes-webui"
 START="${HYACINTH_START:-1}"
 
 [[ "$CTID" =~ ^[0-9]+$ ]] || { echo "invalid HYACINTH_CTID" >&2; exit 2; }

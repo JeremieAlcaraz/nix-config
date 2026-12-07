@@ -147,7 +147,7 @@ def fleet(root=ROOT, schemas=True):
                 for ref in (w['ssh_key'], w['api_config'], w['known_hosts']):
                     require(not ref or not Path(ref).is_relative_to(w['root']), f'{host}: credential dans workspace')
             if w['api_credential']:
-                require(w['api_credential'] == 'op://Personal/gitea-workspace', f'{host}: item API non partagé')
+                require(w['api_credential'] == 'op://agents/gitea-workspace', f'{host}: item API non partagé')
         if c.get('workspaces'):
             for workspace_config in c['workspaces']:
                 for contract in (workspace_config['backup']['workspace_contract'], workspace_config['backup']['runtime_contract']):

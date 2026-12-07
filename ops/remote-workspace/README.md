@@ -34,7 +34,7 @@ Les schémas fermés sont sous [`schemas/remote-workspace`](../../schemas/remote
 | `remote-access` | Accès SSH non interactif au host |
 | `workspace` | Checkout éditable, sessions et profil durables sur le host |
 | `git` | Git authentifié sans dépendre de l'agent SSH du Mac |
-| `gitea-api` | Compte Bot et token commun `Personal/gitea-workspace` |
+| `gitea-api` | Compte Bot et token commun `agents/gitea-workspace` |
 | `workspace-backup` | Backup et restauration du checkout, travail non committé, sessions et profil |
 | `pi` | Runtime Pi et socle épinglés |
 | `hermes` | Runtime Hermes, selon la préparation propre à Hyacinth |

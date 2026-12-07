@@ -13,8 +13,8 @@ Code, timer units and usage live in the Matrix runtime repository: `~/code/matri
   deliberately excluded from the Restic backup: it is rebuilt from the homeserver with
   `TS_IP=larkspur just message-index-run --full` (from `~/code/matrix/matrix-core`).
 - **Credentials**: session token `/opt/matrix/matrix-core/data/archivist-session.json` (0600,
-  not backed up); password in 1Password `matrix-archivist` (vault Personal). After a restore, run
-  `op read op://Personal/matrix-archivist/password | TS_IP=larkspur just archivist-register`.
+  not backed up); password in 1Password `matrix-archivist` (vault agents). After a restore, run
+  `op read op://agents/matrix-archivist/password | TS_IP=larkspur just archivist-register`.
 - **Install / update**: `TS_IP=larkspur just message-index-install`. Search:
   `just messages <name> [--text …] [--unanswered] [--links]`.
 

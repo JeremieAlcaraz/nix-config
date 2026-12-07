@@ -109,7 +109,7 @@ séparés sous root isolent l'organisation des fichiers, pas les permissions OS.
   du même host, y compris le HOME externe d'un service. Un `known_hosts` système
   hors profils peut rester partagé. Les exemples contiennent seulement des
   chemins fictifs, jamais des valeurs.
-- Le token commun `op://Personal/gitea-workspace` reste celui du contrat existant ;
+- Le token commun `op://agents/gitea-workspace` reste celui du contrat existant ;
   sa résolution/installation est une opération séparée. Une allowlist déclarative
   n'abaisse pas ses droits réels sur Gitea. Pas de nouvelle identité ou rotation ici.
 - `requested_operations` décrit des besoins Git/issues ; `permissions_verified: false`

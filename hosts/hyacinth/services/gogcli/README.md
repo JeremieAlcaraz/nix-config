@@ -37,7 +37,7 @@ fichier ou un autre lien bloque l’application.
 
 Les références partagées existantes sont :
 
-- `op://Personal/browallia-gogcli-keyring-password/password` ;
+- `op://agents/browallia-gogcli-keyring-password/password` ;
 - document `browallia-gogcli-pro-recovery`, coffre `Personal` ;
 - document `browallia-gogcli-pro-oauth-client`, coffre `Personal`.
 

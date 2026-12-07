@@ -88,7 +88,7 @@ Cette base est dérivée et volontairement hors sauvegarde Restic : après resta
 la session puis reconstruire depuis `~/code/matrix/matrix-core` :
 
 ```bash
-op read op://Personal/matrix-archivist/password | TS_IP=larkspur just archivist-register
+op read op://agents/matrix-archivist/password | TS_IP=larkspur just archivist-register
 TS_IP=larkspur just message-index-install
 TS_IP=larkspur just message-index-run --full
 ```

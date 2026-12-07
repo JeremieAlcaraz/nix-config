@@ -2,7 +2,7 @@
 
 Le dépôt Gitea `jeremiealcaraz/cal-worker` reste la source de vérité. Le checkout de développement est `/srv/cal-worker-dev/cal-worker`. Il ne sert pas de répertoire de travail à `cal-worker.service`, qui conserve `/var/lib/cal-worker` et `/usr/local/bin/cal-worker`.
 
-Le workspace et ses prérequis sont déclarés dans `../../capabilities.yaml`. L'agent de développement utilise le Pi global de l'infra, avec un profil et des sessions distincts dans `/srv/cal-worker-dev`. Les ressources métier du projet peuvent vivre dans `.pi/` dans le checkout ; aucun secret n'y est stocké. Git utilise une clé de dépôt dédiée ; le profil API utilise le Bot commun `gitea-workspace` (item `Personal/gitea-workspace`). Ne pas réutiliser le token Calendar, Drive ou Clover du service.
+Le workspace et ses prérequis sont déclarés dans `../../capabilities.yaml`. L'agent de développement utilise le Pi global de l'infra, avec un profil et des sessions distincts dans `/srv/cal-worker-dev`. Les ressources métier du projet peuvent vivre dans `.pi/` dans le checkout ; aucun secret n'y est stocké. Git utilise une clé de dépôt dédiée ; le profil API utilise le Bot commun `gitea-workspace` (item `agents/gitea-workspace`). Ne pas réutiliser le token Calendar, Drive ou Clover du service.
 
 ## Accès depuis Marigold
 

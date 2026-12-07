@@ -1,6 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 1Password : service account `agents` (Trousseau op-service-account / agents) si présent,
+# sinon l'app. Le token n'est passé qu'au processus op (infra#954).
+op() {
+  local token
+  if [[ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]] && token="$(/usr/bin/security find-generic-password -s op-service-account -a agents -w 2>/dev/null)"; then
+    OP_SERVICE_ACCOUNT_TOKEN="$token" command op "$@"
+  else
+    command op "$@"
+  fi
+}
+
 MODE="${1:-dry-run}"
 CONFIRMATION="${2:-}"
 case "$MODE" in
@@ -13,7 +24,7 @@ BACKUP_DIR="$ROOT/hosts/hyacinth/services/hermes-gateway/backup"
 RUNTIME_FILE="$ROOT/ops/proxmox/lxc-app-host/runtime-file.sh"
 COMMON_SECRETS="${CROCUS_COMMON_SECRETS_FILE:-$ROOT/secrets/common.yaml}"
 # Single source of truth for the repository password (infra#902); read in the authenticated 1Password tmux session.
-RESTIC_PASSWORD_REF="op://Personal/hermes-runtime-restic-password/password"
+RESTIC_PASSWORD_REF="op://agents/hermes-runtime-restic-password/password"
 HOST="hyacinth"
 RCLONE_SOURCE=""
 PASSWORD_SOURCE=""

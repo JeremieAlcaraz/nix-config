@@ -177,7 +177,7 @@ workspace:
   ssh_key: null
   known_hosts: null
   api_config: null
-  api_credential: op://Personal/gitea-workspace
+  api_credential: op://agents/gitea-workspace
   backup_contract: null
   state: pending
 connections:
@@ -222,7 +222,7 @@ workspace:
   ssh_key: /var/lib/mimirelation-gitea/mimirelation-ed25519
   known_hosts: /root/.ssh/known_hosts
   api_config: /var/lib/mimirelation-gitea/tea.json
-  api_credential: op://Personal/gitea-workspace
+  api_credential: op://agents/gitea-workspace
   backup_contract: hosts/jasmine/services/mimirelation-dev/harmonize/README.md
   state: adopt-existing
 connections:

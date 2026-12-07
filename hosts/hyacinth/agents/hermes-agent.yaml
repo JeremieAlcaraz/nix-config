@@ -18,7 +18,7 @@ workspace:
   ssh_key: null
   known_hosts: null
   api_config: null
-  api_credential: op://Personal/gitea-workspace
+  api_credential: op://agents/gitea-workspace
   backup_contract: hosts/hyacinth/services/hermes-gateway/backup/README.md
   state: adopt-existing
 connections: []
