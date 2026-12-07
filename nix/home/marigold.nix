@@ -34,6 +34,7 @@ in
     ./yazi.nix
     ./marigold-rclone-gdrive.nix
     ./tuios-tools.nix
+    ./disk-alert.nix
   ];
 
   # === GIT CONFIGURATION ===
