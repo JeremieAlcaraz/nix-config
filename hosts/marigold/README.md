@@ -1,5 +1,20 @@
 Hote macOS gere par nix-darwin, Homebrew et preferences systeme. Sert de poste principal avec outils de dev, fonts, et automatisations locales.
 
+## CLI MimiDoc
+
+Home Manager installe `mimidoc` depuis le [paquet Nix](../../nix/packages/mimidoc.nix), qui épingle le tarball de la release Gitea et son empreinte. La commande ne dépend ni d’un checkout de développement, ni d’un alias shell. Le wrapper utilise Node 22 et définit `MIMIDOC_URL` par défaut à `https://host.tailnet.example` ; une variable explicite permet de choisir une instance de recette.
+
+Après activation, lancer ces deux commandes **depuis un appel shell de Pi**, et non seulement dans un terminal interactif :
+
+```bash
+command -v mimidoc
+mimidoc --help
+```
+
+Cette recette n’écrit rien sur Lily. La génération n’est possible qu’après livraison de `POST /api/documents/generate` sur Lily ; ne pas utiliser la galerie de production comme test d’installation.
+
+Pour un futur conteneur agent géré par Nix, réutiliser le même fichier avec `pkgs.callPackage` (adapter le chemin d’import) dans le profil qui exécute l’agent. Vérifier l’accès Tailscale au service Documents dans ce contexte et la résolution du binaire par l’agent. Aucun conteneur n’est modifié par la déclaration Marigold.
+
 ## Crocus Proxmox auto-login
 
 Extension Chromium locale qui lance la connexion Tailscale (realm `tailscale`) sur l'interface Proxmox de Crocus sans clic : [`browser/crocus-autologin/`](./browser/crocus-autologin/README.md) (infra#914). Chargée en mode développeur, désactivable avec `?manuel`.
