@@ -16,6 +16,26 @@
     /bin/chmod 0444 /etc/pam.d/sudo_local
   '';
 
+  # 1Password CLI (op): a single source, the Nix package, installed as a real
+  # file at the stable path /usr/local/bin/op (infra#934). macOS binds the
+  # "data from other apps" grant (Full Disk Access) to the binary path and its
+  # signature (com.1password.op, team 2BUA8C4S2C); a /nix/store path changes on
+  # every version, /usr/local/bin/op does not. Raycast and 1Password's own docs
+  # also look there first. Only interactive human use goes through the app;
+  # agents use the `agents` service account (infra#937).
+  system.activationScripts.postActivation.text = lib.mkAfter ''
+    op_src="${pkgs._1password-cli}/bin/op"
+    op_dst=/usr/local/bin/op
+    if ! /usr/bin/cmp -s "$op_src" "$op_dst"; then
+      /bin/mkdir -p /usr/local/bin
+      /usr/bin/install -m 0755 -o root -g wheel "$op_src" "$op_dst.new"
+      /bin/mv -f "$op_dst.new" "$op_dst"
+      echo "op: installed $("$op_dst" --version) at $op_dst"
+    fi
+    /usr/bin/codesign --verify --strict "$op_dst" \
+      || echo "op: warning, invalid signature on $op_dst" >&2
+  '';
+
   # Homebrew (dotfiles/Brewfile) for login shells such as `just` recipes (`bash -lc`).
   # Order 1300 places it after nix-darwin's system paths (1200): macOS tools such
   # as /usr/bin/python3 keep precedence; Homebrew-only tools (yq, rg, uvx) resolve.

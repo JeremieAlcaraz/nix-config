@@ -156,8 +156,8 @@ in
     tree
     broot
 
-    # 1Password CLI (op)
-    _1password-cli
+    # 1Password CLI (op): installed at /usr/local/bin/op by
+    # hosts/marigold/configuration.nix (single stable path, infra#934).
 
     # Bun: géré via wrapper (voir .local/bin/bun) pour permettre bun upgrade
 

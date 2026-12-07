@@ -135,7 +135,7 @@ def check_models(req, key):
         raise ValueError('clover-declared-model-missing')
 
 
-def apply(profile_id, expected, op='/opt/homebrew/bin/op'):
+def apply(profile_id, expected, op='/usr/local/bin/op'):
     if not re.fullmatch('[a-f0-9]{64}', expected or ''):
         raise ValueError('observed-plan-pin-required')
     fresh, req, code = plan(profile_id)
