@@ -10,7 +10,7 @@
   "agents": {
     "repo": "gitea@host.tailnet.example:jeremiealcaraz/agents.git",
     "checkout": "~/code/agents",
-    "rev": "94532cb041b737d5e2561f2ac35a16456a415e10"
+    "rev": "1dfe65c0ec41b0c212fd349313fabe67940faa52"
   },
   "base_build_sha256": "c4eabd028c300d25e7eb442a0cf3e5db62d908a60f7fc9c9da87a0f637cd8f17",
   "expected_skills": [
