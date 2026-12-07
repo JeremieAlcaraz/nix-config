@@ -143,8 +143,8 @@ def apply(profile_id, expected, op='/opt/homebrew/bin/op'):
         raise ValueError('observed-plan-changed')
     # No password prompt, Desktop fallback, or token on the target. This process
     # is run in the controller's guarded tmux session.
-    p = subprocess.run(['/usr/bin/security', 'find-generic-password', '-s', 'infra-clover-controller',
-                        '-a', 'op-service-account', '-w'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    p = subprocess.run(['/usr/bin/security', 'find-generic-password', '-s', 'op-service-account',
+                        '-a', 'agents', '-w'], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                        stderr=subprocess.DEVNULL, timeout=8)
     if p.returncode != 0:
         raise ValueError('clover-controller-keychain-unavailable')
