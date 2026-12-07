@@ -20,7 +20,8 @@ systemctl is-enabled --quiet "$SERVICE"
 systemctl cat "$SERVICE" | grep -Fq 'process-compose.mimibook.yaml'
 systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_CHAT_ENABLED=true'
 systemctl cat "$SERVICE" | grep -Fq 'PDF_REVIEW_PI_AGENT_DIR=/var/lib/mimibook/pi-agent'
-[[ "$(stat -c '%U:%G:%a' /var/lib/mimibook/pi-agent/auth.json)" == mimibook:mimibook:600 ]]
+# Pi uses Clover via models.json (key in /etc/mimibook/clover-api-key); no MiniMax identity may remain.
+if grep -qi minimax /var/lib/mimibook/pi-agent/auth.json 2>/dev/null; then echo "stale MiniMax identity in pi-agent/auth.json" >&2; exit 1; fi
 systemctl cat "$SERVICE" | grep -Fq 'EnvironmentFile=/opt/infra/mimibook/source.env'
 systemctl cat "$SERVICE" | grep -Fq 'Environment=pnpm_config_store_dir=/var/cache/mimibook/pnpm-store'
 
