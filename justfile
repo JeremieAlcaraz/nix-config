@@ -200,6 +200,13 @@ secret-guardrails-check:
 secret-layout-test:
 	./tests/inventory/test-secret-layout.sh
 
+# Audit read-only de la norme secrets (~/c et hosts) : ✅/⚠️, aucune valeur affichée (infra#936).
+audit-secrets *args:
+	python3 ./scripts/secrets/audit-secrets.py {{args}}
+
+audit-secrets-test:
+	./tests/secrets/test-audit-secrets.sh
+
 secret-atomic-write-test:
 	./tests/secrets/test-atomic-secret-write.sh
 

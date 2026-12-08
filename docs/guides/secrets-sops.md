@@ -131,6 +131,17 @@ just secret-atomic-write-test
 | **Clé partagée** | ✅ Simple<br>✅ Une seule clé<br>✅ Édition depuis Mac | ⚠️ Moins sécurisé | Homelab, dev/test |
 | **Clé par host** | ✅ Sécurité maximale<br>✅ Isolation par VM | ⚠️ Plus complexe<br>⚠️ Édition depuis chaque VM | Production |
 
+### 🔍 Audit de la norme secrets
+
+`just audit-secrets` vérifie en lecture seule les repos de `~/c` et les hosts d'infra, sans jamais afficher une valeur ni appeler `op` :
+
+- aucun `.env*` suivi par Git (hors `*.tpl`, `*.example`) ; un `.env` versionné qui affecte une valeur littérale à une clé sensible (`*_PASSWORD`, `*_TOKEN`…) échoue toujours ;
+- chaque `.env` local a son `.env.tpl`, chaque repo à template a une recette `env` et un `.gitignore` conforme (`.env*`, `!*.env.tpl`) ;
+- les templates ne référencent que `op://agents/…` ;
+- chaque host : les manifests déclarés dans `spec.secrets` existent (sops chiffré), et tout `.env.tpl` suivi sous `hosts/<host>/` est déclaré en `one-password`.
+
+Une ligne ✅ / ⚠️ par repo ou host, code retour non nul en cas d'écart. Les écarts connus sont listés dans `scripts/secrets/audit-secrets-exceptions.txt` (retirer la ligne une fois corrigé). Options : `--quiet`, `--no-hosts`. Tests : `just audit-secrets-test`.
+
 ---
 
 ## Quick Start - Clé partagée
