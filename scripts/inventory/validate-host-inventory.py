@@ -527,12 +527,12 @@ class Validator:
                         f"SOPS manifest {manifest!r} has no top-level sops metadata",
                     )
         elif provider == "one-password":
-            if not manifest.endswith(".env.tpl"):
+            if not re.search(r"\.env(\.[A-Za-z0-9_-]+)?\.tpl$", manifest):
                 self.add(
                     "FAIL",
                     "SECRET_MANIFEST_PROVIDER_MISMATCH",
                     inventory.path,
-                    f"one-password manifest {manifest!r} must be a .env.tpl rendered by just env",
+                    f"one-password manifest {manifest!r} must be a .env.tpl (or .env.<name>.tpl) rendered by just env",
                 )
             elif resolved and resolved.is_file():
                 try:

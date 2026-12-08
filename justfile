@@ -1606,3 +1606,4 @@ env:
     gen() { op inject --account my.1password.eu --force -i "$1" -o "$2" >/dev/null && chmod 600 "$2" && echo "✅ $2"; }
     gen hosts/marigold/backups/marigold-essentials/.env.tpl hosts/marigold/backups/marigold-essentials/.env
     gen hosts/marigold/backups/marigold-essentials/.env.password.tpl hosts/marigold/backups/marigold-essentials/.env.password
+    gen hosts/orchid/.secrets/android.env.tpl hosts/orchid/.secrets/android.env

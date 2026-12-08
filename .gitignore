@@ -101,7 +101,8 @@ modules/dotfiles/codex/skills/
 result
 
 # Orchid local phone secrets and generated Android build artifacts
-hosts/orchid/.secrets/
+hosts/orchid/.secrets/*
+!hosts/orchid/.secrets/*.env.tpl
 hosts/orchid/.work/
 
 # Marigold backup runtime env is intentionally versioned in this private infra repo.

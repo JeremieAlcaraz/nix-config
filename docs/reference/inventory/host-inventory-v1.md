@@ -544,7 +544,7 @@ secrets:
   manifest: services/dashboard/.env.tpl
 ```
 
-Un README ne satisfait jamais `manifest`. `runtime-env` utilise un `.yaml.example` machine-readable plus une documentation `.md`. `one-password` désigne le template `.env.tpl` versionné que la recette `just env` rend avec `op inject` (norme secrets des repos) ; le validateur exige au moins une référence et uniquement des références `op://agents/…`, jamais `Personal`. La documentation y est facultative. `none` interdit `manifest` et `documentation`.
+Un README ne satisfait jamais `manifest`. `runtime-env` utilise un `.yaml.example` machine-readable plus une documentation `.md`. `one-password` désigne le template `.env.tpl` (ou `.env.<nom>.tpl`) versionné que la recette `just env` rend avec `op inject` (norme secrets des repos) ; le validateur exige au moins une référence et uniquement des références `op://agents/…`, jamais `Personal`. La documentation y est facultative. `none` interdit `manifest` et `documentation`.
 
 ### Plusieurs providers
 

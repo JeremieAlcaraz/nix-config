@@ -61,8 +61,16 @@
     },
     "secrets": {
       "required": true,
-      "provider": "sops",
-      "manifest": "repo://hosts/orchid/secrets/orchid.yaml"
+      "providers": [
+        {
+          "provider": "sops",
+          "manifest": "repo://hosts/orchid/secrets/orchid.yaml"
+        },
+        {
+          "provider": "one-password",
+          "manifest": "repo://hosts/orchid/.secrets/android.env.tpl"
+        }
+      ]
     },
     "management": {
       "controller": "marigold",

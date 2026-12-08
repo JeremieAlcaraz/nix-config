@@ -1258,7 +1258,7 @@
           "then": {
             "properties": {
               "manifest": {
-                "pattern": "\\.env\\.tpl$"
+                "pattern": "\\.env(\\.[A-Za-z0-9_-]+)?\\.tpl$"
               }
             }
           }
@@ -1490,7 +1490,7 @@
                 "const": true
               },
               "manifest": {
-                "pattern": "\\.env\\.tpl$"
+                "pattern": "\\.env(\\.[A-Za-z0-9_-]+)?\\.tpl$"
               }
             }
           }

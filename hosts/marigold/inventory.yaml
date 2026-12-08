@@ -180,6 +180,10 @@
         {
           "provider": "one-password",
           "manifest": "repo://hosts/marigold/backups/marigold-essentials/.env.tpl"
+        },
+        {
+          "provider": "one-password",
+          "manifest": "repo://hosts/marigold/backups/marigold-essentials/.env.password.tpl"
         }
       ]
     },
