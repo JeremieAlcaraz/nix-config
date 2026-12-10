@@ -1,0 +1,19 @@
+[Unit]
+Description=Soft UI Lab private build on Begonia (static, loopback only)
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=soft-ui-lab
+ExecStart=/usr/bin/python3 /opt/infra/soft-ui-lab/serve.py --root /srv/soft-ui-lab/current --port 5173
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadOnlyPaths=/srv/soft-ui-lab
+
+[Install]
+WantedBy=multi-user.target
