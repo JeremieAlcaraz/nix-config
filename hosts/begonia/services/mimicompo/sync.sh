@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Pulls the latest private build (orphan branch build/private, written by the
-# soft-ui-lab Gitea workflow) with a read-only deploy key and switches
-# /srv/soft-ui-lab/current atomically. Keeps the last 3 releases.
+# mimicompo Gitea workflow) with a read-only deploy key and switches
+# /srv/mimicompo/current atomically. Keeps the last 3 releases.
 set -euo pipefail
-base=/srv/soft-ui-lab
-cache=/var/cache/soft-ui-lab-sync/repo.git
-remote=gitea@host.tailnet.example:jeremiealcaraz/soft-ui-lab.git
-export GIT_SSH_COMMAND="ssh -i /etc/soft-ui-lab-sync/git.key -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/soft-ui-lab-sync/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15"
+base=/srv/mimicompo
+cache=/var/cache/mimicompo-sync/repo.git
+remote=gitea@host.tailnet.example:jeremiealcaraz/mimicompo.git
+export GIT_SSH_COMMAND="ssh -i /etc/mimicompo-sync/git.key -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/mimicompo-sync/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15"
 [[ -d $cache ]] || git init -q --bare "$cache"
 git -C "$cache" fetch -q --depth=1 --force "$remote" +refs/heads/build/private:refs/heads/build/private
 rel=$(git -C "$cache" show build/private:RELEASE)

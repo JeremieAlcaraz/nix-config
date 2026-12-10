@@ -1,15 +1,15 @@
 [Unit]
-Description=Pull the latest Soft UI Lab private build (read-only deploy key)
+Description=Pull the latest MimiCompo private build (read-only deploy key)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
-User=soft-ui-lab-sync
-Group=soft-ui-lab-sync
-ExecStart=/opt/infra/soft-ui-lab/sync.sh
-CacheDirectory=soft-ui-lab-sync
-ReadWritePaths=/srv/soft-ui-lab
+User=mimicompo-sync
+Group=mimicompo-sync
+ExecStart=/opt/infra/mimicompo/sync.sh
+CacheDirectory=mimicompo-sync
+ReadWritePaths=/srv/mimicompo
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

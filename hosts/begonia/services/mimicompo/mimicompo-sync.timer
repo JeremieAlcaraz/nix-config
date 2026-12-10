@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for a new Soft UI Lab private build every minute
+Description=Check for a new MimiCompo private build every minute
 
 [Timer]
 OnBootSec=1min
