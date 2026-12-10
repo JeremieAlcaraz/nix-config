@@ -1,6 +1,6 @@
 # Begonia — Soft UI Lab, build privé
 
-Build complet de Soft UI Lab (dépôt Gitea `jeremiealcaraz/soft-ui-lab`), avec les modules privés absents du site public (recréations Context Map, Thinking, Share Sheet). Il remplace MimiCompo, fusionné dans Soft UI Lab puis archivé.
+Build complet de Soft UI Lab (dépôt Gitea `jeremiealcaraz/soft-ui-lab`), avec les modules privés absents du site public (recréations Context Map, Thinking, Share Sheet). Il remplace MimiCompo, fusionné dans Soft UI Lab ; le dépôt est archivé et son runtime retiré de Begonia le 2026-12-10.
 
 ## Publication
 
