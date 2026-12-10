@@ -1,20 +1,33 @@
 #!/usr/bin/env bash
-# Run on Begonia as root, from this folder, after a first release
-# (soft-ui-lab: scripts/deploy-private.sh). Takes over loopback port 5173 from
-# the archived MimiCompo runtime, so svc:mimicompo keeps its URL. MimiCompo's
-# unit, checkout and data stay in place; its unit is only stopped and disabled.
+# Run on Begonia as root, from this folder. Idempotent.
+# - soft-ui-lab.service serves /srv/soft-ui-lab/current on loopback 5173
+#   (svc:mimicompo publishes it), replacing the archived MimiCompo runtime.
+# - soft-ui-lab-sync.timer pulls build/private with a read-only deploy key.
+#   The key is created here on first run and never leaves Begonia; its public
+#   half is printed and must be added as a read-only deploy key on
+#   jeremiealcaraz/soft-ui-lab (Gitea).
 set -euo pipefail
 [[ $(hostname -s) == begonia && $(id -u) == 0 ]]
-[[ -f /srv/soft-ui-lab/current/index.html ]] || { echo 'No release yet: run scripts/deploy-private.sh from soft-ui-lab first' >&2; exit 1; }
+id soft-ui-lab-sync >/dev/null 2>&1 || useradd --system --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin soft-ui-lab-sync
+install -d -m 0755 -o soft-ui-lab-sync -g soft-ui-lab-sync /srv/soft-ui-lab /srv/soft-ui-lab/releases
+chown -R soft-ui-lab-sync:soft-ui-lab-sync /srv/soft-ui-lab
+install -d -m 0750 -o root -g soft-ui-lab-sync /etc/infra/soft-ui-lab
+key=/etc/infra/soft-ui-lab/git.key
+if [[ ! -f $key ]]; then
+  ssh-keygen -q -t ed25519 -N '' -C 'begonia soft-ui-lab read-only deploy key' -f "$key"
+fi
+chown soft-ui-lab-sync:soft-ui-lab-sync "$key"; chmod 0600 "$key"
+# Reuse the Gitea host key already pinned for the Begonia workspace.
+install -m 0644 /etc/infra/workspaces/mimicompo/known_hosts /etc/infra/soft-ui-lab/known_hosts
+chmod 0644 /etc/infra/soft-ui-lab/known_hosts
 install -d -m 0755 /opt/infra/soft-ui-lab
-install -m 0755 serve.py /opt/infra/soft-ui-lab/serve.py
-install -m 0644 soft-ui-lab.service /etc/systemd/system/soft-ui-lab.service
+install -m 0755 serve.py sync.sh /opt/infra/soft-ui-lab/
+install -m 0644 soft-ui-lab.service soft-ui-lab-sync.service soft-ui-lab-sync.timer /etc/systemd/system/
 systemctl daemon-reload
 if systemctl is-enabled --quiet mimicompo.service 2>/dev/null || systemctl is-active --quiet mimicompo.service; then
   systemctl disable --now mimicompo.service
-  echo 'MimiCompo runtime stopped and disabled (data kept in /var/lib/mimicompo).'
 fi
-systemctl enable soft-ui-lab.service
+systemctl enable soft-ui-lab.service soft-ui-lab-sync.timer
 systemctl restart soft-ui-lab.service
-sleep 1
-bash ./check.sh
+systemctl start soft-ui-lab-sync.timer
+echo "Deploy key (read-only on jeremiealcaraz/soft-ui-lab): $(cat "$key.pub")"

@@ -1,0 +1,17 @@
+[Unit]
+Description=Pull the latest Soft UI Lab private build (read-only deploy key)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=soft-ui-lab-sync
+Group=soft-ui-lab-sync
+ExecStart=/opt/infra/soft-ui-lab/sync.sh
+CacheDirectory=soft-ui-lab-sync
+ReadWritePaths=/srv/soft-ui-lab
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0022
