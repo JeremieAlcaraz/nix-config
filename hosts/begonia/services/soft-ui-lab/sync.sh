@@ -6,7 +6,7 @@ set -euo pipefail
 base=/srv/soft-ui-lab
 cache=/var/cache/soft-ui-lab-sync/repo.git
 remote=gitea@host.tailnet.example:jeremiealcaraz/soft-ui-lab.git
-export GIT_SSH_COMMAND="ssh -i /etc/infra/soft-ui-lab/git.key -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/infra/soft-ui-lab/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15"
+export GIT_SSH_COMMAND="ssh -i /etc/soft-ui-lab-sync/git.key -o IdentitiesOnly=yes -o UserKnownHostsFile=/etc/soft-ui-lab-sync/known_hosts -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=15"
 [[ -d $cache ]] || git init -q --bare "$cache"
 git -C "$cache" fetch -q --depth=1 --force "$remote" +refs/heads/build/private:refs/heads/build/private
 rel=$(git -C "$cache" show build/private:RELEASE)
