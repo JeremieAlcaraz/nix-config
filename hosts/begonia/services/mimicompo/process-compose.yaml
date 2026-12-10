@@ -1,8 +1,0 @@
-version: '0.5'
-processes:
-  pocketbase:
-    command: /opt/infra/mimicompo/pocketbase serve --http=127.0.0.1:8090 --dir=/var/lib/mimicompo --migrationsDir=pb/pb_migrations
-    availability: {restart: always}
-  vite:
-    command: node_modules/.bin/vite --host 127.0.0.1 --port 5173 --strictPort
-    availability: {restart: always}
