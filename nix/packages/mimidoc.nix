@@ -8,11 +8,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "mimidoc";
-  version = "0.1.0";
+  version = "0.3.0";
 
   src = fetchurl {
     url = "https://host.tailnet.example/jeremiealcaraz/documents-generator/releases/download/mimidoc-cli-v${finalAttrs.version}/mimidoc-cli-${finalAttrs.version}.tgz";
-    hash = "sha256-aby7sKDMLqHejLpcgWCqUOK2QUx25V/mMU+6aIz51rw=";
+    hash = "sha256-EdTNT978plT8EnrPMtZfPHcuRoUygLwqW5URTTKDmEo=";
   };
   sourceRoot = "package";
   nativeBuildInputs = [ makeWrapper ];
