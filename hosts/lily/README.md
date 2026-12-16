@@ -8,7 +8,7 @@
 - CTID: `129`
 - Runtime: Debian 12 LXC
 - Workload declaration: `services/documents/`
-- Tailscale service: `svc:documents` → `lily:3013`
+- Tailscale service: `svc:mimidoc` → `lily:3013` (`svc:documents` reste un alias temporaire, à retirer)
 - Runtime data: `/opt/daisy-apps/documents/generated`
 
 ## Safe commands

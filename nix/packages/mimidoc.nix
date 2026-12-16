@@ -11,7 +11,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   version = "0.3.0";
 
   src = fetchurl {
-    url = "https://host.tailnet.example/jeremiealcaraz/documents-generator/releases/download/mimidoc-cli-v${finalAttrs.version}/mimidoc-cli-${finalAttrs.version}.tgz";
+    url = "https://host.tailnet.example/jeremiealcaraz/mimidoc/releases/download/mimidoc-cli-v${finalAttrs.version}/mimidoc-cli-${finalAttrs.version}.tgz";
     hash = "sha256-EdTNT978plT8EnrPMtZfPHcuRoUygLwqW5URTTKDmEo=";
   };
   sourceRoot = "package";
