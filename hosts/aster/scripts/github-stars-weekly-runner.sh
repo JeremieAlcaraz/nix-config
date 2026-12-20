@@ -51,6 +51,9 @@ log "status after refresh"
 npm run enrich:status || true
 
 log "resuming worker in tmux session ${SESSION}"
-tmux new-session -d -s "${SESSION}" "bash ${RUN_DIR}/run-worker.sh"
+# On a cold tmux start, its server would otherwise stay inside the weekly
+# oneshot unit's cgroup and be killed as soon as the refresh unit exits.
+systemd-run --scope --collect --quiet --unit="oss-observatory-${SESSION}" \
+  /usr/bin/tmux new-session -d -s "${SESSION}" "bash ${RUN_DIR}/run-worker.sh" 9>&-
 
 log "weekly refresh/resume dispatched"
