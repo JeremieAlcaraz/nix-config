@@ -5,8 +5,8 @@
   "node_version": "v22.23.3",
   "prefix": "/opt/infra/mimirelation-dev/claude-code",
   "checkout": "/srv/mimirelation-dev/mimirelation",
-  "run_as": "checkout-owner",
-  "refuse_root": true,
+  "run_as": "root",
   "remote_control_unit": "mimirelation-claude-remote.service",
-  "remote_control_enabled": false
+  "remote_control_enabled": false,
+  "run_as_note": "Root comme Pi et TUIOS (« Oui pour tout » de Jérémie le 2026-12-20, option a). Durcissement possible plus tard : utilisateur dédié (migrer aussi le checkout, Pi et TUIOS)."
 }
