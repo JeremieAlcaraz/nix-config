@@ -15,10 +15,13 @@ VARIANT = re.compile(r'[a-z0-9][a-z0-9-]*\Z')
 
 
 def checkout_layout(cfg):
-    """<parent>/<project> for the main checkout, <parent>/<project>.<variant> beside it."""
+    """<parent>/<project> for the main checkout, <parent>/<project>.<variant> beside it.
+
+    The parent is /srv itself (preferred: /srv/<project>), or <project> / <project>-dev."""
     repo = Path(cfg['repo'])
     assert PROJECT.fullmatch(repo.name) and repo.name != 'repo', 'Main checkout must be named after its project'
-    assert repo.parent.name in (repo.name, repo.name + '-dev'), 'Checkout parent must be <project> or <project>-dev'
+    assert str(repo.parent) == '/srv' or repo.parent.name in (repo.name, repo.name + '-dev'), \
+        'Checkout parent must be /srv, <project> or <project>-dev'
     variants = cfg.get('variants', [])
     assert len(set(variants)) == len(variants), 'Duplicate checkout variant'
     assert all(VARIANT.fullmatch(v) for v in variants), 'Variant names use lowercase letters, digits and hyphens'

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ "$(systemctl show mimirelation.service --property=WorkingDirectory --value 2>/dev/null || true)" =~ ^/srv/(jasmine-pi-dev|mimirelation-dev)/repo$ ]]; then
+if [[ "$(systemctl show mimirelation.service --property=WorkingDirectory --value 2>/dev/null || true)" =~ ^/srv/((jasmine-pi-dev|mimirelation-dev)/(repo|mimirelation)|mimirelation)$ ]]; then
   echo 'Remote Git runtime active: legacy mirror installer refused; use the infra#856 workspace workflow.' >&2
   exit 1
 fi
@@ -31,7 +31,7 @@ fi
 chown -R root:root "$INSTALL"
 for tool in node npm npx corepack; do ln -sfn "$INSTALL/node/bin/$tool" "/usr/local/bin/$tool"; done
 # shellcheck disable=SC2016
-runuser -u mimirelation -- env HOME=/srv/mimirelation PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" npm_config_cache=/var/cache/mimirelation/npm CI=true sh -c 'cd "$1" && npm ci --ignore-scripts' sh "$SOURCE"
+runuser -u mimirelation -- env HOME=/var/lib/mimirelation PATH="$INSTALL/node/bin:$INSTALL/bin:/usr/bin:/bin" npm_config_cache=/var/cache/mimirelation/npm CI=true sh -c 'cd "$1" && npm ci --ignore-scripts' sh "$SOURCE"
 "$INSTALL/node/bin/node" --version | grep -Fxq "v$NODE_VERSION"
 [[ "$("$INSTALL/bin/process-compose" version 2>&1)" == *"v$PROCESS_COMPOSE_VERSION"* ]]
 [[ "$("$INSTALL/bin/pocketbase" --version 2>&1)" == *"$POCKETBASE_VERSION"* ]]

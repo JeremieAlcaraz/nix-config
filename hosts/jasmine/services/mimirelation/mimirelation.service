@@ -7,8 +7,8 @@ After=network-online.target
 Type=simple
 User=mimirelation
 Group=mimirelation
-WorkingDirectory=/srv/mimirelation/repo
-Environment=HOME=/srv/mimirelation
+WorkingDirectory=/srv/mimirelation
+Environment=HOME=/var/lib/mimirelation
 Environment=PATH=/opt/infra/mimirelation/node/bin:/opt/infra/mimirelation/bin:/usr/local/bin:/usr/bin:/bin
 Environment=MIMIRELATION_LIVE=1
 Environment=MIMIRELATION_WEB_PORT=5173

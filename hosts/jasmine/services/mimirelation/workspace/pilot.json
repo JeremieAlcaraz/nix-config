@@ -2,6 +2,7 @@
   "host": "root@host.tailnet.example",
   "ctid": 157,
   "root": "/srv/mimirelation-dev",
+  "checkout": "/srv/mimirelation",
   "session": "mimirelation",
   "source_remote": "gitea@host.tailnet.example:jeremiealcaraz/mimirelation.git",
   "seed_commit": "25cc4a1e21564540c3d2e7fe91de350e9d10dbc7",

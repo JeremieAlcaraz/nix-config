@@ -6,5 +6,5 @@ export STARSHIP_CONFIG=/srv/mimirelation-dev/starship.toml
 export SSH_AUTH_SOCK=/run/mimirelation-dev/ssh-agent.sock
 export GITEA_CONFIG_PATH=/var/lib/mimirelation-gitea/tea.json
 alias pi=/srv/mimirelation-dev/launch.sh
-alias cdm='cd /srv/mimirelation-dev/mimirelation'
+alias cdm='cd /srv/mimirelation'
 eval "$(/root/.local/bin/starship init bash)"

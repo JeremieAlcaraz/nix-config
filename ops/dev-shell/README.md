@@ -22,9 +22,14 @@ Même règle que Worktrunk sur le Mac (`~/code/mimifit` et
 `~/code/mimifit.epic-expo-migration-v1`) :
 
 ```text
-/srv/<projet>-dev/<projet>             # checkout principal (champ repo)
-/srv/<projet>-dev/<projet>.<variante>  # branche, epic ou expérimentation (champ variants)
+/srv/<projet>             # checkout principal (champ repo)
+/srv/<projet>.<variante>  # branche, epic ou expérimentation (champ variants)
 ```
+
+L'état de l'atelier (sessions et profil Pi, lanceurs, dev-shell) reste hors du
+checkout, par exemple sous `/srv/<projet>-dev`. La forme historique
+`/srv/<projet>-dev/<projet>` reste acceptée par le validateur ; MimiRelation sur
+Jasmine utilise la forme courte depuis le 2026-12-20.
 
 Le checkout principal porte le nom du projet, jamais `repo`. Une variante est
 déclarée par son seul suffixe (`"variants": ["pi-engine"]`), en minuscules,

@@ -45,7 +45,7 @@ grep -Fq 'never commits or pushes Git changes' "$MARKER" || fail "marker lacks G
 [[ "$(jq -r '.spec.workloads[] | select(.name=="mimirelation-sync") | .source' "$ROOT/hosts/marigold/inventory.yaml")" == services/mimirelation-sync ]] || fail "Marigold workload missing"
 [[ "$(jq -r '.spec.workloads[] | select(.name=="mimirelation-sync") | .runtime' "$ROOT/hosts/marigold/inventory.yaml")" == native-launchd ]] || fail "Marigold workload runtime drift"
 [[ "$(yq -r '.spec.workloads[] | select(.name=="mimirelation") | .data_paths[]' "$ROOT/hosts/jasmine/inventory.yaml" | grep -xc /var/lib/mimirelation/pb_data)" == 1 ]] || fail "Jasmine PocketBase data boundary missing"
-[[ "$(yq -r '.spec.workloads[] | select(.name=="mimirelation") | .data_paths[]' "$ROOT/hosts/jasmine/inventory.yaml" | grep -xc /srv/mimirelation/repo)" == 1 ]] || fail "Jasmine mirror boundary missing"
+[[ "$(yq -r '.spec.workloads[] | select(.name=="mimirelation") | .data_paths[]' "$ROOT/hosts/jasmine/inventory.yaml" | grep -xc /var/lib/mimirelation-retired-mirror)" == 1 ]] || fail "Jasmine retired mirror boundary missing"
 
 fake="$(mktemp -d)"
 trap 'rm -rf "$fake"' EXIT

@@ -4,7 +4,7 @@
   "version": "2.1.353",
   "node_version": "v22.23.3",
   "prefix": "/opt/infra/mimirelation-dev/claude-code",
-  "checkout": "/srv/mimirelation-dev/mimirelation",
+  "checkout": "/srv/mimirelation",
   "run_as": "root",
   "remote_control_unit": "mimirelation-claude-remote.service",
   "remote_control_enabled": true,
