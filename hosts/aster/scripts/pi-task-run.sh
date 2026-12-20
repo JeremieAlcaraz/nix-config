@@ -5,6 +5,7 @@ export COPYFILE_DISABLE=1
 
 CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
+TRANSPORT="${ASTER_TASK_TRANSPORT:-pct}"
 RUNS_DIR="${ASTER_RUNS_DIR:-/srv/pi-worker/runs}"
 LOCAL_COLLECT_ROOT="${ASTER_LOCAL_COLLECT_ROOT:-/tmp/aster-runs}"
 PROJECT_EXCLUDE_FILE="${ASTER_PROJECT_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-task-project.exclude}"
@@ -57,9 +58,17 @@ Examples:
 EOF
 }
 
+# Shared command and stdin/stdout path for both transports (including tar).
+# The legacy function name refers to the default transport only.
 pct_sh() {
   local script="$1"
-  ssh_cmd "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${script}")"
+  local quoted
+  quoted="'${script//\'/\'\\\'\'}'"
+  if [[ "${TRANSPORT}" == direct ]]; then
+    tailscale ssh root@aster "sh -lc ${quoted}"
+  else
+    ssh_cmd "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc ${quoted}"
+  fi
 }
 
 require_run_id() {
@@ -127,12 +136,14 @@ command_start() {
   TMP_TO_CLEAN="${tmp_dir}"
 
   log "creating remote workspace ${run_dir}"
-  ssh_cmd "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
+  if [[ "${TRANSPORT}" == pct ]]; then
+    ssh_cmd "${CROCUS_HOST}" "pct status ${CTID} | grep -q 'status: running'"
+  fi
   pct_sh "set -e; mkdir -p $(shell_quote "${run_dir}/input") $(shell_quote "${run_dir}/work") $(shell_quote "${run_dir}/artifacts") $(shell_quote "${run_dir}/logs")"
 
   log "copying project ${project} with progress cache"
-  tar -C "${project}" --exclude-from "${PROJECT_EXCLUDE_FILE}" -czf - . | ssh_cmd "${CROCUS_HOST}" \
-    "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C $(shell_quote "${run_dir}/work") 2>/dev/null; chown -R root:root $(shell_quote "${run_dir}/work")'"
+  tar -C "${project}" --exclude-from "${PROJECT_EXCLUDE_FILE}" -czf - . | pct_sh \
+    "set -e; tar -xzf - -C $(shell_quote "${run_dir}/work") 2>/dev/null; chown -R root:root $(shell_quote "${run_dir}/work")"
 
   cat >"${tmp_dir}/metadata.env" <<EOF_META
 RUN_ID=${run_id}
@@ -244,8 +255,8 @@ PY
   chmod +x "${tmp_dir}/run-worker.sh"
 
   log "installing run metadata and temporary secret env"
-  tar -C "${tmp_dir}" -czf - metadata.env .env run-worker.sh | ssh_cmd "${CROCUS_HOST}" \
-    "pct exec ${CTID} -- sh -lc 'set -e; tar -xzf - -C $(shell_quote "${run_dir}") 2>/dev/null; chown root:root $(shell_quote "${run_dir}/.env") $(shell_quote "${run_dir}/metadata.env") $(shell_quote "${run_dir}/run-worker.sh"); chmod 600 $(shell_quote "${run_dir}/.env"); chmod 755 $(shell_quote "${run_dir}/run-worker.sh")'"
+  tar -C "${tmp_dir}" -czf - metadata.env .env run-worker.sh | pct_sh \
+    "set -e; tar -xzf - -C $(shell_quote "${run_dir}") 2>/dev/null; chown root:root $(shell_quote "${run_dir}/.env") $(shell_quote "${run_dir}/metadata.env") $(shell_quote "${run_dir}/run-worker.sh"); chmod 600 $(shell_quote "${run_dir}/.env"); chmod 755 $(shell_quote "${run_dir}/run-worker.sh")"
 
   log "starting tmux session ${session}"
   pct_sh "set -e; tmux new-session -d -s $(shell_quote "${session}") $(shell_quote "bash ${run_dir}/run-worker.sh")"
@@ -410,8 +421,7 @@ command_collect() {
   log "collecting ${run_id} to ${dest}"
   local collect_script
   collect_script="set -e; cd $(shell_quote "${run_dir}"); paths=''; for path in logs artifacts work/.cache/star-enrichment/state.json work/.cache/star-enrichment/results.jsonl work/.cache/star-enrichment/errors.jsonl work/output; do test -e \"\$path\" && paths=\"\$paths \$path\"; done; test -n \"\$paths\"; tar -czf - \$paths 2>/dev/null"
-  ssh_cmd "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc $(printf '%q' "${collect_script}")" \
-    | tar -xzf - -C "${dest}"
+  pct_sh "${collect_script}" | tar -xzf - -C "${dest}"
   log "collected to ${dest}"
 }
 
@@ -435,6 +445,10 @@ command_clean() {
 }
 
 main() {
+  case "${TRANSPORT}" in
+    pct|direct) ;;
+    *) fail 'ASTER_TASK_TRANSPORT must be pct or direct' ;;
+  esac
   local command="${1:-}"
   case "${command}" in
     start) shift; command_start "$@" ;;
