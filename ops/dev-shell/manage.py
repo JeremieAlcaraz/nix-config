@@ -41,9 +41,10 @@ def declaration(host):
     for workload in spec.get('workloads', []):
         source = (host_dir / workload['source']).resolve()
         assert source.is_relative_to(host_dir.resolve()), 'Workload outside host'
-        path = source / 'dev-shell.json'
-        if path.exists():
-            profiles.append((path, workload))
+        # The profile sits at the workload root or in its workspace/ (dev workshop merged into the app workload).
+        for path in [source / 'dev-shell.json', source / 'workspace/dev-shell.json']:
+            if path.exists():
+                profiles.append((path, workload))
     assert len(profiles) == 1, 'Declare exactly one dev-shell.json under an inventoried workload'
     path, workload = profiles[0]
     cfg = json.loads(path.read_text())
