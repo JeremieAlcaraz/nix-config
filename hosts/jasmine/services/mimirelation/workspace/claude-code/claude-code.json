@@ -7,6 +7,7 @@
   "checkout": "/srv/mimirelation-dev/mimirelation",
   "run_as": "root",
   "remote_control_unit": "mimirelation-claude-remote.service",
-  "remote_control_enabled": false,
-  "run_as_note": "Root comme Pi et TUIOS (« Oui pour tout » de Jérémie le 2026-12-20, option a). Durcissement possible plus tard : utilisateur dédié (migrer aussi le checkout, Pi et TUIOS)."
+  "remote_control_enabled": true,
+  "run_as_note": "Root comme Pi et TUIOS (« Oui pour tout » de Jérémie le 2026-12-20, option a). Durcissement possible plus tard : utilisateur dédié (migrer aussi le checkout, Pi et TUIOS).",
+  "spawn": "same-dir"
 }
