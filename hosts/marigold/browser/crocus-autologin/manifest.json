@@ -5,10 +5,20 @@
   "description": "Lance automatiquement la connexion Tailscale (realm tailscale) sur l'écran de login Proxmox de Crocus. Désactivation : ?manuel.",
   "content_scripts": [
     {
-      "matches": ["https://host.tailnet.example/*"],
-      "js": ["autologin.js"],
+      "matches": [
+        "https://host.tailnet.example/*"
+      ],
+      "js": [
+        "autologin.js"
+      ],
       "run_at": "document_idle",
       "world": "MAIN"
     }
-  ]
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
 }
