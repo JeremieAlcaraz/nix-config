@@ -9,7 +9,7 @@ Code : dépôt `jeremiealcaraz/tuios-tools` (`cmd/tuios-open`, `internal/opener`
 1. Sur Jasmine ou Aster, `urls` (⏎) ou `tuios-open <lien>` écrit le lien dans
    `/root/.cache/tuios-open.sock`.
 2. Ce socket n’existe que pendant une connexion SSH de l’alias `jasmine-tuios`
-   (`hosts/jasmine/services/mimirelation-dev/ssh-config`) ou `aster-tuios`
+   (`hosts/jasmine/services/mimirelation/workspace/ssh-config`) ou `aster-tuios`
    (`hosts/aster/ssh-config`), celle que TUIOS ouvre pour `[hosts.jasmine]` ou
    `[hosts.aster]`. Son `RemoteForward` le relie au socket du Mac.
 3. Sur le Mac, launchd écoute `~/.local/state/tuios-open/open.sock` (mode

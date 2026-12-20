@@ -1,4 +1,4 @@
-# Managed by infra hosts/jasmine/services/mimirelation-dev/manage.py.
+# Managed by infra hosts/jasmine/services/mimirelation/workspace/manage.py.
 Host mimirelation
     HostName host.tailnet.example
     User root

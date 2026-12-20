@@ -1,0 +1,12 @@
+{
+  "host": "root@host.tailnet.example",
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.353",
+  "node_version": "v22.23.3",
+  "prefix": "/opt/infra/mimirelation-dev/claude-code",
+  "checkout": "/srv/mimirelation-dev/mimirelation",
+  "run_as": "checkout-owner",
+  "refuse_root": true,
+  "remote_control_unit": "mimirelation-claude-remote.service",
+  "remote_control_enabled": false
+}
