@@ -1,0 +1,7 @@
+{
+  "host": "root@host.tailnet.example",
+  "env_file": "/etc/mimirelation/chat-99-v3.env",
+  "dropin": "/etc/systemd/system/mimirelation.service.d/76-reviewed-chat-v3.conf",
+  "assistant": "off",
+  "reason": "2026-12-20 : assistant IA désactivé à la demande de Jérémie (pas assez fiable pour l'instant). La clé Clover et le drop-in restent en place ; repasser à \"on\" puis `just mimirelation-chat apply` pour réactiver."
+}
