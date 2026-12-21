@@ -58,6 +58,10 @@ def declaration(host):
     assert any(Path(cfg['state_root']).is_relative_to(p) and cfg['state_root'] != p
                for p in workload['data_paths']), 'Profile must live below an inventoried workload data path'
     assert all(re.fullmatch(r'[a-zA-Z0-9_.@-]+', s) for s in cfg.get('preserve_services', []))
+    # Optional workload tooling: Debian package names and exported environment (paths only).
+    assert all(re.fullmatch(r'[a-z0-9][a-z0-9.+-]*', p) for p in cfg.get('extra_packages', []))
+    assert all(re.fullmatch(r'[A-Z_][A-Z0-9_]*', k) and PATH.fullmatch(v) and '..' not in Path(v).parts
+               for k, v in cfg.get('environment', {}).items())
     dns = spec['identity']['tailscale_dns']
     assert re.fullmatch(r'[a-zA-Z0-9.-]+', dns)
     return cfg, cfg['user'] + '@' + dns, path

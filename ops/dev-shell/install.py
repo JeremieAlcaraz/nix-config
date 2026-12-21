@@ -64,7 +64,7 @@ def execute(payload):
     else:
         before = services(cfg.get('preserve_services', []))
         env = {**os.environ, 'DEBIAN_FRONTEND': 'noninteractive', 'NEEDRESTART_MODE': 'l'}
-        missing = [p for p in PACKAGES if subprocess.run(
+        missing = [p for p in PACKAGES + cfg.get('extra_packages', []) if subprocess.run(
             ['dpkg-query', '-W', '-f=${Status}', p], capture_output=True, text=True
         ).stdout.strip() != 'install ok installed']
         if missing:
@@ -99,6 +99,8 @@ def execute(payload):
         lines.append('set -g INFRA_DEV_EXTRA_PATHS ' + ' '.join("'" + p + "'" for p in cfg['extra_paths']))
         if cfg.get('agent_socket'):
             lines.append("set -g INFRA_DEV_AGENT_SOCKET '" + cfg['agent_socket'] + "'")
+        for key, value in sorted(cfg.get('environment', {}).items()):
+            lines.append('set -gx ' + key + " '" + value + "'")
         env_path = root / 'environment.fish'
         env_path.write_text('\n'.join(lines) + '\n')
         env_path.chmod(0o600)
@@ -121,6 +123,9 @@ def execute(payload):
         assert services(cfg.get('preserve_services', [])) == before, 'Preserved service state/PID changed'
     eza_version = json.loads(payload['files']['tools.json'])['eza']['version']
     assert eza_version in run([str(root / 'bin/eza'), '--version'], capture_output=True, text=True).stdout
+    for package in cfg.get('extra_packages', []):
+        assert run(['dpkg-query', '-W', '-f=${Status}', package], capture_output=True,
+                   text=True).stdout.strip() == 'install ok installed', 'Missing package: ' + package
     for command in ['fish', 'git', 'rg', 'fdfind', 'batcat', 'fzf', 'tree', 'htop', 'nano']:
         assert shutil.which(command), 'Missing tool: ' + command
     run(['/usr/bin/fish', '-i', '-c',
