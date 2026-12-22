@@ -26,7 +26,7 @@ ATLAS_SHA="$(git -C "$ATLAS" rev-parse --short=8 HEAD)"
 RELEASE="$(date -u +%Y%m%dT%H%M%SZ)-i${INFRA_SHA}-a${ATLAS_SHA}"
 
 if [[ "$MODE" == dry-run ]]; then
-  echo "DRY RUN: build infra-atlas@${ATLAS_SHA} from infra@${INFRA_SHA} (pnpm ${PNPM_VERSION}: install, sync, test, build),"
+  echo "DRY RUN: build infra-atlas@${ATLAS_SHA} from infra@${INFRA_SHA} (pnpm ${PNPM_VERSION}: install, test, sync, build),"
   echo "then rsync dist/ to ${TARGET}:/srv/atlas/releases/${RELEASE}, switch current under flock, keep ${KEEP} releases."
   echo "No build, SSH or remote mutation was performed."
   exit 0
@@ -35,8 +35,10 @@ fi
 pnpm() { npx --yes "pnpm@${PNPM_VERSION}" "$@"; }
 cd "$ATLAS"
 pnpm install --frozen-lockfile
-INFRA_REPO="$INFRA" pnpm sync
+# Les tests vérifient le code sur le snapshot commité (fixture) ; sync valide ensuite les données
+# d'infra et échoue sur toute incohérence d'import, sans toucher la release servie.
 pnpm test
+INFRA_REPO="$INFRA" pnpm sync
 pnpm build
 test -f dist/index.html
 
