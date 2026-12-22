@@ -1,0 +1,19 @@
+# Infra Atlas : fichiers statiques seulement, servis sur le port 80 du CT.
+# La publication HTTPS passe par le Tailscale Service svc:atlas (infra#1014).
+{
+	auto_https off
+}
+
+:80 {
+	root * /srv/atlas/current
+	encode gzip
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@pages not path /assets/*
+	header @pages Cache-Control "no-cache"
+
+	# Liens directs de la SPA (/tools/pi, /hosts/daisy/anemone) : renvoi vers index.html.
+	try_files {path} /index.html
+	file_server
+}
