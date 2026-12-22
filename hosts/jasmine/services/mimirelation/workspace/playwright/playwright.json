@@ -4,5 +4,5 @@
   "version": "1.61.1",
   "prefix": "/opt/infra/mimirelation-dev/playwright/cli",
   "browsers_path": "/opt/infra/mimirelation-dev/playwright/browsers",
-  "browsers": ["chromium"]
+  "browsers": ["chromium", "chromium-headless-shell"]
 }
