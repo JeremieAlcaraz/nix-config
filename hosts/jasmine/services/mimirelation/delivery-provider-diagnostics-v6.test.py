@@ -1,8 +1,8 @@
 import base64, importlib.util, json, subprocess, types, unittest
 from pathlib import Path
 HERE=Path(__file__).parent
-spec=importlib.util.spec_from_file_location('diag',HERE/'delivery-provider-diagnostics-v5.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
-spec=importlib.util.spec_from_file_location('fixtures',HERE/'delivery-runner-v5.test.py');fixtures=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixtures)
+spec=importlib.util.spec_from_file_location('diag',HERE/'delivery-provider-diagnostics-v6.py');d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
+spec=importlib.util.spec_from_file_location('fixtures',HERE/'delivery-runner-v6.test.py');fixtures=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixtures)
 def completed(data):return types.SimpleNamespace(stdout=json.dumps(data).encode(),stderr=b'',returncode=0)
 def failure():return dict(ok=False,fictional=True,pocketbaseConnected=False,effects=False,code='acceptance_contract_failed',diagnostic=dict(kind='acceptance',code='notes_fields_mismatch',step='field_validation',caseNumber=1,errorTypes=['Error'],technicalCodes=[],assertions=dict(bodyMatches=False,targetMatches=True)))
 class Tests(unittest.TestCase):
@@ -15,7 +15,7 @@ class Tests(unittest.TestCase):
   class Proxy:
    def main(self,payload):return fixtures.r.main(payload,f)
    def __getattr__(self,name):return getattr(fixtures.r,name)
-  payload=dict(runner=base64.b64encode((HERE/'delivery-runner-v5.py').read_bytes()).decode(),payload={**p,'phase':'status'},diagnosticSource=p['source'],diagnosticSourceSha256=fixtures.sha(p['source'].encode()))
+  payload=dict(runner=base64.b64encode((HERE/'delivery-runner-v6.py').read_bytes()).decode(),payload={**p,'phase':'status'},diagnosticSource=p['source'],diagnosticSourceSha256=fixtures.sha(p['source'].encode()))
   commands=[]
   def run(args,**kwargs):commands.append(args);return completed(failure())
   result=d.main(payload,runner_factory=Proxy,run=run)
