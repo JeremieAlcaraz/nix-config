@@ -6,7 +6,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE="$HERE/../services/atlas"
 case "${1:-dry-run}" in
   dry-run)
-    printf '%s\n' 'gentian dry-run: on the existing CT only, install Debian caddy and curl, create /srv/atlas/releases with a bootstrap page if no release exists, install services/atlas/Caddyfile after caddy validate, then enable and reload caddy. Existing releases and the current link are never replaced. No remote connection.'
+    printf '%s\n' 'gentian dry-run: on the existing CT only, install Debian caddy, curl and rsync, create /srv/atlas/releases with a bootstrap page if no release exists, install services/atlas/Caddyfile after caddy validate, then enable and reload caddy. Existing releases and the current link are never replaced. No remote connection.'
     exit 0 ;;
   apply) [[ $# == 1 ]] || exit 2 ;;
   *) printf 'Usage: %s [dry-run|apply]\n' "$0" >&2; exit 2 ;;
@@ -21,7 +21,7 @@ remote='set -euo pipefail
   tar -xf - -C "$tmp" -- Caddyfile bootstrap.html
   export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y --no-install-recommends caddy curl
+  apt-get install -y --no-install-recommends caddy curl rsync
   install -d -o root -g root -m 0755 /srv/atlas /srv/atlas/releases
   if [ ! -e /srv/atlas/current ]; then
     install -d -o root -g root -m 0755 /srv/atlas/releases/bootstrap
