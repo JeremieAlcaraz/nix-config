@@ -1,0 +1,27 @@
+[Unit]
+Description=Health answer for the Homarr dashboard (ok or down, nothing else)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/default/health-beacon
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/health-beacon.py $HEALTH_BEACON_ARGS
+DynamicUser=true
+Restart=always
+RestartSec=10s
+MemoryMax=64M
+TasksMax=32
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectControlGroups=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target
