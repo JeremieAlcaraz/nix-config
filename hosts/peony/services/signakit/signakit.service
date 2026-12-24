@@ -1,0 +1,23 @@
+[Unit]
+Description=Signakit email signature studio
+After=network-online.target brand.service
+Wants=network-online.target
+
+[Service]
+Restart=always
+RestartSec=5
+WorkingDirectory=/opt/daisy-apps/signakit/app
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3012
+Environment=SIGNAKIT_DATA_DIR=/opt/daisy-apps/signakit/data
+# MimiBrand runs on the same host: publish images through loopback.
+Environment=SIGNAKIT_IMAGE_HOST_URL=http://127.0.0.1:3006
+ExecStartPre=/usr/bin/install -d -m 0700 /opt/daisy-apps/signakit/data
+ExecStart=/usr/bin/node /opt/daisy-apps/signakit/app/src/server/main.mjs
+UMask=0077
+NoNewPrivileges=true
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+version: "0.5"
+
+# Reference topology only: systemd (signakit.service) is the production supervisor.
+
+processes:
+  signakit:
+    working_dir: /opt/daisy-apps/signakit/app
+    command: /usr/bin/node src/server/main.mjs
+    environment:
+      - HOST=127.0.0.1
+      - PORT=3012
+      - SIGNAKIT_DATA_DIR=/opt/daisy-apps/signakit/data
+      - SIGNAKIT_IMAGE_HOST_URL=http://127.0.0.1:3006
+    availability:
+      restart: "always"
