@@ -7,7 +7,6 @@ network access to the application itself. Checks are local and read-only.
 import argparse
 import http.server
 import socket
-import subprocess
 import sys
 import threading
 import time
@@ -17,7 +16,10 @@ CACHE_SECONDS = 10
 
 
 def unit_active(unit):
-    return subprocess.run(["systemctl", "is-active", "--quiet", unit], timeout=5).returncode == 0
+    # The control group lists the live processes of the unit. An unprivileged
+    # account cannot query systemd itself on these hosts.
+    with open(f"/sys/fs/cgroup/system.slice/{unit}/cgroup.procs") as handle:
+        return bool(handle.read().strip())
 
 
 def port_listening(port):
