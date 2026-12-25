@@ -39,7 +39,7 @@ for file in "$cache/deps/node_modules/.package-lock.json" "$cache/deps/.lock.sha
 done
 ui=/srv/mimicontent/apps/kiwifs/ui
 [[ "$(cat "$cache/deps/.lock.sha256")" == "$(cat "$ui/package.json" "$ui/package-lock.json" "$ui/.npmrc" | sha256sum | awk '{print $1}')" ]] || {
-  echo "npm dependencies are stale; run just mimicontent-cutover prepare --confirm" >&2
+  echo "npm dependencies are stale; run python3 hosts/bluebell/services/content/workspace/cutover/manage.py prepare --confirm" >&2
   exit 1
 }
 
