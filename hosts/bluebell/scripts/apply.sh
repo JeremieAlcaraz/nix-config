@@ -23,7 +23,7 @@ Bluebell persistent content runtime plan
   source:        $SERVICE_DIR
   runtime user:  contentdev
   code:          /srv/mimicontent (Git checkout, read-only for the service)
-  content root:  /var/lib/content/repo/content (durable Git, read-only until #763)
+  content root:  /srv/mimicontent/content (same checkout, read-only until #763)
   state root:    /var/lib/content/runtime
   cache root:    /var/cache/content
   backend:       127.0.0.1:3333 (loopback only)
@@ -34,7 +34,7 @@ EOF
 if [[ "$MODE" == dry-run ]]; then
   cat <<'EOF'
 DRY RUN: no SSH connection, package installation, dependency convergence, service enablement or restart was performed.
-Use `prerequisites` only during first reconstruction before the workspace exists. Normal `apply` requires the separately provisioned content and MimiContent Git workspaces, converges remote dependencies, validates systemd and Process Compose, and enables the read-only runtime. It never provisions a workspace implicitly.
+Use `prerequisites` only during first reconstruction before the workspace exists. Normal `apply` requires the separately provisioned MimiContent Git workspace, converges remote dependencies, validates systemd and Process Compose, and enables the read-only runtime. It never provisions a workspace implicitly.
 EOF
   exit 0
 fi

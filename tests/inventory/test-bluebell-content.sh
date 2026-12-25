@@ -41,22 +41,21 @@ grep -Fq 'Restart=always' "$SERVICE/content.service" || fail "systemd restart is
 grep -Fq -- '--no-server' "$SERVICE/content.service" || fail "Process Compose control server is not disabled"
 grep -Fq 'ProtectSystem=strict' "$SERVICE/content.service" || fail "systemd filesystem hardening missing"
 grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' "$SERVICE/content.service" || fail "Git checkout is writable by the service"
-grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' "$SERVICE/content.service" || fail "durable Git workspace is writable before #763"
-grep -Fqx 'BindPaths=/var/lib/content/runtime/kiwi-state:/var/lib/content/repo/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
-grep -Fqx 'BindPaths=/var/lib/content/runtime/server.lock:/var/lib/content/repo/content/.kiwi/server.lock' "$SERVICE/content.service" || fail "runtime lock is not isolated"
-if grep -Eq '^ReadWritePaths=/var/lib/content(/repo)?$' "$SERVICE/content.service"; then
+grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' "$SERVICE/content.service" || fail "former content workspace is writable"
+grep -Fqx 'BindPaths=/var/lib/content/runtime/kiwi-state:/srv/mimicontent/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
+grep -Fqx 'BindPaths=/var/lib/content/runtime/server.lock:/srv/mimicontent/content/.kiwi/server.lock' "$SERVICE/content.service" || fail "runtime lock is not isolated"
+if grep -Eq '^ReadWritePaths=(/var/lib/content(/repo)?|/srv/mimicontent(/content.*)?)$' "$SERVICE/content.service"; then
   fail "durable workspace has a broad write grant before #763"
 fi
 for condition in \
-  'ConditionPathExists=/var/lib/content/.CONTENT_GIT_WORKSPACE' \
-  'ConditionPathExists=/var/lib/content/repo/.git' \
-  'ConditionPathIsDirectory=/var/lib/content/repo/content'; do
+  'ConditionPathExists=/srv/mimicontent/.git' \
+  'ConditionPathIsDirectory=/srv/mimicontent/content'; do
   grep -Fqx "$condition" "$SERVICE/content.service" || fail "missing workspace condition: $condition"
 done
 grep -Fq 'Requires=tailscaled.service' "$SERVICE/content.service" || fail "Tailscale dependency missing"
 
 for expected in \
-  'KIWIFS_CONTENT_ROOT=/var/lib/content/repo/content' \
+  'KIWIFS_CONTENT_ROOT=/srv/mimicontent/content' \
   'KIWIFS_HOST=127.0.0.1' \
   'KIWIFS_PORT=3333' \
   'KIWIFS_VERSIONING=none' \
@@ -78,11 +77,12 @@ if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content.conf" >/dev/n
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in 'git-workspace.sh" check' "grep -Fq '__TAILSCALE_IPV4__'" 'workspace/prepare-runtime.sh' '/srv/mimicontent-dev/.infra-workspace.json' \
+for expected in "grep -Fq '__TAILSCALE_IPV4__'" 'workspace/prepare-runtime.sh' '/srv/mimicontent-dev/.infra-workspace.json' \
   'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now' 'http://127.0.0.1:5174/health'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
 
+grep -Fq 'KIWI=/srv/mimicontent/content/.kiwi' "$SERVICE/workspace/prepare-runtime.sh" || fail "KiwiFS state mount points are not prepared"
 grep -Fq 'mutagen' "$HOST_SCRIPTS/apply.sh" && fail "apply still depends on Mutagen"
 grep -Fq 'never provisions a workspace implicitly' "$HOST_SCRIPTS/apply.sh" || fail "runtime mutation boundaries are not explicit"
 workspace_dry_run="$("$HOST_SCRIPTS/content-workspace.sh" dry-run)"
@@ -96,6 +96,7 @@ if rg -n 'content/.content-readonly-smoke|live-mirror.json.*flush' "$HOST_SCRIPT
   fail "read-only smoke still depends on Mutagen-propagated content"
 fi
 grep -Fq "git -C \"\$WORKSPACE\" ls-files 'content/**/*.md'" "$SERVICE/readonly-smoke.sh" || fail "read-only smoke does not use a tracked durable fixture"
+grep -Fqx 'WORKSPACE=/srv/mimicontent' "$SERVICE/readonly-smoke.sh" || fail "read-only smoke does not target the served checkout"
 grep -Fq 'git -C "$WORKSPACE" status --porcelain' "$SERVICE/readonly-smoke.sh" || fail "read-only smoke does not verify workspace cleanliness"
 
 [[ "$(jq '[.services[] | select(.name == "content")] | length' "$TAILSCALE_SERVICES")" == "1" ]] || fail "content service declaration missing or duplicated"
@@ -132,4 +133,4 @@ for recipe in plan check apply; do
 done
 "$ROOT/tests/inventory/test-content-git-workspace.sh" >/dev/null
 
-printf 'Bluebell content tests: split code/data roots, read-only cutover boundary, Git confinement, network and recovery contracts passed\n'
+printf 'Bluebell content tests: single checkout, read-only cutover boundary, Git confinement, network and recovery contracts passed\n'

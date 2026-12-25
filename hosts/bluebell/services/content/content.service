@@ -7,9 +7,7 @@ Requires=tailscaled.service
 ConditionPathExists=/srv/mimicontent/.git
 ConditionPathExists=/srv/mimicontent-dev/.infra-workspace.json
 ConditionPathExists=/srv/mimicontent/apps/kiwifs/process-compose.j12z.yaml
-ConditionPathExists=/var/lib/content/.CONTENT_GIT_WORKSPACE
-ConditionPathExists=/var/lib/content/repo/.git
-ConditionPathIsDirectory=/var/lib/content/repo/content
+ConditionPathIsDirectory=/srv/mimicontent/content
 
 [Service]
 Type=simple
@@ -46,10 +44,12 @@ ReadWritePaths=/srv/mimicontent/apps/kiwifs/tmp
 # Vite 5 écrit un fichier temporaire à côté de vite.config.ts à chaque démarrage. Le dossier
 # ui/ est root:contentdev 1775 : le service y crée ce fichier sans pouvoir toucher au code.
 ReadWritePaths=/srv/mimicontent/apps/kiwifs/ui
-# The durable Git workspace is deliberately read-only until #763.
+# Les contenus servis sont ceux du checkout, en lecture seule jusqu'à #763. L'ancien checkout
+# /var/lib/content/repo n'est plus lu ; il reste en place pour le retour arrière.
 ReadOnlyPaths=/var/lib/content/repo
-BindPaths=/var/lib/content/runtime/kiwi-state:/var/lib/content/repo/content/.kiwi/state
-BindPaths=/var/lib/content/runtime/server.lock:/var/lib/content/repo/content/.kiwi/server.lock
+# Points de montage ignorés par Git, créés par prepare-runtime.sh.
+BindPaths=/var/lib/content/runtime/kiwi-state:/srv/mimicontent/content/.kiwi/state
+BindPaths=/var/lib/content/runtime/server.lock:/srv/mimicontent/content/.kiwi/server.lock
 ReadWritePaths=/var/cache/content
 ReadWritePaths=/var/lib/content/runtime
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

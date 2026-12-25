@@ -9,9 +9,8 @@ esac
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$ROOT/check-prerequisites.sh"
-CONTENT_WORKSPACE_MARKER_SOURCE="$ROOT/.CONTENT_GIT_WORKSPACE" "$ROOT/git-workspace.sh" check
 
-grep -Fqx 'KIWIFS_CONTENT_ROOT=/var/lib/content/repo/content' /etc/content/content.conf
+grep -Fqx 'KIWIFS_CONTENT_ROOT=/srv/mimicontent/content' /etc/content/content.conf
 grep -Fqx 'KIWIFS_VERSIONING=none' /etc/content/content.conf
 
 [[ -d /srv/mimicontent/.git && "$(stat -c '%U:%G' /srv/mimicontent)" == root:root ]] || {
@@ -27,9 +26,8 @@ systemctl is-active --quiet content.service
 [[ "$(systemctl show content.service -p User --value)" == contentdev ]]
 [[ "$(systemctl show content.service -p WorkingDirectory --value)" == /srv/mimicontent/apps/kiwifs ]]
 grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' /etc/systemd/system/content.service
-grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' /etc/systemd/system/content.service
-if grep -Fqx 'ReadWritePaths=/var/lib/content/repo' /etc/systemd/system/content.service; then
-  echo "durable content workspace became writable before #763" >&2
+if grep -Eq '^ReadWritePaths=/srv/mimicontent(/content.*)?$' /etc/systemd/system/content.service; then
+  echo "served contents became writable before #763" >&2
   exit 1
 fi
 

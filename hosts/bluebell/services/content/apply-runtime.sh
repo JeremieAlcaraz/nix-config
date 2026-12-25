@@ -3,18 +3,16 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP=/srv/mimicontent/apps/kiwifs
-CONTENT_WORKSPACE=/var/lib/content/repo
-CONTENT_ROOT="$CONTENT_WORKSPACE/content"
+CONTENT_ROOT=/srv/mimicontent/content
 UNIT=content.service
 
-for file in content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE workspace/prepare-runtime.sh; do
+for file in content.conf content.service workspace/prepare-runtime.sh; do
   [[ -f "$ROOT/$file" ]] || { echo "missing runtime declaration: $file" >&2; exit 1; }
 done
-[[ -d /srv/mimicontent/.git && -f /srv/mimicontent-dev/.infra-workspace.json ]] || {
+[[ -d /srv/mimicontent/.git && -d "$CONTENT_ROOT" && -f /srv/mimicontent-dev/.infra-workspace.json ]] || {
   echo "missing MimiContent workspace; run just workspace plan bluebell mimicontent" >&2
   exit 1
 }
-CONTENT_WORKSPACE_MARKER_SOURCE="$ROOT/.CONTENT_GIT_WORKSPACE" "$ROOT/git-workspace.sh" check
 
 if grep -Fq '__TAILSCALE_IPV4__' "$ROOT/content.conf"; then
   echo "content must use loopback behind svc:content" >&2
@@ -28,8 +26,7 @@ install -d -m 0755 -o contentdev -g contentdev \
   /var/cache/content/xdg \
   /var/lib/content/go \
   /var/lib/content/runtime \
-  /var/lib/content/runtime/kiwi-state \
-  "$CONTENT_ROOT/.kiwi/state"
+  /var/lib/content/runtime/kiwi-state
 bash "$ROOT/workspace/prepare-runtime.sh"
 systemctl stop "$UNIT" 2>/dev/null || true
 install -m 0644 -o contentdev -g contentdev /dev/null /var/lib/content/runtime/server.lock

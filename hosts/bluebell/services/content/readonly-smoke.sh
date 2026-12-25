@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WORKSPACE=/var/lib/content/repo
+WORKSPACE=/srv/mimicontent
 ROOT="$WORKSPACE/content"
-tracked="$(runuser -u contentdev -- git -C "$WORKSPACE" ls-files 'content/**/*.md' | LC_ALL=C sort | awk 'NR == 1 { first = $0 } END { print first }')"
+tracked="$(git -C "$WORKSPACE" ls-files 'content/**/*.md' | LC_ALL=C sort | awk 'NR == 1 { first = $0 } END { print first }')"
 [[ -n "$tracked" ]] || { echo "missing tracked Markdown fixture" >&2; exit 1; }
 relative="${tracked#content/}"
 [[ "$relative" != "$tracked" ]] || { echo "fixture escaped content/" >&2; exit 1; }
@@ -11,6 +11,7 @@ FIXTURE="$WORKSPACE/$tracked"
 CREATE="$ROOT/.content-readonly-create.md"
 [[ -f "$FIXTURE" ]] || { echo "missing tracked read-only fixture" >&2; exit 1; }
 [[ ! -e "$CREATE" ]] || { echo "unexpected read-only create fixture" >&2; exit 1; }
+status_before="$(git -C "$WORKSPACE" status --porcelain)"
 before="$(sha256sum "$FIXTURE" | awk '{print $1}')"
 
 urlencode() {
@@ -38,8 +39,8 @@ request_must_fail DELETE "$relative"
 after="$(sha256sum "$FIXTURE" | awk '{print $1}')"
 [[ "$after" == "$before" ]] || { echo "read-only fixture checksum changed" >&2; exit 1; }
 [[ ! -e "$CREATE" ]] || { echo "read-only create request wrote a file" >&2; exit 1; }
-[[ -z "$(runuser -u contentdev -- git -C "$WORKSPACE" status --porcelain)" ]] || {
-  echo "durable workspace became dirty during read-only smoke" >&2
+[[ "$(git -C "$WORKSPACE" status --porcelain)" == "$status_before" ]] || {
+  echo "served checkout changed during read-only smoke" >&2
   exit 1
 }
-echo "Content durable workspace remains read-only"
+echo "Served MimiContent checkout remains read-only"

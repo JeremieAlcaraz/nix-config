@@ -25,6 +25,11 @@ for directory in "$APP/tmp" "$UI/node_modules" "$UI/dist"; do
   [[ ! -L "$directory" ]] || { echo "unexpected symlink: $directory" >&2; exit 1; }
   [[ -d "$directory" ]] || install -d -m 0755 -o root -g root "$directory"
 done
+# État et verrou KiwiFS : le service monte ici ceux de /var/lib/content/runtime. Ignorés par Git.
+KIWI=/srv/mimicontent/content/.kiwi
+[[ -d "$KIWI" && ! -L "$KIWI/state" && ! -L "$KIWI/server.lock" ]] || { echo "unexpected content state: $KIWI" >&2; exit 1; }
+install -d -m 0755 -o root -g root "$KIWI/state"
+[[ -e "$KIWI/server.lock" ]] || install -m 0644 -o root -g root /dev/null "$KIWI/server.lock"
 chown root:contentdev "$UI"
 chmod 1775 "$UI"
 
