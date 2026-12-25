@@ -53,6 +53,8 @@ if [[ "$MODE" == prerequisites ]]; then
   exit 0
 fi
 
+"$ROOT/hosts/bluebell/scripts/dns.sh" apply
+
 archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
 tar -C "$SERVICE_DIR" -cf "$archive" \

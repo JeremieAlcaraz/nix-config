@@ -1,0 +1,5 @@
+# Bluebell: sourced by dhclient-script before each DHCP event (Tailscale owns /etc/resolv.conf).
+# Managed by infra: hosts/bluebell/dns. Takes effect at the next event, no restart.
+make_resolv_conf() {
+    :
+}
