@@ -12,7 +12,7 @@ SERVICE_DIR="$ROOT/hosts/bluebell/services/content"
 
 for file in \
   bootstrap.sh runtime-versions.env check-prerequisites.sh \
-  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh; do
+  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh; do
   [[ -f "$SERVICE_DIR/$file" ]] || { echo "missing content declaration: $file" >&2; exit 1; }
 done
 
@@ -22,7 +22,7 @@ Bluebell persistent content runtime plan
   target:        root@bluebell (Tailscale SSH)
   source:        $SERVICE_DIR
   runtime user:  contentdev
-  code mirror:   /srv/j12zcontent/repo (Mutagen, /content ignored)
+  code:          /srv/mimicontent (Git checkout, read-only for the service)
   content root:  /var/lib/content/repo/content (durable Git, read-only until #763)
   state root:    /var/lib/content/runtime
   cache root:    /var/cache/content
@@ -34,7 +34,7 @@ EOF
 if [[ "$MODE" == dry-run ]]; then
   cat <<'EOF'
 DRY RUN: no SSH connection, package installation, dependency convergence, service enablement or restart was performed.
-Use `prerequisites` only during first reconstruction before the mirror exists. Normal `apply` requires the separately provisioned Git workspace and recreated code-only Mutagen session, converges remote dependencies, validates systemd and Process Compose, and enables the read-only runtime. It never provisions the workspace or recreates Mutagen implicitly.
+Use `prerequisites` only during first reconstruction before the workspace exists. Normal `apply` requires the separately provisioned content and MimiContent Git workspaces, converges remote dependencies, validates systemd and Process Compose, and enables the read-only runtime. It never provisions a workspace implicitly.
 EOF
   exit 0
 fi
@@ -53,16 +53,11 @@ if [[ "$MODE" == prerequisites ]]; then
   exit 0
 fi
 
-"$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-  "$ROOT/hosts/marigold/services/content-sync/mimicontent-live-mirror.json" flush
-"$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-  "$ROOT/hosts/marigold/services/content-sync/mimicontent-live-mirror.json" check
-
 archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
 tar -C "$SERVICE_DIR" -cf "$archive" \
   bootstrap.sh runtime-versions.env check-prerequisites.sh \
-  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh
+  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell \

@@ -3,7 +3,6 @@ set -euo pipefail
 
 WORKSPACE=/var/lib/content/repo
 ROOT="$WORKSPACE/content"
-LEGACY_ROOT=/srv/j12zcontent/repo/content
 tracked="$(runuser -u contentdev -- git -C "$WORKSPACE" ls-files 'content/**/*.md' | LC_ALL=C sort | awk 'NR == 1 { first = $0 } END { print first }')"
 [[ -n "$tracked" ]] || { echo "missing tracked Markdown fixture" >&2; exit 1; }
 relative="${tracked#content/}"
@@ -13,7 +12,6 @@ CREATE="$ROOT/.content-readonly-create.md"
 [[ -f "$FIXTURE" ]] || { echo "missing tracked read-only fixture" >&2; exit 1; }
 [[ ! -e "$CREATE" ]] || { echo "unexpected read-only create fixture" >&2; exit 1; }
 before="$(sha256sum "$FIXTURE" | awk '{print $1}')"
-legacy_status="$(find "$LEGACY_ROOT" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')"
 
 urlencode() {
   python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$1"
@@ -44,8 +42,4 @@ after="$(sha256sum "$FIXTURE" | awk '{print $1}')"
   echo "durable workspace became dirty during read-only smoke" >&2
   exit 1
 }
-[[ "$(find "$LEGACY_ROOT" -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | awk '{print $1}')" == "$legacy_status" ]] || {
-  echo "legacy Mutagen rollback content changed during read-only smoke" >&2
-  exit 1
-}
-echo "Content durable workspace and legacy rollback copy remain read-only"
+echo "Content durable workspace remains read-only"

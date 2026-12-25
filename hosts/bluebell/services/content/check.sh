@@ -14,10 +14,8 @@ CONTENT_WORKSPACE_MARKER_SOURCE="$ROOT/.CONTENT_GIT_WORKSPACE" "$ROOT/git-worksp
 grep -Fqx 'KIWIFS_CONTENT_ROOT=/var/lib/content/repo/content' /etc/content/content.conf
 grep -Fqx 'KIWIFS_VERSIONING=none' /etc/content/content.conf
 
-marker=/srv/j12zcontent/repo/.CONTENT_MUTAGEN_MIRROR
-[[ -r "$marker" ]] || { echo "missing runtime mirror marker: $marker" >&2; exit 1; }
-[[ "$(stat -c '%U:%G:%a' "$marker")" == root:contentdev:444 ]] || {
-  echo "unsafe runtime mirror marker ownership or mode" >&2
+[[ -d /srv/mimicontent/.git && "$(stat -c '%U:%G' /srv/mimicontent)" == root:root ]] || {
+  echo "missing root-owned checkout: /srv/mimicontent" >&2
   exit 1
 }
 
@@ -27,21 +25,21 @@ done
 systemctl is-enabled --quiet content.service
 systemctl is-active --quiet content.service
 [[ "$(systemctl show content.service -p User --value)" == contentdev ]]
-grep -Fqx 'ReadOnlyPaths=/srv/j12zcontent/repo/content' /etc/systemd/system/content.service
+[[ "$(systemctl show content.service -p WorkingDirectory --value)" == /srv/mimicontent/apps/kiwifs ]]
+grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' /etc/systemd/system/content.service
 grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' /etc/systemd/system/content.service
 if grep -Fqx 'ReadWritePaths=/var/lib/content/repo' /etc/systemd/system/content.service; then
   echo "durable content workspace became writable before #763" >&2
   exit 1
 fi
 
-for file in \
-  /srv/j12zcontent/repo/apps/kiwifs/ui/node_modules/.package-lock.json \
-  /srv/j12zcontent/repo/apps/kiwifs/ui/dist/index.html \
-  /var/lib/content/npm-lock.sha256; do
+cache=/var/cache/content/workspace
+for file in "$cache/deps/node_modules/.package-lock.json" "$cache/deps/.lock.sha256" "$cache/dist/index.html"; do
   [[ -r "$file" ]] || { echo "missing derived runtime artifact: $file" >&2; exit 1; }
 done
-[[ "$(cat /var/lib/content/npm-lock.sha256)" == "$(sha256sum /srv/j12zcontent/repo/apps/kiwifs/ui/package-lock.json | awk '{print $1}')" ]] || {
-  echo "npm dependency stamp does not match package-lock.json" >&2
+ui=/srv/mimicontent/apps/kiwifs/ui
+[[ "$(cat "$cache/deps/.lock.sha256")" == "$(cat "$ui/package.json" "$ui/package-lock.json" "$ui/.npmrc" | sha256sum | awk '{print $1}')" ]] || {
+  echo "npm dependencies are stale; run just mimicontent-cutover prepare --confirm" >&2
   exit 1
 }
 

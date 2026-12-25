@@ -19,7 +19,7 @@ grep -Fq "${AIR_VERSION}" <<<"$air_version"
 grep -Fq "v${PROCESS_COMPOSE_VERSION}" <<<"$process_compose_version"
 
 id contentdev >/dev/null 2>&1
-for directory in /srv/j12zcontent/repo /var/lib/content /var/cache/content; do
+for directory in /srv/j12zcontent /var/lib/content /var/cache/content; do
   [[ -d "$directory" ]] || { echo "missing directory: $directory" >&2; exit 1; }
   [[ "$(stat -c '%U:%G' "$directory")" == contentdev:contentdev ]] || {
     echo "unexpected ownership: $directory" >&2

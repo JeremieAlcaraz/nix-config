@@ -89,7 +89,6 @@ if ! id contentdev >/dev/null 2>&1; then
 fi
 install -d -m 0755 -o contentdev -g contentdev \
   /srv/j12zcontent \
-  /srv/j12zcontent/repo \
   /var/lib/content \
   /var/lib/content/runtime \
   /var/cache/content

@@ -40,7 +40,7 @@ grep -Fq 'User=contentdev' "$SERVICE/content.service" || fail "systemd user is n
 grep -Fq 'Restart=always' "$SERVICE/content.service" || fail "systemd restart is not permanent"
 grep -Fq -- '--no-server' "$SERVICE/content.service" || fail "Process Compose control server is not disabled"
 grep -Fq 'ProtectSystem=strict' "$SERVICE/content.service" || fail "systemd filesystem hardening missing"
-grep -Fqx 'ReadOnlyPaths=/srv/j12zcontent/repo/content' "$SERVICE/content.service" || fail "legacy Mutagen content rollback is not read-only"
+grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' "$SERVICE/content.service" || fail "Git checkout is writable by the service"
 grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' "$SERVICE/content.service" || fail "durable Git workspace is writable before #763"
 grep -Fqx 'BindPaths=/var/lib/content/runtime/kiwi-state:/var/lib/content/repo/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
 grep -Fqx 'BindPaths=/var/lib/content/runtime/server.lock:/var/lib/content/repo/content/.kiwi/server.lock' "$SERVICE/content.service" || fail "runtime lock is not isolated"
@@ -60,7 +60,7 @@ for expected in \
   'KIWIFS_HOST=127.0.0.1' \
   'KIWIFS_PORT=3333' \
   'KIWIFS_VERSIONING=none' \
-  'GOFLAGS=-p=1' \
+  'GOFLAGS="-p=1 -buildvcs=false"' \
   'NODE_OPTIONS=--max-old-space-size=768' \
   'KIWIFS_UI_HOST=127.0.0.1' \
   'KIWIFS_UI_PORT=5174' \
@@ -78,18 +78,17 @@ if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content.conf" >/dev/n
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in 'git-workspace.sh" check' "grep -Fq '__TAILSCALE_IPV4__'" 'go mod download' 'go build -o ./tmp/kiwifs .' 'npm-lock.sha256' 'npm ci --no-audit --no-fund' "tar -C '\$UI/dist' -xzf '\$APP/ui-dist.tar.gz'" \
+for expected in 'git-workspace.sh" check' "grep -Fq '__TAILSCALE_IPV4__'" 'workspace/prepare-runtime.sh' '/srv/mimicontent-dev/.infra-workspace.json' \
   'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now' 'http://127.0.0.1:5174/health'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
 
-grep -Fq 'services/content-sync/mimicontent-live-mirror.json" flush' "$HOST_SCRIPTS/apply.sh" || fail "apply does not flush Mutagen first"
-grep -Fq 'never provisions the workspace or recreates Mutagen implicitly' "$HOST_SCRIPTS/apply.sh" || fail "runtime mutation boundaries are not explicit"
+grep -Fq 'mutagen' "$HOST_SCRIPTS/apply.sh" && fail "apply still depends on Mutagen"
+grep -Fq 'never provisions a workspace implicitly' "$HOST_SCRIPTS/apply.sh" || fail "runtime mutation boundaries are not explicit"
 workspace_dry_run="$("$HOST_SCRIPTS/content-workspace.sh" dry-run)"
 grep -Fq 'no bundle, SSH connection, Git workspace, service, Mutagen or remote mutation' <<<"$workspace_dry_run" || fail "workspace dry-run boundary missing"
 grep -Fq 'refs/heads/main' "$HOST_SCRIPTS/content-workspace.sh" || fail "workspace bootstrap is not main-bound"
 grep -Fq 'bundle create' "$HOST_SCRIPTS/content-workspace.sh" || fail "workspace bootstrap does not use committed Git objects"
-grep -Fq 'services/content-sync/mimicontent-live-mirror.json" check' "$HOST_SCRIPTS/apply.sh" || fail "apply does not verify Mutagen"
 grep -Fq 'dry-run|prerequisites|apply' "$HOST_SCRIPTS/apply.sh" || fail "reconstruction prerequisite mode missing"
 grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must validate loopback before the Tailscale service exists"
 grep -Fq 'git-workspace.sh .CONTENT_GIT_WORKSPACE' "$HOST_SCRIPTS/runtime.sh" || fail "runtime checks omit Git workspace declarations"
