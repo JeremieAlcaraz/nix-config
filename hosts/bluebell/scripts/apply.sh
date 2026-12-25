@@ -54,9 +54,9 @@ if [[ "$MODE" == prerequisites ]]; then
 fi
 
 "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-  "$ROOT/hosts/marigold/services/content-sync/live-mirror.json" flush
+  "$ROOT/hosts/marigold/services/content-sync/mimicontent-live-mirror.json" flush
 "$ROOT/ops/mutagen/live-mirror/live-mirror.sh" \
-  "$ROOT/hosts/marigold/services/content-sync/live-mirror.json" check
+  "$ROOT/hosts/marigold/services/content-sync/mimicontent-live-mirror.json" check
 
 archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT

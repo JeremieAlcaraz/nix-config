@@ -83,13 +83,13 @@ for expected in 'git-workspace.sh" check' "grep -Fq '__TAILSCALE_IPV4__'" 'go mo
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
 
-grep -Fq 'services/content-sync/live-mirror.json" flush' "$HOST_SCRIPTS/apply.sh" || fail "apply does not flush Mutagen first"
+grep -Fq 'services/content-sync/mimicontent-live-mirror.json" flush' "$HOST_SCRIPTS/apply.sh" || fail "apply does not flush Mutagen first"
 grep -Fq 'never provisions the workspace or recreates Mutagen implicitly' "$HOST_SCRIPTS/apply.sh" || fail "runtime mutation boundaries are not explicit"
 workspace_dry_run="$("$HOST_SCRIPTS/content-workspace.sh" dry-run)"
 grep -Fq 'no bundle, SSH connection, Git workspace, service, Mutagen or remote mutation' <<<"$workspace_dry_run" || fail "workspace dry-run boundary missing"
 grep -Fq 'refs/heads/main' "$HOST_SCRIPTS/content-workspace.sh" || fail "workspace bootstrap is not main-bound"
 grep -Fq 'bundle create' "$HOST_SCRIPTS/content-workspace.sh" || fail "workspace bootstrap does not use committed Git objects"
-grep -Fq 'services/content-sync/live-mirror.json" check' "$HOST_SCRIPTS/apply.sh" || fail "apply does not verify Mutagen"
+grep -Fq 'services/content-sync/mimicontent-live-mirror.json" check' "$HOST_SCRIPTS/apply.sh" || fail "apply does not verify Mutagen"
 grep -Fq 'dry-run|prerequisites|apply' "$HOST_SCRIPTS/apply.sh" || fail "reconstruction prerequisite mode missing"
 grep -Fq '"$stage/check.sh" local' "$HOST_SCRIPTS/apply.sh" || fail "apply must validate loopback before the Tailscale service exists"
 grep -Fq 'git-workspace.sh .CONTENT_GIT_WORKSPACE' "$HOST_SCRIPTS/runtime.sh" || fail "runtime checks omit Git workspace declarations"

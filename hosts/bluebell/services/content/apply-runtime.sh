@@ -10,6 +10,12 @@ CONTENT_WORKSPACE=/var/lib/content/repo
 CONTENT_ROOT="$CONTENT_WORKSPACE/content"
 UNIT=content.service
 
+# Après la bascule sur /srv/mimicontent, cette version réinstallerait l'ancien miroir.
+[[ "$(systemctl show "$UNIT" -p WorkingDirectory --value 2>/dev/null || true)" != /srv/mimicontent/apps/kiwifs ]] || {
+  echo "content already serves /srv/mimicontent; use just mimicontent-cutover" >&2
+  exit 1
+}
+
 for file in content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE; do
   [[ -f "$ROOT/$file" ]] || { echo "missing runtime declaration: $file" >&2; exit 1; }
 done
