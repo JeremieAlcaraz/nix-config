@@ -1,0 +1,16 @@
+{
+  "host": "root@host.tailnet.example",
+  "hostname": "bluebell",
+  "package": "@anthropic-ai/claude-code",
+  "version": "2.1.353",
+  "node_bin": "/opt/infra/pi/current/node/bin",
+  "node_version": "v22.23.4",
+  "prefix": "/opt/infra/mimicontent-dev/claude-code",
+  "checkout": "/srv/mimicontent",
+  "service": "content",
+  "run_as": "root",
+  "remote_control_unit": "mimicontent-claude-remote.service",
+  "remote_control_enabled": false,
+  "run_as_note": "Root comme Pi et TUIOS, même choix que Jasmine (2026-12-20). Node vient de la release Pi globale épinglée (ops/pi/release.json).",
+  "spawn": "same-dir"
+}

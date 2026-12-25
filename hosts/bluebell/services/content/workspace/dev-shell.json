@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "backend": "debian-apt",
+  "user": "root",
+  "state_root": "/srv/mimicontent-dev/dev-shell",
+  "repo": "/srv/mimicontent",
+  "variants": [],
+  "pi": "/srv/mimicontent-dev/bin/mimicontent",
+  "starship": "/root/.local/bin/starship",
+  "extra_paths": [
+    "/usr/local/bin",
+    "/opt/infra/mimicontent-dev/claude-code/bin"
+  ],
+  "preserve_services": [
+    "content"
+  ],
+  "extra_packages": [
+    "python3-venv"
+  ],
+  "environment": {}
+}
