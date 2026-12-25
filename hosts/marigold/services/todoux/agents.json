@@ -22,28 +22,6 @@
     }
   },
   {
-    "id": 2,
-    "launchd": {
-      "Label": "com.j12z.mimicontent-code-sync",
-      "ProgramArguments": [
-        "@INFRA@/ops/mutagen/live-mirror/live-mirror.sh",
-        "@INFRA@/hosts/marigold/services/content-sync/mimicontent-live-mirror.json",
-        "ensure"
-      ],
-      "EnvironmentVariables": {
-        "HOME": "@HOME@",
-        "PATH": "@HOME@/.local/libexec/live-mirror/mutagen/0.18.1/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-      },
-      "RunAtLoad": true,
-      "StartInterval": 900,
-      "ThrottleInterval": 30,
-      "ProcessType": "Background",
-      "AbandonProcessGroup": true,
-      "StandardOutPath": "@HOME@/.local/log/mimicontent-code-sync/launchd.log",
-      "StandardErrorPath": "@HOME@/.local/log/mimicontent-code-sync/launchd-error.log"
-    }
-  },
-  {
     "id": 3,
     "launchd": {
       "Label": "com.jeremiealcaraz.live-mirror.mimihome-sync",

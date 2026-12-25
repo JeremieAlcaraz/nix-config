@@ -1,0 +1,6 @@
+{
+  "state": "retired",
+  "profile": "mimicontent-code-sync",
+  "authority": "bluebell:/srv/mimicontent",
+  "reason": "Canonical Git workspace on Bluebell; old mirror preserved for rollback."
+}
