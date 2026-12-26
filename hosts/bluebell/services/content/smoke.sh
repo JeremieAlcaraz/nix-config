@@ -5,32 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UNIT=content.service
 UI_HEALTH="http://127.0.0.1:5174/health"
 
-wait_for_pid_change() {
-  local pattern="$1" old_pid="$2" label="$3"
-  for _ in $(seq 1 120); do
-    new_pid="$(pgrep -u contentdev -f "$pattern" | head -1 || true)"
-    if [[ -n "$new_pid" && "$new_pid" != "$old_pid" ]] \
-      && curl --fail --silent --output /dev/null "$UI_HEALTH"; then
-      echo "content smoke: $label recovered ($old_pid -> $new_pid)"
-      return 0
-    fi
-    sleep 1
-  done
-  echo "content smoke: $label did not recover" >&2
-  return 1
-}
-
 "$ROOT/check.sh" local
-
-vite_pattern='node .*/vite'
-vite_pid="$(pgrep -u contentdev -f "$vite_pattern" | head -1)"
-kill -TERM "$vite_pid"
-wait_for_pid_change "$vite_pattern" "$vite_pid" Vite
-
-backend_pattern='./tmp/kiwifs serve'
-backend_pid="$(pgrep -u contentdev -f "$backend_pattern" | head -1)"
-kill -TERM "$backend_pid"
-wait_for_pid_change "$backend_pattern" "$backend_pid" backend
 
 main_pid="$(systemctl show "$UNIT" -p MainPID --value)"
 kill -TERM "$main_pid"

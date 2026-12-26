@@ -25,7 +25,7 @@ request_must_fail() {
     --request "$method" \
     --header 'Content-Type: text/markdown' \
     --data-binary "$body" \
-    "http://127.0.0.1:3333/api/kiwi/file?path=$(urlencode "$path")")"
+    "http://127.0.0.1:5174/api/kiwi/file?path=$(urlencode "$path")")"
   [[ "$code" =~ ^[45][0-9][0-9]$ ]] || {
     echo "read-only request unexpectedly returned HTTP $code: $method" >&2
     exit 1

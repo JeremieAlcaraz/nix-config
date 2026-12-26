@@ -10,8 +10,7 @@ esac
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$ROOT/check-prerequisites.sh"
 
-grep -Fqx 'KIWIFS_CONTENT_ROOT=/srv/mimicontent/content' /etc/content/content.conf
-grep -Fqx 'KIWIFS_VERSIONING=none' /etc/content/content.conf
+grep -Fq 'kiwifs serve --root /srv/mimicontent/content --host 127.0.0.1 --port 5174 --versioning none' /etc/systemd/system/content.service
 
 [[ -d /srv/mimicontent/.git && "$(stat -c '%U:%G' /srv/mimicontent)" == root:root ]] || {
   echo "missing root-owned checkout: /srv/mimicontent" >&2
@@ -24,39 +23,34 @@ done
 systemctl is-enabled --quiet content.service
 systemctl is-active --quiet content.service
 [[ "$(systemctl show content.service -p User --value)" == contentdev ]]
-[[ "$(systemctl show content.service -p WorkingDirectory --value)" == /srv/mimicontent/apps/kiwifs ]]
+[[ "$(systemctl show content.service -p WorkingDirectory --value)" == /var/lib/content/runtime ]]
 grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' /etc/systemd/system/content.service
 if grep -Eq '^ReadWritePaths=/srv/mimicontent(/content.*)?$' /etc/systemd/system/content.service; then
   echo "served contents became writable before #763" >&2
   exit 1
 fi
 
-cache=/var/cache/content/workspace
-for file in "$cache/deps/node_modules/.package-lock.json" "$cache/deps/.lock.sha256" "$cache/dist/index.html"; do
-  [[ -r "$file" ]] || { echo "missing derived runtime artifact: $file" >&2; exit 1; }
-done
-ui=/srv/mimicontent/apps/kiwifs/ui
-[[ "$(cat "$cache/deps/.lock.sha256")" == "$(cat "$ui/package.json" "$ui/package-lock.json" "$ui/.npmrc" | sha256sum | awk '{print $1}')" ]] || {
-  echo "npm dependencies are stale; run python3 hosts/bluebell/services/content/workspace/cutover/manage.py prepare --confirm" >&2
-  exit 1
-}
+release="$(readlink -f /opt/mimicontent/releases/current)"
+[[ "$(stat -c '%U:%G' "$release/kiwifs")" == root:root ]] || { echo "the served release is not root-owned" >&2; exit 1; }
+(cd "$release" && sha256sum --check --quiet SHA256SUMS)
+served="$(curl --fail --silent --show-error http://127.0.0.1:5174/healthz | jq -r .version)"
+[[ "$served" == "$(basename "$release")" ]] || { echo "serving $served instead of $(basename "$release")" >&2; exit 1; }
 
-curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3333/health
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:5174/
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:5174/health
 
 listeners="$(ss -H -ltn)"
-grep -Fq '127.0.0.1:3333' <<<"$listeners" || { echo "backend is not loopback-only" >&2; exit 1; }
-grep -Fq '127.0.0.1:5174' <<<"$listeners" || { echo "Vite is not loopback-only" >&2; exit 1; }
-if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(3333|5174)([[:space:]]|$)' <<<"$listeners" \
-  || grep -Eq '100\.[0-9.]+:5174([[:space:]]|$)' <<<"$listeners"; then
+grep -Fq '127.0.0.1:5174' <<<"$listeners" || { echo "the app is not loopback-only" >&2; exit 1; }
+if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(5174|5274|3433)([[:space:]]|$)' <<<"$listeners" \
+  || grep -Eq '100\.[0-9.]+:(5174|5274|3433)([[:space:]]|$)' <<<"$listeners"; then
   echo "content listener exposed outside loopback" >&2
   exit 1
 fi
 
-for process in process-compose air vite; do
-  pgrep -u contentdev -f "$process" >/dev/null || { echo "missing runtime process: $process" >&2; exit 1; }
-done
+if systemctl is-enabled --quiet content-live-dev.service 2>/dev/null; then
+  echo "the development service must stay on demand" >&2
+  exit 1
+fi
 
 if systemctl --failed --no-legend | grep -q .; then
   systemctl --failed --no-pager >&2

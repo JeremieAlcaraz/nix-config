@@ -1,0 +1,62 @@
+[Unit]
+Description=MimiContent served live from the canonical Bluebell checkout
+Documentation=https://host.tailnet.example/jeremiealcaraz/infra/issues/723
+Wants=network-online.target
+After=network-online.target tailscaled.service
+Requires=tailscaled.service
+ConditionPathExists=/srv/mimicontent/.git
+ConditionPathExists=/srv/mimicontent-dev/.infra-workspace.json
+ConditionPathExists=/srv/mimicontent/apps/kiwifs/process-compose.j12z.yaml
+ConditionPathIsDirectory=/srv/mimicontent/content
+
+[Service]
+Type=simple
+User=contentdev
+Group=contentdev
+WorkingDirectory=/srv/mimicontent/apps/kiwifs
+EnvironmentFile=/etc/content/content.conf
+ExecStart=/usr/local/bin/process-compose -t=false --no-server --ordered-shutdown --logs-truncate -f process-compose.j12z.yaml up
+Restart=always
+RestartSec=5s
+TimeoutStartSec=180s
+TimeoutStopSec=30s
+KillMode=control-group
+UMask=0022
+
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+# Code en lecture seule. Les trois dossiers produits par le service viennent du cache :
+# le checkout Git reste propre et l'atelier garde ses propres dépendances.
+ReadOnlyPaths=/srv/mimicontent
+BindPaths=/var/cache/content/workspace/tmp:/srv/mimicontent/apps/kiwifs/tmp
+BindPaths=/var/cache/content/workspace/dist:/srv/mimicontent/apps/kiwifs/ui/dist
+BindPaths=/var/cache/content/workspace/deps/node_modules:/srv/mimicontent/apps/kiwifs/ui/node_modules
+ReadWritePaths=/srv/mimicontent/apps/kiwifs/tmp
+# Vite 5 écrit un fichier temporaire à côté de vite.config.ts à chaque démarrage. Le dossier
+# ui/ est root:contentdev 1775 : le service y crée ce fichier sans pouvoir toucher au code.
+ReadWritePaths=/srv/mimicontent/apps/kiwifs/ui
+# Les contenus servis sont ceux du checkout, en lecture seule jusqu'à #763. L'ancien checkout
+# /var/lib/content/repo n'est plus lu ; il reste en place pour le retour arrière.
+ReadOnlyPaths=/var/lib/content/repo
+# Points de montage ignorés par Git, créés par prepare-runtime.sh.
+BindPaths=/var/lib/content/runtime/kiwi-state:/srv/mimicontent/content/.kiwi/state
+BindPaths=/var/lib/content/runtime/server.lock:/srv/mimicontent/content/.kiwi/server.lock
+ReadWritePaths=/var/cache/content
+ReadWritePaths=/var/lib/content/runtime
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
