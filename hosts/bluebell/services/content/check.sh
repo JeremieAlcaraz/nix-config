@@ -47,7 +47,8 @@ if grep -Eq '(^|[[:space:]])(0\.0\.0\.0|\*):(5174|5274|3433)([[:space:]]|$)' <<<
   exit 1
 fi
 
-if systemctl is-enabled --quiet content-live-dev.service 2>/dev/null; then
+# « static » (sans [Install]) est l’état voulu, et is-enabled l’accepte aussi : comparer le texte.
+if [[ "$(systemctl is-enabled content-live-dev.service 2>/dev/null)" == enabled* ]]; then
   echo "the development service must stay on demand" >&2
   exit 1
 fi
