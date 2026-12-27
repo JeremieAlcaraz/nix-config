@@ -38,10 +38,9 @@ done
 
 grep -Fq 'User=contentdev' "$SERVICE/content.service" || fail "systemd user is not isolated"
 grep -Fq 'Restart=always' "$SERVICE/content.service" || fail "systemd restart is not permanent"
-grep -Fq -- '--no-server' "$SERVICE/content.service" || fail "Process Compose control server is not disabled"
+grep -Fq -- '--no-server' "$SERVICE/content-live-dev.service" || fail "Process Compose control server is not disabled"
 grep -Fq 'ProtectSystem=strict' "$SERVICE/content.service" || fail "systemd filesystem hardening missing"
 grep -Fqx 'ReadOnlyPaths=/srv/mimicontent' "$SERVICE/content.service" || fail "Git checkout is writable by the service"
-grep -Fqx 'ReadOnlyPaths=/var/lib/content/repo' "$SERVICE/content.service" || fail "former content workspace is writable"
 grep -Fqx 'BindPaths=/var/lib/content/runtime/kiwi-state:/srv/mimicontent/content/.kiwi/state' "$SERVICE/content.service" || fail "rebuildable KiwiFS state is not isolated"
 grep -Fqx 'BindPaths=/var/lib/content/runtime/server.lock:/srv/mimicontent/content/.kiwi/server.lock' "$SERVICE/content.service" || fail "runtime lock is not isolated"
 if grep -Eq '^ReadWritePaths=(/var/lib/content(/repo)?|/srv/mimicontent(/content.*)?)$' "$SERVICE/content.service"; then
@@ -54,30 +53,18 @@ for condition in \
 done
 grep -Fq 'Requires=tailscaled.service' "$SERVICE/content.service" || fail "Tailscale dependency missing"
 
-for expected in \
-  'KIWIFS_CONTENT_ROOT=/srv/mimicontent/content' \
-  'KIWIFS_HOST=127.0.0.1' \
-  'KIWIFS_PORT=3333' \
-  'KIWIFS_VERSIONING=none' \
-  'GOFLAGS="-p=1 -buildvcs=false"' \
-  'NODE_OPTIONS=--max-old-space-size=768' \
-  'KIWIFS_UI_HOST=127.0.0.1' \
-  'KIWIFS_UI_PORT=5174' \
-  'KIWIFS_UI_PROBE_HOST=127.0.0.1' \
-  'KIWIFS_UI_ALLOWED_HOSTS=host.tailnet.example,host.tailnet.example' \
-  'KIWIFS_OPEN_BROWSER=0'; do
-  grep -Fqx "$expected" "$SERVICE/content.conf" || fail "missing runtime env: $expected"
-done
+grep -Fq 'ExecStart=/opt/mimicontent/releases/current/kiwifs serve --root /srv/mimicontent/content --host 127.0.0.1 --port 5174 --versioning none' "$SERVICE/content.service" || fail "the compiled release is not the served app"
+python3 "$ROOT/tests/inventory/test-mimicontent-releases.py" Declarations >/dev/null 2>&1 || fail "release or development declarations drifted"
 
 if rg -n '0\.0\.0\.0|allowedHosts=true|StrictHostKeyChecking=no|cloudflare|funnel' \
-  "$SERVICE/content.conf" "$SERVICE/content.service" >/dev/null; then
+  "$SERVICE/content.conf" "$SERVICE/content.service" "$SERVICE/content-live-dev.conf" "$SERVICE/content-live-dev.service" >/dev/null; then
   fail "runtime weakens the Tailscale-only boundary"
 fi
-if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content.conf" >/dev/null; then
+if rg -ni '(password|token|secret|api[_-]?key)=' "$SERVICE/content.conf" "$SERVICE/content-live-dev.conf" >/dev/null; then
   fail "runtime environment contains a secret-like assignment"
 fi
 
-for expected in "grep -Fq '__TAILSCALE_IPV4__'" 'workspace/prepare-runtime.sh' '/srv/mimicontent-dev/.infra-workspace.json' \
+for expected in '/opt/mimicontent/releases/current/kiwifs' 'workspace/prepare-runtime.sh' '/srv/mimicontent-dev/.infra-workspace.json' \
   'systemd-analyze verify' 'process-compose --no-server --dry-run' 'systemctl enable --now' 'http://127.0.0.1:5174/health'; do
   grep -Fq "$expected" "$SERVICE/apply-runtime.sh" || fail "apply contract missing: $expected"
 done
@@ -117,7 +104,7 @@ grep -Fq 'tailscale funnel status --json' "$SERVICE/check.sh" || fail "Funnel ab
 
 dry_run="$("$HOST_SCRIPTS/apply.sh" dry-run)"
 grep -Fq 'DRY RUN: no SSH connection' <<<"$dry_run" || fail "dry-run boundary missing"
-grep -Fq 'systemd -> Process Compose -> Air + Vite' <<<"$dry_run" || fail "runtime plan incomplete"
+grep -Fq 'systemd -> compiled release' <<<"$dry_run" || fail "runtime plan incomplete"
 grep -Fq 'https://host.tailnet.example' <<<"$dry_run" || fail "secure service URL missing from runtime plan"
 
 if rg -n 'hosts/(acacia|azalea)|j12z-acacia|c/dotfiles|/srv/j12zdotcom' \

@@ -12,7 +12,7 @@ SERVICE_DIR="$ROOT/hosts/bluebell/services/content"
 
 for file in \
   bootstrap.sh runtime-versions.env check-prerequisites.sh \
-  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh; do
+  apply-runtime.sh content.conf content.service content-live-dev.conf content-live-dev.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh; do
   [[ -f "$SERVICE_DIR/$file" ]] || { echo "missing content declaration: $file" >&2; exit 1; }
 done
 
@@ -26,9 +26,10 @@ Bluebell persistent content runtime plan
   content root:  /srv/mimicontent/content (same checkout, read-only until #763)
   state root:    /var/lib/content/runtime
   cache root:    /var/cache/content
-  backend:       127.0.0.1:3333 (loopback only)
+  app:           127.0.0.1:5174 (loopback only, API and interface)
   browser UI:    https://host.tailnet.example (svc:content)
-  supervisor:    systemd -> Process Compose -> Air + Vite
+  supervisor:    systemd -> compiled release (/opt/mimicontent/releases/current)
+  development:   content-live-dev.service, on demand: Process Compose -> Air + Vite
 EOF
 
 if [[ "$MODE" == dry-run ]]; then
@@ -59,7 +60,7 @@ archive="$(mktemp)"
 trap 'rm -f "$archive"' EXIT
 tar -C "$SERVICE_DIR" -cf "$archive" \
   bootstrap.sh runtime-versions.env check-prerequisites.sh \
-  apply-runtime.sh content.conf content.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh
+  apply-runtime.sh content.conf content.service content-live-dev.conf content-live-dev.service git-workspace.sh .CONTENT_GIT_WORKSPACE check.sh smoke.sh workspace/prepare-runtime.sh
 # The quoted variables intentionally expand in the remote shell, not locally.
 # shellcheck disable=SC2016
 tailscale ssh root@bluebell \
