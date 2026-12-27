@@ -36,6 +36,22 @@ class ServiceAccessPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.sync_policy(copy.deepcopy(acl), [], [retired], [], [], [retired])
 
+    def test_tag_owners_are_added_once_and_never_rewritten(self):
+        owners = {"tag:play": ["autogroup:admin"]}
+        acl = {"tagOwners": {"tag:newmachine": ["autogroup:admin"]}}
+        result, changes = policy.sync_policy(copy.deepcopy(acl), [], [], tag_owners=owners)
+        self.assertEqual(result["tagOwners"], {**acl["tagOwners"], **owners})
+        self.assertEqual(len(changes), 1)
+        self.assertEqual(policy.sync_policy(copy.deepcopy(result), [], [], tag_owners=owners)[1], [])
+        with self.assertRaises(ValueError):
+            policy.sync_policy({"tagOwners": {"tag:play": ["autogroup:members"]}}, [], [], tag_owners=owners)
+
+    def test_public_play_host_gets_no_ssh_source_right(self):
+        config = policy.json.loads(policy.SERVICES_FILE.read_text())
+        self.assertIn("tag:play", config["tagOwners"])
+        for grant in config["sshGrants"] + config["directGrants"]:
+            self.assertNotIn("tag:play", grant["src"])
+
     def test_legacy_service_keeps_historical_member_default(self):
         result, changes = self.sync({}, [{"name": "legacy", "autoApproveTag": "tag:newmachine"}])
 
