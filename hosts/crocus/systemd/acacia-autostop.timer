@@ -1,0 +1,9 @@
+[Unit]
+Description=Check every 30 minutes whether Acacia can be stopped
+
+[Timer]
+OnCalendar=*:00/30
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Stop the Acacia development VM when it is unused
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/acacia-power auto
+TimeoutStartSec=5min

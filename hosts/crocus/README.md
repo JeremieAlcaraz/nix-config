@@ -23,3 +23,17 @@ quand la RAM de l'hôte dépasse 80 %.
 | `acacia` (133) | 8192 | 2048 | VM de développement, sans démarrage automatique |
 
 Retour arrière pour Myosotis : `qm set 108 --balloon 4096`.
+
+## Arrêt automatique d'Acacia
+
+`acacia-power` (source : `scripts/acacia-power.py`) allume et éteint la VM de développement depuis Crocus :
+`acacia-power on | off [--force] | status`. Le timer `acacia-autostop.timer` lance `acacia-power auto` toutes les 30 minutes
+et arrête proprement la VM après 3 h sans fichier modifié dans `/srv/j12zdotcom/repo`, ou après 1 h entre 22 h et 7 h.
+Une VM qui vient de démarrer compte comme active. Si l'agent QEMU ne répond pas, la VM reste allumée et le service échoue.
+
+```bash
+hosts/crocus/scripts/install-acacia-power.sh dry-run
+hosts/crocus/scripts/install-acacia-power.sh apply
+```
+
+Désactiver : `systemctl disable --now acacia-autostop.timer`.
