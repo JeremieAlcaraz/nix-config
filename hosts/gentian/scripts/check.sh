@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Read-only : identité Proxmox/Tailscale, puis (smoke) Caddy et liens directs.
+# Read-only : identité Proxmox/Tailscale, puis (smoke) Caddy, liens directs d'Atlas et carte des parcours.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mode=${1:-base}
@@ -15,6 +15,11 @@ if [[ "$mode" == smoke ]]; then
       code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1$path")
       test "$code" = 200 || { echo "GET $path -> $code" >&2; exit 1; }
     done
+    test -L /srv/journey-map/current && test -f /srv/journey-map/current/index.html
+    code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/)
+    test "$code" = 200 || { echo "GET :8080/ -> $code" >&2; exit 1; }
+    code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/captures/absente.jpg)
+    test "$code" = 404 || { echo "GET :8080/captures/absente.jpg -> $code" >&2; exit 1; }
     test -z "$(systemctl --failed --no-legend)"
-    echo "gentian: caddy active, Atlas served from $(readlink /srv/atlas/current)"'
+    echo "gentian: caddy active, Atlas served from $(readlink /srv/atlas/current), journey map from $(readlink /srv/journey-map/current)"'
 fi
