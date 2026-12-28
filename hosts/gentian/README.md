@@ -1,13 +1,13 @@
 # gentian
 
-`gentian` is the dedicated LXC host for `atlas`.
+`gentian` is the LXC host for the static sites `atlas` and `journey-map`.
 
 ## Identity
 
 - Hypervisor: `daisy`
 - CTID: `167`
 - Runtime: Debian 12 LXC
-- Workload source: `services/atlas/`
+- Workload sources: `services/atlas/`, `services/journey-map/`
 
 ## Safe commands
 

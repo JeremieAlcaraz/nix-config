@@ -17,3 +17,6 @@
 	try_files {path} /index.html
 	file_server
 }
+
+# Autres sites statiques du CT (services/journey-map).
+import sites/*.caddy

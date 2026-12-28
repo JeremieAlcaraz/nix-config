@@ -1,0 +1,16 @@
+# Carte des parcours : fichiers statiques seulement, en loopback (infra#1025).
+# La publication HTTPS passe par le Tailscale Service svc:parcours, réservé aux membres du tailnet.
+:8080 {
+	bind 127.0.0.1
+	root * /srv/journey-map/current
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@pages not path /assets/*
+	header @pages Cache-Control "no-cache"
+
+	# Pas de renvoi vers index.html : la navigation tient dans le #, et une capture absente doit rester un 404.
+	file_server
+}
