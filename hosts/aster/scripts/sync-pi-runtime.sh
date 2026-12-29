@@ -115,6 +115,19 @@ def rewrite(value):
     return value
 
 settings = rewrite(settings)
+
+# Aster est un worker Linux sans écran : retirer ce qui ne fonctionne que sur le Mac.
+# pi-vim et pi-better-openai (sharp) ne se chargent pas ici et empêchent Pi de démarrer.
+MAC_ONLY = ("codex-computer-use-mcp", "/pi-vim", "/pi-better-openai")
+def source(package):
+    return package if isinstance(package, str) else package.get("source", "")
+settings["packages"] = [
+    package for package in settings.get("packages", [])
+    if not source(package).startswith("/Users/") and not any(name in source(package) for name in MAC_ONLY)
+]
+settings.setdefault("extensions", []).append("-extensions/pi-better-openai/index.ts")
+# Seul modèle déclaré par configure-worker-clover.py.
+settings.update(defaultProvider="clover", defaultModel="gpt-6-luna", enabledModels=["clover/gpt-6-luna"])
 settings_path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
 PY
 
