@@ -14,6 +14,7 @@ in
     ../../nix/modules/home-manager/github-actions.nix  # Clés SSH pour GitHub Actions
     ../../nix/modules/monitoring/node-exporter.nix
     ../../nix/modules/monitoring/promtail.nix
+    ../../nix/modules/monitoring/mimiflow-agent.nix
   ];
 
   # Système
