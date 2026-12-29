@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-AGENTS_ROOT="${AGENTS_ROOT:-$(cd "$ROOT/../agents" 2>/dev/null && pwd || true)}"
+PI_ROOT="${PI_ROOT:-$HOME/.pi/agent}"
 ASTER_SYNC="$ROOT/hosts/aster/scripts/sync-pi-runtime.sh"
 ASTER_CHECK="$ROOT/hosts/aster/scripts/check.sh"
 ASTER_RUN="$ROOT/hosts/aster/scripts/pi-task-run.sh"
@@ -54,11 +54,11 @@ for value in 'pi-local' 'pi-worker' 'mimirelation' 'Aucun profil Pi Telegram iso
   grep -Fq "$value" "$DOC" || fail "consumer classification missing: $value"
 done
 
-if [[ -n "$AGENTS_ROOT" && -d "$AGENTS_ROOT" ]]; then
-  CONFIG="$AGENTS_ROOT/harness/pi/extensions/pi-mimiremind/config.ts"
-  EXTENSION="$AGENTS_ROOT/harness/pi/extensions/pi-mimiremind/index.ts"
-  PROFILE="$AGENTS_ROOT/harness/pi/packages/pi-telegram-channel/src/isolated/profile.ts"
-  EXAMPLE="$AGENTS_ROOT/harness/pi/packages/pi-telegram-channel/config/isolated-runtimes.example.json"
+if [[ -d "$PI_ROOT/extensions/pi-mimiremind" ]]; then
+  CONFIG="$PI_ROOT/extensions/pi-mimiremind/config.ts"
+  EXTENSION="$PI_ROOT/extensions/pi-mimiremind/index.ts"
+  PROFILE="$PI_ROOT/packages/pi-telegram-channel/src/isolated/profile.ts"
+  EXAMPLE="$PI_ROOT/packages/pi-telegram-channel/config/isolated-runtimes.example.json"
   grep -Fq 'https://host.tailnet.example' "$CONFIG" || fail 'Pi extension lacks stable service default'
   grep -Fq 'MIMIREMIND_SOURCE' "$CONFIG" || fail 'Pi extension lacks consumer attribution configuration'
   grep -Fq 'source,' "$EXTENSION" || fail 'Pi create payload lacks consumer attribution'

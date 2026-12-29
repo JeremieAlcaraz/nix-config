@@ -7,7 +7,17 @@ export COPYFILE_DISABLE=1
 CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
 AGENTS_SRC="${ASTER_AGENTS_SRC:-~/code/agents}"
-AUTH_SOURCE_DIR="${ASTER_AUTH_SOURCE_DIR:-${AGENTS_SRC}/harness/pi}"
+# Pi vit dans son propre dépôt (~/.pi/agent). Une archive d'agents antérieure à cette
+# séparation (certification épinglée) garde un vrai dossier harness/pi : elle est prioritaire.
+PI_SRC="${ASTER_PI_SRC:-}"
+if [[ -z "${PI_SRC}" ]]; then
+  if [[ -d "${AGENTS_SRC}/harness/pi" && ! -L "${AGENTS_SRC}/harness/pi" ]]; then
+    PI_SRC="${AGENTS_SRC}/harness/pi"
+  else
+    PI_SRC="~/.pi/agent"
+  fi
+fi
+AUTH_SOURCE_DIR="${ASTER_AUTH_SOURCE_DIR:-${PI_SRC}}"
 REMOTE_RUNTIME_DIR="${ASTER_RUNTIME_DIR:-/srv/pi-worker/runtime/agents}"
 REMOTE_AUTH_DIR="${ASTER_AUTH_DIR:-/etc/pi-worker/pi-harness}"
 EXCLUDE_FILE="${ASTER_SYNC_EXCLUDE_FILE:-hosts/aster/services/ai-worker/pi-runtime-rsync.exclude}"
@@ -17,14 +27,14 @@ usage() {
   cat <<'EOF'
 Usage: hosts/aster/scripts/sync-pi-runtime.sh [--dry-run]
 
-Synchronize the curated pi runtime from marigold ~/code/agents to aster.
+Synchronize the curated pi runtime from marigold ~/.pi/agent and ~/code/agents to aster.
 
 The runtime sync copies only:
-  harness/pi, mcp, skills, packages
+  ~/.pi/agent (as harness/pi), and mcp, skills, packages from ~/code/agents
 
 Auth sync is explicit and separate:
-  harness/pi/auth.json  -> /etc/pi-worker/pi-harness/auth.json
-  harness/pi/mcp-oauth/ -> /etc/pi-worker/pi-harness/mcp-oauth/
+  auth.json  -> /etc/pi-worker/pi-harness/auth.json
+  mcp-oauth/ -> /etc/pi-worker/pi-harness/mcp-oauth/
 
 Options:
   --dry-run   Build and show what would be synchronized, but do not modify aster.
@@ -45,13 +55,13 @@ while (($#)); do
 done
 
 [[ -d "${AGENTS_SRC}" ]] || fail "agents source not found: ${AGENTS_SRC}"
-[[ -f "${AGENTS_SRC}/harness/pi/settings.json" ]] || fail "missing harness settings: ${AGENTS_SRC}/harness/pi/settings.json"
+[[ -f "${PI_SRC}/settings.json" ]] || fail "missing harness settings: ${PI_SRC}/settings.json"
 [[ -f "${EXCLUDE_FILE}" ]] || fail "missing exclude file: ${EXCLUDE_FILE}"
 command -v rsync >/dev/null || fail "rsync is required on marigold"
 command -v python3 >/dev/null || fail "python3 is required on marigold"
 command -v tar >/dev/null || fail "tar is required on marigold"
 
-TOP_LEVELS=(harness/pi mcp skills packages)
+TOP_LEVELS=(mcp skills packages)
 TMP_DIR="$(mktemp -d)"
 cleanup() { rm -rf "${TMP_DIR}"; }
 trap cleanup EXIT
@@ -59,7 +69,9 @@ trap cleanup EXIT
 STAGE_DIR="${TMP_DIR}/agents"
 mkdir -p "${STAGE_DIR}"
 
-log "staging curated runtime from ${AGENTS_SRC}"
+log "staging curated runtime from ${PI_SRC} and ${AGENTS_SRC}"
+mkdir -p "${STAGE_DIR}/harness/pi"
+rsync -a --delete --exclude-from "${EXCLUDE_FILE}" "${PI_SRC}/" "${STAGE_DIR}/harness/pi/"
 for rel in "${TOP_LEVELS[@]}"; do
   if [[ -e "${AGENTS_SRC}/${rel}" ]]; then
     mkdir -p "${STAGE_DIR}/$(dirname "${rel}")"
@@ -89,8 +101,12 @@ settings = json.loads(settings_path.read_text())
 
 def rewrite(value):
     if isinstance(value, str):
-        value = value.replace("~/code/agents", remote_root)
-        value = value.replace("~/code/agents", remote_root)
+        for home in ("~", "~"):
+            value = value.replace(home + "/.pi/agent", remote_root + "/harness/pi")
+            value = value.replace(home + "/.pi/pi-memory", remote_root + "/runtime/pi-memory")
+            value = value.replace(home + "/c/agents", remote_root)
+        # Exclusions relatives au dossier de Pi : ~/.pi/agent -> <runtime>/harness/pi
+        value = value.replace("-../../c/agents/", "-../../")
         return value
     if isinstance(value, list):
         return [rewrite(item) for item in value]
@@ -110,8 +126,8 @@ rm -rf "${STAGE_DIR}/harness/pi/auth.json" "${STAGE_DIR}/harness/pi/mcp-oauth"
 ln -s "${REMOTE_AUTH_DIR}/auth.json" "${STAGE_DIR}/harness/pi/auth.json"
 ln -s "${REMOTE_AUTH_DIR}/mcp-oauth" "${STAGE_DIR}/harness/pi/mcp-oauth"
 
-if grep -R "~/code/agents\|~/code/agents" "${STAGE_DIR}/harness/pi/settings.json" >/dev/null; then
-  fail "staged settings.json still contains marigold agents paths"
+if grep -E '(~|~)/(c/agents|\.pi/)|\.\./c/agents' "${STAGE_DIR}/harness/pi/settings.json" >/dev/null; then
+  fail "staged settings.json still contains marigold agents or Pi paths"
 fi
 
 log "checking staged runtime exclusions"
@@ -190,7 +206,7 @@ ssh "${CROCUS_HOST}" "pct exec ${CTID} -- sh -lc 'set -e
   test -f \"${REMOTE_AUTH_DIR}/auth.json\"
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}\")\" = 700
   test \"\$(stat -c %a \"${REMOTE_AUTH_DIR}/auth.json\")\" = 600
-  ! grep -R \"~/code/agents\\|~/code/agents\" \"${REMOTE_RUNTIME_DIR}/harness/pi/settings.json\"
+  ! grep -R \"~/code/agents\\|~/code/agents\\|~/[.]pi/\\|~/[.]pi/\" \"${REMOTE_RUNTIME_DIR}/harness/pi/settings.json\"
   ! find \"${REMOTE_RUNTIME_DIR}\" \\( -name .git -o -name \"*.env\" -o \\( -path \"${REMOTE_RUNTIME_DIR}/harness/pi/sessions/*\" ! -type d \\) \\) | grep .
 '"
 

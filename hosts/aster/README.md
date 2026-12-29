@@ -39,7 +39,7 @@ Observed on 2026-05-25; the names and versions below are not a current-state che
 - `scripts/apply.sh` is the canonical dry-run-by-default convergence entrypoint combining package, Pi, runtime/auth, runs-directory and health-check phases.
 - `scripts/bootstrap-prereqs.sh` installs the system packages needed before pi itself is installed.
 - `scripts/install-pi-release.sh` builds local pi tarballs from `marigold:~/code/pi-mono` and installs them on `aster`.
-- `scripts/sync-pi-runtime.sh` synchronizes the curated pi runtime from `marigold:~/code/agents` to `aster`.
+- `scripts/sync-pi-runtime.sh` synchronizes the curated pi runtime from `marigold:~/.pi/agent` and `marigold:~/code/agents` to `aster`.
 - `scripts/pi-task-run.sh` starts, inspects, collects, and cleans detached pi task runs on `aster`.
 - `scripts/check.sh` verifies the current worker baseline, pi-worker prerequisites, pi CLI install, and synced runtime.
 

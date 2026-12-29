@@ -249,6 +249,7 @@ class Manage(unittest.TestCase):
         self.assertEqual(runtime['dependencies']['@earendil-works/pi-coding-agent'], release['pi'])
         self.assertEqual(lock['packages']['node_modules/@earendil-works/pi-coding-agent']['version'], release['pi'])
         self.assertRegex(release['agents']['rev'], r'^[0-9a-f]{40}$')
+        self.assertRegex(release['pi_config']['rev'], r'^[0-9a-f]{40}$')
         self.assertRegex(release['base_build_sha256'], r'^[0-9a-f]{64}$')
         for key, entry in lock['packages'].items():
             if key:

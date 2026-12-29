@@ -7,7 +7,7 @@ case "$MODE" in dry-run|apply) ;; *) echo "Usage: apply.sh [dry-run|apply]" >&2;
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CTID="${ASTER_CTID:-112}"
 CROCUS_HOST="${ASTER_CROCUS_HOST:-crocus}"
-AUTH_SOURCE_DIR="${ASTER_AUTH_SOURCE_DIR:-~/code/agents/harness/pi}"
+AUTH_SOURCE_DIR="${ASTER_AUTH_SOURCE_DIR:-~/.pi/agent}"
 MODEL_HELPER="$ROOT/hosts/aster/scripts/aster-model-catalog.py"
 
 if [[ "$MODE" == dry-run ]]; then
