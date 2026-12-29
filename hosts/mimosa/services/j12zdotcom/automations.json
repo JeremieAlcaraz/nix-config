@@ -1,0 +1,30 @@
+{
+  "project": "j12zdotcom",
+  "platform": "systemd",
+  "automations": [
+    {
+      "id": "monthly-rose-tickets",
+      "name": "Tickets rose du mois",
+      "description": "Recrédite les tickets rose des clients en début de mois, avec un contrôle chaque matin.",
+      "kind": "Workflows",
+      "unit": "j12zdotcom-monthly-rose-tickets.service",
+      "timer": "j12zdotcom-monthly-rose-tickets.timer",
+      "path": "infra : hosts/mimosa/services/j12zdotcom/webserver.nix",
+      "schedule": { "text": "chaque jour vers 06:05" },
+      "steps": [
+        ["Minuteur", "vers 06:05, Paris"],
+        ["API web j12z", "demande le crédit du mois"],
+        ["Déjà fait ?", "si oui, ne change rien"],
+        ["Registre des tickets", "soldes remis à niveau"]
+      ],
+      "control": "infra : hosts/mimosa/services/j12zdotcom/webserver.nix",
+      "beat": { "from": "runs", "max_age_s": 93600 },
+      "runs": {
+        "journal": "^j12zdotcom monthly rose tickets: (month=.*)$",
+        "expect": "month=%Y-%m"
+      },
+      "logs": "monthly rose tickets",
+      "say": [["updated", "client recrédité", "clients recrédités"]]
+    }
+  ]
+}

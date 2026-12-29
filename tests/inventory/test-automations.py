@@ -77,6 +77,8 @@ with tempfile.TemporaryDirectory() as directory:
         "nothing proves a run": change(lambda s, a: a.pop("runs")),
         "single select": change(lambda s, a: a.update(runs={"sqlite": "/a", "sql": "delete from x"})),
         "timer needs its own unit": change(lambda s, a: a.update(timer="demo.timer")),
+        "singular, plural": change(lambda s, a: a.update(say=[["sent", "sent"]])),
+        "runs.expect needs": change(lambda s, a: a["runs"].update(expect="month=%Y-%m")),
         "must be a variable name": change(lambda s, a: a.update(enabled={"env": "a b"})),
     }.items():
         write(root, data)
