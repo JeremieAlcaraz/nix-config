@@ -34,6 +34,15 @@ class UpgradeTests(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 upgrade.candidate_config(text, Path('/var/tmp/probe/auth'))
 
+    def test_only_the_generated_server_id_may_be_added(self):
+        original = 'host: "0.0.0.0"\nport: 9768\nauth-dir: a\napi-keys: []\n'
+        added = original + 'server:\n  server-id: 01234567-89ab-cdef-0123-456789abcdef\n'
+        self.assertTrue(upgrade.config_unchanged(original, original))
+        self.assertTrue(upgrade.config_unchanged(original, added))
+        self.assertFalse(upgrade.config_unchanged(original, added + '  port: 1\n'))
+        self.assertFalse(upgrade.config_unchanged(original, added.replace('9768', '9769')))
+        self.assertIn('port: 19768', upgrade.candidate_config(added, Path('/var/tmp/probe/auth')))
+
     def test_extract_only_one_plain_binary(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
