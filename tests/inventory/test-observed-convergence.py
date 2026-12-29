@@ -236,6 +236,24 @@ class Convergence(Fixture):
         self.assertEqual(value['changed'], 2)  # release et current, pas le lanceur ou les settings
         self.assertEqual(os.readlink(self.p['previous']), 'releases/fixture-r1')
 
+    def test_version_change_does_not_probe_a_release_not_installed_yet(self):
+        self.initial()
+        self.manifest['release_id'] = 'fixture-r2'
+        probed = []
+
+        def smoke(p, release, manifest, user=None):
+            probed.append((release.name, user))
+            if not release.is_dir():
+                raise FileNotFoundError(release)  # comportement réel de remote.smoke
+            return []
+        with patch.object(pi, 'smoke', side_effect=smoke):
+            plan = self.plan()
+            self.assertFalse(plan['blocked'])
+            self.assertEqual(probed, [])
+            with patch.object(pi, 'stage', side_effect=self.stage):
+                self.assertEqual(self.apply(plan)['state'], 'changed')
+        self.assertIn(('fixture-r2', getpass.getuser()), probed)  # compte vérifié après l'installation
+
     def test_escape_current_and_partial_staging_block(self):
         self.p['home'].mkdir(parents=True)
         self.p['current'].symlink_to('/outside')

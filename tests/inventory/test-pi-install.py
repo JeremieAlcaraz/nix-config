@@ -234,7 +234,7 @@ class Base(unittest.TestCase):
 class Manage(unittest.TestCase):
     def test_release_id_follows_every_pin(self):
         release = manage.load_release(REPO / 'ops/pi/release.json')
-        self.assertRegex(release['release_id'], r'^pi-1\.4\.0-node-22\.23\.4-agents-[0-9a-f]{12}-[0-9a-f]{8}$')
+        self.assertRegex(release['release_id'], r'^pi-1\.12\.0-node-22\.23\.4-agents-[0-9a-f]{12}-[0-9a-f]{8}$')
         with tempfile.NamedTemporaryFile('w', suffix='.json') as handle:
             data = json.loads((REPO / 'ops/pi/release.json').read_text())
             data['base_build_sha256'] = '0' * 64
