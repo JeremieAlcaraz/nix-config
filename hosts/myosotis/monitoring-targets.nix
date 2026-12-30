@@ -11,4 +11,5 @@
   "crocus"
   "iris"
   "daisy"
+  "tansy"
 ]
