@@ -20,6 +20,12 @@ if [[ "$mode" == smoke ]]; then
     test "$code" = 200 || { echo "GET :8080/ -> $code" >&2; exit 1; }
     code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/captures/absente.jpg)
     test "$code" = 404 || { echo "GET :8080/captures/absente.jpg -> $code" >&2; exit 1; }
+    test "$(stat -c %U /srv/journey-map)" = parcours
+    test "$(stat -c %U /srv/atlas)" = root
+    test "$(id -nG parcours)" = parcours
+    test "$(stat -c "%U %a" /usr/local/bin/parcours-deploy)" = "root 755"
+    test "$(getent passwd parcours | cut -d: -f7)" = /usr/sbin/nologin
+    parcours-deploy list | grep -q "en ligne"
     test -z "$(systemctl --failed --no-legend)"
     echo "gentian: caddy active, Atlas served from $(readlink /srv/atlas/current), journey map from $(readlink /srv/journey-map/current)"'
 fi

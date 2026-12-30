@@ -1,0 +1,147 @@
+#!/usr/bin/python3 -I
+"""Dépose, met en service et rétablit une version de la carte des parcours. Rien d'autre.
+
+Lancé par root (`pct exec` depuis Daisy, `tailscale ssh` depuis le Mac), il prend aussitôt le compte `parcours`.
+`publish` lit l'archive sur l'entrée standard.
+"""
+import fcntl
+import gzip
+import os
+import pwd
+import re
+import shutil
+import sys
+import tarfile
+import urllib.error
+import urllib.request
+import zlib
+
+ROOT = "/srv/journey-map"
+SITE = "http://127.0.0.1:8080"
+USER = "parcours"
+KEEP = 5
+MAX_FILES = 2000
+MAX_BYTES = 200 * 1024**2
+MIN_FREE = 500 * 1024**2
+RELEASE = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{7,40}(-modifie)?")
+FILE = re.compile(r"index\.html|assets/[A-Za-z0-9_-][A-Za-z0-9._-]*|captures/[a-z0-9-]+\.(jpg|json)")
+FOLDERS = {".", "assets", "captures"}
+
+
+def fail(message):
+    sys.exit(f"refusé : {message}")
+
+
+def unpack(stream, folder):
+    """Écrit chaque fichier lui-même : ni lien, ni « .. », ni chemin absolu, ni nom inattendu."""
+    os.makedirs(f"{folder}/assets")
+    os.mkdir(f"{folder}/captures")
+    total = 0
+    with gzip.GzipFile(fileobj=stream) as raw, tarfile.open(fileobj=raw, mode="r|") as archive:
+        for count, member in enumerate(archive, 1):
+            name = member.name.removeprefix("./")
+            if count > MAX_FILES:
+                fail("trop de fichiers")
+            if member.isdir() and name in FOLDERS:
+                continue
+            if not member.isreg() or not FILE.fullmatch(name):
+                fail(f"entrée inattendue {member.name[:80]!r}")
+            total += member.size
+            if total > MAX_BYTES:
+                fail("archive trop grosse")
+            with open(f"{folder}/{name}", "xb") as target:
+                shutil.copyfileobj(archive.extractfile(member), target)
+            os.utime(f"{folder}/{name}", (member.mtime, member.mtime))
+        # Lire jusqu'au bout contrôle la somme de gzip : tarfile seul accepte une archive coupée entre deux fichiers.
+        if len(raw.read(1024**2)) == 1024**2:
+            fail("archive trop grosse")
+
+
+def switch(target):
+    if os.path.lexists("current.next"):
+        os.unlink("current.next")
+    os.symlink(target, "current.next")
+    os.replace("current.next", "current")
+
+
+def status(path):
+    try:
+        with urllib.request.urlopen(SITE + path, timeout=5) as answer:
+            return answer.status
+    except urllib.error.HTTPError as error:
+        return error.code
+    except OSError:
+        return 0
+
+
+def is_served():
+    images = sorted(name for name in os.listdir("current/captures") if name.endswith(".jpg"))
+    return bool(images) and [status("/"), status(f"/captures/{images[0]}"), status("/captures/absente.jpg")] == [200, 200, 404]
+
+
+def activate(release):
+    previous = os.readlink("current")
+    switch(f"releases/{release}")
+    if not is_served():
+        switch(previous)
+        fail(f"contrôle échoué, retour à {previous}")
+
+
+def publish(release):
+    if os.path.lexists(f"releases/{release}"):
+        fail("cette version existe déjà")
+    if shutil.disk_usage(".").free < MIN_FREE:
+        fail("disque presque plein")
+    for name in os.listdir("releases"):
+        if name.endswith(".partial"):
+            shutil.rmtree(f"releases/{name}")
+    partial = f"releases/{release}.partial"
+    try:
+        unpack(sys.stdin.buffer, partial)
+        if not os.path.isfile(f"{partial}/index.html"):
+            fail("index.html absent")
+        os.rename(partial, f"releases/{release}")
+    except (tarfile.TarError, zlib.error, OSError, EOFError) as error:
+        fail(f"archive illisible ({type(error).__name__})")
+    finally:
+        shutil.rmtree(partial, ignore_errors=True)
+    try:
+        activate(release)
+    except SystemExit:
+        # L'ancienne version est de nouveau en ligne : la mauvaise ne doit pas rester proposée.
+        shutil.rmtree(f"releases/{release}")
+        raise
+    known = sorted(filter(RELEASE.fullmatch, os.listdir("releases")), reverse=True)
+    for old in known[KEEP:]:
+        if old != release:
+            shutil.rmtree(f"releases/{old}")
+
+
+def main():
+    args = sys.argv[1:]
+    if os.geteuid() == 0:
+        account = pwd.getpwnam(USER)
+        os.setgroups([])
+        os.setgid(account.pw_gid)
+        os.setuid(account.pw_uid)
+    os.umask(0o022)
+    os.chdir(ROOT)
+    if args == ["list"]:
+        now = os.path.basename(os.readlink("current"))
+        for name in sorted(os.listdir("releases"), reverse=True):
+            print(f"{name}  ← en ligne" if name == now else name)
+        return
+    if len(args) != 2 or args[0] not in ("publish", "rollback") or not RELEASE.fullmatch(args[1]):
+        fail("commande inconnue. Attendu : list, publish <version> ou rollback <version>")
+    with open(".deploy.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args[0] == "publish":
+            publish(args[1])
+        elif os.path.isfile(f"releases/{args[1]}/index.html"):
+            activate(args[1])
+        else:
+            fail("version absente")
+    print(f"en ligne : {args[1]}")
+
+
+main()
