@@ -24,7 +24,7 @@ MAX_FILES = 2000
 MAX_BYTES = 200 * 1024**2
 MIN_FREE = 500 * 1024**2
 RELEASE = re.compile(r"\d{8}T\d{6}Z-[0-9a-f]{7,40}(-modifie)?")
-FILE = re.compile(r"index\.html|assets/[A-Za-z0-9_-][A-Za-z0-9._-]*|captures/[a-z0-9-]+\.(jpg|json)")
+FILE = re.compile(r"index\.html|favicon\.svg|apple-touch-icon\.png|assets/[A-Za-z0-9_-][A-Za-z0-9._-]*|captures/[a-z0-9-]+\.(jpg|json)")
 FOLDERS = {".", "assets", "captures"}
 
 
