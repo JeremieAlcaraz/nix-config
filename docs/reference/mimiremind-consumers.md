@@ -11,6 +11,7 @@ Chaque consommateur dispose d’un manifeste sous `ops/mimiremind/consumers/mani
 | `pi-local` | `marigold` | Pi extension | `pi-extension` | create, list-own, cancel-own |
 | `pi-worker` | `aster` | remote Pi runtime | `pi-extension` | create, list-own, cancel-own |
 | `mimirelation` | `jasmine` | application relay | `typescript` | create, list-own, cancel-own |
+| `mimiflow` | `clematis` | application relay | `go` | create |
 
 Un manifeste contient uniquement :
 
