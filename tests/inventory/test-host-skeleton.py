@@ -110,6 +110,20 @@ def main() -> None:
         )
         result = run(root)
         assert "MUTATING_CHECK" in result.stderr
+
+        installer = '"$(dirname "$0")/install-app.sh"'
+        for command, allowed in {
+            f"{installer} --verify": True,
+            f"{installer} --verify || exit 1": True,
+            installer: False,
+            f"{installer} --install": False,
+            f"{installer} --verify --force": False,
+            f"{installer} --verify && mkdir -p /tmp/not-read-only": False,
+            "install -m 0644 a b": False,
+        }.items():
+            (host / "scripts/check.sh").write_text(f"#!/usr/bin/env bash\n{command}\n")
+            result = run(root)
+            assert ("MUTATING_CHECK" not in result.stderr) is allowed, command
         (host / "scripts/check.sh").write_text("#!/usr/bin/env bash\nexit 0\n")
 
         data = inventory()

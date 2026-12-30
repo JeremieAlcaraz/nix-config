@@ -19,6 +19,8 @@ CHECK_MUTATION = re.compile(
     r"systemctl\s+(?:start|restart|enable|disable)|"
     r"pct\s+(?:set|start|stop|destroy)|qm\s+(?:set|start|stop|destroy))\b"
 )
+# An installer script called only to verify is read-only; any other mode stays refused.
+VERIFY_ONLY_CALL = re.compile(r"\binstall[\w-]*\.sh[\"']?\s+--verify(?=\s*(?:$|[;&|]))")
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -114,7 +116,7 @@ def check_host(host_dir: Path, inventory: dict[str, Any]) -> list[str]:
                 stripped = line.strip()
                 if stripped.startswith(("#", "echo ", "printf ", "log ")):
                     continue
-                if CHECK_MUTATION.search(stripped):
+                if CHECK_MUTATION.search(VERIFY_ONLY_CALL.sub("", stripped)):
                     errors.append(
                         f"MUTATING_CHECK {host}/{check_entrypoint}:{number} {stripped!r}"
                     )
