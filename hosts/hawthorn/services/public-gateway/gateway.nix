@@ -108,7 +108,15 @@ let
     }
 
     # Everything else → Astro web. Keep HTML/page responses revalidated.
+    # Files from the Nix store all carry the same date (1970-01-01, mtime 1000 ms = 3e8), so a
+    # validator built on it never changes between releases: browsers would get 304 and keep old
+    # pages. Drop only these validators; real dates (content releases) still get their 304.
     handle {
+      @storeDate header If-Modified-Since "Thu, 01 Jan 1970 *"
+      request_header @storeDate -If-Modified-Since
+      @storeEtag header If-None-Match "*-3e8\""
+      request_header @storeEtag -If-None-Match
+
       reverse_proxy mimosa:4321 {
         header_down Cache-Control "public, max-age=0, must-revalidate"
       }
